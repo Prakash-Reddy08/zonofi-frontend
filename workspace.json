@@ -1,4 +1,11 @@
 {
   "version": 2,
-  "projects": {}
+  "projects": {
+    "design-system": "libs/design-system",
+    "design-system-e2e": "apps/design-system-e2e",
+    "native-app": "apps/native-app",
+    "native-app-e2e": "apps/native-app-e2e",
+    "web-app": "apps/web-app",
+    "web-app-e2e": "apps/web-app-e2e"
+  }
 }
