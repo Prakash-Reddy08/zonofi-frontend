@@ -15,7 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@zonofi/design-system": ["libs/design-system/src/index.ts"]
+      "@zonofi/design-system": ["libs/design-system/src/index.ts"],
+      "@zonofi/helpers": ["libs/helpers/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

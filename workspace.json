@@ -3,6 +3,7 @@
   "projects": {
     "design-system": "libs/design-system",
     "design-system-e2e": "apps/design-system-e2e",
+    "helpers": "libs/helpers",
     "native-app": "apps/native-app",
     "native-app-e2e": "apps/native-app-e2e",
     "web-app": "apps/web-app",
