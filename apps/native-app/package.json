@@ -13,6 +13,8 @@
     "react-native-paper": "*",
     "lodash": "*",
     "react-native-masked-text": "*",
-    "react-native-localization": "*"
+    "react-native-localization": "*",
+    "react-native-linear-gradient": "*",
+    "react-native-responsive-screen": "*"
   }
 }

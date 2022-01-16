@@ -15,12 +15,12 @@ export const colors = {
       description: 'background color for pages, such as lists',
     },
     lightvioletLineargradient: {
-        firstcolor: '#232630',
-        secondcolor: '#A373BE'
+        firstcolor: 'rgba(163, 115, 190, 0.4)',
+        secondcolor: '#232630'
     },
     purpleLinearGradient: {
-        firstcolor: '#2A00B0',
-        secondcolor: '#7856DF'
+        firstcolor: '#7856DF',
+        secondcolor: '#2A00B0'
     },
     pinkLinearGradient: {
         firstcolor: '#9A71C3',
@@ -32,6 +32,9 @@ export const colors = {
     primaryButtonBorderColor: {
         color: '#FFCBCB'
     },
+    cardShadowColor: {
+      color: '#00000040'
+    },
     secondaryButtonBackgroundColor: {
         color: '#000000'
     },
@@ -41,7 +44,9 @@ export const colors = {
     zonoWhite: {
         color: '#FFFFFF'
     },
-    
+    zono50OpacityWhite: {
+      color: 'rgba(255, 255, 255, 0.5)'
+    },
     rippleEffectColor: {
         color: '#FFFFFF'
     },

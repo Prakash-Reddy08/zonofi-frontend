@@ -8,6 +8,7 @@ import {
   Text,
   StatusBar,
   TouchableOpacity,
+  useWindowDimensions,
 } from 'react-native';
 
 // @ts-ignore
@@ -25,28 +26,130 @@ import NxCloud from './icons/nx-cloud.svg';
 import GitHub from './icons/github.svg';
 import Terminal from './icons/terminal.svg';
 import Heart from './icons/heart.svg';
-import { ButtonVariants, colors, ZButton, ZlabelInput } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import ZIcon from '../assets/svgs/z_icon.svg';
+import ZIconLogo from '../assets/svgs/zonofi_small_logo.svg';
+import {
+  ButtonVariants,
+  colors,
+  ZButton,
+  ZlabelInput,
+  LinearGradientCard,
+  fontConfig,
+} from '@zonofi/design-system';
+import {
+  InputKeyboardType,
+  mobileNumberValidate,
+  onlyDigits,
+  Strings,
+  valueRequired,
+} from '@zonofi/helpers';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
 
+  const { width } = useWindowDimensions();
+  const RewardCardList = [
+    {
+      rewardText: Strings.COMPLETE_FIRST_PAYMENT_GET,
+      buttonText: Strings.PAY_NOW,
+      rewardAmount: 1200,
+      buttonPress: () => console.log('pressed'),
+      colors: [
+        colors.purpleLinearGradient.firstcolor,
+        colors.purpleLinearGradient.secondcolor,
+      ],
+    },
+    {
+      rewardText: Strings.COMPLETE_FIRST_PAYMENT_GET,
+      buttonText: Strings.PAY_NOW,
+      rewardAmount: 1200,
+      buttonPress: () => console.log('pressed'),
+      colors: [
+        colors.pinkLinearGradient.firstcolor,
+        colors.pinkLinearGradient.secondcolor,
+      ],
+    },
+  ];
   return (
     <>
       <StatusBar barStyle="dark-content" />
       <SafeAreaView>
-      <View style={{backgroundColor: 'white',width: '100%',height:'100%'}}>
-
-        <ZButton text={Strings.CONTINUE.toLocaleUpperCase()} variant={ButtonVariants.outlined_action} onPress={() => console.log('Pressed')}/>
-        <ZButton text={Strings.PAY_NOW.toLocaleUpperCase()} variant={ButtonVariants.color_filled_action} onPress={() => console.log('Pressed')}/>
-        <View style={{margin: 10}}><ZlabelInput labelText={Strings.MOBILE_NUMBER} actionText={Strings.SEND_OTP}/></View>
-        </View>
+        <ScrollView
+          style={[styles.parentScrollViewContainer, { width: width }]}
+        >
+          <View style={styles.logoContainer}>
+            <View style={styles.logoTextRow}>
+              <ZIconLogo />
+              <Text style={styles.logoText}>
+                {Strings.ZONOFI.toLocaleUpperCase()}
+              </Text>
+            </View>
+            <View style={styles.HDivider} />
+          </View>
+          <LoginCard />
+          <ScrollView
+            horizontal={true}
+            style={{ width: width, paddingLeft: wp('5%') }}
+          >
+            {RewardCardList.map((value, index) => {
+              return (
+                <RewardLinearGradientCard
+                  key={index}
+                  buttonOnPress={value.buttonPress}
+                  buttonText={value.buttonText}
+                  colors={value.colors}
+                  rewardAmount={value.rewardAmount}
+                  rewardText={value.rewardText}
+                />
+              );
+            })}
+          </ScrollView>
+        </ScrollView>
       </SafeAreaView>
     </>
   );
 };
 const styles = StyleSheet.create({
+  cardFontStyle: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontSize: 18,
+  },
+  parentScrollViewContainer: {
+    backgroundColor: colors.background.color,
+    height: '100%',
+  },
+  logoContainer: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    flex: 1,
+    marginTop: hp('5%'),
+  },
+  logoText: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    color: colors.zonoWhite.color,
+    fontSize: 18,
+    paddingLeft: 10,
+  },
+  logoTextRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flex: 1,
+  },
+  HDivider: {
+    backgroundColor: 'grey',
+    width: wp('40%'),
+    marginTop: hp('2%'),
+    height: 1,
+  },
   scrollView: {
     backgroundColor: '#ffffff',
   },

@@ -4,8 +4,9 @@
     "MOBILE_NUMBER": "mobile number",
     "SEND_OTP": "send otp",
     "PAY_NOW": "pay now",
-    "COMPLETE_FIRST_PAYMENT_GET_1200": "Complete your first payment and get 1200",
+    "COMPLETE_FIRST_PAYMENT_GET": "Complete your first payment and get",
     "ONLY_DIGITS_ALLOWED": "Please enter only digits",
     "NO_SPECIAL_CHARACTERS": "No special characters are allowed",
-    "VALID_MOBILE_NUMBER": "Please enter valid mobile number"
+    "VALID_MOBILE_NUMBER": "Please enter valid mobile number",
+    "VALUE_REQUIRED": "Please enter a value"
 }

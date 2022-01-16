@@ -1,6 +1,7 @@
 {
   "version": 2,
   "projects": {
+    "auth-stack": "libs/auth-stack",
     "design-system": "libs/design-system",
     "design-system-e2e": "apps/design-system-e2e",
     "helpers": "libs/helpers",
