@@ -48,6 +48,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
+import { AppNavigator } from '../navigation';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
@@ -77,42 +78,44 @@ const App = () => {
     },
   ];
   return (
-    <>
-      <StatusBar barStyle="dark-content" />
-      <SafeAreaView>
-        <ScrollView
-          style={[styles.parentScrollViewContainer, { width: width }]}
-        >
-          <View style={styles.logoContainer}>
-            <View style={styles.logoTextRow}>
-              <ZIconLogo />
-              <Text style={styles.logoText}>
-                {Strings.ZONOFI.toLocaleUpperCase()}
-              </Text>
-            </View>
-            <View style={styles.HDivider} />
-          </View>
-          <LoginCard />
-          <ScrollView
-            horizontal={true}
-            style={{ width: width, paddingLeft: wp('5%') }}
-          >
-            {RewardCardList.map((value, index) => {
-              return (
-                <RewardLinearGradientCard
-                  key={index}
-                  buttonOnPress={value.buttonPress}
-                  buttonText={value.buttonText}
-                  colors={value.colors}
-                  rewardAmount={value.rewardAmount}
-                  rewardText={value.rewardText}
-                />
-              );
-            })}
-          </ScrollView>
-        </ScrollView>
-      </SafeAreaView>
-    </>
+    <AppNavigator/>
+    // <>
+    //   <StatusBar barStyle="dark-content" />
+    //   <SafeAreaView>
+    //     <AppNavigator/>
+    //     <ScrollView
+    //       style={[styles.parentScrollViewContainer, { width: width }]}
+    //     >
+    //       <View style={styles.logoContainer}>
+    //         <View style={styles.logoTextRow}>
+    //           <ZIconLogo />
+    //           <Text style={styles.logoText}>
+    //             {Strings.ZONOFI.toLocaleUpperCase()}
+    //           </Text>
+    //         </View>
+    //         <View style={styles.HDivider} />
+    //       </View>
+    //       <LoginCard />
+    //       <ScrollView
+    //         horizontal={true}
+    //         style={{ width: width, paddingLeft: wp('5%') }}
+    //       >
+    //         {RewardCardList.map((value, index) => {
+    //           return (
+    //             <RewardLinearGradientCard
+    //               key={index}
+    //               buttonOnPress={value.buttonPress}
+    //               buttonText={value.buttonText}
+    //               colors={value.colors}
+    //               rewardAmount={value.rewardAmount}
+    //               rewardText={value.rewardText}
+    //             />
+    //           );
+    //         })}
+    //       </ScrollView>
+    //     </ScrollView>
+    //   </SafeAreaView>
+    // </>
   );
 };
 const styles = StyleSheet.create({

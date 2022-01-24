@@ -15,6 +15,12 @@
     "react-native-masked-text": "*",
     "react-native-localization": "*",
     "react-native-linear-gradient": "*",
-    "react-native-responsive-screen": "*"
+    "react-native-responsive-screen": "*",
+    "@react-navigation/native": "*",
+    "@react-navigation/native-stack": "*",
+    "react-native-screens": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-safe-area-context": "*",
+    "@react-navigation/stack": "*"
   }
 }
