@@ -1,6 +1,7 @@
 import { AuthStackNavProps } from "../../../navigation/stack-param-list";
 import React from "react";
-import { Text, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
+import { ROUTES } from "@zonofi/helpers";
 
 interface OtpScreen {
 
@@ -9,7 +10,9 @@ interface OtpScreen {
 export const OtpScreen:React.FC<AuthStackNavProps<'OtpScreen'>> = ({navigation}) => {
     return (
         <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
-      <Text>OtpScreen</Text>
+     <TouchableOpacity onPress={() => {
+         navigation.navigate(ROUTES.HOMESTACK)
+     }}><Text>OtpScreen</Text></TouchableOpacity> 
     </View>
     )
 }

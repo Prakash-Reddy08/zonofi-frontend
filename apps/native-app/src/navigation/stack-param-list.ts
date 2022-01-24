@@ -29,3 +29,15 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
   route: RouteProp<AuthStackParamList, T>
 }
 
+export type HomeStackParamList = {
+    HomeScreen:undefined
+    VendorScreen:undefined
+    RewardScreen:undefined
+  }
+  
+  export type HomeStackNavProps<
+    T extends keyof HomeStackParamList
+  > = {
+    navigation: NativeStackNavigationProp<HomeStackParamList, T>
+    route: RouteProp<HomeStackParamList, T>
+  }
