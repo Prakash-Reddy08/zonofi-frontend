@@ -7,7 +7,7 @@ export const LoginScreen:React.FC<AuthStackNavProps<'LoginScreen'>> = ({navigati
     return (
         <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
       <TouchableOpacity onPress={() => {
-         navigation.navigate(ROUTES.OTP_SCREEN)
+         
      }}><Text>LoginScreen</Text></TouchableOpacity> 
     </View>
     )

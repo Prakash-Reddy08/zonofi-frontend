@@ -41,3 +41,31 @@ export type HomeStackParamList = {
     navigation: NativeStackNavigationProp<HomeStackParamList, T>
     route: RouteProp<HomeStackParamList, T>
   }
+
+  export type VendorStackParamList = {
+    VendorPaymentScreen:undefined
+    VendorPaymentDetailsScreen:undefined
+    VendorHomeScreen:undefined
+    VendorDetailScreen:undefined
+    PaymentSuccessScreen:undefined
+    PaymentLoadingScreen:undefined
+  }
+  
+  export type VendorStackNavProps<
+    T extends keyof VendorStackParamList
+  > = {
+    navigation: NativeStackNavigationProp<VendorStackParamList, T>
+    route: RouteProp<VendorStackParamList, T>
+  }
+
+  export type BankAccountLinkageStackParamList = {
+    AddBankDetailsScreen:undefined
+    CashbackSuccessScreen:undefined
+  }
+  
+  export type BankAccountLinkageStackNavProps<
+    T extends keyof BankAccountLinkageStackParamList
+  > = {
+    navigation: NativeStackNavigationProp<BankAccountLinkageStackParamList, T>
+    route: RouteProp<BankAccountLinkageStackParamList, T>
+  }

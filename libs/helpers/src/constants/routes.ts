@@ -6,6 +6,12 @@ export const ROUTES = {
     LOGIN_SCREEN: 'LoginScreen',
     HOME_SCREEN: 'HomeScreen',
     VENDOR_SCREEN: 'VendorScreen',
-    REWARD_SCREEN: 'RewardScreen'
+    REWARD_SCREEN: 'RewardScreen',
+    VENDOR_PAYMENT_SCREEN: 'VendorPaymentScreen',
+    VENDOR_PAYMENT_DETAILS_SCREEN: 'VendorPaymentDetailsScreen',
+    VENDOR_HOME_SCREEN: 'VendorHomeScreen',
+    VENDOR_DETAIL_SCREEN: 'VendorDetailScreen',
+    PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
+    PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' 
 
 }
