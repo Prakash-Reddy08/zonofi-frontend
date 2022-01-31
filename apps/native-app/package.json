@@ -22,6 +22,11 @@
     "react-native-gesture-handler": "*",
     "react-native-safe-area-context": "*",
     "@react-navigation/stack": "*",
-    "@react-navigation/bottom-tabs": "*"
+    "@react-navigation/bottom-tabs": "*",
+    "react-redux": "*",
+    "redux-persist": "*",
+    "localforage": "*",
+    "@react-native-async-storage/async-storage": "*",
+    "@reduxjs/toolkit": "*"
   }
 }

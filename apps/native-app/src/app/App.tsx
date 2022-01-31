@@ -10,7 +10,8 @@ import {
   TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
-
+import { Provider } from 'react-redux';
+import { PersistGate } from 'redux-persist/integration/react';
 // @ts-ignore
 import openURLInBrowser from 'react-native/Libraries/Core/Devtools/openURLInBrowser';
 
@@ -49,10 +50,13 @@ import {
 } from 'react-native-responsive-screen';
 import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { AppNavigator } from '../navigation';
+import { appConfigureStore } from '@zonofi/state';
+import { createStore } from '@reduxjs/toolkit';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
+  const { store, persistor } = appConfigureStore();
 
   const { width } = useWindowDimensions();
   const RewardCardList = [
@@ -78,7 +82,11 @@ const App = () => {
     },
   ];
   return (
-    <AppNavigator/>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <AppNavigator />
+      </PersistGate>
+    </Provider>
     // <>
     //   <StatusBar barStyle="dark-content" />
     //   <SafeAreaView>
