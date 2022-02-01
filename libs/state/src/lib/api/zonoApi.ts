@@ -6,4 +6,5 @@ export const zonoApi = createApi({
     reducerPath: REDUCER_PATH_ZONO_API,
     baseQuery: fetchBaseQuery({baseUrl: 'https://stage.zonocloud.zonoapp.com/'}),
     endpoints: () => ({}),
+    tagTypes: ['User']
 })

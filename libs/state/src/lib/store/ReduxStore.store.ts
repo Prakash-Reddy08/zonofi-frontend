@@ -20,9 +20,9 @@ import { zonoApi } from '../api';
   const persistConfig = {
     key: 'root',
     storage: localAppStorage,
-    // whitelist: [
-    //     'userAuth'
-    // ]
+    whitelist: [
+        'zonoAPI'
+    ]
   };
 
   const rootReducer = (state: any, action: any) => {

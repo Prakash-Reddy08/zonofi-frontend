@@ -20,6 +20,7 @@ export const userApi = zonoApi.injectEndpoints({
                 method: 'POST'
             }
         },
+        providesTags: ['User']
       }),
       verifyOtp: build.query<any,verifyOtpParams>({
         query: (args) => {
@@ -30,6 +31,7 @@ export const userApi = zonoApi.injectEndpoints({
                 method: 'POST'
             }
         },
+        providesTags: ['User']
       }),
     }),
     overrideExisting: false,

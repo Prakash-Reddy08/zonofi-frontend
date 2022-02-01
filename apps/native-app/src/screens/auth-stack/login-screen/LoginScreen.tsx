@@ -1,82 +1,91 @@
-import { AuthStackNavProps } from "../../../navigation/stack-param-list";
-import React, { useCallback, useEffect, useState } from "react";
-import { Text, TouchableOpacity, View } from "react-native";
-import { ROUTES } from "@zonofi/helpers";
-import { RootState,  useLazySendOtpQuery,  useLazyVerifyOtpQuery,  userAuthOperations, UserAuthResponse } from "@zonofi/state";
-import { AnyAction, ThunkDispatch } from "@reduxjs/toolkit";
-import { connect, useSelector } from "react-redux";
+import { AuthStackNavProps } from '../../../navigation/stack-param-list';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { ROUTES } from '@zonofi/helpers';
+import {
+  RootState,
+  useLazySendOtpQuery,
+  useLazyVerifyOtpQuery,
+  userAuthOperations,
+  UserAuthResponse,
+} from '@zonofi/state';
+import { AnyAction, ThunkDispatch } from '@reduxjs/toolkit';
+import { connect, useSelector } from 'react-redux';
 
-export const LoginScreen:React.FC<LoginScreenProps> = ({navigation,userData}) => {
+export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
+  navigation,
+}) => {
+  const [trigger, resultOtpData, lastPromisInfo] = useLazySendOtpQuery();
+  const [verifyOtp, verfiyResultData, last] = useLazyVerifyOtpQuery();
+  const [otpp, setotpp] = useState('');
+  console.log(resultOtpData);
 
-    const [trigger,resultOtp,lastPromisInfo] = useLazySendOtpQuery()
-    const [verifyOtp,verfiyResult,last] = useLazyVerifyOtpQuery()
-    const [otpp, setotpp] = useState('');
-    console.log(resultOtp)    
+  useEffect(() => {
+    if (resultOtpData.data) {
+      setotpp(resultOtpData.data.otp);
+    }
+  }, [resultOtpData]);
 
-    useEffect(() => {
-     if(resultOtp.data){
-        setotpp(resultOtp.data.otp)
+  console.log(resultOtpData, 'RESULT')
+  console.log(verfiyResultData, 'VERIFY')
 
-     }
-      
-    }, [resultOtp]);
-
-useEffect(() => {
-    console.log(userData,'userr',otpp)
-}, [userData]);
-//   const entities = useSelector(selectUserauthEntities)
-//     console.log(entities, 'en')
-
-    // console.log(userData,'userr',otpp)
-    return (
-        <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
-            <TouchableOpacity onPress={() => {
-             trigger({mobileNumber:'0918888888888'})
-            }}>
-               <Text>sendotp</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => {
-             verifyOtp({mobileNumber:'0918888888888',otp:otpp.toString()})
-            //  setTimeout(() => {
-            //     onVeriftOtp(verfiyResult.data)
-            //  }, 200);
-            //  console.log(userData)
-            }}>
-               <Text>verifyOtp</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={() => {
-             
-            //  console.log(userData)
-            }}>
-               <Text>getujser</Text>
-            </TouchableOpacity>
-      <TouchableOpacity onPress={() => {
-         navigation.navigate(ROUTES.OTP_SCREEN)
-     }}><Text>LoginScreen</Text></TouchableOpacity> 
+  return (
+    <View
+      style={{
+        flex: 1,
+        height: 100,
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      <TouchableOpacity
+        onPress={() => {
+          trigger({ mobileNumber: '0918888888888' });
+        }}
+      >
+        <Text>sendotp</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => {
+          verifyOtp({ mobileNumber: '0918888888888', otp: otpp.toString() });
+          //  setTimeout(() => {
+          //     onVeriftOtp(verfiyResult.data)
+          //  }, 200);
+          //  console.log(userData)
+        }}
+      >
+        <Text>verifyOtp</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => {
+          //  console.log(userData)
+        }}
+      >
+        <Text>getujser</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => {
+          navigation.navigate(ROUTES.OTP_SCREEN);
+        }}
+      >
+        <Text>LoginScreen</Text>
+      </TouchableOpacity>
     </View>
-    )
-}
+  );
+};
 
-const mapStateToProps = (state:RootState) => {
-    return {
-        userData: userAuthOperations.userSelectors.getUserData(state)
-    }
-    
-}
+const mapStateToProps = (state: RootState) => {
+  return {
+    userData: userAuthOperations.userSelectors.getUserData(state),
+  };
+};
 
-const mapDispatchToProps = (dispatch: ThunkDispatch<RootState, void, AnyAction>) => {
-    return {
-        onVeriftOtp: (userData: UserAuthResponse) => {
-            dispatch(userAuthOperations.onAuthSuccess(userData))
-        },
-    }
-    
-}
-
-
-type mapStateToPropsType = ReturnType<typeof mapStateToProps>;
-type mapDispatchToPropsType = ReturnType<typeof mapDispatchToProps>;
-
-type LoginScreenProps = AuthStackNavProps<'LoginScreen'> & mapDispatchToPropsType &  mapStateToPropsType
-
-export const LoginScreenContainer = connect(mapStateToProps,mapDispatchToProps)(LoginScreen)
+const mapDispatchToProps = (
+  dispatch: ThunkDispatch<RootState, void, AnyAction>
+) => {
+  return {
+    onVeriftOtp: (userData: UserAuthResponse) => {
+      dispatch(userAuthOperations.onAuthSuccess(userData));
+    },
+  };
+};

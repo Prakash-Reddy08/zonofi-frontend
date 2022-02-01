@@ -19,7 +19,7 @@ export const AuthStack:React.FC<AuthStackProps> = () => {
             />
             <Stack.Screen 
             name={'LoginScreen'}
-            component={LoginScreenContainer}
+            component={LoginScreen}
             // options={{headerShown:false}}
             />
             <Stack.Screen 
