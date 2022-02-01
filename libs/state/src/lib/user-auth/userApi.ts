@@ -33,9 +33,20 @@ export const userApi = zonoApi.injectEndpoints({
         },
         providesTags: ['User']
       }),
+      createUser: build.mutation<any,verifyOtpParams>({
+        query: (args) => {
+            const {mobileNumber,otp} = args
+            return {
+                url: 'verifyotp',
+                body: {mobile: mobileNumber,otp:otp},
+                method: 'POST'
+            }
+        },
+       invalidatesTags: ['User']
+      }),
     }),
     overrideExisting: false,
   })
 
 
-export const {useLazySendOtpQuery,useLazyVerifyOtpQuery} = userApi
+export const {useLazySendOtpQuery,useLazyVerifyOtpQuery,useCreateUserMutation} = userApi
