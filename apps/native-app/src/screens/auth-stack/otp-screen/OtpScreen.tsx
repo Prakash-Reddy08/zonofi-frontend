@@ -2,6 +2,8 @@ import { AuthStackNavProps } from "../../../navigation/stack-param-list";
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { ROUTES } from "@zonofi/helpers";
+import { selectUserauthEntities } from "@zonofi/state";
+import { useSelector } from "react-redux";
 
 interface OtpScreen {
 

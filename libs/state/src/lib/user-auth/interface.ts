@@ -1,4 +1,4 @@
-import { appConfigureStore } from "../store/ReduxStore.store"
+import { store } from "../store/ReduxStore.store"
 
 export interface UserAuthResponse {
     address: string;
@@ -22,7 +22,4 @@ export interface UserAuthResponse {
     userType: string;
   }
   
-  const {store} = appConfigureStore()
-
-
  export type RootState = ReturnType<typeof store.getState>

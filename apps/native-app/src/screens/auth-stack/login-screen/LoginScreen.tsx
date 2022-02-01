@@ -2,11 +2,11 @@ import { AuthStackNavProps } from "../../../navigation/stack-param-list";
 import React, { useCallback, useEffect, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { ROUTES } from "@zonofi/helpers";
-import { RootState, useLazySendOtpQuery, useLazyVerifyOtpQuery, userAuthOperations, UserAuthResponse } from "@zonofi/state";
+import { RootState,  useLazySendOtpQuery,  useLazyVerifyOtpQuery,  userAuthOperations, UserAuthResponse } from "@zonofi/state";
 import { AnyAction, ThunkDispatch } from "@reduxjs/toolkit";
-import { connect } from "react-redux";
+import { connect, useSelector } from "react-redux";
 
-export const LoginScreen:React.FC<LoginScreenProps> = ({navigation,onVeriftOtp,userData}) => {
+export const LoginScreen:React.FC<LoginScreenProps> = ({navigation,userData}) => {
 
     const [trigger,resultOtp,lastPromisInfo] = useLazySendOtpQuery()
     const [verifyOtp,verfiyResult,last] = useLazyVerifyOtpQuery()
@@ -20,21 +20,14 @@ export const LoginScreen:React.FC<LoginScreenProps> = ({navigation,onVeriftOtp,u
      }
       
     }, [resultOtp]);
-    
-    useEffect(() => {
-      if(verfiyResult.isSuccess){
-          onVeriftOtp(verfiyResult.data)
-      }
-      console.log(verfiyResult)
-    }, [verfiyResult]);
 
 useEffect(() => {
     console.log(userData,'userr',otpp)
 }, [userData]);
+//   const entities = useSelector(selectUserauthEntities)
+//     console.log(entities, 'en')
 
-    
-
-    console.log(userData,'userr',otpp)
+    // console.log(userData,'userr',otpp)
     return (
         <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
             <TouchableOpacity onPress={() => {
@@ -44,16 +37,16 @@ useEffect(() => {
             </TouchableOpacity>
             <TouchableOpacity onPress={() => {
              verifyOtp({mobileNumber:'0918888888888',otp:otpp.toString()})
-             setTimeout(() => {
-                onVeriftOtp(verfiyResult.data)
-             }, 200);
-             console.log(userData)
+            //  setTimeout(() => {
+            //     onVeriftOtp(verfiyResult.data)
+            //  }, 200);
+            //  console.log(userData)
             }}>
                <Text>verifyOtp</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => {
              
-             console.log(userData)
+            //  console.log(userData)
             }}>
                <Text>getujser</Text>
             </TouchableOpacity>
@@ -66,7 +59,7 @@ useEffect(() => {
 
 const mapStateToProps = (state:RootState) => {
     return {
-        userData: userAuthOperations.userSelectors.getUserData(state).firstName
+        userData: userAuthOperations.userSelectors.getUserData(state)
     }
     
 }
@@ -75,7 +68,7 @@ const mapDispatchToProps = (dispatch: ThunkDispatch<RootState, void, AnyAction>)
     return {
         onVeriftOtp: (userData: UserAuthResponse) => {
             dispatch(userAuthOperations.onAuthSuccess(userData))
-        }
+        },
     }
     
 }

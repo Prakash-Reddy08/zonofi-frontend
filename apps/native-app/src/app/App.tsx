@@ -50,13 +50,13 @@ import {
 } from 'react-native-responsive-screen';
 import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { AppNavigator } from '../navigation';
-import { appConfigureStore } from '@zonofi/state';
+import { store, persistor } from '@zonofi/state';
 import { createStore } from '@reduxjs/toolkit';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
-  const { store, persistor } = appConfigureStore();
+  // const { store, persistor } = appConfigureStore();
 
   const { width } = useWindowDimensions();
   const RewardCardList = [
