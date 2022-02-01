@@ -14,7 +14,7 @@
     "@react-navigation/native": "^6.0.6",
     "@react-navigation/native-stack": "^6.2.5",
     "@react-navigation/stack": "^6.0.11",
-    "@reduxjs/toolkit": "1.6.2",
+    "@reduxjs/toolkit": "https://pkg.csb.dev/reduxjs/redux-toolkit/commit/4b389bff/@reduxjs/toolkit",
     "core-js": "^3.6.5",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",

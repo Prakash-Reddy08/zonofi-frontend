@@ -49,8 +49,8 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
-import { AppNavigator } from '../navigation';
-import { store, persistor } from '@zonofi/state';
+import { AppNavigator, AuthNavigator } from '../navigation';
+import { store, persistor, userApi, sliceCacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
 
 const App = () => {
@@ -81,49 +81,14 @@ const App = () => {
       ],
     },
   ];
+
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <AppNavigator />
+        <AppNavigator/>
       </PersistGate>
     </Provider>
-    // <>
-    //   <StatusBar barStyle="dark-content" />
-    //   <SafeAreaView>
-    //     <AppNavigator/>
-    //     <ScrollView
-    //       style={[styles.parentScrollViewContainer, { width: width }]}
-    //     >
-    //       <View style={styles.logoContainer}>
-    //         <View style={styles.logoTextRow}>
-    //           <ZIconLogo />
-    //           <Text style={styles.logoText}>
-    //             {Strings.ZONOFI.toLocaleUpperCase()}
-    //           </Text>
-    //         </View>
-    //         <View style={styles.HDivider} />
-    //       </View>
-    //       <LoginCard />
-    //       <ScrollView
-    //         horizontal={true}
-    //         style={{ width: width, paddingLeft: wp('5%') }}
-    //       >
-    //         {RewardCardList.map((value, index) => {
-    //           return (
-    //             <RewardLinearGradientCard
-    //               key={index}
-    //               buttonOnPress={value.buttonPress}
-    //               buttonText={value.buttonText}
-    //               colors={value.colors}
-    //               rewardAmount={value.rewardAmount}
-    //               rewardText={value.rewardText}
-    //             />
-    //           );
-    //         })}
-    //       </ScrollView>
-    //     </ScrollView>
-    //   </SafeAreaView>
-    // </>
   );
 };
 const styles = StyleSheet.create({

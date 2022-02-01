@@ -4,33 +4,31 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { ROUTES } from '@zonofi/helpers';
 import {
   RootState,
+  sliceCacheKeys,
   useCreateUserMutation,
   useLazySendOtpQuery,
-  useLazyVerifyOtpQuery,
-  userAuthOperations,
   UserAuthResponse,
-} from '@zonofi/state';
+} from '@zonofi/store';
 import { AnyAction, ThunkDispatch } from '@reduxjs/toolkit';
 import { connect, useSelector } from 'react-redux';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
-  const [trigger1, resultOtpData, lastPromisInfo] = useLazySendOtpQuery();
-//   const [verifyOtp, verfiyResultData, last] = useLazyVerifyOtpQuery();
-//@ts-ignore
-const [trigger,result] = useCreateUserMutation({ fixedCacheKey: "myCacheKey" })
+  const [getOtpQuery, otpResponse, lastPromisInfo] = useLazySendOtpQuery();
+  const [createUser, result] = useCreateUserMutation({
+    fixedCacheKey: sliceCacheKeys.USER_AUTH,
+  });
   const [otpp, setotpp] = useState('');
-  console.log(resultOtpData);
 
   useEffect(() => {
-    if (resultOtpData.data) {
-      setotpp(resultOtpData.data.otp);
+    if (otpResponse.data) {
+      setotpp(otpResponse.data.otp);
     }
-  }, [resultOtpData]);
+  }, [otpResponse]);
 
-  console.log(resultOtpData, 'RESULT')
-  console.log(result, 'VERIFY')
+  console.log(otpResponse, 'RESULT');
+  console.log(result, 'VERIFY');
 
   return (
     <View
@@ -43,18 +41,14 @@ const [trigger,result] = useCreateUserMutation({ fixedCacheKey: "myCacheKey" })
     >
       <TouchableOpacity
         onPress={() => {
-          trigger1({ mobileNumber: '0918888888888' });
+          getOtpQuery({ mobileNumber: '0918888888888' });
         }}
       >
         <Text>sendotp</Text>
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() => {
-          trigger({ mobileNumber: '0918888888888', otp: otpp.toString() });
-          //  setTimeout(() => {
-          //     onVeriftOtp(verfiyResult.data)
-          //  }, 200);
-          //  console.log(userData)
+          createUser({ mobileNumber: '0918888888888', otp: otpp.toString() });
         }}
       >
         <Text>verifyOtp</Text>
@@ -75,20 +69,4 @@ const [trigger,result] = useCreateUserMutation({ fixedCacheKey: "myCacheKey" })
       </TouchableOpacity>
     </View>
   );
-};
-
-const mapStateToProps = (state: RootState) => {
-  return {
-    userData: userAuthOperations.userSelectors.getUserData(state),
-  };
-};
-
-const mapDispatchToProps = (
-  dispatch: ThunkDispatch<RootState, void, AnyAction>
-) => {
-  return {
-    onVeriftOtp: (userData: UserAuthResponse) => {
-      dispatch(userAuthOperations.onAuthSuccess(userData));
-    },
-  };
 };

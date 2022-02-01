@@ -1,8 +1,7 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ROUTES } from "@zonofi/helpers"
 import React from "react"
-import { LoginScreenContainer, SplashScreen } from "../screens"
-import { OtpScreen,LoginScreen } from "../screens"
+import { OtpScreen,LoginScreen,SplashScreen } from "../screens"
 import { AuthStackParamList } from "./stack-param-list"
 
 

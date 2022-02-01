@@ -1,5 +1,5 @@
 module.exports = {
-  displayName: 'state',
+  displayName: 'store',
   preset: 'react-native',
   testRunner: 'jest-jasmine2',
   resolver: '@nrwl/jest/plugins/resolver',
