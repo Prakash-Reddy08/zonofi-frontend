@@ -1,72 +1,100 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
-import { ROUTES } from '@zonofi/helpers';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { ROUTES, Strings } from '@zonofi/helpers';
 import {
   RootState,
-  sliceCacheKeys,
+  cacheKeys,
   useCreateUserMutation,
-  useLazySendOtpQuery,
   UserAuthResponse,
 } from '@zonofi/store';
 import { AnyAction, ThunkDispatch } from '@reduxjs/toolkit';
 import { connect, useSelector } from 'react-redux';
+import { LoginForm } from '@zonofi/auth-stack';
+import { colors, fontConfig, SVGS } from '@zonofi/design-system';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import LinearGradient from 'react-native-linear-gradient';
+import Zono from '../../../../src/assets/svgs/zono_login.svg';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
-  const [getOtpQuery, otpResponse, lastPromisInfo] = useLazySendOtpQuery();
-  const [createUser, result] = useCreateUserMutation({
-    fixedCacheKey: sliceCacheKeys.USER_AUTH,
-  });
-  const [otpp, setotpp] = useState('');
+  // const [createUser, result] = useCreateUserMutation({
+  //   fixedCacheKey: cacheKeys.USER_AUTH,
+  // });
 
-  useEffect(() => {
-    if (otpResponse.data) {
-      setotpp(otpResponse.data.otp);
-    }
-  }, [otpResponse]);
-
-  console.log(otpResponse, 'RESULT');
-  console.log(result, 'VERIFY');
+  const navigateToOtpScreen = () => {
+    navigation.navigate(ROUTES.OTP_SCREEN)
+  }
 
   return (
-    <View
-      style={{
-        flex: 1,
-        height: 100,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
+   
+ <LinearGradient
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+      style={{ flex: 1}}
     >
-      <TouchableOpacity
-        onPress={() => {
-          getOtpQuery({ mobileNumber: '0918888888888' });
-        }}
-      >
-        <Text>sendotp</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => {
-          createUser({ mobileNumber: '0918888888888', otp: otpp.toString() });
-        }}
-      >
-        <Text>verifyOtp</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => {
-          //  console.log(userData)
-        }}
-      >
-        <Text>getujser</Text>
-      </TouchableOpacity>
-      <TouchableOpacity
-        onPress={() => {
-          navigation.navigate(ROUTES.OTP_SCREEN);
-        }}
-      >
-        <Text>LoginScreen</Text>
-      </TouchableOpacity>
-    </View>
+       <ScrollView style={{flex: 1, width: '100%'}}>
+      <View style={styles.logoContainer}>
+        <View style={styles.rectangle}>
+          <SVGS.ZonoFiLogo />
+        </View>
+        {/* <View style={styles.logoTextRow}> */}
+        <Text style={styles.logoText}>
+          {Strings.ZONOFI.toLocaleUpperCase()}
+        </Text>
+      {/* </View> */}
+      </View>
+      
+      <LoginForm navigateToOtpScreen={navigateToOtpScreen}/>
+      </ScrollView>
+    </LinearGradient>
+   
   );
 };
+
+const styles = StyleSheet.create({
+  
+
+  logoContainer: {
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    // flex: 1,
+    marginTop: hp('15%'),
+    marginBottom: hp('4%'),
+    color: colors.blackLinearGradient.secondcolor,
+    // width:'100%',
+    // height:'80%',
+    // color: colors.zonoRosePink.color,
+    // width:wp('10'),
+    // height:hp('10')
+  },
+  logoText: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    color: colors.zonoWhite.color,
+    fontSize: 18,
+    justifyContent: 'center',
+    letterSpacing: 3,
+    paddingTop: hp('1%')
+  },
+  
+  rectangle: {
+    height: 103,
+    width: 103,
+    backgroundColor: colors.blackLinearGradient.secondcolor,
+    // position: 'absolute',
+    // zIndex: 99,
+    // top: '3%',
+    // left: '37%',
+    borderRadius: 33,
+  
+  },
+  
+});

@@ -1,4 +1,4 @@
-import { UserAuthResponse } from '.';
+import { SendOtpResponse, UserAuthResponse } from '.';
 import { zonoApi } from '../api';
 
 interface sendOtpParams {
@@ -16,7 +16,7 @@ interface UserAuthMutationResponse extends UserAuthResponse{
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
-    sendOtp: build.query<any, sendOtpParams>({
+    sendOtp: build.mutation<SendOtpResponse, sendOtpParams>({
       query: (args) => {
         const { mobileNumber } = args;
         return {
@@ -25,7 +25,7 @@ export const userApi = zonoApi.injectEndpoints({
           method: 'POST',
         };
       },
-      providesTags: ['User'],
+      invalidatesTags: ['User'],
     }),
     createUser: build.mutation<UserAuthMutationResponse, verifyOtpParams>({
       query: (args) => {
@@ -43,6 +43,6 @@ export const userApi = zonoApi.injectEndpoints({
 });
 
 export const {
-  useLazySendOtpQuery,
+  useSendOtpMutation,
   useCreateUserMutation,
 } = userApi;

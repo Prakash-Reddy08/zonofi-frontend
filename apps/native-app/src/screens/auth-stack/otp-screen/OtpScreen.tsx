@@ -3,8 +3,8 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { ROUTES } from '@zonofi/helpers';
 import {
+  cacheKeys,
   RootState,
-  sliceCacheKeys,
   useCreateUserMutation,
   userApi,
   zonoApi,
@@ -16,13 +16,13 @@ interface OtpScreen {}
 export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   navigation,
 }) => {
-  const [trigger, result] = useCreateUserMutation({
-    fixedCacheKey: sliceCacheKeys.USER_AUTH,
-  });
-  const dispatch = useDispatch();
+  // const [trigger, result] = useCreateUserMutation({
+  //   fixedCacheKey: cacheKeys.USER_AUTH,
+  // });
+  // const dispatch = useDispatch();
 
-  console.log(result, 'VERIFYYOTP');
-  trigger({mobileNumber: '',otp: ''})
+  // console.log(result, 'VERIFYYOTP');
+  // trigger({mobileNumber: '',otp: ''})
 
   return (
     <View

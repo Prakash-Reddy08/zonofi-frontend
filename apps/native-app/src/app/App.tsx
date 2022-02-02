@@ -49,7 +49,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
-import { AppNavigator, AuthNavigator } from '../navigation';
+import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, sliceCacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
 
@@ -86,7 +86,7 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <AppNavigator/>
+        <RootNavigator/>
       </PersistGate>
     </Provider>
   );

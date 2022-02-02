@@ -1,3 +1,4 @@
+export * from './lib/floating-label-input/floating-label-input';
 export * from './lib/linear-gradient-card/linear-gradient-card';
 export * from './lib/zinput/zinput';
 export * from './lib/zlabel-input/zlabel-input';
