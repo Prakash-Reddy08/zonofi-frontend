@@ -35,8 +35,15 @@ npx nx serve web-app
 ```
 
 ## Creating a react-native component - 
-Please run this command with the custom component name, if your component  -
+Please run this command with the custom component name, if your component is common and will be an abstract component  -
+```
+npx nx g component component-name --project=design-system
+```
+Please run this command with the custom component name, if your component is particular to a certain screen or stack  -
 
+```
+npx nx g component component-name --project=stack-name
+```
 
 ## Creating a simple folder under a lib
 Run  this command `npx nx g lib folder-name --directory lib-name --simple-module-name --unit-test-runner jest -d`
