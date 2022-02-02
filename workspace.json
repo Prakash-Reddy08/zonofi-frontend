@@ -7,6 +7,7 @@
     "helpers": "libs/helpers",
     "native-app": "apps/native-app",
     "native-app-e2e": "apps/native-app-e2e",
+    "store": "libs/store",
     "web-app": "apps/web-app",
     "web-app-e2e": "apps/web-app-e2e"
   }
