@@ -4,8 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { ROUTES } from '@zonofi/helpers';
 import { AuthStack } from './auth-stack';
-import { SplashScreen } from '../screens';
-import { HomeStack } from './home-stack';
 import { sliceCacheKeys, userApi } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator();
