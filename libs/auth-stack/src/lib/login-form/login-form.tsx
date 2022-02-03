@@ -12,6 +12,7 @@ import {
   valueRequired,
 } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -21,32 +22,41 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 // import { Checkbox } from 'react-native-elements';
 import ZLogin from 'zonofi/apps/native-app/src/assets/svgs/zono_login.svg';
-import { cacheKeys, useSendOtpMutation } from '@zonofi/store';
+import { cacheKeys, useLazySendOtpQuery } from '@zonofi/store';
 // import Icon from '@zonofi/node_modules/tslib/package.json/react-native-vector-icons/FontAwesome';
 // import { StackNavigationProp } from '@react-navigation/stack';
 /* eslint-disable-next-line */
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
-  navigateToOtpScreen: (otp: string,mobileNumber:string) => void
+  navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
 }
 
-export const LoginForm: React.FC<LoginFormProps> = ({navigateToOtpScreen}) => {
+export const LoginForm: React.FC<LoginFormProps> = ({
+  navigateToOtpScreen,
+}) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
-  
-  const [sendOtp, response] = useSendOtpMutation()
+
+  const [sendOtp, response] = useLazySendOtpQuery();
 
   useEffect(() => {
-    if(response){
-      console.log(response)
-      if(response.isSuccess && response.data.otp){
-        navigateToOtpScreen(response.data.otp.toString(),mobileNumber)
+    if (response) {
+      console.log(response);
+      if (response.isSuccess && response.data.otp) {
+        navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
       }
     }
   }, [response]);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      setMobileNumber('')
+    }, [])
+  );
   
+
   return (
     <View style={styles.containerBox}>
       <View style={styles.buttonContainer}>
@@ -70,8 +80,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({navigateToOtpScreen}) => {
             inputStyle={styles.inputTextStyle}
             keyboardType={InputKeyboardType.PHONE}
             maxLength={10}
-            onChangeText={(value) => {setMobileNumber(value)}}
-            onValidate={(isValid) => {setIsValid(isValid)}}
+            onChangeText={(value) => {
+              setMobileNumber(value);
+            }}
+            onValidate={(isValid) => {
+              setIsValid(isValid);
+            }}
           />
         </View>
         <View>
@@ -102,14 +116,19 @@ export const LoginForm: React.FC<LoginFormProps> = ({navigateToOtpScreen}) => {
         }
         variant={ButtonVariants.gradient_filled_action}
         gradientColors={
-        isValid ?  [
-          colors.teritiaryButtonBackgroundColor.firstcolor,
-          colors.teritiaryButtonBackgroundColor.secondcolor,
-        ] : [
-          colors.blackLinearGradient.firstcolor,
-          colors.blackLinearGradient.secondcolor
-        ]}
-        onPress={() => isValid && sendOtp({mobileNumber: `091${mobileNumber}`})
+          isValid
+            ? [
+                colors.teritiaryButtonBackgroundColor.firstcolor,
+                colors.teritiaryButtonBackgroundColor.secondcolor,
+              ]
+            : [
+                colors.blackLinearGradient.firstcolor,
+                colors.blackLinearGradient.secondcolor,
+              ]
+        }
+        onPress={() =>
+          isValid &&
+          sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false })
         }
       />
     </View>

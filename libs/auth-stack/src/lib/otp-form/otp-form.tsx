@@ -7,6 +7,11 @@ import {
 import { Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
+  useCreateUserMutation,
+  cacheKeys,
+  useLazySendOtpQuery,
+} from '@zonofi/store';
+import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
@@ -14,32 +19,89 @@ import OTPInputView from '@twotalltotems/react-native-otp-input';
 import CountDown from 'react-native-countdown-component';
 
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
-  mobileNumber: string,
-  otpCode:string
+  mobileNumber: string;
+  otpCode: string;
+  navigateToLoginScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
 
-export const OtpCardForm: React.FC<OtpCardFormProps> = ({mobileNumber,otpCode}) => {
+export const OtpCardForm: React.FC<OtpCardFormProps> = ({
+  mobileNumber,
+  otpCode,
+  navigateToLoginScreen,
+}) => {
   const [code, setCode] = useState('');
+  const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
+  const [isValid, setIsValid] = useState(true);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const [createUser, userData] = useCreateUserMutation({
+    fixedCacheKey: cacheKeys.USER_AUTH,
+  });
+  const [sendOtp, otpResponse] = useLazySendOtpQuery();
 
   useEffect(() => {
-    if(otpCode){
-      setCode(otpCode)
+    if (otpCode) {
+      setCode(otpCode);
     }
   }, [otpCode]);
 
-  const resetOTPInput = () => {
-    setCode('')
-  }
-  
+  useEffect(() => {
+    if (otpResponse) {
+      if (otpResponse.isSuccess && otpResponse.data.otp) {
+        setCode(otpResponse.data.otp.toString());
+      }
+    }
+  }, [otpResponse]);
+
+  useEffect(() => {
+    if (userData) {
+      if (userData.isSuccess) {
+        if (userData.data) {
+          if (userData.data.alertMessage) {
+            if (userData.data.loginAttemptsLeftmessage) {
+              setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
+              userData?.reset()
+            }
+            if (userData.data.message) {
+              setErrors([...errors, userData.data.message]);
+              setIsValid(false);
+              userData?.reset()
+            }
+          } else {
+            //navigation
+          }
+        }
+      }
+    }
+    console.log(userData);
+  }, [userData]);
+
+  useEffect(() => {
+    const codearr = code.split('');
+    if (codearr.length === 4) {
+      setIsOTPInputEmpty(false);
+    }
+  }, [code]);
+
+  const resendOTPInput = () => {
+    sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: true });
+    setCode('');
+  };
+
+  console.log(code, 'code');
+
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   return (
-    <View style={{ flex: 1, alignItems: 'center',justifyContent:'space-between' }}>
-      <View style={{ alignItems: 'center',}}>
+    <View
+      style={{ flex: 1, alignItems: 'center', justifyContent: 'space-between' }}
+    >
+      <View style={{ alignItems: 'center' }}>
         <View style={{ flexDirection: 'column', alignItems: 'center' }}>
           <Text
             style={{
@@ -66,7 +128,9 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({mobileNumber,otpCode}) 
             <ZButton
               variant="color_filled_action"
               text="EDIT"
-              onPress={() => {}}
+              onPress={() => {
+                navigateToLoginScreen();
+              }}
               style={{
                 paddingVertical: 0,
                 paddingHorizontal: 9,
@@ -117,11 +181,13 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({mobileNumber,otpCode}) 
             }}
             codeInputHighlightStyle={{ borderColor: colors.zonoWhite.color }}
           />
-          {resendCodeEnabled ? (
-            <TouchableOpacity onPress={() => {
-              setResendCodeEnabled(false) 
-              resetOTPInput()
-            }}>
+          {!(errors.length > 0) && (resendCodeEnabled ? (
+            <TouchableOpacity
+              onPress={() => {
+                setResendCodeEnabled(false);
+                resendOTPInput();
+              }}
+            >
               <Text
                 style={{
                   fontFamily: fontConfig.default.circularStdLight.fontFamily,
@@ -164,19 +230,38 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({mobileNumber,otpCode}) 
                 {Strings.OTP_WILL_EXPIRE}
               </Text>
             </View>
-          )}
+          ))}
         </View>
-       
+        <View>
+          {errors.length > 0 &&
+            errors.map((value) => {
+              return (
+                <Text
+                  key={1}
+                  style={{
+                    color: colors.lightGrey.color,
+                    fontFamily:
+                      fontConfig.default.circularStdRegular.fontFamily,
+                    fontSize: 14,
+                    marginBottom: 6,
+                    paddingHorizontal: wp('20%')
+                  }}
+                >
+                  {errors}
+                </Text>
+              );
+            })}
+        </View>
       </View>
       <ZButton
         text={
           Strings.CONTINUE[0].toLocaleUpperCase() +
           Strings.CONTINUE.slice(1).toLocaleLowerCase()
         }
-        style={{ width: wp('90%'), }}
+        style={{ width: wp('90%') }}
         variant={ButtonVariants.gradient_filled_action}
         gradientColors={
-          true
+          !isOTPInputEmpty && isValid
             ? [
                 colors.teritiaryButtonBackgroundColor.firstcolor,
                 colors.teritiaryButtonBackgroundColor.secondcolor,
@@ -186,7 +271,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({mobileNumber,otpCode}) 
                 colors.blackLinearGradient.secondcolor,
               ]
         }
-        onPress={() => {}}
+        onPress={() => {
+          // if(mobileNumber)
+          !isOTPInputEmpty &&
+            isValid &&
+            createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
+        }}
       />
     </View>
   );

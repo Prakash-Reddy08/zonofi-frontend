@@ -21,10 +21,12 @@ import {
 interface OtpScreen {}
 
 export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
-  navigation,route
+  navigation,
+  route,
 }) => {
-  
-
+  const navigateToLoginScreen = () => {
+    navigation.navigate(ROUTES.LOGIN_SCREEN);
+  };
 
   return (
     <LinearGradient
@@ -32,35 +34,40 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ flex: 1, alignItems:'center'}}
+      style={{ flex: 1, alignItems: 'center' }}
     >
       <View style={styles.logoContainer}>
         <View style={styles.rectangle}>
-          <SVGS.ZonoFiLogo height={47} width={45}/>
+          <SVGS.ZonoFiLogo height={47} width={45} />
         </View>
         {/* <View style={styles.logoTextRow}> */}
         <Text style={styles.logoText}>
           {Strings.ZONOFI.toLocaleUpperCase()}
         </Text>
-      {/* </View> */}
+        {/* </View> */}
       </View>
 
-        <View style={styles.gradientTextStyle}>
-          <GradientText
-            colors={[
-              colors.textLinearGradientColor.firstColor,
-              colors.textLinearGradientColor.secondColor,
-              colors.textLinearGradientColor.thirdColor,
-            ]}
-            size={23}
-            textStyle={{fontFamily: fontConfig.default.circularStdRegular.fontFamily}}
-          >
-            Maxima Electrical Distributors
-          </GradientText>
-          
-        </View>
-      <OtpCardForm mobileNumber={route.params.mobileNumber} otpCode={route.params.otp}/>
-      </LinearGradient>
+      <View style={styles.gradientTextStyle}>
+        <GradientText
+          colors={[
+            colors.textLinearGradientColor.firstColor,
+            colors.textLinearGradientColor.secondColor,
+            colors.textLinearGradientColor.thirdColor,
+          ]}
+          size={23}
+          textStyle={{
+            fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+          }}
+        >
+          Maxima Electrical Distributors
+        </GradientText>
+      </View>
+      <OtpCardForm
+        mobileNumber={route.params.mobileNumber}
+        otpCode={route.params.otp}
+        navigateToLoginScreen={navigateToLoginScreen}
+      />
+    </LinearGradient>
   );
 };
 
@@ -119,7 +126,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Circular Std',
   },
   otpButtonStyle: { width: 364, height: 58 },
-  
+
   logoContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -141,9 +148,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     justifyContent: 'center',
     letterSpacing: 3,
-    marginLeft: wp(2)
+    marginLeft: wp(2),
   },
-  
+
   rectangle: {
     height: 44,
     width: 44,
@@ -153,7 +160,6 @@ const styles = StyleSheet.create({
     // top: '3%',
     // left: '37%',
     borderRadius: 10,
-  
   },
   zButtonStyle: {
     flex: 1,
@@ -169,7 +175,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column-reverse',
     justifyContent: 'center',
     alignItems: 'center',
-    paddingVertical: hp(3)
+    paddingVertical: hp(3),
   },
   confirmationTextStyle: {
     flex: 1,
