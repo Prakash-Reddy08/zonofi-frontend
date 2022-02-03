@@ -8,5 +8,10 @@
     "ONLY_DIGITS_ALLOWED": "Please enter only digits",
     "NO_SPECIAL_CHARACTERS": "No special characters are allowed",
     "VALID_MOBILE_NUMBER": "Please enter valid mobile number",
-    "VALUE_REQUIRED": "Please enter a value"
+    "VALUE_REQUIRED": "Please enter a value",
+    "WE_SENT_CODE_ON": "We sent you a code on",
+    "ENTER_4_DIGIT_CODE": "Enter the 4 digit code below",
+    "RESEND_CODE": "Resend Code",
+    "FOUR_DIGIT_BELOW": "Enter the 4 digit code below",
+    "OTP_WILL_EXPIRE": "OTP will expire in 3 minutes"
 }

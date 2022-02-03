@@ -15,6 +15,9 @@ export const colors = {
     color:'#21222B',
     description: 'background color for pages, such as lists',
   },
+  lightGrey: {
+    color: '#9295A5'
+  },
   lightvioletLineargradient: {
       firstcolor: 'rgba(163, 115, 190, 0.4)',
       secondcolor: '#232630'
@@ -51,6 +54,9 @@ export const colors = {
   },
   tertiaryInputBorderColor: {
       color: '#C4C4C4'
+  },
+  darkGreyBorderColor: {
+    color: '#34353E'
   },
   zonoWhite: {
       color: '#FFFFFF'
@@ -106,6 +112,9 @@ export const colors = {
   },
   buttoncolor:{
     green:'#41A784'
+  },
+  christmasBrightGreen:{
+    color:'#64E6BA'
   },
   cardColor: {
     color:'#21222B'

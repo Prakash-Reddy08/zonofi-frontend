@@ -1,6 +1,12 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useCallback, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { ROUTES, Strings } from '@zonofi/helpers';
 import {
   RootState,
@@ -26,41 +32,44 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   //   fixedCacheKey: cacheKeys.USER_AUTH,
   // });
 
-  const navigateToOtpScreen = () => {
-    navigation.navigate(ROUTES.OTP_SCREEN)
-  }
+  const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
+    navigation.navigate('OtpScreen', {
+      otp: otp,
+      mobileNumber: mobileNumber,
+    });
+  };
 
   return (
-   
- <LinearGradient
+    <LinearGradient
       colors={[
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ flex: 1}}
+      style={{ flex: 1 }}
     >
-       <ScrollView style={{flex: 1, width: '100%'}}>
-      <View style={styles.logoContainer}>
-        <View style={styles.rectangle}>
-          <SVGS.ZonoFiLogo />
+      <ScrollView style={{ flex: 1, width: '100%' }}>
+        <View style={styles.logoContainer}>
+          <View style={styles.rectangle}>
+            <SVGS.ZonoFiLogo />
+          </View>
+          {/* <View style={styles.logoTextRow}> */}
+          <Text style={styles.logoText}>
+            {Strings.ZONOFI.toLocaleUpperCase()}
+          </Text>
+          {/* </View> */}
         </View>
-        {/* <View style={styles.logoTextRow}> */}
-        <Text style={styles.logoText}>
-          {Strings.ZONOFI.toLocaleUpperCase()}
-        </Text>
-      {/* </View> */}
-      </View>
-      
-      <LoginForm navigateToOtpScreen={navigateToOtpScreen}/>
+
+        <LoginForm
+          navigateToOtpScreen={(otp, mobileNumber) =>
+            navigateToOtpScreen(otp, mobileNumber)
+          }
+        />
       </ScrollView>
     </LinearGradient>
-   
   );
 };
 
 const styles = StyleSheet.create({
-  
-
   logoContainer: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -82,9 +91,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
     justifyContent: 'center',
     letterSpacing: 3,
-    paddingTop: hp('1%')
+    paddingTop: hp('1%'),
   },
-  
+
   rectangle: {
     height: 103,
     width: 103,
@@ -94,7 +103,5 @@ const styles = StyleSheet.create({
     // top: '3%',
     // left: '37%',
     borderRadius: 33,
-  
   },
-  
 });

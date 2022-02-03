@@ -24,7 +24,7 @@ export interface ZButtonProps {
   text: string;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
-  gradientColors: (string | number)[];
+  gradientColors?: (string | number)[];
   textStyle?: StyleProp<TextStyle>;
 }
 

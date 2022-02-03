@@ -20,7 +20,10 @@ export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> = 
 
 export type AuthStackParamList = {
     SplashScreen: undefined
-    OtpScreen: undefined
+    OtpScreen: {
+      otp: string,
+      mobileNumber: string
+    }
     LoginScreen:undefined
 }
 

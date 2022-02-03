@@ -28,7 +28,7 @@ import { cacheKeys, useSendOtpMutation } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
-  navigateToOtpScreen: () => void
+  navigateToOtpScreen: (otp: string,mobileNumber:string) => void
 }
 
 export const LoginForm: React.FC<LoginFormProps> = ({navigateToOtpScreen}) => {
@@ -36,13 +36,13 @@ export const LoginForm: React.FC<LoginFormProps> = ({navigateToOtpScreen}) => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
   
-  const [sendOtp, response] = useSendOtpMutation({fixedCacheKey: cacheKeys.SEND_OTP})
+  const [sendOtp, response] = useSendOtpMutation()
 
   useEffect(() => {
     if(response){
       console.log(response)
       if(response.isSuccess && response.data.otp){
-        navigateToOtpScreen()
+        navigateToOtpScreen(response.data.otp.toString(),mobileNumber)
       }
     }
   }, [response]);
