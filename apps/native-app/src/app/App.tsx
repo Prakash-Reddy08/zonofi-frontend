@@ -50,7 +50,7 @@ import {
 } from 'react-native-responsive-screen';
 import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
-import { store, persistor, userApi, sliceCacheKeys } from '@zonofi/store';
+import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
 
 const App = () => {
