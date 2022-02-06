@@ -32,8 +32,10 @@ export interface LoginFormProps {
   navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
 }
 
+const MASK_PATTERN = '9999999999'
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
+  
 }) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
@@ -58,23 +60,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   
 
   return (
-    <View style={styles.containerBox}>
+    <View style={styles.container}>
       <View style={styles.buttonContainer}>
         <Text style={styles.primaryTextStyle}>
-          Enter your registered mobile number
+         {Strings.ENTER_REGISTERTED_MOBILE}
         </Text>
 
         <View style={styles.labelContentStyle}>
           <FloatingLabelInput
             mode="flat"
             label={Strings.MOBILE_NUMBER}
-            prefixText=" "
+            prefixText=""
             initialValue=""
-            outlineColor="#FFFFFF"
-            // selectionColor='#FFFFFF'
+            outlineColor={colors.zonoWhite.color}
             validationRules={[valueRequired, mobileNumberValidate]}
             mask={{
-              mask: '9999999999',
+              mask: MASK_PATTERN,
             }}
             prefixTextStyle={styles.prefixTextStlye}
             inputStyle={styles.inputTextStyle}
@@ -89,21 +90,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           />
         </View>
         <View>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={styles.termsConditionContainer}>
             <Checkbox
               color={colors.termscolor.green}
               uncheckedColor={colors.containerColor.color}
               status={checked ? 'checked' : 'unchecked'}
               onPress={() => {
                 setChecked(!checked);
+            
               }}
             />
             <Text style={styles.checkBoxStyling}>
-              <Text style={[styles.primaryTextStyle]}>I accept the</Text>
+              <Text style={[styles.acceptTextStyle]}>{`S `}</Text>
               <Text style={styles.secondaryTextStyle}>
-                Terms &amp; Conditions
+                Terms &amp; Conditions 
               </Text>
-              <Text style={styles.primaryTextStyle}>of Zono</Text>
+              <Text style={styles.primaryTextStyle}> of Zono</Text>
             </Text>
           </View>
         </View>
@@ -116,7 +118,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         }
         variant={ButtonVariants.gradient_filled_action}
         gradientColors={
-          isValid
+          isValid && checked
             ? [
                 colors.teritiaryButtonBackgroundColor.firstcolor,
                 colors.teritiaryButtonBackgroundColor.secondcolor,
@@ -142,6 +144,9 @@ const styles = StyleSheet.create({
     paddingBottom: hp('7%'),
     color: colors.containerColor.color,
   },
+  termsConditionContainer: {
+    flexDirection: 'row'
+  },
   buttonContainer: {
     // paddingTop: hp('7%'),
     marginBottom: hp('7%'),
@@ -159,6 +164,11 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: hp('2%'),
   },
+  acceptTextStyle: {
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontSize: 14,
+  },
   placeholderTextStlye: { color: colors.zonoWhite.color },
   secondaryTextStyle: {
     color: colors.termscolor.green,
@@ -167,7 +177,7 @@ const styles = StyleSheet.create({
   },
   termsTextStyle: { color: colors.zonoWhite.color },
   // Container: {flex:1,justifyContent:"flex-start",alignItems:"flex-start",color: colors.zonoWhite.color, flexDirection: "row"},
-  containerBox: {
+  container: {
     margin: wp('1%'),
     paddingHorizontal: wp('5%'),
     // paddingBottom: hp('7%'),
