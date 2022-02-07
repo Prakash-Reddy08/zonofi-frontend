@@ -1,29 +1,18 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, {  } from 'react';
 import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
-import { ROUTES, Strings } from '@zonofi/helpers';
-import {
-  RootState,
-  cacheKeys,
-  useCreateUserMutation,
-  UserAuthResponse,
-} from '@zonofi/store';
-import { AnyAction, ThunkDispatch } from '@reduxjs/toolkit';
-import { connect, useSelector } from 'react-redux';
+import { Strings } from '@zonofi/helpers';
 import { LoginForm } from '@zonofi/auth-stack';
 import { colors, fontConfig, SVGS } from '@zonofi/design-system';
 import {
-  widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
-import Zono from '../../../../src/assets/svgs/zono_login.svg';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
@@ -47,16 +36,14 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
       ]}
       style={{ flex: 1 }}
     >
-      <ScrollView style={{ flex: 1, width: '100%' }}>
+      <ScrollView style={styles.container}>
         <View style={styles.logoContainer}>
           <View style={styles.rectangle}>
             <SVGS.ZonoFiLogo />
           </View>
-          {/* <View style={styles.logoTextRow}> */}
           <Text style={styles.logoText}>
             {Strings.ZONOFI.toLocaleUpperCase()}
           </Text>
-          {/* </View> */}
         </View>
 
         <LoginForm
@@ -74,15 +61,9 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    // flex: 1,
     marginTop: hp('15%'),
     marginBottom: hp('4%'),
     color: colors.blackLinearGradient.secondcolor,
-    // width:'100%',
-    // height:'80%',
-    // color: colors.zonoRosePink.color,
-    // width:wp('10'),
-    // height:hp('10')
   },
   logoText: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -98,10 +79,7 @@ const styles = StyleSheet.create({
     height: 103,
     width: 103,
     backgroundColor: colors.blackLinearGradient.secondcolor,
-    // position: 'absolute',
-    // zIndex: 99,
-    // top: '3%',
-    // left: '37%',
     borderRadius: 33,
   },
+  container:{ flex: 1, width: '100%' }
 });

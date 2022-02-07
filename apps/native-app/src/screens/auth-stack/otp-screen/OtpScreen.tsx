@@ -1,15 +1,7 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { ROUTES, Strings } from '@zonofi/helpers';
-import {
-  cacheKeys,
-  RootState,
-  useCreateUserMutation,
-  userApi,
-  zonoApi,
-} from '@zonofi/store';
-import { useDispatch, useSelector } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, fontConfig, GradientText, SVGS } from '@zonofi/design-system';
 import { OtpCardForm } from '@zonofi/auth-stack';
@@ -40,11 +32,9 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         <View style={styles.rectangle}>
           <SVGS.ZonoFiLogo height={47} width={45} />
         </View>
-        {/* <View style={styles.logoTextRow}> */}
         <Text style={styles.logoText}>
           {Strings.ZONOFI.toLocaleUpperCase()}
         </Text>
-        {/* </View> */}
       </View>
 
       <View style={styles.gradientTextStyle}>

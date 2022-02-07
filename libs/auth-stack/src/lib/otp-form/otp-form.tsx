@@ -66,12 +66,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.data.alertMessage) {
             if (userData.data.loginAttemptsLeftmessage) {
               setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
-              userData?.reset()
+              userData?.reset();
             }
             if (userData.data.message) {
               setErrors([...errors, userData.data.message]);
               setIsValid(false);
-              userData?.reset()
+              userData?.reset();
             }
           } else {
             //navigation
@@ -94,34 +94,16 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
     setCode('');
   };
 
-  console.log(code, 'code');
-
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   return (
-    <View
-      style={{ flex: 1, alignItems: 'center', justifyContent: 'space-between' }}
-    >
-      <View style={{ alignItems: 'center' }}>
-        <View style={{ flexDirection: 'column', alignItems: 'center' }}>
-          <Text
-            style={{
-              color: colors.lightGrey.color,
-              fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-              fontSize: 14,
-              marginBottom: 6,
-            }}
-          >
+    <View style={styles.container}>
+      <View style={styles.alignCenter}>
+        <View style={styles.mobileDetailsContainer}>
+          <Text style={styles.codeSentTextStyle}>
             {Strings.WE_SENT_CODE_ON}
           </Text>
-          <View style={{ flexDirection: 'row', alignSelf: 'flex-start' }}>
-            <Text
-              style={{
-                color: colors.zonoWhite.color,
-                fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-                fontSize: 20,
-                marginRight: 6,
-              }}
-            >
+          <View style={styles.mobileNumberContainer}>
+            <Text style={styles.mobileNumberTextStyle}>
               {`+91 ${mobileNumber}`}
             </Text>
 
@@ -131,32 +113,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               onPress={() => {
                 navigateToLoginScreen();
               }}
-              style={{
-                paddingVertical: 0,
-                paddingHorizontal: 9,
-                backgroundColor: colors.buttoncolor.green,
-                borderRadius: 4,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
+              style={styles.editButton}
             />
           </View>
         </View>
-        <View
-          style={{
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            marginTop: hp('4%'),
-          }}
-        >
-          <Text
-            style={{
-              color: colors.lightGrey.color,
-              fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-              fontSize: 14,
-            }}
-          >
+        <View style={styles.otpContainer}>
+          <Text style={styles.fourDigitTextStyle}>
             {Strings.FOUR_DIGIT_BELOW}
           </Text>
           <OTPInputView
@@ -165,88 +127,45 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             onCodeChanged={(code) => {
               setCode(code);
             }}
-            style={{
-              height: hp('10%'),
-              paddingHorizontal: wp('15%'),
-              // alignItems: 'center',
-            }}
+            style={styles.otpInputContainer}
             code={code}
-            codeInputFieldStyle={{
-              borderRadius: 10,
-              height: 60,
-              width: 60,
-              borderColor: colors.darkGreyBorderColor.color,
-              fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-              fontSize: 28,
-            }}
-            codeInputHighlightStyle={{ borderColor: colors.zonoWhite.color }}
+            codeInputFieldStyle={styles.otpInputBoxes}
+            codeInputHighlightStyle={styles.otpInputBoxesFocusedStyles}
           />
-          {!(errors.length > 0) && (resendCodeEnabled ? (
-            <TouchableOpacity
-              onPress={() => {
-                setResendCodeEnabled(false);
-                resendOTPInput();
-              }}
-            >
-              <Text
-                style={{
-                  fontFamily: fontConfig.default.circularStdLight.fontFamily,
-                  color: colors.christmasBrightGreen.color,
+          {!(errors.length > 0) &&
+            (resendCodeEnabled ? (
+              <TouchableOpacity
+                onPress={() => {
+                  setResendCodeEnabled(false);
+                  resendOTPInput();
                 }}
               >
-                {Strings.RESEND_CODE}
-              </Text>
-            </TouchableOpacity>
-          ) : (
-            <View>
-              <CountDown
-                until={60}
-                digitStyle={{
-                  backgroundColor: 'transparent',
-                  width: 'auto',
-                  height: 'auto',
-                }}
-                digitTxtStyle={{
-                  color: colors.zonoWhite.color,
-                  fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-                  fontSize: 14,
-                }}
-                onFinish={() => {
-                  setResendCodeEnabled(true);
-                }}
-                separatorStyle={{ color: 'white', marginTop: -4 }}
-                timeToShow={['M', 'S']}
-                showSeparator
-                timeLabels={{ m: '', s: '' }}
-              />
+                <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
+              </TouchableOpacity>
+            ) : (
+              <View>
+                <CountDown
+                  until={60}
+                  digitStyle={styles.digitBackgroundStyle}
+                  digitTxtStyle={styles.digitTextStyle}
+                  onFinish={() => {
+                    setResendCodeEnabled(true);
+                  }}
+                  separatorStyle={styles.seperatorStyle}
+                  timeToShow={['M', 'S']}
+                  showSeparator
+                  timeLabels={{ m: '', s: '' }}
+                />
 
-              <Text
-                style={{
-                  color: colors.lightGrey.color,
-                  fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-                  fontSize: 14,
-                }}
-              >
-                {Strings.OTP_WILL_EXPIRE}
-              </Text>
-            </View>
-          ))}
+                <Text style={styles.expireText}>{Strings.OTP_WILL_EXPIRE}</Text>
+              </View>
+            ))}
         </View>
         <View>
           {errors.length > 0 &&
             errors.map((value) => {
               return (
-                <Text
-                  key={1}
-                  style={{
-                    color: colors.lightGrey.color,
-                    fontFamily:
-                      fontConfig.default.circularStdRegular.fontFamily,
-                    fontSize: 14,
-                    marginBottom: 6,
-                    paddingHorizontal: wp('20%')
-                  }}
-                >
+                <Text key={1} style={styles.errorText}>
                   {errors}
                 </Text>
               );
@@ -258,7 +177,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           Strings.CONTINUE[0].toLocaleUpperCase() +
           Strings.CONTINUE.slice(1).toLocaleLowerCase()
         }
-        style={{ width: wp('90%') }}
+        style={styles.continueButton}
         variant={ButtonVariants.gradient_filled_action}
         gradientColors={
           !isOTPInputEmpty && isValid
@@ -283,167 +202,80 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
 };
 
 const styles = StyleSheet.create({
-  cardStyle: {
-    margin: wp('5%'),
-    paddingHorizontal: wp('7%'),
-    paddingBottom: hp('6%'),
-    color: colors.cardColor.color,
-  },
-  buttonContainer: {
-    paddingTop: hp('3%'),
-    marginBottom: hp('3%'),
-  },
-  prefixTextStlye: { color: colors.zonoWhite.color, textAlign: 'center' },
-  inputTextStyle: {
-    color: colors.zonoWhite.color,
-    textAlign: 'center',
-    alignSelf: 'center',
-  },
-  textStyle: {
-    color: colors.zono50OpacityWhite.color,
+  container: { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
+  alignCenter: { alignItems: 'center' },
+  mobileDetailsContainer: { flexDirection: 'column', alignItems: 'center' },
+  codeSentTextStyle: {
+    color: colors.lightGrey.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    textAlign: 'center',
-  },
-  containerBox: {
-    margin: wp('1%'),
-    paddingHorizontal: wp('5%'),
-    paddingBottom: hp('7%'),
-    color: colors.zono50OpacityWhite.color,
-  },
-  mobileStyle: {
-    fontSize: 20,
-    color: colors.zonoWhite.color,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    paddingLeft: 20,
-    justifyContent: 'space-between',
-    textAlignVertical: 'center',
-  },
-  timeStyle: {
     fontSize: 14,
+    marginBottom: 6,
+  },
+  mobileNumberContainer: { flexDirection: 'row', alignSelf: 'flex-start' },
+  mobileNumberTextStyle: {
     color: colors.zonoWhite.color,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontSize: 20,
+    marginRight: 6,
   },
-  buttonStyle: {
-    color: colors.buttoncolor.green,
-    textAlign: 'center',
-    flexDirection: 'row',
-    flex: 1,
-    justifyContent: 'flex-end',
-    borderRadius: 16,
-    height: 35,
-    alignItems: 'flex-end',
-    paddingRight: 70,
-    fontFamily: 'Circular Std',
-  },
-  otpButtonStyle: { width: 364, height: 58 },
-  logoText: {
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    color: colors.zonoWhite.color,
-    fontSize: 17,
-    paddingRight: 8,
-    paddingLeft: 45,
-    justifyContent: 'center',
-    letterSpacing: 3,
-  },
-  logoTextRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingBottom: 20,
-  },
-  rectangle: {
-    height: 44,
-    width: 44,
-    backgroundColor: colors.blackLinearGradient.secondcolor,
-    position: 'absolute',
-    zIndex: 99,
-    // top: '1%',
-    left: '30%',
-    bottom: '28%',
-    borderRadius: 11,
-  },
-  zButtonStyle: {
-    flex: 1,
-    paddingRight: 3,
-    paddingLeft: 3,
-    height: 100,
-  },
-  logoStyle: {
-    alignSelf: 'center',
-    paddingTop: 5,
-  },
-  gradientTextStyle: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 10,
-  },
-  confirmationTextStyle: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: 50,
-    paddingRight: 12,
-  },
-  buttonContentStyle: {
-    flex: 1,
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingRight: 10,
-    paddingTop: 5,
-    paddingLeft: 48,
-    flexDirection: 'row',
-    width: '100%',
-  },
-  editButtonStyle: {
+  editButton: {
+    paddingVertical: 0,
+    paddingHorizontal: 9,
     backgroundColor: colors.buttoncolor.green,
-    paddingVertical: 4,
-    width: 5,
-    // borderRadius: 4,
-    // paddingTop: 3,
-    // paddingBottom: 3,
-    // paddingLeft: 8,
-    // paddingRight: 8,
-    // justifyContent: 'space-between',
-    // alignSelf: 'auto',
-    // marginRight: 80,
-    // position: 'absolute',
-    // left:10,
-    // bottom: 0,
-    // right: 0,
-    // flexDirection: 'row',
-    // width:4
-  },
-  codeTextStyle: {
-    flex: 1,
-    justifyContent: 'center',
+    borderRadius: 4,
     alignItems: 'center',
-    paddingTop: 20,
-    paddingRight: 12,
-  },
-  ZButtonAlignStyle: {
-    flex: 1,
-    flexDirection: 'row',
-    width: '100%',
-    paddingRight: 40,
-    paddingLeft: 40,
-    alignContent: 'center',
-  },
-  timeAlignStyle: {
-    flex: 1,
     justifyContent: 'center',
-    alignItems: 'center',
-    paddingRight: 10,
-    paddingHorizontal: 5,
   },
-  otpExpireStyle: {
-    flex: 1,
+  otpContainer: {
+    flexDirection: 'column',
+    alignItems: 'center',
     justifyContent: 'center',
-    alignItems: 'center',
-    paddingRight: 12,
-    paddingBottom: 150,
+    marginTop: hp('4%'),
   },
+  fourDigitTextStyle: {
+    color: colors.lightGrey.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontSize: 14,
+  },
+  otpInputContainer: {
+    height: hp('10%'),
+    paddingHorizontal: wp('15%'),
+  },
+  otpInputBoxes: {
+    borderRadius: 10,
+    height: 60,
+    width: 60,
+    borderColor: colors.darkGreyBorderColor.color,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontSize: 28,
+  },
+  otpInputBoxesFocusedStyles: { borderColor: colors.zonoWhite.color },
+  resendCodeText: {
+    fontFamily: fontConfig.default.circularStdLight.fontFamily,
+    color: colors.christmasBrightGreen.color,
+  },
+  digitBackgroundStyle: {
+    backgroundColor: 'transparent',
+    width: 'auto',
+    height: 'auto',
+  },
+  digitTextStyle: {
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontSize: 14,
+  },
+  seperatorStyle: { color: 'white', marginTop: -4 },
+  expireText: {
+    color: colors.lightGrey.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontSize: 14,
+  },
+  errorText: {
+    color: colors.lightGrey.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontSize: 14,
+    marginBottom: 6,
+    paddingHorizontal: wp('20%'),
+  },
+  continueButton: { width: wp('90%') },
 });

@@ -176,11 +176,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   termsTextStyle: { color: colors.zonoWhite.color },
-  // Container: {flex:1,justifyContent:"flex-start",alignItems:"flex-start",color: colors.zonoWhite.color, flexDirection: "row"},
   container: {
     margin: wp('1%'),
     paddingHorizontal: wp('5%'),
-    // paddingBottom: hp('7%'),
   },
   logoContainer: {
     flexDirection: 'column',
