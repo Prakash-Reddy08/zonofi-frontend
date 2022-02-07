@@ -1,8 +1,9 @@
-import { UserAuthResponse } from '.';
+import { SendOtpResponse, UserAuthResponse } from '.';
 import { zonoApi } from '../api';
 
 interface sendOtpParams {
   mobileNumber: string;
+  isResend: boolean;
 }
 
 interface verifyOtpParams {
@@ -10,22 +11,31 @@ interface verifyOtpParams {
   otp: string;
 }
 
-interface UserAuthMutationResponse extends UserAuthResponse{
-  isAuthenticated: boolean
+interface UserAuthMutationResponse extends UserAuthResponse {
+  alertMessage?: string,
+  loginAttemptsLeftmessage?: string
+  message?: string
+
 }
 
 export const userApi = zonoApi.injectEndpoints({
   endpoints: (build) => ({
-    sendOtp: build.query<any, sendOtpParams>({
+    sendOtp: build.query<SendOtpResponse, sendOtpParams>({
       query: (args) => {
-        const { mobileNumber } = args;
-        return {
-          url: 'sendotp',
-          body: { mobile: mobileNumber },
-          method: 'POST',
-        };
+        const { mobileNumber, isResend } = args;
+
+        return isResend
+          ? {
+              url: 'sendotp',
+              body: { mobile: mobileNumber, loginType: 'RESEND' },
+              method: 'POST',
+            }
+          : {
+              url: 'sendotp',
+              body: { mobile: mobileNumber },
+              method: 'POST',
+            };
       },
-      providesTags: ['User'],
     }),
     createUser: build.mutation<UserAuthMutationResponse, verifyOtpParams>({
       query: (args) => {
@@ -42,7 +52,4 @@ export const userApi = zonoApi.injectEndpoints({
   overrideExisting: false,
 });
 
-export const {
-  useLazySendOtpQuery,
-  useCreateUserMutation,
-} = userApi;
+export const { useLazySendOtpQuery, useCreateUserMutation } = userApi;

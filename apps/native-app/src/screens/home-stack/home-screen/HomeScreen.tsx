@@ -1,11 +1,11 @@
 import { HomeStackNavProps } from "../../../navigation/stack-param-list";
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { sliceCacheKeys, useCreateUserMutation } from "@zonofi/store";
+import { cacheKeys, useCreateUserMutation } from "@zonofi/store";
 
 export const HomeScreen:React.FC<HomeStackNavProps<'HomeScreen'>> = ({navigation}) => {
     const [trigger, result] = useCreateUserMutation({
-        fixedCacheKey: sliceCacheKeys.USER_AUTH,
+        fixedCacheKey: cacheKeys.USER_AUTH,
       });
     
       console.log(result, 'VERIFYYOTP');

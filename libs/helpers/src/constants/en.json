@@ -1,12 +1,21 @@
 {
     "CONTINUE": "Continue",
     "ZONOFI": "Zonofi",
-    "MOBILE_NUMBER": "mobile number",
+    "MOBILE_NUMBER": "Mobile Number",
     "SEND_OTP": "send otp",
     "PAY_NOW": "pay now",
     "COMPLETE_FIRST_PAYMENT_GET": "Complete your first payment and get",
     "ONLY_DIGITS_ALLOWED": "Please enter only digits",
     "NO_SPECIAL_CHARACTERS": "No special characters are allowed",
     "VALID_MOBILE_NUMBER": "Please enter valid mobile number",
-    "VALUE_REQUIRED": "Please enter a value"
+    "VALUE_REQUIRED": "Please enter a value",
+    "WE_SENT_CODE_ON": "We sent you a code on",
+    "ENTER_4_DIGIT_CODE": "Enter the 4 digit code below",
+    "RESEND_CODE": "Resend Code",
+    "FOUR_DIGIT_BELOW": "Enter the 4 digit code below",
+    "OTP_WILL_EXPIRE": "OTP will expire in 3 minutes",
+    "ENTER_REGISTERTED_MOBILE":"Enter your registered mobile number",
+    "TERMS_CONDITION": "Terms & Condition",
+    "I_ACCEPT": "I accept the",
+    "OF_ZONO": "Of Zono"
 }

@@ -22,4 +22,12 @@ export interface UserAuthResponse {
   userType: string;
 }
 
+export interface SendOtpResponse {
+  status: string;
+  attemptsLeft: number;
+  loginAttemptsLeftmessage: string;
+  otp: number;
+}
+
+
 export type RootState = ReturnType<typeof store.getState>;

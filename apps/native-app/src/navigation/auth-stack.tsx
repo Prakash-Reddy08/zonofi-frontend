@@ -14,17 +14,17 @@ export const AuthStack:React.FC<AuthStackProps> = () => {
             <Stack.Screen 
             name={'SplashScreen'}
             component={SplashScreen}
-            // options={{headerShown:false}}
+            options={{headerShown:false}}
             />
             <Stack.Screen 
             name={'LoginScreen'}
             component={LoginScreen}
-            // options={{headerShown:false}}
+            options={{headerShown:false}}
             />
             <Stack.Screen 
             name={'OtpScreen'}
             component={OtpScreen}
-            // options={{headerShown:false}}
+            options={{headerShown:false}}
             />
         </Stack.Navigator>
     )
