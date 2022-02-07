@@ -13,11 +13,12 @@ import {
 } from 'redux-persist';
 import { configureStore } from '@reduxjs/toolkit';
 import { zonoApi } from '../api';
+import { userAuthSlice } from '../user-auth';
 
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['zonoAPI'],
+  whitelist: ['zonoAPI', userAuthSlice.name],
 };
 
 const rootReducer = (state: any, action: any) => {

@@ -29,5 +29,9 @@ export interface SendOtpResponse {
   otp: number;
 }
 
+export interface UserTokens {
+  token: string;
+  refreshToken:string;
+}
 
 export type RootState = ReturnType<typeof store.getState>;

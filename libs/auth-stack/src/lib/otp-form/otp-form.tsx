@@ -66,12 +66,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.data.alertMessage) {
             if (userData.data.loginAttemptsLeftmessage) {
               setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
-              userData?.reset();
+              // userData?.reset();
             }
             if (userData.data.message) {
               setErrors([...errors, userData.data.message]);
               setIsValid(false);
-              userData?.reset();
+              // userData?.reset();
             }
           } else {
             //navigation
@@ -145,7 +145,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             ) : (
               <View>
                 <CountDown
-                  until={60}
+                  until={THREE_MINUTES}
                   digitStyle={styles.digitBackgroundStyle}
                   digitTxtStyle={styles.digitTextStyle}
                   onFinish={() => {

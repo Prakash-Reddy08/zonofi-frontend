@@ -4,20 +4,19 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { ROUTES } from '@zonofi/helpers';
 import { AuthStack } from './auth-stack';
-import { cacheKeys, userApi } from '@zonofi/store';
+import { getIsAuthenticated, store } from '@zonofi/store';
 import { HomeStack } from './home-stack';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  const userData = userApi.endpoints.createUser.useMutation({
-    fixedCacheKey: cacheKeys.USER_AUTH,
-  });
+
+  const isAuthenticated = getIsAuthenticated(store.getState())
 
   return (
     <NavigationContainer fallback={<Text>Loading ...</Text>}>
       <Stack.Navigator>
-        {userData[1].data && userData[1].data.token
+        {isAuthenticated
           ?  AppNavigator()
           : AuthNavigator()}
       </Stack.Navigator>
