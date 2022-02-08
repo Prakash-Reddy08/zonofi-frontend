@@ -1,13 +1,76 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-
+import {
+  BaseQueryFn,
+  createApi,
+  FetchArgs,
+  fetchBaseQuery,
+  FetchBaseQueryError,
+  FetchBaseQueryMeta,
+} from '@reduxjs/toolkit/query/react';
+import {
+  store,
+  getToken,
+  getRefreshToken,
+  UserAuthResponse,
+  onRefreshToken,
+  logOut
+} from '@zonofi/store';
 export const REDUCER_PATH_ZONO_API = 'zonoAPI';
+
+interface RefreshTokenResponse  {
+  refreshToken: string;
+  token:string
+}
+
+const baseQuery = fetchBaseQuery({
+  baseUrl: 'https://stage.zonocloud.zonoapp.com/',
+  prepareHeaders: (headers) => {
+    const accessToken = getToken(store.getState());
+    if (accessToken) {
+      headers.set('authorization', `Bearer ${accessToken}`);
+    }
+    return headers;
+  },
+});
+
+export const baseQueryWithReauth: BaseQueryFn<
+  string | FetchArgs,
+  unknown,
+  FetchBaseQueryError,
+  any,
+  FetchBaseQueryMeta
+> = async (args, api, extraOptions) => {
+  let result = await baseQuery(args, api, extraOptions);
+
+  const refreshToken = getRefreshToken(store.getState())
+  const accessToken = getToken(store.getState())
+
+  if (result.error && result.error.status === 401) {
+    const refreshResult = await baseQuery(
+      {url: 'regenerate/token',
+      method: 'POST',
+      body: {
+        refreshToken: refreshToken,
+        accessToken: accessToken
+      }
+      },
+      api,
+      extraOptions
+    );
+    if (refreshResult.data) {
+      const tokens:RefreshTokenResponse = refreshResult.data
+
+      api.dispatch(onRefreshToken(tokens))
+      result = await baseQuery(args, api, extraOptions);
+    }else{
+      api.dispatch(logOut());
+    }
+  }
+  return result;
+};
 
 export const zonoApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_API,
-  baseQuery: fetchBaseQuery({
-    baseUrl: 'https://stage.zonocloud.zonoapp.com/',
-  }),
-
+  baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
   tagTypes: ['User'],
 });
