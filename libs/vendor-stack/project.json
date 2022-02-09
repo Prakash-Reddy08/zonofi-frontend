@@ -1,0 +1,23 @@
+{
+  "root": "libs/vendor-stack",
+  "sourceRoot": "libs/vendor-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/vendor-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/vendor-stack"],
+      "options": {
+        "jestConfig": "libs/vendor-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

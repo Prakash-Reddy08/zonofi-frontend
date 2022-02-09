@@ -12,6 +12,8 @@ export const ROUTES = {
     VENDOR_HOME_SCREEN: 'VendorHomeScreen',
     VENDOR_DETAIL_SCREEN: 'VendorDetailScreen',
     PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
-    PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' 
+    PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen',
+    VENDOR_INVOICE_SCREEN: 'VendorInvoiceScreen',
+    VENDORSTACK: 'VendorStack' 
 
 }
