@@ -30,7 +30,7 @@ export const HomeStack:React.FC = () => {
                   )
               }}
             />
-          <Tab.Screen
+            <Tab.Screen
               name='VendorScreen'
               component={VendorScreen}
               options={{
@@ -39,7 +39,7 @@ export const HomeStack:React.FC = () => {
                       <HomeIcon/>
                   )
               }}
-            />  
+            />
         </Tab.Navigator>
     )
 }
