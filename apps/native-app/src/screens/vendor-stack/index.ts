@@ -4,3 +4,4 @@ export * from './vendor-home-screen/VendorHomeScreen'
 export * from './vendor-detail-screen/VendorDetailScreen'
 export * from './payment-success-screen/PaymentSuccessScreen'
 export * from './payment-loading-screen/PaymentLoadingScreen'
+export * from './vendor-invoice-screen/vendor-invoice-screen';

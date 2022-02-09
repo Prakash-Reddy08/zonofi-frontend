@@ -9,16 +9,23 @@ import {
   VendorHomeScreen,
   VendorPaymentDetailsScreen,
   VendorPaymentScreen,
+  VendorInvoiceScreen,
 } from '../screens';
 import { OtpScreen, LoginScreen } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<VendorStackParamList>();
+// eslint-disable-next-line @typescript-eslint/ban-types
 type VendorStackProps = {};
 
 export const VendorStack: React.FC<VendorStackProps> = () => {
   return (
     <Stack.Navigator>
+      <Stack.Screen
+        name={'VendorInvoiceScreen'}
+        component={VendorInvoiceScreen}
+        // options={{headerShown:false}}
+      />
       <Stack.Screen
         name={'VendorPaymentScreen'}
         component={VendorPaymentScreen}

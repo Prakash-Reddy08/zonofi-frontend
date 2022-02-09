@@ -1,17 +1,10 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
-import React, {  } from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React from 'react';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Strings } from '@zonofi/helpers';
 import { LoginForm } from '@zonofi/auth-stack';
 import { colors, fontConfig, SVGS } from '@zonofi/design-system';
-import {
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import LinearGradient from 'react-native-linear-gradient';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
@@ -81,5 +74,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blackLinearGradient.secondcolor,
     borderRadius: 33,
   },
-  container:{ flex: 1, width: '100%' }
+  container: { flex: 1, width: '100%' },
 });

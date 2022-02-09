@@ -32,10 +32,9 @@ export interface LoginFormProps {
   navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
 }
 
-const MASK_PATTERN = '9999999999'
+const MASK_PATTERN = '9999999999';
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
-  
 }) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
@@ -54,16 +53,15 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   useFocusEffect(
     React.useCallback(() => {
-      setMobileNumber('')
+      setMobileNumber('');
     }, [])
   );
-  
 
   return (
     <View style={styles.container}>
       <View style={styles.buttonContainer}>
         <Text style={styles.primaryTextStyle}>
-         {Strings.ENTER_REGISTERTED_MOBILE}
+          {Strings.ENTER_REGISTERTED_MOBILE}
         </Text>
 
         <View style={styles.labelContentStyle}>
@@ -97,13 +95,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               status={checked ? 'checked' : 'unchecked'}
               onPress={() => {
                 setChecked(!checked);
-            
               }}
             />
             <Text style={styles.checkBoxStyling}>
               <Text style={[styles.acceptTextStyle]}>{`S `}</Text>
               <Text style={styles.secondaryTextStyle}>
-                Terms &amp; Conditions 
+                Terms &amp; Conditions
               </Text>
               <Text style={styles.primaryTextStyle}> of Zono</Text>
             </Text>
@@ -145,7 +142,7 @@ const styles = StyleSheet.create({
     color: colors.containerColor.color,
   },
   termsConditionContainer: {
-    flexDirection: 'row'
+    flexDirection: 'row',
   },
   buttonContainer: {
     // paddingTop: hp('7%'),

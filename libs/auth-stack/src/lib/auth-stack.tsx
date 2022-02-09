@@ -10,4 +10,4 @@
 // }
 
 // export default AuthStack;
-export * from './login-card/login-card'
+export * from './login-card/login-card';
