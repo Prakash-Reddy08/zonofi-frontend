@@ -87,7 +87,7 @@ export const ZButton: React.FC<ZButtonProps> = ({
                 fontSize: 10,
                 color: colors.zonoWhite.color,
               },
-              fontConfig.default.mulishBold,textStyle
+              fontConfig.default.mulishBold,
             ]}
           >
             {text}
