@@ -12,7 +12,16 @@ function getCustomWebpackConfig(webpackConfig) {
     };
 
     config.module.rules.push(
-      
+      {
+        test: /\.ttf$/,
+        loader: require.resolve('file-loader'),
+        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+      },
+      {
+        test: /\.otf$/,
+        loader: require.resolve('file-loader'),
+        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+      },
       {
         test: /\.(js|jsx)$/,
         exclude: function (content) {

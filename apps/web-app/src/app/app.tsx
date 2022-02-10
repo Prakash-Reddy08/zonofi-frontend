@@ -4,10 +4,14 @@ import { LoginForm, OtpCardForm } from '@zonofi/auth-stack';
 import { Provider } from 'react-redux';
 import { persistor, store } from '@zonofi/store';
 import { PersistGate } from 'redux-persist/integration/react';
+import { fonts } from '../fonts';
+
 
 export function App() {
   return (
-    <Provider store={store}>
+    <>
+    <style type="text/css">{fonts}</style>
+      <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <View style={{ backgroundColor: 'red' }}>
           <Text style={{ fontFamily: 'mulishbold' }}>{'HEEL'}</Text>
@@ -19,6 +23,8 @@ export function App() {
         </View>
       </PersistGate>
     </Provider>
+    </>
+    
   );
 }
 
