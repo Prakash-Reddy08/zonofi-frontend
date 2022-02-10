@@ -1,5 +1,5 @@
 import { Story, Meta } from '@storybook/react';
-import { ButtonVariants, ZButton, ZButtonProps } from './zbutton';
+import { ButtonVariants, ZButton, ZButtonProps } from './button';
 
 export default {
   component: ZButton,

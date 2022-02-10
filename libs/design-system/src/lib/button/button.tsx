@@ -1,9 +1,7 @@
 import React from 'react';
 import { Button as PaperButton, TouchableRipple } from 'react-native-paper';
 import {
-  View,
   Text,
-  Button,
   StyleProp,
   ViewStyle,
   TextStyle,
@@ -19,7 +17,7 @@ export enum ButtonVariants {
 }
 /* eslint-disable-next-line */
 // type ReactPaperButtonProps = React.ComponentProps<typeof Button>
-export interface ZButtonProps {
+export interface ButtonProps {
   variant: 'color_filled_action' | 'outlined_action' | 'gradient_filled_action';
   text: string;
   onPress: () => void;
@@ -28,7 +26,7 @@ export interface ZButtonProps {
   textStyle?: StyleProp<TextStyle>;
 }
 
-export const ZButton: React.FC<ZButtonProps> = ({
+export const Button: React.FC<ButtonProps> = ({
   variant,
   text,
   onPress,
@@ -106,18 +104,15 @@ export const ZButton: React.FC<ZButtonProps> = ({
         >
           <TouchableRipple
             onPress={onPress}
-            // rippleColor={colors.rippleEffectColor.color}
+            rippleColor={colors.rippleEffectColor.color}
             borderless
             style={[
               {
                 paddingVertical: 14,
                 paddingHorizontal: 17,
-                // backgroundColor: colors.teritiaryButtonBackgroundColor.firstcolor,
-                // borderColor: colors.primaryButtonBorderColor.color,
+               
                 borderRadius: 10,
-                // marginTop:'80%'
-                // borderWidth: 1,
-                // alignItems: 'stretch'
+         
               },
               style,
             ]}
@@ -127,12 +122,7 @@ export const ZButton: React.FC<ZButtonProps> = ({
                 {
                   alignSelf: 'center',
                   fontSize: 18,
-                  // borderRadius: 16,
-
-                  // paddingBottom:19,
-                  // paddingTop:16,
-                  // paddingLeft:144,
-                  // paddingRight:144,
+                  
                   color: colors.zonoWhite.color,
                 },
                 fontConfig.default.mulishBold,
@@ -149,4 +139,3 @@ export const ZButton: React.FC<ZButtonProps> = ({
   }
 };
 
-// export default ZButton;

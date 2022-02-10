@@ -7,12 +7,19 @@ function getCustomWebpackConfig(webpackConfig) {
   if (!isProduction) {
     config.resolve.alias = {
       'react-native': 'react-native-web',
+      'react-native-linear-gradient': 'react-native-web-linear-gradient',
+      'react-native-localization': 'react-localization'
     };
 
     config.module.rules.push(
       {
         test: /\.ttf$/,
-        loader: require.resolve('babel-loader'),
+        loader: require.resolve('file-loader'),
+        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+      },
+      {
+        test: /\.otf$/,
+        loader: require.resolve('file-loader'),
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
       {
@@ -21,7 +28,9 @@ function getCustomWebpackConfig(webpackConfig) {
           return (
             /node_modules/.test(content) &&
             !/\/react-native-paper\//.test(content) &&
-            !/\/react-native-vector-icons\//.test(content)
+            !/\/react-native-vector-icons\//.test(content) &&
+            !/\/react-native-otp-input\//.test(content) && 
+            !/\/react-native-countdown-component\//.test(content)
           );
         },
         use: {
@@ -39,37 +48,16 @@ function getCustomWebpackConfig(webpackConfig) {
             plugins: [
                 ["module-resolver", {
                     "alias": {
-                      "^react-native$": "react-native-web"
+                      "^react-native$": "react-native-web",
+                      "react-native-linear-gradient": "react-native-web-linear-gradient",
+                      "react-native-localization": "react-localization"
                     }
                   }]
             ],
           },
         },
       },
-      {
-        test: /\.(js|jsx|tsx)$/,
-        exclude: /node_modules[/\\](?!react-native-vector-icons)/,
-        use: {
-          loader: "babel-loader",
-          options: {
-            // Disable reading babel configuration
-            babelrc: false,
-            configFile: false,
-    
-            // The configuration for compilation
-            presets: [
-              ["@babel/preset-env", { useBuiltIns: "usage" }],
-              "@babel/preset-react",
-              "@babel/preset-flow",
-              "@babel/preset-typescript"
-            ],
-            plugins: [
-              "@babel/plugin-proposal-class-properties",
-              "@babel/plugin-proposal-object-rest-spread"
-            ]
-          }
-        }
-      }
+      
     );
   }
 

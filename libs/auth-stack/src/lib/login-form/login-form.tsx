@@ -2,7 +2,7 @@ import {
   ButtonVariants,
   colors,
   fontConfig,
-  ZButton,
+  Button,
   FloatingLabelInput,
 } from '@zonofi/design-system';
 import {
@@ -18,24 +18,18 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
-// import { Checkbox } from 'react-native-elements';
-import ZLogin from 'zonofi/apps/native-app/src/assets/svgs/zono_login.svg';
-import { cacheKeys, useLazySendOtpQuery } from '@zonofi/store';
-// import Icon from '@zonofi/node_modules/tslib/package.json/react-native-vector-icons/FontAwesome';
-// import { StackNavigationProp } from '@react-navigation/stack';
-/* eslint-disable-next-line */
+import { useLazySendOtpQuery } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
   navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
 }
 
-const MASK_PATTERN = '9999999999'
+const MASK_PATTERN = '9999999999';
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
-  
 }) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
@@ -52,18 +46,28 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [response]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      setMobileNumber('')
-    }, [])
-  );
-  
+  const screenEffect = Platform.select({
+    native: () => {
+      useFocusEffect(
+        React.useCallback(() => {
+          setMobileNumber('');
+        }, [])
+      );
+    },
+    web: () => {
+      useEffect(() => {
+        setMobileNumber('');
+      }, []);
+    },
+  });
+
+  screenEffect && screenEffect()
 
   return (
     <View style={styles.container}>
       <View style={styles.buttonContainer}>
         <Text style={styles.primaryTextStyle}>
-         {Strings.ENTER_REGISTERTED_MOBILE}
+          {Strings.ENTER_REGISTERTED_MOBILE}
         </Text>
 
         <View style={styles.labelContentStyle}>
@@ -97,21 +101,20 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               status={checked ? 'checked' : 'unchecked'}
               onPress={() => {
                 setChecked(!checked);
-            
               }}
             />
             <Text style={styles.checkBoxStyling}>
-              <Text style={[styles.acceptTextStyle]}>{`S `}</Text>
+              <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
               <Text style={styles.secondaryTextStyle}>
-                Terms &amp; Conditions 
+                {Strings.TERMS_CONDITION}
               </Text>
-              <Text style={styles.primaryTextStyle}> of Zono</Text>
+              <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
             </Text>
           </View>
         </View>
       </View>
 
-      <ZButton
+      <Button
         text={
           Strings.CONTINUE[0].toLocaleUpperCase() +
           Strings.CONTINUE.slice(1).toLocaleLowerCase()
@@ -145,10 +148,9 @@ const styles = StyleSheet.create({
     color: colors.containerColor.color,
   },
   termsConditionContainer: {
-    flexDirection: 'row'
+    flexDirection: 'row',
   },
   buttonContainer: {
-    // paddingTop: hp('7%'),
     marginBottom: hp('7%'),
     color: colors.containerColor.color,
   },
@@ -186,11 +188,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: hp('3%'),
     color: colors.blackLinearGradient.secondcolor,
-    // width:'100%',
-    // height:'80%',
-    // color: colors.zonoRosePink.color,
-    // width:wp('10'),
-    // height:hp('10')
   },
   logoText: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -215,7 +212,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blackLinearGradient.secondcolor,
     position: 'absolute',
     zIndex: 99,
-    // top: '3%',
     left: '37%',
     borderRadius: 33,
   },
@@ -237,22 +233,4 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingBottom: 140,
   },
-  // zContainer:{
-  //  marginVertical:'100%'
-  // }
-  // containerStyles:{
-  //   borderWidth: 2,
-  //   paddingHorizontal: 10,
-  //   backgroundColor: '#fff',
-  //   borderColor: 'blue',
-  //   borderRadius: 8,
-  // },
-  // labelStyles:{
-  //   backgroundColor: '#fff',
-  //   paddingHorizontal: 5,
-  // },
-  // inputStyles:{
-  //   color: 'blue',
-  //   paddingHorizontal: 10,
-  // }
 });

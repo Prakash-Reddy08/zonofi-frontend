@@ -2,7 +2,7 @@ import {
   ButtonVariants,
   colors,
   LinearGradientCard,
-  ZButton,
+  Button,
   ZlabelInput,
 } from '@zonofi/design-system';
 import {
@@ -46,7 +46,7 @@ export const LoginCard: React.FC<LoginCardProps> = ({}) => {
           maxLength={10}
         />
       </View>
-      <ZButton
+      <Button
         text={Strings.CONTINUE.toLocaleUpperCase()}
         variant={ButtonVariants.outlined_action}
         onPress={() => console.log('Pressed')}

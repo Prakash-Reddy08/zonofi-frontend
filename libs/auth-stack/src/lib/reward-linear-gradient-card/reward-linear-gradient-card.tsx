@@ -1,4 +1,4 @@
-import { ButtonVariants, fontConfig, LinearGradientCard, ZButton } from '@zonofi/design-system';
+import { ButtonVariants, fontConfig, LinearGradientCard, Button } from '@zonofi/design-system';
 import React from 'react';
 
 import { View, Text, StyleSheet } from 'react-native';
@@ -42,7 +42,7 @@ export const RewardLinearGradientCard: React.FC<
 
             <Text>{rewardAmount}</Text>
           </Text>
-          <ZButton
+          <Button
             text={buttonText.toLocaleUpperCase()}
             variant={ButtonVariants.color_filled_action}
             onPress={() => {buttonOnPress}}

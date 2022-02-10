@@ -57,6 +57,7 @@ export const baseQueryWithReauth: BaseQueryFn<
       extraOptions
     );
     if (refreshResult.data) {
+      //@ts-ignore
       const tokens:RefreshTokenResponse = refreshResult.data
 
       api.dispatch(onRefreshToken(tokens))

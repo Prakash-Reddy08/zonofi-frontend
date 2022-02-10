@@ -1,4 +1,4 @@
-import { store } from '../store/ReduxStore.store';
+import { store } from '../root/ReduxStore.store';
 
 export interface UserAuthResponse {
   address: string;
