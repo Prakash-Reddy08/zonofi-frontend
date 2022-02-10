@@ -148,7 +148,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row'
   },
   buttonContainer: {
-    // paddingTop: hp('7%'),
     marginBottom: hp('7%'),
     color: colors.containerColor.color,
   },
@@ -186,11 +185,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: hp('3%'),
     color: colors.blackLinearGradient.secondcolor,
-    // width:'100%',
-    // height:'80%',
-    // color: colors.zonoRosePink.color,
-    // width:wp('10'),
-    // height:hp('10')
   },
   logoText: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -215,7 +209,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.blackLinearGradient.secondcolor,
     position: 'absolute',
     zIndex: 99,
-    // top: '3%',
     left: '37%',
     borderRadius: 33,
   },
@@ -237,22 +230,4 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingBottom: 140,
   },
-  // zContainer:{
-  //  marginVertical:'100%'
-  // }
-  // containerStyles:{
-  //   borderWidth: 2,
-  //   paddingHorizontal: 10,
-  //   backgroundColor: '#fff',
-  //   borderColor: 'blue',
-  //   borderRadius: 8,
-  // },
-  // labelStyles:{
-  //   backgroundColor: '#fff',
-  //   paddingHorizontal: 5,
-  // },
-  // inputStyles:{
-  //   color: 'blue',
-  //   paddingHorizontal: 10,
-  // }
 });

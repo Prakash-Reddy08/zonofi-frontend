@@ -6,11 +6,11 @@ export const useInput = () => {
   const checkValue = (
     text: string,
     mask: TextInputMaskOptionProp | undefined,
-    maskType: string,
+    maskType: string | undefined,
     setValue: (value: React.SetStateAction<string>) => void,
     onUnmaskedText: ((rawText: string) => void) | undefined,
     validationRules: ValidationRule[],
-    errorStrings:string[],
+    errorStrings:string[] | undefined,
     setError: React.Dispatch<React.SetStateAction<string>>,
     onValidate: ((isValid: boolean) => void) | undefined
   ) => {
@@ -40,12 +40,14 @@ export const useInput = () => {
       for (let i = 0; i < validationRules.length; i += 1) {
         if (errorStrings) {
           if (errorStrings?.length >= i)
+          //@ts-ignore
             checkResult = validationRules[i](text, errorStrings[i]);
           else checkResult = validationRules[i](text);
         } else checkResult = validationRules[i](text);
         if (!checkResult.success) {
           result.push(checkResult);
           if (checkResult.error) {
+            //@ts-ignore
             errorString.push(Strings[checkResult.error] || checkResult.error);
           }
         }

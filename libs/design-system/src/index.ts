@@ -1,4 +1,4 @@
-export * from './lib/gradient-text/gradient-text';
+export * from './lib/gradient-text/gradient-text'
 export * from './lib/floating-label-input/floating-label-input';
 export * from './lib/linear-gradient-card/linear-gradient-card';
 export * from './lib/zinput/zinput';

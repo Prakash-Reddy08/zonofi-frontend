@@ -1,26 +1,24 @@
 import React from 'react';
-import { ButtonVariants, ZButton } from '@zonofi/design-system';
-import { Button } from 'react-native';
-import NxWelcome from './nx-welcome';
+import { Button, Platform, Text, View } from 'react-native';
+import { LoginForm, OtpCardForm } from '@zonofi/auth-stack';
+import { Provider } from 'react-redux';
+import { persistor, store } from '@zonofi/store';
+import { PersistGate } from 'redux-persist/integration/react';
 
 export function App() {
   return (
-    <>
-     {/* <style type="text/css">{`
-        @font-face {
-          font-family: 'MaterialIcons';
-          src: url(${require('react-native-vector-icons/Fonts/MaterialIcons.ttf')}) format('truetype');
-        }
-        @font-face {
-          font-family: 'MaterialCommunityIcons';
-          src: url(${require('react-native-vector-icons/Fonts/MaterialCommunityIcons.ttf')}) format('truetype');
-        }
-      `}</style> */}
-      {/* <NxWelcome title="web-app" /> */}
-      {/* <Button title='Text' /> */}
-      <ZButton text='zbutton' variant={ButtonVariants.color_filled_action} />
-      <div />
-    </>
+    <Provider store={store}>
+      <PersistGate loading={null} persistor={persistor}>
+        <View style={{ backgroundColor: 'red' }}>
+          <Text style={{ fontFamily: 'mulishbold' }}>{'HEEL'}</Text>
+          <OtpCardForm
+            mobileNumber="8888888888"
+            otpCode="2046"
+            navigateToLoginScreen={() => {}}
+          />
+        </View>
+      </PersistGate>
+    </Provider>
   );
 }
 

@@ -1,6 +1,6 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { ROUTES, Strings } from '@zonofi/helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, fontConfig, GradientText, SVGS } from '@zonofi/design-system';
@@ -38,6 +38,9 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       </View>
 
       <View style={styles.gradientTextStyle}>
+        {
+          Platform.OS === 'web' ? <GradientTextWeb/> : 
+        
         <GradientText
           colors={[
             colors.textLinearGradientColor.firstColor,
@@ -50,7 +53,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           }}
         >
           Maxima Electrical Distributors
-        </GradientText>
+        </GradientText>}
       </View>
       <OtpCardForm
         mobileNumber={route.params.mobileNumber}

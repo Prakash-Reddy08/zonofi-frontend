@@ -15,11 +15,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import OTPInputView from '@twotalltotems/react-native-otp-input';
 import CountDown from 'react-native-countdown-component';
 
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
 import _ from 'lodash';
+import OtpInput from 'react-otp-input';
+import OTPInputView from '@twotalltotems/react-native-otp-input';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
@@ -66,12 +73,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.data.alertMessage) {
             if (userData.data.loginAttemptsLeftmessage) {
               setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
-              // userData?.reset();
+
             }
             if (userData.data.message) {
               setErrors([...errors, userData.data.message]);
               setIsValid(false);
-              // userData?.reset();
+          
             }
           } else {
             //navigation
@@ -79,7 +86,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
         }
       }
     }
-    console.log(userData);
   }, [userData]);
 
   useEffect(() => {
@@ -95,6 +101,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   };
 
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
+
   return (
     <View style={styles.container}>
       <View style={styles.alignCenter}>
@@ -121,6 +128,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.fourDigitTextStyle}>
             {Strings.FOUR_DIGIT_BELOW}
           </Text>
+
           <OTPInputView
             pinCount={4}
             autoFocusOnLoad
@@ -132,6 +140,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             codeInputFieldStyle={styles.otpInputBoxes}
             codeInputHighlightStyle={styles.otpInputBoxesFocusedStyles}
           />
+
           {!(errors.length > 0) &&
             (resendCodeEnabled ? (
               <TouchableOpacity
@@ -191,10 +200,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               ]
         }
         onPress={() => {
-          // if(mobileNumber)
-          !isOTPInputEmpty &&
-            isValid &&
-            createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
+          if (mobileNumber)
+            !isOTPInputEmpty &&
+              isValid &&
+              createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
         }}
       />
     </View>
@@ -208,6 +217,7 @@ const styles = StyleSheet.create({
   codeSentTextStyle: {
     color: colors.lightGrey.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    // fontFamily: 'Raleway',
     fontSize: 14,
     marginBottom: 6,
   },
