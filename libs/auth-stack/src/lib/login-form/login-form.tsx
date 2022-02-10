@@ -18,7 +18,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import { useLazySendOtpQuery } from '@zonofi/store';
 
@@ -27,10 +27,9 @@ export interface LoginFormProps {
   navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
 }
 
-const MASK_PATTERN = '9999999999'
+const MASK_PATTERN = '9999999999';
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
-  
 }) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
@@ -47,18 +46,28 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     }
   }, [response]);
 
-  useFocusEffect(
-    React.useCallback(() => {
-      setMobileNumber('')
-    }, [])
-  );
-  
+  const screenEffect = Platform.select({
+    native: () => {
+      useFocusEffect(
+        React.useCallback(() => {
+          setMobileNumber('');
+        }, [])
+      );
+    },
+    web: () => {
+      useEffect(() => {
+        setMobileNumber('');
+      }, []);
+    },
+  });
+
+  screenEffect && screenEffect()
 
   return (
     <View style={styles.container}>
       <View style={styles.buttonContainer}>
         <Text style={styles.primaryTextStyle}>
-         {Strings.ENTER_REGISTERTED_MOBILE}
+          {Strings.ENTER_REGISTERTED_MOBILE}
         </Text>
 
         <View style={styles.labelContentStyle}>
@@ -92,7 +101,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               status={checked ? 'checked' : 'unchecked'}
               onPress={() => {
                 setChecked(!checked);
-            
               }}
             />
             <Text style={styles.checkBoxStyling}>
@@ -140,7 +148,7 @@ const styles = StyleSheet.create({
     color: colors.containerColor.color,
   },
   termsConditionContainer: {
-    flexDirection: 'row'
+    flexDirection: 'row',
   },
   buttonContainer: {
     marginBottom: hp('7%'),

@@ -19,6 +19,7 @@ export function App() {
             otpCode="2046"
             navigateToLoginScreen={() => {}}
           />
+          <LoginForm navigateToOtpScreen={() => {}}/>
         </View>
       </PersistGate>
     </Provider>
