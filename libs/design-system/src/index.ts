@@ -3,7 +3,7 @@ export * from './lib/floating-label-input/floating-label-input';
 export * from './lib/linear-gradient-card/linear-gradient-card';
 export * from './lib/zinput/zinput';
 export * from './lib/zlabel-input/zlabel-input';
-export * from './lib/zbutton/zbutton';
+export * from './lib/button/button';
 export * from './lib/design-system';
 export * from './lib/colors/colors';
 export * from './lib/fonts/fonts';

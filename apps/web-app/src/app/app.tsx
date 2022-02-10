@@ -14,7 +14,6 @@ export function App() {
       <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <View style={{ backgroundColor: 'red' }}>
-          <Text style={{ fontFamily: 'mulishbold' }}>{'HEEL'}</Text>
           <OtpCardForm
             mobileNumber="8888888888"
             otpCode="2046"

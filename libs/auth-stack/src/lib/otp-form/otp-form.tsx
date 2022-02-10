@@ -2,7 +2,7 @@ import {
   ButtonVariants,
   colors,
   fontConfig,
-  ZButton,
+  Button,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -114,7 +114,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               {`+91 ${mobileNumber}`}
             </Text>
 
-            <ZButton
+            <Button
               variant="color_filled_action"
               text="EDIT"
               onPress={() => {
@@ -181,7 +181,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             })}
         </View>
       </View>
-      <ZButton
+      <Button
         text={
           Strings.CONTINUE[0].toLocaleUpperCase() +
           Strings.CONTINUE.slice(1).toLocaleLowerCase()

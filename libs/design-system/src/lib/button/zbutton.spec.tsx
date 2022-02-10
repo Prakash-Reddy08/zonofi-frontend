@@ -1,7 +1,7 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 
-import ZButton from './zbutton';
+import ZButton from './button';
 
 describe('ZButton', () => {
   it('should render successfully', () => {

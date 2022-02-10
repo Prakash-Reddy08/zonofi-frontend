@@ -2,7 +2,7 @@ import {
   ButtonVariants,
   colors,
   fontConfig,
-  ZButton,
+  Button,
   FloatingLabelInput,
 } from '@zonofi/design-system';
 import {
@@ -20,12 +20,7 @@ import {
 
 import { View, Text, StyleSheet } from 'react-native';
 import { Checkbox } from 'react-native-paper';
-// import { Checkbox } from 'react-native-elements';
-import ZLogin from 'zonofi/apps/native-app/src/assets/svgs/zono_login.svg';
-import { cacheKeys, useLazySendOtpQuery } from '@zonofi/store';
-// import Icon from '@zonofi/node_modules/tslib/package.json/react-native-vector-icons/FontAwesome';
-// import { StackNavigationProp } from '@react-navigation/stack';
-/* eslint-disable-next-line */
+import { useLazySendOtpQuery } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -101,17 +96,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               }}
             />
             <Text style={styles.checkBoxStyling}>
-              <Text style={[styles.acceptTextStyle]}>{`S `}</Text>
+              <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
               <Text style={styles.secondaryTextStyle}>
-                Terms &amp; Conditions 
+                {Strings.TERMS_CONDITION}
               </Text>
-              <Text style={styles.primaryTextStyle}> of Zono</Text>
+              <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
             </Text>
           </View>
         </View>
       </View>
 
-      <ZButton
+      <Button
         text={
           Strings.CONTINUE[0].toLocaleUpperCase() +
           Strings.CONTINUE.slice(1).toLocaleLowerCase()
