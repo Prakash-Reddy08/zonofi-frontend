@@ -249,7 +249,7 @@ const styles = StyleSheet.create({
   },
   otpInputContainer: {
     height: hp('10%'),
-    paddingHorizontal: wp('15%'),
+    paddingHorizontal: wp('10%'),
   },
   otpInputBoxes: {
     borderRadius: 10,
@@ -287,5 +287,5 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: wp('20%'),
   },
-  continueButton: { width: wp('90%') },
+  continueButton: { width: wp('90%'), marginBottom: hp(1) },
 });

@@ -15,3 +15,8 @@ export const ROUTES = {
     PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' 
 
 }
+
+export const WEBROUTES = {
+    LOGIN_SCREEN: '/login',
+    OTP_SCREEN: '/otp-verify'
+}
