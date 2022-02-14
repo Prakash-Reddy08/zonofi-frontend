@@ -22,6 +22,11 @@ function getCustomWebpackConfig(webpackConfig) {
         loader: require.resolve('file-loader'),
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
+      // {
+      //   test: /\.svg$/,
+      //   use: ['@svgr/webpack'],
+      // },
+      
       {
         test: /\.(js|jsx)$/,
         exclude: function (content) {

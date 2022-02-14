@@ -47,9 +47,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [isValid, setIsValid] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
 
-  const [createUser, userData] = useCreateUserMutation({
-    fixedCacheKey: cacheKeys.USER_AUTH,
-  });
+  const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
 
   useEffect(() => {
@@ -73,12 +71,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.data.alertMessage) {
             if (userData.data.loginAttemptsLeftmessage) {
               setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
-
             }
             if (userData.data.message) {
               setErrors([...errors, userData.data.message]);
               setIsValid(false);
-          
             }
           } else {
             //navigation
@@ -249,7 +245,7 @@ const styles = StyleSheet.create({
   },
   otpInputContainer: {
     height: hp('10%'),
-    paddingHorizontal: wp('15%'),
+    paddingHorizontal: wp('10%'),
   },
   otpInputBoxes: {
     borderRadius: 10,
@@ -287,5 +283,5 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: wp('20%'),
   },
-  continueButton: { width: wp('90%') },
+  continueButton: { width: wp('90%'), marginBottom: hp(1) },
 });

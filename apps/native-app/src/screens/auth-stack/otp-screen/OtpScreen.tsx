@@ -38,8 +38,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       </View>
 
       <View style={styles.gradientTextStyle}>
-        {
-          Platform.OS === 'web' ? <GradientTextWeb/> : 
+       
         
         <GradientText
           colors={[
@@ -53,7 +52,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
           }}
         >
           Maxima Electrical Distributors
-        </GradientText>}
+        </GradientText>
       </View>
       <OtpCardForm
         mobileNumber={route.params.mobileNumber}

@@ -200,19 +200,6 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
   },
   boxStyle: {
-    //   backgroundColor:colors.blackLinearGradient.firstcolor,
-    //   alignSelf:'center',
-    //   paddingRight:5,
-    //   borderStyle: 'solid',
     borderColor: colors.containerColor.color,
-    //   borderWidth: 1,
-    //   marginTop: 3,
-    //   alignSelf:'center',
-    //   justifyContent: 'space-between',
-    //   paddingHorizontal: 17,
-    //   paddingVertical: 6,
-    //   width: '100%',
-    //   borderRadius: 16,
-    //   flexDirection:'row'
   },
 });

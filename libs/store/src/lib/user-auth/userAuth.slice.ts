@@ -4,7 +4,7 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import { userApi, UserTokens } from '.';
+import { SendOtpResponse, userApi, UserTokens } from '.';
 import { RootState, UserAuthResponse } from './userAuth.interface';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
@@ -22,6 +22,7 @@ export interface UserauthState {
   error: string;
   token:string;
   refreshToken:string
+  otp?:string
 }
 
 export const userauthAdapter = createEntityAdapter<UserAuthResponse>({
@@ -76,6 +77,9 @@ export const userAuthSlice = createSlice({
         state.userData = initialUserauthState.userData,
         state.token = ''
         state.refreshToken = ''
+    },
+    saveOtp(state,action:PayloadAction<SendOtpResponse>){
+      state.otp = action.payload.otp.toString()
     }
   },
   extraReducers: (builder) => {
@@ -85,6 +89,12 @@ export const userAuthSlice = createSlice({
         userAuthSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.sendOtp.matchFulfilled,
+      (state,action) => {
+        userAuthSlice.caseReducers.saveOtp(state,action)
+      }
+    )
   },
 });
 
@@ -103,3 +113,5 @@ export const getRefreshToken = createSelector(getUserauthState,(state) => state.
 export const getUserData = createSelector(getUserauthState,(state) => state.userData)
 
 export const getIsAuthenticated = createSelector(getUserauthState,state => state.isAuthenticated)
+
+export const getOtp = createSelector(getUserauthState,state => state.otp)

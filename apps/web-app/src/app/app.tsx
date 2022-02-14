@@ -5,26 +5,18 @@ import { Provider } from 'react-redux';
 import { persistor, store } from '@zonofi/store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
-
+import { AppNavigator } from '../navigation';
 
 export function App() {
   return (
     <>
-    <style type="text/css">{fonts}</style>
+      <style type="text/css">{fonts}</style>
       <Provider store={store}>
-      <PersistGate loading={null} persistor={persistor}>
-        <View style={{ backgroundColor: 'red' }}>
-          <OtpCardForm
-            mobileNumber="8888888888"
-            otpCode="2046"
-            navigateToLoginScreen={() => {}}
-          />
-          <LoginForm navigateToOtpScreen={() => {}}/>
-        </View>
-      </PersistGate>
-    </Provider>
+        <PersistGate loading={null} persistor={persistor}>
+          <AppNavigator />
+        </PersistGate>
+      </Provider>
     </>
-    
   );
 }
 
