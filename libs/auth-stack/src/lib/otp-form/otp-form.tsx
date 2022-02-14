@@ -47,9 +47,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [isValid, setIsValid] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
 
-  const [createUser, userData] = useCreateUserMutation({
-    fixedCacheKey: cacheKeys.USER_AUTH,
-  });
+  const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
 
   useEffect(() => {
@@ -73,12 +71,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.data.alertMessage) {
             if (userData.data.loginAttemptsLeftmessage) {
               setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
-
             }
             if (userData.data.message) {
               setErrors([...errors, userData.data.message]);
               setIsValid(false);
-          
             }
           } else {
             //navigation

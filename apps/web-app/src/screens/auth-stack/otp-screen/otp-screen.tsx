@@ -7,13 +7,16 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { getOtp, store } from '@zonofi/store';
 
 interface OtpScreenProps {}
 
 export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const navigateToLoginScreen = () => {};
   const params = useParams();
-  const { otp, mobileNumber } = params;
+  const { mobileNumber } = params;
+  const otp = getOtp(store.getState())
+
   return (
     <LinearGradient
       colors={[

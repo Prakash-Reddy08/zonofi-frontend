@@ -12,7 +12,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
     const navigate = useNavigate()
     
   const navigateToOtpScreen = (otp:string,mobileNumber:string) => {
-      navigate(`${WEBROUTES.OTP_SCREEN}/${otp}/${mobileNumber}`)
+      navigate(`${WEBROUTES.OTP_SCREEN}/${mobileNumber}`)
   };
   return (
     <LinearGradient
