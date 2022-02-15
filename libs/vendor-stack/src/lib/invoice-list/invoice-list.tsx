@@ -1,6 +1,18 @@
-import { colors, HeadingTabs, ListItem, ZCard } from '@zonofi/design-system';
+import {
+  colors,
+  fontConfig,
+  HeadingTabs,
+  ListItem,
+  ZCard,
+} from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+  FlatList,
+} from 'react-native';
 import { ROUTES, Strings } from '@zonofi/helpers';
 import {
   Invoice,
@@ -54,35 +66,31 @@ const getWorkSpaceIdByType = (Type: string) => {
   return status;
 };
 
-const formatDate =(inputDate : Date) => {
-  var months: {[key: number]: string} = {
-    0: "Jan",
-    1: "Feb",
-    2: "Mar",
-    3: "Apr",
-    4: "May",
-    5: "Jun",
-    6: "Jul",
-    7: "Aug",
-    8: "Sep",
-    9: "Oct",
-    10: "Nov",
-    11: "Dec"
+const formatDate = (inputDate: Date) => {
+  var months: { [key: number]: string } = {
+    0: 'Jan',
+    1: 'Feb',
+    2: 'Mar',
+    3: 'Apr',
+    4: 'May',
+    5: 'Jun',
+    6: 'Jul',
+    7: 'Aug',
+    8: 'Sep',
+    9: 'Oct',
+    10: 'Nov',
+    11: 'Dec',
   };
   const d = new Date(inputDate);
-  const year = d.getFullYear()?.toString()?.substring(2,4);
+  const year = d.getFullYear()?.toString()?.substring(2, 4);
   const date = d.getDate();
   const monthIndex = d.getMonth();
   const monthName = months[monthIndex];
   const formatted = `${date} ${monthName} ${year}`;
   return formatted.toString();
-}
+};
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
-
-  
-
-
   const [headings, setHeadings] = useState([
     {
       tabName: 'unpaid',
@@ -99,16 +107,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
 
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
-
-  //   const{data, isLoading, isFetching, error}
-  //   = useGetInvoiceDetailsBySellerQuery({
-  //     pageNo: 1,
-  //     pageSize: 20,
-  //     status: getStatusByType(type),
-  //     buyerWorkspaceId:  getWorkSpaceIdByType(type),
-  //     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a'
-  // });
-  // console.warn(data, error)
 
   const [getInvoiceRequest, getInvoiceResponse] =
     useLazyGetInvoiceDetailsBySellerQuery();
@@ -132,9 +130,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
       value.tabName === selectedValue
         ? (value.selected = true)
         : (value.selected = false);
-      if (value.badge && value.tabName === selectedValue) {
-        value.badge = false;
-      }
     });
     setHeadings(tabs);
   };
@@ -142,32 +137,88 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      {getInvoiceResponse?.data?.invoices &&
-        getInvoiceResponse?.data?.invoices.map((value, index) => {
-          return (
-            <View key={index}>
-              <ListItem
-                leftUpper={formatDate(value?.invoiceDate)}
-                rightUpper={Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)}
-                leftLower={Number(value.invoiceAmount.toString()).toFixed(2)}
-                rightLower={Number(value.invoiceAmount.toString()).toFixed(2)}
-                rightUpperStyle={{
-                  color: value.invoiceAmount
-                    ? colors.zonoRed.color2
-                    : colors.zonoWhite.opacity80,
-                }}
-              />
-            </View>
-          );
-        })}
+      {getInvoiceResponse?.data?.invoices && (
+        <FlatList
+          data={getInvoiceResponse?.data?.invoices}
+          renderItem={renderItem}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={{ flexGrow: 1 }}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </ZCard>
   );
 };
+
+//@ts-ignore
+const renderItem = ({ item }) => (
+  <Item invoiceDate={item.invoiceDate} invoiceAmount={item.invoiceAmount} />
+);
+
+//@ts-ignore
+const Item = ({ invoiceDate, invoiceAmount }) => (
+  <>
+    <TouchableOpacity>
+      <View style={{ flexDirection: 'row', paddingVertical: hp('1%') }}>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.leftUpperStyle]}>{formatDate(invoiceDate)}</Text>
+          <Text style={[styles.leftLowerStyle]}>
+            {Number(invoiceAmount).toFixed(2)}
+          </Text>
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={[styles.rightUpperStyle]}>
+            {Strings.RUPEE_SIGN + Number(invoiceAmount).toFixed(2)}
+          </Text>
+          <Text style={[styles.rightLowerStyle]}>
+            {Number(invoiceAmount).toFixed(2)}
+          </Text>
+        </View>
+      </View>
+    </TouchableOpacity>
+    <View style={styles.HDivider} />
+  </>
+);
 
 const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
     marginVertical: hp('3%'),
-    width: wp('30%'),
+    width: wp('90%'),
+    flex: 1,
+  },
+  leftUpperStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontSize: 16,
+    color: colors.zonoWhite.opacity80,
+    paddingRight: wp('2%'),
+  },
+  leftLowerStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontSize: 14,
+    color: colors.zonoGrey.opacity80,
+    paddingRight: wp('2%'),
+  },
+  rightUpperStyle: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontSize: 16,
+    color: colors.zonoWhite.opacity80,
+    textAlign: 'right',
+  },
+  rightLowerStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontSize: 14,
+    color: colors.zonoWhite.opacity60,
+    textAlign: 'right',
+  },
+  HDivider: {
+    backgroundColor: colors.zonoWhite.opacity5,
+    width: '100%',
+    marginVertical: hp('1%'),
+    height: 1,
   },
 });

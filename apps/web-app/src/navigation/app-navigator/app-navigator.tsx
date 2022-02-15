@@ -8,10 +8,9 @@ import {
   useLocation,
   Outlet,
 } from 'react-router-dom';
-import { LoginScreen, OtpScreen } from '../../screens';
+import { LoginScreen, OtpScreen, VendorScreen } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 import { Text, View } from 'react-native';
-import { VendorScreen } from '../../screens/auth-stack/vendor-screen/vendor-screen';
 
 export const AppNavigator = () => {
   return (

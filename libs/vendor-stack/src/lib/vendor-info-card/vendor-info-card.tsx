@@ -3,8 +3,8 @@ import {
   ZCard,
   GradientText,
   fontConfig,
-  // ZButton,
   ButtonVariants,
+  Button,
 } from '@zonofi/design-system';
 
 import React from 'react';
@@ -14,7 +14,7 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
-import { Button } from '@zonofi/design-system';
+import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface VendorInfoCardProps {}
@@ -28,49 +28,54 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
   console.log(data, 'distrhhhhhhhhhhhhhhhhhhhhhhh');
 
   return (
-    <ZCard style={styles.cardStyle}>
-      <GradientText
-        colors={[
-          colors.textLinearGradient.firstcolor,
-          colors.textLinearGradient.secondcolor,
-          colors.textLinearGradient.thirdcolor,
-        ]}
-        size={20}
-      >
-        {data?.spaceName}
-      </GradientText>
-      <View style={styles.HDivider} />
-      <View style={{ flexDirection: 'row' }}>
-        <View style={{ flex: 2 }}>
-          <Text style={[styles.fontStyle, { color: 'green' }]}>
-            {data?.businessDetails.mobile}
-          </Text>
-          <Text style={[styles.fontStyle, { color: colors.zonoWhite.color }]}>
-            {data?.businessDetails?.gstin}
-          </Text>
+    <View style={styles.container}>
+      <ZCard style={styles.cardStyle}>
+        <GradientText
+          colors={[
+            colors.textLinearGradient.firstcolor,
+            colors.textLinearGradient.secondcolor,
+            colors.textLinearGradient.thirdcolor,
+          ]}
+          size={20}
+        >
+          {data?.spaceName}
+        </GradientText>
+        <View style={styles.HDivider} />
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ flex: 2 }}>
+            <Text style={[styles.fontStyle, { color: 'green' }]}>
+              {data?.businessDetails.mobile}
+            </Text>
+            <Text style={[styles.fontStyle, { color: colors.zonoWhite.color }]}>
+              {data?.businessDetails?.gstin}
+            </Text>
+          </View>
+          <View style={{ flex: 1 }} />
         </View>
-        <View style={{ flex: 1 }} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <Button
-          variant={ButtonVariants.color_filled_action}
-          text="edit"
-          onPress={() => console.log('edit')}
-          style={styles.editButtonStyle}
-          textStyle={styles.editButtonTextStyle}
-        />
-      </View>
-    </ZCard>
+        <View style={{ flex: 1 }}>
+          <Button
+            variant={ButtonVariants.color_filled_action}
+            text={Strings.EDIT.toLocaleUpperCase()}
+            onPress={() => console.log('edit')}
+            style={styles.editButtonStyle}
+            textStyle={styles.editButtonTextStyle}
+          />
+        </View>
+      </ZCard>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    marginHorizontal: wp('10%'),
+  },
   cardStyle: {
     justifyContent: 'center',
     flexDirection: 'row',
     marginVertical: hp('3%'),
-    width: wp('30%'),
-    backgroundColor: 'black'
+    backgroundColor: 'black',
+    width: wp('90%'),
   },
   HDivider: {
     backgroundColor: 'opacity50',
@@ -100,7 +105,6 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontSize: 10,
-    textTransform: 'uppercase',
   },
 });
 

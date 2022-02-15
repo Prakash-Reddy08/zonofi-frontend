@@ -54,8 +54,16 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               />
             ) : (
               <TouchableOpacity onPress={() => switchTabs(value.tabName)}>
-                <Text style={styles.headingTextStyle}>{value.tabName}</Text>
-                {/* {value.badge && <View style={styles.circle} />} */}
+                {value.badge ? (
+                  <View
+                    style={{ flexDirection: 'row', justifyContent: 'center' }}
+                  >
+                    <Text style={styles.headingTextStyle}>{value.tabName}</Text>
+                    <View style={styles.circle} />
+                  </View>
+                ) : (
+                  <Text style={styles.headingTextStyle}>{value.tabName}</Text>
+                )}
               </TouchableOpacity>
             )}
           </View>
@@ -70,7 +78,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBackgrounds.darkgrey,
     justifyContent: 'space-between',
     flexDirection: 'row',
-    flex: 1,
     padding: 10,
     borderRadius: 10,
     textAlignVertical: 'center',
@@ -87,14 +94,11 @@ const styles = StyleSheet.create({
     paddingTop: hp('1%'),
   },
   circle: {
-    right: 30,
-    top: 10,
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-    justifyContent: 'flex-end',
-    alignItems: 'flex-end',
+    marginTop: hp('1%'),
   },
 });
 

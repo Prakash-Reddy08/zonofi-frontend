@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity5,
     width: '100%',
-    marginVertical: hp('2%'),
+    marginVertical: hp('1%'),
     height: 1,
   },
 });
