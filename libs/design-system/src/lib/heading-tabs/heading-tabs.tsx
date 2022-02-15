@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   GestureResponderEvent,
 } from 'react-native';
-import { ButtonVariants, ZButton } from '../zbutton/zbutton';
+import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 
@@ -21,7 +21,7 @@ export interface HeadingTabsProps {
     selected?: boolean;
     badge?: boolean;
   }[];
-  switchTabs: (selectedValue : string) => void;
+  switchTabs: (selectedValue: string) => void;
 }
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
@@ -34,7 +34,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
         return (
           <View style={{ flex: 1 }} key={index}>
             {value.selected ? (
-              <ZButton
+              <Button
                 text={value.tabName}
                 variant={ButtonVariants.color_filled_action}
                 onPress={() => {
@@ -53,9 +53,9 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                 }}
               />
             ) : (
-              <TouchableOpacity onPress={ () => switchTabs(value.tabName)}>
+              <TouchableOpacity onPress={() => switchTabs(value.tabName)}>
                 <Text style={styles.headingTextStyle}>{value.tabName}</Text>
-                {value.badge && <View style={styles.circle} />}
+                {/* {value.badge && <View style={styles.circle} />} */}
               </TouchableOpacity>
             )}
           </View>

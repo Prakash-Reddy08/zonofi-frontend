@@ -1,11 +1,6 @@
 import React from 'react';
 import { Button as PaperButton, TouchableRipple } from 'react-native-paper';
-import {
-  Text,
-  StyleProp,
-  ViewStyle,
-  TextStyle,
-} from 'react-native';
+import { Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { colors, fontConfig } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
@@ -56,6 +51,7 @@ export const Button: React.FC<ButtonProps> = ({
             style={[
               { alignSelf: 'center', fontSize: 18, color: 'white' },
               fontConfig.default.mulishBold,
+              textStyle,
             ]}
           >
             {text}
@@ -86,6 +82,7 @@ export const Button: React.FC<ButtonProps> = ({
                 color: colors.zonoWhite.color,
               },
               fontConfig.default.mulishBold,
+              textStyle,
             ]}
           >
             {text}
@@ -98,7 +95,7 @@ export const Button: React.FC<ButtonProps> = ({
           colors={
             !_.isUndefined(gradientColors) ? gradientColors : ['black', 'white']
           }
-          style={[{ width: '100%', borderRadius: 16 },style]}
+          style={[{ width: '100%', borderRadius: 16 }, style]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
         >
@@ -110,9 +107,8 @@ export const Button: React.FC<ButtonProps> = ({
               {
                 paddingVertical: 14,
                 paddingHorizontal: 17,
-               
+
                 borderRadius: 10,
-         
               },
               style,
             ]}
@@ -122,7 +118,7 @@ export const Button: React.FC<ButtonProps> = ({
                 {
                   alignSelf: 'center',
                   fontSize: 18,
-                  
+
                   color: colors.zonoWhite.color,
                 },
                 fontConfig.default.mulishBold,
@@ -138,4 +134,3 @@ export const Button: React.FC<ButtonProps> = ({
       return <PaperButton>{text}</PaperButton>;
   }
 };
-

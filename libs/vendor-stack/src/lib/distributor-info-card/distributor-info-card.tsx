@@ -3,8 +3,8 @@ import {
   ZCard,
   GradientText,
   fontConfig,
-  // ZButton,
   ButtonVariants,
+  Button,
 } from '@zonofi/design-system';
 
 import React from 'react';
@@ -14,7 +14,6 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
-import { ZButton } from 'libs/design-system/src/lib/zbutton/zbutton';
 
 /* eslint-disable-next-line */
 export interface DistributorInfoCardProps {}
@@ -30,16 +29,16 @@ export const DistributorInfoCard: React.FC<DistributorInfoCardProps> = ({}) => {
     <ZCard style={styles.cardStyle}>
       <GradientText
         colors={[
-          colors.textLinearGradient.firstcolor,
-          colors.textLinearGradient.secondcolor,
-          // colors.textLinearGradient.thirdcolor,
+          colors.textLinearGradientColor.firstColor,
+          colors.textLinearGradientColor.secondColor,
+          colors.textLinearGradientColor.thirdColor,
         ]}
         size={20}
       >
         {data?.spaceName}
       </GradientText>
       <View style={styles.HDivider} />
-      <View style={{ flexDirection: 'row' }}>
+      <View style={{ flexDirection: 'row', paddingTop: hp('3%') }}>
         <View style={{ flex: 2 }}>
           <Text style={[styles.fontStyle, { color: 'green' }]}>
             {data?.businessDetails.mobile}
@@ -51,7 +50,7 @@ export const DistributorInfoCard: React.FC<DistributorInfoCardProps> = ({}) => {
         <View style={{ flex: 1 }} />
       </View>
       <View style={{ flex: 1 }}>
-        <ZButton
+        <Button
           variant={ButtonVariants.color_filled_action}
           text="edit"
           onPress={() => console.log('edit')}
@@ -68,6 +67,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'black',
     justifyContent: 'center',
     flexDirection: 'row',
+    marginVertical: hp('3%'),
+    width: wp('30%'),
   },
   HDivider: {
     backgroundColor: 'opacity50',
@@ -87,11 +88,9 @@ const styles = StyleSheet.create({
     right: 0,
     width: 'auto',
     borderRadius: 4,
-    paddingVertical: 5,
-    paddingHorizontal: 11,
-    borderColor: 'greyColor',
+    paddingVertical: hp('5%'),
+    paddingHorizontal: wp('5%'),
     backgroundColor: colors.buttoncolor.green,
-    borderWidth: 0.7,
   },
   editButtonTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,

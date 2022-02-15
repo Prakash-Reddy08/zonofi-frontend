@@ -22,7 +22,7 @@ import {
 import { View, Text, StyleSheet } from 'react-native';
 import { useGetInvoiceQuery } from '@zonofi/store';
 import { List } from 'react-native-paper';
-import { ZButton } from 'libs/design-system/src/lib/zbutton/zbutton';
+import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
 export interface OutstandingPaymentCardProps {}
@@ -37,7 +37,7 @@ export const OutstandingPaymentCard: React.FC<
     // buyerWorkspaceId: '$(buyerWorkspaceId)',
     // sellerWorkspaceId: '$(sellerWorkspaceId)',
   });
-  console.log(data, 'datttttttttttttttttttttttttttt')
+  console.log(data, 'datttttttttttttttttttttttttttt');
 
   return (
     <ZCard style={styles.cardStyle}>
@@ -56,16 +56,11 @@ export const OutstandingPaymentCard: React.FC<
       <View
         style={{
           flexDirection: 'row',
-          paddingBottom: wp('5%'),
+          paddingBottom: wp('2%'),
         }}
       >
         <View style={{ flex: 2 }}>
-          <Text
-            style={[
-              styles.fontStyleRegular,
-              styles.fontStyleRegular1,
-            ]}
-          >
+          <Text style={[styles.fontStyleRegular, styles.fontStyleRegular1]}>
             {Strings.RUPEE_SIGN}
             {data?.outStandingBalance}
             {/* {data?.outStandingBalance} */}
@@ -99,7 +94,12 @@ export const OutstandingPaymentCard: React.FC<
           </Text>
         </View>
       </View>
-      <View style={{ flexDirection: 'row', paddingTop: wp('5%') }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          paddingTop: wp('2%'),
+        }}
+      >
         <View style={{ flex: 2 }}>
           <Text
             style={[
@@ -114,7 +114,7 @@ export const OutstandingPaymentCard: React.FC<
           </Text>
         </View>
         <View style={{ flex: 1 }}>
-          <ZButton
+          <Button
             text={Strings.PAY_NOW.toLocaleUpperCase()}
             variant={ButtonVariants.gradient_filled_action}
             gradientColors={[
@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     flexDirection: 'row',
     backgroundColor: colors.cardBackgrounds.blue,
+    width: wp('30%'),
   },
   fontStyleRegular: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -158,7 +159,6 @@ const styles = StyleSheet.create({
     fontSize: 25,
     textTransform: 'uppercase',
   },
-
 });
 
 export default OutstandingPaymentCard;

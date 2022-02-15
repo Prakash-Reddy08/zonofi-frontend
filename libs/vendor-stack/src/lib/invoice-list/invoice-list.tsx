@@ -9,6 +9,10 @@ import {
 } from '@zonofi/store';
 import _ from 'lodash';
 import { BottomNavigation } from 'react-native-paper';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {}
@@ -135,5 +139,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
 const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
+    marginVertical: hp('3%'),
+    width: wp('30%'),
   },
 });

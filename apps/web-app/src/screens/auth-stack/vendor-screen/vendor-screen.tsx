@@ -1,4 +1,3 @@
-
 import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
@@ -12,13 +11,16 @@ import {
 } from 'react-native';
 import { persistor, store } from '@zonofi/store';
 import { colors, ZonoLogo } from '@zonofi/design-system';
-import { DistributorInfoCard, InvoiceList, OutstandingPaymentCard } from '@zonofi/vendor-stack';
+import {
+  DistributorInfoCard,
+  InvoiceList,
+  OutstandingPaymentCard,
+} from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
-    widthPercentageToDP as wp,
-    heightPercentageToDP as hp,
-  } from 'react-native-responsive-screen';
-
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 // export const GetWorkspaceDetails = () => {
 //   const { data } = useGetWorkSpaceDetailsByIdQuery(
@@ -37,40 +39,35 @@ interface VendorScreenProps {}
 export const VendorScreen: React.FC<VendorScreenProps> = () => {
   const { width } = useWindowDimensions();
 
-return (
-    // <LinearGradient
-    //   colors={[
-    //     colors.blackLinearGradient.firstcolor,
-    //     colors.blackLinearGradient.secondcolor,
-    //   ]}
-    //   style={{ alignItems: 'center', height: hp(100) }}
-    // >
-    //   <ZonoLogo align="row" />
-    //   <DistributorInfoCard />
-    //   <OutstandingPaymentCard />
-    //   <InvoiceList />
+  return (
+    <ScrollView style={[styles.parentScrollViewContainer, { width: width }]}>
+      <LinearGradient
+        colors={[
+          colors.blackLinearGradient.firstcolor,
+          colors.blackLinearGradient.secondcolor,
+        ]}
+        style={{ alignItems: 'center', height: '100%' }}
+      >
+        {/* <ZonoLogo align="row" /> */}
+        <DistributorInfoCard />
+        <OutstandingPaymentCard />
+        <InvoiceList />
+      </LinearGradient>
+    </ScrollView>
 
-
-    // </LinearGradient>
-
-
-    <>
-      <StatusBar barStyle="dark-content" />
-      <SafeAreaView>
-        <ScrollView
-          style={[styles.parentScrollViewContainer, { width: width }]}
-        >
-          <DistributorInfoCard />
-          <OutstandingPaymentCard  />
-          <InvoiceList />
-        </ScrollView>
-      </SafeAreaView>
-    </>
+    // <>
+    //   <StatusBar barStyle="dark-content" />
+    //   <SafeAreaView>
+    //       <DistributorInfoCard />
+    //       <OutstandingPaymentCard  />
+    //       <InvoiceList />
+    //   </SafeAreaView>
+    // </>
   );
-    }
-    const styles = StyleSheet.create({
-      parentScrollViewContainer: {
-        backgroundColor: colors.background.color,
-        height: '100%',
-      },
-    });
+};
+const styles = StyleSheet.create({
+  parentScrollViewContainer: {
+    backgroundColor: colors.background.color,
+    height: '100%',
+  },
+});

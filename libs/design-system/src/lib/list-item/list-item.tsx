@@ -12,7 +12,6 @@ import {
   StyleProp,
   TextStyle,
 } from 'react-native';
-import { ButtonVariants, ZButton } from '../zbutton/zbutton';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
@@ -42,7 +41,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   return (
     <>
       <TouchableOpacity>
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row', paddingVertical: hp('1%') }}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.leftUpperStyle, leftUpperStyle]}>
               {leftUpper}
@@ -72,12 +71,14 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 16,
     color: colors.zonoWhite.opacity80,
+    paddingRight: wp('2%'),
   },
   leftLowerStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoGrey.opacity80,
+    paddingRight: wp('2%'),
   },
   rightUpperStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -85,6 +86,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.zonoWhite.opacity80,
     textAlign: 'right',
+    // paddingLeft: wp('2%'),
   },
   rightLowerStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -92,6 +94,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.zonoWhite.opacity60,
     textAlign: 'right',
+    // paddingLeft: wp('2%'),
   },
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity5,

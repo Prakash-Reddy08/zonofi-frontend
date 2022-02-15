@@ -17,10 +17,10 @@ export const ZCard: React.FC<ZCardProps> = ({ style, children }) => {
     <Card
       style={[
         {
-          marginHorizontal: hp('2%'),
-          marginVertical: wp('2%'),
-          paddingVertical: wp('5%'),
-          paddingHorizontal: wp('5%'),
+          marginHorizontal: wp('2%'),
+          marginVertical: hp('2%'),
+          paddingVertical: hp('3%'),
+          paddingHorizontal: wp('3%'),
           borderRadius: 10,
           shadowColor: '#0000003B',
           shadowOffset: { width: 0, height: 4 },
