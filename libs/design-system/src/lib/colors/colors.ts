@@ -59,7 +59,11 @@ export const colors = {
     color: '#34353E'
   },
   zonoWhite: {
-      color: '#FFFFFF'
+    color: '#FFFFFF',
+    opacity5: 'rgba(255, 255, 255, 0.05)',
+    opacity50: 'rgba(255, 255, 255, 0.5)',
+    opacity60: 'rgba(255, 255, 255, 0.6)',
+    opacity80: 'rgba(255, 255, 255, 0.8)',
   },
   zono50OpacityWhite: {
     color: 'rgba(255, 255, 255, 0.5)'
@@ -69,7 +73,8 @@ export const colors = {
   },
   textLinearGradient: {
       firstcolor: '#FA8B8C',
-      secondcolor: '#A6DEFE'
+      secondcolor: '#A6DEFE',
+      thirdcolor: '#2B9AD9',
   },
   surface: {
     light: '#FFFFFF',
@@ -125,12 +130,36 @@ export const colors = {
     thirdColor: '#2B9AD9'
 
   },
+  zonoRed: {
+    color1: '#FF5851',
+    color2: 'rgba(255, 63, 63, 0.8)',
+    color3: '#D3393B',
+  },
+  zonoGrey: {
+    color: '#A2A3A5',
+    opacity80: 'rgba(162, 163, 165, 0.8)',
+  },
+  cardBackgrounds: {
+    black: '#000000',
+    grey: '#232630',
+    darkgrey: '#181A21',
+    blue: '#193040',
+  },
+  zonoBlack: {
+    color: '#000000',
+  },
   containerColor: {
     color: '#3A3A3A'
   },
   heroColor:{
     color:'#143055'
-  }
+  },
+  buttonBorderColor: {
+    greyColor: '#C7C7C7',
+  },
+  zonoGreen: {
+    color: '#00D689',
+  },
 };
 
 //   export const light = Object.keys(colors).reduce(

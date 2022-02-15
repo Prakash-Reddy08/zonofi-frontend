@@ -17,5 +17,11 @@
     "ENTER_REGISTERTED_MOBILE":"Enter your registered mobile number",
     "TERMS_CONDITION": "Terms & Condition",
     "I_ACCEPT": "I accept the",
-    "OF_ZONO": "Of Zono"
+    "OF_ZONO": "Of Zono",
+    "TOTAL_OUTSTANDING": "Total Outstanding",
+    "LOGIN": "Login",
+    "OTP": "otp",
+    "OVERDUE": "Overdue",
+    "RUPEE_SIGN": "\u20B9",
+    "ADD_INVOICE": "Add invoice"
 }
