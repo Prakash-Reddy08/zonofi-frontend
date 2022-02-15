@@ -8,6 +8,7 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import { colors, fontConfig } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';

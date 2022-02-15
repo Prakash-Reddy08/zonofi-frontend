@@ -12,9 +12,9 @@ import {
 import { persistor, store } from '@zonofi/store';
 import { colors, ZonoLogo } from '@zonofi/design-system';
 import {
-  DistributorInfoCard,
   InvoiceList,
   OutstandingPaymentCard,
+  VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -40,29 +40,32 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
   const { width } = useWindowDimensions();
 
   return (
-    <ScrollView style={[styles.parentScrollViewContainer, { width: width }]}>
-      <LinearGradient
-        colors={[
-          colors.blackLinearGradient.firstcolor,
-          colors.blackLinearGradient.secondcolor,
-        ]}
-        style={{ alignItems: 'center', height: '100%' }}
-      >
-        {/* <ZonoLogo align="row" /> */}
-        <DistributorInfoCard />
-        <OutstandingPaymentCard />
-        <InvoiceList />
-      </LinearGradient>
-    </ScrollView>
-
-    // <>
-    //   <StatusBar barStyle="dark-content" />
-    //   <SafeAreaView>
-    //       <DistributorInfoCard />
-    //       <OutstandingPaymentCard  />
-    //       <InvoiceList />
-    //   </SafeAreaView>
-    // </>
+    <>
+      {/* <StatusBar barStyle="dark-content" /> */}
+      {/* <SafeAreaView>
+        <ScrollView
+          style={[styles.parentScrollViewContainer, { width: width }]}
+        >
+          <VendorInfoCard />
+          <OutstandingPaymentCard />
+          <InvoiceList />
+        </ScrollView>
+      </SafeAreaView> */}
+      <ScrollView style={[styles.parentScrollViewContainer, { width: width }]}>
+        <LinearGradient
+          colors={[
+            colors.blackLinearGradient.firstcolor,
+            colors.blackLinearGradient.secondcolor,
+          ]}
+          style={{ alignItems: 'center', height: '100%' }}
+        >
+          {/* <ZonoLogo align="row" /> */}
+          <VendorInfoCard />
+          <OutstandingPaymentCard />
+          <InvoiceList />
+        </LinearGradient>
+      </ScrollView>
+    </>
   );
 };
 const styles = StyleSheet.create({

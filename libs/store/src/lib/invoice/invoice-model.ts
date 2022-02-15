@@ -2,6 +2,7 @@ export interface PartyAccountBook {
   outStandingBalance: string;
   buyerWorkspaceId: string;
   sellerWorkspaceId: string;
+  overDueAmount: number;
 }
 
 export interface BusinessDetails {
@@ -65,7 +66,7 @@ export interface Invoice {
   referenceInvoiceNumber: string;
   supTyp: string;
   invoiceDate: Date;
-  dueDate?: any;
+  dueDate?: Date;
   invoiceAmount: number;
   paidAmount: number;
   irn: string;
@@ -93,7 +94,8 @@ export interface PartyAccountBookRequest{
 export interface PartyAccountBookResponse{
   outStandingBalance : number,
   buyerWorkspaceId? : string,
-  sellerWorkspaceId?: string
+  sellerWorkspaceId?: string,
+  overDueAmount: number;
 }
 
 

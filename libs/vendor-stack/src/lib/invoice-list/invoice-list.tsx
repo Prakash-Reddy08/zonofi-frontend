@@ -54,7 +54,35 @@ const getWorkSpaceIdByType = (Type: string) => {
   return status;
 };
 
+const formatDate =(inputDate : Date) => {
+  var months: {[key: number]: string} = {
+    0: "Jan",
+    1: "Feb",
+    2: "Mar",
+    3: "Apr",
+    4: "May",
+    5: "Jun",
+    6: "Jul",
+    7: "Aug",
+    8: "Sep",
+    9: "Oct",
+    10: "Nov",
+    11: "Dec"
+  };
+  const d = new Date(inputDate);
+  const year = d.getFullYear()?.toString()?.substring(2,4);
+  const date = d.getDate();
+  const monthIndex = d.getMonth();
+  const monthName = months[monthIndex];
+  const formatted = `${date} ${monthName} ${year}`;
+  return formatted.toString();
+}
+
 export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
+
+  
+
+
   const [headings, setHeadings] = useState([
     {
       tabName: 'unpaid',
@@ -119,10 +147,10 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
           return (
             <View key={index}>
               <ListItem
-                leftUpper={new Date(value?.createdDate).toUTCString()}
-                rightUpper={Strings.RUPEE_SIGN + value?.invoiceAmount}
-                leftLower={value.invoiceAmount.toString()}
-                rightLower={value.invoiceAmount.toString()}
+                leftUpper={formatDate(value?.invoiceDate)}
+                rightUpper={Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)}
+                leftLower={Number(value.invoiceAmount.toString()).toFixed(2)}
+                rightLower={Number(value.invoiceAmount.toString()).toFixed(2)}
                 rightUpperStyle={{
                   color: value.invoiceAmount
                     ? colors.zonoRed.color2

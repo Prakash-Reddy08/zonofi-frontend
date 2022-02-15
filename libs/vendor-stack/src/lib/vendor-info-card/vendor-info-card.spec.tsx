@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import DistributorInfoCard from './distributor-info-card';
+import DistributorInfoCard from './vendor-info-card';
 
 describe('DistributorInfoCard', () => {
   it('should render successfully', () => {

@@ -89,8 +89,7 @@ export const OutstandingPaymentCard: React.FC<
             ]}
           >
             {Strings.RUPEE_SIGN}
-            {data?.overDueAmount}
-            {/* {data?.overDueAmount} */}
+            {Number(data?.overDueAmount).toFixed(2)}
           </Text>
         </View>
       </View>
@@ -107,6 +106,7 @@ export const OutstandingPaymentCard: React.FC<
               {
                 color: colors.zonoWhite.color,
                 fontSize: 16,
+                paddingRight: wp('2%')
               },
             ]}
           >
@@ -123,7 +123,7 @@ export const OutstandingPaymentCard: React.FC<
             ]}
             textStyle={{ fontSize: 12 }}
             onPress={() => {
-              console.log('pay');
+              console.log('HI  <<<<<<<<<<<<<<<<');
             }}
             style={{ borderColor: '#1F3447', borderWidth: 1 }}
           />
