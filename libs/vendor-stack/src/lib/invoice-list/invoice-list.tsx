@@ -90,17 +90,27 @@ const formatDate = (inputDate: Date) => {
   return formatted.toString();
 };
 
+export interface HeadingTabsProps {
+  tabName: string;
+  selected: boolean;
+  badge: boolean;
+}
+
 export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
-  const [headings, setHeadings] = useState([
+  const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
       tabName: 'unpaid',
-      selected: true,
+      selected: false,
+      badge: false,
     },
     {
       tabName: 'paid',
+      selected: true,
+      badge: false,
     },
     {
       tabName: 'new',
+      selected: false,
       badge: true,
     },
   ]);
@@ -152,18 +162,20 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
 
 //@ts-ignore
 const renderItem = ({ item }) => (
-  <Item invoiceDate={item.invoiceDate} invoiceAmount={item.invoiceAmount} />
+  <Item invoiceDate={item.invoiceDate}
+   invoiceAmount={item.invoiceAmount}
+   dueDate = {item.dueDate} />
 );
 
 //@ts-ignore
-const Item = ({ invoiceDate, invoiceAmount }) => (
+const Item = ({ invoiceDate, invoiceAmount, dueDate }) => (
   <>
     <TouchableOpacity>
       <View style={{ flexDirection: 'row', paddingVertical: hp('1%') }}>
         <View style={{ flex: 1 }}>
           <Text style={[styles.leftUpperStyle]}>{formatDate(invoiceDate)}</Text>
           <Text style={[styles.leftLowerStyle]}>
-            {Number(invoiceAmount).toFixed(2)}
+            { `Due ${ formatDate(dueDate)}` }
           </Text>
         </View>
         <View style={{ flex: 1 }}>
@@ -205,7 +217,7 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontSize: 16,
-    color: colors.zonoWhite.opacity80,
+    color: colors.zonoRed.color2,
     textAlign: 'right',
   },
   rightLowerStyle: {
