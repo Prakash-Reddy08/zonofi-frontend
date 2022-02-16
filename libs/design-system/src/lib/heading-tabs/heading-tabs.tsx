@@ -29,7 +29,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
           <View style={{ flex: 1 }} key={index}>
             {value.selected ? (
               <Button
-                text={value.tabName}
+                text={value.tabName.toLocaleUpperCase()}
                 variant={ButtonVariants.color_filled_action}
                 onPress={() => {
                   console.log(value.tabName);
@@ -86,8 +86,9 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     backgroundColor: colors.buttoncolor.green,
-    paddingVertical: hp('1%'),
+    paddingVertical: hp('2%'),
     borderRadius: 6,
+    paddingHorizontal: wp('3%'),
   },
   buttonTextStyle: {
     fontSize: 14,

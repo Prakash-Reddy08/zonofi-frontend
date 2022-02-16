@@ -79,17 +79,27 @@ const formatDate = (inputDate: Date) => {
   return formatted.toString();
 };
 
+export interface HeadingTabsProps {
+  tabName: string;
+  selected: boolean;
+  badge: boolean;
+}
+
 export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
-  const [headings, setHeadings] = useState([
+  const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
       tabName: 'unpaid',
-      selected: true,
+      selected: false,
+      badge: false,
     },
     {
       tabName: 'paid',
+      selected: true,
+      badge: false,
     },
     {
       tabName: 'new',
+      selected: false,
       badge: true,
     },
   ]);
@@ -177,7 +187,11 @@ const Item = ({ invoiceDate, invoiceAmount, dueDate }) => (
 const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
+    marginHorizontal: wp('2%'),
     marginVertical: hp('3%'),
+    paddingVertical: hp('3%'),
+    paddingHorizontal: wp('3%'),
+    borderRadius: 10,
     width: wp('90%'),
     flex: 1,
   },

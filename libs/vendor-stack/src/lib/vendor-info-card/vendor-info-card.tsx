@@ -71,7 +71,11 @@ const styles = StyleSheet.create({
   cardStyle: {
     justifyContent: 'center',
     flexDirection: 'row',
+    marginHorizontal: wp('2%'),
     marginVertical: hp('3%'),
+    paddingVertical: hp('3%'),
+    paddingHorizontal: wp('3%'),
+    borderRadius: 10,
     backgroundColor: 'black',
     width: wp('90%'),
   },

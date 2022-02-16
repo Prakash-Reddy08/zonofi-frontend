@@ -6,7 +6,10 @@ import {
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React from 'react';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { useGetInvoiceQuery } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
@@ -25,23 +28,19 @@ export const OutstandingPaymentCard: React.FC<
   return (
     <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
-        <Text style={[styles.fontStyleBold, styles.outstandingTextStyle]}>
+        <Text style={styles.outstandingTextStyle}>
           {Strings.TOTAL_OUTSTANDING}
         </Text>
         <View style={styles.sectionOneContainer}>
           <View style={styles.leftColumn}>
-            <Text
-              style={[styles.fontStyleRegular, styles.outstandingBalanceStyle]}
-            >
+            <Text style={styles.outstandingBalanceStyle}>
               {Strings.RUPEE_SIGN}
               {data?.outStandingBalance}
             </Text>
           </View>
           <View style={styles.rightColumn}>
-            <Text style={[styles.fontStyleMedium, styles.overDueTextStyle]}>
-              {Strings.OVERDUE}
-            </Text>
-            <Text style={[styles.fontStyleRegular, styles.overDueBalanceStyle]}>
+            <Text style={styles.overDueTextStyle}>{Strings.OVERDUE}</Text>
+            <Text style={styles.overDueBalanceStyle}>
               {Strings.RUPEE_SIGN}
               {Number(data?.overDueAmount).toFixed(2)}
             </Text>
@@ -49,7 +48,7 @@ export const OutstandingPaymentCard: React.FC<
         </View>
         <View style={styles.sectionTwoContainer}>
           <View style={styles.leftColumn}>
-            <Text style={[styles.fontStyleRegular, styles.messageStyle]}>
+            <Text style={styles.messageStyle}>
               Unlock {data?.outStandingBalance} coins with above payment.
             </Text>
           </View>
@@ -61,7 +60,7 @@ export const OutstandingPaymentCard: React.FC<
                 colors.teritiaryButtonBackgroundColor.firstcolor,
                 colors.teritiaryButtonBackgroundColor.secondcolor,
               ]}
-              textStyle={{ fontSize: 12 }}
+              textStyle={styles.buttonTextStyle}
               onPress={() => {
                 console.log('HI  <<<<<<<<<<<<<<<<');
               }}
@@ -83,6 +82,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     backgroundColor: colors.cardBackgrounds.blue,
     width: wp('90%'),
+    marginHorizontal: wp('2%'),
+    marginVertical: hp('2%'),
+    paddingVertical: hp('3%'),
+    paddingHorizontal: wp('3%'),
+    borderRadius: 10,
   },
   sectionOneContainer: {
     flexDirection: 'row',
@@ -92,38 +96,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: wp('2%'),
   },
-  leftColumn: { flex: 2 },
+  leftColumn: { flex: 2, flexDirection: 'row', flexWrap: 'wrap' },
   rightColumn: { flex: 1 },
-  fontStyleRegular: {
+  outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-  },
-  fontStyleBold: {
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textTransform: 'uppercase',
-  },
-  fontStyleMedium: {
-    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    textTransform: 'uppercase',
-  },
-  outstandingBalanceStyle: {
     color: colors.zonoWhite.color,
     fontSize: 25,
     textTransform: 'uppercase',
   },
   outstandingTextStyle: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    textTransform: 'uppercase',
     color: colors.zonoWhite.color,
     fontSize: 13,
     letterSpacing: 2,
   },
   overDueTextStyle: {
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
+    textTransform: 'uppercase',
     color: colors.zonoWhite.color,
     textAlign: 'right',
     fontSize: 12,
   },
   overDueBalanceStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: 'red',
     textAlign: 'right',
   },
@@ -136,6 +136,7 @@ const styles = StyleSheet.create({
     borderColor: colors.gradientButtonBorder.color,
     borderWidth: 1,
   },
+  buttonTextStyle: { fontSize: 12 },
 });
 
 export default OutstandingPaymentCard;

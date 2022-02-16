@@ -1,17 +1,9 @@
 import React from 'react';
 import { Button as PaperButton, TouchableRipple } from 'react-native-paper';
-import {
-  Text,
-  StyleProp,
-  ViewStyle,
-  TextStyle,
-  StyleSheet,
-} from 'react-native';
-
+import { Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { colors, fontConfig } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
-import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
 
 export enum ButtonVariants {
   outlined_action = 'outlined_action',
@@ -44,10 +36,22 @@ export const Button: React.FC<ButtonProps> = ({
           onPress={onPress}
           rippleColor={colors.rippleEffectColor.color}
           borderless
-          style={[styles.primaryBtnColor, style]}
+          style={[
+            {
+              paddingVertical: 17,
+              width: '100%',
+              borderColor: colors.primaryButtonBorderColor.color,
+              borderRadius: 16,
+              borderWidth: 1,
+            },
+            style,
+          ]}
         >
           <Text
-            style={[styles.textStyle, fontConfig.default.mulishBold, textStyle]}
+            style={[
+              { alignSelf: 'center', fontSize: 18, color: 'white' },
+              fontConfig.default.mulishBold,
+            ]}
           >
             {text}
           </Text>
@@ -59,10 +63,25 @@ export const Button: React.FC<ButtonProps> = ({
           onPress={onPress}
           rippleColor={colors.rippleEffectColor.color}
           borderless
-          style={[styles.ButtonVariantsFilled, style]}
+          style={[
+            {
+              paddingVertical: 14,
+              paddingHorizontal: 17,
+              backgroundColor: colors.secondaryButtonBackgroundColor.color,
+              borderRadius: 16,
+            },
+            style,
+          ]}
         >
           <Text
-            style={[styles.textStyle, fontConfig.default.mulishBold, textStyle]}
+            style={[
+              {
+                alignSelf: 'center',
+                fontSize: 10,
+                color: colors.zonoWhite.color,
+              },
+              fontConfig.default.mulishBold,
+            ]}
           >
             {text}
           </Text>
@@ -74,7 +93,7 @@ export const Button: React.FC<ButtonProps> = ({
           colors={
             !_.isUndefined(gradientColors) ? gradientColors : ['black', 'white']
           }
-          style={[styles.linearGradientStyle, style]}
+          style={[{ width: '100%', borderRadius: 16 }, style]}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
         >
@@ -82,11 +101,22 @@ export const Button: React.FC<ButtonProps> = ({
             onPress={onPress}
             rippleColor={colors.rippleEffectColor.color}
             borderless
-            style={[styles.touchableRippleChg, style]}
+            style={[
+              {
+                paddingVertical: 14,
+                paddingHorizontal: 17,
+                borderRadius: 10,
+              },
+              style,
+            ]}
           >
             <Text
               style={[
-                styles.textStyle,
+                {
+                  alignSelf: 'center',
+                  fontSize: 18,
+                  color: colors.zonoWhite.color,
+                },
                 fontConfig.default.mulishBold,
                 textStyle,
               ]}
@@ -100,30 +130,3 @@ export const Button: React.FC<ButtonProps> = ({
       return <PaperButton>{text}</PaperButton>;
   }
 };
-
-const styles = StyleSheet.create({
-  primaryBtnColor: {
-    paddingVertical: 17,
-    width: '100%',
-    borderColor: colors.primaryButtonBorderColor.color,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  ButtonVariantsFilled: {
-    paddingVertical: 14,
-    paddingHorizontal: 17,
-    backgroundColor: colors.secondaryButtonBackgroundColor.color,
-    borderRadius: 16,
-  },
-  textStyle: {
-    alignSelf: 'center',
-    fontSize: 18,
-    color: colors.zonoWhite.color,
-  },
-  touchableRippleChg: {
-    paddingVertical: 14,
-    paddingHorizontal: 17,
-    borderRadius: 16,
-  },
-  linearGradientStyle: { width: '100%', borderRadius: 16 },
-});
