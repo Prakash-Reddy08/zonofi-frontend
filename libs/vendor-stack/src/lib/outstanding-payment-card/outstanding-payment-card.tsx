@@ -20,88 +20,40 @@ export const OutstandingPaymentCard: React.FC<
   const { data, isLoading, error } = useGetInvoiceQuery({
     buyerWorkspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
-
-    // buyerWorkspaceId: '$(buyerWorkspaceId)',
-    // sellerWorkspaceId: '$(sellerWorkspaceId)',
   });
-  console.log(data, 'datttttttttttttttttttttttttttt');
 
   return (
     <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
-        <Text
-          style={[
-            styles.fontStyleBold,
-            {
-              color: colors.zonoWhite.color,
-              fontSize: 13,
-              letterSpacing: 2,
-            },
-          ]}
-        >
+        <Text style={[styles.fontStyleBold, styles.outstandingTextStyle]}>
           {Strings.TOTAL_OUTSTANDING}
         </Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingBottom: wp('2%'),
-          }}
-        >
-          <View style={{ flex: 2 }}>
-            <Text style={[styles.fontStyleRegular, styles.fontStyleRegular1]}>
+        <View style={styles.sectionOneContainer}>
+          <View style={styles.leftColumn}>
+            <Text
+              style={[styles.fontStyleRegular, styles.outstandingBalanceStyle]}
+            >
               {Strings.RUPEE_SIGN}
               {data?.outStandingBalance}
-              {/* {data?.outStandingBalance} */}
             </Text>
           </View>
-          <View style={{ flex: 1 }}>
-            <Text
-              style={[
-                styles.fontStyleMedium,
-                {
-                  color: colors.zonoWhite.color,
-                  textAlign: 'right',
-                  fontSize: 12,
-                },
-              ]}
-            >
+          <View style={styles.rightColumn}>
+            <Text style={[styles.fontStyleMedium, styles.overDueTextStyle]}>
               {Strings.OVERDUE}
             </Text>
-            <Text
-              style={[
-                styles.fontStyleRegular,
-                {
-                  color: 'red',
-                  textAlign: 'right',
-                },
-              ]}
-            >
+            <Text style={[styles.fontStyleRegular, styles.overDueBalanceStyle]}>
               {Strings.RUPEE_SIGN}
               {Number(data?.overDueAmount).toFixed(2)}
             </Text>
           </View>
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            paddingTop: wp('2%'),
-          }}
-        >
-          <View style={{ flex: 2 }}>
-            <Text
-              style={[
-                styles.fontStyleRegular,
-                {
-                  color: colors.zonoWhite.color,
-                  fontSize: 16,
-                  paddingRight: wp('2%'),
-                },
-              ]}
-            >
+        <View style={styles.sectionTwoContainer}>
+          <View style={styles.leftColumn}>
+            <Text style={[styles.fontStyleRegular, styles.messageStyle]}>
               Unlock {data?.outStandingBalance} coins with above payment.
             </Text>
           </View>
-          <View style={{ flex: 1 }}>
+          <View style={styles.rightColumn}>
             <Button
               text={Strings.PAY_NOW.toLocaleUpperCase()}
               variant={ButtonVariants.gradient_filled_action}
@@ -113,7 +65,7 @@ export const OutstandingPaymentCard: React.FC<
               onPress={() => {
                 console.log('HI  <<<<<<<<<<<<<<<<');
               }}
-              style={{ borderColor: '#1F3447', borderWidth: 1 }}
+              style={styles.buttonStyle}
             />
           </View>
         </View>
@@ -132,6 +84,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBackgrounds.blue,
     width: wp('90%'),
   },
+  sectionOneContainer: {
+    flexDirection: 'row',
+    paddingBottom: wp('2%'),
+  },
+  sectionTwoContainer: {
+    flexDirection: 'row',
+    paddingTop: wp('2%'),
+  },
+  leftColumn: { flex: 2 },
+  rightColumn: { flex: 1 },
   fontStyleRegular: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
@@ -146,10 +108,33 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdMedium.fontWeight,
     textTransform: 'uppercase',
   },
-  fontStyleRegular1: {
+  outstandingBalanceStyle: {
     color: colors.zonoWhite.color,
     fontSize: 25,
     textTransform: 'uppercase',
+  },
+  outstandingTextStyle: {
+    color: colors.zonoWhite.color,
+    fontSize: 13,
+    letterSpacing: 2,
+  },
+  overDueTextStyle: {
+    color: colors.zonoWhite.color,
+    textAlign: 'right',
+    fontSize: 12,
+  },
+  overDueBalanceStyle: {
+    color: 'red',
+    textAlign: 'right',
+  },
+  messageStyle: {
+    color: colors.zonoWhite.color,
+    fontSize: 16,
+    paddingRight: wp('2%'),
+  },
+  buttonStyle: {
+    borderColor: colors.gradientButtonBorder.color,
+    borderWidth: 1,
   },
 });
 

@@ -1,10 +1,4 @@
-import {
-  colors,
-  fontConfig,
-  HeadingTabs,
-  ListItem,
-  ZCard,
-} from '@zonofi/design-system';
+import { colors, fontConfig, HeadingTabs, ZCard } from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -13,14 +7,9 @@ import {
   Text,
   FlatList,
 } from 'react-native';
-import { ROUTES, Strings } from '@zonofi/helpers';
-import {
-  Invoice,
-  useGetInvoiceDetailsBySellerQuery,
-  useLazyGetInvoiceDetailsBySellerQuery,
-} from '@zonofi/store';
+import { Strings } from '@zonofi/helpers';
+import { useLazyGetInvoiceDetailsBySellerQuery } from '@zonofi/store';
 import _ from 'lodash';
-import { BottomNavigation } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -122,7 +111,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
       });
     }
   }, [type]);
-  console.warn(type);
 
   const changeTabs = (selectedValue: string) => {
     setType(selectedValue);
@@ -152,25 +140,31 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
 
 //@ts-ignore
 const renderItem = ({ item }) => (
-  <Item invoiceDate={item.invoiceDate} invoiceAmount={item.invoiceAmount} />
+  <Item
+    invoiceDate={item.invoiceDate}
+    invoiceAmount={item.invoiceAmount}
+    dueDate={item.dueDate}
+  />
 );
 
 //@ts-ignore
-const Item = ({ invoiceDate, invoiceAmount }) => (
+const Item = ({ invoiceDate, invoiceAmount, dueDate }) => (
   <>
     <TouchableOpacity>
-      <View style={{ flexDirection: 'row', paddingVertical: hp('1%') }}>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.leftUpperStyle]}>{formatDate(invoiceDate)}</Text>
-          <Text style={[styles.leftLowerStyle]}>
-            {Number(invoiceAmount).toFixed(2)}
+      <View style={styles.invoiceItemStyle}>
+        <View style={styles.columnStyle}>
+          <Text style={[styles.invoiceDateStyle]}>
+            {formatDate(invoiceDate)}
+          </Text>
+          <Text style={[styles.invoiceDueStyle]}>
+            {`Due ${formatDate(dueDate)}`}
           </Text>
         </View>
-        <View style={{ flex: 1 }}>
-          <Text style={[styles.rightUpperStyle]}>
+        <View style={styles.columnStyle}>
+          <Text style={[styles.invoiceAmountStyle]}>
             {Strings.RUPEE_SIGN + Number(invoiceAmount).toFixed(2)}
           </Text>
-          <Text style={[styles.rightLowerStyle]}>
+          <Text style={[styles.invoiceZcoinsStyle]}>
             {Number(invoiceAmount).toFixed(2)}
           </Text>
         </View>
@@ -187,28 +181,30 @@ const styles = StyleSheet.create({
     width: wp('90%'),
     flex: 1,
   },
-  leftUpperStyle: {
+  invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
+  columnStyle: { flex: 1 },
+  invoiceDateStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 16,
     color: colors.zonoWhite.opacity80,
     paddingRight: wp('2%'),
   },
-  leftLowerStyle: {
+  invoiceDueStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoGrey.opacity80,
     paddingRight: wp('2%'),
   },
-  rightUpperStyle: {
+  invoiceAmountStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontSize: 16,
-    color: colors.zonoWhite.opacity80,
+    color: colors.zonoRed.color2,
     textAlign: 'right',
   },
-  rightLowerStyle: {
+  invoiceZcoinsStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,

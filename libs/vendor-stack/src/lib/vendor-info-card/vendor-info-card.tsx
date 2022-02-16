@@ -25,8 +25,6 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
     'abc7a258-8f11-4d21-9e04-029bb985145e'
   );
 
-  console.log(data, 'distrhhhhhhhhhhhhhhhhhhhhhhh');
-
   return (
     <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
@@ -41,18 +39,18 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
           {data?.spaceName}
         </GradientText>
         <View style={styles.HDivider} />
-        <View style={{ flexDirection: 'row' }}>
-          <View style={{ flex: 2 }}>
-            <Text style={[styles.fontStyle, { color: 'green' }]}>
+        <View style={styles.infoContainer}>
+          <View style={styles.columnOne}>
+            <Text style={[styles.fontStyle, styles.businessMobile]}>
               {data?.businessDetails.mobile}
             </Text>
-            <Text style={[styles.fontStyle, { color: colors.zonoWhite.color }]}>
+            <Text style={[styles.fontStyle, styles.businessDetails]}>
               {data?.businessDetails?.gstin}
             </Text>
           </View>
-          <View style={{ flex: 1 }} />
+          <View style={styles.columnTwo} />
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={styles.columnTwo}>
           <Button
             variant={ButtonVariants.color_filled_action}
             text={Strings.EDIT.toLocaleUpperCase()}
@@ -97,7 +95,6 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingVertical: 5,
     paddingHorizontal: 11,
-    borderColor: 'greyColor',
     backgroundColor: colors.buttoncolor.green,
     borderWidth: 0.7,
   },
@@ -106,6 +103,11 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontSize: 10,
   },
+  businessMobile: { color: colors.zonoGreen.color },
+  businessDetails: { color: colors.zonoWhite.color },
+  infoContainer: { flexDirection: 'row' },
+  columnOne: { flex: 2 },
+  columnTwo: { flex: 1 },
 });
 
 export default VendorInfoCard;

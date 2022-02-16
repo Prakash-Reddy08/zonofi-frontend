@@ -1,4 +1,7 @@
-import { HomeStackParamList, VendorStackNavProps } from '../../../navigation/stack-param-list';
+import {
+  HomeStackParamList,
+  VendorStackNavProps,
+} from '../../../navigation/stack-param-list';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -39,9 +42,9 @@ export const GetWorkspaceDetails = () => {
   return data;
 };
 
-export const VendorScreen: React.FC<
-HomeStackParamList<'VendorScreen'>
-> = ({ navigation }) => {
+export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
+  navigation,
+}) => {
   const { width } = useWindowDimensions();
 
   return (
@@ -50,14 +53,25 @@ HomeStackParamList<'VendorScreen'>
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{
-        alignItems: 'center',
-        height: hp(100),
-      }}
+      style={styles.container}
     >
-      <VendorInfoCard />
-      <OutstandingPaymentCard />
-      <InvoiceList />
+      <ScrollView
+        contentContainerStyle={[styles.scrollContainer, { width: width }]}
+      >
+        <VendorInfoCard />
+        <OutstandingPaymentCard />
+        <InvoiceList />
+      </ScrollView>
     </LinearGradient>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+    height: hp(100),
+  },
+  scrollContainer: {
+    alignItems: 'center',
+  },
+});

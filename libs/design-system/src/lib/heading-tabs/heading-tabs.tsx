@@ -3,13 +3,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  GestureResponderEvent,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
@@ -40,24 +34,13 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                 onPress={() => {
                   console.log(value.tabName);
                 }}
-                style={{
-                  backgroundColor: colors.buttoncolor.green,
-                  paddingVertical: 10,
-                  borderRadius: 6,
-                }}
-                textStyle={{
-                  fontSize: 14,
-                  fontFamily: fontConfig.default.circularStdBold.fontFamily,
-                  fontWeight: fontConfig.default.circularStdBold.fontWeight,
-                  textTransform: 'uppercase',
-                }}
+                style={styles.buttonStyle}
+                textStyle={styles.buttonTextStyle}
               />
             ) : (
               <TouchableOpacity onPress={() => switchTabs(value.tabName)}>
                 {value.badge ? (
-                  <View
-                    style={{ flexDirection: 'row', justifyContent: 'center' }}
-                  >
+                  <View style={styles.tabStyle}>
                     <Text style={styles.headingTextStyle}>{value.tabName}</Text>
                     <View style={styles.circle} />
                   </View>
@@ -78,7 +61,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBackgrounds.darkgrey,
     justifyContent: 'space-between',
     flexDirection: 'row',
-    padding: 10,
+    paddingHorizontal: wp('1%'),
+    paddingVertical: hp('1%'),
     borderRadius: 10,
     textAlignVertical: 'center',
     marginBottom: hp('3%'),
@@ -100,6 +84,18 @@ const styles = StyleSheet.create({
     height: 6,
     marginTop: hp('1%'),
   },
+  buttonStyle: {
+    backgroundColor: colors.buttoncolor.green,
+    paddingVertical: hp('1%'),
+    borderRadius: 6,
+  },
+  buttonTextStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    textTransform: 'uppercase',
+  },
+  tabStyle: { flexDirection: 'row', justifyContent: 'center' },
 });
 
 export default HeadingTabs;
