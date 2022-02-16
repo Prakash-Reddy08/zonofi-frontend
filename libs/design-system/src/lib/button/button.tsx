@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button as PaperButton, TouchableRipple } from 'react-native-paper';
-import { Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import { Text, StyleProp, ViewStyle, TextStyle, StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
@@ -134,3 +134,39 @@ export const Button: React.FC<ButtonProps> = ({
       return <PaperButton>{text}</PaperButton>;
   }
 };
+
+const styles = StyleSheet.create({
+  primaryBtnColor: {
+    paddingVertical: 17,
+    width: '100%',
+    borderColor: colors.primaryButtonBorderColor.color,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  fontColorChg: {
+    alignSelf: 'center',
+    fontSize: 18,
+    color: 'white',
+  },
+  ButtonVariantsFilled: {
+    paddingVertical: 14,
+    paddingHorizontal: 17,
+    backgroundColor: colors.secondaryButtonBackgroundColor.color,
+    borderRadius: 16,
+  },
+  textConfigChg: {
+    alignSelf: 'center',
+    fontSize: 10,
+    color: colors.zonoWhite.color,
+  },
+  touchableRippleChg: {
+    paddingVertical: 14,
+    paddingHorizontal: 17,
+    borderRadius: 10,
+  },
+  touchableFontColr: {
+    alignSelf: 'center',
+    fontSize: 18,
+    color: colors.zonoWhite.color,
+  },
+});

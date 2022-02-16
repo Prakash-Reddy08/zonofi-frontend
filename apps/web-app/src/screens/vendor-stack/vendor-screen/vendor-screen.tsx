@@ -33,7 +33,7 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ alignItems: 'center', height: '100%' }}
+      style={{ alignItems: 'center', height: hp(100) }}
     >
       <VendorInfoCard />
       <OutstandingPaymentCard />
@@ -41,10 +41,3 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
     </LinearGradient>
   );
 };
-
-const styles = StyleSheet.create({
-  parentScrollViewContainer: {
-    backgroundColor: colors.background.color,
-    height: '100%',
-  },
-});
