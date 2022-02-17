@@ -26,29 +26,19 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
-          <View style={{ flex: 1 }} key={index}>
-            {value.selected ? (
-              <Button
-                text={value.tabName.toLocaleUpperCase()}
-                variant={ButtonVariants.color_filled_action}
-                onPress={() => {
-                  console.log(value.tabName);
-                }}
-                style={styles.buttonStyle}
-                textStyle={styles.buttonTextStyle}
-              />
-            ) : (
-              <TouchableOpacity onPress={() => switchTabs(value.tabName)}>
-                {value.badge ? (
-                  <View style={styles.tabStyle}>
-                    <Text style={styles.headingTextStyle}>{value.tabName}</Text>
-                    <View style={styles.circle} />
-                  </View>
-                ) : (
+          <View style={styles.container} key={index}>
+            <TouchableOpacity onPress={() => switchTabs(value.tabName)}>
+              {value.selected ? (
+                <Text style={[styles.headingSelected]}>{value.tabName}</Text>
+              ) : value.badge ? (
+                <View style={styles.tabStyle}>
                   <Text style={styles.headingTextStyle}>{value.tabName}</Text>
-                )}
-              </TouchableOpacity>
-            )}
+                  <View style={styles.circle} />
+                </View>
+              ) : (
+                <Text style={styles.headingTextStyle}>{value.tabName}</Text>
+              )}
+            </TouchableOpacity>
           </View>
         );
       })}
@@ -61,11 +51,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBackgrounds.darkgrey,
     justifyContent: 'space-between',
     flexDirection: 'row',
-    paddingHorizontal: wp('1%'),
-    paddingVertical: hp('1%'),
     borderRadius: 10,
     textAlignVertical: 'center',
     marginBottom: hp('3%'),
+    alignItems: 'center',
+  },
+  container: {
+    flex: 1,
+    paddingHorizontal: wp('2%'),
+    paddingVertical: hp('2%'),
   },
   headingTextStyle: {
     textAlign: 'center',
@@ -74,21 +68,33 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+  },
+  headingSelected: {
     letterSpacing: 2,
+    paddingBottom: hp('1%'),
     paddingTop: hp('1%'),
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    textTransform: 'uppercase',
+    color: colors.zonoWhite.color,
+    backgroundColor: colors.buttoncolor.green,
+    borderRadius: 6,
+    textAlign: 'center',
   },
   circle: {
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-    marginTop: hp('1%'),
   },
   buttonStyle: {
     backgroundColor: colors.buttoncolor.green,
-    paddingVertical: hp('2%'),
     borderRadius: 6,
-    paddingHorizontal: wp('3%'),
+    paddingVertical: hp('1%'),
+    paddingHorizontal: wp('2%'),
+    marginVertical: hp('1%'),
+    marginHorizontal: wp('2%'),
   },
   buttonTextStyle: {
     fontSize: 14,

@@ -18,45 +18,37 @@ import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ListItemProps {
-  leftUpper: string;
-  rightUpper: string;
-  leftLower: string;
-  rightLower: string;
-  leftUpperStyle?: StyleProp<TextStyle>;
-  leftLowerStyle?: StyleProp<TextStyle>;
-  rightUpperStyle?: StyleProp<TextStyle>;
-  rightLowerStyle?: StyleProp<TextStyle>;
+  date: string;
+  amount: string;
+  due: string;
+  zcoins: string;
+  dateStyle?: StyleProp<TextStyle>;
+  dueStyle?: StyleProp<TextStyle>;
+  amountStyle?: StyleProp<TextStyle>;
+  zcoinsStyle?: StyleProp<TextStyle>;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
-  leftUpper,
-  rightUpper,
-  leftLower,
-  rightLower,
-  leftUpperStyle,
-  rightUpperStyle,
-  leftLowerStyle,
-  rightLowerStyle,
+  date,
+  amount,
+  due,
+  zcoins,
+  dateStyle,
+  amountStyle,
+  dueStyle,
+  zcoinsStyle,
 }) => {
   return (
     <>
       <TouchableOpacity>
         <View style={{ flexDirection: 'row', paddingVertical: hp('1%') }}>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.leftUpperStyle, leftUpperStyle]}>
-              {leftUpper}
-            </Text>
-            <Text style={[styles.leftLowerStyle, leftLowerStyle]}>
-              {leftLower}
-            </Text>
+            <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[styles.rightUpperStyle, rightUpperStyle]}>
-              {rightUpper}
-            </Text>
-            <Text style={[styles.rightLowerStyle, rightLowerStyle]}>
-              {rightLower}
-            </Text>
+            <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+            <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
           </View>
         </View>
       </TouchableOpacity>
@@ -66,21 +58,21 @@ export const ListItem: React.FC<ListItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  leftUpperStyle: {
+  dateStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 16,
     color: colors.zonoWhite.opacity80,
     paddingRight: wp('2%'),
   },
-  leftLowerStyle: {
+  dueStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoGrey.opacity80,
     paddingRight: wp('2%'),
   },
-  rightUpperStyle: {
+  amountStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontSize: 16,
@@ -88,7 +80,7 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     // paddingLeft: wp('2%'),
   },
-  rightLowerStyle: {
+  zcoinsStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,

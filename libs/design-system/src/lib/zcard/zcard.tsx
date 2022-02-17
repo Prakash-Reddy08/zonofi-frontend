@@ -24,9 +24,6 @@ const styles = StyleSheet.create({
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
-    shadowColor: colors.cardShadow.color,
-    shadowOffset: { width: 0, height: 4 },
-    shadowRadius: 8,
   },
 });
 

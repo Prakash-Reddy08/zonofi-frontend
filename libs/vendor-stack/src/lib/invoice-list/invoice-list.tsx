@@ -1,12 +1,12 @@
-import { colors, fontConfig, HeadingTabs, ZCard } from '@zonofi/design-system';
-import React, { useEffect, useState } from 'react';
 import {
-  View,
-  StyleSheet,
-  TouchableOpacity,
-  Text,
-  FlatList,
-} from 'react-native';
+  colors,
+  fontConfig,
+  HeadingTabs,
+  ZCard,
+  ListItem,
+} from '@zonofi/design-system';
+import React, { useEffect, useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { Strings } from '@zonofi/helpers';
 import { useLazyGetInvoiceDetailsBySellerQuery } from '@zonofi/store';
 import _ from 'lodash';
@@ -135,54 +135,29 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      {getInvoiceResponse?.data?.invoices && (
-        <FlatList
-          data={getInvoiceResponse?.data?.invoices}
-          renderItem={renderItem}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={{ flexGrow: 1 }}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+      {getInvoiceResponse?.data?.invoices &&
+        getInvoiceResponse?.data?.invoices.map((value, index) => {
+          return (
+            <View key={index}>
+              <ListItem
+                date={formatDate(value?.invoiceDate)}
+                amount={
+                  Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
+                }
+                due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
+                zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
+                amountStyle={{
+                  color: value.invoiceAmount
+                    ? colors.zonoRed.color2
+                    : colors.zonoWhite.opacity80,
+                }}
+              />
+            </View>
+          );
+        })}
     </ZCard>
   );
 };
-
-//@ts-ignore
-const renderItem = ({ item }) => (
-  <Item
-    invoiceDate={item.invoiceDate}
-    invoiceAmount={item.invoiceAmount}
-    dueDate={item.dueDate}
-  />
-);
-
-//@ts-ignore
-const Item = ({ invoiceDate, invoiceAmount, dueDate }) => (
-  <>
-    <TouchableOpacity>
-      <View style={styles.invoiceItemStyle}>
-        <View style={styles.columnStyle}>
-          <Text style={[styles.invoiceDateStyle]}>
-            {formatDate(invoiceDate)}
-          </Text>
-          <Text style={[styles.invoiceDueStyle]}>
-            {`Due ${formatDate(dueDate)}`}
-          </Text>
-        </View>
-        <View style={styles.columnStyle}>
-          <Text style={[styles.invoiceAmountStyle]}>
-            {Strings.RUPEE_SIGN + Number(invoiceAmount).toFixed(2)}
-          </Text>
-          <Text style={[styles.invoiceZcoinsStyle]}>
-            {Number(invoiceAmount).toFixed(2)}
-          </Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-    <View style={styles.HDivider} />
-  </>
-);
 
 const styles = StyleSheet.create({
   cardStyle: {
@@ -192,6 +167,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
+    borderColor: 'transparent',
     width: wp('90%'),
     flex: 1,
   },

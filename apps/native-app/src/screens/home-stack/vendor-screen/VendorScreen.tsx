@@ -69,7 +69,6 @@ export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    height: hp(100),
   },
   scrollContainer: {
     alignItems: 'center',

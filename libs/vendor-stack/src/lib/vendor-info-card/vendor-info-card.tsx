@@ -78,6 +78,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: 'black',
     width: wp('90%'),
+    borderColor: 'transparent',
   },
   HDivider: {
     backgroundColor: 'opacity50',

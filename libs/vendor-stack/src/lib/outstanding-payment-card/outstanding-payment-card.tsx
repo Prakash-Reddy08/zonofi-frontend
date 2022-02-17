@@ -62,7 +62,7 @@ export const OutstandingPaymentCard: React.FC<
               ]}
               textStyle={styles.buttonTextStyle}
               onPress={() => {
-                console.log('HI  <<<<<<<<<<<<<<<<');
+                void {};
               }}
               style={styles.buttonStyle}
             />
@@ -87,6 +87,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
+    borderColor: 'transparent',
   },
   sectionOneContainer: {
     flexDirection: 'row',
@@ -96,7 +97,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingTop: wp('2%'),
   },
-  leftColumn: { flex: 2, flexDirection: 'row', flexWrap: 'wrap' },
+  leftColumn: { flex: 2 },
   rightColumn: { flex: 1 },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
