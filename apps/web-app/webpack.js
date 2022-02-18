@@ -35,7 +35,9 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-paper\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
             !/\/react-native-otp-input\//.test(content) && 
-            !/\/react-native-countdown-component\//.test(content)
+            !/\/react-native-countdown-component\//.test(content) &&
+            !/\/react-native-confirmation-code-field\//.test(content)
+            
           );
         },
         use: {
