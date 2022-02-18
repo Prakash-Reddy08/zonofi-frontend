@@ -16,6 +16,12 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import CountDown from 'react-native-countdown-component';
+import {
+  CodeField,
+  Cursor,
+  useBlurOnFulfill,
+  useClearByFocusCell,
+} from 'react-native-confirmation-code-field';
 
 import {
   View,
@@ -36,6 +42,7 @@ export interface OtpCardFormProps {
 }
 
 const THREE_MINUTES = 180;
+const CELL_COUNT = 4;
 
 export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   mobileNumber,
@@ -45,7 +52,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
-  const [errors, setErrors] = useState<string[]>([]);
+  const [error, setError] = useState('');
 
   const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
@@ -67,27 +74,27 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   useEffect(() => {
     if (userData) {
       if (userData.isSuccess) {
-        if (userData.data) {
-          if (userData.data.alertMessage) {
-            if (userData.data.loginAttemptsLeftmessage) {
-              setErrors([...errors, userData.data.loginAttemptsLeftmessage]);
-            }
-            if (userData.data.message) {
-              setErrors([...errors, userData.data.message]);
-              setIsValid(false);
-            }
-          } else {
-            //navigation
-          }
-        }
+       //navigation
+      }else if(userData.isError){
+        //@ts-ignore
+        setError(userData.error?.data?.error?.message)
+        setIsValid(false)
+      }else{
+
       }
     }
   }, [userData]);
 
+  console.log(error?.length > 0)
+
   useEffect(() => {
+    console.log(code);
     const codearr = code.split('');
+    console.log(codearr);
     if (codearr.length === 4) {
       setIsOTPInputEmpty(false);
+    } else {
+      setIsOTPInputEmpty(true);
     }
   }, [code]);
 
@@ -97,6 +104,17 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   };
 
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
+  const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
+  const [props, getCellOnLayoutHandler] = useClearByFocusCell({
+    value: code,
+    setValue: setCode,
+  });
+
+  const numberRegexCheck = (code: string) => {
+    const numbers = code.match(/\d+/g);
+    const validCode = Array.isArray(numbers) ? numbers.join('') : '';
+    return validCode;
+  };
 
   return (
     <View style={styles.container}>
@@ -124,20 +142,33 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.fourDigitTextStyle}>
             {Strings.FOUR_DIGIT_BELOW}
           </Text>
-
-          <OTPInputView
-            pinCount={4}
-            autoFocusOnLoad
-            onCodeChanged={(code) => {
-              setCode(code);
+          <CodeField
+            ref={ref}
+            {...props}
+            value={code}
+            onChangeText={(code) => {
+              setCode(numberRegexCheck(code));
             }}
-            style={styles.otpInputContainer}
-            code={code}
-            codeInputFieldStyle={styles.otpInputBoxes}
-            codeInputHighlightStyle={styles.otpInputBoxesFocusedStyles}
+            cellCount={CELL_COUNT}
+            rootStyle={styles.codeFieldRoot}
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
+            renderCell={({ index, symbol, isFocused }) => (
+              <Text
+                key={index}
+                style={[
+                  styles.cell,
+                  isFocused && styles.focusCell,
+                  { marginLeft: index === 0 ? 0 : 10 },
+                ]}
+                onLayout={getCellOnLayoutHandler(index)}
+              >
+                {symbol || (isFocused ? <Cursor /> : null)}
+              </Text>
+            )}
           />
 
-          {!(errors.length > 0) &&
+          {!(error?.length > 0) &&
             (resendCodeEnabled ? (
               <TouchableOpacity
                 onPress={() => {
@@ -167,14 +198,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             ))}
         </View>
         <View>
-          {errors.length > 0 &&
-            errors.map((value) => {
-              return (
-                <Text key={1} style={styles.errorText}>
-                  {errors}
-                </Text>
-              );
-            })}
+          {error?.length > 0 && (
+            <Text key={1} style={styles.errorText}>
+              {error}
+            </Text>
+          )}
         </View>
       </View>
       <Button
@@ -284,4 +312,22 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('20%'),
   },
   continueButton: { width: wp('90%'), marginBottom: hp(1) },
+  root: { flex: 1, padding: 20 },
+  title: { textAlign: 'center', fontSize: 30 },
+  codeFieldRoot: { marginVertical: wp('2%') },
+  cell: {
+    borderWidth: 1,
+    textAlign: 'center',
+    color: colors.zonoWhite.color,
+    borderRadius: 10,
+    height: 60,
+    width: 60,
+    borderColor: colors.darkGreyBorderColor.color,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontSize: 28,
+    paddingTop: 10,
+  },
+  focusCell: {
+    borderColor: colors.zonoWhite.color,
+  },
 });

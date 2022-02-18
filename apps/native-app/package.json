@@ -30,6 +30,8 @@
     "@reduxjs/toolkit": "*",
     "@react-native-masked-view/masked-view": "*",
     "@twotalltotems/react-native-otp-input": "*",
-    "react-native-countdown-component": "*"
+    "react-native-countdown-component": "*",
+    "react-otp-input": "*",
+    "react-native-confirmation-code-field": "*"
   }
 }
