@@ -12,4 +12,6 @@ export * from './lib/assets/index';
 export * from './lib/zcard/zcard';
 export * from './lib/heading-tabs/heading-tabs';
 export * from './lib/list-item/list-item'
+export * from './lib/options-button/options-button'
+export * from  './lib/progress-bar/progress-bar'
 // export * from './lib/zbutton/zbutton';

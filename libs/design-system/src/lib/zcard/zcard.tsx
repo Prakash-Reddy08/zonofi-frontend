@@ -24,6 +24,10 @@ const styles = StyleSheet.create({
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
+    // shadowColor: '#0000003B',
+    // shadowOffset: { width: 0, height: 4 },
+    // shadowRadius: 8,
+    borderColor:'transparent'
   },
 });
 

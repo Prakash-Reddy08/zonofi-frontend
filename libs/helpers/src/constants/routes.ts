@@ -19,5 +19,6 @@ export const ROUTES = {
 export const WEBROUTES = {
     LOGIN_SCREEN: '/login',
     OTP_SCREEN: '/otp-verify',
-    VENDOR_SCREEN: '/vendor'
+    VENDOR_SCREEN: '/vendor',
+    PAYMENT_SCREEN: '/payment'
 }

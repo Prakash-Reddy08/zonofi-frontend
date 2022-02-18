@@ -8,7 +8,7 @@ import {
   useLocation,
   Outlet,
 } from 'react-router-dom';
-import { LoginScreen, OtpScreen, VendorScreen } from '../../screens';
+import { LoginScreen, OtpScreen, VendorScreen, PaymentScreen} from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 import { Text, View } from 'react-native';
 
@@ -30,14 +30,15 @@ export const AppNavigator = () => {
               </View>
             }
           />
-          <Route
+          <Route path={WEBROUTES.PAYMENT_SCREEN} element={<PaymentScreen/>} />
+          {/* <Route
             path={'/invoice'}
             element={
               <View>
                 <Text>Invoice</Text>
               </View>
             }
-          />
+          /> */}
         </Route>
       </Routes>
     </BrowserRouter>
