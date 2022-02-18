@@ -12,64 +12,69 @@ export const colors = {
   },
   background: {
     // color: '#17191F',
-    color:'#21222B',
+    color: '#21222B',
     description: 'background color for pages, such as lists',
   },
   lightGrey: {
-    color: '#9295A5'
+    color: '#9295A5',
   },
   lightvioletLineargradient: {
-      firstcolor: 'rgba(163, 115, 190, 0.4)',
-      secondcolor: '#232630'
+    firstcolor: 'rgba(163, 115, 190, 0.4)',
+    secondcolor: '#232630',
   },
   purpleLinearGradient: {
-      firstcolor: '#7856DF',
-      secondcolor: '#2A00B0'
+    firstcolor: '#7856DF',
+    secondcolor: '#2A00B0',
   },
   pinkLinearGradient: {
-      firstcolor: '#9A71C3',
-      secondcolor: '#FF8787'
+    firstcolor: '#9A71C3',
+    secondcolor: '#FF8787',
   },
-  blackLinearGradient:{
-      firstcolor:'#21222B',
-      secondcolor:'#000000'
+  blackLinearGradient: {
+    firstcolor: '#21222B',
+    secondcolor: '#000000',
   },
   zonoRosePink: {
-      color: '#FFCBCB'
+    color: '#FFCBCB',
   },
   primaryButtonBorderColor: {
-      color: '#FFCBCB'
+    color: '#FFCBCB',
   },
   cardShadowColor: {
     // color: '#00000040'
-      color: '#000000'
+    color: '#000000',
   },
   secondaryButtonBackgroundColor: {
-      color: '#000000'
+    color: '#000000',
   },
   teritiaryButtonBackgroundColor: {
-      firstcolor: '#CA3438',
-      secondcolor: '#8645D8',
-      // thirdcolor: '#9932cc'
+    firstcolor: '#CA3438',
+    secondcolor: '#8645D8',
+    // thirdcolor: '#9932cc'
   },
   tertiaryInputBorderColor: {
-      color: '#C4C4C4'
+    color: '#C4C4C4',
   },
   darkGreyBorderColor: {
-    color: '#34353E'
+    color: '#34353E',
   },
   zonoWhite: {
-      color: '#FFFFFF'
+    color: '#FFFFFF',
+    opacity5: 'rgba(255, 255, 255, 0.05)',
+    opacity50: 'rgba(255, 255, 255, 0.5)',
+    opacity60: 'rgba(255, 255, 255, 0.6)',
+    opacity80: 'rgba(255, 255, 255, 0.8)',
   },
   zono50OpacityWhite: {
-    color: 'rgba(255, 255, 255, 0.5)'
+    color: 'rgba(255, 255, 255, 0.5)',
   },
   rippleEffectColor: {
-      color: '#FFFFFF'
+    color: '#FFFFFF',
   },
   textLinearGradient: {
-      firstcolor: '#FA8B8C',
-      secondcolor: '#A6DEFE'
+    firstcolor: '#FA8B8C',
+    secondcolor: '#A6DEFE',
+    thirdcolor: '#2B9AD9',
   },
   surface: {
     light: '#FFFFFF',
@@ -107,30 +112,59 @@ export const colors = {
     dark: '#F57C00',
     description: 'background color for badges',
   },
-  termscolor:{
-    green:'#64E6BA'
+  termscolor: {
+    green: '#64E6BA',
   },
-  buttoncolor:{
-    green:'#41A784'
+  buttoncolor: {
+    green: '#41A784',
   },
-  christmasBrightGreen:{
-    color:'#64E6BA'
+  christmasBrightGreen: {
+    color: '#64E6BA',
   },
   cardColor: {
-    color:'#21222B'
+    color: '#21222B',
   },
   textLinearGradientColor: {
-    firstColor:'#CC3334',
+    firstColor: '#CC3334',
     secondColor: '#8546DB',
-    thirdColor: '#2B9AD9'
-
+    thirdColor: '#2B9AD9',
+  },
+  zonoRed: {
+    color1: '#FF5851',
+    color2: 'rgba(255, 63, 63, 0.8)',
+    color3: '#D3393B',
+  },
+  zonoGrey: {
+    color: '#A2A3A5',
+    opacity80: 'rgba(162, 163, 165, 0.8)',
+  },
+  cardBackgrounds: {
+    black: '#000000',
+    grey: '#232630',
+    darkgrey: '#181A21',
+    blue: '#193040',
+  },
+  zonoBlack: {
+    color: '#000000',
   },
   containerColor: {
-    color: '#3A3A3A'
+    color: '#3A3A3A',
   },
-  heroColor:{
-    color:'#143055'
-  }
+  heroColor: {
+    color: '#143055',
+  },
+  buttonBorderColor: {
+    greyColor: '#C7C7C7',
+  },
+  zonoGreen: {
+    color: '#00D689',
+  },
+  cardShadow: {
+    color: '#0000003B',
+  },
+  gradientButtonBorder: {
+    color: '#1F3447',
+  },
 };
 
 //   export const light = Object.keys(colors).reduce(
