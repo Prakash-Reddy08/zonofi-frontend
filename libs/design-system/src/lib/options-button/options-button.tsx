@@ -61,7 +61,6 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                   <Text
                     style={[
                       styles.optionText,
-                      { textAlign: 'left' },
                       item.dataValue.toString() === value
                         ? styles.selectedTextStyle
                         : styles.unselectedTextStyle,
