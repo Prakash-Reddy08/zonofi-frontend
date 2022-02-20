@@ -54,14 +54,14 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
             <OptionsButton
               data={data}
               prefix={Strings.RUPEE_SIGN}
-              optionWidth={wp('48%')}
+              optionWidth={wp('45%')}
               // optionWidth={'48%'}
               value={userOption}
               setValue={setUserOption}
               style={{
                 paddingVertical: hp('1%'),
                 justifyContent: 'center',
-                // alignContent:'flex-start'
+                alignContent:'flex-start'
                 // marginHorizontal: hp('3%')
               }}
               optionStyle={{
@@ -127,7 +127,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
             style={{
               borderColor: colors.containerColor.color,
               alignSelf: 'center',
-              width: wp('96%'),
+              width: wp('90%'),
             }}
           />
         ) : (
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.labelColor.grey,
     paddingVertical: hp('1%'),
-    paddingLeft: wp('2%'),
+    paddingLeft: wp('5%'),
     letterSpacing: 2,
   },
   textStyle: {

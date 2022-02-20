@@ -43,8 +43,15 @@ export const PaymentScreen: React.FC = () => {
     },
   ];
   return (
-    <ScrollView style={styles.parentScrollViewContainer}>
+    <ScrollView >
       {/* <View style={styles.container}> */}
+      <LinearGradient
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+      style={{ alignItems: 'center', height: hp(100) }}
+    >
       <PaymentForm data={data} distributorName={distubutor} />
       <PaymentInfoCards info={info} />
       <View style={styles.buttonStyle}>
@@ -59,16 +66,17 @@ export const PaymentScreen: React.FC = () => {
           ]}
         />
       </View>
+      </LinearGradient>
       {/* </View> */}
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  parentScrollViewContainer: {
-    backgroundColor: colors.background.color,
-    height: hp(100),
-  },
+  // parentScrollViewContainer: {
+  //   backgroundColor: colors.background.color,
+  //   height: hp(100),
+  // },
   // container: {
   //   marginHorizontal: wp('5%'),
   //   marginVertical: hp('4%'),
@@ -82,7 +90,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
     marginTop: hp('18%'),
-    width: wp('95%'),
+    width: wp('90%'),
     alignSelf: 'center',
     // marginLeft:hp('4%')
   },

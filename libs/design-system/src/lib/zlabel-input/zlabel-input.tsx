@@ -90,7 +90,7 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
   switch (variant) {
     case LabelInputVariants.label_inside:
       return (
-        // <View>
+        <View>
           <View
             style={[
               {
@@ -102,6 +102,7 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
                 borderRadius: 10,
                 borderStyle: 'solid',
                 borderColor: colors.tertiaryInputBorderColor.color,
+                // borderColor:'transparent',
                 borderWidth: 1,
                 marginTop: 3,
               },
@@ -124,7 +125,7 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
                 justifyContent: 'space-between',
               }}
             >
-              {/* <View style={{ width: '80%', flexDirection: 'row' }}>
+              <View style={{ width: '80%', flexDirection: 'row' }}>
                 {prefixText && (
                   <Text
                     style={[
@@ -135,10 +136,10 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
                   >
                     {prefixText}
                   </Text>
-                )} */}
+                )}
 
                 <TextInput
-                  // placeholder={placeholder}
+                  placeholder={placeholder}
                   value={value}
                   maxLength={maxLength}
                   keyboardType={keyboardType}
@@ -160,9 +161,9 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
                     );
                   }}
                 />
-              {/* </View> */}
+              </View>
 
-              {/* <TouchableOpacity
+              <TouchableOpacity
                 disabled={!isValid}
                 onPress={() => {
                   if (!_.isUndefined(actionTextPress)) {
@@ -185,10 +186,10 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
                 >
                   {actionText}
                 </Text>
-              </TouchableOpacity> */}
+              </TouchableOpacity>
             </View>
-          {/* </View> */}
-          {/* {errors.length > 0 && (
+          </View>
+          {errors.length > 0 && (
             <Text
               style={[
                 styles.textFontStyle,
@@ -196,8 +197,8 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
               ]}
             >
               {errors}
-            </Text> */}
-          {/* )} */}
+            </Text> 
+           )}
         </View>
       );
     default:

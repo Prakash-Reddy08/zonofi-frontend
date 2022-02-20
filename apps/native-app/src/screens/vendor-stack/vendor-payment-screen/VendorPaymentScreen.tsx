@@ -10,6 +10,7 @@ import {
 
 import { PaymentForm, PaymentInfoCards } from '@zonofi/payment-stack';
 import { ScrollView } from 'react-native-gesture-handler';
+import { LinearGradient } from 'react-native-linear-gradient';
 
 export const VendorPaymentScreen: React.FC<
   VendorStackNavProps<'VendorPaymentScreen'>
@@ -40,9 +41,16 @@ export const VendorPaymentScreen: React.FC<
   ];
   return (
     <ScrollView style={styles.parentScrollViewContainer}>
+      {/* <LinearGradient
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+      style={{ alignItems: 'center', height: hp(100) }}
+    > */}
       <View style={styles.container}>
         <PaymentForm data={data} distributorName={distubutor} />
-        <PaymentInfoCards info={info} style={styles.infoCardsStyle} />
+        <PaymentInfoCards info={info} style={styles.infoCardsStyle}/>
         <View style={styles.buttonStyle}>
           <Button
             variant={ButtonVariants.gradient_filled_action}
@@ -56,6 +64,7 @@ export const VendorPaymentScreen: React.FC<
           />
         </View>
       </View>
+      {/* </LinearGradient> */}
     </ScrollView>
   );
 };

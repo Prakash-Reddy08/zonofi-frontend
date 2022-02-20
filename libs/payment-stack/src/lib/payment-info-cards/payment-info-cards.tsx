@@ -66,12 +66,12 @@ const styles = StyleSheet.create({
   outerContainer: {
     backgroundColor: colors.cardBackgrounds.grey,
     margin: 0,
-    paddingHorizontal: wp('1%'),
+    paddingHorizontal: wp('2%'),
     // paddingHorizontal:'2%',
     marginTop: hp('5%'),
     paddingVertical: hp('3%'),
     borderColor: 'transparent',
-    marginHorizontal: wp('2%'),
+    // marginHorizontal: wp('2%'),
   },
   innerContainer: {
     backgroundColor: colors.cardBackgrounds.grey40Opacity,

@@ -8,7 +8,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { IconButton, ToggleButton } from 'react-native-paper';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp,heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 
@@ -46,7 +46,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
       onValueChange={(value) => setValue(value)}
       value={value}
       style={[
-        { justifyContent: 'flex-start', width: widthPercentageToDP('100%') },
+        { justifyContent: 'flex-start', width: wp('100%') },
         style,
       ]}
     >
@@ -83,9 +83,9 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             )}
             value={item.dataValue.toString()}
             style={[
-              item.dataValue.toString() === value
-                ? styles.selectedButton
-                : styles.unselectedButton,
+              // item.dataValue.toString() === value
+              //   ? styles.selectedButton
+              //   : styles.unselectedButton,
               { width: optionWidth, height: optionHeight },
               optionStyle,
               // {paddingLeft: index===0?0:widthPercentageToDP('20%')}
@@ -100,7 +100,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 
 const styles = StyleSheet.create({
   optionButton: {
-    // padding: 10,
+    padding: 10,
     borderWidth: 1,
     borderRadius: 10,
     // margin: 5,
@@ -119,6 +119,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 12,
     color: colors.zonoWhite.color,
+    paddingTop:hp('1%')
     // textAlign:'left',
     // justifyContent:'flex-start'
   },
@@ -126,16 +127,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    // paddingTop:hp('1%')
     // textAlign:'left',
     // justifyContent:'flex-start'
   },
   unselectedTextStyle: {
     color: colors.zonoGrey.color,
+    paddingTop:hp('0.5%')
     // alignSelf:'flex-start',
     // textAlign:'left'
   },
   selectedTextStyle: {
     color: colors.zonoWhite.color,
+    paddingTop:hp('0.5%')
     // textAlign:'left',
     // alignItems:'flex-start'
   },
