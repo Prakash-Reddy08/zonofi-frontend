@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
   //   // shadowRadius: 8,
   //   borderColor:'transparent'
   // },
-  cardStyle:{
+  cardStyle: {
     marginHorizontal: wp('2%'),
     marginVertical: hp('2%'),
     paddingVertical: hp('2%'),
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
     shadowColor: '#0000003B',
     shadowOffset: { width: 0, height: 4 },
     shadowRadius: 8,
-  }
+  },
 });
 
 export default ZCard;

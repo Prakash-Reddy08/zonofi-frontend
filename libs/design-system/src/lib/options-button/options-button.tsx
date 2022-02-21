@@ -8,7 +8,10 @@ import {
   TextStyle,
 } from 'react-native';
 import { IconButton, ToggleButton } from 'react-native-paper';
-import { widthPercentageToDP as wp,heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 
@@ -45,10 +48,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
     <ToggleButton.Row
       onValueChange={(value) => setValue(value)}
       value={value}
-      style={[
-        { justifyContent: 'flex-start', width: wp('100%') },
-        style,
-      ]}
+      style={[{ justifyContent: 'flex-start', width: wp('100%') }, style]}
     >
       {data.map((item, index) => {
         return (
@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 12,
     color: colors.zonoWhite.color,
-    paddingTop:hp('1%')
+    paddingTop: hp('1%'),
     // textAlign:'left',
     // justifyContent:'flex-start'
   },
@@ -133,13 +133,13 @@ const styles = StyleSheet.create({
   },
   unselectedTextStyle: {
     color: colors.zonoGrey.color,
-    paddingTop:hp('0.5%')
+    paddingTop: hp('0.5%'),
     // alignSelf:'flex-start',
     // textAlign:'left'
   },
   selectedTextStyle: {
     color: colors.zonoWhite.color,
-    paddingTop:hp('0.5%')
+    paddingTop: hp('0.5%'),
     // textAlign:'left',
     // alignItems:'flex-start'
   },

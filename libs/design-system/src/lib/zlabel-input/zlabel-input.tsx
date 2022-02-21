@@ -318,9 +318,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
   },
-  // inputStyle:{
-  //   width: '50%'
-  // }
+  inputStyle: {
+    width: '50%',
+  },
 });
 
 export default ZlabelInput;

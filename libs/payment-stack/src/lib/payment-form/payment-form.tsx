@@ -61,7 +61,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
               style={{
                 paddingVertical: hp('1%'),
                 justifyContent: 'center',
-                alignContent:'flex-start'
+                alignContent: 'flex-start',
                 // marginHorizontal: hp('3%')
               }}
               optionStyle={{
