@@ -145,7 +145,7 @@ export const colors = {
     darkgrey: '#181A21',
     blue: '#193040',
     darkerGrey: '#0000004F',
-    grey40Opacity: 'rgba(58, 62, 75, 0.4)',
+    grey40Opacity: 'rgba(58, 62, 75,0.4)',
   },
   zonoBlack: {
     color: '#000000',

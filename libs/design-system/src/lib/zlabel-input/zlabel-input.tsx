@@ -197,8 +197,8 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
               ]}
             >
               {errors}
-            </Text> 
-           )}
+            </Text>
+          )}
         </View>
       );
     default:
