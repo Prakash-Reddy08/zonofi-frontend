@@ -71,7 +71,8 @@ const styles = StyleSheet.create({
     marginTop: hp('5%'),
     paddingVertical: hp('3%'),
     borderColor: 'transparent',
-    // marginHorizontal: wp('2%'),
+    marginHorizontal: wp('2%'),
+    width:wp('90%')
   },
   innerContainer: {
     backgroundColor: colors.cardBackgrounds.grey40Opacity,
