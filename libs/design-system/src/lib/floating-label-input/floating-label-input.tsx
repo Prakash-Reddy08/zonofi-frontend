@@ -5,7 +5,6 @@ import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
 import {
   InputKeyboardType,
-  onlyDigits,
   ValidationRule,
   useInput,
   Strings,
@@ -73,23 +72,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   };
   return (
     <View>
-      <View
-        style={{
-          flexDirection: 'row',
-          // alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: 6,
-          // paddingVertical: 4,
-          width: '100%',
-          borderRadius: 10,
-          borderStyle: 'solid',
-          borderColor: colors.containerColor.color,
-          borderWidth: 1,
-          marginTop: 3,
-          alignSelf: 'center',
-        }}
-      >
-        
+      <View style={styles.floatingLabelView}>
         <View
           style={{
             width: '100%',
@@ -98,32 +81,23 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          { prefixText && prefixText?.length > 0 && (
+          { (!_.isUndefined(prefixText)) && prefixText?.length > 0 && (
             <Text
               style={[
                 styles.inputFontStyle,
                 prefixTextStyle,
-                {
-                  alignSelf: 'center',
-                  marginRight: 1,
-                  marginBottom: 2,
-                  alignItems: 'center',
-                },
+                styles.labelPrefixStyle,
               ]}
             >
               {prefixText}
             </Text>
-          )}
+          )} */}
           <TextInput
-            //   Style={styles.boxStyle}
-            // mode="flat"
-            // mode='outlined'
             label={
               <Text style={[styles.inputFontStyle]}>
                 {Strings.MOBILE_NUMBER}
               </Text>
             }
-           
             theme={{
               colors: {
                 primary: 'transparent',
@@ -131,14 +105,12 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 accent: 'transparent',
                 background: 'transparent',
                 placeholder: 'rgba(255, 255, 255, 0.5)',
-                
               },
               fonts: {
-                regular: styles.inputFontStyle
-              }
+                regular: styles.inputFontStyle,
+              },
             }}
             placeholder={placeholder}
-            //   selectionColor='#3A3A3A'
             value={value}
             maxLength={maxLength}
             keyboardType={keyboardType}
@@ -183,11 +155,28 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
 };
 
 const styles = StyleSheet.create({
+  floatingLabelView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: 6,
+    width: '100%',
+    borderRadius: 10,
+    borderStyle: 'solid',
+    borderColor: colors.containerColor.color,
+    borderWidth: 1,
+    marginTop: 3,
+    alignSelf: 'center',
+  },
+  labelPrefixStyle: {
+    alignSelf: 'center',
+    marginRight: 1,
+    marginBottom: 2,
+    alignItems: 'center',
+  },
   inputFontStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontSize: 18,
     lineHeight: 22,
-    // alignContent:'center',
     textAlign: 'left',
     color: colors.zonoWhite.color,
   },

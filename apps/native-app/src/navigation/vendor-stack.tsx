@@ -22,32 +22,26 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       <Stack.Screen
         name={'VendorPaymentScreen'}
         component={VendorPaymentScreen}
-        // options={{headerShown:false}}
       />
       <Stack.Screen
         name={'VendorPaymentDetailsScreen'}
         component={VendorPaymentDetailsScreen}
-        // options={{headerShown:false}}
       />
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
-        // options={{headerShown:false}}
       />
       <Stack.Screen
         name={'VendorDetailScreen'}
         component={VendorDetailScreen}
-        // options={{headerShown:false}}
       />
       <Stack.Screen
         name={'PaymentSuccessScreen'}
         component={PaymentSuccessScreen}
-        // options={{headerShown:false}}
       />
       <Stack.Screen
         name={'PaymentLoadingScreen'}
         component={PaymentLoadingScreen}
-        // options={{headerShown:false}}
       />
     </Stack.Navigator>
   );

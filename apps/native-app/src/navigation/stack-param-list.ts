@@ -1,74 +1,69 @@
-import { RouteProp } from '@react-navigation/native'
-import { NativeStackNavigationProp } from '@react-navigation/native-stack'
-
+import { RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type OnboardingStackParamList = {
-  SplashScreen: undefined
-  Onboarding: undefined
-  ChooseUsernameScreen: undefined
-  DifficultyLevelScreen: undefined
-  ReferralScreen: undefined
-  ACLOnboardingScreen: undefined
-  AnimatedSplashScreen: undefined
-}
+  SplashScreen: undefined;
+  Onboarding: undefined;
+  ChooseUsernameScreen: undefined;
+  DifficultyLevelScreen: undefined;
+  ReferralScreen: undefined;
+  ACLOnboardingScreen: undefined;
+  AnimatedSplashScreen: undefined;
+};
 
-export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> = {
-  navigation: NativeStackNavigationProp<OnboardingStackParamList, T>
-  route: RouteProp<OnboardingStackParamList, T>
-}
-
+export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<OnboardingStackParamList, T>;
+    route: RouteProp<OnboardingStackParamList, T>;
+  };
 
 export type AuthStackParamList = {
-    SplashScreen: undefined
-    OtpScreen: {
-      otp: string,
-      mobileNumber: string
-    }
-    LoginScreen:undefined
-}
+  SplashScreen: undefined;
+  OtpScreen: {
+    otp: string;
+    mobileNumber: string;
+  };
+  LoginScreen: undefined;
+};
 
 export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
-  navigation: NativeStackNavigationProp<AuthStackParamList, T>
-  route: RouteProp<AuthStackParamList, T>
-}
+  navigation: NativeStackNavigationProp<AuthStackParamList, T>;
+  route: RouteProp<AuthStackParamList, T>;
+};
 
 export type HomeStackParamList = {
-    HomeScreen:undefined
-    VendorScreen:undefined
-    RewardScreen:undefined
-  }
-  
-  export type HomeStackNavProps<
-    T extends keyof HomeStackParamList
-  > = {
-    navigation: NativeStackNavigationProp<HomeStackParamList, T>
-    route: RouteProp<HomeStackParamList, T>
-  }
+  HomeScreen: undefined;
+  VendorScreen: undefined;
+  RewardScreen: undefined;
+};
 
-  export type VendorStackParamList = {
-    VendorPaymentScreen:undefined
-    VendorPaymentDetailsScreen:undefined
-    VendorHomeScreen:undefined
-    VendorDetailScreen:undefined
-    PaymentSuccessScreen:undefined
-    PaymentLoadingScreen:undefined
-  }
-  
-  export type VendorStackNavProps<
-    T extends keyof VendorStackParamList
-  > = {
-    navigation: NativeStackNavigationProp<VendorStackParamList, T>
-    route: RouteProp<VendorStackParamList, T>
-  }
+export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
+  navigation: NativeStackNavigationProp<HomeStackParamList, T>;
+  route: RouteProp<HomeStackParamList, T>;
+};
 
-  export type BankAccountLinkageStackParamList = {
-    AddBankDetailsScreen:undefined
-    CashbackSuccessScreen:undefined
-  }
-  
-  export type BankAccountLinkageStackNavProps<
-    T extends keyof BankAccountLinkageStackParamList
-  > = {
-    navigation: NativeStackNavigationProp<BankAccountLinkageStackParamList, T>
-    route: RouteProp<BankAccountLinkageStackParamList, T>
-  }
+export type VendorStackParamList = {
+  VendorPaymentScreen: undefined;
+  VendorPaymentDetailsScreen: undefined;
+  VendorHomeScreen: undefined;
+  VendorDetailScreen: undefined;
+  PaymentSuccessScreen: undefined;
+  PaymentLoadingScreen: undefined;
+};
+
+export type VendorStackNavProps<T extends keyof VendorStackParamList> = {
+  navigation: NativeStackNavigationProp<VendorStackParamList, T>;
+  route: RouteProp<VendorStackParamList, T>;
+};
+
+export type BankAccountLinkageStackParamList = {
+  AddBankDetailsScreen: undefined;
+  CashbackSuccessScreen: undefined;
+};
+
+export type BankAccountLinkageStackNavProps<
+  T extends keyof BankAccountLinkageStackParamList
+> = {
+  navigation: NativeStackNavigationProp<BankAccountLinkageStackParamList, T>;
+  route: RouteProp<BankAccountLinkageStackParamList, T>;
+};
