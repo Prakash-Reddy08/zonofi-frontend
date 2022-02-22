@@ -24,5 +24,10 @@
   "OVERDUE": "Overdue",
   "RUPEE_SIGN": "\u20B9",
   "ADD_INVOICE": "Add invoice",
-  "EDIT": "edit"
+  "EDIT": "edit",
+  "INVOICE_NUMBER": "Invoice Number",
+  "DATE": "Date",
+  "AMOUNT": "Amount",
+  "DUE_DATE": "Due Date",
+  "DESCRIPTION": "Description"
 }

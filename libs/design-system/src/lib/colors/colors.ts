@@ -165,6 +165,9 @@ export const colors = {
   gradientButtonBorder: {
     color: '#1F3447',
   },
+  individualInvoiceColors:{
+    invNumber: '#DBDBDB'
+  }
 };
 
 //   export const light = Object.keys(colors).reduce(
