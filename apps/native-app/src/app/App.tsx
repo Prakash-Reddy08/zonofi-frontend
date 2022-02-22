@@ -53,6 +53,8 @@ import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
 import { VendorPaymentScreen } from '../screens';
+import { LoginScreen, VendorIndividualInvoiceScreen, VendorScreen } from '../screens';
+
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
@@ -84,7 +86,10 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <VendorPaymentScreen navigation={undefined} route={undefined} />
+        {/* <VendorPaymentScreen navigation={undefined} route={undefined} /> */}
+        {/* <RootNavigator/> */}
+      {/* <VendorIndividualInvoiceScreen navigation={undefined} route={undefined}/> */}
+      <VendorIndividualInvoiceScreen navigation={undefined} route={undefined}/>
       </PersistGate>
     </Provider>
   );

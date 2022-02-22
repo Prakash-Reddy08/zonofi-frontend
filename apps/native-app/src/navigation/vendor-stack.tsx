@@ -7,6 +7,7 @@ import {
   SplashScreen,
   VendorDetailScreen,
   VendorHomeScreen,
+  VendorIndividualInvoiceScreen,
   VendorPaymentDetailsScreen,
   VendorPaymentScreen,
 } from '../screens';
@@ -42,6 +43,10 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       <Stack.Screen
         name={'PaymentLoadingScreen'}
         component={PaymentLoadingScreen}
+      />
+      <Stack.Screen
+        name={'VendorIndividualInvoiceScreen'}
+        component={VendorIndividualInvoiceScreen}
       />
     </Stack.Navigator>
   );

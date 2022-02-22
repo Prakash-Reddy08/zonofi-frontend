@@ -15,16 +15,25 @@ import { useGetInvoiceQuery } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
-export interface OutstandingPaymentCardProps {}
+export enum ButtonInputVariants {
+  without_button = 'without_button',
+}
+
+export interface OutstandingPaymentCardProps {
+  variant?:'without_button'
+}
 
 export const OutstandingPaymentCard: React.FC<
   OutstandingPaymentCardProps
-> = ({}) => {
+> = ({
+  variant,
+}) => {
   const { data, isLoading, error } = useGetInvoiceQuery({
     buyerWorkspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
   });
-
+  switch(variant){
+    case ButtonInputVariants.without_button:
   return (
     <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
@@ -52,7 +61,7 @@ export const OutstandingPaymentCard: React.FC<
               Unlock {data?.outStandingBalance} coins with above payment.
             </Text>
           </View>
-          <View style={styles.rightColumn}>
+          {/* <View style={styles.rightColumn}>
             <Button
               text={Strings.PAY_NOW.toLocaleUpperCase()}
               variant={ButtonVariants.gradient_filled_action}
@@ -66,11 +75,59 @@ export const OutstandingPaymentCard: React.FC<
               }}
               style={styles.buttonStyle}
             />
-          </View>
+          </View> */}
         </View>
       </ZCard>
     </View>
   );
+  default:
+    return (
+      <View style={styles.container}>
+        <ZCard style={styles.cardStyle}>
+          <Text style={styles.outstandingTextStyle}>
+            {Strings.TOTAL_OUTSTANDING}
+          </Text>
+          <View style={styles.sectionOneContainer}>
+            <View style={styles.leftColumn}>
+              <Text style={styles.outstandingBalanceStyle}>
+                {Strings.RUPEE_SIGN}
+                {data?.outStandingBalance}
+              </Text>
+            </View>
+            <View style={styles.rightColumn}>
+              <Text style={styles.overDueTextStyle}>{Strings.OVERDUE}</Text>
+              <Text style={styles.overDueBalanceStyle}>
+                {Strings.RUPEE_SIGN}
+                {Number(data?.overDueAmount).toFixed(2)}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.sectionTwoContainer}>
+            <View style={styles.leftColumn}>
+              <Text style={styles.messageStyle}>
+                Unlock {data?.outStandingBalance} coins with above payment.
+              </Text>
+            </View>
+            <View style={styles.rightColumn}>
+              <Button
+                text={Strings.PAY_NOW.toLocaleUpperCase()}
+                variant={ButtonVariants.gradient_filled_action}
+                gradientColors={[
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]}
+                textStyle={styles.buttonTextStyle}
+                onPress={() => {
+                  void {};
+                }}
+                style={styles.buttonStyle}
+              />
+            </View>
+          </View>
+        </ZCard>
+      </View>
+    );
+ }
 };
 
 const styles = StyleSheet.create({
