@@ -32,19 +32,18 @@ export const PaymentScreen: React.FC = () => {
   const info = [
     {
       message:
-        'With 500 coins from this payment you are 10% near to free Goa trip.',
+      Strings.WITH+' 500 '+ Strings.COINS_NEAR+ ' 10% '+ Strings.TRIP,
       progressBar: true,
     },
     {
       message:
         Strings.RUPEE_SIGN +
-        '50 cashback will be credited to your bank account.',
+        '50 '+ Strings.CASH_BACK,
       progressBar: false,
     },
   ];
   return (
     <ScrollView >
-      {/* <View style={styles.container}> */}
       <LinearGradient
       colors={[
         colors.blackLinearGradient.firstcolor,
@@ -67,24 +66,12 @@ export const PaymentScreen: React.FC = () => {
         />
       </View>
       </LinearGradient>
-      {/* </View> */}
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  // parentScrollViewContainer: {
-  //   backgroundColor: colors.background.color,
-  //   height: hp(100),
-  // },
-  // container: {
-  //   marginHorizontal: wp('5%'),
-  //   marginVertical: hp('4%'),
-  // },
-  // infoCardsStyle: {
-  //   marginHorizontal: wp('10%'),
-  //   marginVertical: hp('2%'),
-  // },
+
   buttonStyle: {
     flex: 1,
     justifyContent: 'flex-end',
@@ -92,7 +79,6 @@ const styles = StyleSheet.create({
     marginTop: hp('18%'),
     width: wp('90%'),
     alignSelf: 'center',
-    // marginLeft:hp('4%')
   },
   buttonTextStyle: {
     fontSize: 18,

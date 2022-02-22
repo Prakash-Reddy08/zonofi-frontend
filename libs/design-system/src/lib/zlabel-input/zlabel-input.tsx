@@ -102,7 +102,6 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
                 borderRadius: 10,
                 borderStyle: 'solid',
                 borderColor: colors.tertiaryInputBorderColor.color,
-                // borderColor:'transparent',
                 borderWidth: 1,
                 marginTop: 3,
               },
@@ -121,7 +120,6 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
             <View
               style={{
                 flexDirection: 'row',
-                // alignItems: 'center',
                 justifyContent: 'space-between',
               }}
             >
@@ -216,7 +214,6 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
             <View
               style={{
                 flexDirection: 'row',
-                // alignItems: 'center',
                 justifyContent: 'space-between',
                 paddingHorizontal: 17,
                 paddingVertical: 6,

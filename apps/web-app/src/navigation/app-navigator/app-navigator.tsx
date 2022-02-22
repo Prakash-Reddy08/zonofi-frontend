@@ -36,14 +36,6 @@ export const AppNavigator = () => {
             }
           />
           <Route path={WEBROUTES.PAYMENT_SCREEN} element={<PaymentScreen />} />
-          {/* <Route
-            path={'/invoice'}
-            element={
-              <View>
-                <Text>Invoice</Text>
-              </View>
-            }
-          /> */}
         </Route>
       </Routes>
     </BrowserRouter>

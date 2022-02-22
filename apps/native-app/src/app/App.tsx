@@ -56,7 +56,6 @@ import { VendorPaymentScreen } from '../screens';
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
-  // const { store, persistor } = appConfigureStore();
 
   const { width } = useWindowDimensions();
   const RewardCardList = [
@@ -86,7 +85,6 @@ const App = () => {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <VendorPaymentScreen navigation={undefined} route={undefined} />
-        {/* <RootNavigator/> */}
       </PersistGate>
     </Provider>
   );

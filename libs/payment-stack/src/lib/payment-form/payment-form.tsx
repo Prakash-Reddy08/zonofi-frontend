@@ -31,7 +31,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const [userOption, setUserOption] = useState(data[0].dataValue.toString());
 
   return (
-    <View style={{ justifyContent: 'center' }}>
+    <View style={{ justifyContent: 'center', flexDirection: 'column' }}>
       <GradientText
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -42,130 +42,56 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       >
         {distributorName}
       </GradientText>
-      <View style={{ flexDirection: 'column' }}>
-        {isWeb() ? (
-          <Text style={styles.webTextStyle}>{Strings.SELECT_PAYMENT}</Text>
-        ) : (
-          <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
-        )}
-
-        <View style={{ flexDirection: 'row' }}>
-          {isWeb() ? (
-            <OptionsButton
-              data={data}
-              prefix={Strings.RUPEE_SIGN}
-              optionWidth={wp('45%')}
-              // optionWidth={'48%'}
-              value={userOption}
-              setValue={setUserOption}
-              style={{
-                paddingVertical: hp('1%'),
-                justifyContent: 'center',
-                alignContent: 'flex-start',
-                // marginHorizontal: hp('3%')
-              }}
-              optionStyle={{
-                borderColor: colors.containerColor.color,
-                borderRadius: 10,
-                // paddingLeft:'39%'
-              }}
-              optionHeight={hp('8%')}
-            />
-          ) : (
-            <OptionsButton
-              data={data}
-              prefix={Strings.RUPEE_SIGN}
-              optionWidth={wp('45%')}
-              // optionWidth={'48%'}
-              value={userOption}
-              setValue={setUserOption}
-              style={{
-                paddingVertical: hp('1%'),
-                // alignSelf:'center',
-
-                // alignContent:'flex-start',
-                // marginRight:hp('2%')
-                marginHorizontal: wp('0%'),
-                alignItems: 'center',
-              }}
-              optionStyle={{
-                borderColor: colors.containerColor.color,
-                borderRadius: 10,
-                alignSelf: 'center',
-                // paddingLeft:'39%'
-              }}
-              optionHeight={hp('8%')}
-            />
-          )}
+      <View style={styles.viewStyle}>
+        <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
+        <View style={styles.subViewStyle}>
+          <OptionsButton
+            data={data}
+            prefix={Strings.RUPEE_SIGN}
+            optionWidth={wp('45%')}
+            value={userOption}
+            setValue={setUserOption}
+            style={styles.optionButtonStyle}
+            optionStyle={styles.oStyle}
+            optionHeight={hp('8%')}
+          />
         </View>
-        {isWeb() ? (
-          <ZlabelInput
-            variant={LabelInputVariants.label_inside}
-            actionText={''}
-            labelText={'Enter Payable Amount'}
-            initialValue={userOption}
-            validationRules={[]}
-            prefixText={Strings.RUPEE_SIGN}
-            labelTextStyle={{ fontSize: 12, color: colors.labelColor.grey }}
-            inputStyle={{
-              fontSize: 16,
-              lineHeight: 16,
-              color: colors.zonoWhite.color,
-            }}
-            prefixTextStyle={{
-              fontSize: 16,
-              lineHeight: 16,
-              color: colors.zonoWhite.color,
-              margin: 0,
-            }}
-            keyboardType={InputKeyboardType.PHONE}
-            onChangeText={(event) => {
-              setUserOption(event.toString());
-              // console.log(userOption);
-            }}
-            // style={{ borderColor: colors.containerColor.color, marginHorizontal:hp('4%'),width:'96%' }}
-            style={{
-              borderColor: colors.containerColor.color,
-              alignSelf: 'center',
-              width: wp('90%'),
-            }}
-          />
-        ) : (
-          <ZlabelInput
-            variant={LabelInputVariants.label_inside}
-            actionText={''}
-            labelText={'Enter Payable Amount'}
-            initialValue={userOption}
-            validationRules={[]}
-            prefixText={Strings.RUPEE_SIGN}
-            labelTextStyle={{ fontSize: 12, color: colors.labelColor.grey }}
-            inputStyle={{
-              fontSize: 16,
-              lineHeight: 16,
-              color: colors.zonoWhite.color,
-            }}
-            prefixTextStyle={{
-              fontSize: 16,
-              lineHeight: 16,
-              color: colors.zonoWhite.color,
-              margin: 0,
-            }}
-            keyboardType={InputKeyboardType.PHONE}
-            onChangeText={(event) => {
-              setUserOption(event.toString());
-              // console.log(userOption);
-            }}
-            // style={{ borderColor: colors.containerColor.color, marginHorizontal:hp('4%'),width:'96%' }}
-            style={{ borderColor: colors.containerColor.color }}
-          />
-        )}
+        <ZlabelInput
+          variant={LabelInputVariants.label_inside}
+          actionText={''}
+          labelText={'Enter Payable Amount'}
+          initialValue={userOption}
+          validationRules={[]}
+          prefixText={Strings.RUPEE_SIGN}
+          labelTextStyle={styles.labelStyle}
+          inputStyle={{
+            fontSize: 16,
+            lineHeight: 16,
+            color: colors.zonoWhite.color,
+          }}
+          prefixTextStyle={{
+            fontSize: 16,
+            lineHeight: 16,
+            color: colors.zonoWhite.color,
+            margin: 0,
+          }}
+          keyboardType={InputKeyboardType.PHONE}
+          onChangeText={(event) => {
+            setUserOption(event.toString());
+          }}
+          style={{
+            borderColor: colors.containerColor.color,
+            alignSelf: 'center',
+            width: wp('90%'),
+          }}
+        />
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  webTextStyle: {
+  textStyle: {
     fontSize: 13,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -175,15 +101,35 @@ const styles = StyleSheet.create({
     paddingLeft: wp('5%'),
     letterSpacing: 2,
   },
-  textStyle: {
-    fontSize: 13,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    textTransform: 'uppercase',
+
+  labelStyle: {
+    fontSize: 12,
     color: colors.labelColor.grey,
-    paddingVertical: hp('1%'),
-    letterSpacing: 2,
   },
+
+  viewStyle: {
+    flexDirection: 'column',
+    alignSelf: 'center',
+  },
+
+  subViewStyle: {
+    flexDirection: 'row',
+    alignSelf: 'center',
+  },
+
+  optionButtonStyle: {
+    paddingVertical: hp('1%'),
+    justifyContent: 'center',
+    alignContent: 'flex-start',
+    alignItems: 'center',
+  },
+  oStyle:{
+    borderColor: colors.containerColor.color,
+    borderRadius: 10,
+    alignSelf: 'center',
+  },
+  
+
 });
 
 export default PaymentForm;

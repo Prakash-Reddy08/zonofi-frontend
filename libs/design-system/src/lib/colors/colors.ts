@@ -176,12 +176,3 @@ export const colors = {
   },
 };
 
-//   export const light = Object.keys(colors).reduce(
-//     (acc, c) => ({ ...acc, [c]: colors[c].light }),
-//     {}
-//   );
-
-//   export const dark = Object.keys(colors).reduce(
-//     (acc, c) => ({ ...acc, [c]: colors[c].dark }),
-//     {}
-//   );

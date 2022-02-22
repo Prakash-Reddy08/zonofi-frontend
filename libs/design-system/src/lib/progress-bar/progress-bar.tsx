@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, View, ViewStyle } from 'react-native';
+import { StyleProp, View, ViewStyle,StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import { colors as designColors } from '../colors/colors';
@@ -32,12 +32,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 }) => {
   return (
     <View
-      style={{
-        backgroundColor: designColors.zonoWhite.opacity10,
-        height: 7,
-        marginVertical: 15,
-        borderRadius: 14,
-      }}
+      style={styles.viewStyle}
     >
       <LinearGradient
         colors={colors}
@@ -48,5 +43,14 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  viewStyle:{
+    backgroundColor: designColors.zonoWhite.opacity10,
+    height: 7,
+    marginVertical: 15,
+    borderRadius: 14,
+  }
+});
 
 export default ProgressBar;

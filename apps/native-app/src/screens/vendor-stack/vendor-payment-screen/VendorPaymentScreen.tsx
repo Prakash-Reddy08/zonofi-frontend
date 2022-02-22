@@ -29,25 +29,18 @@ export const VendorPaymentScreen: React.FC<
   const info = [
     {
       message:
-        'With 500 coins from this payment you are 10% near to free Goa trip.',
+        Strings.WITH+' 500 '+ Strings.COINS_NEAR+ ' 10% '+ Strings.TRIP,
       progressBar: true,
     },
     {
       message:
         Strings.RUPEE_SIGN +
-        '50 cashback will be credited to your bank account.',
+        '50 '+ Strings.CASH_BACK,
       progressBar: false,
     },
   ];
   return (
     <ScrollView style={styles.parentScrollViewContainer}>
-      {/* <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', height: hp(100) }}
-    > */}
       <View style={styles.container}>
         <PaymentForm data={data} distributorName={distubutor} />
         <PaymentInfoCards info={info} style={styles.infoCardsStyle}/>
@@ -64,7 +57,6 @@ export const VendorPaymentScreen: React.FC<
           />
         </View>
       </View>
-      {/* </LinearGradient> */}
     </ScrollView>
   );
 };

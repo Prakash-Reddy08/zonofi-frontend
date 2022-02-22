@@ -27,5 +27,9 @@
   "EDIT": "edit",
   "SELECT_PAYMENT": "Select payment",
   "OVERDUE_AMOUNT": "Overdue Amount",
-  "TOTAL_DUE": "Total Due Amount"
+  "TOTAL_DUE": "Total Due Amount",
+  "CASH_BACK": "cashback will be credited to your bank account.",
+  "WITH": "With",
+  "COINS_NEAR": "coins from this payment you are",
+  "TRIP": "near to free Goa trip."
 }
