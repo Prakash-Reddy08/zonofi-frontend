@@ -44,7 +44,6 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       </GradientText>
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
-
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={data}
@@ -100,17 +99,19 @@ const styles = StyleSheet.create({
     color: colors.labelColor.grey,
     paddingVertical: hp('1%'),
     letterSpacing: 2,
-    paddingLeft: wp('5%'),
   },
-
+  talignStyle: {
+    justifyContent: 'flex-start',
+  },
   labelStyle: {
     fontSize: 12,
     color: colors.labelColor.grey,
   },
 
   viewStyle: {
+    flex: 1,
     flexDirection: 'column',
-    alignSelf: 'center',
+    justifyContent: 'flex-start',
   },
 
   subViewStyle: {
