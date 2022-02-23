@@ -28,18 +28,6 @@ interface VendorIndividualInvoiceScreenProps {}
 export const VendorIndividualInvoiceScreen: React.FC<VendorStackNavProps<'VendorIndividualInvoiceScreen'>> = ({
     navigation,
   }) => {
-    // const [createUser, result] = useCreateUserMutation({
-    //   fixedCacheKey: cacheKeys.USER_AUTH,
-    // });
-  
-    // const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
-    //   navigation.navigate('OtpScreen', {
-    //     otp: otp,
-    //     mobileNumber: mobileNumber,
-    //   });
-    // };
-
-// export const VendorIndividualInvoiceScreen: React.FC<VendorIndividualInvoiceScreenProps> = () => {
   const { width } = useWindowDimensions();
 
   return (
@@ -87,7 +75,6 @@ const styles = StyleSheet.create({
     marginTop: hp('18%'),
     width: wp('90%'),
     alignSelf: 'center',
-    // marginLeft:hp('4%')
   },
   buttonTextStyle: {
     fontSize: 18,

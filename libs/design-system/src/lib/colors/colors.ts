@@ -123,6 +123,7 @@ export const colors = {
   },
   cardColor: {
     color: '#21222B',
+    zcolor:'#292A34'
   },
   textLinearGradientColor: {
     firstColor: '#CC3334',
