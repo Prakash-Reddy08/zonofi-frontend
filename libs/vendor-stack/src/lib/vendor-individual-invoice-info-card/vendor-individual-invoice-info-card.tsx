@@ -48,6 +48,7 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
         </View>
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
+          {/* <View style={{flexDirection:'column'}}> */}
             <View style={styles.alignment}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.INVOICE_NUMBER}
@@ -68,13 +69,33 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DESCRIPTION}
               </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]}>
+              {/* <View style={styles.textWrap}> */}
+              <Text style={[styles.valueFontStyle, styles.valueColors]} >
                 You have purchased electrical items for John’s house
               </Text>
+              {/* </View> */}
             </View>
-          </View>
-          <View style={styles.columnTwo}>
-            <View style={styles.alignment}>
+            </View>
+            {/* <View style={{flexDirection:'column'}}>
+            <View style={styles.alignmentInDate}>
+              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+                {Strings.DATE}
+              </Text>
+              <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                12th Jan 2022
+              </Text>
+            </View>
+            <View style={styles.alignmentInDueDate}>
+              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+                {Strings.DUE_DATE}
+              </Text>
+              <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                15th Jan 2022
+              </Text>
+            </View> */}
+          {/* </View> */}
+          <View style={styles.columnTwo}> 
+          <View style={styles.alignment}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DATE}
               </Text>
@@ -89,7 +110,8 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 15th Jan 2022
               </Text>
-            </View>
+            </View> 
+          {/* </View> */}
           </View>
         </View>
       </ZCard>
@@ -100,6 +122,11 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
 const styles = StyleSheet.create({
   container: {
     marginHorizontal: wp('10%'),
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    justifyContent:'center',
   },
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.black,
@@ -109,6 +136,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('5%'),
     width: wp('90%'),
     borderWidth: 0,
+    alignItems: 'center',
   },
   fontStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -124,6 +152,14 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     paddingBottom: hp('3%'),
   },
+  alignmentInDate: {
+    flexDirection: 'column',
+    paddingBottom: hp('3%'),
+  },
+  alignmentInDueDate: {
+    flexDirection: 'column',
+    paddingBottom: hp('3%'),
+  },
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity50,
     width: '100%',
@@ -131,13 +167,15 @@ const styles = StyleSheet.create({
     height: 1,
   },
   DividerPadding: {
-    paddingTop: hp('2%'),
-    paddingBottom: hp('2%'),
+    paddingTop: hp('1.5%'),
+    paddingBottom: hp('1.5%'),
   },
+  // textWrap:{flexDirection:'row',flexWrap: 'wrap'},
+  // textWrapIn:{flex: 1, flexShrink:1, flexWrap: 'wrap'},
   invoiceNumber: { color: colors.individualInvoiceColors.invNumber },
-  valueColors: { color: colors.text.dark },
+  valueColors: { color: colors.text.dark},
   businessDetails: { color: colors.zonoWhite.color },
-  infoContainer: { flexDirection: 'row' },
+  infoContainer: { flexDirection: 'row',width:'100%' },
   columnOne: { flex: 2 },
-  columnTwo: { flex: 1 },
+  columnTwo: { flex: 1.2 },
 });
