@@ -31,7 +31,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const [userOption, setUserOption] = useState(data[0].dataValue.toString());
 
   return (
-    <View style={{ justifyContent: 'center', flexDirection: 'column' }}>
+    <View>
       <GradientText
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -44,6 +44,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       </GradientText>
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
+
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={data}
@@ -98,8 +99,8 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.labelColor.grey,
     paddingVertical: hp('1%'),
-    paddingLeft: wp('5%'),
     letterSpacing: 2,
+    paddingLeft: wp('5%'),
   },
 
   labelStyle: {
@@ -123,13 +124,11 @@ const styles = StyleSheet.create({
     alignContent: 'flex-start',
     alignItems: 'center',
   },
-  oStyle:{
+  oStyle: {
     borderColor: colors.containerColor.color,
     borderRadius: 10,
     alignSelf: 'center',
   },
-  
-
 });
 
 export default PaymentForm;
