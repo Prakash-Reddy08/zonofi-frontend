@@ -130,6 +130,7 @@ const styles = StyleSheet.create({
   },
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.black,
+    // backgroundColor:colors.cardColor.zcolor,
     justifyContent: 'center',
     flexDirection: 'row',
     paddingVertical: wp('5%'),

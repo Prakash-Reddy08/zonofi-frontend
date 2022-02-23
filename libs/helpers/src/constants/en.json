@@ -36,5 +36,7 @@
   "DATE": "Date",
   "AMOUNT": "Amount",
   "DUE_DATE": "Due Date",
-  "DESCRIPTION": "Description"
+  "DESCRIPTION": "Description",
+  "UNLOCK": "Unlock",
+  "COINS": "coins with above payment."
 }
