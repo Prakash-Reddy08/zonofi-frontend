@@ -46,17 +46,26 @@ export const OutstandingPaymentCard: React.FC<
               {Strings.RUPEE_SIGN}
               {data?.outStandingBalance}
             </Text>
+            <Text style={styles.messageStyle}>
+              Due 20 days Ago
+            </Text>
+            <Text style={styles.messageStyle}>
+              Unlock {data?.outStandingBalance} coins with above payment.
+            </Text>
           </View>
-          <View style={styles.rightColumn}>
+          {/* <View style={styles.rightColumn}>
             <Text style={styles.overDueTextStyle}>{Strings.OVERDUE}</Text>
             <Text style={styles.overDueBalanceStyle}>
               {Strings.RUPEE_SIGN}
               {Number(data?.overDueAmount).toFixed(2)}
             </Text>
-          </View>
+          </View> */}
         </View>
-        <View style={styles.sectionTwoContainer}>
+        {/* <View style={styles.sectionTwoContainer}>
           <View style={styles.leftColumn}>
+            <Text style={styles.messageStyle}>
+              Due 20 days Ago
+            </Text>
             <Text style={styles.messageStyle}>
               Unlock {data?.outStandingBalance} coins with above payment.
             </Text>
@@ -76,7 +85,7 @@ export const OutstandingPaymentCard: React.FC<
               style={styles.buttonStyle}
             />
           </View> */}
-        </View>
+        {/* </View> */} 
       </ZCard>
     </View>
   );
@@ -162,6 +171,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 25,
     textTransform: 'uppercase',
+    paddingTop:hp('2%')
   },
   outstandingTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -189,6 +199,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 16,
     paddingRight: wp('2%'),
+    paddingTop:hp('2%')
   },
   buttonStyle: {
     borderColor: colors.gradientButtonBorder.color,
