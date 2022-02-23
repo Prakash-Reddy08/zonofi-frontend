@@ -59,39 +59,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   Unlock {data?.outStandingBalance} coins with above payment.
                 </Text>
               </View>
-              {/* <View style={styles.rightColumn}>
-            <Text style={styles.overDueTextStyle}>{Strings.OVERDUE}</Text>
-            <Text style={styles.overDueBalanceStyle}>
-              {Strings.RUPEE_SIGN}
-              {Number(data?.overDueAmount).toFixed(2)}
-            </Text>
-          </View> */}
             </View>
-            {/* <View style={styles.sectionTwoContainer}>
-          <View style={styles.leftColumn}>
-            <Text style={styles.messageStyle}>
-              Due 20 days Ago
-            </Text>
-            <Text style={styles.messageStyle}>
-              Unlock {data?.outStandingBalance} coins with above payment.
-            </Text>
-          </View>
-          {/* <View style={styles.rightColumn}>
-            <Button
-              text={Strings.PAY_NOW.toLocaleUpperCase()}
-              variant={ButtonVariants.gradient_filled_action}
-              gradientColors={[
-                colors.teritiaryButtonBackgroundColor.firstcolor,
-                colors.teritiaryButtonBackgroundColor.secondcolor,
-              ]}
-              textStyle={styles.buttonTextStyle}
-              onPress={() => {
-                void {};
-              }}
-              style={styles.buttonStyle}
-            />
-          </View> */}
-            {/* </View> */}
           </ZCard>
         </View>
       );
@@ -120,7 +88,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             <View style={styles.sectionTwoContainer}>
               <View style={styles.leftColumn}>
                 <Text style={styles.messageStyle}>
-                  Unlock {data?.outStandingBalance} coins with above payment.
+                  {Strings.UNLOCK}+ + {data?.outStandingBalance} +{' '}
+                  {Strings.COINS}
                 </Text>
               </View>
               <View style={styles.rightColumn}>
@@ -148,6 +117,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 const styles = StyleSheet.create({
   container: {
     marginHorizontal: wp('10%'),
+    marginTop: wp('-7%'),
   },
   cardStyle: {
     justifyContent: 'center',
