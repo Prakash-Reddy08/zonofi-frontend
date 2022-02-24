@@ -77,8 +77,8 @@ export const fontConfig = {
       fontWeight: '600' as '600',
     },
     RupeeForadianRegular: {
-      fontFamily: 'Rupee Foradian-Regular',
-      fontWeight: '600' as '600',
+      fontFamily: 'RupeeForadian-Regular',
+      fontWeight: '400' as '400',
     },
   },
 };

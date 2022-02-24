@@ -6,6 +6,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
+import {Divider} from 'react-native-paper'
 
 /* eslint-disable-next-line */
 export interface VendorIndividualInvoiceInfoCardProps {
@@ -32,7 +33,7 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
   return (
     <View style={styles.container}>
       {/* <ZCard style={styles.cardStyle}> */}
-      {/* <View style={styles.cardStyle}> */}
+      <View style={styles.cardStyle}>
         <GradientText
           colors={[
             colors.textLinearGradient.firstcolor,
@@ -115,7 +116,7 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
           {/* </View> */}
           </View>
         </View>
-      {/* </View> */}
+      </View>
       {/* </ZCard> */}
     </View>
   );
@@ -123,7 +124,7 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: wp('10%'),
+    // marginHorizontal: wp('10%'),
     flex: 1,
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -133,10 +134,10 @@ const styles = StyleSheet.create({
   cardStyle: {
     // backgroundColor: colors.cardBackgrounds.black,
     // backgroundColor:colors.cardColor.zcolor,
-    justifyContent: 'center',
-    flexDirection: 'row',
-    paddingVertical: wp('5%'),
-    paddingHorizontal: wp('5%'),
+    // justifyContent: 'center',
+    // flexDirection: 'row',
+    // paddingVertical: wp('5%'),
+    // paddingHorizontal: wp('5%'),
     width: wp('90%'),
     borderWidth: 0,
     alignItems: 'center',
@@ -164,10 +165,21 @@ const styles = StyleSheet.create({
     paddingBottom: hp('3%'),
   },
   HDivider: {
-    backgroundColor: colors.zonoWhite.opacity50,
-    width: '100%',
-    marginVertical: hp('2%'),
+    // backgroundColor: colors.zonoWhite.opacity50,
+    // borderColor:colors.zonoWhite.opacity50,
+    // backgroundColor: 'opacity50',
+    backgroundColor:colors.darkGreyBorderColor.color,
+    borderColor:colors.darkGreyBorderColor.color,
+    // backgroundColor:colors.zonoWhite.opacity50,
+    width: wp('90%'),
+    marginVertical: hp('0.5%'),
     height: 1,
+    borderWidth: 0.5,
+    // margin:wp('45%'),
+    alignSelf:'center',
+    justifyContent:'center',
+    // marginLeft:wp('45%'),
+    // marginRight:wp('45%')
   },
   DividerPadding: {
     paddingTop: hp('1.5%'),
