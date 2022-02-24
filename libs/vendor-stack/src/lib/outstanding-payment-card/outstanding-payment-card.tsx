@@ -117,6 +117,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 const styles = StyleSheet.create({
   container: {
     marginHorizontal: wp('10%'),
+    // marginTop: wp('-7%'),
   },
   cardStyle: {
     justifyContent: 'center',
