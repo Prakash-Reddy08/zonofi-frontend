@@ -1,3 +1,4 @@
+export * from './lib/fade-in-view/fade-in-view';
 export * from './lib/zono-logo/zono-logo';
 export * from './lib/gradient-text/gradient-text';
 export * from './lib/floating-label-input/floating-label-input';
