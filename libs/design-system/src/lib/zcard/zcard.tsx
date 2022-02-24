@@ -18,12 +18,16 @@ export const ZCard: React.FC<ZCardProps> = ({ style, children }) => {
 };
 
 const styles = StyleSheet.create({
+
   cardStyle: {
     marginHorizontal: wp('2%'),
     marginVertical: hp('2%'),
-    paddingVertical: hp('3%'),
-    paddingHorizontal: wp('3%'),
+    paddingVertical: hp('2%'),
+    paddingHorizontal: wp('2%'),
     borderRadius: 10,
+    shadowColor: '#0000003B',
+    shadowOffset: { width: 0, height: 4 },
+    shadowRadius: 8,
   },
 });
 

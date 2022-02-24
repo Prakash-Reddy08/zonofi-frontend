@@ -1,0 +1,23 @@
+{
+  "root": "libs/payment-stack",
+  "sourceRoot": "libs/payment-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/payment-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/payment-stack"],
+      "options": {
+        "jestConfig": "libs/payment-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

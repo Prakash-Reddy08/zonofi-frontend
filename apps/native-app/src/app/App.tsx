@@ -32,7 +32,7 @@ import ZIconLogo from '../assets/svgs/zonofi_small_logo.svg';
 import {
   ButtonVariants,
   colors,
-  ZButton,
+  Button,
   ZlabelInput,
   LinearGradientCard,
   fontConfig,
@@ -52,11 +52,10 @@ import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
-
+import { VendorPaymentScreen } from '../screens';
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
-  // const { store, persistor } = appConfigureStore();
 
   const { width } = useWindowDimensions();
   const RewardCardList = [
@@ -82,11 +81,10 @@ const App = () => {
     },
   ];
 
-
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <RootNavigator/>
+        <VendorPaymentScreen navigation={undefined} route={undefined} />
       </PersistGate>
     </Provider>
   );
