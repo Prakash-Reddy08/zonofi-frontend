@@ -1,26 +1,13 @@
-import React, { useEffect, useState } from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  useWindowDimensions,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { persistor, store } from '@zonofi/store';
-import { colors, ZonoLogo } from '@zonofi/design-system';
+import React from 'react';
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+import { colors } from '@zonofi/design-system';
 import {
   InvoiceList,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 interface VendorScreenProps {}
 
@@ -49,9 +36,9 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    height: hp('100%'),
   },
   scrollContainer: {
     alignItems: 'center',
+    height: hp('100%'),
   },
 });

@@ -14,7 +14,11 @@ export interface ZCardProps {
 }
 
 export const ZCard: React.FC<ZCardProps> = ({ style, children }) => {
-  return <Card style={[styles.cardStyle, style]}>{children}</Card>;
+  return (
+    <Card style={style} mode="outlined">
+      {children}
+    </Card>
+  );
 };
 
 const styles = StyleSheet.create({

@@ -143,6 +143,7 @@ export const colors = {
     grey: '#232630',
     darkgrey: '#181A21',
     blue: '#193040',
+    grey2: '#292A34',
   },
   zonoBlack: {
     color: '#000000',
