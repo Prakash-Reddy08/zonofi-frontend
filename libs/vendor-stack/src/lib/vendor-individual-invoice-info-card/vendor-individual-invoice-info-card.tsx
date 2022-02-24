@@ -31,7 +31,8 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
 ) => {
   return (
     <View style={styles.container}>
-      <ZCard style={styles.cardStyle}>
+      {/* <ZCard style={styles.cardStyle}> */}
+      {/* <View style={styles.cardStyle}> */}
         <GradientText
           colors={[
             colors.textLinearGradient.firstcolor,
@@ -114,7 +115,8 @@ export const VendorIndividualInvoiceInfoCard: React.FC<
           {/* </View> */}
           </View>
         </View>
-      </ZCard>
+      {/* </View> */}
+      {/* </ZCard> */}
     </View>
   );
 };
@@ -129,7 +131,7 @@ const styles = StyleSheet.create({
     justifyContent:'center',
   },
   cardStyle: {
-    backgroundColor: colors.cardBackgrounds.black,
+    // backgroundColor: colors.cardBackgrounds.black,
     // backgroundColor:colors.cardColor.zcolor,
     justifyContent: 'center',
     flexDirection: 'row',
@@ -178,5 +180,6 @@ const styles = StyleSheet.create({
   businessDetails: { color: colors.zonoWhite.color },
   infoContainer: { flexDirection: 'row',width:'100%' },
   columnOne: { flex: 2 },
-  columnTwo: { flex: 1.2 },
+  // columnTwo: { flex: 1.2 },
+  columnTwo: {flex:1}
 });
