@@ -16,7 +16,7 @@ import { useGetInvoiceQuery } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
-export enum ButtonInputVariants {
+export enum CardVariant {
   without_button = 'without_button',
 }
 
@@ -32,24 +32,26 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
   });
   switch (variant) {
-    case ButtonInputVariants.without_button:
+    case CardVariant.without_button:
       return (
         <View style={styles.container}>
           <ZCard style={styles.cardStyle}>
             <Text style={styles.outstandingTextStyle}>
               {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
             </Text>
-            <GradientText
-              colors={[
-                colors.textLinearGradient.firstcolor,
-                colors.textLinearGradient.secondcolor,
-                colors.textLinearGradient.thirdcolor,
-              ]}
-              size={25}
-            >
-              {Strings.RUPEE_SIGN}
-              {data?.outStandingBalance}
-            </GradientText>
+            <View style={styles.spacingStyle}>
+              <GradientText
+                colors={[
+                  colors.textLinearGradient.firstcolor,
+                  colors.textLinearGradient.secondcolor,
+                  colors.textLinearGradient.thirdcolor,
+                ]}
+                size={25}
+              >
+                {Strings.RUPEE_SIGN}
+                {data?.outStandingBalance}
+              </GradientText>
+            </View>
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             <Text style={styles.messageStyle}>
               Unlock {data?.outStandingBalance} coins with above payment.
@@ -123,6 +125,9 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 13,
     letterSpacing: 2,
+  },
+  spacingStyle: {
+    paddingTop: hp('2%'),
   },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,

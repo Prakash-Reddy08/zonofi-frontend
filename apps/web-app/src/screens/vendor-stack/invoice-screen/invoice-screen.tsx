@@ -17,7 +17,7 @@ import {
   ZonoLogo,
 } from '@zonofi/design-system';
 import {
-  ButtonInputVariants,
+  CardVariant,
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
@@ -46,7 +46,7 @@ export const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         <View>
           <InvoiceCard />
         </View>
-        <OutstandingPaymentCard variant={ButtonInputVariants.without_button} />
+        <OutstandingPaymentCard variant={CardVariant.without_button} />
         <View style={styles.buttonStyle}>
           <Button
             variant={ButtonVariants.gradient_filled_action}

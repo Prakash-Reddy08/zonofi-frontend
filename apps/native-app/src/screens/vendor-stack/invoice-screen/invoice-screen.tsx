@@ -12,7 +12,7 @@ import {
 import { persistor, store } from '@zonofi/store';
 import { Button, ButtonVariants, colors, ZonoLogo } from '@zonofi/design-system';
 import {
-    ButtonInputVariants,
+    CardVariant,
   OutstandingPaymentCard,
  InvoiceCard,
 } from '@zonofi/vendor-stack';
@@ -42,7 +42,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <InvoiceCard/>
-        <OutstandingPaymentCard variant={ButtonInputVariants.without_button}/>
+        <OutstandingPaymentCard variant={CardVariant.without_button}/>
         <View style={styles.buttonStyle}>
         <Button
           variant={ButtonVariants.gradient_filled_action}
