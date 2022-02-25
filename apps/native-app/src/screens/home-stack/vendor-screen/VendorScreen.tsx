@@ -72,5 +72,6 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     alignItems: 'center',
+    minHeight: hp('100%'),
   },
 });

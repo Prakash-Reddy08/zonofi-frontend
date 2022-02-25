@@ -64,51 +64,58 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         </View>
       );
     default:
-      return (
-        <View style={styles.container}>
-          <ZCard style={styles.cardStyle}>
+      
+
+  return (
+    <View style={styles.container}>
+      <ZCard style={styles.cardStyle}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+          <View style={{ flexDirection: 'column', width: wp('50%') }}>
             <Text style={styles.outstandingTextStyle}>
-              {Strings.TOTAL_OUTSTANDING}
+              {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
             </Text>
-            <View style={styles.sectionOneContainer}>
-              <View style={styles.leftColumn}>
-                <Text style={styles.outstandingBalanceStyle}>
-                  {Strings.RUPEE_SIGN}
-                  {data?.outStandingBalance}
-                </Text>
-              </View>
-              <View style={styles.rightColumn}>
-                <Text style={styles.overDueTextStyle}>{Strings.OVERDUE}</Text>
-                <Text style={styles.overDueBalanceStyle}>
-                  {Strings.RUPEE_SIGN}
-                  {Number(data?.overDueAmount).toFixed(2)}
-                </Text>
-              </View>
+            <Text style={styles.outstandingBalanceStyle}>
+              {Strings.RUPEE_SIGN}
+              {data?.outStandingBalance}
+            </Text>
+            <Text style={styles.messageStyle}>
+              Unlock {data?.outStandingBalance} coins with above payment.
+            </Text>
+          </View>
+          <View
+            style={{
+              flexDirection: 'column',
+              alignContent: 'flex-end',
+              // justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ paddingVertical: hp('2%') }}>
+              <Text style={styles.overDueTextStyle}>
+                {Strings.OVERDUE.toLocaleUpperCase()}
+              </Text>
+              <Text style={styles.overDueBalanceStyle}>
+                {Strings.RUPEE_SIGN}
+                {Number(data?.overDueAmount).toFixed(2)}
+              </Text>
             </View>
-            <View style={styles.sectionTwoContainer}>
-              <View style={styles.leftColumn}>
-                <Text style={styles.messageStyle}>
-                  {Strings.UNLOCK}+ + {data?.outStandingBalance} +{' '}
-                  {Strings.COINS}
-                </Text>
-              </View>
-              <View style={styles.rightColumn}>
-                <Button
-                  text={Strings.PAY_NOW.toLocaleUpperCase()}
-                  variant={ButtonVariants.gradient_filled_action}
-                  gradientColors={[
-                    colors.teritiaryButtonBackgroundColor.firstcolor,
-                    colors.teritiaryButtonBackgroundColor.secondcolor,
-                  ]}
-                  textStyle={styles.buttonTextStyle}
-                  onPress={() => {
-                    void {};
-                  }}
-                  style={styles.buttonStyle}
-                />
-              </View>
+            <View style={styles.buttonViewStyle}>
+              <Button
+                text={Strings.PAY_NOW.toLocaleUpperCase()}
+                variant={ButtonVariants.gradient_filled_action}
+                gradientColors={[
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]}
+                textStyle={styles.buttonTextStyle}
+                onPress={() => {
+                  void {};
+                }}
+                style={styles.buttonStyle}
+              />
             </View>
-          </ZCard>
+          </View>
+        </View>
+        </ZCard>
         </View>
       );
   }
@@ -116,51 +123,40 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: wp('10%'),
-    // marginTop: wp('-7%'),
+    width: wp('90%'),
   },
   cardStyle: {
-    justifyContent: 'center',
-    flexDirection: 'row',
-    backgroundColor: colors.cardColor.zcolor,
-    width: wp('90%'),
-    marginHorizontal: wp('2%'),
-    marginVertical: hp('2%'),
+    //   justifyContent: 'center',
+    //   flexDirection: 'row',
+    backgroundColor: colors.cardBackgrounds.grey2,
+    //   marginHorizontal: wp('2%'),
+    //   marginVertical: hp('2%'),
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
-    borderColor: 'transparent',
+    //   borderColor: 'transparent',
   },
-  sectionOneContainer: {
-    flexDirection: 'row',
-    paddingBottom: wp('2%'),
+  outstandingTextStyle: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    color: colors.zonoWhite.color,
+    fontSize: 13,
+    letterSpacing: 2,
   },
-  sectionTwoContainer: {
-    flexDirection: 'row',
-    paddingTop: wp('2%'),
-  },
-  leftColumn: { flex: 2 },
-  rightColumn: { flex: 1 },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     fontSize: 25,
-    textTransform: 'uppercase',
-    paddingTop: hp('2%'),
   },
-  outstandingTextStyle: {
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textTransform: 'uppercase',
+  messageStyle: {
     color: colors.zonoWhite.color,
-    fontSize: 13,
-    letterSpacing: 2,
+    fontSize: 16,
+    paddingTop: hp('5%'),
   },
   overDueTextStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    textTransform: 'uppercase',
     color: colors.zonoWhite.color,
     textAlign: 'right',
     fontSize: 12,
@@ -184,10 +180,22 @@ const styles = StyleSheet.create({
     paddingTop: hp('2%'),
   },
   buttonStyle: {
-    borderColor: colors.gradientButtonBorder.color,
-    borderWidth: 1,
+    borderRadius: 8,
   },
   buttonTextStyle: { fontSize: 12 },
-});
+  buttonViewStyle: {
+    paddingTop: hp('2%'),
+    alignSelf: 'flex-end',
+  },
 
-export default OutstandingPaymentCard;
+  // sectionOneContainer: {
+  //   flexDirection: 'row',
+  //   paddingBottom: wp('2%'),
+  // },
+  // sectionTwoContainer: {
+  //   flexDirection: 'row',
+  //   paddingTop: wp('2%'),
+  // },
+  // leftColumn: { flex: 2 },
+  // rightColumn: { flex: 1 },
+});

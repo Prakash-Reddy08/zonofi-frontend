@@ -12,13 +12,13 @@ import {
   getRefreshToken,
   UserAuthResponse,
   onRefreshToken,
-  logOut
+  logOut,
 } from '@zonofi/store';
 export const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
-interface RefreshTokenResponse  {
+interface RefreshTokenResponse {
   refreshToken: string;
-  token:string
+  token: string;
 }
 
 const baseQuery = fetchBaseQuery({
@@ -41,28 +41,29 @@ export const baseQueryWithReauth: BaseQueryFn<
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
 
-  const refreshToken = getRefreshToken(store.getState())
-  const accessToken = getToken(store.getState())
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
 
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
-      {url: 'regenerate/token',
-      method: 'POST',
-      body: {
-        refreshToken: refreshToken,
-        accessToken: accessToken
-      }
+      {
+        url: 'regenerate/token',
+        method: 'POST',
+        body: {
+          refreshToken: refreshToken,
+          accessToken: accessToken,
+        },
       },
       api,
       extraOptions
     );
     if (refreshResult.data) {
       //@ts-ignore
-      const tokens:RefreshTokenResponse = refreshResult.data
+      const tokens: RefreshTokenResponse = refreshResult.data;
 
-      api.dispatch(onRefreshToken(tokens))
+      api.dispatch(onRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
-    }else{
+    } else {
       api.dispatch(logOut());
     }
   }
@@ -73,5 +74,11 @@ export const zonoApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'Invoice', 'PartyAccountBook', 'WorkSpaceDetails','CustomerInvite'],
+  tagTypes: [
+    'User',
+    'Invoice',
+    'PartyAccountBook',
+    'WorkSpaceDetails',
+    'CustomerInvite',
+  ],
 });
