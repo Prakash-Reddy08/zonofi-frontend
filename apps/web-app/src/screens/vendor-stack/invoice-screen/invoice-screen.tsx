@@ -30,9 +30,7 @@ import { Strings } from '@zonofi/helpers';
 
 interface InvoiceScreenProps {}
 
-export const InvoiceScreen: React.FC<
- InvoiceScreenProps
-> = () => {
+export const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
   const { width } = useWindowDimensions();
   return (
     <LinearGradient
