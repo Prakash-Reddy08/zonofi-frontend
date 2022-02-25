@@ -21,7 +21,7 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
           colors.blackLinearGradient.firstcolor,
           colors.blackLinearGradient.secondcolor,
         ]}
-        style={{ alignItems: 'center' }}
+        style={{ alignItems: 'center', minHeight: hp(100) }}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard />
