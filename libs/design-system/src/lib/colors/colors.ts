@@ -175,7 +175,7 @@ export const colors = {
   tickColor: {
     green: '#41A784',
   },
-  individualInvoiceColors:{
+  invoiceColors:{
     invNumber: '#DBDBDB'
   }
 };

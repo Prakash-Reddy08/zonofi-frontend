@@ -55,7 +55,7 @@ import { createStore } from '@reduxjs/toolkit';
 import { VendorPaymentScreen } from '../screens';
 import {
   LoginScreen,
-  VendorIndividualInvoiceScreen,
+  InvoiceScreen,
   VendorScreen,
 } from '../screens';
 

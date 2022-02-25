@@ -19,7 +19,7 @@ import {
 import {
   ButtonInputVariants,
   OutstandingPaymentCard,
-  VendorIndividualInvoiceInfoCard,
+  InvoiceCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -28,10 +28,10 @@ import {
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
 
-interface VendorIndividualInvoiceScreenProps {}
+interface InvoiceScreenProps {}
 
-export const VendorIndividualInvoiceScreen: React.FC<
-  VendorIndividualInvoiceScreenProps
+export const InvoiceScreen: React.FC<
+ InvoiceScreenProps
 > = () => {
   const { width } = useWindowDimensions();
   return (
@@ -46,7 +46,7 @@ export const VendorIndividualInvoiceScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <View>
-          <VendorIndividualInvoiceInfoCard />
+          <InvoiceCard />
         </View>
         <OutstandingPaymentCard variant={ButtonInputVariants.without_button} />
         <View style={styles.buttonStyle}>

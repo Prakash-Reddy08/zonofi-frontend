@@ -14,7 +14,7 @@ import { Button, ButtonVariants, colors, ZonoLogo } from '@zonofi/design-system'
 import {
     ButtonInputVariants,
   OutstandingPaymentCard,
-  VendorIndividualInvoiceInfoCard,
+ InvoiceCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
@@ -24,8 +24,8 @@ import {
 import { VendorStackNavProps } from "../../../navigation/stack-param-list";
 import { Strings } from '@zonofi/helpers';
 
-interface VendorIndividualInvoiceScreenProps {}
-export const VendorIndividualInvoiceScreen: React.FC<VendorStackNavProps<'VendorIndividualInvoiceScreen'>> = ({
+interface InvoiceScreenProps {}
+export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
     navigation,
   }) => {
   const { width } = useWindowDimensions();
@@ -41,7 +41,7 @@ export const VendorIndividualInvoiceScreen: React.FC<VendorStackNavProps<'Vendor
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <VendorIndividualInvoiceInfoCard/>
+        <InvoiceCard/>
         <OutstandingPaymentCard variant={ButtonInputVariants.without_button}/>
         <View style={styles.buttonStyle}>
         <Button

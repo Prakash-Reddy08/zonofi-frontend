@@ -9,12 +9,12 @@ import { View, Text, StyleSheet } from 'react-native';
 import {Divider} from 'react-native-paper'
 
 /* eslint-disable-next-line */
-export interface VendorIndividualInvoiceInfoCardProps {
+export interface InvoiceCardProps {
 
 }
 
-export const VendorIndividualInvoiceInfoCard: React.FC<
-  VendorIndividualInvoiceInfoCardProps
+export const InvoiceCard: React.FC<
+  InvoiceCardProps
 > = (
   {
   }
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     paddingTop: hp('1.5%'),
     paddingBottom: hp('1.5%'),
   },
-  invoiceNumber: { color: colors.individualInvoiceColors.invNumber },
+  invoiceNumber: { color: colors.invoiceColors.invNumber },
   valueColors: { color: colors.text.dark},
   businessDetails: { color: colors.zonoWhite.color },
   infoContainer: { flexDirection: 'row',width:'100%' },

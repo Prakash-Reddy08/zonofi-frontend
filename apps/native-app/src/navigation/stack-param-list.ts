@@ -50,7 +50,7 @@ export type VendorStackParamList = {
   PaymentSuccessScreen: undefined;
   PaymentLoadingScreen: undefined;
   VendorInvoiceScreen: undefined;
-  VendorIndividualInvoiceScreen: undefined;
+  InvoiceScreen: undefined;
 };
 
 export type VendorStackNavProps<T extends keyof VendorStackParamList> = {
