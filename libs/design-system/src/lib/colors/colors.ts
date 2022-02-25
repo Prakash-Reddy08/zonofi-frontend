@@ -144,6 +144,7 @@ export const colors = {
     grey: '#232630',
     darkgrey: '#181A21',
     blue: '#193040',
+    grey2: '#292A34',
     darkerGrey: '#0000004F',
     grey40Opacity: 'rgba(58, 62, 75,0.4)',
   },
@@ -175,4 +176,3 @@ export const colors = {
     green: '#41A784',
   },
 };
-

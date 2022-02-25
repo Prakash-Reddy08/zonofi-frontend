@@ -40,16 +40,14 @@ export const ListItem: React.FC<ListItemProps> = ({
 }) => {
   return (
     <>
-      <TouchableOpacity>
-        <View style={{ flexDirection: 'row', paddingVertical: hp('1%') }}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
-            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-            <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
-          </View>
+      <TouchableOpacity style={styles.itemStyle}>
+        <View>
+          <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+          <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+        </View>
+        <View>
+          <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+          <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
@@ -58,6 +56,11 @@ export const ListItem: React.FC<ListItemProps> = ({
 };
 
 const styles = StyleSheet.create({
+  itemStyle: {
+    flexDirection: 'row',
+    paddingVertical: hp('1%'),
+    justifyContent: 'space-between',
+  },
   dateStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
@@ -78,7 +81,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.zonoWhite.opacity80,
     textAlign: 'right',
-    // paddingLeft: wp('2%'),
   },
   zcoinsStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -86,7 +88,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.zonoWhite.opacity60,
     textAlign: 'right',
-    // paddingLeft: wp('2%'),
   },
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity5,

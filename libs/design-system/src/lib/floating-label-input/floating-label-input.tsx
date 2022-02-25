@@ -81,7 +81,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          { (!_.isUndefined(prefixText)) && prefixText?.length > 0 && (
+          {!_.isUndefined(prefixText) && prefixText?.length > 0 && (
             <Text
               style={[
                 styles.inputFontStyle,
@@ -91,7 +91,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             >
               {prefixText}
             </Text>
-          )} 
+          )}
           <TextInput
             label={
               <Text style={[styles.inputFontStyle]}>

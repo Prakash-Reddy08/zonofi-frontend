@@ -26,20 +26,28 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
-          <View style={styles.container} key={index}>
-            <TouchableOpacity onPress={() => switchTabs(value.tabName)}>
-              {value.selected ? (
-                <Text style={[styles.headingSelected]}>{value.tabName}</Text>
-              ) : value.badge ? (
-                <View style={styles.tabStyle}>
-                  <Text style={styles.headingTextStyle}>{value.tabName}</Text>
-                  <View style={styles.circle} />
-                </View>
-              ) : (
-                <Text style={styles.headingTextStyle}>{value.tabName}</Text>
-              )}
-            </TouchableOpacity>
-          </View>
+          <TouchableOpacity
+            onPress={() => switchTabs(value.tabName)}
+            key={index}
+            style={styles.container}
+          >
+            {value.selected ? (
+              <Text style={[styles.headingSelected]}>
+                {value.tabName.toLocaleUpperCase()}
+              </Text>
+            ) : value.badge ? (
+              <View style={styles.tabStyle}>
+                <Text style={styles.headingTextStyle}>
+                  {value.tabName.toLocaleUpperCase()}
+                </Text>
+                <View style={styles.circle} />
+              </View>
+            ) : (
+              <Text style={styles.headingTextStyle}>
+                {value.tabName.toLocaleUpperCase()}
+              </Text>
+            )}
+          </TouchableOpacity>
         );
       })}
     </View>
@@ -52,18 +60,17 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     flexDirection: 'row',
     borderRadius: 10,
-    textAlignVertical: 'center',
     marginBottom: hp('3%'),
+    paddingHorizontal: wp('1%'),
     alignItems: 'center',
   },
   container: {
+    width: wp('25%'),
     flex: 1,
-    paddingHorizontal: wp('2%'),
-    paddingVertical: hp('2%'),
+    paddingVertical: hp('1%'),
   },
   headingTextStyle: {
     textAlign: 'center',
-    textTransform: 'uppercase',
     color: colors.zonoWhite.opacity50,
     fontSize: 12,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -71,16 +78,15 @@ const styles = StyleSheet.create({
   },
   headingSelected: {
     letterSpacing: 2,
-    paddingBottom: hp('1%'),
-    paddingTop: hp('1%'),
+    paddingVertical: hp('1%'),
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textTransform: 'uppercase',
     color: colors.zonoWhite.color,
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
+    paddingHorizontal: wp('2%'),
   },
   circle: {
     backgroundColor: 'red',
