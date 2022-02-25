@@ -3,6 +3,7 @@ import {
   colors,
   ZCard,
   fontConfig,
+  GradientText,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React from 'react';
@@ -15,68 +16,97 @@ import { useGetInvoiceQuery } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
-export interface OutstandingPaymentCardProps {}
+export enum CardVariant {
+  without_button = 'without_button',
+}
 
-export const OutstandingPaymentCard: React.FC<
-  OutstandingPaymentCardProps
-> = ({}) => {
+export interface OutstandingPaymentCardProps {
+  variant?: 'without_button';
+}
+
+export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
+  variant,
+}) => {
   const { data, isLoading, error } = useGetInvoiceQuery({
     buyerWorkspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
   });
-
-  return (
-    <View style={styles.container}>
-      <ZCard style={styles.cardStyle}>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <View style={{ flexDirection: 'column', width: wp('50%') }}>
+  switch (variant) {
+    case CardVariant.without_button:
+      return (
+        <View style={styles.container}>
+          <ZCard style={styles.cardStyle}>
             <Text style={styles.outstandingTextStyle}>
               {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
             </Text>
-            <Text style={styles.outstandingBalanceStyle}>
-              {Strings.RUPEE_SIGN}
-              {data?.outStandingBalance}
-            </Text>
+            <View style={styles.spacingStyle}>
+              <GradientText
+                colors={[
+                  colors.textLinearGradient.firstcolor,
+                  colors.textLinearGradient.secondcolor,
+                  colors.textLinearGradient.thirdcolor,
+                ]}
+                size={25}
+              >
+                {Strings.RUPEE_SIGN}
+                {data?.outStandingBalance}
+              </GradientText>
+            </View>
+            <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             <Text style={styles.messageStyle}>
               Unlock {data?.outStandingBalance} coins with above payment.
             </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: 'column',
-              alignContent: 'flex-end',
-              // justifyContent: 'space-between',
-            }}
-          >
-            <View style={{ paddingVertical: hp('2%') }}>
-              <Text style={styles.overDueTextStyle}>
-                {Strings.OVERDUE.toLocaleUpperCase()}
-              </Text>
-              <Text style={styles.overDueBalanceStyle}>
-                {Strings.RUPEE_SIGN}
-                {Number(data?.overDueAmount).toFixed(2)}
-              </Text>
-            </View>
-            <View style={styles.buttonViewStyle}>
-              <Button
-                text={Strings.PAY_NOW.toLocaleUpperCase()}
-                variant={ButtonVariants.gradient_filled_action}
-                gradientColors={[
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]}
-                textStyle={styles.buttonTextStyle}
-                onPress={() => {
-                  void {};
-                }}
-                style={styles.buttonStyle}
-              />
-            </View>
-          </View>
+          </ZCard>
         </View>
-      </ZCard>
-    </View>
-  );
+      );
+    default:
+      return (
+        <View style={styles.container}>
+          <ZCard style={styles.cardStyle}>
+            <View style={styles.sectionStyle}>
+              <View style={styles.columnLeft}>
+                <Text style={styles.outstandingTextStyle}>
+                  {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                </Text>
+                <Text style={styles.outstandingBalanceStyle}>
+                  {Strings.RUPEE_SIGN}
+                  {data?.outStandingBalance}
+                </Text>
+                <Text style={styles.messageStyle}>
+                  Unlock {data?.outStandingBalance} coins with above payment.
+                </Text>
+              </View>
+              <View style={styles.columnRight}>
+                <View style={styles.overdueSectionStyle}>
+                  <Text style={styles.overDueTextStyle}>
+                    {Strings.OVERDUE.toLocaleUpperCase()}
+                  </Text>
+                  <Text style={styles.overDueBalanceStyle}>
+                    {Strings.RUPEE_SIGN}
+                    {Number(data?.overDueAmount).toFixed(2)}
+                  </Text>
+                </View>
+                <View style={styles.buttonViewStyle}>
+                  <Button
+                    text={Strings.PAY_NOW.toLocaleUpperCase()}
+                    variant={ButtonVariants.gradient_filled_action}
+                    gradientColors={[
+                      colors.teritiaryButtonBackgroundColor.firstcolor,
+                      colors.teritiaryButtonBackgroundColor.secondcolor,
+                    ]}
+                    textStyle={styles.buttonTextStyle}
+                    onPress={() => {
+                      void {};
+                    }}
+                    style={styles.buttonStyle}
+                  />
+                </View>
+              </View>
+            </View>
+          </ZCard>
+        </View>
+      );
+  }
 };
 
 const styles = StyleSheet.create({
@@ -84,15 +114,10 @@ const styles = StyleSheet.create({
     width: wp('90%'),
   },
   cardStyle: {
-    //   justifyContent: 'center',
-    //   flexDirection: 'row',
     backgroundColor: colors.cardBackgrounds.grey2,
-    //   marginHorizontal: wp('2%'),
-    //   marginVertical: hp('2%'),
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
-    //   borderColor: 'transparent',
   },
   outstandingTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -100,6 +125,9 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 13,
     letterSpacing: 2,
+  },
+  spacingStyle: {
+    paddingTop: hp('2%'),
   },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -125,6 +153,12 @@ const styles = StyleSheet.create({
     color: 'red',
     textAlign: 'right',
   },
+  messageTextStyle: {
+    color: colors.zonoWhite.color,
+    fontSize: 14,
+    paddingRight: wp('2%'),
+    paddingTop: hp('2%'),
+  },
   buttonStyle: {
     borderRadius: 8,
   },
@@ -133,15 +167,11 @@ const styles = StyleSheet.create({
     paddingTop: hp('2%'),
     alignSelf: 'flex-end',
   },
-
-  // sectionOneContainer: {
-  //   flexDirection: 'row',
-  //   paddingBottom: wp('2%'),
-  // },
-  // sectionTwoContainer: {
-  //   flexDirection: 'row',
-  //   paddingTop: wp('2%'),
-  // },
-  // leftColumn: { flex: 2 },
-  // rightColumn: { flex: 1 },
+  sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
+  columnLeft: { flexDirection: 'column', width: wp('50%') },
+  columnRight: {
+    flexDirection: 'column',
+    alignContent: 'flex-end',
+  },
+  overdueSectionStyle: { paddingVertical: hp('2%') },
 });

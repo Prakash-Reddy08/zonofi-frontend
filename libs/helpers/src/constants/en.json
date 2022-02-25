@@ -31,5 +31,12 @@
   "CASH_BACK": "cashback will be credited to your bank account.",
   "WITH": "With",
   "COINS_NEAR": "coins from this payment you are",
-  "TRIP": "near to free Goa trip."
+  "TRIP": "near to free Goa trip.",
+  "INVOICE_NUMBER": "Invoice Number",
+  "DATE": "Date",
+  "AMOUNT": "Amount",
+  "DUE_DATE": "Due Date",
+  "DESCRIPTION": "Description",
+  "UNLOCK": "Unlock",
+  "COINS": "coins with above payment."
 }

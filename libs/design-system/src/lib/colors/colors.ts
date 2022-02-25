@@ -124,6 +124,7 @@ export const colors = {
   },
   cardColor: {
     color: '#21222B',
+    zcolor:'#292A34'
   },
   textLinearGradientColor: {
     firstColor: '#CC3334',
@@ -175,4 +176,7 @@ export const colors = {
   tickColor: {
     green: '#41A784',
   },
+  invoiceColors:{
+    invNumber: '#DBDBDB'
+  }
 };
