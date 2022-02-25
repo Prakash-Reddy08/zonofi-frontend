@@ -38,8 +38,6 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       </View>
 
       <View style={styles.gradientTextStyle}>
-       
-        
         <GradientText
           colors={[
             colors.textLinearGradientColor.firstColor,

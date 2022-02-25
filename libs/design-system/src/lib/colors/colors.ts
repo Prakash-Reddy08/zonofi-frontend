@@ -64,6 +64,7 @@ export const colors = {
     opacity50: 'rgba(255, 255, 255, 0.5)',
     opacity60: 'rgba(255, 255, 255, 0.6)',
     opacity80: 'rgba(255, 255, 255, 0.8)',
+    opacity10: 'rgba(255, 255, 255, 0.1)',
   },
   zono50OpacityWhite: {
     color: 'rgba(255, 255, 255, 0.5)',
@@ -144,6 +145,8 @@ export const colors = {
     darkgrey: '#181A21',
     blue: '#193040',
     grey2: '#292A34',
+    darkerGrey: '#0000004F',
+    grey40Opacity: 'rgba(58, 62, 75,0.4)',
   },
   zonoBlack: {
     color: '#000000',
@@ -166,14 +169,10 @@ export const colors = {
   gradientButtonBorder: {
     color: '#1F3447',
   },
+  labelColor: {
+    grey: '#DBDBDB',
+  },
+  tickColor: {
+    green: '#41A784',
+  },
 };
-
-//   export const light = Object.keys(colors).reduce(
-//     (acc, c) => ({ ...acc, [c]: colors[c].light }),
-//     {}
-//   );
-
-//   export const dark = Object.keys(colors).reduce(
-//     (acc, c) => ({ ...acc, [c]: colors[c].dark }),
-//     {}
-//   );
