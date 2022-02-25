@@ -15,30 +15,18 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
   const { width } = useWindowDimensions();
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={[styles.container, { width: width }]}
-    >
-      <ScrollView
-        contentContainerStyle={[styles.scrollContainer, { width: width }]}
+    <ScrollView contentContainerStyle={{ height: hp(100) }}>
+      <LinearGradient
+        colors={[
+          colors.blackLinearGradient.firstcolor,
+          colors.blackLinearGradient.secondcolor,
+        ]}
+        style={{ alignItems: 'center' }}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard />
         <InvoiceList />
-      </ScrollView>
-    </LinearGradient>
+      </LinearGradient>
+    </ScrollView>
   );
 };
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-  },
-  scrollContainer: {
-    alignItems: 'center',
-    height: hp('100%'),
-  },
-});

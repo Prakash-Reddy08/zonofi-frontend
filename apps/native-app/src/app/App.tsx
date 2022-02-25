@@ -52,7 +52,8 @@ import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
-import { VendorPaymentScreen } from '../screens';
+import { VendorScreen } from '../screens';
+
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
@@ -84,7 +85,7 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <VendorPaymentScreen navigation={undefined} route={undefined} />
+        <RootNavigator />
       </PersistGate>
     </Provider>
   );
