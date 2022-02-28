@@ -91,7 +91,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             >
               {prefixText}
             </Text>
-          )}
+
+          )} 
+
           <TextInput
             label={
               <Text style={[styles.inputFontStyle]}>

@@ -2,20 +2,31 @@ import { LoginForm, OtpCardForm } from '@zonofi/auth-stack';
 import { colors, ZonoLogo } from '@zonofi/design-system';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { getOtp, store } from '@zonofi/store';
+import { getLastLinkClicked, getOtp, store } from '@zonofi/store';
+import { WEBROUTES } from '@zonofi/helpers';
+import { useLazyGetCustomerInviteDeatilsQuery } from 'libs/store/src/lib/customer-invite/customer-invite-api';
 
 interface OtpScreenProps {}
 
 export const OtpScreen: React.FC<OtpScreenProps> = () => {
-  const navigateToLoginScreen = () => {};
   const params = useParams();
+  const navigate = useNavigate()
   const { mobileNumber } = params;
   const otp = getOtp(store.getState())
+  const lastLinkedClicked = getLastLinkClicked(store.getState())
+  const navigateToLoginScreen = () => {
+    if(lastLinkedClicked.inviteId && lastLinkedClicked.path === WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN){
+      navigate(WEBROUTES.VENDOR_SCREEN)
+    }else{
+      //HOMESCREEN
+    }
+  };
+
 
   return (
     <LinearGradient

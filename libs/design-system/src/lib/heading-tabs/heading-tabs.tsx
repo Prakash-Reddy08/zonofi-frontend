@@ -61,8 +61,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 10,
     marginBottom: hp('3%'),
-    paddingHorizontal: wp('1%'),
-    alignItems: 'center',
+    // alignItems: 'center',
   },
   container: {
     width: wp('25%'),
@@ -70,7 +69,8 @@ const styles = StyleSheet.create({
     paddingVertical: hp('1%'),
   },
   headingTextStyle: {
-    textAlign: 'center',
+    // textAlign: 'center',
+    textTransform: 'uppercase',
     color: colors.zonoWhite.opacity50,
     fontSize: 12,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,

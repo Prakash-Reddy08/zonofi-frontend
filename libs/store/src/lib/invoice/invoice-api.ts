@@ -33,5 +33,5 @@ export const invoiceApi = zonoApi.injectEndpoints({
   overrideExisting: true,
 });
 
-export const { useGetInvoiceQuery, useGetWorkSpaceDetailsByIdQuery, useGetInvoiceDetailsBySellerQuery, useLazyGetInvoiceDetailsBySellerQuery } =
+export const { useGetInvoiceQuery, useLazyGetInvoiceQuery ,useGetWorkSpaceDetailsByIdQuery, useLazyGetWorkSpaceDetailsByIdQuery ,useGetInvoiceDetailsBySellerQuery, useLazyGetInvoiceDetailsBySellerQuery } =
   invoiceApi;

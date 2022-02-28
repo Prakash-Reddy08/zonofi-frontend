@@ -1,5 +1,11 @@
 import React from 'react';
-import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+
+import {
+  ScrollView,
+  useWindowDimensions,
+  StyleSheet,
+} from 'react-native';
+
 import { colors } from '@zonofi/design-system';
 import {
   InvoiceList,
@@ -7,7 +13,11 @@ import {
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+
+import {
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+
 
 interface VendorScreenProps {}
 
