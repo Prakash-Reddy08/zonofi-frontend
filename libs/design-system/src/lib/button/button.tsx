@@ -4,6 +4,10 @@ import { Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
 import { colors, fontConfig } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export enum ButtonVariants {
   outlined_action = 'outlined_action',
@@ -65,8 +69,8 @@ export const Button: React.FC<ButtonProps> = ({
           borderless
           style={[
             {
-              paddingVertical: 14,
-              paddingHorizontal: 17,
+              paddingVertical: hp('1.5%'),
+              paddingHorizontal: wp('2%'),
               backgroundColor: colors.secondaryButtonBackgroundColor.color,
               borderRadius: 16,
             },
@@ -81,6 +85,7 @@ export const Button: React.FC<ButtonProps> = ({
                 color: colors.zonoWhite.color,
               },
               fontConfig.default.mulishBold,
+              textStyle,
             ]}
           >
             {text}
@@ -103,8 +108,8 @@ export const Button: React.FC<ButtonProps> = ({
             borderless
             style={[
               {
-                paddingVertical: 14,
-                paddingHorizontal: 17,
+                paddingVertical: hp('1.5%'),
+                paddingHorizontal: wp('2%'),
                 borderRadius: 10,
               },
               style,

@@ -19,7 +19,8 @@
       "@zonofi/design-system": ["libs/design-system/src/index.ts"],
       "@zonofi/helpers": ["libs/helpers/src/index.ts"],
       "@zonofi/store": ["libs/store/src/index.ts"],
-      "@zonofi/vendor-stack": ["libs/vendor-stack/src/index.ts"]
+      "@zonofi/vendor-stack": ["libs/vendor-stack/src/index.ts"],
+      "@zonofi/payment-stack": ["libs/payment-stack/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

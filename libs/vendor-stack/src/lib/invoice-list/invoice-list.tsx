@@ -71,12 +71,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
   const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
       tabName: 'unpaid',
-      selected: false,
+      selected: true,
       badge: false,
     },
     {
       tabName: 'paid',
-      selected: true,
+      selected: false,
       badge: false,
     },
     {
@@ -153,7 +153,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
-    flex: 1,
   },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },

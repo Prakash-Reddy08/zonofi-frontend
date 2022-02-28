@@ -7,6 +7,7 @@ import {
   StyleProp,
   TextStyle,
   TouchableOpacity,
+  ViewStyle,
 } from 'react-native';
 import { TextInput as PaperTextInput } from 'react-native-paper';
 import { colors, ZInput } from '@zonofi/design-system';
@@ -19,6 +20,10 @@ import {
 import { fontConfig } from '../fonts/fonts';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
+
+export enum LabelInputVariants {
+  label_inside = 'label_inside',
+}
 
 /* eslint-disable-next-line */
 export interface ZlabelInputProps {
@@ -39,7 +44,10 @@ export interface ZlabelInputProps {
   onUnmaskedText?: (rawText: string) => void;
   onChangeText?: (text: string) => void;
   errorStrings?: string[];
-  maxLength?: number
+  maxLength?: number;
+  labelTextStyle?: StyleProp<TextStyle>;
+  variant?: 'label_inside';
+  style?: StyleProp<ViewStyle>;
 }
 
 export const ZlabelInput: React.FC<ZlabelInputProps> = ({
@@ -60,7 +68,10 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
   prefixTextStyle,
   actionTextStyle,
   actionTextPress,
-  maxLength
+  maxLength,
+  labelTextStyle,
+  variant,
+  style,
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');
@@ -76,89 +87,221 @@ export const ZlabelInput: React.FC<ZlabelInputProps> = ({
     }
     setIsValid(isValid);
   };
-  return (
-    <View>
-      <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
-        <Text style={[styles.textFontStyle,{ color: colors.zono50OpacityWhite.color }]}>{labelText}</Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            // alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingHorizontal: 17,
-            paddingVertical: 6,
-            width: '100%',
-            borderRadius: 10,
-            borderStyle: 'solid',
-            borderColor: colors.tertiaryInputBorderColor.color,
-            borderWidth: 1,
-            marginTop: 3,
-          }}
-        >
-          <View style={{ width: '80%', flexDirection: 'row' }}>
-            {prefixText && (
-              <Text
-                style={[
-                  styles.inputFontStyle,
-                  prefixTextStyle,
-                  { alignSelf: 'center', marginRight: 1,marginBottom: 2 },
-                ]}
-              >
-                {prefixText}
-              </Text>
-            )}
-
-            <TextInput
-              placeholder={placeholder}
-              value={value}
-              maxLength={maxLength}
-              keyboardType={keyboardType}
-              style={[inputStyle, styles.inputFontStyle, { width: '100%' }]}
-              onChangeText={(text) => {
-                if (!_.isUndefined(onChangeText)) {
-                  onChangeText(text);
-                }
-                checkValue(
-                  text,
-                  mask,
-                  maskType,
-                  setValue,
-                  onUnmaskedText,
-                  validationRules,
-                  errorStrings,
-                  setErrors,
-                  validate
-                );
-              }}
-            />
-          </View>
-
-          <TouchableOpacity
-            disabled={!isValid}
-            onPress={() => {
-              if (!_.isUndefined(actionTextPress)) {
-                actionTextPress();
-              }
-            }}
-            style={{ alignItems: 'center', alignSelf: 'center' }}
+  switch (variant) {
+    case LabelInputVariants.label_inside:
+      return (
+        <View>
+          <View
+            style={[
+              {
+                flexDirection: 'column',
+                alignItems: 'flex-start',
+                paddingHorizontal: 17,
+                paddingVertical: 6,
+                width: '100%',
+                borderRadius: 10,
+                borderStyle: 'solid',
+                borderColor: colors.tertiaryInputBorderColor.color,
+                borderWidth: 1,
+                marginTop: 3,
+              },
+              style,
+            ]}
           >
             <Text
               style={[
-                { color: isValid ? 'green' : colors.zono50OpacityWhite.color, alignSelf: 'center' },
-                actionTextStyle,
                 styles.textFontStyle,
+                { color: colors.zono50OpacityWhite.color },
+                labelTextStyle,
               ]}
             >
-              {actionText}
+              {labelText}
             </Text>
-          </TouchableOpacity>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}
+            >
+              <View style={{ width: '80%', flexDirection: 'row' }}>
+                {prefixText && (
+                  <Text
+                    style={[
+                      styles.inputFontStyle,
+                      prefixTextStyle,
+                      { alignSelf: 'center', marginRight: 1, marginBottom: 2 },
+                    ]}
+                  >
+                    {prefixText}
+                  </Text>
+                )}
+
+                <TextInput
+                  placeholder={placeholder}
+                  value={value}
+                  maxLength={maxLength}
+                  keyboardType={keyboardType}
+                  style={[inputStyle, styles.inputFontStyle, { width: '100%' }]}
+                  onChangeText={(text) => {
+                    if (!_.isUndefined(onChangeText)) {
+                      onChangeText(text);
+                    }
+                    checkValue(
+                      text,
+                      mask,
+                      maskType,
+                      setValue,
+                      onUnmaskedText,
+                      validationRules,
+                      errorStrings,
+                      setErrors,
+                      validate
+                    );
+                  }}
+                />
+              </View>
+
+              <TouchableOpacity
+                disabled={!isValid}
+                onPress={() => {
+                  if (!_.isUndefined(actionTextPress)) {
+                    actionTextPress();
+                  }
+                }}
+                style={{ alignItems: 'center', alignSelf: 'center' }}
+              >
+                <Text
+                  style={[
+                    {
+                      color: isValid
+                        ? 'green'
+                        : colors.zono50OpacityWhite.color,
+                      alignSelf: 'center',
+                    },
+                    actionTextStyle,
+                    styles.textFontStyle,
+                  ]}
+                >
+                  {actionText}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          {errors.length > 0 && (
+            <Text
+              style={[
+                styles.textFontStyle,
+                { color: colors.zono50OpacityWhite.color },
+              ]}
+            >
+              {errors}
+            </Text>
+          )}
         </View>
-      </View>
-      {errors.length > 0 && (
-        <Text style={[styles.textFontStyle,{color: colors.zono50OpacityWhite.color}]}>{errors}</Text>
-      )}
-    </View>
-  );
+      );
+    default:
+      return (
+        <View>
+          <View style={{ flexDirection: 'column', alignItems: 'flex-start' }}>
+            <Text
+              style={[
+                styles.textFontStyle,
+                { color: colors.zono50OpacityWhite.color },
+              ]}
+            >
+              {labelText}
+            </Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingHorizontal: 17,
+                paddingVertical: 6,
+                width: '100%',
+                borderRadius: 10,
+                borderStyle: 'solid',
+                borderColor: colors.tertiaryInputBorderColor.color,
+                borderWidth: 1,
+                marginTop: 3,
+              }}
+            >
+              <View style={{ width: '80%', flexDirection: 'row' }}>
+                {prefixText && (
+                  <Text
+                    style={[
+                      styles.inputFontStyle,
+                      prefixTextStyle,
+                      { alignSelf: 'center', marginRight: 1, marginBottom: 2 },
+                    ]}
+                  >
+                    {prefixText}
+                  </Text>
+                )}
+
+                <TextInput
+                  placeholder={placeholder}
+                  value={value}
+                  maxLength={maxLength}
+                  keyboardType={keyboardType}
+                  style={[inputStyle, styles.inputFontStyle, { width: '100%' }]}
+                  onChangeText={(text) => {
+                    if (!_.isUndefined(onChangeText)) {
+                      onChangeText(text);
+                    }
+                    checkValue(
+                      text,
+                      mask,
+                      maskType,
+                      setValue,
+                      onUnmaskedText,
+                      validationRules,
+                      errorStrings,
+                      setErrors,
+                      validate
+                    );
+                  }}
+                />
+              </View>
+
+              <TouchableOpacity
+                disabled={!isValid}
+                onPress={() => {
+                  if (!_.isUndefined(actionTextPress)) {
+                    actionTextPress();
+                  }
+                }}
+                style={{ alignItems: 'center', alignSelf: 'center' }}
+              >
+                <Text
+                  style={[
+                    {
+                      color: isValid
+                        ? 'green'
+                        : colors.zono50OpacityWhite.color,
+                      alignSelf: 'center',
+                    },
+                    actionTextStyle,
+                    styles.textFontStyle,
+                  ]}
+                >
+                  {actionText}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          {errors.length > 0 && (
+            <Text
+              style={[
+                styles.textFontStyle,
+                { color: colors.zono50OpacityWhite.color },
+              ]}
+            >
+              {errors}
+            </Text>
+          )}
+        </View>
+      );
+  }
 };
 
 const styles = StyleSheet.create({
@@ -172,9 +315,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 18,
   },
-  // inputStyle:{
-  //   width: '50%'
-  // }
+  inputStyle: {
+    width: '50%',
+  },
 });
 
 export default ZlabelInput;

@@ -24,5 +24,19 @@
   "OVERDUE": "Overdue",
   "RUPEE_SIGN": "\u20B9",
   "ADD_INVOICE": "Add invoice",
-  "EDIT": "edit"
+  "EDIT": "edit",
+  "SELECT_PAYMENT": "Select payment",
+  "OVERDUE_AMOUNT": "Overdue Amount",
+  "TOTAL_DUE": "Total Due Amount",
+  "CASH_BACK": "cashback will be credited to your bank account.",
+  "WITH": "With",
+  "COINS_NEAR": "coins from this payment you are",
+  "TRIP": "near to free Goa trip.",
+  "INVOICE_NUMBER": "Invoice Number",
+  "DATE": "Date",
+  "AMOUNT": "Amount",
+  "DUE_DATE": "Due Date",
+  "DESCRIPTION": "Description",
+  "UNLOCK": "Unlock",
+  "COINS": "coins with above payment."
 }

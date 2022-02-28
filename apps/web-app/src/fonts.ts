@@ -51,4 +51,8 @@ export const fonts =  `
   @font-face {
     font-family: 'CircularStd-Bold';
     src: url(${require('./assets/fonts/CircularStd-Bold.otf')}) format('truetype');
+  }
+  @font-face {
+    font-family: 'RupeeForadian-Regular';
+    src: url(${require('./assets/fonts/RupeeForadian-Regular.ttf')}) format('truetype');
   }`

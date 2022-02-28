@@ -12,13 +12,16 @@ export const ROUTES = {
     VENDOR_HOME_SCREEN: 'VendorHomeScreen',
     VENDOR_DETAIL_SCREEN: 'VendorDetailScreen',
     PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
-    PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' 
+    PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' ,
+    INVOICE_SCREEN: 'InvoiceScreen'
 
 }
 
 export const WEBROUTES = {
     LOGIN_SCREEN: '/login',
     OTP_SCREEN: '/otp-verify',
+    VENDOR_SCREEN: '/vendor',
+    PAYMENT_SCREEN: '/payment',
     CUSTOMER_INVITE_LOADING_SCREEN: '/invite',
-    VENDOR_SCREEN: '/vendor'
+    INVOICE_SCREEN:'/invoice'
 }
