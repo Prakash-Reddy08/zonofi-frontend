@@ -8,7 +8,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Strings } from '@zonofi/helpers';
-import { useLazyGetInvoiceDetailsBySellerQuery } from '@zonofi/store';
+import { getCustomerInvite, store, useLazyGetInvoiceDetailsBySellerQuery } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
@@ -31,24 +31,6 @@ const getStatusByType = (Type: string) => {
     }
     default: {
       status = 'PP';
-      break;
-    }
-  }
-  return status;
-};
-const getWorkSpaceIdByType = (Type: string) => {
-  let status = '';
-  switch (Type) {
-    case 'unpaid': {
-      status = 'dd1c8978-919a-4faf-8780-a7f1a80d52c7';
-      break;
-    }
-    case 'paid': {
-      status = 'dd1c8978-919a-4faf-8780-a7f1a80d52c7';
-      break;
-    }
-    default: {
-      status = 'dd1c8978-919a-4faf-8780-a7f1a80d52c5';
       break;
     }
   }
@@ -104,6 +86,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
     },
   ]);
 
+  const sellerData = getCustomerInvite(store.getState())
+
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
 
@@ -111,13 +95,13 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
     useLazyGetInvoiceDetailsBySellerQuery();
 
   useEffect(() => {
-    if (type) {
+    if (type && sellerData.customerId && sellerData.senderWorkspaceId) {
       getInvoiceRequest({
         pageNo: 1,
         pageSize: 20,
         status: getStatusByType(type),
-        buyerWorkspaceId: getWorkSpaceIdByType(type),
-        sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
+        buyerWorkspaceId: sellerData.customerId,
+        sellerWorkspaceId: sellerData.senderWorkspaceId,
       });
     }
   }, [type]);

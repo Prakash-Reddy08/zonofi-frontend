@@ -7,13 +7,13 @@ import {
   Button,
 } from '@zonofi/design-system';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import { useGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
+import { getCustomerInvite, store, useGetWorkSpaceDetailsByIdQuery, useLazyGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
 import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
@@ -21,10 +21,17 @@ export interface VendorInfoCardProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
-  const { data, isLoading } = useGetWorkSpaceDetailsByIdQuery(
-    'abc7a258-8f11-4d21-9e04-029bb985145e'
+  const sellerData = getCustomerInvite(store.getState())
+  const [getSellerData,sellerDetails] = useLazyGetWorkSpaceDetailsByIdQuery(
+    
   );
 
+  useEffect(() => {
+    if(sellerData.senderWorkspaceId){
+      getSellerData(sellerData.senderWorkspaceId)
+    }
+  }, [sellerData.senderWorkspaceId])
+  
   return (
     <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
@@ -36,16 +43,16 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
           ]}
           size={20}
         >
-          {data?.spaceName}
+          {sellerDetails.data?.spaceName}
         </GradientText>
         <View style={styles.HDivider} />
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
             <Text style={[styles.fontStyle, styles.businessMobile]}>
-              {data?.businessDetails.mobile}
+              {sellerDetails.data?.businessDetails.mobile}
             </Text>
             <Text style={[styles.fontStyle, styles.businessDetails]}>
-              {data?.businessDetails?.gstin}
+              {sellerDetails.data?.businessDetails?.gstin}
             </Text>
           </View>
           <View style={styles.columnTwo} />

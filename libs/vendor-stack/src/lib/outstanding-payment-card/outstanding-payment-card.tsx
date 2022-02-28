@@ -5,13 +5,18 @@ import {
   fontConfig,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import { useGetInvoiceQuery } from '@zonofi/store';
+import {
+  getCustomerInvite,
+  store,
+  useGetInvoiceQuery,
+  useLazyGetInvoiceQuery,
+} from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
@@ -20,10 +25,23 @@ export interface OutstandingPaymentCardProps {}
 export const OutstandingPaymentCard: React.FC<
   OutstandingPaymentCardProps
 > = ({}) => {
+  const sellerData = getCustomerInvite(store.getState());
+
+  const [getInvoiceData, invoiceData] = useLazyGetInvoiceQuery();
+
   const { data, isLoading, error } = useGetInvoiceQuery({
     buyerWorkspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
   });
+
+  useEffect(() => {
+    if (sellerData.customerId && sellerData.senderWorkspaceId) {
+      getInvoiceData({
+        buyerWorkspaceId: sellerData.customerId,
+        sellerWorkspaceId: sellerData.senderWorkspaceId,
+      });
+    }
+  }, [sellerData]);
 
   return (
     <View style={styles.container}>
@@ -32,7 +50,7 @@ export const OutstandingPaymentCard: React.FC<
           {Strings.TOTAL_OUTSTANDING}
         </Text>
         <View style={styles.sectionOneContainer}>
-          <View style={styles.leftColumn}>
+          <View>
             <Text style={styles.outstandingBalanceStyle}>
               {Strings.RUPEE_SIGN}
               {data?.outStandingBalance}
@@ -47,12 +65,12 @@ export const OutstandingPaymentCard: React.FC<
           </View>
         </View>
         <View style={styles.sectionTwoContainer}>
-          <View style={styles.leftColumn}>
+          <View >
             <Text style={styles.messageStyle}>
               Unlock {data?.outStandingBalance} coins with above payment.
             </Text>
           </View>
-          <View style={styles.rightColumn}>
+          <View >
             <Button
               text={Strings.PAY_NOW.toLocaleUpperCase()}
               variant={ButtonVariants.gradient_filled_action}
@@ -62,7 +80,7 @@ export const OutstandingPaymentCard: React.FC<
               ]}
               textStyle={styles.buttonTextStyle}
               onPress={() => {
-                void {};
+           
               }}
               style={styles.buttonStyle}
             />
@@ -95,9 +113,14 @@ const styles = StyleSheet.create({
   },
   sectionTwoContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingTop: wp('2%'),
+    // marginRight: wp('30%'),
+    // marginLeft: wp('30%'),
+    width: wp('50%')
   },
-  leftColumn: { flex: 2 },
+  // leftColumn: { flex: 2 },
   rightColumn: { flex: 1 },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -131,7 +154,7 @@ const styles = StyleSheet.create({
   messageStyle: {
     color: colors.zonoWhite.color,
     fontSize: 16,
-    paddingRight: wp('2%'),
+    paddingHorizontal: wp('5%'),
   },
   buttonStyle: {
     borderColor: colors.gradientButtonBorder.color,

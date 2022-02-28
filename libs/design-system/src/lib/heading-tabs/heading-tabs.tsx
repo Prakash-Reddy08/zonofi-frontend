@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     textAlignVertical: 'center',
     marginBottom: hp('3%'),
-    alignItems: 'center',
+    // alignItems: 'center',
   },
   container: {
     flex: 1,
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
   },
   headingTextStyle: {
-    textAlign: 'center',
+    // textAlign: 'center',
     textTransform: 'uppercase',
     color: colors.zonoWhite.opacity50,
     fontSize: 12,
