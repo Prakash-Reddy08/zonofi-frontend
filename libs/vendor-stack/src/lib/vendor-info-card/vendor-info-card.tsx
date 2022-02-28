@@ -21,16 +21,14 @@ export interface VendorInfoCardProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
-  const sellerData = getCustomerInvite(store.getState())
-  const [getSellerData,sellerDetails] = useLazyGetWorkSpaceDetailsByIdQuery(
-    
-  );
+  const custInviteData = getCustomerInvite(store.getState())
+  const [getWorkSpaceData, workSpaceDetails] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
-    if(sellerData.senderWorkspaceId){
-      getSellerData(sellerData.senderWorkspaceId)
+    if(custInviteData.seller?.workspaceId){
+      getWorkSpaceData(custInviteData.seller.workspaceId)
     }
-  }, [sellerData.senderWorkspaceId])
+  }, [custInviteData.seller?.workspaceId])
   
   return (
     <View style={styles.container}>
@@ -43,16 +41,16 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
           ]}
           size={20}
         >
-          {sellerDetails.data?.spaceName}
+          {workSpaceDetails.data?.spaceName}
         </GradientText>
         <View style={styles.HDivider} />
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
             <Text style={[styles.fontStyle, styles.businessMobile]}>
-              {sellerDetails.data?.businessDetails.mobile}
+              {workSpaceDetails.data?.businessDetails.mobile}
             </Text>
             <Text style={[styles.fontStyle, styles.businessDetails]}>
-              {sellerDetails.data?.businessDetails?.gstin}
+              {workSpaceDetails.data?.businessDetails?.gstin}
             </Text>
           </View>
           <View style={styles.columnTwo} />

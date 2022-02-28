@@ -37,7 +37,7 @@ export const CustomerInviteLoadingScreen: React.FC<
 
   useEffect(() => {
     if (inviteId) {
-      getSellerData({ inviteId: inviteId, forAllStatus: true });
+      getSellerData(inviteId);
       dispatch(
         updateLastlinkClicked({
           inviteId: inviteId,

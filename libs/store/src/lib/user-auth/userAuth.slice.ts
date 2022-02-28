@@ -73,6 +73,7 @@ export const userAuthSlice = createSlice({
         state.token = action.payload.token
     },
     logOut(state,action:PayloadAction<void>){
+        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
         state.isAuthenticated = false,
         state.userData = initialUserauthState.userData,
         state.token = ''

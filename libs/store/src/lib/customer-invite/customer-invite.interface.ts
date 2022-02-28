@@ -1,19 +1,25 @@
 import { store } from "../root/ReduxStore.store";
 
-export interface CustomerInviteResponse {
-    customerId: string;
-    workspaceName: string;
-    customerCode: string;
-    profilePic?: any;
-    senderWorkspaceId: string;
-    mobileNumber: string;
-    customerName: string;
-}
 
-export interface CustomerInviteRequest{
-    inviteId? : string;
-    forAllStatus : boolean;
-}
+export interface CustomerInviteResponse {
+    inviteId: string
+    seller?: Seller
+    buyer?: Buyer
+  }
+  
+  export interface Seller {
+    workspaceId: string
+    name: string
+    address: string
+  }
+  
+  export interface Buyer {
+    workspaceId: string
+    name: string
+    address: string
+  }
+  
+
 
 export interface LastLinkClicked{
     path : string,

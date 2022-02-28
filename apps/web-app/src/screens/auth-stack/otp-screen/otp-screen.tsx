@@ -9,7 +9,6 @@ import {
 } from 'react-native-responsive-screen';
 import { getLastLinkClicked, getOtp, store } from '@zonofi/store';
 import { WEBROUTES } from '@zonofi/helpers';
-import { useLazyGetCustomerInviteDeatilsQuery } from 'libs/store/src/lib/customer-invite/customer-invite-api';
 
 interface OtpScreenProps {}
 

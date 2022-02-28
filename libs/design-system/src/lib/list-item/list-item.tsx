@@ -26,6 +26,8 @@ export interface ListItemProps {
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;
   zcoinsStyle?: StyleProp<TextStyle>;
+  invoiceId: string;
+  navigateToInvoiceScreen: (invoiceId: string) => void;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -37,10 +39,16 @@ export const ListItem: React.FC<ListItemProps> = ({
   amountStyle,
   dueStyle,
   zcoinsStyle,
+  invoiceId,
+  navigateToInvoiceScreen
+  
 }) => {
   return (
     <>
-      <TouchableOpacity style={styles.itemStyle}>
+      <TouchableOpacity
+      onPress={() => navigateToInvoiceScreen(invoiceId)  }
+      style={styles.itemStyle}>
+        
         <View>
           <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
           <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
@@ -49,6 +57,7 @@ export const ListItem: React.FC<ListItemProps> = ({
           <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
           <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
         </View>
+        
       </TouchableOpacity>
       <View style={styles.HDivider} />
     </>

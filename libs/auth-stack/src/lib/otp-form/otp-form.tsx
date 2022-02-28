@@ -4,7 +4,7 @@ import {
   fontConfig,
   Button,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { Strings, WEBROUTES } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   useCreateUserMutation,
@@ -34,6 +34,7 @@ import _ from 'lodash';
 import OtpInput from 'react-otp-input';
 import OTPInputView from '@twotalltotems/react-native-otp-input';
 
+
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
@@ -56,6 +57,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
 
   const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
+ 
 
   useEffect(() => {
     if (otpCode) {
@@ -228,6 +230,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             !isOTPInputEmpty &&
               isValid &&
               createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
+              //navigate(WEBROUTES.VENDOR_SCREEN);
+              navigateToLoginScreen();
         }}
       />
     </View>
