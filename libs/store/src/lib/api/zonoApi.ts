@@ -6,11 +6,12 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
+
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import {
   store,
   getToken,
   getRefreshToken,
-  UserAuthResponse,
   onRefreshToken,
   logOut,
 } from '@zonofi/store';
@@ -51,7 +52,7 @@ export const baseQueryWithReauth: BaseQueryFn<
         method: 'POST',
         body: {
           refreshToken: refreshToken,
-          accessToken: accessToken,
+          token: accessToken,
         },
       },
       api,
@@ -60,7 +61,6 @@ export const baseQueryWithReauth: BaseQueryFn<
     if (refreshResult.data) {
       //@ts-ignore
       const tokens: RefreshTokenResponse = refreshResult.data;
-
       api.dispatch(onRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
     } else {
