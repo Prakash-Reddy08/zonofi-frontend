@@ -44,7 +44,6 @@ const getStatusByType = (Type: string) => {
   return status;
 };
 
-
 export interface HeadingTabsProps {
   tabName: string;
   selected: boolean;

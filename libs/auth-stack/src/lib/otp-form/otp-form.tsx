@@ -34,7 +34,6 @@ import _ from 'lodash';
 import OtpInput from 'react-otp-input';
 import OTPInputView from '@twotalltotems/react-native-otp-input';
 
-
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
@@ -57,7 +56,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
 
   const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
- 
 
   useEffect(() => {
     if (otpCode) {
@@ -76,18 +74,17 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   useEffect(() => {
     if (userData) {
       if (userData.isSuccess) {
-       //navigation
-      }else if(userData.isError){
+        //navigation
+      } else if (userData.isError) {
         //@ts-ignore
-        setError(userData.error?.data?.error?.message)
-        setIsValid(false)
-      }else{
-
+        setError(userData.error?.data?.error?.message);
+        setIsValid(false);
+      } else {
       }
     }
   }, [userData]);
 
-  console.log(error?.length > 0)
+  console.log(error?.length > 0);
 
   useEffect(() => {
     console.log(code);
@@ -207,33 +204,35 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           )}
         </View>
       </View>
-      <Button
-        text={
-          Strings.CONTINUE[0].toLocaleUpperCase() +
-          Strings.CONTINUE.slice(1).toLocaleLowerCase()
-        }
-        style={styles.continueButton}
-        variant={ButtonVariants.gradient_filled_action}
-        gradientColors={
-          !isOTPInputEmpty && isValid
-            ? [
-                colors.teritiaryButtonBackgroundColor.firstcolor,
-                colors.teritiaryButtonBackgroundColor.secondcolor,
-              ]
-            : [
-                colors.blackLinearGradient.firstcolor,
-                colors.blackLinearGradient.secondcolor,
-              ]
-        }
-        onPress={() => {
-          if (mobileNumber)
-            !isOTPInputEmpty &&
-              isValid &&
-              createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
-              //navigate(WEBROUTES.VENDOR_SCREEN);
-              navigateToLoginScreen();
-        }}
-      />
+      <View style={styles.buttonContainer}>
+        <Button
+          text={
+            Strings.CONTINUE[0].toLocaleUpperCase() +
+            Strings.CONTINUE.slice(1).toLocaleLowerCase()
+          }
+          style={styles.continueButton}
+          variant={ButtonVariants.gradient_filled_action}
+          gradientColors={
+            !isOTPInputEmpty && isValid
+              ? [
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
+              : [
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
+          }
+          onPress={() => {
+            if (mobileNumber)
+              !isOTPInputEmpty &&
+                isValid &&
+                createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
+            //navigate(WEBROUTES.VENDOR_SCREEN);
+            navigateToLoginScreen();
+          }}
+        />
+      </View>
     </View>
   );
 };
@@ -245,7 +244,6 @@ const styles = StyleSheet.create({
   codeSentTextStyle: {
     color: colors.lightGrey.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    // fontFamily: 'Raleway',
     fontSize: 14,
     marginBottom: 6,
   },
@@ -315,7 +313,8 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: wp('20%'),
   },
-  continueButton: { width: wp('90%'), marginBottom: hp(1) },
+  continueButton: { width: wp('90%') },
+  buttonContainer: { marginVertical: hp(1) },
   root: { flex: 1, padding: 20 },
   title: { textAlign: 'center', fontSize: 30 },
   codeFieldRoot: { marginVertical: wp('2%') },

@@ -157,12 +157,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingTop: wp('2%'),
-    // marginRight: wp('30%'),
-    // marginLeft: wp('30%'),
     width: wp('50%'),
   },
-  // leftColumn: { flex: 2 },
-  rightColumn: { flex: 1 },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
@@ -195,7 +191,6 @@ const styles = StyleSheet.create({
   messageStyle: {
     color: colors.zonoWhite.color,
     fontSize: 16,
-    paddingHorizontal: wp('5%'),
   },
   buttonStyle: {
     borderColor: colors.gradientButtonBorder.color,

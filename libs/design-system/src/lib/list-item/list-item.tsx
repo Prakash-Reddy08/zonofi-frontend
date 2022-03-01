@@ -40,15 +40,14 @@ export const ListItem: React.FC<ListItemProps> = ({
   dueStyle,
   zcoinsStyle,
   invoiceId,
-  navigateToInvoiceScreen
-  
+  navigateToInvoiceScreen,
 }) => {
   return (
     <>
       <TouchableOpacity
-      onPress={() => navigateToInvoiceScreen(invoiceId)  }
-      style={styles.itemStyle}>
-        
+        onPress={() => navigateToInvoiceScreen(invoiceId)}
+        style={styles.itemStyle}
+      >
         <View>
           <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
           <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
@@ -57,7 +56,6 @@ export const ListItem: React.FC<ListItemProps> = ({
           <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
           <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
         </View>
-        
       </TouchableOpacity>
       <View style={styles.HDivider} />
     </>
