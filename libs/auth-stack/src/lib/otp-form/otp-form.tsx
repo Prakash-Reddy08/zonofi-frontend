@@ -232,8 +232,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               !isOTPInputEmpty &&
                 isValid &&
                 createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
-            //navigate(WEBROUTES.VENDOR_SCREEN);
-            navigateToLoginScreen();
           }}
         />
       </View>
