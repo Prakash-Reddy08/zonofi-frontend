@@ -14,22 +14,25 @@ export interface PayNowButtonProps {
   sellerName?: string;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
-  const paymentDetails = getPaymentDetails(store.getState());
+  const [createPayment, createPaymentesponse] =
+    useCreatePaymentWithOutTokenMutation();
 
-  useEffect(() => {
-    console.log(paymentDetails, 'paymentDetails');
-    console.log(paymentDetails.inviteId, 'inviteId');
-  }, []);
-
-  const [createPayment, createPaymentesponse] = useCreatePaymentWithOutTokenMutation();
-  const [orderId, setOrderId] = useState('');
+  const doPay = () => {
+    const paymentDetails = getPaymentDetails(store.getState());
+    createPayment({
+      sellerWorkspaceId: paymentDetails?.sellerDetails?.id,
+      inviteId: paymentDetails?.inviteId,
+      amountPaid: paymentDetails?.amountToPay,
+      currencyCode: 'INR',
+    });
+  };
 
   useEffect(() => {
     if (
       !createPaymentesponse.isUninitialized &&
-      createPaymentesponse.isSuccess 
+      createPaymentesponse.isSuccess
     ) {
-     window.location.href = createPaymentesponse?.data?.paymentLink! 
+      window.location.href = createPaymentesponse.data.paymentLink;
     }
   }, [createPaymentesponse]);
 
@@ -37,13 +40,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
     <Button
       variant={ButtonVariants.gradient_filled_action}
       text={Strings.PAY_NOW.toLocaleUpperCase()}
-      onPress={() => createPayment({
-        sellerWorkspaceId: paymentDetails?.sellerDetails?.id!,
-        inviteId: paymentDetails?.inviteId!,
-        //amountPaid: paymentDetails?.amountToPay!,
-        amountPaid: 1,
-        currencyCode: "INR"
-    })}
+      onPress={() => doPay()}
       textStyle={textStyle}
       gradientColors={[
         colors.teritiaryButtonBackgroundColor.firstcolor,

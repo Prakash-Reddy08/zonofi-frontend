@@ -35,20 +35,24 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   useEffect(() => {
     if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
       setInvoiceData(getInvoiceResponse?.data);
-      dispatch(
-        updatePaymentDetails({
-          amountToPay: getInvoiceResponse?.data?.invoiceAmount,
-          sellerDetails: {
-            id: custInviteData?.seller?.workspaceId,
-            name: custInviteData?.seller?.name,
-          },
-          buyerDetails: {
-            id: custInviteData?.buyer?.workspaceId,
-            name: custInviteData?.buyer?.name,
-          },
-          inviteId: custInviteData?.inviteId,
-        })
-      );
+      if (custInviteData?.seller && custInviteData?.buyer) {
+        dispatch(
+          updatePaymentDetails({
+            amountToPay: Number(
+              Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
+            ),
+            sellerDetails: {
+              id: custInviteData?.seller?.workspaceId,
+              name: custInviteData?.seller?.name,
+            },
+            buyerDetails: {
+              id: custInviteData?.buyer?.workspaceId,
+              name: custInviteData?.buyer?.name,
+            },
+            inviteId: custInviteData?.inviteId,
+          })
+        );
+      }
     }
   }, [getInvoiceResponse]);
   return (
@@ -82,7 +86,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 {Strings.AMOUNT}
               </Text>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {invoiceData?.invoiceAmount}
+                {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
               </Text>
             </View>
           </View>

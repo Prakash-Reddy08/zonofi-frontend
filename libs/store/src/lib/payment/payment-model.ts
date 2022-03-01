@@ -41,18 +41,18 @@ export interface CreatePaymentRequest {
 }
 
 export interface PaymentDetails{
-    amountToPay? : number
-    sellerDetails? : SellerDetails
-    buyerDetails? : BuyerDetails
-    inviteId?: string
+    amountToPay : number
+    sellerDetails : SellerDetails
+    buyerDetails : BuyerDetails
+    inviteId : string
 }
 export interface SellerDetails{
-    id? : string,
-    name? : string
+    id : string,
+    name : string
 }
 export interface BuyerDetails{
-    id? : string,
-    name? : string
+    id : string,
+    name : string
 }
 
 export type PaymentRootState = ReturnType<typeof store.getState>;

@@ -30,7 +30,7 @@ interface PaymentFormData {
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
-  const [amountToPay, setAmountToPay] = useState('');
+  const [selectedAmount, setSelectedAmount] = useState('');
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
@@ -61,23 +61,25 @@ export const PaymentForm: React.FC = () => {
   }, [custInviteData.seller?.workspaceId]);
 
   useEffect(() => {
-    if (amountToPay) {
-      dispatch(
-        updatePaymentDetails({
-          amountToPay: partyAccountData?.data?.outStandingBalance,
-          sellerDetails: {
-            id: custInviteData?.seller?.workspaceId,
-            name: custInviteData?.seller?.name,
-          },
-          buyerDetails: {
-            id: custInviteData?.buyer?.workspaceId,
-            name: custInviteData?.buyer?.name,
-          },
-          inviteId: custInviteData?.inviteId,
-        })
-      );
+    if (selectedAmount) {
+      if (custInviteData.seller && custInviteData.buyer) {
+        dispatch(
+          updatePaymentDetails({
+            amountToPay: Number(Number(selectedAmount).toFixed(2)),
+            sellerDetails: {
+              id: custInviteData.seller.workspaceId,
+              name: custInviteData.seller.name,
+            },
+            buyerDetails: {
+              id: custInviteData?.buyer?.workspaceId,
+              name: custInviteData?.buyer?.name,
+            },
+            inviteId: custInviteData?.inviteId,
+          })
+        );
+      }
     }
-  }, [amountToPay]);
+  }, [selectedAmount]);
 
   useEffect(() => {
     if (!partyAccountData.isUninitialized && partyAccountData.isSuccess) {
@@ -92,7 +94,7 @@ export const PaymentForm: React.FC = () => {
         },
       ];
       setpaymentFormData(paymentData);
-      setAmountToPay(paymentData[0].dataValue?.toString());
+      setSelectedAmount(paymentData[0].dataValue?.toString());
     }
   }, [partyAccountData]);
 
@@ -115,8 +117,8 @@ export const PaymentForm: React.FC = () => {
             data={paymentFormData}
             prefix={Strings.RUPEE_SIGN}
             optionWidth={wp('45%')}
-            value={amountToPay}
-            setValue={setAmountToPay}
+            value={selectedAmount}
+            setValue={setSelectedAmount}
             style={styles.optionButtonStyle}
             optionStyle={styles.oStyle}
             optionHeight={hp('8%')}
@@ -126,7 +128,7 @@ export const PaymentForm: React.FC = () => {
           variant={LabelInputVariants.label_inside}
           actionText={''}
           labelText={'Enter Payable Amount'}
-          initialValue={amountToPay}
+          initialValue={selectedAmount}
           validationRules={[]}
           prefixText={Strings.RUPEE_SIGN}
           labelTextStyle={styles.labelStyle}
@@ -143,7 +145,7 @@ export const PaymentForm: React.FC = () => {
           }}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setAmountToPay(event.toString());
+            setSelectedAmount(event.toString());
           }}
           style={{
             borderColor: colors.containerColor.color,
