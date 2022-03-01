@@ -39,6 +39,7 @@ export interface OtpCardFormProps {
   mobileNumber: string;
   otpCode: string;
   navigateToLoginScreen: () => void;
+  navigateToVendorInvoiceListOrHomeScreen?: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -48,6 +49,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   mobileNumber,
   otpCode,
   navigateToLoginScreen,
+  navigateToVendorInvoiceListOrHomeScreen,
 }) => {
   const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
@@ -75,6 +77,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
     if (userData) {
       if (userData.isSuccess) {
         //navigation
+        navigateToVendorInvoiceListOrHomeScreen &&
+          navigateToVendorInvoiceListOrHomeScreen();
       } else if (userData.isError) {
         //@ts-ignore
         setError(userData.error?.data?.error?.message);
