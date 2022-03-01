@@ -134,50 +134,38 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginHorizontal: wp('10%'),
+    width: wp('90%'),
   },
   cardStyle: {
-    justifyContent: 'center',
-    flexDirection: 'row',
-    backgroundColor: colors.cardBackgrounds.blue,
-    width: wp('90%'),
-    marginHorizontal: wp('2%'),
-    marginVertical: hp('2%'),
+    backgroundColor: colors.cardBackgrounds.grey2,
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
-    borderColor: 'transparent',
   },
-  sectionOneContainer: {
-    flexDirection: 'row',
-    paddingBottom: wp('2%'),
+  outstandingTextStyle: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    color: colors.zonoWhite.color,
+    fontSize: 13,
+    letterSpacing: 2,
   },
-  sectionTwoContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingTop: wp('2%'),
-    width: wp('50%'),
+  spacingStyle: {
+    paddingTop: hp('2%'),
   },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     fontSize: 25,
-    textTransform: 'uppercase',
   },
-  outstandingTextStyle: {
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textTransform: 'uppercase',
+  messageStyle: {
     color: colors.zonoWhite.color,
-    fontSize: 13,
-    letterSpacing: 2,
+    fontSize: 16,
+    paddingTop: hp('3%'),
   },
   overDueTextStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    textTransform: 'uppercase',
     color: colors.zonoWhite.color,
     textAlign: 'right',
     fontSize: 12,
@@ -188,35 +176,26 @@ const styles = StyleSheet.create({
     color: 'red',
     textAlign: 'right',
   },
-  messageStyle: {
-    color: colors.zonoWhite.color,
-    fontSize: 16,
-  },
-  buttonStyle: {
-    borderColor: colors.gradientButtonBorder.color,
-    borderWidth: 1,
-  },
-  buttonTextStyle: { fontSize: 12 },
   messageTextStyle: {
     color: colors.zonoWhite.color,
     fontSize: 14,
     paddingRight: wp('2%'),
     paddingTop: hp('2%'),
   },
+  buttonStyle: {
+    borderRadius: 8,
+    fontSize: 12,
+  },
+  buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {
     paddingTop: hp('2%'),
     alignSelf: 'flex-end',
   },
-  overdueSectionStyle: { paddingVertical: hp('2%') },
   sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
   columnLeft: { flexDirection: 'column', width: wp('50%') },
   columnRight: {
     flexDirection: 'column',
     alignContent: 'flex-end',
   },
-  spacingStyle: {
-    paddingTop: hp('2%'),
-  },
+  overdueSectionStyle: { paddingVertical: hp('2%') },
 });
-
-export default OutstandingPaymentCard;

@@ -79,7 +79,11 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
               </View>
             )}
             value={item.dataValue.toString()}
-            style={[{ width: optionWidth, height: optionHeight }, optionStyle]}
+            style={[
+              { width: optionWidth, height: optionHeight },
+              // optionStyle,
+              styles.optionButton,
+            ]}
             key={index}
           />
         );

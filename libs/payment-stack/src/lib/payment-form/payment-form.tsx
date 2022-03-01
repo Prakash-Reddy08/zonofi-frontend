@@ -60,24 +60,24 @@ export const PaymentForm: React.FC = () => {
     }
   }, [custInviteData.seller?.workspaceId]);
 
-  useEffect(()=>{
-    if(amountToPay){
+  useEffect(() => {
+    if (amountToPay) {
       dispatch(
         updatePaymentDetails({
-          amountToPay : partyAccountData?.data?.outStandingBalance,
-          sellerDetails :{
-            id : custInviteData?.seller?.workspaceId,
-            name : custInviteData?.seller?.name
+          amountToPay: partyAccountData?.data?.outStandingBalance,
+          sellerDetails: {
+            id: custInviteData?.seller?.workspaceId,
+            name: custInviteData?.seller?.name,
           },
-          buyerDetails :{
-            id : custInviteData?.buyer?.workspaceId,
-            name : custInviteData?.buyer?.name
+          buyerDetails: {
+            id: custInviteData?.buyer?.workspaceId,
+            name: custInviteData?.buyer?.name,
           },
-          inviteId : custInviteData?.inviteId
+          inviteId: custInviteData?.inviteId,
         })
-       )
+      );
     }
-  },[amountToPay])
+  }, [amountToPay]);
 
   useEffect(() => {
     if (!partyAccountData.isUninitialized && partyAccountData.isSuccess) {
@@ -97,7 +97,7 @@ export const PaymentForm: React.FC = () => {
   }, [partyAccountData]);
 
   return (
-    <View>
+    <View style={styles.container}>
       <GradientText
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -157,6 +157,7 @@ export const PaymentForm: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  container: { marginVertical: hp('2%') },
   textStyle: {
     fontSize: 13,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
@@ -179,11 +180,10 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     justifyContent: 'flex-start',
   },
-
   subViewStyle: {
     flexDirection: 'row',
     alignSelf: 'center',
-    paddingBottom: hp('2%')
+    paddingBottom: hp('1%'),
   },
 
   optionButtonStyle: {

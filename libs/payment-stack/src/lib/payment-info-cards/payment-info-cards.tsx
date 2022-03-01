@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('3%'),
     paddingVertical: hp('3%'),
     width: wp('90%'),
-    marginTop: hp('5%'),
+    // marginTop: hp('3%'),
     borderWidth: 0,
   },
   innerContainer: {

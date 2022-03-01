@@ -15,7 +15,6 @@ import {
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
 
-
 /* eslint-disable-next-line */
 export interface InvoiceCardProps {
   invoiceId?: string;
@@ -38,19 +37,18 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
       setInvoiceData(getInvoiceResponse?.data);
       dispatch(
         updatePaymentDetails({
-          amountToPay : getInvoiceResponse?.data?.invoiceAmount,
-          sellerDetails :{
-            id : custInviteData?.seller?.workspaceId,
-            name : custInviteData?.seller?.name
+          amountToPay: getInvoiceResponse?.data?.invoiceAmount,
+          sellerDetails: {
+            id: custInviteData?.seller?.workspaceId,
+            name: custInviteData?.seller?.name,
           },
-          buyerDetails :{
-            id : custInviteData?.buyer?.workspaceId,
-            name : custInviteData?.buyer?.name
+          buyerDetails: {
+            id: custInviteData?.buyer?.workspaceId,
+            name: custInviteData?.buyer?.name,
           },
-          inviteId : custInviteData?.inviteId
+          inviteId: custInviteData?.inviteId,
         })
-       )
-
+      );
     }
   }, [getInvoiceResponse]);
   return (
@@ -87,14 +85,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 {invoiceData?.invoiceAmount}
               </Text>
             </View>
-            <View style={styles.alignment}>
-              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                {Strings.DESCRIPTION}
-              </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                You have purchased electrical items for John’s house
-              </Text>
-            </View>
           </View>
 
           <View style={styles.columnTwo}>
@@ -116,6 +106,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             </View>
           </View>
         </View>
+        <View style={styles.alignment}>
+          <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+            {Strings.DESCRIPTION}
+          </Text>
+          <Text style={[styles.valueFontStyle, styles.valueColors]}>
+            You have purchased electrical items for John’s house
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -128,11 +126,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignItems: 'flex-start',
     justifyContent: 'center',
+    marginVertical: hp('1%'),
   },
   cardStyle: {
     width: wp('90%'),
     borderWidth: 0,
-    alignItems: 'center',
   },
   fontStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
