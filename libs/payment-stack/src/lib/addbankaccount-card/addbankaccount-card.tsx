@@ -4,7 +4,9 @@ import {
     ZCard,
     fontConfig,
     GradientText,
-    SVGS,
+    PNGS,
+    // SVGS,
+    // PNGS,
   } from '@zonofi/design-system';
   import { isWeb,Strings } from '@zonofi/helpers';
   import React from 'react';
@@ -12,9 +14,10 @@ import {
     widthPercentageToDP as wp,
     heightPercentageToDP as hp,
   } from 'react-native-responsive-screen';
-  import { View, Text, StyleSheet,TouchableOpacity  } from 'react-native';
+  import { View, Text, StyleSheet,TouchableOpacity, ImageBackground,Image} from 'react-native';
   import { useGetInvoiceQuery } from '@zonofi/store';
   import { Button } from '@zonofi/design-system';
+import { MaskedCard } from '@zonofi/payment-stack';
   
   /* eslint-disable-next-line */
 
@@ -31,7 +34,9 @@ import {
 
     return (
       <View style={styles.container}>
+        {/* <MaskedCard> */}
         <ZCard style={styles.cardStyle}>
+        <View style={{flexDirection:'row'}}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
             <Text style={styles.cashBackStyle}>
@@ -43,8 +48,7 @@ import {
             {Strings.CREDIT_INFO}
             </Text>
           </View>
-        </View>
-        <View style={styles.spacingStyle}>
+          <View style={[styles.spacingStyle,styles.addspacingStyle]}>
           <Button
             variant={ButtonVariants.color_filled_action}
             text={Strings.ADD_BANKACCOUNT.toLocaleUpperCase()}
@@ -53,7 +57,22 @@ import {
             textStyle={styles.addbankaccountButtonTextStyle}
           />
           </View>
+        </View>
+        <View style={{paddingTop:'15%',alignContent:'flex-end',paddingLeft:wp('6%')}}>         
+        {isWeb() ? (
+                <img src={PNGS.BackGround} height={205} />
+              ) : (
+                //@ts-ignore
+                // <SVGS.GoaTripWeb  height={305} width={350}/>
+                <Image source={require('../libs/design-system/src/lib/assets/pngs/background.png')} style={styles.backgroundImage}/>  
+              )} 
+          {/* <ImageBackground source={require('../libs/design-system/src/lib/assets/pngs/background.png')} style={styles.backgroundImage}>
+          </ImageBackground> */}
+      </View>
+
+          </View>
         </ZCard>
+      {/* </MaskedCard> */}
       </View>
     );
   };
@@ -61,14 +80,15 @@ import {
   const styles = StyleSheet.create({
     container: {
       width: wp('90%'),
-      marginTop:wp('1%')
+      marginTop:wp('3%'),
+      // opacity:0.5
     },
     cardStyle: {
       backgroundColor: colors.addbankaccountCard.color,
       paddingVertical: hp('3%'),
       paddingHorizontal: wp('1.5%'),
       borderRadius: 10,
-      paddingBottom: hp('2%'),
+      paddingBottom: hp('0%'),
     },
     paidTextStyle: {
       fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -79,6 +99,9 @@ import {
     },
     spacingStyle: {
       paddingTop: hp('2%'),
+    },
+    addspacingStyle: {
+      paddingTop: hp('4%'),
     },
     outstandingBalanceStyle: {
       fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -119,7 +142,7 @@ import {
       alignSelf: 'flex-end',
     },
     sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
-    columnLeft: { flexDirection: 'column', width: wp('50%') },
+    columnLeft: { flexDirection: 'column', width: wp('50%'),paddingLeft:wp('3%') },
     columnRight: {
       flexDirection: 'column',
       alignContent: 'flex-end',
@@ -169,7 +192,7 @@ import {
     },
     addbankaccountButtonStyle:{
         color:colors.downloadCardColor.buttonColor,
-        width:wp('20%'),
+        width:wp('45%'),
         justifyContent:'flex-start',
         paddingVertical: hp('2%'),
         paddingHorizontal: wp('2%'),
@@ -180,6 +203,15 @@ import {
         fontFamily:fontConfig.default.mulishBold.fontFamily,
         fontWeight:fontConfig.default.mulishBold.fontWeight,
         textAlign:'center'
+    },
+    backgroundImage: {
+      width:130,
+      height:160,
+      alignContent:'flex-end',
+      flex:2,
+      flexDirection:'column',
+      opacity:0.3
+
     }
 
   });

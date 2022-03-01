@@ -44,7 +44,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
           {Strings.PAID.toLocaleUpperCase()}
         </Text>
         <View style={styles.spacingStyle}>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={{ flexDirection: 'row',paddingLeft:wp('3%') }}>
             <View style={styles.columnLeft}>
               <GradientText
                 colors={[
@@ -72,6 +72,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
+        <View style={{paddingLeft:wp('3%')}}>
         <GradientText
           colors={[
             colors.textLinearGradient.firstcolor,
@@ -82,6 +83,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
         >
           Maxima Electrical Distributors
         </GradientText>
+        </View>
       </ZCard>
     </View>
   );
@@ -97,7 +99,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
-    paddingBottom: hp('10%'),
+    paddingBottom: hp('4%'),
   },
   paidTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -105,6 +107,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 13,
     letterSpacing: 2,
+    paddingLeft:wp('3%')
   },
   spacingStyle: {
     paddingTop: hp('2%'),
@@ -153,7 +156,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignContent: 'flex-end',
     // justifyContent:'flex-end',
-    paddingLeft: wp('14%'),
+    paddingLeft: wp('8%'),
     // paddingBottom:hp('2%')
   },
   overdueSectionStyle: { paddingVertical: hp('2%') },
@@ -165,20 +168,20 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     alignSelf: 'flex-start',
-    paddingBottom: wp('1%'),
+    paddingBottom: wp('3%'),
     // marginHorizontal:wp('10%'),
     // paddingLeft:wp('5%')
   },
   HDivider: {
     backgroundColor: colors.darkGreyBorderColor.color,
     borderColor: colors.darkGreyBorderColor.color,
-    width: wp('85%'),
+    width: wp('80%'),
     marginVertical: hp('0.5%'),
     height: 1,
     borderWidth: 0.5,
     // alignSelf: 'center',
     justifyContent: 'flex-start',
-    paddingLeft: wp('10%'),
+    paddingLeft: wp('12%'),
   },
   DividerPadding: {
     paddingTop: hp('1.5%'),

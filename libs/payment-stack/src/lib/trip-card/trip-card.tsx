@@ -14,7 +14,7 @@ import {
     widthPercentageToDP as wp,
     heightPercentageToDP as hp,
   } from 'react-native-responsive-screen';
-  import { View, Text, StyleSheet,TouchableOpacity  } from 'react-native';
+  import { View, Text, StyleSheet,TouchableOpacity,Image } from 'react-native';
   import { useGetInvoiceQuery } from '@zonofi/store';
   import { Button } from '@zonofi/design-system';
   
@@ -39,7 +39,8 @@ import {
                 <img src={PNGS.GoaTrip} height={205} />
               ) : (
                 //@ts-ignore
-                <PNGS.GoaTrip/>
+                // <SVGS.GoaTripWeb  height={305} width={350}/>
+                <Image source={require('../libs/design-system/src/lib/assets/pngs/goatrip.png')} style={{width:wp('90%')}}/>  
               )}
         </View>
         <View style={styles.progressbarStyle}>
@@ -61,14 +62,15 @@ import {
   const styles = StyleSheet.create({
     container: {
       width: wp('90%'),
-      marginTop:wp('1%')
+      marginTop:wp('3%'),
+      paddingBottom:hp('2%'),
     },
     cardStyle: {
       backgroundColor: colors.lightvioletLineargradient.secondcolor,
       // paddingVertical: hp('3%'),
       // paddingHorizontal: wp('1.5%'),
-      borderRadius: 10,
-    //   paddingBottom: hp('10%'),
+      borderRadius: 22,
+      paddingBottom: hp('3%'),
     },
     paidTextStyle: {
       fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -177,10 +179,12 @@ import {
         fontWeight:fontConfig.default.mulishBold.fontWeight
     },
     imgStyle:{
-      justifyContent:'flex-start'
+      justifyContent:'flex-start',
+      alignItems:'center'
     },
     progressbarStyle:{
-      paddingLeft:wp('5%')
+      paddingLeft:wp('5%'),
+      paddingRight:wp('5%')
     }
 
   });

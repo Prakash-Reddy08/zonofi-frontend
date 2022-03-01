@@ -32,7 +32,7 @@ import {
     return (
       <View style={styles.container}>
         <ZCard style={styles.cardStyle}>
-          <View style={styles.spacingStyle}>
+          <View style={styles.outspacingStyle}>
             <Text style={styles.cashStyle}>
                 500
             </Text>
@@ -57,7 +57,7 @@ import {
   const styles = StyleSheet.create({
     container: {
       width: wp('90%'),
-      marginTop:wp('1%')
+      marginTop:wp('3%')
     },
     cardStyle: {
       backgroundColor: colors.downloadCardColor.color,
@@ -73,8 +73,9 @@ import {
       fontSize: 13,
       letterSpacing: 2,
     },
+    outspacingStyle:{paddingTop: hp('0%')},
     spacingStyle: {
-      paddingTop: hp('2%'),
+      paddingTop: hp('4%'),
     },
     outstandingBalanceStyle: {
       fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -165,7 +166,7 @@ import {
     },
     downloadButtonStyle:{
         color:colors.downloadCardColor.buttonColor,
-        width:wp('22%'),
+        width:wp('45%'),
         alignSelf:'center',
         paddingVertical: hp('2%'),
         paddingHorizontal: wp('2%'),

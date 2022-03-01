@@ -52,7 +52,7 @@ import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
-import { VendorPaymentScreen } from '../screens';
+import { PaymentSuccessScreen, VendorPaymentScreen } from '../screens';
 import {
   LoginScreen,
   InvoiceScreen,
@@ -90,7 +90,8 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <RootNavigator />
+      <PaymentSuccessScreen navigation={undefined} route={undefined}/>
+        {/* <RootNavigator /> */}
       </PersistGate>
     </Provider>
   );
