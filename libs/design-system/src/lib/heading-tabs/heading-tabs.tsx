@@ -23,42 +23,16 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   switchTabs,
 }) => {
   return (
-    <View
-      style={{
-        backgroundColor: colors.cardBackgrounds.darkgrey,
-        justifyContent: 'space-between',
-        flexDirection: 'row',
-        borderRadius: 10,
-        marginBottom: hp('3%'),
-        alignItems: 'center',
-        paddingHorizontal: wp('1%'),
-      }}
-    >
+    <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
           <TouchableOpacity
             onPress={() => switchTabs(value.tabName)}
             key={index}
-            style={{
-              width: wp('25%'),
-              flex: 1,
-              paddingVertical: hp('1%'),
-            }}
+            style={styles.container}
           >
             {value.selected ? (
-              <Text
-                style={{
-                  letterSpacing: 2,
-                  paddingVertical: hp('1%'),
-                  fontSize: 14,
-                  fontFamily: fontConfig.default.circularStdBold.fontFamily,
-                  fontWeight: fontConfig.default.circularStdBold.fontWeight,
-                  color: colors.zonoWhite.color,
-                  backgroundColor: colors.buttoncolor.green,
-                  borderRadius: 6,
-                  textAlign: 'center',
-                }}
-              >
+              <Text style={styles.headingSelected}>
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             ) : value.badge ? (
@@ -93,7 +67,7 @@ const styles = StyleSheet.create({
   container: {
     width: wp('25%'),
     flex: 1,
-    paddingVertical: hp('1%'),
+    // paddingVertical: hp('1%'),
   },
   headingTextStyle: {
     textAlign: 'center',
@@ -101,10 +75,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    lineHeight: hp('5%'),
   },
   headingSelected: {
     letterSpacing: 2,
-    paddingVertical: hp('1%'),
+    // paddingVertical: hp('1%'),
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
@@ -112,26 +87,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
-    // paddingHorizontal: wp('2%'),
+    lineHeight: hp('4%'),
   },
   circle: {
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-  },
-  buttonStyle: {
-    backgroundColor: colors.buttoncolor.green,
-    borderRadius: 6,
-    // paddingVertical: hp('1%'),
-    // paddingHorizontal: wp('2%'),
-    // marginVertical: hp('1%'),
-    // marginHorizontal: wp('2%'),
-  },
-  buttonTextStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    marginTop: hp('1.5%'),
   },
   tabStyle: { flexDirection: 'row', justifyContent: 'center' },
 });
