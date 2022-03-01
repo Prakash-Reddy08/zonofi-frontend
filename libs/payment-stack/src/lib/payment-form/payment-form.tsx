@@ -183,6 +183,7 @@ const styles = StyleSheet.create({
   subViewStyle: {
     flexDirection: 'row',
     alignSelf: 'center',
+    paddingBottom: hp('2%')
   },
 
   optionButtonStyle: {
