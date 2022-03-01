@@ -118,25 +118,24 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       {invoiceData &&
         invoiceData.map((value, index) => {
           return (
-            <View key={index}>
-              <ListItem
-                date={formatDate(value?.invoiceDate)}
-                amount={
-                  Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
-                }
-                due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-                zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
-                amountStyle={{
-                  color: value.invoiceAmount
-                    ? colors.zonoRed.color2
-                    : colors.zonoWhite.opacity80,
-                }}
-                navigateToInvoiceScreen={(invoiceId) => {
-                  navigateToInvoiceScreen(invoiceId);
-                }}
-                invoiceId={value?.id}
-              />
-            </View>
+            <ListItem
+              key={index}
+              date={formatDate(value?.invoiceDate)}
+              amount={
+                Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
+              }
+              due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
+              zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
+              amountStyle={{
+                color: value.invoiceAmount
+                  ? colors.zonoRed.color2
+                  : colors.zonoWhite.opacity80,
+              }}
+              navigateToInvoiceScreen={(invoiceId) => {
+                navigateToInvoiceScreen(invoiceId);
+              }}
+              invoiceId={value?.id}
+            />
           );
         })}
     </ZCard>

@@ -57,7 +57,14 @@ export const ListItem: React.FC<ListItemProps> = ({
           <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
         </View>
       </TouchableOpacity>
-      <View style={styles.HDivider} />
+      <View
+        style={{
+          backgroundColor: colors.zonoWhite.opacity5,
+          width: '100%',
+          marginVertical: hp('1%'),
+          height: 1,
+        }}
+      />
     </>
   );
 };
