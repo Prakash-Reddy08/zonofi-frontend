@@ -36,11 +36,14 @@ import {
         <ZCard style={styles.cardStyle}>
         <View style={styles.imgStyle}>
         {isWeb() ? (
-                <img src={PNGS.GoaTrip} height={205} />
+                // <img src={PNGS.GoaTrip} style={{width:wp('90%'),height:hp('30%')}}/>
+                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/Rectangle+104%403x.png'}} style={{width:wp('90%')}}/>
               ) : (
                 //@ts-ignore
                 // <SVGS.GoaTripWeb  height={305} width={350}/>
-                <Image source={require('../libs/design-system/src/lib/assets/pngs/goatrip.png')} style={{width:wp('90%')}}/>  
+                // <Image source={require('../libs/design-system/src/lib/assets/pngs/goatrip.png')} style={{width:wp('90%')}}/>  
+                <Image source={{uri:'https://zono-media-public.s3.ap-south-1.amazonaws.com/zonofi/campaign/Rectangle+104%403x.png'}} style={{width:wp('90%')}}/>
+                // <PNGS.GoaTrip/>
               )}
         </View>
         <View style={styles.progressbarStyle}>

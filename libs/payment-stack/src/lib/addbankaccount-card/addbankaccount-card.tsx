@@ -17,7 +17,7 @@ import {
   import { View, Text, StyleSheet,TouchableOpacity, ImageBackground,Image} from 'react-native';
   import { useGetInvoiceQuery } from '@zonofi/store';
   import { Button } from '@zonofi/design-system';
-import { MaskedCard } from '@zonofi/payment-stack';
+// import { MaskedCard } from '@zonofi/payment-stack';
   
   /* eslint-disable-next-line */
 
@@ -58,13 +58,15 @@ import { MaskedCard } from '@zonofi/payment-stack';
           />
           </View>
         </View>
-        <View style={{paddingTop:'15%',alignContent:'flex-end',paddingLeft:wp('6%')}}>         
+        <View style={{paddingTop:'15%',alignContent:'flex-end',paddingLeft:wp('3%')}}>         
         {isWeb() ? (
-                <img src={PNGS.BackGround} height={205} />
+                // <img src={PNGS.BackGround} height={205} />
+                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image+36%403x.png'}} style={styles.backgroundImage}/>
               ) : (
                 //@ts-ignore
                 // <SVGS.GoaTripWeb  height={305} width={350}/>
-                <Image source={require('../libs/design-system/src/lib/assets/pngs/background.png')} style={styles.backgroundImage}/>  
+                // <Image source={require('../libs/design-system/src/lib/assets/pngs/background.png')} style={styles.backgroundImage}/>  
+                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image+36%403x.png'}} style={[styles.backgroundImage]}/>
               )} 
           {/* <ImageBackground source={require('../libs/design-system/src/lib/assets/pngs/background.png')} style={styles.backgroundImage}>
           </ImageBackground> */}
