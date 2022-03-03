@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { StyleProp, TextStyle, View, StyleSheet, Text } from 'react-native';
+import { StyleProp, TextStyle, View, StyleSheet, Text, ViewStyle } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
 import {
@@ -34,9 +34,12 @@ export interface FloatingLabelInputProps {
   errorStrings?: string[];
   maxLength?: number;
   selectionColor?: string;
+  style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
+  labelStyle,
   mode,
   label,
   placeholder,
@@ -55,6 +58,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   errorStrings,
   maxLength,
   selectionColor,
+  style
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');

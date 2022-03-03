@@ -39,7 +39,6 @@
   "DESCRIPTION": "Description",
   "UNLOCK": "Unlock",
   "COINS": "coins with above payment.",
-  "OVER_DUE_AMOUNT" : "OverDue Amount",
-  "TOTAL_DUE_AMOUNT" : "TotalDue Amount"
+  "ADD_YOUR_BANK_ACCOUNT_DETAILS": "add your bank account details"
 
 }

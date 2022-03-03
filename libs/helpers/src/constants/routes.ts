@@ -13,7 +13,8 @@ export const ROUTES = {
     VENDOR_DETAIL_SCREEN: 'VendorDetailScreen',
     PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
     PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' ,
-    INVOICE_SCREEN: 'InvoiceScreen'
+    INVOICE_SCREEN: 'InvoiceScreen',
+    ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen'
 
 }
 
@@ -23,5 +24,6 @@ export const WEBROUTES = {
     VENDOR_SCREEN: '/vendor',
     PAYMENT_SCREEN: '/payment',
     CUSTOMER_INVITE_LOADING_SCREEN: '/invite',
-    INVOICE_SCREEN:'/invoice'
+    INVOICE_SCREEN:'/invoice',
+    ADD_BANK_DETAILS_SCREEN: '/bank'
 }

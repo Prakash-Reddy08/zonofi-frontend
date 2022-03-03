@@ -82,5 +82,6 @@ export const zonoApi = createApi({
     'WorkSpaceDetails',
     'CustomerInvite',
     'Payment',
+    'BankAccount'
   ],
 });

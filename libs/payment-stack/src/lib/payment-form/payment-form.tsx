@@ -85,11 +85,11 @@ export const PaymentForm: React.FC = () => {
     if (!partyAccountData.isUninitialized && partyAccountData.isSuccess) {
       const paymentData: PaymentFormData[] = [
         {
-          headerText: Strings.OVER_DUE_AMOUNT,
+          headerText: Strings.OVERDUE_AMOUNT,
           dataValue: partyAccountData?.data?.overDueAmount,
         },
         {
-          headerText: Strings.TOTAL_DUE_AMOUNT,
+          headerText: Strings.TOTAL_DUE,
           dataValue: partyAccountData?.data?.outStandingBalance,
         },
       ];
