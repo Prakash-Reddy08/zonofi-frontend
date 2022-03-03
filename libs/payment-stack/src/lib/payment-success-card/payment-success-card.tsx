@@ -13,38 +13,22 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useGetInvoiceQuery } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
-//   export enum CardVariant {
-//     without_button = 'without_button',
-//   }
 
-export interface PaymentSuccessCardProps {
-  // variant?: 'without_button';
-}
+export interface PaymentSuccessCardProps {}
 
-export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
-  {
-    // variant,
-  }
-) => {
-  //   const { data, isLoading, error } = useGetInvoiceQuery({
-  //     buyerWorkspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
-  //     sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
-  //   });
+export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
   return (
     <View style={styles.container}>
       <Text style={styles.textStyle}>{Strings.MAKE_PAYMENT}</Text>
       <ZCard style={styles.cardStyle}>
-        {/* <View style={styles.sectionStyle}>
-          <View style={styles.columnLeft}> */}
         <Text style={styles.paidTextStyle}>
           {Strings.PAID.toLocaleUpperCase()}
         </Text>
         <View style={styles.spacingStyle}>
-          <View style={{ flexDirection: 'row',paddingLeft:wp('3%') }}>
+          <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
               <GradientText
                 colors={[
@@ -55,8 +39,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
                 size={25}
               >
                 {Strings.RUPEE_SIGN}
-                {/* {data?.outStandingBalance} */}
-                {/* 500 */}
+                500
               </GradientText>
             </View>
             <View style={styles.columnRight}>
@@ -72,17 +55,17 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
-        <View style={{paddingLeft:wp('3%')}}>
-        <GradientText
-          colors={[
-            colors.textLinearGradient.firstcolor,
-            colors.textLinearGradient.secondcolor,
-            colors.textLinearGradient.thirdcolor,
-          ]}
-          size={25}
-        >
-          Maxima Electrical Distributors
-        </GradientText>
+        <View style={styles.distributorTextStyle}>
+          <GradientText
+            colors={[
+              colors.textLinearGradient.firstcolor,
+              colors.textLinearGradient.secondcolor,
+              colors.textLinearGradient.thirdcolor,
+            ]}
+            size={25}
+          >
+            Maxima Electrical Distributors
+          </GradientText>
         </View>
       </ZCard>
     </View>
@@ -92,7 +75,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = (
 const styles = StyleSheet.create({
   container: {
     width: wp('90%'),
-    // marginTop:wp('1%')
   },
   cardStyle: {
     backgroundColor: colors.cardShadowColor.color,
@@ -107,59 +89,19 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 13,
     letterSpacing: 2,
-    paddingLeft:wp('3%')
+    paddingLeft: wp('3%'),
   },
   spacingStyle: {
     paddingTop: hp('2%'),
   },
-  outstandingBalanceStyle: {
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: colors.zonoWhite.color,
-    fontSize: 25,
-  },
-  messageStyle: {
-    color: colors.zonoWhite.color,
-    fontSize: 16,
-    paddingTop: hp('5%'),
-  },
-  overDueTextStyle: {
-    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    color: colors.zonoWhite.color,
-    textAlign: 'right',
-    fontSize: 12,
-  },
-  overDueBalanceStyle: {
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: 'red',
-    textAlign: 'right',
-  },
-  messageTextStyle: {
-    color: colors.zonoWhite.color,
-    fontSize: 14,
-    paddingRight: wp('2%'),
-    paddingTop: hp('2%'),
-  },
-  buttonStyle: {
-    borderRadius: 8,
-  },
-  buttonTextStyle: { fontSize: 12 },
-  buttonViewStyle: {
-    paddingTop: hp('2%'),
-    alignSelf: 'flex-end',
-  },
-  sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
+  upperStyle: { flexDirection: 'row', paddingLeft: wp('3%') },
+  distributorTextStyle: { paddingLeft: wp('3%') },
   columnLeft: { flexDirection: 'column', width: wp('50%') },
   columnRight: {
     flexDirection: 'column',
     alignContent: 'flex-end',
-    // justifyContent:'flex-end',
-    paddingLeft: wp('8%'),
-    // paddingBottom:hp('2%')
+    paddingLeft: wp('6%'),
   },
-  overdueSectionStyle: { paddingVertical: hp('2%') },
   textStyle: {
     marginTop: wp('3%'),
     flex: 1,
@@ -169,8 +111,6 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     alignSelf: 'flex-start',
     paddingBottom: wp('3%'),
-    // marginHorizontal:wp('10%'),
-    // paddingLeft:wp('5%')
   },
   HDivider: {
     backgroundColor: colors.darkGreyBorderColor.color,
@@ -179,12 +119,12 @@ const styles = StyleSheet.create({
     marginVertical: hp('0.5%'),
     height: 1,
     borderWidth: 0.5,
-    // alignSelf: 'center',
     justifyContent: 'flex-start',
     paddingLeft: wp('12%'),
   },
   DividerPadding: {
     paddingTop: hp('1.5%'),
     paddingBottom: hp('1.5%'),
+    marginLeft: wp('3%'),
   },
 });

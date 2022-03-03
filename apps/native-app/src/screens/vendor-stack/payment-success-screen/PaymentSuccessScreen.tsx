@@ -1,4 +1,4 @@
-import { VendorStackNavProps } from "../../../navigation/stack-param-list";
+import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 // import React from "react";
 // import { Text, TouchableOpacity, View } from "react-native";
 
@@ -6,8 +6,8 @@ import { VendorStackNavProps } from "../../../navigation/stack-param-list";
 //     return (
 //         <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
 //       <TouchableOpacity onPress={() => {
-         
-//      }}><Text>PaymentSuccessScreen</Text></TouchableOpacity> 
+
+//      }}><Text>PaymentSuccessScreen</Text></TouchableOpacity>
 //     </View>
 //     )
 // }
@@ -42,13 +42,16 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
-import { AddBankAccountCard, DownloadCard, MaskedCard, PaymentSuccessCard, TripCard } from '@zonofi/payment-stack';
+import {
+  AddBankAccountCard,
+  DownloadCard,
+  PaymentSuccessCard,
+  TripCard,
+} from '@zonofi/payment-stack';
 
-
-// interface PaymentSuccessScreenProps {}
-
-// export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
-export const PaymentSuccessScreen:React.FC<VendorStackNavProps<'PaymentSuccessScreen'>> = ({navigation}) => {
+export const PaymentSuccessScreen: React.FC<
+  VendorStackNavProps<'PaymentSuccessScreen'>
+> = ({ navigation }) => {
   const { width } = useWindowDimensions();
   return (
     <LinearGradient
@@ -61,14 +64,10 @@ export const PaymentSuccessScreen:React.FC<VendorStackNavProps<'PaymentSuccessSc
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-      {/* <Text style={styles.textStyle}>
-          Make Payment
-      </Text> */}
-      <PaymentSuccessCard/>
-      {/* <MaskedCard/> */}
-      <AddBankAccountCard/>
-      <DownloadCard/>
-      <TripCard/>
+        <PaymentSuccessCard />
+        <AddBankAccountCard />
+        <DownloadCard />
+        <TripCard />
       </ScrollView>
     </LinearGradient>
   );
@@ -78,15 +77,4 @@ const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
   },
-//   textStyle:{
-//       marginTop:wp('5%'),
-//       flex:1,
-//       fontSize:20,
-//       fontFamily : fontConfig.default.circularStdRegular.fontFamily,
-//       fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-//       color: colors.zonoWhite.color,
-//       alignSelf:'flex-start',
-//       marginHorizontal:wp('10%'),
-//       paddingLeft:wp('5%')
-//   }
 });

@@ -46,9 +46,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-      {/* <Text style={styles.textStyle}>
-          Make Payment
-      </Text> */}
       <PaymentSuccessCard/>
       <AddBankAccountCard/>
       <DownloadCard/>
@@ -62,15 +59,4 @@ const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
   },
-//   textStyle:{
-//       marginTop:wp('5%'),
-//       flex:1,
-//       fontSize:20,
-//       fontFamily : fontConfig.default.circularStdRegular.fontFamily,
-//       fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-//       color: colors.zonoWhite.color,
-//       alignSelf:'flex-start',
-//       marginHorizontal:wp('10%'),
-//       paddingLeft:wp('5%')
-//   }
 });
