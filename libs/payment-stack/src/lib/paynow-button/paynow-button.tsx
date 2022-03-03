@@ -17,7 +17,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
   const [createPayment, createPaymentesponse] =
     useCreatePaymentWithOutTokenMutation();
 
-  const doPay = () => {
+  const InitiatePayment  = () => {
     const paymentDetails = getPaymentDetails(store.getState());
     createPayment({
       sellerWorkspaceId: paymentDetails?.sellerDetails?.id,
@@ -40,7 +40,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
     <Button
       variant={ButtonVariants.gradient_filled_action}
       text={Strings.PAY_NOW.toLocaleUpperCase()}
-      onPress={() => doPay()}
+      onPress={() => InitiatePayment()}
       textStyle={textStyle}
       gradientColors={[
         colors.teritiaryButtonBackgroundColor.firstcolor,

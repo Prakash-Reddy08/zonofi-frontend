@@ -44,19 +44,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   const responseHandler = (result: any) => {
     if (result) getPayment(orderId);
   };
-
-  useEffect(() => {
-    if (
-      !getPaymentResponse.isUninitialized &&
-      getPaymentResponse.isSuccess &&
-      getPaymentResponse?.data
-    ) {
-      console.log(getPaymentResponse?.data);
-      // alert(getPaymentResponse?.data?.status);
-      console.log(`${orderId} , ${getPaymentResponse?.data?.status}`);
-    }
-  }, [getPaymentResponse]);
-
   useEffect(() => {
     if (
       !createPaymentesponse.isUninitialized &&

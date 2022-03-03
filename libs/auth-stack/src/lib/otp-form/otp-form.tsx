@@ -88,12 +88,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
     }
   }, [userData]);
 
-  console.log(error?.length > 0);
-
   useEffect(() => {
-    console.log(code);
     const codearr = code.split('');
-    console.log(codearr);
     if (codearr.length === 4) {
       setIsOTPInputEmpty(false);
     } else {

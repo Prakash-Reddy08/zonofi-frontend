@@ -36,7 +36,6 @@ export const AppNavigator = () => {
         </Route>
         <Route element={<RequireAuth />}>
           <Route path={WEBROUTES.VENDOR_SCREEN} element={<VendorScreen />} />
-          <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />} />
           <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
             <Route path=":invoiceId" element={<InvoiceScreen />} />
           </Route>
