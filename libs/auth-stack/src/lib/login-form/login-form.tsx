@@ -39,7 +39,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   useEffect(() => {
     if (response) {
-      console.log(response);
       if (response.isSuccess && response.data.otp) {
         navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
       }
