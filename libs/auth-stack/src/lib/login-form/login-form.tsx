@@ -61,7 +61,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     },
   });
 
-  screenEffect && screenEffect()
+  screenEffect && screenEffect();
 
   return (
     <View style={styles.container}>
@@ -106,7 +106,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             <Text style={styles.checkBoxStyling}>
               <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
               <Text style={styles.secondaryTextStyle}>
-                {Strings.TERMS_CONDITION}
+                {' ' + Strings.TERMS_CONDITION + ' '}
               </Text>
               <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
             </Text>
@@ -188,40 +188,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginTop: hp('3%'),
     color: colors.blackLinearGradient.secondcolor,
-  },
-  logoText: {
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    color: colors.zonoWhite.color,
-    fontSize: 18,
-    paddingLeft: 8,
-    justifyContent: 'center',
-    letterSpacing: 3,
-  },
-  logoTextRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingTop: 120,
-    paddingBottom: 60,
-  },
-  rectangle: {
-    height: 103,
-    width: 103,
-    backgroundColor: colors.blackLinearGradient.secondcolor,
-    position: 'absolute',
-    zIndex: 99,
-    left: '37%',
-    borderRadius: 33,
-  },
-  mobNumberRequestStyle: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingLeft: 60,
-    paddingRight: 10,
-    paddingBottom: 10,
   },
   labelContentStyle: { paddingBottom: 20 },
   checkBoxStyling: {
