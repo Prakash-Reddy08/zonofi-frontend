@@ -7,13 +7,18 @@ import {
   Button,
 } from '@zonofi/design-system';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import { useGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
+import {
+  getCustomerInvite,
+  store,
+  useGetWorkSpaceDetailsByIdQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+} from '@zonofi/store';
 import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
@@ -21,29 +26,35 @@ export interface VendorInfoCardProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
-  const { data, isLoading } = useGetWorkSpaceDetailsByIdQuery(
-    'abc7a258-8f11-4d21-9e04-029bb985145e'
-  );
+  const custInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+
+  useEffect(() => {
+    if (custInviteData.seller?.workspaceId) {
+      getWorkSpaceData(custInviteData.seller.workspaceId);
+    }
+  }, [custInviteData.seller?.workspaceId]);
 
   return (
     <View style={styles.cardStyle}>
       <GradientText
         colors={[
-          colors.textLinearGradientColor.firstColor,
-          colors.textLinearGradientColor.secondColor,
-          colors.textLinearGradientColor.thirdColor,
+          colors.textLinearGradient.firstcolor,
+          colors.textLinearGradient.secondcolor,
+          colors.textLinearGradient.thirdcolor,
         ]}
         size={20}
       >
-        {data?.spaceName}
+        {workSpaceDetails.data?.spaceName}
       </GradientText>
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>
-            {data?.businessDetails.mobile}
+            {workSpaceDetails.data?.businessDetails.mobile}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            {data?.businessDetails?.gstin}
+            {workSpaceDetails.data?.businessDetails?.gstin}
           </Text>
         </View>
         <View style={styles.buttonViewStyle}>

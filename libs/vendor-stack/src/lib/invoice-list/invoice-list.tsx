@@ -7,8 +7,13 @@ import {
 } from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Strings } from '@zonofi/helpers';
-import { useLazyGetInvoiceDetailsBySellerQuery } from '@zonofi/store';
+import { Strings, formatDate } from '@zonofi/helpers';
+import {
+  getCustomerInvite,
+  store,
+  useLazyGetInvoiceDetailsBySellerQuery,
+  Invoice,
+} from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
@@ -16,13 +21,15 @@ import {
 } from 'react-native-responsive-screen';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
-export interface InvoiceListProps {}
+export interface InvoiceListProps {
+  navigateToInvoiceScreen: (invoiceId: string) => void;
+}
 
 const getStatusByType = (Type: string) => {
   let status = '';
   switch (Type) {
     case 'unpaid': {
-      status = 'P';
+      status = 'UD';
       break;
     }
     case 'paid': {
@@ -30,53 +37,11 @@ const getStatusByType = (Type: string) => {
       break;
     }
     default: {
-      status = 'PP';
+      status = 'N';
       break;
     }
   }
   return status;
-};
-const getWorkSpaceIdByType = (Type: string) => {
-  let status = '';
-  switch (Type) {
-    case 'unpaid': {
-      status = 'dd1c8978-919a-4faf-8780-a7f1a80d52c7';
-      break;
-    }
-    case 'paid': {
-      status = 'dd1c8978-919a-4faf-8780-a7f1a80d52c7';
-      break;
-    }
-    default: {
-      status = 'dd1c8978-919a-4faf-8780-a7f1a80d52c5';
-      break;
-    }
-  }
-  return status;
-};
-
-const formatDate = (inputDate: Date) => {
-  var months: { [key: number]: string } = {
-    0: 'Jan',
-    1: 'Feb',
-    2: 'Mar',
-    3: 'Apr',
-    4: 'May',
-    5: 'Jun',
-    6: 'Jul',
-    7: 'Aug',
-    8: 'Sep',
-    9: 'Oct',
-    10: 'Nov',
-    11: 'Dec',
-  };
-  const d = new Date(inputDate);
-  const year = d.getFullYear()?.toString()?.substring(2, 4);
-  const date = d.getDate();
-  const monthIndex = d.getMonth();
-  const monthName = months[monthIndex];
-  const formatted = `${date} ${monthName} ${year}`;
-  return formatted.toString();
 };
 
 export interface HeadingTabsProps {
@@ -85,7 +50,9 @@ export interface HeadingTabsProps {
   badge: boolean;
 }
 
-export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
+export const InvoiceList: React.FC<InvoiceListProps> = ({
+  navigateToInvoiceScreen,
+}) => {
   const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
       tabName: 'unpaid',
@@ -104,20 +71,33 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
     },
   ]);
 
+  const custInviteData = getCustomerInvite(store.getState());
+
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
+  const [invoiceData, setInvoiceData] = useState<Invoice[]>();
 
   const [getInvoiceRequest, getInvoiceResponse] =
     useLazyGetInvoiceDetailsBySellerQuery();
 
   useEffect(() => {
-    if (type) {
+    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
+      setInvoiceData(getInvoiceResponse?.data?.invoices);
+    }
+  }, [getInvoiceResponse]);
+
+  useEffect(() => {
+    if (
+      type &&
+      custInviteData.buyer?.workspaceId &&
+      custInviteData.seller?.workspaceId
+    ) {
       getInvoiceRequest({
         pageNo: 1,
         pageSize: 20,
-        status: getStatusByType(type),
-        buyerWorkspaceId: getWorkSpaceIdByType(type),
-        sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
+        invoiceStatus: getStatusByType(type),
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
   }, [type]);
@@ -135,24 +115,27 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({}) => {
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      {getInvoiceResponse?.data?.invoices &&
-        getInvoiceResponse?.data?.invoices.map((value, index) => {
+      {invoiceData &&
+        invoiceData.map((value, index) => {
           return (
-            <View key={index}>
-              <ListItem
-                date={formatDate(value?.invoiceDate)}
-                amount={
-                  Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
-                }
-                due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-                zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
-                amountStyle={{
-                  color: value.invoiceAmount
-                    ? colors.zonoRed.color2
-                    : colors.zonoWhite.opacity80,
-                }}
-              />
-            </View>
+            <ListItem
+              key={index}
+              date={formatDate(value?.invoiceDate)}
+              amount={
+                Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
+              }
+              due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
+              zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
+              amountStyle={{
+                color: value.invoiceAmount
+                  ? colors.zonoRed.color2
+                  : colors.zonoWhite.opacity80,
+              }}
+              navigateToInvoiceScreen={(invoiceId) => {
+                navigateToInvoiceScreen(invoiceId);
+              }}
+              invoiceId={value?.id}
+            />
           );
         })}
     </ZCard>

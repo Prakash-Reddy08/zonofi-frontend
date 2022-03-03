@@ -37,7 +37,7 @@ export const CustomerInviteLoadingScreen: React.FC<
 
   useEffect(() => {
     if (inviteId) {
-      getSellerData({ inviteId: inviteId, forAllStatus: true });
+      getSellerData(inviteId);
       dispatch(
         updateLastlinkClicked({
           inviteId: inviteId,
@@ -51,10 +51,14 @@ export const CustomerInviteLoadingScreen: React.FC<
     navigate(`${WEBROUTES.LOGIN_SCREEN}`);
   };
 
+  const navigateToVendorScreen = () => {
+    navigate(WEBROUTES.VENDOR_SCREEN)
+  }
+
   const checkAuth = () => {
     if (sellerData.isSuccess && sellerData.data) {
       if (isAuthenticated) {
-        //navigate to vendor screen
+        navigateToVendorScreen()
       } else {
         navigateToLoginScreen();
       }

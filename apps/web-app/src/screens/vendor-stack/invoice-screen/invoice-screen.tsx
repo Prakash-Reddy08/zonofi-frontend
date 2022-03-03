@@ -21,17 +21,20 @@ import {
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
+import {PayNowButton} from  '@zonofi/payment-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 
-interface InvoiceScreenProps {}
 
-export const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
+export const InvoiceScreen: React.FC = () => {
   const { width } = useWindowDimensions();
+  const params = useParams();
+  const { invoiceId } = params;
   return (
     <LinearGradient
       colors={[
@@ -44,20 +47,11 @@ export const InvoiceScreen: React.FC<InvoiceScreenProps> = () => {
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <View>
-          <InvoiceCard />
+          <InvoiceCard invoiceId={invoiceId} />
         </View>
         <OutstandingPaymentCard variant={CardVariant.without_button} />
         <View style={styles.buttonStyle}>
-          <Button
-            variant={ButtonVariants.gradient_filled_action}
-            text={Strings.PAY_NOW.toLocaleUpperCase()}
-            onPress={() => console.log('pay')}
-            textStyle={styles.buttonTextStyle}
-            gradientColors={[
-              colors.teritiaryButtonBackgroundColor.firstcolor,
-              colors.teritiaryButtonBackgroundColor.secondcolor,
-            ]}
-          />
+          <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
       </ScrollView>
     </LinearGradient>

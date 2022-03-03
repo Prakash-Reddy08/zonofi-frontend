@@ -6,31 +6,51 @@ import {
   GradientText,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import { useGetInvoiceQuery } from '@zonofi/store';
+import {
+  getCustomerInvite,
+  store,
+  useLazyGetPatyBookAccountQuery,
+} from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
+
+/* eslint-disable-next-line */
+export interface OutstandingPaymentCardProps {
+  variant?: 'without_button';
+  navigateToOutstandingPaymentScreen?: () => void;
+}
 
 /* eslint-disable-next-line */
 export enum CardVariant {
   without_button = 'without_button',
 }
 
-export interface OutstandingPaymentCardProps {
-  variant?: 'without_button';
-}
-
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
+  navigateToOutstandingPaymentScreen,
 }) => {
-  const { data, isLoading, error } = useGetInvoiceQuery({
-    buyerWorkspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
-    sellerWorkspaceId: '7d78bdce-7eca-4794-b483-3cc913d8903a',
-  });
+  const custInviteData = getCustomerInvite(store.getState());
+
+  const [getPartyAccountData, partyAccountData] =
+    useLazyGetPatyBookAccountQuery();
+
+  useEffect(() => {
+    if (
+      custInviteData.buyer?.workspaceId &&
+      custInviteData.seller?.workspaceId
+    ) {
+      getPartyAccountData({
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+      });
+    }
+  }, [custInviteData]);
+
   switch (variant) {
     case CardVariant.without_button:
       return (
@@ -49,12 +69,13 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 size={25}
               >
                 {Strings.RUPEE_SIGN}
-                {data?.outStandingBalance}
+                {partyAccountData?.data?.outStandingBalance}
               </GradientText>
             </View>
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             <Text style={styles.messageStyle}>
-              Unlock {data?.outStandingBalance} coins with above payment.
+              Unlock {partyAccountData?.data?.outStandingBalance} coins with
+              above payment.
             </Text>
           </ZCard>
         </View>
@@ -70,10 +91,11 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 </Text>
                 <Text style={styles.outstandingBalanceStyle}>
                   {Strings.RUPEE_SIGN}
-                  {data?.outStandingBalance}
+                  {partyAccountData?.data?.outStandingBalance}
                 </Text>
                 <Text style={styles.messageStyle}>
-                  Unlock {data?.outStandingBalance} coins with above payment.
+                  Unlock {partyAccountData?.data?.outStandingBalance} coins with
+                  above payment.
                 </Text>
               </View>
               <View style={styles.columnRight}>
@@ -83,7 +105,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                   <Text style={styles.overDueBalanceStyle}>
                     {Strings.RUPEE_SIGN}
-                    {Number(data?.overDueAmount).toFixed(2)}
+                    {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
                   </Text>
                 </View>
                 <View style={styles.buttonViewStyle}>
@@ -96,7 +118,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     ]}
                     textStyle={styles.buttonTextStyle}
                     onPress={() => {
-                      void {};
+                      navigateToOutstandingPaymentScreen &&
+                        navigateToOutstandingPaymentScreen();
                     }}
                     style={styles.buttonStyle}
                   />
@@ -138,7 +161,7 @@ const styles = StyleSheet.create({
   messageStyle: {
     color: colors.zonoWhite.color,
     fontSize: 16,
-    paddingTop: hp('5%'),
+    paddingTop: hp('3%'),
   },
   overDueTextStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
@@ -161,6 +184,7 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
+    fontSize: 12,
   },
   buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {

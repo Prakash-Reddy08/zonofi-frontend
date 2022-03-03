@@ -47,5 +47,6 @@
   "CREDIT_INFO": "will be credited to your bank account.",
   "CLAIM":"Claim your",
   "CLAIMCASH_BACK": "Cashback",
-  "YOU_ARE": "You are 10%"
+  "YOU_ARE": "You are 10%",
+  "TOTAL_DUE_AMOUNT" : "TotalDue Amount"
 }

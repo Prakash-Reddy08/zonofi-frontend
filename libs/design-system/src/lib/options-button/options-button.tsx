@@ -70,16 +70,26 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                     {prefix} {item.dataValue.toString()}
                   </Text>
                 </View>
-                {item.dataValue.toString() === value && (
+                {item.dataValue.toString() === value ? (
                   <IconButton
                     icon="check-circle"
                     color={colors.tickColor.green}
                   />
+                ) : (
+                  //@ts-ignore
+                  <IconButton icon={undefined} />
                 )}
               </View>
             )}
             value={item.dataValue.toString()}
-            style={[{ width: optionWidth, height: optionHeight }, optionStyle]}
+            style={[
+              {
+                width: optionWidth,
+                height: optionHeight,
+              },
+              optionStyle,
+              // styles.optionButton,
+            ]}
             key={index}
           />
         );

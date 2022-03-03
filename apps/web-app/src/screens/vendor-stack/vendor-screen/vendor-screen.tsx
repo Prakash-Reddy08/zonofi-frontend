@@ -1,5 +1,7 @@
 import React from 'react';
+
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+
 import { colors } from '@zonofi/design-system';
 import {
   InvoiceList,
@@ -7,13 +9,21 @@ import {
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
+
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useNavigate } from 'react-router-dom';
+import { WEBROUTES } from '@zonofi/helpers';
 
-interface VendorScreenProps {}
-
-export const VendorScreen: React.FC<VendorScreenProps> = () => {
+export const VendorScreen: React.FC = () => {
   const { width } = useWindowDimensions();
+  const navigate = useNavigate();
 
+  const navigateToInvoiceScreen = (invoiceId: string) => {
+    navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+  };
+  const navigateToOutstandingPaymentScreen = () => {
+    navigate(WEBROUTES.PAYMENT_SCREEN);
+  };
   return (
     <ScrollView contentContainerStyle={{ height: hp(100) }}>
       <LinearGradient
@@ -24,8 +34,16 @@ export const VendorScreen: React.FC<VendorScreenProps> = () => {
         style={{ alignItems: 'center', minHeight: hp(100) }}
       >
         <VendorInfoCard />
-        <OutstandingPaymentCard />
-        <InvoiceList />
+        <OutstandingPaymentCard
+          navigateToOutstandingPaymentScreen={() => {
+            navigateToOutstandingPaymentScreen();
+          }}
+        />
+        <InvoiceList
+          navigateToInvoiceScreen={(invoiceId) => {
+            navigateToInvoiceScreen(invoiceId);
+          }}
+        />
       </LinearGradient>
     </ScrollView>
   );
