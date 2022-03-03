@@ -58,10 +58,10 @@ import {
           />
           </View>
         </View>
-        <View style={{paddingTop:'15%',alignContent:'flex-end',paddingLeft:wp('3%')}}>         
+        <View style={{alignContent:'flex-end',justifyContent:'flex-end'}}>         
         {isWeb() ? (
                 // <img src={PNGS.BackGround} height={205} />
-                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image+36%403x.png'}} style={styles.backgroundImage}/>
+                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image+36%403x.png'}} style={styles.webBackgroundImage}/>
               ) : (
                 //@ts-ignore
                 // <SVGS.GoaTripWeb  height={305} width={350}/>
@@ -90,7 +90,7 @@ import {
       paddingVertical: hp('3%'),
       paddingHorizontal: wp('1.5%'),
       borderRadius: 10,
-      paddingBottom: hp('0%'),
+      // paddingBottom: hp('2%'),
     },
     paidTextStyle: {
       fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -207,12 +207,30 @@ import {
         textAlign:'center'
     },
     backgroundImage: {
-      width:130,
+      
+      width:155,
       height:160,
+      // width:wp('38%'),
+      // height:hp('20%'),
       alignContent:'flex-end',
       flex:2,
       flexDirection:'column',
-      opacity:0.3
+      opacity:0.3,
+
+    },
+    webBackgroundImage: {
+      width:140,
+      height:160,
+      // width:wp('38%'),
+      // height:hp('20%'),
+      // alignContent:'flex-end',
+      // flex:2,
+      flexDirection:'column',
+      opacity:0.3,
+      // paddingBottom:hp('25%'),
+      marginTop:hp('6%')
+      // paddingTop:hp('25%')
+
 
     }
 

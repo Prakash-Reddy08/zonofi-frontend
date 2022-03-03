@@ -37,12 +37,12 @@ import {
         <View style={styles.imgStyle}>
         {isWeb() ? (
                 // <img src={PNGS.GoaTrip} style={{width:wp('90%'),height:hp('30%')}}/>
-                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/Rectangle+104%403x.png'}} style={{width:wp('90%')}}/>
+                <Image source={{uri:'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/Rectangle+104%403x.png'}} style={{width:wp('90%'),height:hp('28%'),borderRadius:10}}/>
               ) : (
                 //@ts-ignore
                 // <SVGS.GoaTripWeb  height={305} width={350}/>
                 // <Image source={require('../libs/design-system/src/lib/assets/pngs/goatrip.png')} style={{width:wp('90%')}}/>  
-                <Image source={{uri:'https://zono-media-public.s3.ap-south-1.amazonaws.com/zonofi/campaign/Rectangle+104%403x.png'}} style={{width:wp('90%')}}/>
+                <Image source={{uri:'https://zono-media-public.s3.ap-south-1.amazonaws.com/zonofi/campaign/Rectangle+104%403x.png'}} style={{width:wp('90%'),height:hp('28%'),borderRadius:10}}/>
                 // <PNGS.GoaTrip/>
               )}
         </View>
