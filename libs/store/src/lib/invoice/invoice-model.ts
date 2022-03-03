@@ -1,8 +1,10 @@
-export interface PartyAccountBook {
-  outStandingBalance: string;
+export interface PartyAccountBookResponse {
+  outStandingBalance: number;
   buyerWorkspaceId: string;
   sellerWorkspaceId: string;
   overDueAmount: number;
+  statusCode: number;
+  responseStatus: string;
 }
 
 export interface BusinessDetails {
@@ -56,7 +58,7 @@ export interface InvoiceBysellerRequest {
   sortDirection?: string;
   startDate?: string;
   endDate?: string;
-  status: string;
+  invoiceStatus: string;
 }
 
 export interface Invoice {
@@ -66,7 +68,7 @@ export interface Invoice {
   referenceInvoiceNumber: string;
   supTyp: string;
   invoiceDate: Date;
-  dueDate?: Date;
+  dueDate: Date;
   invoiceAmount: number;
   paidAmount: number;
   irn: string;
@@ -86,16 +88,31 @@ export interface ListInvoices {
   endRecord: number;
 }
 
-export interface PartyAccountBookRequest{
-  buyerWorkspaceId? : string,
-  sellerWorkspaceId? : string
+export interface PartyAccountBookRequest {
+  buyerWorkspaceId?: string;
+  sellerWorkspaceId?: string;
 }
-
-export interface PartyAccountBookResponse{
-  outStandingBalance : number,
-  buyerWorkspaceId? : string,
-  sellerWorkspaceId?: string,
-  overDueAmount: number;
+export interface InvoiceResponse {
+  id: string
+  createdDate: Date
+  updatedDate: Date
+  referenceInvoiceNumber: string
+  supTyp: string
+  invoiceDate: Date
+  dueDate: Date
+  invoiceAmount: number
+  paidAmount: number
+  irn: string
+  customerName: string
+  docType: string
+  docNumber: string
+  status: string
+  invoiceStatus: string
+  workspaceId: string
+  inviteId: string
+  linkedWorkspacesId: string
+  outStandingAmount: number
+  statusCode: number
+  responseStatus: string
 }
-
 

@@ -10,15 +10,12 @@ import { HomeStack } from './home-stack';
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-
-  const isAuthenticated = getIsAuthenticated(store.getState())
+  const isAuthenticated = getIsAuthenticated(store.getState());
 
   return (
     <NavigationContainer fallback={<Text>Loading ...</Text>}>
       <Stack.Navigator>
-        {isAuthenticated
-          ?  AppNavigator()
-          : AuthNavigator()}
+        {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );

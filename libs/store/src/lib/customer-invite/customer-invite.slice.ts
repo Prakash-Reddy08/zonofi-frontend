@@ -19,13 +19,9 @@ export interface CustomerInviteState{
 export const initialCustomerInviteState: CustomerInviteState = {
  
   customerData : {
-    customerId : "",
-    workspaceName : "",
-    customerCode: "",
-    profilePic: null,
-    senderWorkspaceId: "",
-    mobileNumber: "",
-    customerName : ""
+    inviteId: "",
+    seller: undefined,
+    buyer: undefined
   },
   error : '',
   lastLinkClicked: {

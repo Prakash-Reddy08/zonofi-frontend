@@ -1,24 +1,60 @@
 import { ZCard, GradientText, colors, fontConfig } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
-import React from 'react';
+import { Strings, formatDate } from '@zonofi/helpers';
+import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import {Divider} from 'react-native-paper'
+import {
+  getCustomerInvite,
+  Invoice,
+  store,
+  updatePaymentDetails,
+  useLazyGetInvoiceByIdQuery,
+} from '@zonofi/store';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface InvoiceCardProps {
-
+  invoiceId?: string;
 }
 
-export const InvoiceCard: React.FC<
-  InvoiceCardProps
-> = (
-  {
-  }
-) => {
+export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
+  const [getInvoiceRequest, getInvoiceResponse] = useLazyGetInvoiceByIdQuery();
+  const [invoiceData, setInvoiceData] = useState<Invoice>();
+  const custInviteData = getCustomerInvite(store.getState());
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (invoiceId) {
+      getInvoiceRequest(invoiceId);
+    }
+  }, [invoiceId]);
+
+  useEffect(() => {
+    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
+      setInvoiceData(getInvoiceResponse?.data);
+      if (custInviteData?.seller && custInviteData?.buyer) {
+        dispatch(
+          updatePaymentDetails({
+            amountToPay: Number(
+              Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
+            ),
+            sellerDetails: {
+              id: custInviteData?.seller?.workspaceId,
+              name: custInviteData?.seller?.name,
+            },
+            buyerDetails: {
+              id: custInviteData?.buyer?.workspaceId,
+              name: custInviteData?.buyer?.name,
+            },
+            inviteId: custInviteData?.inviteId,
+          })
+        );
+      }
+    }
+  }, [getInvoiceResponse]);
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
@@ -30,7 +66,7 @@ export const InvoiceCard: React.FC<
           ]}
           size={20}
         >
-          Maxima Electrical Distributors
+          {custInviteData?.seller?.name}
         </GradientText>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
@@ -42,7 +78,7 @@ export const InvoiceCard: React.FC<
                 {Strings.INVOICE_NUMBER}
               </Text>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                INV8989
+                {invoiceData?.id}
               </Text>
             </View>
             <View style={styles.alignment}>
@@ -50,27 +86,18 @@ export const InvoiceCard: React.FC<
                 {Strings.AMOUNT}
               </Text>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                500
+                {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
               </Text>
             </View>
-            <View style={styles.alignment}>
-              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                {Strings.DESCRIPTION}
-              </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]} >
-                You have purchased electrical items for John’s house
-              </Text>
-    
-            </View>
-            </View>
+          </View>
 
-          <View style={styles.columnTwo}> 
-          <View style={styles.alignment}>
+          <View style={styles.columnTwo}>
+            <View style={styles.alignment}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DATE}
               </Text>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                12th Jan 2022
+                {formatDate(invoiceData?.invoiceDate!)}
               </Text>
             </View>
             <View style={styles.alignment}>
@@ -78,10 +105,18 @@ export const InvoiceCard: React.FC<
                 {Strings.DUE_DATE}
               </Text>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                15th Jan 2022
+                {formatDate(invoiceData?.dueDate!)}
               </Text>
-            </View> 
+            </View>
           </View>
+        </View>
+        <View style={styles.alignment}>
+          <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+            {Strings.DESCRIPTION}
+          </Text>
+          <Text style={[styles.valueFontStyle, styles.valueColors]}>
+            You have purchased electrical items for John’s house
+          </Text>
         </View>
       </View>
     </View>
@@ -94,12 +129,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'flex-start',
-    justifyContent:'center',
+    justifyContent: 'center',
+    marginVertical: hp('1%'),
   },
   cardStyle: {
     width: wp('90%'),
     borderWidth: 0,
-    alignItems: 'center',
   },
   fontStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -124,23 +159,23 @@ const styles = StyleSheet.create({
     paddingBottom: hp('3%'),
   },
   HDivider: {
-    backgroundColor:colors.darkGreyBorderColor.color,
-    borderColor:colors.darkGreyBorderColor.color,
+    backgroundColor: colors.darkGreyBorderColor.color,
+    borderColor: colors.darkGreyBorderColor.color,
     width: wp('90%'),
     marginVertical: hp('0.5%'),
     height: 1,
     borderWidth: 0.5,
-    alignSelf:'center',
-    justifyContent:'center',
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
   DividerPadding: {
     paddingTop: hp('1.5%'),
     paddingBottom: hp('1.5%'),
   },
   invoiceNumber: { color: colors.invoiceColors.invNumber },
-  valueColors: { color: colors.text.dark},
+  valueColors: { color: colors.text.dark },
   businessDetails: { color: colors.zonoWhite.color },
-  infoContainer: { flexDirection: 'row',width:'100%' },
+  infoContainer: { flexDirection: 'row', width: '100%' },
   columnOne: { flex: 2 },
-  columnTwo: {flex:1}
+  columnTwo: { flex: 1 },
 });

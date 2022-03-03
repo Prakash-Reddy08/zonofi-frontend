@@ -148,6 +148,7 @@ export const colors = {
     grey2: '#292A34',
     darkerGrey: '#0000004F',
     grey40Opacity: 'rgba(58, 62, 75,0.4)',
+    darkgrey70opacity: 'rgba(24, 26, 33, 0.7)'
   },
   zonoBlack: {
     color: '#000000',
@@ -178,5 +179,8 @@ export const colors = {
   },
   invoiceColors:{
     invNumber: '#DBDBDB'
+  },
+  headingColor: {
+    color: '#DBDBDB',
   }
 };

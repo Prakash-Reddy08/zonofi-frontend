@@ -32,7 +32,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
             style={styles.container}
           >
             {value.selected ? (
-              <Text style={[styles.headingSelected]}>
+              <Text style={styles.headingSelected}>
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             ) : value.badge ? (
@@ -61,24 +61,25 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderRadius: 10,
     marginBottom: hp('3%'),
-    // alignItems: 'center',
+    alignItems: 'center',
+    paddingHorizontal: wp('1%'),
   },
   container: {
     width: wp('25%'),
     flex: 1,
-    paddingVertical: hp('1%'),
+    // paddingVertical: hp('1%'),
   },
   headingTextStyle: {
-    // textAlign: 'center',
-    textTransform: 'uppercase',
+    textAlign: 'center',
     color: colors.zonoWhite.opacity50,
     fontSize: 12,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    lineHeight: hp('5%'),
   },
   headingSelected: {
     letterSpacing: 2,
-    paddingVertical: hp('1%'),
+    // paddingVertical: hp('1%'),
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
@@ -86,27 +87,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
-    paddingHorizontal: wp('2%'),
+    lineHeight: hp('4%'),
   },
   circle: {
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-  },
-  buttonStyle: {
-    backgroundColor: colors.buttoncolor.green,
-    borderRadius: 6,
-    paddingVertical: hp('1%'),
-    paddingHorizontal: wp('2%'),
-    marginVertical: hp('1%'),
-    marginHorizontal: wp('2%'),
-  },
-  buttonTextStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textTransform: 'uppercase',
+    marginTop: hp('1.5%'),
   },
   tabStyle: { flexDirection: 'row', justifyContent: 'center' },
 });

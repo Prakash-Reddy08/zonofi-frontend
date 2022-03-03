@@ -12,7 +12,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-import { PaymentForm, PaymentInfoCards } from '@zonofi/payment-stack';
+import { PaymentForm, PaymentInfoCards, PayNowButton } from '@zonofi/payment-stack';
 import LinearGradient from 'react-native-linear-gradient';
 //import { ScrollView } from 'react-native-gesture-handler';
 
@@ -51,19 +51,10 @@ export const PaymentScreen: React.FC = () => {
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
-      <PaymentForm data={data} distributorName={distubutor} />
+      <PaymentForm  />
       <PaymentInfoCards info={info} />
       <View style={styles.buttonStyle}>
-        <Button
-          variant={ButtonVariants.gradient_filled_action}
-          text={Strings.PAY_NOW.toLocaleUpperCase()}
-          onPress={() => console.log('pay')}
-          textStyle={styles.buttonTextStyle}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-        />
+       <PayNowButton textStyle = {styles.buttonTextStyle} />
       </View>
       </LinearGradient>
     </ScrollView>

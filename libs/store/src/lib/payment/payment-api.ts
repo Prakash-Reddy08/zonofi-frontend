@@ -1,0 +1,52 @@
+import { CreatePaymentResponseWeb } from '.';
+import { zonoApi } from '../api';
+import {
+  CreatePaymentRequest,
+  CreatePaymentResponse,
+  GetPaymentResponse,
+} from './payment-model';
+
+export const paymentApi = zonoApi.injectEndpoints({
+  endpoints: (builder) => ({
+    createPayment: builder.mutation<
+      CreatePaymentResponse,
+      CreatePaymentRequest
+    >({
+      query: (CreatePaymentRequest) => {
+        return {
+          url: 'invoiceservice/payments/paymentrequest/token',
+          body: CreatePaymentRequest,
+          method: 'POST',
+        };
+      },
+      invalidatesTags: ['Payment'],
+    }),
+    createPaymentWithOutToken: builder.mutation<
+      CreatePaymentResponseWeb,
+      CreatePaymentRequest
+    >({
+      query: (CreatePaymentRequest) => {
+        return {
+          url: 'invoiceservice/payments/paymentrequest',
+          body: CreatePaymentRequest,
+          method: 'POST',
+        };
+      },
+      invalidatesTags: ['Payment'],
+    }),
+    getPayment: builder.query<GetPaymentResponse, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/paymentrequest?paymentRequestId=${id}`,
+        method: 'GET',
+      }),
+      providesTags: ['Payment'],
+    }),
+  }),
+  overrideExisting: false,
+});
+
+export const {
+  useCreatePaymentMutation,
+  useLazyGetPaymentQuery,
+  useCreatePaymentWithOutTokenMutation,
+} = paymentApi;

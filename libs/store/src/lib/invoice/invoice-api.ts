@@ -1,37 +1,54 @@
 import { ListInvoices } from '.';
 import { zonoApi } from '../api';
-import { workspaceDetails, InvoiceBysellerRequest } from './invoice-model';
-
-interface PartyBookRequest {
-  buyerWorkspaceId?: string;
-  sellerWorkspaceId?: string;
-}
+import {
+  workspaceDetails,
+  InvoiceBysellerRequest,
+  PartyAccountBookRequest,
+  PartyAccountBookResponse,
+  InvoiceResponse,
+} from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getInvoice: builder.query({
-      query: (PartyBookRequest: PartyBookRequest) => ({
+    getPatyBookAccount: builder.query<
+      PartyAccountBookResponse,
+      PartyAccountBookRequest
+    >({
+      query: (PartyAccountBookRequest: PartyAccountBookRequest) => ({
         url: `invoiceservice/partyAccountBook/balanceBySeller`,
-        params: PartyBookRequest,
+        params: PartyAccountBookRequest,
         method: 'GET',
       }),
       providesTags: ['PartyAccountBook'],
     }),
-    getInvoiceDetailsBySeller: builder.query<ListInvoices, InvoiceBysellerRequest>({
+    getInvoiceDetailsBySeller: builder.query<
+      ListInvoices,
+      InvoiceBysellerRequest
+    >({
       query: (InvoiceBysellerRequest: InvoiceBysellerRequest) => ({
         url: `invoiceservice/invoiceBySeller`,
         params: InvoiceBysellerRequest,
-        method :'GET',
+        method: 'GET',
       }),
-      providesTags : ['Invoice']
-  }),
+      providesTags: ['Invoices'],
+    }),
     getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
+    }),
+    getInvoiceById: builder.query<InvoiceResponse, string>({
+      query: (invoiceId) => `invoiceservice/invoice/${invoiceId}`,
+      providesTags: ['Invoice'],
     }),
   }),
   overrideExisting: true,
 });
 
-export const { useGetInvoiceQuery, useLazyGetInvoiceQuery ,useGetWorkSpaceDetailsByIdQuery, useLazyGetWorkSpaceDetailsByIdQuery ,useGetInvoiceDetailsBySellerQuery, useLazyGetInvoiceDetailsBySellerQuery } =
-  invoiceApi;
+export const {
+  useLazyGetPatyBookAccountQuery,
+  useGetWorkSpaceDetailsByIdQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+  useGetInvoiceDetailsBySellerQuery,
+  useLazyGetInvoiceDetailsBySellerQuery,
+  useLazyGetInvoiceByIdQuery
+} = invoiceApi;
