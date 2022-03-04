@@ -185,6 +185,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                   digitTxtStyle={styles.digitTextStyle}
                   onFinish={() => {
                     setResendCodeEnabled(true);
+                    setCode('')
                   }}
                   separatorStyle={styles.seperatorStyle}
                   timeToShow={['M', 'S']}
