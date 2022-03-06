@@ -58,16 +58,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
-        <GradientText
-          colors={[
-            colors.textLinearGradient.firstcolor,
-            colors.textLinearGradient.secondcolor,
-            colors.textLinearGradient.thirdcolor,
-          ]}
-          size={20}
-        >
-          {custInviteData?.seller?.name}
-        </GradientText>
+        <GradientText text={custInviteData?.seller?.name} />
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
