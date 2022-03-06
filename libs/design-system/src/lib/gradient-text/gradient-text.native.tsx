@@ -22,14 +22,7 @@ export interface GradientTextProps {
 
 export const GradientText: React.FC<GradientTextProps> = ({ text }) => {
   return (
-    <MaskedView
-      maskElement={
-        <Text style={styles.maskStyle}>
-          {text}
-          Hello
-        </Text>
-      }
-    >
+    <MaskedView maskElement={<Text style={styles.maskStyle}>{text}</Text>}>
       <LinearGradient
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -40,10 +33,7 @@ export const GradientText: React.FC<GradientTextProps> = ({ text }) => {
         end={{ x: 1, y: 1 }}
         style={styles.gradientStyle}
       >
-        <Text style={styles.textStyle}>
-          {text}
-          Hello
-        </Text>
+        <Text style={styles.textStyle}>{text}</Text>
       </LinearGradient>
     </MaskedView>
   );
