@@ -48,5 +48,6 @@
   "CLAIM":"Claim your",
   "CLAIMCASH_BACK": "Cashback",
   "YOU_ARE": "You are 10%",
-  "TOTAL_DUE_AMOUNT" : "TotalDue Amount"
+  "TOTAL_DUE_AMOUNT" : "TotalDue Amount",
+  "OVER_DUE_AMOUNT": "OverDue Amount"
 }

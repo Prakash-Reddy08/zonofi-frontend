@@ -37,6 +37,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
                   colors.textLinearGradient.thirdcolor,
                 ]}
                 size={25}
+                text={Strings.RUPEE_SIGN}
               >
                 {Strings.RUPEE_SIGN}
                 500
@@ -63,6 +64,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
               colors.textLinearGradient.thirdcolor,
             ]}
             size={25}
+            text={'Maxima ED'}
           >
             Maxima Electrical Distributors
           </GradientText>
