@@ -33,7 +33,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
   const paymentDetails = getPaymentDetails(store.getState());
-  const [realTime, setRealTime] = useState(true);
 
   useEffect(() => {
     if (paymentId) {
