@@ -90,10 +90,7 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-      <PaymentSuccessScreen navigation={undefined} route={undefined}/>
-        {/* <RootNavigator /> */}
-        {/* <RootNavigator /> */}
-        <VendorScreen navigation={undefined} route={undefined} />
+        <RootNavigator />
       </PersistGate>
     </Provider>
   );
