@@ -4,7 +4,7 @@ function getCustomWebpackConfig(webpackConfig) {
   const config = getWebpackConfig(webpackConfig);
   const isProduction = webpackConfig.mode === 'production';
 
-  if (!isProduction) {
+  if (!isProduction || isProduction) {
     config.resolve.alias = {
       'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
