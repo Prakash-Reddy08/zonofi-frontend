@@ -4,69 +4,69 @@ function getCustomWebpackConfig(webpackConfig) {
   const config = getWebpackConfig(webpackConfig);
   const isProduction = webpackConfig.mode === 'production';
 
-  if (!isProduction || isProduction) {
-    config.resolve.alias = {
-      'react-native': 'react-native-web',
-      'react-native-linear-gradient': 'react-native-web-linear-gradient',
-      'react-native-localization': 'react-localization'
-    };
+  config.resolve.alias = {
+    'react-native': 'react-native-web',
+    'react-native-linear-gradient': 'react-native-web-linear-gradient',
+    'react-native-localization': 'react-localization',
+  };
 
-    config.module.rules.push(
-      {
-        test: /\.ttf$/,
-        loader: require.resolve('file-loader'),
-        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+  config.module.rules.push(
+    {
+      test: /\.ttf$/,
+      loader: require.resolve('file-loader'),
+      options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+    },
+    {
+      test: /\.otf$/,
+      loader: require.resolve('file-loader'),
+      options: { esModule: false, name: 'static/media/[path][name].[ext]' },
+    },
+    // {
+    //   test: /\.svg$/,
+    //   use: ['@svgr/webpack'],
+    // },
+
+    {
+      test: /\.(js|jsx)$/,
+      exclude: function (content) {
+        return (
+          /node_modules/.test(content) &&
+          !/\/react-native-paper\//.test(content) &&
+          !/\/react-native-vector-icons\//.test(content) &&
+          !/\/react-native-otp-input\//.test(content) &&
+          !/\/react-native-countdown-component\//.test(content) &&
+          !/\/react-native-confirmation-code-field\//.test(content)
+        );
       },
-      {
-        test: /\.otf$/,
-        loader: require.resolve('file-loader'),
-        options: { esModule: false, name: 'static/media/[path][name].[ext]' },
-      },
-      // {
-      //   test: /\.svg$/,
-      //   use: ['@svgr/webpack'],
-      // },
-      
-      {
-        test: /\.(js|jsx)$/,
-        exclude: function (content) {
-          return (
-            /node_modules/.test(content) &&
-            !/\/react-native-paper\//.test(content) &&
-            !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-otp-input\//.test(content) && 
-            !/\/react-native-countdown-component\//.test(content) &&
-            !/\/react-native-confirmation-code-field\//.test(content)
-            
-          );
-        },
-        use: {
-          loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
-          options: {
-            presets: [
-              [
-                '@nrwl/react/babel',
-                {
-                  runtime: 'automatic',
-                  useBuiltIns: 'usage',
+      use: {
+        loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
+        options: {
+          presets: [
+            [
+              '@nrwl/react/babel',
+              {
+                runtime: 'automatic',
+                useBuiltIns: 'usage',
+              },
+            ],
+          ],
+          plugins: [
+            [
+              'module-resolver',
+              {
+                alias: {
+                  '^react-native$': 'react-native-web',
+                  'react-native-linear-gradient':
+                    'react-native-web-linear-gradient',
+                  'react-native-localization': 'react-localization',
                 },
-              ],
+              },
             ],
-            plugins: [
-                ["module-resolver", {
-                    "alias": {
-                      "^react-native$": "react-native-web",
-                      "react-native-linear-gradient": "react-native-web-linear-gradient",
-                      "react-native-localization": "react-localization"
-                    }
-                  }]
-            ],
-          },
+          ],
         },
       },
-      
-    );
-  }
+    }
+  );
 
   return config;
 }
