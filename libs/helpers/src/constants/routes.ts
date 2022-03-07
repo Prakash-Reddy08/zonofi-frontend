@@ -25,5 +25,6 @@ export const WEBROUTES = {
     PAYMENT_SCREEN: '/payment',
     CUSTOMER_INVITE_LOADING_SCREEN: '/invite',
     INVOICE_SCREEN:'/invoice',
-    ADD_BANK_DETAILS_SCREEN: '/bank'
+    ADD_BANK_DETAILS_SCREEN: '/bank',
+    PAYMENT_SUCCESS_SCREEN: '/success'
 }

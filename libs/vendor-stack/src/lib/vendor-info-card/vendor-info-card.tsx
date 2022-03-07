@@ -38,16 +38,7 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
 
   return (
     <View style={styles.cardStyle}>
-      <GradientText
-        colors={[
-          colors.textLinearGradient.firstcolor,
-          colors.textLinearGradient.secondcolor,
-          colors.textLinearGradient.thirdcolor,
-        ]}
-        size={20}
-      >
-        {workSpaceDetails.data?.spaceName}
-      </GradientText>
+      <GradientText text={workSpaceDetails.data?.spaceName} colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}/>
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>

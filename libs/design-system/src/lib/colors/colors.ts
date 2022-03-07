@@ -180,7 +180,16 @@ export const colors = {
   invoiceColors:{
     invNumber: '#DBDBDB'
   },
+  downloadCardColor:{
+    color:'#352567',
+    cashColor:'#D6D6D6',
+    buttonColor:'#17191F'
+  },
+  addbankaccountCard:{
+    color:'#252631'
+  },
   headingColor: {
     color: '#DBDBDB',
   }
+
 };

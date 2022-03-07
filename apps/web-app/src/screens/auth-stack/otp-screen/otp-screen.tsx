@@ -20,6 +20,7 @@ interface OtpScreenProps {}
 export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const params = useParams();
   const navigate = useNavigate();
+  const [otpCode, setOtpCode] = React.useState('')
   const { mobileNumber } = params;
   const otp = getOtp(store.getState());
   const lastLinkedClicked = getLastLinkClicked(store.getState());
@@ -37,6 +38,13 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
     }
   };
 
+  React.useEffect(() => {
+    if(otp){
+      setOtpCode(otp)
+    }
+  }, [otp])
+  
+
   return (
     <LinearGradient
       colors={[
@@ -51,7 +59,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
         navigateToLoginScreen={() => {
           navigateToLoginScreen();
         }}
-        otpCode={otp ? otp : ''}
+        otpCode={otpCode}
         navigateToVendorInvoiceListOrHomeScreen={() => {
           navigateToVendorInvoiceListOrHomeScreen();
         }}

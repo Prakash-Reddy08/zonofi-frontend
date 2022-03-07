@@ -15,6 +15,7 @@ import {
   PaymentScreen,
   CustomerInviteLoadingScreen,
   InvoiceScreen,
+  PaymentSuccessScreen,
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 import { Text, View } from 'react-native';
@@ -25,7 +26,6 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path={WEBROUTES.LOGIN_SCREEN} element={<LoginScreen />} />
-
         <Route path={WEBROUTES.OTP_SCREEN} element={<OtpScreen />}>
           <Route path=":mobileNumber" element={<OtpScreen />} />
         </Route>
@@ -42,6 +42,7 @@ export const AppNavigator = () => {
           </Route>
           <Route path={WEBROUTES.ADD_BANK_DETAILS_SCREEN} element={<AddBankDetails />} />
           <Route path={WEBROUTES.PAYMENT_SCREEN} element={<PaymentScreen />} />
+          <Route path={WEBROUTES.PAYMENT_SUCCESS_SCREEN} element={<PaymentSuccessScreen />} />
         </Route>
       </Routes>
     </BrowserRouter>

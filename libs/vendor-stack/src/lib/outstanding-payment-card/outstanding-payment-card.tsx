@@ -61,16 +61,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             </Text>
             <View style={styles.spacingStyle}>
               <GradientText
-                colors={[
-                  colors.textLinearGradient.firstcolor,
-                  colors.textLinearGradient.secondcolor,
-                  colors.textLinearGradient.thirdcolor,
-                ]}
-                size={25}
-              >
-                {Strings.RUPEE_SIGN}
-                {partyAccountData?.data?.outStandingBalance}
-              </GradientText>
+                text={
+                  Strings.RUPEE_SIGN +
+                  partyAccountData?.data?.outStandingBalance
+                }
+                colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}
+              />
             </View>
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             <Text style={styles.messageStyle}>
