@@ -52,8 +52,12 @@ import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
-import { VendorPaymentScreen } from '../screens';
-import { LoginScreen, InvoiceScreen, VendorScreen } from '../screens';
+import { PaymentSuccessScreen, VendorPaymentScreen } from '../screens';
+import {
+  LoginScreen,
+  InvoiceScreen,
+  VendorScreen,
+} from '../screens';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);

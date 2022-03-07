@@ -39,7 +39,15 @@
   "DESCRIPTION": "Description",
   "UNLOCK": "Unlock",
   "COINS": "coins with above payment.",
-  "OVER_DUE_AMOUNT" : "OverDue Amount",
-  "TOTAL_DUE_AMOUNT" : "TotalDue Amount"
-
+  "PAID": "paid",
+  "MAKE_PAYMENT": "Make Payment",
+  "COINS_ADDED": "zcoins added to your account.",
+  "DOWNLOAD_APP": "Download app",
+  "ADD_BANKACCOUNT": "Add Bank Account",
+  "CREDIT_INFO": "will be credited to your bank account.",
+  "CLAIM":"Claim your",
+  "CLAIMCASH_BACK": "Cashback",
+  "YOU_ARE": "You are 10%",
+  "TOTAL_DUE_AMOUNT" : "TotalDue Amount",
+  "OVER_DUE_AMOUNT": "OverDue Amount"
 }

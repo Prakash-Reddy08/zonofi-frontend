@@ -100,7 +100,7 @@ export const PaymentForm: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <GradientText text={workSpaceDetails?.data?.spaceName} />
+      <GradientText text={workSpaceDetails?.data?.spaceName} colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}/>
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
         <View style={styles.subViewStyle}>

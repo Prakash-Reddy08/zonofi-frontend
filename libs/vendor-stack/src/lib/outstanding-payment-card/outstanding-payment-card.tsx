@@ -65,6 +65,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   Strings.RUPEE_SIGN +
                   partyAccountData?.data?.outStandingBalance
                 }
+                colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}
               />
             </View>
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
