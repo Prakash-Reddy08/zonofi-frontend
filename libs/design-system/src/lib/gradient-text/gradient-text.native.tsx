@@ -1,10 +1,6 @@
 import React from 'react';
 import {
-  StyleProp,
   Text,
-  TextStyle,
-  View,
-  ViewStyle,
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -12,8 +8,6 @@ import MaskedView from '@react-native-masked-view/masked-view';
 import _ from 'lodash';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-
-// import { colors as designColors } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
 export interface GradientTextProps {
