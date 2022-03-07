@@ -29,12 +29,16 @@ import {
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
 import { AddBankAccountCard, DownloadCard, PaymentSuccessCard, TripCard } from '@zonofi/payment-stack';
+import { useSearchParams } from 'react-router-dom';
 
 
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
 
 export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const { width } = useWindowDimensions();
+  const [searchParams] = useSearchParams();
+  const  order_id  = searchParams.get('order_id');
   return (
     <LinearGradient
       colors={[
@@ -46,7 +50,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-      <PaymentSuccessCard/>
+      <PaymentSuccessCard paymentId={order_id}/>
       <AddBankAccountCard/>
       <DownloadCard/>
       <TripCard/>

@@ -27,7 +27,7 @@ export const paymentApi = zonoApi.injectEndpoints({
     >({
       query: (CreatePaymentRequest) => {
         return {
-          url: 'invoiceservice/payments/paymentrequest',
+          url: `invoiceservice/payments/paymentrequest?env='${CreatePaymentRequest.env}`,
           body: CreatePaymentRequest,
           method: 'POST',
         };

@@ -23,7 +23,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
       sellerWorkspaceId: paymentDetails?.sellerDetails?.id,
       inviteId: paymentDetails?.inviteId,
       amountPaid: paymentDetails?.amountToPay,
-      currencyCode: 'INR',
+      currencyCode: 'INR'
     });
   };
 
