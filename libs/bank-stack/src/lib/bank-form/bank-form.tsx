@@ -52,12 +52,11 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   }, [custInviteData]);
 
   useEffect(() => {
-    if(!getBankAccountResponse.isUninitialized && getBankAccountResponse.data){
+    if(!getBankAccountResponse.isSuccess && getBankAccountResponse.data){
       if(getBankAccountResponse.data?.statusCode == 200 
         && getBankAccountResponse.data?.bankAccounts?.length > 0){
         //considering buyer can have only one account
         setBankDetails(getBankAccountResponse?.data?.bankAccounts[0])
-        console.log(bankDetails);
 
       }
     }
@@ -66,7 +65,6 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   useEffect(() => {
     if (!createBankAccountResponse.isUninitialized && createBankAccountResponse.data) {
       setBankAccountResponse(createBankAccountResponse.data);
-      console.log(createBankAccountResponse.data);
     }
   }, [createBankAccountResponse]);
 
@@ -82,7 +80,6 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
       }
     } else {
       //wil display in Toast
-      console.error('doesnt Match');
     }
   };
 
