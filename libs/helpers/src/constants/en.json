@@ -44,7 +44,8 @@
   "MAKE_PAYMENT": "Make Payment",
   "COINS_ADDED": "zcoins added to your account.",
   "DOWNLOAD_APP": "Download app",
-  "ADD_BANKACCOUNT": "Add Bank Account",
+  "ADD_BANK_ACCOUNT": "Add Bank Account",
+  "ADD_UPI_ACCOUNT": "Add UPI",
   "CREDIT_INFO": "will be credited to your bank account.",
   "CLAIM": "Claim your",
   "CLAIMCASH_BACK": "Cashback",
@@ -57,7 +58,9 @@
   "PROCEED_ADD_BANK_BUTOON": "Proceed",
   "ENTER_YOUR_UPI": "Enter your UPI",
   "UPI_PLACE_HOLDER": "yourname@okhdfcbank",
-  "ADD_BANK_ACCOUNT_HEADER": "ADD BACK ACCOUNT",
-  "ADD_UPI_PAYMENT_HEADER": "UPI PAYMENT",
-  "ENTER_YOUR_BANK_DETAILS": "Enter your Bank Details"
+  "ADD_BANK_ACCOUNT_HEADER": "Add Bank Account",
+  "ADD_UPI_PAYMENT_HEADER": "UPI Payment",
+  "ENTER_YOUR_BANK_DETAILS": "Enter your Bank Details",
+  "SELECTED_OPTION_UPI" : "upi",
+  "SELECTED_OPTION_BANK" : "bank"
 }

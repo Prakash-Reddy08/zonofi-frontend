@@ -37,3 +37,9 @@ export interface BankAccount {
   status: string
 }
 
+//Expected Model - can be changed
+export interface UPIAccount {
+  id: string
+  name : string
+}
+

@@ -5,7 +5,7 @@ import {
   OptionsButton,
   SVGS,
 } from '@zonofi/design-system';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import BankForm from '../bank-form/bank-form';
 import UpiForm from '../upi-form/upi-form';
@@ -17,11 +17,13 @@ import { Strings, isWeb } from '@zonofi/helpers';
 import { IconButton } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface AccountOptionFormProps {}
+export interface AccountOptionFormProps {
+  selectedOption: string | null;
+}
 
 const options = [
   {
-    dataValue: Strings.ADD_BANK_ACCOUNT_HEADER,
+    dataValue: Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase(),
     icon: (
       <IconButton
         icon="credit-card"
@@ -32,7 +34,7 @@ const options = [
     ),
   },
   {
-    dataValue: Strings.ADD_UPI_PAYMENT_HEADER,
+    dataValue: Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase(),
     icon: isWeb() ? (
       // eslint-disable-next-line jsx-a11y/alt-text
       <img src={SVGS.UpiIcon} height={75} />
@@ -43,9 +45,19 @@ const options = [
   },
 ];
 // eslint-disable-next-line no-empty-pattern
-export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
-  const [userOption, setUserOption] = useState(Strings.ADD_BANK_ACCOUNT_HEADER);
+export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
+  selectedOption,
+}) => {
+  const [userOption, setUserOption] = useState(
+    Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase()
+  );
 
+  useEffect(() => {
+    if (selectedOption) {
+      if (selectedOption === Strings.SELECTED_OPTION_UPI.toLocaleUpperCase())
+        setUserOption(Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase());
+    }
+  }, [selectedOption]);
   return (
     <View>
       <Text style={styles.headingStyle}>
@@ -64,7 +76,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
         optionTextStyle={{ fontSize: 12 }}
       />
       <View style={styles.HDivider} />
-      {userOption === Strings.ADD_BANK_ACCOUNT_HEADER ? (
+      {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
         <BankForm />
       ) : (
         <UpiForm />

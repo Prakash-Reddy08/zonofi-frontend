@@ -3,11 +3,9 @@ import {
   colors,
   ZCard,
   fontConfig,
-  GradientText,
-  PNGS,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
-import React, { useState , useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -16,44 +14,63 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
-  ImageBackground,
   Image,
 } from 'react-native';
 import { Button } from '@zonofi/design-system';
-import { BankAccount, getCustomerInvite, store, useLazyGetBankAccountsQuery } from '@zonofi/store';
+import {
+  BankAccount,
+  getCustomerInvite,
+  store,
+  UPIAccount,
+  useLazyGetBankAccountsQuery,
+} from '@zonofi/store';
 
 /* eslint-disable-next-line */
 
-export interface AddBankAccountCardProps {}
+export interface AddBankAccountCardProps {
+  navigateToAddBankAccount: (option : string) => void;
+}
 
-export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({}) => {
-
+export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
+  navigateToAddBankAccount
+}) => {
   const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const custInviteData = getCustomerInvite(store.getState());
+  const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] = useState(true);
+  //Yet to be implemented - DOnt have API
+  const [upiDetails, setUpidetails] = useState<UPIAccount>();
+
+  useEffect(() => {
+    if (bankDetails && upiDetails) {
+      setCanshowAddBankAccountCard(false);
+    }
+  }, [bankDetails, upiDetails]);
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
-      getBankAccount({id: custInviteData?.buyer?.workspaceId , isUsedForCashBack : true});
+      getBankAccount({
+        id: custInviteData?.buyer?.workspaceId,
+        isUsedForCashBack: true,
+      });
     }
   }, [custInviteData]);
 
   useEffect(() => {
-    if(!getBankAccountResponse.isUninitialized && getBankAccountResponse.data){
-      if(getBankAccountResponse.data?.statusCode == 200 
-        && getBankAccountResponse.data?.bankAccounts?.length > 0){
+    if (getBankAccountResponse.isSuccess && getBankAccountResponse.data) {
+      if (
+        getBankAccountResponse.data?.statusCode == 200 &&
+        getBankAccountResponse.data?.bankAccounts?.length > 0
+      ) {
         //considering buyer can have only one account
-        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0])
-        console.log(bankDetails);
-
+        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
       }
     }
-  }, [getBankAccountResponse])
-  
+  }, [getBankAccountResponse]);
+
   // Display this section only if there are no bankdetails assosciated
-  return (
-    bankDetails ? <View style={styles.container}>
+  return canShowAddBankAccountCard ? (
+    <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
         <View style={styles.totView}>
           <View style={styles.columnLeft}>
@@ -68,8 +85,8 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({}) => {
             <View style={[styles.spacingStyle, styles.addspacingStyle]}>
               <Button
                 variant={ButtonVariants.color_filled_action}
-                text={Strings.ADD_BANKACCOUNT.toLocaleUpperCase()}
-                onPress={() => console.log('Download App')}
+                text={ bankDetails ? Strings.ADD_UPI_ACCOUNT.toLocaleUpperCase() : Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+                onPress={() => {navigateToAddBankAccount(bankDetails ? Strings.SELECTED_OPTION_UPI.toLocaleUpperCase() : Strings.SELECTED_OPTION_BANK.toLocaleUpperCase())}}
                 style={styles.addbankaccountButtonStyle}
                 textStyle={styles.addbankaccountButtonTextStyle}
               />
@@ -96,8 +113,8 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({}) => {
           </View>
         </View>
       </ZCard>
-    </View> : null
-  );
+    </View>
+  ) : null;
 };
 
 const styles = StyleSheet.create({

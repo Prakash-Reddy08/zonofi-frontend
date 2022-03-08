@@ -34,10 +34,8 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
     useCreateBankAccountMutation();
   const [areAccountNumbersEqual, setAreAccountNumbersEqual] = useState(false);
   const custInviteData = getCustomerInvite(store.getState());
-  const [bankAccountResponse, setBankAccountResponse] =
-    useState<CreateBankAccountResponse>();
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [bankAccountResponse, setBankAccountResponse] = useState<CreateBankAccountResponse>();
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
 
   useEffect(() => {
@@ -105,6 +103,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           onChangeText={(value) => {
             setAccountNumber(value);
           }}
+          disabled = {bankDetails ? true : false}
         />
       </View>
       <View style={styles.inputContainer}>
@@ -119,6 +118,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           onChangeText={(value) => {
             setAccountNumberCopy(value);
           }}
+          disabled = {bankDetails ? true : false}
         />
       </View>
       <View style={styles.inputContainer}>
@@ -133,21 +133,25 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           onChangeText={(value) => {
             setIFSCCode(value);
           }}
+          disabled = {bankDetails ? true : false}
         />
       </View>
       <View style={styles.buttonContainer}>
         <Button
-          variant={
-            bankDetails
-              ? ButtonVariants.color_filled_action
-              : ButtonVariants.gradient_filled_action
-          }
+          variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => (bankDetails ? undefined : handleBankAccountClick())}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
+          onPress={() => ( !bankDetails && handleBankAccountClick())}
+          gradientColors={
+            bankDetails
+              ? [
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
+              : [
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
+          }
         />
       </View>
     </>
