@@ -100,7 +100,7 @@ export const PaymentForm: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <GradientText text={workSpaceDetails?.data?.spaceName} colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}/>
+      <GradientText text={workSpaceDetails?.data?.spaceName} />
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
         <View style={styles.subViewStyle}>
@@ -110,8 +110,8 @@ export const PaymentForm: React.FC = () => {
             optionWidth={wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
-            style={styles.optionButtonStyle}
-            optionStyle={styles.oStyle}
+            style={[styles.optionButtonStyle,{borderColor: colors.containerColor.color}]}
+            optionStyle={[styles.oStyle,{borderColor: colors.containerColor.color}]}
             optionHeight={hp('8%')}
           />
         </View>

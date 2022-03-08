@@ -30,14 +30,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <GradientText
-                colors={[
-                  colors.textLinearGradient.firstcolor,
-                  colors.textLinearGradient.secondcolor,
-                  colors.textLinearGradient.thirdcolor,
-                ]}
-                size={25}
-                text={Strings.RUPEE_SIGN}
+              <GradientText text={Strings.RUPEE_SIGN}
               >
                 {Strings.RUPEE_SIGN}
                 500
@@ -58,12 +51,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
         </View>
         <View style={styles.distributorTextStyle}>
           <GradientText
-            colors={[
-              colors.textLinearGradient.firstcolor,
-              colors.textLinearGradient.secondcolor,
-              colors.textLinearGradient.thirdcolor,
-            ]}
-            size={25}
             text={'Maxima ED'}
           >
             Maxima Electrical Distributors

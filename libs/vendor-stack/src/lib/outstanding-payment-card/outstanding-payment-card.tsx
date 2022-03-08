@@ -65,7 +65,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   Strings.RUPEE_SIGN +
                   partyAccountData?.data?.outStandingBalance
                 }
-                colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}
+                
               />
             </View>
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
@@ -181,6 +181,8 @@ const styles = StyleSheet.create({
   buttonStyle: {
     borderRadius: 8,
     fontSize: 12,
+    paddingLeft:wp('1'),
+    paddingRight:wp('1')
   },
   buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {
