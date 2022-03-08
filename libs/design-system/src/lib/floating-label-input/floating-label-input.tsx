@@ -8,11 +8,16 @@ import {
   ValidationRule,
   useInput,
   Strings,
+  isNative,
 } from '@zonofi/helpers';
 import { fontConfig } from '../fonts/fonts';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
 import { colors } from '../colors/colors';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
@@ -36,6 +41,8 @@ export interface FloatingLabelInputProps {
   selectionColor?: string;
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
+  disabled?:boolean;
+
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -58,12 +65,15 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   errorStrings,
   maxLength,
   selectionColor,
-  style
+  style,
+  disabled
+
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
   const [isValid, setIsValid] = useState(false);
+  // const [isDisabled,setIsDisabled]= useState(false);
   const { checkValue } = useInput();
   useEffect(() => {
     setValue(initialValue);
@@ -129,7 +139,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             value={value}
             maxLength={maxLength}
             keyboardType={keyboardType}
-            style={[styles.textFontStyle, { width: '100%' }]}
+            style={isNative()&&styles.textFontStyle}
             onChangeText={(text) => {
               if (!_.isUndefined(onChangeText)) {
                 onChangeText(text);
@@ -146,6 +156,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 validate
               );
             }}
+            disabled={!_.isUndefined(disabled)?disabled:false}
           />
         </View>
       </View>
@@ -195,6 +206,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 18,
     textAlign: 'left',
+    width:wp('90%'),
     color: colors.zonoWhite.color,
   },
   boxStyle: {
