@@ -38,6 +38,7 @@ export interface CreatePaymentRequest {
     inviteId: string;
     amountPaid: number;
     currencyCode: string;
+    env?: string
 }
 
 export interface PaymentDetails{
