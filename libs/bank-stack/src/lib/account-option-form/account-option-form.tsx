@@ -37,14 +37,6 @@ const options = [
     dataValue: 'UPI PAYMENT',
     // eslint-disable-next-line jsx-a11y/alt-text
     icon: isWeb() ? <img src={SVGS.UpiIcon} /> : <SVGS.UpiIcon />,
-    // icon: (
-    //   <IconButton
-    //     icon={<SVGS.UpiIcon/>}
-    //     color={colors.zonoWhite.color}
-    //     size={50}
-    //     style={{ alignSelf: 'center', padding: 0 }}
-    //   />
-    // ),
   },
 ];
 // eslint-disable-next-line no-empty-pattern
