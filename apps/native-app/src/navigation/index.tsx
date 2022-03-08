@@ -15,7 +15,7 @@ export const RootNavigator = () => {
   return (
     <NavigationContainer fallback={<Text>Loading ...</Text>}>
       <Stack.Navigator>
-        {/* {isAuthenticated ? AppNavigator() : AuthNavigator()} */}{AuthNavigator()}
+        {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );
