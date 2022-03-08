@@ -9,12 +9,7 @@ export const bankAccountApi = zonoApi.injectEndpoints({
           args;
         return {
           url: 'invoiceservice/bankaccount',
-          body: {
-            workspaceId: workspaceId,
-            accountNumber: accountNumber,
-            IFSCCode: IFSCCode,
-            isUsedForCashBack: isUsedForCashBack,
-          },
+          body: bankAccountRequest,
           method: 'POST',
         };
       },
