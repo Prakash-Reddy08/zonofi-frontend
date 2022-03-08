@@ -52,7 +52,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   }, [custInviteData]);
 
   useEffect(() => {
-    if(!getBankAccountResponse.isUninitialized && getBankAccountResponse.data){
+    if(getBankAccountResponse.isSuccess && getBankAccountResponse.data){
       if(getBankAccountResponse.data?.statusCode == 200 
         && getBankAccountResponse.data?.bankAccounts?.length > 0){
         //considering buyer can have only one account
@@ -64,9 +64,8 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   }, [getBankAccountResponse])
 
   useEffect(() => {
-    if (!createBankAccountResponse.isUninitialized && createBankAccountResponse.data) {
+    if (createBankAccountResponse.isSuccess && createBankAccountResponse.data) {
       setBankAccountResponse(createBankAccountResponse.data);
-      console.log(createBankAccountResponse.data);
     }
   }, [createBankAccountResponse]);
 
