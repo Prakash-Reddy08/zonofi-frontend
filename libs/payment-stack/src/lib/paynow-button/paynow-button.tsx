@@ -17,16 +17,16 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
   const [createPayment, createPaymentesponse] =
     useCreatePaymentWithOutTokenMutation();
 
-  const InitiatePayment  = () => {
+  const InitiatePayment = () => {
     const paymentDetails = getPaymentDetails(store.getState());
     createPayment({
-     CreatePaymentRequest:{
-      sellerWorkspaceId: paymentDetails?.sellerDetails?.id,
-      inviteId: paymentDetails?.inviteId,
-      amountPaid: paymentDetails?.amountToPay,
-      currencyCode: 'INR'
-     },
-     env :'QA'
+      CreatePaymentRequest: {
+        sellerWorkspaceId: paymentDetails?.sellerDetails?.id,
+        inviteId: paymentDetails?.inviteId,
+        amountPaid: paymentDetails?.amountToPay,
+        currencyCode: 'INR',
+      },
+      env: 'QA',
     });
   };
 
