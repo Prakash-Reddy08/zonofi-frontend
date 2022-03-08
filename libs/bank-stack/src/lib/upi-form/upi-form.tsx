@@ -4,7 +4,7 @@ import {
   colors,
   FloatingLabelInput,
   Button,
-  ButtonVariants
+  ButtonVariants,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React, { useState } from 'react';
@@ -22,25 +22,28 @@ export const UpiForm: React.FC<UpiFormProps> = ({}) => {
   return (
     <View>
       <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
-      <FloatingLabelInput
-        mode={'flat'}
-        label={Strings.ENTER_YOUR_UPI}
-        initialValue={''}
-        outlineColor={colors.darkGreyBorderColor.color}
-        validationRules={[]}
-        placeholder={Strings.UPI_PLACE_HOLDER}
-        style={styles.inputStyle}
-        labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-      />
-      <Button
-        variant={ButtonVariants.gradient_filled_action}
-        text={Strings.PROCEED_ADD_BANK_BUTOON}
-        onPress={() => console.log('UPI')}
-        gradientColors={[
-          colors.teritiaryButtonBackgroundColor.firstcolor,
-          colors.teritiaryButtonBackgroundColor.secondcolor,
-        ]}
-      />
+      <View style={styles.inputContainer}>
+        <FloatingLabelInput
+          mode={'flat'}
+          label={Strings.ENTER_YOUR_UPI}
+          initialValue={''}
+          outlineColor={colors.darkGreyBorderColor.color}
+          validationRules={[]}
+          placeholder={Strings.UPI_PLACE_HOLDER}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+        />
+      </View>
+      <View style={styles.buttonContainer}>
+        <Button
+          variant={ButtonVariants.gradient_filled_action}
+          text={Strings.PROCEED_ADD_BANK_BUTOON}
+          onPress={() => console.log('UPI')}
+          gradientColors={[
+            colors.teritiaryButtonBackgroundColor.firstcolor,
+            colors.teritiaryButtonBackgroundColor.secondcolor,
+          ]}
+        />
+      </View>
     </View>
   );
 };
@@ -53,8 +56,12 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingVertical: hp('2%'),
   },
-  inputStyle: {
-    marginVertical: hp('2%'),
+  inputContainer: {
+    marginVertical: hp('1%'),
+  },
+  buttonContainer: {
+    marginTop: hp('30%'),
+    marginBottom: hp('1%'),
   },
 });
 

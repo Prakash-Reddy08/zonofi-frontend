@@ -1,6 +1,13 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { StyleProp, TextStyle, View, StyleSheet, Text, ViewStyle } from 'react-native';
+import {
+  StyleProp,
+  TextStyle,
+  View,
+  StyleSheet,
+  Text,
+  ViewStyle,
+} from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
 import {
@@ -58,7 +65,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   errorStrings,
   maxLength,
   selectionColor,
-  style
+  style,
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');
@@ -110,9 +117,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             </Text>
           )}
           <TextInput
-            label={
-              <Text style={styles.inputFontStyle}>{label}</Text>
-            }
+            label={<Text style={styles.inputFontStyle}>{label}</Text>}
             theme={{
               colors: {
                 primary: 'transparent',
@@ -129,7 +134,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             value={value}
             maxLength={maxLength}
             keyboardType={keyboardType}
-            style={[styles.textFontStyle, { width: '100%' }]}
+            // style={[styles.textFontStyle, { width: '100%' }]}
             onChangeText={(text) => {
               if (!_.isUndefined(onChangeText)) {
                 onChangeText(text);
@@ -146,6 +151,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 validate
               );
             }}
+            autoCapitalize="none"
           />
         </View>
       </View>

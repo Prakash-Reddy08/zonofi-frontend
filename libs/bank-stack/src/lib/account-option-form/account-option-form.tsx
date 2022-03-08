@@ -1,4 +1,5 @@
 import {
+  Button,
   colors,
   fontConfig,
   OptionsButton,
@@ -32,13 +33,18 @@ const options = [
   },
   {
     dataValue: Strings.ADD_UPI_PAYMENT_HEADER,
-    // eslint-disable-next-line jsx-a11y/alt-text
-    icon: isWeb() ? <img src={SVGS.UpiIcon} /> : <SVGS.UpiIcon />,
+    icon: isWeb() ? (
+      // eslint-disable-next-line jsx-a11y/alt-text
+      <img src={SVGS.UpiIcon} height={75} />
+    ) : (
+      //@ts-ignore
+      <SVGS.UpiIcon height={50} />
+    ),
   },
 ];
 // eslint-disable-next-line no-empty-pattern
 export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
-  const [userOption, setUserOption] = useState('bank');
+  const [userOption, setUserOption] = useState(Strings.ADD_BANK_ACCOUNT_HEADER);
 
   return (
     <View>
@@ -50,7 +56,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
         value={userOption}
         setValue={setUserOption}
         optionWidth={wp('45%')}
-        optionHeight={hp(45)}
+        optionHeight={hp('18%')}
         optionStyle={{
           borderRadius: 10,
           alignItems: 'center',
@@ -58,7 +64,11 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
         optionTextStyle={{ fontSize: 12 }}
       />
       <View style={styles.HDivider} />
-      {userOption === Strings.ADD_BANK_ACCOUNT_HEADER ? <BankForm /> : <UpiForm />}
+      {userOption === Strings.ADD_BANK_ACCOUNT_HEADER ? (
+        <BankForm />
+      ) : (
+        <UpiForm />
+      )}
     </View>
   );
 };
@@ -66,6 +76,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
 export default AccountOptionForm;
 
 const styles = StyleSheet.create({
+  // container: { flex: 1, justifyContent: 'space-between' },
   headingStyle: {
     color: colors.labelColor.grey,
     fontSize: 14,
@@ -79,5 +90,8 @@ const styles = StyleSheet.create({
     height: 1,
     marginTop: 30,
     marginBottom: 20,
+  },
+  buttonViewStyle: {
+    marginVertical: hp('2%'),
   },
 });

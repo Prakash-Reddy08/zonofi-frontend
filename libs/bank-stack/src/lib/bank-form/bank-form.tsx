@@ -30,11 +30,14 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   const [accountNumber, setAccountNumber] = useState('');
   const [IFSCCode, setIFSCCode] = useState('');
   const [accountNumberCopy, setAccountNumberCopy] = useState('');
-  const [createBankAccount, createBankAccountResponse] = useCreateBankAccountMutation();
+  const [createBankAccount, createBankAccountResponse] =
+    useCreateBankAccountMutation();
   const [areAccountNumbersEqual, setAreAccountNumbersEqual] = useState(false);
   const custInviteData = getCustomerInvite(store.getState());
-  const [bankAccountResponse, setBankAccountResponse] = useState<CreateBankAccountResponse>();
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [bankAccountResponse, setBankAccountResponse] =
+    useState<CreateBankAccountResponse>();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
 
   useEffect(() => {
@@ -47,19 +50,24 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
-      getBankAccount({id: custInviteData?.buyer?.workspaceId , isUsedForCashBack : true});
+      getBankAccount({
+        id: custInviteData?.buyer?.workspaceId,
+        isUsedForCashBack: true,
+      });
     }
   }, [custInviteData]);
 
   useEffect(() => {
-    if(getBankAccountResponse.isSuccess && getBankAccountResponse.data){
-      if(getBankAccountResponse.data?.statusCode == 200 
-        && getBankAccountResponse.data?.bankAccounts?.length > 0){
+    if (getBankAccountResponse.isSuccess && getBankAccountResponse.data) {
+      if (
+        getBankAccountResponse.data?.statusCode == 200 &&
+        getBankAccountResponse.data?.bankAccounts?.length > 0
+      ) {
         //considering buyer can have only one account
-        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0])
+        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
       }
     }
-  }, [getBankAccountResponse])
+  }, [getBankAccountResponse]);
 
   useEffect(() => {
     if (createBankAccountResponse.isSuccess && createBankAccountResponse.data) {
@@ -83,57 +91,66 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   };
 
   return (
-    <View>
-      <Text style={styles.headingStyle}>Enter your Bank Details</Text>
-      <FloatingLabelInput
-        mode={'flat'}
-        label={Strings.BANK_ACCOUNT_NUMBER}
-        initialValue={bankDetails ? bankDetails.accountNumber : '' }
-        outlineColor={colors.darkGreyBorderColor.color}
-        validationRules={[]}
-        placeholder={Strings.BANK_ACCOUNT_NUMBER}
-        style={styles.inputStyle}
-        labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-        onChangeText={(value) => {
-          setAccountNumber(value);
-        }}
-      />
-      <FloatingLabelInput
-        mode={'flat'}
-        label={Strings.BANK_ACCOUNT_NUMBER}
-        initialValue={bankDetails ? bankDetails.accountNumber : '' }
-        outlineColor={colors.darkGreyBorderColor.color}
-        validationRules={[]}
-        placeholder={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
-        style={styles.inputStyle}
-        labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-        onChangeText={(value) => {
-          setAccountNumberCopy(value);
-        }}
-      />
-      <FloatingLabelInput
-        mode={'flat'}
-        label={Strings.BANK_IFSC}
-        initialValue={bankDetails ? bankDetails.IFSCCode : '' }
-        outlineColor={colors.darkGreyBorderColor.color}
-        validationRules={[]}
-        placeholder={Strings.BANK_IFSC}
-        style={styles.inputStyle}
-        labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-        onChangeText={(value) => {
-          setIFSCCode(value);
-        }}
-      />
-      <Button
-        variant={ bankDetails ? ButtonVariants.color_filled_action : ButtonVariants.gradient_filled_action }
-        text={Strings.PROCEED_ADD_BANK_BUTOON}
-        onPress={() => bankDetails ? undefined : handleBankAccountClick()}
-        gradientColors={[
-          colors.teritiaryButtonBackgroundColor.firstcolor,
-          colors.teritiaryButtonBackgroundColor.secondcolor,
-        ]}
-      />
-    </View>
+    <>
+      <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_BANK_DETAILS}</Text>
+      <View style={styles.inputContainer}>
+        <FloatingLabelInput
+          mode={'flat'}
+          label={Strings.BANK_ACCOUNT_NUMBER}
+          initialValue={bankDetails ? bankDetails.accountNumber : ''}
+          outlineColor={colors.darkGreyBorderColor.color}
+          validationRules={[]}
+          placeholder={Strings.BANK_ACCOUNT_NUMBER}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          onChangeText={(value) => {
+            setAccountNumber(value);
+          }}
+        />
+      </View>
+      <View style={styles.inputContainer}>
+        <FloatingLabelInput
+          mode={'flat'}
+          label={Strings.BANK_ACCOUNT_NUMBER}
+          initialValue={bankDetails ? bankDetails.accountNumber : ''}
+          outlineColor={colors.darkGreyBorderColor.color}
+          validationRules={[]}
+          placeholder={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          onChangeText={(value) => {
+            setAccountNumberCopy(value);
+          }}
+        />
+      </View>
+      <View style={styles.inputContainer}>
+        <FloatingLabelInput
+          mode={'flat'}
+          label={Strings.BANK_IFSC}
+          initialValue={bankDetails ? bankDetails.IFSCCode : ''}
+          outlineColor={colors.darkGreyBorderColor.color}
+          validationRules={[]}
+          placeholder={Strings.BANK_IFSC}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          onChangeText={(value) => {
+            setIFSCCode(value);
+          }}
+        />
+      </View>
+      <View style={styles.buttonContainer}>
+        <Button
+          variant={
+            bankDetails
+              ? ButtonVariants.color_filled_action
+              : ButtonVariants.gradient_filled_action
+          }
+          text={Strings.PROCEED_ADD_BANK_BUTOON}
+          onPress={() => (bankDetails ? undefined : handleBankAccountClick())}
+          gradientColors={[
+            colors.teritiaryButtonBackgroundColor.firstcolor,
+            colors.teritiaryButtonBackgroundColor.secondcolor,
+          ]}
+        />
+      </View>
+    </>
   );
 };
 
@@ -145,8 +162,10 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingVertical: hp('2%'),
   },
-  inputStyle: {
-    marginVertical: hp('2%'),
+  inputContainer: { marginTop: hp('1%') },
+  buttonContainer: {
+    marginTop: hp('12%'),
+    marginBottom: hp('1%'),
   },
 });
 export default BankForm;
