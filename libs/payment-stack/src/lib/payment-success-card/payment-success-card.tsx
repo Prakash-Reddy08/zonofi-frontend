@@ -7,19 +7,45 @@ import {
   SVGS,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Button } from '@zonofi/design-system';
+import {
+  getPaymentDetails,
+  GetPaymentResponse,
+  store,
+  useLazyGetPaymentQuery,
+} from '@zonofi/store';
 
 /* eslint-disable-next-line */
 
-export interface PaymentSuccessCardProps {}
+export interface PaymentSuccessCardProps {
+  paymentId: string | null;
+}
 
-export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
+export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
+  paymentId,
+}) => {
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
+  const paymentDetails = getPaymentDetails(store.getState());
+
+  useEffect(() => {
+    if (paymentId) {
+      getPayment(paymentId);
+    }
+  }, [paymentId]);
+
+  useEffect(() => {
+    if (!getPaymentResponse.isUninitialized && getPaymentResponse.data) {
+      setPaymentResponse(getPaymentResponse?.data);
+    }
+  }, [getPaymentResponse]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.textStyle}>{Strings.MAKE_PAYMENT}</Text>
@@ -30,10 +56,11 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <GradientText text={Strings.RUPEE_SIGN}
+              <GradientText
+                text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
               >
                 {Strings.RUPEE_SIGN}
-                500
+                {paymentResponse?.amountPaid}
               </GradientText>
             </View>
             <View style={styles.columnRight}>
@@ -50,10 +77,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({}) => {
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          <GradientText
-            text={'Maxima ED'}
-          >
-            Maxima Electrical Distributors
+          <GradientText text={paymentDetails?.sellerDetails?.name}>
+            {paymentDetails?.sellerDetails?.name}
           </GradientText>
         </View>
       </ZCard>
