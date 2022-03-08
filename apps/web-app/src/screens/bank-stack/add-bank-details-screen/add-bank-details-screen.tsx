@@ -20,7 +20,7 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
   const { width } = useWindowDimensions();
 
   return (
-    <ScrollView contentContainerStyle={{ height: hp(100) }}>
+    <ScrollView>
       <LinearGradient
         colors={[
           colors.blackLinearGradient.firstcolor,
