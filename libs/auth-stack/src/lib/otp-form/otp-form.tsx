@@ -185,7 +185,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                   digitTxtStyle={styles.digitTextStyle}
                   onFinish={() => {
                     setResendCodeEnabled(true);
-                    setCode('')
+                    setCode('');
                   }}
                   separatorStyle={styles.seperatorStyle}
                   timeToShow={['M', 'S']}
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   editButton: {
-    lineHeight:hp('1'),
+    lineHeight: hp('1'),
     paddingVertical: 5,
     paddingHorizontal: 9,
     backgroundColor: colors.buttoncolor.green,
@@ -314,7 +314,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('20%'),
   },
   continueButton: { width: wp('90%') },
-  buttonContainer: { marginVertical: hp(1),width:wp('90%'),alignItems:'center' },
+  buttonContainer: {
+    marginVertical: hp(1),
+    width: wp('90%'),
+    alignItems: 'center',
+  },
   root: { flex: 1, padding: 20 },
   title: { textAlign: 'center', fontSize: 30 },
   codeFieldRoot: { marginVertical: wp('2%') },

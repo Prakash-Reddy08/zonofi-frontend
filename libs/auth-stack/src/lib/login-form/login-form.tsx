@@ -90,6 +90,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             onValidate={(isValid) => {
               setIsValid(isValid);
             }}
+            disabled={false}
           />
         </View>
         <View>
