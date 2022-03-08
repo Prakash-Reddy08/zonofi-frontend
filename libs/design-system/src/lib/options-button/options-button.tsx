@@ -48,7 +48,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
     <ToggleButton.Row
       onValueChange={(value) => setValue(value)}
       value={value}
-      style={[styles.viewStyle, style]}
+      style={[styles.viewStyle, style, { height: 'fit-content' }]}
     >
       {data.map((item, index) => {
         return (

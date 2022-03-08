@@ -1,6 +1,13 @@
 import * as React from 'react';
 import { useEffect, useState } from 'react';
-import { StyleProp, TextStyle, View, StyleSheet, Text } from 'react-native';
+import {
+  StyleProp,
+  TextStyle,
+  View,
+  StyleSheet,
+  Text,
+  ViewStyle,
+} from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
 import {
@@ -39,10 +46,13 @@ export interface FloatingLabelInputProps {
   errorStrings?: string[];
   maxLength?: number;
   selectionColor?: string;
-  disabled?:boolean;
+  style?: StyleProp<ViewStyle>;
+  labelStyle?: StyleProp<TextStyle>;
+  disabled?: boolean;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
+  labelStyle,
   mode,
   label,
   placeholder,
@@ -61,6 +71,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   errorStrings,
   maxLength,
   selectionColor,
+  style,
   disabled,
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
@@ -79,89 +90,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     setIsValid(isValid);
   };
   return (
-    //   <View>
-    //     <View style={styles.floatingLabelView}>
-    //       <View
-    //         style={{
-    //           width: '100%',
-    //           flexDirection: 'row',
-    //           borderRadius: 10,
-    //           justifyContent: 'space-between',
-    //         }}
-    //       >
-    //         {!_.isUndefined(prefixText) && prefixText?.length > 0 && (
-    //           <Text
-    //             style={[
-    //               styles.inputFontStyle,
-    //               prefixTextStyle,
-    //               styles.labelPrefixStyle,
-    //             ]}
-    //           >
-    //             {prefixText}
-    //           </Text>
-
-    //         )}
-
-    //         <TextInput
-    //           label={
-    //             <Text style={[styles.inputFontStyle]}>
-    //               {Strings.MOBILE_NUMBER}
-    //             </Text>
-    //           }
-    //           theme={{
-    //             colors: {
-    //               primary: 'transparent',
-    //               text: '#FFFFFF',
-    //               accent: 'transparent',
-    //               background: 'transparent',
-    //               placeholder: 'rgba(255, 255, 255, 0.5)',
-    //             },
-    //             fonts: {
-    //               regular: styles.inputFontStyle,
-    //             },
-    //           }}
-    //           placeholder={placeholder}
-    //           value={value}
-    //           maxLength={maxLength}
-    //           keyboardType={keyboardType}
-    //           style={[
-    //             inputStyle,
-    //             styles.inputFontStyle,
-    //             styles.textFontStyle,
-    //             { width: '100%' },
-    //             styles.boxStyle,
-    //           ]}
-    //           onChangeText={(text) => {
-    //             if (!_.isUndefined(onChangeText)) {
-    //               onChangeText(text);
-    //             }
-    //             checkValue(
-    //               text,
-    //               mask,
-    //               maskType,
-    //               setValue,
-    //               onUnmaskedText,
-    //               validationRules,
-    //               errorStrings,
-    //               setErrors,
-    //               validate
-    //             );
-    //           }}
-    //         />
-    //       </View>
-    //     </View>
-    //     {errors.length > 0 && (
-    //       <Text
-    //         style={[
-    //           styles.textFontStyle,
-    //           { color: colors.zono50OpacityWhite.color },
-    //         ]}
-    //       >
-    //         {errors}
-    //       </Text>
-    //     )}
-    //   </View>
-    // );
     <View>
       <View
         style={{
@@ -197,9 +125,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             </Text>
           )}
           <TextInput
-            label={
-              <Text style={styles.inputFontStyle}>{Strings.MOBILE_NUMBER}</Text>
-            }
+            label={<Text style={styles.inputFontStyle}>{label}</Text>}
             theme={{
               colors: {
                 primary: 'transparent',
@@ -216,7 +142,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             value={value}
             maxLength={maxLength}
             keyboardType={keyboardType}
-            style={isNative()&&styles.textFontStyle}
+            style={isNative() && styles.textFontStyle}
             onChangeText={(text) => {
               if (!_.isUndefined(onChangeText)) {
                 onChangeText(text);
@@ -233,7 +159,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 validate
               );
             }}
-            disabled={!_.isUndefined(disabled)?disabled:false}
+            autoCapitalize="none"
+            disabled={!_.isUndefined(disabled) ? disabled : false}
           />
         </View>
       </View>
@@ -283,7 +210,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 18,
     textAlign: 'left',
-    width:wp('90%'),
+    width: wp('90%'),
     color: colors.zonoWhite.color,
   },
   boxStyle: {

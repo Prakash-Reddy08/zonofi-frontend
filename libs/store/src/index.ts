@@ -6,3 +6,4 @@ export * from './lib/user-auth';
 export * from './lib/cache-keys/cache-keys';
 export * from './lib/invoice'
 export * from './lib/payment'
+export * from './lib/bank-account';

@@ -36,7 +36,7 @@ export interface workspaceDetails {
   id: string;
   spaceName: string;
   location: number[];
-  address?: any;
+  address?: Address;
   userId: string;
   createdDate: Date;
   updatedDate: Date;
@@ -48,6 +48,15 @@ export interface workspaceDetails {
   isoCountryCode: string;
   businessDetails: BusinessDetails;
   isoCode: IsoCode;
+}
+export interface Address {
+  neighborhood: string;
+  suburb: string;
+  apartment: string;
+  postcode: string;
+  city: string;
+  state: string;
+  country: string;
 }
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId: string;

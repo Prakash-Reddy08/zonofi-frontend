@@ -45,7 +45,8 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
             {workSpaceDetails.data?.businessDetails.mobile}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            {workSpaceDetails.data?.businessDetails?.gstin}
+            {`${workSpaceDetails.data?.address?.apartment}, ${workSpaceDetails.data?.address?.neighborhood}, ${workSpaceDetails.data?.address?.city},
+            ${workSpaceDetails.data?.address?.state}, ${workSpaceDetails.data?.address?.postcode} `}
           </Text>
         </View>
         <View style={styles.buttonViewStyle}>

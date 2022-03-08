@@ -13,7 +13,6 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Button } from '@zonofi/design-system';
 import {
   getPaymentDetails,
   GetPaymentResponse,
