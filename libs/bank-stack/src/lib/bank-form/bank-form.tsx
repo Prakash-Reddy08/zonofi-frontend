@@ -89,7 +89,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
       <FloatingLabelInput
         mode={'flat'}
         label={Strings.BANK_ACCOUNT_NUMBER}
-        initialValue={''}
+        initialValue={bankDetails ? bankDetails.accountNumber : '' }
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
         placeholder={Strings.BANK_ACCOUNT_NUMBER}
@@ -102,7 +102,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
       <FloatingLabelInput
         mode={'flat'}
         label={Strings.BANK_ACCOUNT_NUMBER}
-        initialValue={''}
+        initialValue={bankDetails ? bankDetails.accountNumber : '' }
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
         placeholder={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
@@ -115,7 +115,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
       <FloatingLabelInput
         mode={'flat'}
         label={Strings.BANK_IFSC}
-        initialValue={''}
+        initialValue={bankDetails ? bankDetails.IFSCCode : '' }
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
         placeholder={Strings.BANK_IFSC}
@@ -126,9 +126,9 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
         }}
       />
       <Button
-        variant={ButtonVariants.gradient_filled_action}
+        variant={ bankDetails ? ButtonVariants.color_filled_action : ButtonVariants.gradient_filled_action }
         text={Strings.PROCEED_ADD_BANK_BUTOON}
-        onPress={() => handleBankAccountClick()}
+        onPress={() => bankDetails ? undefined : handleBankAccountClick()}
         gradientColors={[
           colors.teritiaryButtonBackgroundColor.firstcolor,
           colors.teritiaryButtonBackgroundColor.secondcolor,
