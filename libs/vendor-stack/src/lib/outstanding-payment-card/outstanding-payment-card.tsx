@@ -180,6 +180,8 @@ const styles = StyleSheet.create({
   buttonStyle: {
     borderRadius: 8,
     fontSize: 12,
+    paddingLeft: wp('1.5'),
+    paddingRight: wp('1.5'),
   },
   buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {
