@@ -1,6 +1,12 @@
 import React from 'react';
 import { Button as PaperButton, TouchableRipple } from 'react-native-paper';
-import { Text, StyleProp, ViewStyle, TextStyle } from 'react-native';
+import {
+  Text,
+  StyleProp,
+  ViewStyle,
+  TextStyle,
+  TouchableOpacity,
+} from 'react-native';
 import { colors, fontConfig } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
@@ -36,10 +42,10 @@ export const Button: React.FC<ButtonProps> = ({
   switch (variant) {
     case ButtonVariants.outlined_action:
       return (
-        <TouchableRipple
+        <TouchableOpacity
           onPress={onPress}
-          rippleColor={colors.rippleEffectColor.color}
-          borderless
+          // rippleColor={colors.rippleEffectColor.color}
+          // borderless
           style={[
             {
               paddingVertical: 17,
@@ -59,49 +65,11 @@ export const Button: React.FC<ButtonProps> = ({
           >
             {text}
           </Text>
-        </TouchableRipple>
+        </TouchableOpacity>
       );
     case ButtonVariants.color_filled_action:
       return (
-        <TouchableRipple
-          onPress={onPress}
-          rippleColor={colors.rippleEffectColor.color}
-          borderless
-          style={[
-            {
-              paddingVertical: hp('1.5%'),
-              paddingHorizontal: wp('2%'),
-              backgroundColor: colors.secondaryButtonBackgroundColor.color,
-              borderRadius: 16,
-            },
-            style,
-          ]}
-        >
-          <Text
-            style={[
-              {
-                alignSelf: 'center',
-                fontSize: 10,
-                color: colors.zonoWhite.color,
-              },
-              fontConfig.default.mulishBold,
-              textStyle,
-            ]}
-          >
-            {text}
-          </Text>
-        </TouchableRipple>
-      );
-    case ButtonVariants.gradient_filled_action:
-      return (
-        <LinearGradient
-          colors={
-            !_.isUndefined(gradientColors) ? gradientColors : ['black', 'white']
-          }
-          style={[{ width: '100%', borderRadius: 16 }, style]}
-          start={{ x: 0, y: 0.5 }}
-          end={{ x: 1, y: 1 }}
-        >
+        <TouchableOpacity>
           <TouchableRipple
             onPress={onPress}
             rippleColor={colors.rippleEffectColor.color}
@@ -110,7 +78,8 @@ export const Button: React.FC<ButtonProps> = ({
               {
                 paddingVertical: hp('1.5%'),
                 paddingHorizontal: wp('2%'),
-                borderRadius: 10,
+                backgroundColor: colors.secondaryButtonBackgroundColor.color,
+                borderRadius: 16,
               },
               style,
             ]}
@@ -119,7 +88,7 @@ export const Button: React.FC<ButtonProps> = ({
               style={[
                 {
                   alignSelf: 'center',
-                  fontSize: 18,
+                  fontSize: 10,
                   color: colors.zonoWhite.color,
                 },
                 fontConfig.default.mulishBold,
@@ -129,7 +98,49 @@ export const Button: React.FC<ButtonProps> = ({
               {text}
             </Text>
           </TouchableRipple>
-        </LinearGradient>
+        </TouchableOpacity>
+      );
+    case ButtonVariants.gradient_filled_action:
+      return (
+        <TouchableOpacity
+          onPress={onPress}
+          // rippleColor={colors.rippleEffectColor.color}
+          // borderless
+          style={[
+            {
+              paddingVertical: hp('1.5%'),
+              paddingHorizontal: wp('2%'),
+              borderRadius: 10,
+            },
+            style,
+          ]}
+        >
+          <LinearGradient
+            colors={
+              !_.isUndefined(gradientColors)
+                ? gradientColors
+                : ['black', 'white']
+            }
+            style={[{ width: '100%', borderRadius: 16 }, style]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+          >
+            <Text
+              style={[
+                {
+                  alignSelf: 'center',
+                  fontSize: 18,
+                  color: colors.zonoWhite.color,
+                  lineHeight: hp('7'),
+                },
+                fontConfig.default.mulishBold,
+                textStyle,
+              ]}
+            >
+              {text}
+            </Text>
+          </LinearGradient>
+        </TouchableOpacity>
       );
     default:
       return <PaperButton>{text}</PaperButton>;

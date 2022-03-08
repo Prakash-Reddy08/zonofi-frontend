@@ -110,8 +110,8 @@ export const PaymentForm: React.FC = () => {
             optionWidth={wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
-            style={styles.optionButtonStyle}
-            optionStyle={styles.oStyle}
+            style={[styles.optionButtonStyle,{borderColor: colors.containerColor.color}]}
+            optionStyle={[styles.oStyle,{borderColor: colors.containerColor.color}]}
             optionHeight={hp('8%')}
           />
         </View>
