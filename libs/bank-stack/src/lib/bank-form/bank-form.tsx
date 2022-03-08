@@ -57,8 +57,6 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
         && getBankAccountResponse.data?.bankAccounts?.length > 0){
         //considering buyer can have only one account
         setBankDetails(getBankAccountResponse?.data?.bankAccounts[0])
-        console.log(bankDetails);
-
       }
     }
   }, [getBankAccountResponse])
@@ -81,7 +79,6 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
       }
     } else {
       //wil display in Toast
-      console.error('doesnt Match');
     }
   };
 
