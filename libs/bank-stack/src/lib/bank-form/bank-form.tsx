@@ -1,11 +1,21 @@
 import {
-  ZlabelInput,
   FloatingLabelInput,
   colors,
   fontConfig,
+  Button,
+  ButtonVariants,
 } from '@zonofi/design-system';
-import { useCreateBankAccountMutation } from '@zonofi/store';
-import React from 'react';
+import { Strings } from '@zonofi/helpers';
+import {
+  BankAccount,
+  CreateBankAccountResponse,
+  GetBankAccountResponse,
+  getCustomerInvite,
+  store,
+  useCreateBankAccountMutation,
+  useLazyGetBankAccountsQuery,
+} from '@zonofi/store';
+import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -17,38 +27,115 @@ export interface BankFormProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const BankForm: React.FC<BankFormProps> = ({}) => {
+  const [accountNumber, setAccountNumber] = useState('');
+  const [IFSCCode, setIFSCCode] = useState('');
+  const [accountNumberCopy, setAccountNumberCopy] = useState('');
+  const [createBankAccount, createBankAccountResponse] = useCreateBankAccountMutation();
+  const [areAccountNumbersEqual, setAreAccountNumbersEqual] = useState(false);
+  const custInviteData = getCustomerInvite(store.getState());
+  const [bankAccountResponse, setBankAccountResponse] = useState<CreateBankAccountResponse>();
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [bankDetails, setBankDetails] = useState<BankAccount>();
+
+  useEffect(() => {
+    if (accountNumberCopy) {
+      if (accountNumberCopy == accountNumber) {
+        setAreAccountNumbersEqual(true);
+      }
+    }
+  }, [accountNumberCopy]);
+
+  useEffect(() => {
+    if (custInviteData && custInviteData?.buyer) {
+      getBankAccount({id: custInviteData?.buyer?.workspaceId , isUsedForCashBack : true});
+    }
+  }, [custInviteData]);
+
+  useEffect(() => {
+    if(!getBankAccountResponse.isUninitialized && getBankAccountResponse.data){
+      if(getBankAccountResponse.data?.statusCode == 200 
+        && getBankAccountResponse.data?.bankAccounts?.length > 0){
+        //considering buyer can have only one account
+        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0])
+        console.log(bankDetails);
+
+      }
+    }
+  }, [getBankAccountResponse])
+
+  useEffect(() => {
+    if (!createBankAccountResponse.isUninitialized && createBankAccountResponse.data) {
+      setBankAccountResponse(createBankAccountResponse.data);
+      console.log(createBankAccountResponse.data);
+    }
+  }, [createBankAccountResponse]);
+
+  const handleBankAccountClick = () => {
+    if (areAccountNumbersEqual) {
+      if (custInviteData?.buyer) {
+        createBankAccount({
+          accountNumber: accountNumber,
+          IFSCCode: IFSCCode,
+          workspaceId: custInviteData?.buyer?.workspaceId,
+          isUsedForCashBack: true,
+        });
+      }
+    } else {
+      //wil display in Toast
+      console.error('doesnt Match');
+    }
+  };
+
   return (
     <View>
       <Text style={styles.headingStyle}>Enter your Bank Details</Text>
       <FloatingLabelInput
         mode={'flat'}
-        label={'Bank Account Number'}
+        label={Strings.BANK_ACCOUNT_NUMBER}
         initialValue={''}
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
-        placeholder="Bank Account Number"
+        placeholder={Strings.BANK_ACCOUNT_NUMBER}
         style={styles.inputStyle}
         labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+        onChangeText={(value) => {
+          setAccountNumber(value);
+        }}
       />
       <FloatingLabelInput
         mode={'flat'}
-        label={'Re-enter Bank Account Number'}
+        label={Strings.BANK_ACCOUNT_NUMBER}
         initialValue={''}
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
-        placeholder="Re-enter Bank Account Number"
+        placeholder={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
         style={styles.inputStyle}
         labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+        onChangeText={(value) => {
+          setAccountNumberCopy(value);
+        }}
       />
       <FloatingLabelInput
         mode={'flat'}
-        label={'Bank IFSC'}
+        label={Strings.BANK_IFSC}
         initialValue={''}
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
-        placeholder="Bank IFSC"
+        placeholder={Strings.BANK_IFSC}
         style={styles.inputStyle}
         labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+        onChangeText={(value) => {
+          setIFSCCode(value);
+        }}
+      />
+      <Button
+        variant={ButtonVariants.gradient_filled_action}
+        text={Strings.PROCEED_ADD_BANK_BUTOON}
+        onPress={() => handleBankAccountClick()}
+        gradientColors={[
+          colors.teritiaryButtonBackgroundColor.firstcolor,
+          colors.teritiaryButtonBackgroundColor.secondcolor,
+        ]}
       />
     </View>
   );

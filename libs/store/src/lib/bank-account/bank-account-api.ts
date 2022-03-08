@@ -1,12 +1,14 @@
-import { bankAccountRequest, bankAccountResponse } from '.';
+import { CreateBankAccountRequest, CreateBankAccountResponse } from '.';
 import { zonoApi } from '../api';
+import { GetBankAccountResponse } from './bank-account-model';
 
 export const bankAccountApi = zonoApi.injectEndpoints({
-  endpoints: (build) => ({
-    createBankAccount: build.mutation<bankAccountResponse, bankAccountRequest>({
-      query: (args) => {
-        const { workspaceId, accountNumber, IFSCCode, isUsedForCashBack } =
-          args;
+  endpoints: (builder) => ({
+    createBankAccount: builder.mutation<
+      CreateBankAccountResponse,
+      CreateBankAccountRequest
+    >({
+      query: (bankAccountRequest) => {
         return {
           url: 'invoiceservice/bankaccount',
           body: bankAccountRequest,
@@ -15,9 +17,19 @@ export const bankAccountApi = zonoApi.injectEndpoints({
       },
       invalidatesTags: ['BankAccount'],
     }),
+    getBankAccounts: builder.query<
+      GetBankAccountResponse,
+      { id: string; isUsedForCashBack: boolean }
+    >({
+      query: (arg) => ({
+        url: `invoiceservice/bankaccount/${arg.id}?isUsedForCashBack=${arg.isUsedForCashBack}`,
+        method: 'GET',
+      }),
+      providesTags: ['BankAccount'],
+    }),
   }),
   overrideExisting: true,
 });
 
-// eslint-disable-next-line no-empty-pattern
-export const { useCreateBankAccountMutation } = bankAccountApi;
+export const { useCreateBankAccountMutation, useLazyGetBankAccountsQuery } =
+  bankAccountApi;

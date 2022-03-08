@@ -15,7 +15,6 @@ export const SVGS = {
     CreditCard: CreditCard,
     Internet: Internet,
     UpiIcon: UpiIcon,
-    Internet: Internet
 }
 export const PNGS={
     GoaTrip: GoaTrip,

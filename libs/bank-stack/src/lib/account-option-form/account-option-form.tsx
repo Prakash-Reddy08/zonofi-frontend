@@ -1,6 +1,4 @@
 import {
-  Button,
-  ButtonVariants,
   colors,
   fontConfig,
   OptionsButton,
@@ -10,7 +8,6 @@ import React, { useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import BankForm from '../bank-form/bank-form';
 import UpiForm from '../upi-form/upi-form';
-import { useCreateBankAccountMutation } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -23,7 +20,7 @@ export interface AccountOptionFormProps {}
 
 const options = [
   {
-    dataValue: 'ADD BACK ACCOUNT',
+    dataValue: Strings.ADD_BANK_ACCOUNT_HEADER,
     icon: (
       <IconButton
         icon="credit-card"
@@ -34,7 +31,7 @@ const options = [
     ),
   },
   {
-    dataValue: 'UPI PAYMENT',
+    dataValue: Strings.ADD_UPI_PAYMENT_HEADER,
     // eslint-disable-next-line jsx-a11y/alt-text
     icon: isWeb() ? <img src={SVGS.UpiIcon} /> : <SVGS.UpiIcon />,
   },
@@ -42,16 +39,7 @@ const options = [
 // eslint-disable-next-line no-empty-pattern
 export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
   const [userOption, setUserOption] = useState('bank');
-  const [sendBankReq, setBankReq] = useCreateBankAccountMutation();
 
-  const bankaccount = () => {
-    sendBankReq({
-      workspaceId: 'c344e764-b515-4a98-a167df-73e96f322be',
-      accountNumber: '00011020001772',
-      IFSCCode: 'HDFC0000001',
-      isUsedForCashBack: true,
-    });
-  };
   return (
     <View>
       <Text style={styles.headingStyle}>
@@ -62,7 +50,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
         value={userOption}
         setValue={setUserOption}
         optionWidth={wp('45%')}
-        optionHeight={150}
+        optionHeight={hp(45)}
         optionStyle={{
           borderRadius: 10,
           alignItems: 'center',
@@ -70,18 +58,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({}) => {
         optionTextStyle={{ fontSize: 12 }}
       />
       <View style={styles.HDivider} />
-      {userOption === 'ADD BACK ACCOUNT' ? <BankForm /> : <UpiForm />}
-      <Button
-        variant={ButtonVariants.gradient_filled_action}
-        text={'Proceed'}
-        onPress={() => {
-          bankaccount();
-        }}
-        gradientColors={[
-          colors.teritiaryButtonBackgroundColor.firstcolor,
-          colors.teritiaryButtonBackgroundColor.secondcolor,
-        ]}
-      />
+      {userOption === Strings.ADD_BANK_ACCOUNT_HEADER ? <BankForm /> : <UpiForm />}
     </View>
   );
 };

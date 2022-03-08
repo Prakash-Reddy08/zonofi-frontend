@@ -50,5 +50,13 @@
   "CLAIMCASH_BACK": "Cashback",
   "YOU_ARE": "You are 10%",
   "TOTAL_DUE_AMOUNT" : "TotalDue Amount",
-  "OVER_DUE_AMOUNT": "OverDue Amount"
+  "OVER_DUE_AMOUNT": "OverDue Amount",
+  "BANK_ACCOUNT_NUMBER" : "Bank Account Number",
+  "RE_ENTER_BANK_ACCOUNT_NUMBER": "Re-enter Bank Account Number",
+  "BANK_IFSC":"Bank IFSC",
+  "PROCEED_ADD_BANK_BUTOON" : "Proceed",
+  "ENTER_YOUR_UPI" :"Enter your UPI",
+  "UPI_PLACE_HOLDER": "yourname@okhdfcbank",
+  "ADD_BANK_ACCOUNT_HEADER" : "ADD BACK ACCOUNT",
+  "ADD_UPI_PAYMENT_HEADER" : "UPI PAYMENT"
 }

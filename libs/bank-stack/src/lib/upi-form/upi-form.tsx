@@ -3,7 +3,10 @@ import {
   fontConfig,
   colors,
   FloatingLabelInput,
+  Button,
+  ButtonVariants
 } from '@zonofi/design-system';
+import { Strings } from '@zonofi/helpers';
 import React, { useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -18,16 +21,25 @@ export interface UpiFormProps {}
 export const UpiForm: React.FC<UpiFormProps> = ({}) => {
   return (
     <View>
-      <Text style={styles.headingStyle}>Enter your UPI Id</Text>
+      <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
       <FloatingLabelInput
         mode={'flat'}
-        label={'Enter your UPI'}
+        label={Strings.ENTER_YOUR_UPI}
         initialValue={''}
         outlineColor={colors.darkGreyBorderColor.color}
         validationRules={[]}
-        placeholder={'yourname@okhdfcbank'}
+        placeholder={Strings.UPI_PLACE_HOLDER}
         style={styles.inputStyle}
         labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+      />
+      <Button
+        variant={ButtonVariants.gradient_filled_action}
+        text={Strings.PROCEED_ADD_BANK_BUTOON}
+        onPress={() => console.log('UPI')}
+        gradientColors={[
+          colors.teritiaryButtonBackgroundColor.firstcolor,
+          colors.teritiaryButtonBackgroundColor.secondcolor,
+        ]}
       />
     </View>
   );

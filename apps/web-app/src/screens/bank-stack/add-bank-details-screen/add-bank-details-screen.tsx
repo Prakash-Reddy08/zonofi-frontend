@@ -16,7 +16,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankDetailsProps {}
 
-export const AddBankDetails: React.FC<AddBankDetailsProps> = () => {
+export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
   const { width } = useWindowDimensions();
 
   return (

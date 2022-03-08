@@ -75,89 +75,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     setIsValid(isValid);
   };
   return (
-    //   <View>
-    //     <View style={styles.floatingLabelView}>
-    //       <View
-    //         style={{
-    //           width: '100%',
-    //           flexDirection: 'row',
-    //           borderRadius: 10,
-    //           justifyContent: 'space-between',
-    //         }}
-    //       >
-    //         {!_.isUndefined(prefixText) && prefixText?.length > 0 && (
-    //           <Text
-    //             style={[
-    //               styles.inputFontStyle,
-    //               prefixTextStyle,
-    //               styles.labelPrefixStyle,
-    //             ]}
-    //           >
-    //             {prefixText}
-    //           </Text>
-
-    //         )}
-
-    //         <TextInput
-    //           label={
-    //             <Text style={[styles.inputFontStyle]}>
-    //               {Strings.MOBILE_NUMBER}
-    //             </Text>
-    //           }
-    //           theme={{
-    //             colors: {
-    //               primary: 'transparent',
-    //               text: '#FFFFFF',
-    //               accent: 'transparent',
-    //               background: 'transparent',
-    //               placeholder: 'rgba(255, 255, 255, 0.5)',
-    //             },
-    //             fonts: {
-    //               regular: styles.inputFontStyle,
-    //             },
-    //           }}
-    //           placeholder={placeholder}
-    //           value={value}
-    //           maxLength={maxLength}
-    //           keyboardType={keyboardType}
-    //           style={[
-    //             inputStyle,
-    //             styles.inputFontStyle,
-    //             styles.textFontStyle,
-    //             { width: '100%' },
-    //             styles.boxStyle,
-    //           ]}
-    //           onChangeText={(text) => {
-    //             if (!_.isUndefined(onChangeText)) {
-    //               onChangeText(text);
-    //             }
-    //             checkValue(
-    //               text,
-    //               mask,
-    //               maskType,
-    //               setValue,
-    //               onUnmaskedText,
-    //               validationRules,
-    //               errorStrings,
-    //               setErrors,
-    //               validate
-    //             );
-    //           }}
-    //         />
-    //       </View>
-    //     </View>
-    //     {errors.length > 0 && (
-    //       <Text
-    //         style={[
-    //           styles.textFontStyle,
-    //           { color: colors.zono50OpacityWhite.color },
-    //         ]}
-    //       >
-    //         {errors}
-    //       </Text>
-    //     )}
-    //   </View>
-    // );
     <View>
       <View
         style={{
@@ -194,7 +111,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           )}
           <TextInput
             label={
-              <Text style={styles.inputFontStyle}>{Strings.MOBILE_NUMBER}</Text>
+              <Text style={styles.inputFontStyle}>{label}</Text>
             }
             theme={{
               colors: {

@@ -7,7 +7,7 @@ import {
   PNGS,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
-import React from 'react';
+import React, { useState , useEffect} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -21,14 +21,39 @@ import {
   Image,
 } from 'react-native';
 import { Button } from '@zonofi/design-system';
+import { BankAccount, getCustomerInvite, store, useLazyGetBankAccountsQuery } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 
 export interface AddBankAccountCardProps {}
 
 export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({}) => {
+
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [bankDetails, setBankDetails] = useState<BankAccount>();
+  const custInviteData = getCustomerInvite(store.getState());
+
+  useEffect(() => {
+    if (custInviteData && custInviteData?.buyer) {
+      getBankAccount({id: custInviteData?.buyer?.workspaceId , isUsedForCashBack : true});
+    }
+  }, [custInviteData]);
+
+  useEffect(() => {
+    if(!getBankAccountResponse.isUninitialized && getBankAccountResponse.data){
+      if(getBankAccountResponse.data?.statusCode == 200 
+        && getBankAccountResponse.data?.bankAccounts?.length > 0){
+        //considering buyer can have only one account
+        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0])
+        console.log(bankDetails);
+
+      }
+    }
+  }, [getBankAccountResponse])
+  
+  // Display this section only if there are no bankdetails assosciated
   return (
-    <View style={styles.container}>
+    bankDetails ? <View style={styles.container}>
       <ZCard style={styles.cardStyle}>
         <View style={styles.totView}>
           <View style={styles.columnLeft}>
@@ -71,7 +96,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({}) => {
           </View>
         </View>
       </ZCard>
-    </View>
+    </View> : null
   );
 };
 
