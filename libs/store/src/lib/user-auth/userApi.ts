@@ -15,7 +15,7 @@ interface UserAuthMutationResponse extends UserAuthResponse {
   alertMessage?: string,
   loginAttemptsLeftmessage?: string
   message?: string
-
+  attemptsLeft?:number
 }
 
 export const userApi = zonoApi.injectEndpoints({
