@@ -33,6 +33,7 @@
     "react-native-countdown-component": "*",
     "react-otp-input": "*",
     "react-native-confirmation-code-field": "*",
-    "react-native-pg-react-native-sdk": "*"
+    "react-native-pg-react-native-sdk": "*",
+    "react-native-shimmer-placeholder": "*"
   }
 }

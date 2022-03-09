@@ -6,7 +6,7 @@ import {
   ListItem,
 } from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Animated } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
 import {
   getCustomerInvite,
@@ -19,7 +19,8 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
+import LinearGradient from 'react-native-linear-gradient';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
@@ -49,10 +50,23 @@ export interface HeadingTabsProps {
   selected: boolean;
   badge: boolean;
 }
-
+const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 export const InvoiceList: React.FC<InvoiceListProps> = ({
   navigateToInvoiceScreen,
 }) => {
+    // Handle animation
+    // const headingsRef = React.createRef()
+    // const firstLineRef = React.createRef()
+  
+    // React.useEffect(() => {
+    //   const facebookAnimated = Animated.stagger(
+    //     400,
+    //     [
+    //       firstLineRef.current.getAnimated(),
+    //     ]
+    //   );
+    //   Animated.loop(facebookAnimated).start();
+    // }, [])
   const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
       tabName: 'unpaid',
@@ -76,6 +90,39 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
+  // const [invoiceData, setInvoiceData] = useState<Invoice[]>([
+
+  //   {
+
+  //     invoiceDate: '29mar2022',
+
+  //     invoiceAmount: 5000,
+
+  //     dueDate: '30mar2022',
+
+  //   },
+
+  //   {
+
+  //     invoiceDate: '29mar2022',
+
+  //     invoiceAmount: 5000,
+
+  //     dueDate: '30mar2022',
+
+  //   },
+
+  //   {
+
+  //     invoiceDate: '29mar2022',
+
+  //     invoiceAmount: 5000,
+
+  //     dueDate: '30mar2022',
+
+  //   },
+
+  // ]);
 
   const [getInvoiceRequest, getInvoiceResponse] =
     useLazyGetInvoiceDetailsBySellerQuery();
@@ -113,19 +160,24 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   };
 
   return (
+
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} />
+       <ShimmerPlaceholder style={styles.shimmerStyle}><HeadingTabs headings={headings} switchTabs={changeTabs} /></ShimmerPlaceholder>
       {invoiceData &&
         invoiceData.map((value, index) => {
           return (
+            <ShimmerPlaceholder style={styles.subshimmerStyle}>
             <ListItem
               key={index}
+              // date={value?.invoiceDate}
               date={formatDate(value?.invoiceDate)}
               amount={
                 Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
               }
+              // due={value?.dueDate ? `Due ${value?.dueDate}` : ''}
               due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
               zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
+
               amountStyle={{
                 color: value.invoiceAmount
                   ? colors.zonoRed.color2
@@ -136,9 +188,11 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               }}
               invoiceId={value?.id}
             />
+            </ShimmerPlaceholder>
           );
         })}
     </ZCard>
+ 
   );
 };
 
@@ -189,4 +243,17 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
     height: 1,
   },
+  shimmerStyle:{
+    borderRadius:6,
+    width:wp('83.5%'),
+    height: hp('5%'),
+    marginBottom:5
+
+  },
+  subshimmerStyle:{
+    borderRadius:6,
+    width:wp('83.5%'),
+    height: hp('2%'),
+    marginBottom:5
+  }
 });

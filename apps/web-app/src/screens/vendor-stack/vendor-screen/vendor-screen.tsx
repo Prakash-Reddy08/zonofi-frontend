@@ -2,18 +2,17 @@ import React from 'react';
 
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 
-import { colors } from '@zonofi/design-system';
+import { colors, Shimmer_PlaceHolder } from '@zonofi/design-system';
 import {
   InvoiceList,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
-
+// import ShimmerPlaceHolder from 'react-native-shimmer-placeholder'
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
-
 export const VendorScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigate = useNavigate();
@@ -39,11 +38,13 @@ export const VendorScreen: React.FC = () => {
             navigateToOutstandingPaymentScreen();
           }}
         />
+        {/* <Shimmer_PlaceHolder duration={300}> */}
         <InvoiceList
           navigateToInvoiceScreen={(invoiceId) => {
             navigateToInvoiceScreen(invoiceId);
           }}
         />
+        {/* </Shimmer_PlaceHolder> */}
       </LinearGradient>
     </ScrollView>
   );
