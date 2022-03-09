@@ -43,14 +43,17 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [sendOtp, response] = useLazySendOtpQuery();
 
   useEffect(() => {
+    console.log(response)
     if (response) {
-      if (response.isSuccess && response.data) {
-        if (!_.isUndefined(response.data.otp)) {
-          if (otp === response.data.otp.toString()) {
-            navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+      if(!response.isLoading){
+        if (response.isSuccess && response.data) {
+          if (!_.isUndefined(response.data.otp)) {
+            if (otp === response.data.otp.toString()) {
+              navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+            }
+          } else {
+            navigateToOtpLockScreen();
           }
-        } else {
-          navigateToOtpLockScreen();
         }
       }
     }
