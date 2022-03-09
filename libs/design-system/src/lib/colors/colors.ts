@@ -37,6 +37,18 @@ export const colors = {
   zonoRosePink: {
     color: '#FFCBCB',
   },
+  redLinearGradient: {
+    firstRedColor: '#E85B49',
+    secondRedColor: '#CE4837'
+  },
+  greenLinearGradient:{
+    firstGreenColor: '#00B778',
+    secondGreenColor: '#4BCBA0'
+  },
+  yellowLinearGradient:{
+    firstYellowColor: '#D57F35',
+    secondYellowColor: '#E67F26'
+  },
   primaryButtonBorderColor: {
     color: '#FFCBCB',
   },
@@ -63,6 +75,7 @@ export const colors = {
     opacity5: 'rgba(255, 255, 255, 0.05)',
     opacity50: 'rgba(255, 255, 255, 0.5)',
     opacity60: 'rgba(255, 255, 255, 0.6)',
+    opacity70: 'rgba(255, 255, 255, 0.7)',
     opacity80: 'rgba(255, 255, 255, 0.8)',
     opacity10: 'rgba(255, 255, 255, 0.1)',
   },

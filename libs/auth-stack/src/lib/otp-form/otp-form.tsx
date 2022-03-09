@@ -4,7 +4,7 @@ import {
   fontConfig,
   Button,
 } from '@zonofi/design-system';
-import { Strings, WEBROUTES } from '@zonofi/helpers';
+import { ErrorVariants, OtpStatus, Strings, WEBROUTES } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   useCreateUserMutation,
@@ -33,6 +33,7 @@ import {
 import _ from 'lodash';
 import OtpInput from 'react-otp-input';
 import OTPInputView from '@twotalltotems/react-native-otp-input';
+import OneTimePasswordToast from '../one-time-password-toast/one-time-password-toast';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
@@ -40,6 +41,7 @@ export interface OtpCardFormProps {
   otpCode: string;
   navigateToLoginScreen: () => void;
   navigateToVendorInvoiceListOrHomeScreen?: () => void;
+  navigateToOtpLockScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -50,14 +52,17 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   otpCode,
   navigateToLoginScreen,
   navigateToVendorInvoiceListOrHomeScreen,
+  navigateToOtpLockScreen,
 }) => {
   const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(ErrorVariants.DANGER);
+  const [openToast, setOpenToast] = useState(false);
 
   const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
+  const [otpAttempts, setOtpAttempts] = useState(0);
 
   useEffect(() => {
     if (otpCode) {
@@ -76,12 +81,40 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   useEffect(() => {
     if (userData) {
       if (userData.isSuccess) {
-        //navigation
-        navigateToVendorInvoiceListOrHomeScreen &&
-          navigateToVendorInvoiceListOrHomeScreen();
+        if (userData.data.alertMessage) {
+          if (
+            userData.data.alertMessage ===
+            'The OTP you have entered is incorrect, Please try again.'
+          ) {
+            setError(ErrorVariants.WARNING);
+            if (userData.data.attemptsLeft) {
+              setOtpAttempts(userData.data.attemptsLeft);
+            }
+            setOpenToast(true);
+          }
+        } else {
+          navigateToVendorInvoiceListOrHomeScreen &&
+            navigateToVendorInvoiceListOrHomeScreen();
+        }
       } else if (userData.isError) {
+
         //@ts-ignore
-        setError(userData.error?.data?.error?.message);
+        if (userData.error.status === 422) {
+          //@ts-ignore
+          if (userData.error.data) {
+            if (
+              //@ts-ignore
+              userData.error.data.error.message.message ===
+              Strings.ACCOUNT_LOCKED_RESPONSE
+            ) {
+              navigateToOtpLockScreen();
+            }
+          }
+
+          setOpenToast(true);
+          setError(ErrorVariants.DANGER);
+        }
+
         setIsValid(false);
       } else {
       }
@@ -98,6 +131,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [code]);
 
   const resendOTPInput = () => {
+    setError(ErrorVariants.SUCCESS);
+    setOpenToast(true);
     sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: true });
     setCode('');
   };
@@ -167,8 +202,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             )}
           />
 
-          {!(error?.length > 0) &&
-            (resendCodeEnabled ? (
+          {
+            resendCodeEnabled ? (
               <TouchableOpacity
                 onPress={() => {
                   setResendCodeEnabled(false);
@@ -195,14 +230,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
 
                 <Text style={styles.expireText}>{Strings.OTP_WILL_EXPIRE}</Text>
               </View>
-            ))}
-        </View>
-        <View>
-          {error?.length > 0 && (
-            <Text key={1} style={styles.errorText}>
-              {error}
-            </Text>
-          )}
+            )
+          }
         </View>
       </View>
       <View style={styles.buttonContainer}>
@@ -232,6 +261,17 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           }}
         />
       </View>
+      {
+        <OneTimePasswordToast
+          openToast={openToast}
+          attempts={otpAttempts}
+          variant={error}
+          dismiss={() => {
+            setOpenToast(false);
+          }}
+          delay={10000}
+        />
+      }
     </View>
   );
 };

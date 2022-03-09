@@ -27,6 +27,9 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const navigateToLoginScreen = () => {
     navigate(WEBROUTES.LOGIN_SCREEN);
   };
+  const navigateToOtpLockScreen = () => {
+    navigate(`${WEBROUTES.OTP_LOCK_SCREEN}`)
+  }
   const navigateToVendorInvoiceListOrHomeScreen = () => {
     if (
       lastLinkedClicked.inviteId &&
@@ -63,6 +66,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
         navigateToVendorInvoiceListOrHomeScreen={() => {
           navigateToVendorInvoiceListOrHomeScreen();
         }}
+        navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
     </LinearGradient>
   );
