@@ -52,12 +52,12 @@ import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
 import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
 import { createStore } from '@reduxjs/toolkit';
-import { PaymentSuccessScreen, VendorPaymentScreen } from '../screens';
 import {
-  LoginScreen,
-  InvoiceScreen,
-  VendorScreen,
+  AddBankDetailsScreen,
+  PaymentSuccessScreen,
+  VendorPaymentScreen,
 } from '../screens';
+import { LoginScreen, InvoiceScreen, VendorScreen } from '../screens';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
@@ -90,7 +90,8 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <RootNavigator />
+        {/* <RootNavigator /> */}
+        <AddBankDetailsScreen navigation={undefined} route={undefined} />
       </PersistGate>
     </Provider>
   );

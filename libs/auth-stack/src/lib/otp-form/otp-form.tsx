@@ -294,7 +294,8 @@ const styles = StyleSheet.create({
     marginRight: 6,
   },
   editButton: {
-    paddingVertical: 0,
+    lineHeight: hp('1'),
+    paddingVertical: 5,
     paddingHorizontal: 9,
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 4,
@@ -353,7 +354,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('20%'),
   },
   continueButton: { width: wp('90%') },
-  buttonContainer: { marginVertical: hp(1) },
+  buttonContainer: {
+    marginVertical: hp(1),
+    width: wp('90%'),
+    alignItems: 'center',
+  },
   root: { flex: 1, padding: 20 },
   title: { textAlign: 'center', fontSize: 30 },
   codeFieldRoot: { marginVertical: wp('2%') },

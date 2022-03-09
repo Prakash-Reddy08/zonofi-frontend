@@ -27,14 +27,22 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { Strings, WEBROUTES } from '@zonofi/helpers';
 import { AddBankAccountCard, DownloadCard, PaymentSuccessCard, TripCard } from '@zonofi/payment-stack';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 
 
+// eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
 
 export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const { width } = useWindowDimensions();
+  const [searchParams] = useSearchParams();
+  const  order_id  = searchParams.get('order_id');
+  const navigate = useNavigate();
+  const navigateToAddBankAccountScreen = (selectedOption : string) => {
+    navigate(`${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`);
+  };
   return (
     <LinearGradient
       colors={[
@@ -46,8 +54,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-      <PaymentSuccessCard/>
-      <AddBankAccountCard/>
+      <PaymentSuccessCard paymentId={order_id}/>
+      <AddBankAccountCard navigateToAddBankAccount={navigateToAddBankAccountScreen}/>
       <DownloadCard/>
       <TripCard/>
       </ScrollView>

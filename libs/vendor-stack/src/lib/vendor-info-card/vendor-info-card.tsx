@@ -38,14 +38,15 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
 
   return (
     <View style={styles.cardStyle}>
-      <GradientText text={workSpaceDetails.data?.spaceName} colors={[colors.textLinearGradientColor.firstColor,colors.textLinearGradientColor.secondColor,colors.textLinearGradientColor.thirdColor]} size={25}/>
+      <GradientText text={workSpaceDetails.data?.spaceName}/>
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>
             {workSpaceDetails.data?.businessDetails.mobile}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            {workSpaceDetails.data?.businessDetails?.gstin}
+            {`${workSpaceDetails.data?.address?.apartment}, ${workSpaceDetails.data?.address?.neighborhood}, ${workSpaceDetails.data?.address?.city},
+            ${workSpaceDetails.data?.address?.state}, ${workSpaceDetails.data?.address?.postcode} `}
           </Text>
         </View>
         <View style={styles.buttonViewStyle}>
