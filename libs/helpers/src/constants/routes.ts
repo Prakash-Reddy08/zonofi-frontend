@@ -14,7 +14,8 @@ export const ROUTES = {
     PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
     PAYMENT_LOADING_SCREEN: 'PaymentLoadingScreen' ,
     INVOICE_SCREEN: 'InvoiceScreen',
-    ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen'
+    ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen',
+    OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen'
 
 }
 
