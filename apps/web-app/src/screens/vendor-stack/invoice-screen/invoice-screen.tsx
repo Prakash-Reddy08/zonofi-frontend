@@ -36,16 +36,18 @@ export const InvoiceScreen: React.FC = () => {
   const params = useParams();
   const { invoiceId } = params;
   return (
+    <ScrollView contentContainerStyle={{ height: hp(100) }}>
     <LinearGradient
       colors={[
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ alignItems: 'center', height: hp('100%'), width: width }}
+      // style={{ alignItems: 'center', height: hp('100%'), width: width }}
+      style={{ alignItems: 'center', minHeight: hp(100) }}
     >
-      <ScrollView
+      {/* <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
-      >
+      > */}
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
@@ -53,8 +55,9 @@ export const InvoiceScreen: React.FC = () => {
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
-      </ScrollView>
+      {/* </ScrollView> */}
     </LinearGradient>
+    </ScrollView>
   );
 };
 

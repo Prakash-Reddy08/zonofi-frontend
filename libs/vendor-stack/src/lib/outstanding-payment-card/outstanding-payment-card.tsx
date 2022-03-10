@@ -18,6 +18,8 @@ import {
   useLazyGetPatyBookAccountQuery,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface OutstandingPaymentCardProps {
@@ -35,7 +37,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   navigateToOutstandingPaymentScreen,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
-
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
@@ -81,29 +83,45 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
+                <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:20,width:wp('45%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                 <Text style={styles.outstandingTextStyle}>
                   {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
                 </Text>
+                </ShimmerPlaceholder>
+                <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:55,width:wp('25%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                 <Text style={styles.outstandingBalanceStyle}>
                   {Strings.RUPEE_SIGN}
                   {partyAccountData?.data?.outStandingBalance}
                 </Text>
+                </ShimmerPlaceholder>
+                <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('35%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                 <Text style={styles.messageStyle}>
                   Unlock {partyAccountData?.data?.outStandingBalance} coins with
+                  {/* above payment. */}
+                </Text>
+                </ShimmerPlaceholder>
+                <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+                <Text style={styles.messageStyle}>
                   above payment.
                 </Text>
+                </ShimmerPlaceholder>
               </View>
               <View style={styles.columnRight}>
                 <View style={styles.overdueSectionStyle}>
+                <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                   <Text style={styles.overDueTextStyle}>
                     {Strings.OVERDUE.toLocaleUpperCase()}
                   </Text>
+                  </ShimmerPlaceholder>
+                  <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                   <Text style={styles.overDueBalanceStyle}>
                     {Strings.RUPEE_SIGN}
                     {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
                   </Text>
+                  </ShimmerPlaceholder>
                 </View>
                 <View style={styles.buttonViewStyle}>
+                <ShimmerPlaceholder style={{borderRadius:10,height:hp('5%'),marginBottom:5,width:wp('20%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                   <Button
                     text={Strings.PAY_NOW.toLocaleUpperCase()}
                     variant={ButtonVariants.gradient_filled_action}
@@ -118,6 +136,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     }}
                     style={styles.buttonStyle}
                   />
+                  </ShimmerPlaceholder>
                 </View>
               </View>
             </View>

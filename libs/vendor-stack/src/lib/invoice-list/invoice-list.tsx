@@ -4,6 +4,7 @@ import {
   HeadingTabs,
   ZCard,
   ListItem,
+  Shimmer_PlaceHolder,
 } from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Animated } from 'react-native';
@@ -19,8 +20,8 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
-import LinearGradient from 'react-native-linear-gradient';
+// import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
+// import LinearGradient from 'react-native-linear-gradient';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
@@ -50,7 +51,7 @@ export interface HeadingTabsProps {
   selected: boolean;
   badge: boolean;
 }
-const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
+// const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
 export const InvoiceList: React.FC<InvoiceListProps> = ({
   navigateToInvoiceScreen,
 }) => {
@@ -162,11 +163,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   return (
 
     <ZCard style={styles.cardStyle}>
-       <ShimmerPlaceholder style={styles.shimmerStyle}><HeadingTabs headings={headings} switchTabs={changeTabs} /></ShimmerPlaceholder>
+       {/* <ShimmerPlaceholder style={styles.shimmerStyle}> */}
+       {/* <Shimmer_PlaceHolder style={styles.shimmerStyle} > */}
+         <HeadingTabs headings={headings} switchTabs={changeTabs} />
+         {/* </Shimmer_PlaceHolder> */}
+        {/* </ShimmerPlaceholder> */}
       {invoiceData &&
         invoiceData.map((value, index) => {
           return (
-            <ShimmerPlaceholder style={styles.subshimmerStyle}>
+            // <ShimmerPlaceholder style={styles.subshimmerStyle}>
+            // <Shimmer_PlaceHolder style={styles.subshimmerStyle} >
             <ListItem
               key={index}
               // date={value?.invoiceDate}
@@ -188,7 +194,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               }}
               invoiceId={value?.id}
             />
-            </ShimmerPlaceholder>
+            // </Shimmer_PlaceHolder>
+            // </ShimmerPlaceholder>
           );
         })}
     </ZCard>

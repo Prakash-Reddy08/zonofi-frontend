@@ -91,7 +91,7 @@ const App = () => {
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         {/* <RootNavigator /> */}
-        <VendorScreen navigation={undefined} route={undefined} />
+        <InvoiceScreen navigation={undefined} route={undefined} />
       </PersistGate>
     </Provider>
   );

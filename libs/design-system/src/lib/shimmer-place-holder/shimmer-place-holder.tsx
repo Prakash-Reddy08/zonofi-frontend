@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleProp, ViewStyle, StyleSheet } from 'react-native';
+import { StyleProp, ViewStyle, StyleSheet, ViewProps } from 'react-native';
 import ShimmerPlaceHolder from 'react-native-shimmer-placeholder' 
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import {
@@ -11,18 +11,19 @@ import LinearGradient from 'react-native-linear-gradient';
 /* eslint-disable-next-line */
 export interface ShimmerPlaceHolderProps {
   visible?:boolean,
-  autoRun?:boolean,
+  stopAutoRun?:boolean,
   style?: StyleProp<ViewStyle>;
-  children: React.ReactNode;
-  duration: number;
-  width:number;
+  children?: React.ReactNode;
+  duration?: number;
+  width?:number;
   shimmerStyle?:StyleProp<ViewStyle>;
-  shimmerColors?:string[],
+  shimmerColors?:string[];
+  childrenContainerProps?:ViewProps;
 }
 
 export const Shimmer_PlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
      visible,
-     autoRun,
+     stopAutoRun,
      style,
      children,
      duration,

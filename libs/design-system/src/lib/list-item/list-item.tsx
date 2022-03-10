@@ -15,6 +15,9 @@ import {
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
+import Shimmer_PlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
+import ShimmerPlaceholder, { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface ListItemProps {
@@ -42,6 +45,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   invoiceId,
   navigateToInvoiceScreen,
 }) => {
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   return (
     <>
       <TouchableOpacity
@@ -49,12 +53,28 @@ export const ListItem: React.FC<ListItemProps> = ({
         style={styles.itemStyle}
       >
         <View>
+          {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
+          <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+          </ShimmerPlaceholder>
+          {/* </Shimmer_PlaceHolder> */}
+          {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}}> */}
+          <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          </ShimmerPlaceholder>
+          {/* </Shimmer_PlaceHolder> */}
         </View>
         <View>
+        {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}}> */}
+        <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+          </ShimmerPlaceholder>
+          {/* </Shimmer_PlaceHolder> */}
+          {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}}> */}
+          <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+          </ShimmerPlaceholder>
+          {/* </Shimmer_PlaceHolder> */}
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
@@ -102,6 +122,12 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
     height: 1,
   },
+  subshimmerStyle:{
+    borderRadius:6,
+    // width:wp('83.5%'),
+    height: hp('1%'),
+    marginBottom:6
+  }
 });
 
 export default ListItem;
