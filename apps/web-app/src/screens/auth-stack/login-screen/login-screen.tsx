@@ -17,6 +17,10 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
   const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
     navigate(`${WEBROUTES.OTP_SCREEN}/${mobileNumber}`);
   };
+
+  const navigateToOtpLockScreen = () => {
+    navigate(`${WEBROUTES.OTP_LOCK_SCREEN}`)
+  }
   return (
     <LinearGradient
       colors={[
@@ -30,6 +34,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
         navigateToOtpScreen={(otp, mobileNumber) => {
           navigateToOtpScreen(otp, mobileNumber);
         }}
+        navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
     </LinearGradient>
   );
