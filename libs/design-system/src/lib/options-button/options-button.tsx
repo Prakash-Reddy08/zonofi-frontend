@@ -45,26 +45,23 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   optionTextStyle,
 }) => {
   return (
-    <ToggleButton.Row
-      onValueChange={(value) => setValue(value)}
-      value={value}
-      style={[styles.viewStyle, style, { height: 'fit-content' }]}
-    >
+    <ToggleButton.Row onValueChange={(value) => setValue(value)} value={value}>
       {data.map((item, index) => {
         return (
           <ToggleButton
+            key={index}
+            value={item.dataValue.toString()}
             icon={() => (
-              <View style={styles.totViewStyle}>
-                <View style={styles.subViewStyle}>
+              <View style={styles.buttonStyle}>
+                <View style={styles.infoStyle}>
                   {item.icon}
                   <Text style={styles.headerTextStyle}>{item.headerText}</Text>
                   <Text
                     style={[
                       styles.optionText,
                       item.dataValue.toString() === value
-                        ? styles.selectedTextStyle
-                        : styles.unselectedTextStyle,
-                      optionTextStyle,
+                        ? { color: colors.zonoWhite.color }
+                        : { color: colors.zonoGrey.color },
                     ]}
                   >
                     {prefix} {item.dataValue.toString()}
@@ -76,21 +73,21 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                     color={colors.tickColor.green}
                   />
                 ) : (
-                  //@ts-ignore
-                  <IconButton icon={undefined} />
+                  //ts-ignore
+                  <IconButton icon="" />
                 )}
               </View>
             )}
-            value={item.dataValue.toString()}
             style={[
               {
                 width: optionWidth,
                 height: optionHeight,
               },
+              item.dataValue.toString() === value && {
+                backgroundColor: colors.cardBackgrounds.blue,
+              },
               optionStyle,
-              // styles.optionButton,
             ]}
-            key={index}
           />
         );
       })}
@@ -99,47 +96,23 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  optionButton: {
-    padding: 10,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: colors.containerColor.color,
+  buttonStyle: {
+    flexDirection: 'row',
+    alignContent: 'space-between',
   },
-  unselectedButton: {
-    backgroundColor: 'transparent',
-  },
-  selectedButton: {
-    backgroundColor: colors.cardBackgrounds.blue,
-  },
+  infoStyle: { flexDirection: 'column' },
   headerTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 12,
     color: colors.zonoWhite.color,
-    paddingTop: hp('1%'),
+    textAlign: 'left',
   },
   optionText: {
     fontSize: 16,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-  },
-  unselectedTextStyle: {
-    color: colors.zonoGrey.color,
     paddingTop: hp('0.5%'),
-  },
-  selectedTextStyle: {
-    color: colors.zonoWhite.color,
-    paddingTop: hp('0.5%'),
-  },
-  viewStyle: {
-    justifyContent: 'flex-start',
-    width: wp('100%'),
-  },
-  totViewStyle: {
-    flexDirection: 'row',
-  },
-  subViewStyle: {
-    flexDirection: 'column',
   },
 });
 
