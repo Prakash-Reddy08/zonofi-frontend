@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
+import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -31,12 +32,24 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
             key={index}
           >
             {value.selected ? (
-              <Text style={[styles.headingTextStyle, styles.headingSelected]}>
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  styles.headingTextWeb,
+                  styles.headingSelected,
+                  isWeb() && { lineHeight: hp('5%') },
+                ]}
+              >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             ) : value.badge ? (
               <View style={styles.tabStyle}>
-                <Text style={styles.headingTextStyle}>
+                <Text
+                  style={[
+                    styles.headingTextStyle,
+                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                  ]}
+                >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
                 <View style={styles.circle} />
@@ -45,6 +58,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               <Text
                 style={[
                   styles.headingTextStyle,
+                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
                   {
                     width: wp('21%'),
                   },
@@ -71,17 +85,25 @@ const styles = StyleSheet.create({
   },
   headingTextStyle: {
     textAlign: 'center',
-    lineHeight: hp('7%'),
+    color: colors.zonoWhite.color,
+  },
+  headingTextWeb: {
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    color: colors.zonoWhite.color,
+    lineHeight: hp('7%'),
+  },
+  headingTextNative: {
+    lineHeight: hp('5.5%'),
+    fontSize: 12,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
   },
   headingSelected: {
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
-    lineHeight: hp('5%'),
+    lineHeight: hp('4%'),
     width: wp('21%'),
   },
   circle: {

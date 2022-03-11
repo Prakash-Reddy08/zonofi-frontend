@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   infoViewStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: hp('1%'),
+    paddingBottom: hp('1%'),
   },
   detailsViewStyle: { flexDirection: 'column', width: wp('60%') },
   buttonViewStyle: {

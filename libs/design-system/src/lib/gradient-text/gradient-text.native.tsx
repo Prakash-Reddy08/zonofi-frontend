@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  Text,
-  StyleSheet,
-} from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
 import _ from 'lodash';
@@ -35,14 +32,14 @@ export const GradientText: React.FC<GradientTextProps> = ({ text }) => {
 
 const styles = StyleSheet.create({
   maskStyle: {
-    fontSize: 32,
+    fontSize: 22,
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
   },
   gradientStyle: { alignItems: 'center' },
   textStyle: {
-    fontSize: 32,
+    fontSize: 22,
     opacity: 0,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
