@@ -11,3 +11,15 @@ export enum InputKeyboardType {
     EMAIL = 'email-address',
     PHONE = 'phone-pad',
   }
+
+  export enum ErrorVariants {
+      DANGER = 'DANGER',
+      SUCCESS = 'SUCCESS',
+      WARNING = 'WARNING'
+  }
+
+  export enum OtpStatus {
+      INCORRECT_OTP = 'INCORRECT OTP',
+      WARNING_OTP = 'OTP ATTEMPTS',
+      OTP_RESENT = 'OTP RESENT'
+  }

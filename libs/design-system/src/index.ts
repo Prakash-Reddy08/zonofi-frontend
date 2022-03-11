@@ -1,3 +1,7 @@
+export * from './lib/linear-background-wrapper/linear-background-wrapper';
+export * from './lib/svg-asset/svg-asset';
+export * from './lib/appear-animated-component/appear-animated-component';
+export * from './lib/toast-component/toast-component';
 export * from './lib/fade-in-view/fade-in-view';
 export * from './lib/zono-logo/zono-logo';
 export * from './lib/gradient-text/gradient-text';
@@ -12,7 +16,7 @@ export * from './lib/fonts/fonts';
 export * from './lib/assets/index';
 export * from './lib/zcard/zcard';
 export * from './lib/heading-tabs/heading-tabs';
-export * from './lib/list-item/list-item'
-export * from './lib/options-button/options-button'
-export * from  './lib/progress-bar/progress-bar'
+export * from './lib/list-item/list-item';
+export * from './lib/options-button/options-button';
+export * from './lib/progress-bar/progress-bar';
 // export * from './lib/zbutton/zbutton';

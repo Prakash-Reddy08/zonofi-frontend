@@ -20,30 +20,49 @@ import {
 
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
-import { useLazySendOtpQuery } from '@zonofi/store';
+import { getOtp, store, useLazySendOtpQuery } from '@zonofi/store';
+import { useSelector, useStore } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
   navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
+  navigateToOtpLockScreen: () => void;
 }
 
 const MASK_PATTERN = '9999999999';
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
+  navigateToOtpLockScreen,
 }) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
+  const otp = getOtp(store.getState());
 
   const [sendOtp, response] = useLazySendOtpQuery();
 
   useEffect(() => {
+    console.log(response)
     if (response) {
-      if (response.isSuccess && response.data.otp) {
-        navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+      if(!response.isLoading){
+        if (response.isSuccess && response.data) {
+          if(response.data.attemptsLeft === 0){
+            navigateToOtpLockScreen();
+          }else{
+            if (!_.isUndefined(response.data.otp)) {
+              if (otp === response.data.otp.toString()) {
+                navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+              }
+            } else {
+              navigateToOtpLockScreen();
+            }
+          }
+          
+        }
       }
     }
-  }, [response]);
+  }, [response, otp]);
 
   const screenEffect = Platform.select({
     native: () => {
