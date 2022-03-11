@@ -39,6 +39,7 @@ import OneTimePasswordToast from '../one-time-password-toast/one-time-password-t
 export interface OtpCardFormProps {
   mobileNumber: string;
   otpCode: string;
+  isInvited: string | null
   navigateToLoginScreen: () => void;
   navigateToVendorInvoiceListOrHomeScreen?: () => void;
   navigateToOtpLockScreen: () => void;
@@ -53,6 +54,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   navigateToLoginScreen,
   navigateToVendorInvoiceListOrHomeScreen,
   navigateToOtpLockScreen,
+  isInvited
 }) => {
   const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
@@ -136,6 +138,17 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
     sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: true });
     setCode('');
   };
+
+  const sendOtpInputForInvitedNumbers = () => {
+    sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false});
+  }
+
+  useEffect(() => {
+     if(isInvited){
+       sendOtpInputForInvitedNumbers()
+     }
+  }, [mobileNumber,isInvited])
+  
 
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
