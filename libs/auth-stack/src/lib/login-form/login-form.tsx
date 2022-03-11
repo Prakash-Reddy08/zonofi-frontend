@@ -20,6 +20,7 @@ import {
 
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
+import { Linking } from 'react-native';
 import { getOtp, store, useLazySendOtpQuery } from '@zonofi/store';
 import { useSelector, useStore } from 'react-redux';
 import _ from 'lodash';
@@ -123,7 +124,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             />
             <Text style={styles.checkBoxStyling}>
               <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
-              <Text style={styles.secondaryTextStyle}>
+              <Text  onPress={() => Linking.openURL('https://www.zonoapp.com/terms-of-use.html')} style={styles.secondaryTextStyle}>
+               
                 {' ' + Strings.TERMS_CONDITION + ' '}
               </Text>
               <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
@@ -131,7 +133,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </View>
         </View>
       </View>
-
+  
       <Button
         text={
           Strings.CONTINUE[0].toLocaleUpperCase() +
@@ -153,6 +155,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           isValid &&
           sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false })
         }
+        style={{width:wp('90%'),
+        alignItems:'center',
+        alignContent:'center',
+      marginTop:hp('6%')}}
       />
     </View>
   );
@@ -217,4 +223,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingBottom: 140,
   },
+  buttonStyle:{
+    width:wp('90%'),
+    alignItems:'center',
+    alignContent:'center'
+  }
 });

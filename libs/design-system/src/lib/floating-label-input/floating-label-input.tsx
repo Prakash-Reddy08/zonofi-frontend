@@ -107,7 +107,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
       >
         <View
           style={{
-            width: '100%',
+            width: wp('80%'),
             flexDirection: 'row',
             borderRadius: 10,
             justifyContent: 'space-between',
@@ -167,7 +167,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
       {errors.length > 0 && (
         <Text
           style={[
-            styles.textFontStyle,
+            styles.textFontStyle,{paddingTop:hp('3%')},
             { color: colors.zono50OpacityWhite.color },
           ]}
         >
