@@ -38,15 +38,17 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
 
   return (
     <View style={styles.cardStyle}>
-      <GradientText text={workSpaceDetails.data?.spaceName}/>
+      <GradientText text={workSpaceDetails.data?.spaceName} />
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>
             {workSpaceDetails.data?.businessDetails.mobile}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            {`${workSpaceDetails.data?.address?.apartment}, ${workSpaceDetails.data?.address?.neighborhood}, ${workSpaceDetails.data?.address?.city},
-            ${workSpaceDetails.data?.address?.state}, ${workSpaceDetails.data?.address?.postcode} `}
+            {`${workSpaceDetails.data?.address?.apartment}, ${workSpaceDetails.data?.address?.neighborhood}, ${workSpaceDetails.data?.address?.city},`}
+          </Text>
+          <Text style={[styles.fontStyle, styles.businessDetails]}>
+            {`${workSpaceDetails.data?.address?.state}, ${workSpaceDetails.data?.address?.postcode} `}
           </Text>
         </View>
         <View style={styles.buttonViewStyle}>
@@ -56,6 +58,7 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
             onPress={() => console.log('edit')}
             style={styles.editButtonStyle}
             textStyle={styles.editButtonTextStyle}
+            fontSize={12}
           />
         </View>
       </View>
@@ -98,7 +101,7 @@ const styles = StyleSheet.create({
   infoViewStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingVertical: hp('1%'),
+    paddingBottom: hp('1%'),
   },
   detailsViewStyle: { flexDirection: 'column', width: wp('60%') },
   buttonViewStyle: {

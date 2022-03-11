@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
+import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -29,21 +30,40 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
           <TouchableOpacity
             onPress={() => switchTabs(value.tabName)}
             key={index}
-            style={styles.container}
           >
             {value.selected ? (
-              <Text style={styles.headingSelected}>
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  styles.headingTextWeb,
+                  styles.headingSelected,
+                  isWeb() && { lineHeight: hp('5%') },
+                ]}
+              >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             ) : value.badge ? (
               <View style={styles.tabStyle}>
-                <Text style={styles.headingTextStyle}>
+                <Text
+                  style={[
+                    styles.headingTextStyle,
+                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                  ]}
+                >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
                 <View style={styles.circle} />
               </View>
             ) : (
-              <Text style={styles.headingTextStyle}>
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                  {
+                    width: wp('21%'),
+                  },
+                ]}
+              >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             )}
@@ -56,47 +76,50 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
 
 const styles = StyleSheet.create({
   headingStyle: {
-    backgroundColor: colors.cardBackgrounds.darkgrey,
-    justifyContent: 'space-between',
     flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    backgroundColor: colors.cardBackgrounds.darkgrey,
     borderRadius: 10,
     marginBottom: hp('3%'),
     alignItems: 'center',
-    paddingHorizontal: wp('1%'),
-  },
-  container: {
-    width: wp('25%'),
-    flex: 1,
-    // paddingVertical: hp('1%'),
   },
   headingTextStyle: {
     textAlign: 'center',
-    color: colors.zonoWhite.opacity50,
-    fontSize: 12,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    lineHeight: hp('5%'),
+    color: colors.zonoWhite.color,
   },
-  headingSelected: {
-    letterSpacing: 2,
-    // paddingVertical: hp('1%'),
+  headingTextWeb: {
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    color: colors.zonoWhite.color,
+    lineHeight: hp('7%'),
+  },
+  headingTextNative: {
+    lineHeight: hp('5.5%'),
+    fontSize: 12,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
+  },
+  headingSelected: {
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
     lineHeight: hp('4%'),
+    width: wp('21%'),
   },
   circle: {
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-    marginTop: hp('1.5%'),
+    alignSelf: 'center',
+    marginTop: hp('-1.5%'),
+    marginLeft: wp('0.2%'),
   },
-  tabStyle: { flexDirection: 'row', justifyContent: 'center' },
+  tabStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    width: wp('21%'),
+  },
 });
 
 export default HeadingTabs;

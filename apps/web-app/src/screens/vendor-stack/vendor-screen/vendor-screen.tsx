@@ -25,13 +25,14 @@ export const VendorScreen: React.FC = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
   return (
-    <ScrollView contentContainerStyle={{ height: hp(100) }}>
-      <LinearGradient
-        colors={[
-          colors.blackLinearGradient.firstcolor,
-          colors.blackLinearGradient.secondcolor,
-        ]}
-        style={{ alignItems: 'center', minHeight: hp(100) }}
+    <LinearGradient
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+    >
+      <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard
@@ -44,7 +45,7 @@ export const VendorScreen: React.FC = () => {
             navigateToInvoiceScreen(invoiceId);
           }}
         />
-      </LinearGradient>
-    </ScrollView>
+      </ScrollView>
+    </LinearGradient>
   );
 };
