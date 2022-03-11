@@ -13,17 +13,19 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { getLastLinkClicked, getOtp, store } from '@zonofi/store';
-import { WEBROUTES } from '@zonofi/helpers';
+import { WEBROUTES, searchParams as sp } from '@zonofi/helpers';
 
 interface OtpScreenProps {}
 
 export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const params = useParams();
+  const [searchParams] = useSearchParams()
   const navigate = useNavigate();
   const [otpCode, setOtpCode] = React.useState('')
   const { mobileNumber } = params;
   const otp = getOtp(store.getState());
   const lastLinkedClicked = getLastLinkClicked(store.getState());
+  const isInvited = searchParams.get(sp.INVITED_CHECK)
   const navigateToLoginScreen = () => {
     navigate(WEBROUTES.LOGIN_SCREEN);
   };
@@ -63,6 +65,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
           navigateToLoginScreen();
         }}
         otpCode={otpCode}
+        isInvited={isInvited}
         navigateToVendorInvoiceListOrHomeScreen={() => {
           navigateToVendorInvoiceListOrHomeScreen();
         }}

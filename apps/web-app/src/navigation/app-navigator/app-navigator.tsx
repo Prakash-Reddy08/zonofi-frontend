@@ -26,7 +26,9 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={WEBROUTES.LOGIN_SCREEN} element={<LoginScreen />} />
+        <Route path={WEBROUTES.LOGIN_SCREEN} element={<LoginScreen />} >
+        <Route path=":mobileNumber" element={<LoginScreen />} />
+        </Route>
         <Route path={WEBROUTES.OTP_SCREEN} element={<OtpScreen />}>
           <Route path=":mobileNumber" element={<OtpScreen />} />
         </Route>
