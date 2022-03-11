@@ -1,10 +1,13 @@
 import { LoginForm } from '@zonofi/auth-stack';
 import { colors, FadeInView, ZonoLogo } from '@zonofi/design-system';
-import { WEBROUTES } from '@zonofi/helpers';
+import { searchParams, WEBROUTES } from '@zonofi/helpers';
 import {
   getIsAuthenticated,
   store,
   updateLastlinkClicked,
+  getLastLinkClicked,
+  getUserData,
+  logOut,
 } from '@zonofi/store';
 import {
   useGetCustomerInviteDeatilsQuery,
@@ -34,8 +37,11 @@ export const CustomerInviteLoadingScreen: React.FC<
   const { inviteId } = params;
   const isAuthenticated = getIsAuthenticated(store.getState());
   const [getSellerData, sellerData] = useLazyGetCustomerInviteDeatilsQuery();
+  const lastLinkedClicked = getLastLinkClicked(store.getState());
+  const userData = getUserData(store.getState());
+  const storeInviteId = lastLinkedClicked.inviteId;
 
-  useEffect(() => {
+  const invitedUserOperations = (inviteId: string | undefined) => {
     if (inviteId) {
       getSellerData(inviteId);
       dispatch(
@@ -45,22 +51,51 @@ export const CustomerInviteLoadingScreen: React.FC<
         })
       );
     }
-  }, [inviteId]);
+  };
 
-  const navigateToLoginScreen = () => {
-    navigate(`${WEBROUTES.LOGIN_SCREEN}`);
+  useEffect(() => {
+    if (storeInviteId) {
+      if (inviteId) {
+        if (inviteId !== storeInviteId) {
+          dispatch(logOut());
+          invitedUserOperations(inviteId)
+        }else{
+          invitedUserOperations(inviteId)
+        }
+      }
+    } else {
+      invitedUserOperations(inviteId)
+    }
+  }, [inviteId, storeInviteId]);
+
+  const navigateToAuthScreen = (phoneNumber: string | undefined) => {
+    if (phoneNumber) {
+      const updatePhoneNumber = phoneNumber.replace('091','')
+      navigate(`${WEBROUTES.OTP_SCREEN}/${updatePhoneNumber}?${searchParams.INVITED_CHECK}=${true}`);
+    } else {
+      navigate(`${WEBROUTES.LOGIN_SCREEN}`);
+    }
   };
 
   const navigateToVendorScreen = () => {
-    navigate(WEBROUTES.VENDOR_SCREEN)
-  }
+    navigate(WEBROUTES.VENDOR_SCREEN);
+  };
 
   const checkAuth = () => {
+    console.log(sellerData);
     if (sellerData.isSuccess && sellerData.data) {
       if (isAuthenticated) {
+        // const phoneNumber = sellerData.data.buyer?.phone;
+        // const userMobileNumber = userData.mobile;
+        // if (phoneNumber === userMobileNumber) {
+        //   navigateToVendorScreen();
+        // } else {
+        //   dispatch(logOut());
+        // }
         navigateToVendorScreen()
       } else {
-        navigateToLoginScreen();
+        const phoneNumber = sellerData.data.buyer?.phone;
+        navigateToAuthScreen(phoneNumber);
       }
     } else if (!sellerData.isUninitialized && sellerData.isError) {
       //navigate to some error screen -todo
