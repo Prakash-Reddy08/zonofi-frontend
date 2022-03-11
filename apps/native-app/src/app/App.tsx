@@ -1,63 +1,18 @@
 /* eslint-disable jsx-a11y/accessible-emoji */
 import React, { useRef, useState } from 'react';
-import {
-  SafeAreaView,
-  StyleSheet,
-  ScrollView,
-  View,
-  Text,
-  StatusBar,
-  TouchableOpacity,
-  useWindowDimensions,
-} from 'react-native';
+import { StyleSheet, ScrollView, useWindowDimensions } from 'react-native';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 // @ts-ignore
-import openURLInBrowser from 'react-native/Libraries/Core/Devtools/openURLInBrowser';
 
-import Checkmark from './icons/checkmark.svg';
-import Book from './icons/book.svg';
-import ChevronRight from './icons/chevron-right.svg';
-import Blog from './icons/blog.svg';
-import Courses from './icons/courses.svg';
-import YouTube from './icons/youtube.svg';
-import Pointer from './icons/pointer.svg';
-import VSCode from './icons/vscode.svg';
-import NxCloud from './icons/nx-cloud.svg';
-import GitHub from './icons/github.svg';
-import Terminal from './icons/terminal.svg';
-import Heart from './icons/heart.svg';
-import ZIcon from '../assets/svgs/z_icon.svg';
-import ZIconLogo from '../assets/svgs/zonofi_small_logo.svg';
-import {
-  ButtonVariants,
-  colors,
-  Button,
-  ZlabelInput,
-  LinearGradientCard,
-  fontConfig,
-} from '@zonofi/design-system';
-import {
-  InputKeyboardType,
-  mobileNumberValidate,
-  onlyDigits,
-  Strings,
-  valueRequired,
-} from '@zonofi/helpers';
+import { colors, fontConfig } from '@zonofi/design-system';
+import { Strings } from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { LoginCard, RewardLinearGradientCard } from '@zonofi/auth-stack';
 import { RootNavigator } from '../navigation';
-import { store, persistor, userApi, cacheKeys } from '@zonofi/store';
-import { createStore } from '@reduxjs/toolkit';
-import {
-  AddBankDetailsScreen,
-  PaymentSuccessScreen,
-  VendorPaymentScreen,
-} from '../screens';
-import { LoginScreen, InvoiceScreen, VendorScreen } from '../screens';
+import { store, persistor } from '@zonofi/store';
 
 const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
@@ -90,8 +45,7 @@ const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        {/* <RootNavigator /> */}
-        <AddBankDetailsScreen navigation={undefined} route={undefined} />
+        <RootNavigator />
       </PersistGate>
     </Provider>
   );

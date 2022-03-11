@@ -81,16 +81,18 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
-                <Text style={styles.outstandingTextStyle}>
-                  {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-                </Text>
-                <Text style={styles.outstandingBalanceStyle}>
-                  {Strings.RUPEE_SIGN}
-                  {partyAccountData?.data?.outStandingBalance}
-                </Text>
+                <View>
+                  <Text style={styles.outstandingTextStyle}>
+                    {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                  </Text>
+                  <Text style={styles.outstandingBalanceStyle}>
+                    {Strings.RUPEE_SIGN}
+                    {partyAccountData?.data?.outStandingBalance}
+                  </Text>
+                </View>
                 <Text style={styles.messageStyle}>
-                  Unlock {partyAccountData?.data?.outStandingBalance} coins with
-                  above payment.
+                  Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
+                  coins with above payment.
                 </Text>
               </View>
               <View style={styles.columnRight}>
@@ -111,12 +113,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       colors.teritiaryButtonBackgroundColor.firstcolor,
                       colors.teritiaryButtonBackgroundColor.secondcolor,
                     ]}
-                    textStyle={styles.buttonTextStyle}
                     onPress={() => {
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}
                     style={styles.buttonStyle}
+                    fontSize={12}
                   />
                 </View>
               </View>
@@ -152,6 +154,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     fontSize: 25,
+    paddingTop: hp('1.5%'),
   },
   messageStyle: {
     color: colors.zonoWhite.color,
@@ -170,6 +173,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: 'red',
     textAlign: 'right',
+    paddingTop: hp('1%'),
   },
   messageTextStyle: {
     color: colors.zonoWhite.color,
@@ -179,20 +183,24 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
-    fontSize: 12,
-    paddingLeft: wp('1.5'),
-    paddingRight: wp('1.5'),
   },
-  buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {
-    paddingTop: hp('2%'),
-    alignSelf: 'flex-end',
+    marginBottom: hp('-1%'),
   },
-  sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
-  columnLeft: { flexDirection: 'column', width: wp('50%') },
+  sectionStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  columnLeft: {
+    flexDirection: 'column',
+    width: wp('50%'),
+    justifyContent: 'space-between',
+  },
   columnRight: {
     flexDirection: 'column',
     alignContent: 'flex-end',
+    width: wp('32%'),
+    justifyContent: 'space-between',
   },
   overdueSectionStyle: { paddingVertical: hp('2%') },
 });

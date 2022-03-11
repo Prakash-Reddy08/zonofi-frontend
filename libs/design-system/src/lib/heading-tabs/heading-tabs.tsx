@@ -29,10 +29,9 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
           <TouchableOpacity
             onPress={() => switchTabs(value.tabName)}
             key={index}
-            style={styles.container}
           >
             {value.selected ? (
-              <Text style={styles.headingSelected}>
+              <Text style={[styles.headingTextStyle, styles.headingSelected]}>
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             ) : value.badge ? (
@@ -43,7 +42,14 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                 <View style={styles.circle} />
               </View>
             ) : (
-              <Text style={styles.headingTextStyle}>
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  {
+                    width: wp('21%'),
+                  },
+                ]}
+              >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             )}
@@ -56,47 +62,42 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
 
 const styles = StyleSheet.create({
   headingStyle: {
-    backgroundColor: colors.cardBackgrounds.darkgrey,
-    justifyContent: 'space-between',
     flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    backgroundColor: colors.cardBackgrounds.darkgrey,
     borderRadius: 10,
     marginBottom: hp('3%'),
     alignItems: 'center',
-    paddingHorizontal: wp('1%'),
-  },
-  container: {
-    width: wp('25%'),
-    flex: 1,
-    // paddingVertical: hp('1%'),
   },
   headingTextStyle: {
     textAlign: 'center',
-    color: colors.zonoWhite.opacity50,
-    fontSize: 12,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    lineHeight: hp('5%'),
-  },
-  headingSelected: {
-    letterSpacing: 2,
-    // paddingVertical: hp('1%'),
+    lineHeight: hp('7%'),
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     color: colors.zonoWhite.color,
+  },
+  headingSelected: {
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
-    lineHeight: hp('4%'),
+    lineHeight: hp('5%'),
+    width: wp('21%'),
   },
   circle: {
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-    marginTop: hp('1.5%'),
+    alignSelf: 'center',
+    marginTop: hp('-1.5%'),
+    marginLeft: wp('0.2%'),
   },
-  tabStyle: { flexDirection: 'row', justifyContent: 'center' },
+  tabStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    width: wp('21%'),
+  },
 });
 
 export default HeadingTabs;
