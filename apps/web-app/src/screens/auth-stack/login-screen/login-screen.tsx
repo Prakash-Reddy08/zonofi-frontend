@@ -2,6 +2,7 @@ import { LoginForm } from '@zonofi/auth-stack';
 import { colors, ZonoLogo } from '@zonofi/design-system';
 import { WEBROUTES } from '@zonofi/helpers';
 import React from 'react';
+import { ScrollView } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   heightPercentageToDP as hp,
@@ -22,6 +23,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
     navigate(`${WEBROUTES.OTP_LOCK_SCREEN}`)
   }
   return (
+    
     <LinearGradient
       colors={[
         colors.blackLinearGradient.firstcolor,
@@ -29,6 +31,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
+      <ScrollView>
       <ZonoLogo align="column" />
       <LoginForm
         navigateToOtpScreen={(otp, mobileNumber) => {
@@ -36,6 +39,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
         }}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
+      </ScrollView>
     </LinearGradient>
   );
 };
