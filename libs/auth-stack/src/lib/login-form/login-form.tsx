@@ -47,13 +47,18 @@ export const LoginForm: React.FC<LoginFormProps> = ({
     if (response) {
       if(!response.isLoading){
         if (response.isSuccess && response.data) {
-          if (!_.isUndefined(response.data.otp)) {
-            if (otp === response.data.otp.toString()) {
-              navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
-            }
-          } else {
+          if(response.data.attemptsLeft === 0){
             navigateToOtpLockScreen();
+          }else{
+            if (!_.isUndefined(response.data.otp)) {
+              if (otp === response.data.otp.toString()) {
+                navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+              }
+            } else {
+              navigateToOtpLockScreen();
+            }
           }
+          
         }
       }
     }

@@ -28,6 +28,9 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     });
   };
 
+  const navigateToOtpLockScreen = () => {
+    navigation.navigate('OneTimePasswordLockScreen');
+  };
   return (
     <LinearGradient
       colors={[
@@ -50,6 +53,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           navigateToOtpScreen={(otp, mobileNumber) =>
             navigateToOtpScreen(otp, mobileNumber)
           }
+          navigateToOtpLockScreen={navigateToOtpLockScreen}
         />
       </ScrollView>
     </LinearGradient>
