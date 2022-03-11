@@ -21,30 +21,32 @@ import {
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
-import {PayNowButton} from  '@zonofi/payment-stack';
+import { PayNowButton } from '@zonofi/payment-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 export const InvoiceScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const params = useParams();
   const { invoiceId } = params;
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', height: hp('100%'), width: width }}
-    >
-      <ScrollView
-        contentContainerStyle={[styles.scrollContainer, { width: width }]}
+    <ScrollView contentContainerStyle={{ height: hp(100) }}>
+      <LinearGradient
+        colors={[
+          colors.blackLinearGradient.firstcolor,
+          colors.blackLinearGradient.secondcolor,
+        ]}
+        style={{ alignItems: 'center', minHeight: hp(100) }}
       >
         <View>
           <InvoiceCard invoiceId={invoiceId} />
@@ -53,8 +55,8 @@ export const InvoiceScreen: React.FC = () => {
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
-      </ScrollView>
-    </LinearGradient>
+      </LinearGradient>
+    </ScrollView>
   );
 };
 

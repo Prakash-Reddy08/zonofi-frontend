@@ -69,7 +69,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 {Strings.INVOICE_NUMBER}
               </Text>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {invoiceData?.id}
+                {invoiceData?.docNumber}
               </Text>
             </View>
             <View style={styles.alignment}>
