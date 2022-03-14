@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleProp, ViewStyle, StyleSheet, ViewProps } from 'react-native';
-import ShimmerPlaceHolder from 'react-native-shimmer-placeholder' 
+// import ShimmerPlaceHolder from 'react-native-shimmer-placeholder' 
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
 import {
   widthPercentageToDP as wp,
@@ -33,14 +33,14 @@ export const Shimmer_PlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
      }) => {
   const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   return (
-    <ShimmerPlaceHolder 
+    <ShimmerPlaceholder 
     style={style}
     visible={visible}
     duration={duration}
-
+    shimmerColors={shimmerColors}
     >
       {children}
-    </ShimmerPlaceHolder>
+    </ShimmerPlaceholder>
   );
 };
 
