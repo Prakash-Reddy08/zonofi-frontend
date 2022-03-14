@@ -3,6 +3,7 @@ import {
   colors,
   fontConfig,
   Button,
+  ToastComponent,
 } from '@zonofi/design-system';
 import { ErrorVariants, OtpStatus, Strings, WEBROUTES } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -33,13 +34,12 @@ import {
 import _ from 'lodash';
 import OtpInput from 'react-otp-input';
 import OTPInputView from '@twotalltotems/react-native-otp-input';
-import OneTimePasswordToast from '../one-time-password-toast/one-time-password-toast';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
   otpCode: string;
-  isInvited: string | null
+  isInvited: string | null;
   navigateToLoginScreen: () => void;
   navigateToVendorInvoiceListOrHomeScreen?: () => void;
   navigateToOtpLockScreen: () => void;
@@ -54,7 +54,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   navigateToLoginScreen,
   navigateToVendorInvoiceListOrHomeScreen,
   navigateToOtpLockScreen,
-  isInvited
+  isInvited,
 }) => {
   const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
@@ -99,7 +99,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             navigateToVendorInvoiceListOrHomeScreen();
         }
       } else if (userData.isError) {
-
         //@ts-ignore
         if (userData.error.status === 422) {
           //@ts-ignore
@@ -140,15 +139,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   };
 
   const sendOtpInputForInvitedNumbers = () => {
-    sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false});
-  }
+    sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false });
+  };
 
   useEffect(() => {
-     if(isInvited){
-       sendOtpInputForInvitedNumbers()
-     }
-  }, [mobileNumber,isInvited])
-  
+    if (isInvited) {
+      sendOtpInputForInvitedNumbers();
+    }
+  }, [mobileNumber, isInvited]);
 
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
@@ -161,6 +159,34 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
     const numbers = code.match(/\d+/g);
     const validCode = Array.isArray(numbers) ? numbers.join('') : '';
     return validCode;
+  };
+
+  const variantToContent = (variant: string) => {
+    switch (variant) {
+      case ErrorVariants.DANGER:
+        return {
+          headerText: OtpStatus.INCORRECT_OTP,
+          bodyText: Strings.INCORRECT_OTP_ENTERED,
+        };
+      case ErrorVariants.SUCCESS:
+        return {
+          headerText: OtpStatus.OTP_RESENT,
+          bodyText: Strings.NEW_OTP_GENERATED,
+        };
+      case ErrorVariants.WARNING:
+        return {
+          headerText: OtpStatus.WARNING_OTP,
+          bodyText: Strings.ATTEMPTS_REMAINING.replace(
+            'x',
+            otpAttempts.toString()
+          ),
+        };
+      default:
+        return {
+          headerText: OtpStatus.OTP_RESENT,
+          bodyText: Strings.NEW_OTP_GENERATED,
+        };
+    }
   };
 
   return (
@@ -215,36 +241,34 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             )}
           />
 
-          {
-            resendCodeEnabled ? (
-              <TouchableOpacity
-                onPress={() => {
-                  setResendCodeEnabled(false);
-                  resendOTPInput();
+          {resendCodeEnabled ? (
+            <TouchableOpacity
+              onPress={() => {
+                setResendCodeEnabled(false);
+                resendOTPInput();
+              }}
+            >
+              <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
+            </TouchableOpacity>
+          ) : (
+            <View>
+              <CountDown
+                until={THREE_MINUTES}
+                digitStyle={styles.digitBackgroundStyle}
+                digitTxtStyle={styles.digitTextStyle}
+                onFinish={() => {
+                  setResendCodeEnabled(true);
+                  setCode('');
                 }}
-              >
-                <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
-              </TouchableOpacity>
-            ) : (
-              <View>
-                <CountDown
-                  until={THREE_MINUTES}
-                  digitStyle={styles.digitBackgroundStyle}
-                  digitTxtStyle={styles.digitTextStyle}
-                  onFinish={() => {
-                    setResendCodeEnabled(true);
-                    setCode('');
-                  }}
-                  separatorStyle={styles.seperatorStyle}
-                  timeToShow={['M', 'S']}
-                  showSeparator
-                  timeLabels={{ m: '', s: '' }}
-                />
+                separatorStyle={styles.seperatorStyle}
+                timeToShow={['M', 'S']}
+                showSeparator
+                timeLabels={{ m: '', s: '' }}
+              />
 
-                <Text style={styles.expireText}>{Strings.OTP_WILL_EXPIRE}</Text>
-              </View>
-            )
-          }
+              <Text style={styles.expireText}>{Strings.OTP_WILL_EXPIRE}</Text>
+            </View>
+          )}
         </View>
       </View>
       <View style={styles.buttonContainer}>
@@ -275,14 +299,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
         />
       </View>
       {
-        <OneTimePasswordToast
-          openToast={openToast}
-          attempts={otpAttempts}
-          variant={error}
+        <ToastComponent
+          bodyText={variantToContent(error).bodyText}
+          headerText={variantToContent(error).headerText}
           dismiss={() => {
             setOpenToast(false);
           }}
-          delay={10000}
+          trigger={openToast}
+          variant={error}
         />
       }
     </View>
