@@ -16,11 +16,17 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
 import Shimmer_PlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
-import ShimmerPlaceholder, { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient from 'react-native-linear-gradient';
+
+// import ShimmerPlaceholder, { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+// import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
+// export enum listItemVariant {
+//   shimmer_effect = 'shimmer_effect',
+// }
 export interface ListItemProps {
+  // variant?:'shimmer_effect',
+  // canView?:boolean,
   date: string;
   amount: string;
   due: string;
@@ -33,7 +39,7 @@ export interface ListItemProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
 }
 
-export const ListItem: React.FC<ListItemProps> = ({
+export const ListInvoiceItem: React.FC<ListItemProps> = ({
   date,
   amount,
   due,
@@ -45,7 +51,6 @@ export const ListItem: React.FC<ListItemProps> = ({
   invoiceId,
   navigateToInvoiceScreen,
 }) => {
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   return (
     <>
       <TouchableOpacity
@@ -53,33 +58,82 @@ export const ListItem: React.FC<ListItemProps> = ({
         style={styles.itemStyle}
       >
         <View>
-          {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
-          <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
-          </ShimmerPlaceholder>
-          {/* </Shimmer_PlaceHolder> */}
-          {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}}> */}
-          <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-          </ShimmerPlaceholder>
-          {/* </Shimmer_PlaceHolder> */}
         </View>
         <View>
-        {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}}> */}
-        <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-          </ShimmerPlaceholder>
-          {/* </Shimmer_PlaceHolder> */}
-          {/* <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1%'),marginBottom:5}}> */}
-          <ShimmerPlaceholder style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
-          </ShimmerPlaceholder>
-          {/* </Shimmer_PlaceHolder> */}
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
     </>
   );
+};
+export const ListItem: React.FC<ListItemProps> = ({
+  // variant,
+  // canView,
+  date,
+  amount,
+  due,
+  zcoins,
+  dateStyle,
+  amountStyle,
+  dueStyle,
+  zcoinsStyle,
+  invoiceId,
+  navigateToInvoiceScreen,
+}) => {
+  // const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
+  // switch (variant) {
+  //   case listItemVariant.shimmer_effect:
+  
+        return (
+        <>
+          <TouchableOpacity
+            onPress={() => navigateToInvoiceScreen(invoiceId)}
+            style={styles.itemStyle}
+          >
+            <View>
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
+              <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+              </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} >
+              <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+              </Shimmer_PlaceHolder>
+            </View>
+            <View>
+            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
+              <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+              </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}} >
+              <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+              </Shimmer_PlaceHolder>
+            </View>
+          </TouchableOpacity>
+          <View style={styles.HDivider} />
+        </>
+    );
+  //   default:
+  //     return(
+  //     <>
+  //     <TouchableOpacity
+  //       onPress={() => navigateToInvoiceScreen(invoiceId)}
+  //       style={styles.itemStyle}
+  //     >
+  //       <View>
+  //         <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+  //         <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+  //       </View>
+  //       <View>
+  //         <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+  //         <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+  //       </View>
+  //     </TouchableOpacity>
+  //     <View style={styles.HDivider} />
+  //   </>
+  //   );
+  // }
 };
 
 const styles = StyleSheet.create({
@@ -127,7 +181,10 @@ const styles = StyleSheet.create({
     // width:wp('83.5%'),
     height: hp('1%'),
     marginBottom:6
-  }
+  },
+  listShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')},
+  dueShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')},
+  zcoinShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}
 });
 
 export default ListItem;

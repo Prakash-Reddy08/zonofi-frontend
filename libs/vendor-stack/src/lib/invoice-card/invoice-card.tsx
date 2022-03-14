@@ -1,4 +1,4 @@
-import { ZCard, GradientText, colors, fontConfig } from '@zonofi/design-system';
+import { ZCard, GradientText, colors, fontConfig, Shimmer_PlaceHolder } from '@zonofi/design-system';
 import { Strings, formatDate } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
@@ -25,7 +25,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const [invoiceData, setInvoiceData] = useState<Invoice>();
   const custInviteData = getCustomerInvite(store.getState());
   const dispatch = useDispatch();
-
+  const [canViewVendorInvoiceData, setCanViewVendorInvoiceData] =useState(false);
   useEffect(() => {
     if (invoiceId) {
       getInvoiceRequest(invoiceId);
@@ -35,79 +35,105 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   useEffect(() => {
     if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
       setInvoiceData(getInvoiceResponse?.data);
+      setCanViewVendorInvoiceData(true);
       if (custInviteData?.seller && custInviteData?.buyer) {
-        dispatch(
-          updatePaymentDetails({
-            amountToPay: Number(
-              Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
-            ),
-            sellerDetails: {
-              id: custInviteData?.seller?.workspaceId,
-              name: custInviteData?.seller?.name,
-            },
-            buyerDetails: {
-              id: custInviteData?.buyer?.workspaceId,
-              name: custInviteData?.buyer?.name,
-            },
-            inviteId: custInviteData?.inviteId,
-          })
-        );
+        setTimeout(()=>{
+          dispatch(
+            updatePaymentDetails({
+              amountToPay: Number(
+                Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
+              ),
+              sellerDetails: {
+                id: custInviteData?.seller?.workspaceId!,
+                name: custInviteData?.seller?.name!,
+              },
+              buyerDetails: {
+                id: custInviteData?.buyer?.workspaceId!,
+                name: custInviteData?.buyer?.name!,
+              },
+              inviteId: custInviteData?.inviteId,
+            })
+          );
+        },4000);
+
       }
     }
   }, [getInvoiceResponse]);
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
+        <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
         <GradientText text={custInviteData?.seller?.name} />
+        </Shimmer_PlaceHolder>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
             <View style={styles.alignment}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.INVOICE_NUMBER}
               </Text>
+              </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {invoiceData?.id}
+                {invoiceData?.docNumber}
               </Text>
+              </Shimmer_PlaceHolder>
             </View>
             <View style={styles.alignment}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.AMOUNT}
               </Text>
+              </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
               </Text>
+              </Shimmer_PlaceHolder>
             </View>
           </View>
 
           <View style={styles.columnTwo}>
             <View style={styles.alignment}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DATE}
               </Text>
+              </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {formatDate(invoiceData?.invoiceDate!)}
               </Text>
+              </Shimmer_PlaceHolder>
             </View>
             <View style={styles.alignment}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DUE_DATE}
               </Text>
+              </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> 
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {formatDate(invoiceData?.dueDate!)}
               </Text>
+              </Shimmer_PlaceHolder>
             </View>
           </View>
         </View>
         <View style={styles.alignment}>
+        <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.fontStyle, styles.invoiceNumber]}>
             {Strings.DESCRIPTION}
           </Text>
+          </Shimmer_PlaceHolder>
+          <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.valueFontStyle, styles.valueColors]}>
             You have purchased electrical items for John’s house
           </Text>
+          </Shimmer_PlaceHolder>
         </View>
       </View>
     </View>

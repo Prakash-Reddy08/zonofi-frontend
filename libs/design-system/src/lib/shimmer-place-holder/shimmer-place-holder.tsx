@@ -17,6 +17,7 @@ export interface ShimmerPlaceHolderProps {
   duration?: number;
   width?:number;
   shimmerStyle?:StyleProp<ViewStyle>;
+  contentStyle?:StyleProp<ViewStyle>;
   shimmerColors?:string[];
   childrenContainerProps?:ViewProps;
 }
@@ -29,7 +30,8 @@ export const Shimmer_PlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
      duration,
      width,
      shimmerStyle,
-     shimmerColors
+     shimmerColors,
+     contentStyle
      }) => {
   const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   return (
@@ -38,6 +40,8 @@ export const Shimmer_PlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
     visible={visible}
     duration={duration}
     shimmerColors={shimmerColors}
+    shimmerStyle={shimmerStyle}
+    contentStyle={contentStyle}
     >
       {children}
     </ShimmerPlaceholder>

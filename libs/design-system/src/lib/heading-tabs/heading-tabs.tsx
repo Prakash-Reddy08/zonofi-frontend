@@ -8,8 +8,9 @@ import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 // import { Shimmer_PlaceHolder } from '@zonofi/design-system';
-import ShimmerPlaceholder,{ createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import LinearGradient  from 'react-native-linear-gradient';
+// import ShimmerPlaceholder,{ createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+// import LinearGradient  from 'react-native-linear-gradient';
+import { Shimmer_PlaceHolder } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -25,7 +26,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
 }) => {
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
+  // const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
@@ -36,30 +37,32 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
             style={styles.container}
           >
             {value.selected ? (
-              //  <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
-              <ShimmerPlaceholder  stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+               <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              {/* <ShimmerPlaceholder  stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
               <Text style={styles.headingSelected}>
                 {value.tabName.toLocaleUpperCase()}
               </Text>
-              </ShimmerPlaceholder>
-              // </Shimmer_PlaceHolder>
+              {/* </ShimmerPlaceholder> */}
+              </Shimmer_PlaceHolder>
             ) : value.badge ? (
               <View style={styles.tabStyle}>
-                {/* <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
-                <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+                <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+                {/* <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
                 <Text style={styles.headingTextStyle}>
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
-                </ShimmerPlaceholder>
-                {/* </Shimmer_PlaceHolder> */}
+                {/* </ShimmerPlaceholder> */}
+                </Shimmer_PlaceHolder>
                 <View style={styles.circle} />
               </View>
             ) : (
-              <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              // <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={styles.headingTextStyle}>
                 {value.tabName.toLocaleUpperCase()}
               </Text>
-              </ShimmerPlaceholder>
+              {/* // </ShimmerPlaceholder> */}
+              </Shimmer_PlaceHolder>
             )}
           </TouchableOpacity>
         );
