@@ -9,7 +9,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { persistor, store } from '@zonofi/store';
+import { getCustomerInvite, persistor, store } from '@zonofi/store';
 import {
   Button,
   ButtonVariants,
@@ -38,6 +38,7 @@ import {
 export const InvoiceScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const params = useParams();
+  const customerInviteData = getCustomerInvite(store.getState());
   const { invoiceId } = params;
   return (
     <ScrollView contentContainerStyle={{ height: hp(100) }}>
@@ -51,7 +52,10 @@ export const InvoiceScreen: React.FC = () => {
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
-        <OutstandingPaymentCard variant={CardVariant.without_button} />
+        <OutstandingPaymentCard 
+        buyerWorkspaceId={customerInviteData.buyer?.workspaceId}
+        sellerWorkspaceId={customerInviteData.seller?.workspaceId}
+        variant={CardVariant.without_button} />
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>

@@ -41,7 +41,7 @@ export const userApi = zonoApi.injectEndpoints({
       query: (args) => {
         const { mobileNumber, otp } = args;
         return {
-          url: 'verifyotp',
+          url: 'buyer/verifyotp',
           body: { mobile: mobileNumber, otp: otp },
           method: 'POST',
         };

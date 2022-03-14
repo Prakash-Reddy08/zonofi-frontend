@@ -20,9 +20,9 @@ export interface UserauthState {
   userData: UserAuthResponse;
   isAuthenticated: boolean;
   error: string;
-  token:string;
-  refreshToken:string
-  otp?:string
+  token: string;
+  refreshToken: string;
+  otp?: string;
 }
 
 export const userauthAdapter = createEntityAdapter<UserAuthResponse>({
@@ -50,6 +50,22 @@ export const initialUserauthState: UserauthState = {
     systemLastName: '',
     token: '',
     userType: '',
+    workspaceExists: false,
+    workspace: {
+      id: '',
+      spaceName: '',
+      location: '',
+      address: '',
+      userId: '',
+      createdDate: '',
+      updatedDate: '',
+      updatedBy: '',
+      profilePic: '',
+      timeZone: 'Asia/Kolkata',
+      defaultCurrencyCode: 'INR',
+      isoLanguageCode: '',
+      isoCountryCode: 'IN',
+    },
   },
   error: '',
   isAuthenticated: false,
@@ -57,31 +73,30 @@ export const initialUserauthState: UserauthState = {
   refreshToken: '',
 };
 
-
 export const userAuthSlice = createSlice({
   name: USERAUTH_FEATURE_KEY,
   initialState: initialUserauthState,
   reducers: {
     onAuthSuccess(state, action: PayloadAction<UserAuthResponse>) {
-      state.userData = action.payload
-      state.token = action.payload.token
-      state.refreshToken = action.payload.refreshToken
-      state.isAuthenticated = true
+      state.userData = action.payload;
+      state.token = action.payload.token;
+      state.refreshToken = action.payload.refreshToken;
+      state.isAuthenticated = true;
     },
-    onRefreshToken(state,action:PayloadAction<UserTokens>) {
-        state.refreshToken = action.payload.refreshToken
-        state.token = action.payload.token
+    onRefreshToken(state, action: PayloadAction<UserTokens>) {
+      state.refreshToken = action.payload.refreshToken;
+      state.token = action.payload.token;
     },
-    logOut(state,action:PayloadAction<void>){
-        // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-        state.isAuthenticated = false,
-        state.userData = initialUserauthState.userData,
-        state.token = ''
-        state.refreshToken = ''
+    logOut(state, action: PayloadAction<void>) {
+      // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      (state.isAuthenticated = false),
+        (state.userData = initialUserauthState.userData),
+        (state.token = '');
+      state.refreshToken = '';
     },
-    saveOtp(state,action:PayloadAction<SendOtpResponse>){
-      state.otp = action.payload.otp.toString()
-    }
+    saveOtp(state, action: PayloadAction<SendOtpResponse>) {
+      state.otp = action.payload.otp.toString();
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -92,27 +107,38 @@ export const userAuthSlice = createSlice({
     );
     builder.addMatcher(
       userApi.endpoints.sendOtp.matchFulfilled,
-      (state,action) => {
-        userAuthSlice.caseReducers.saveOtp(state,action)
+      (state, action) => {
+        userAuthSlice.caseReducers.saveOtp(state, action);
       }
-    )
+    );
   },
 });
 
 export const userauthReducer = userAuthSlice.reducer;
 
-export const {  onAuthSuccess, onRefreshToken,logOut } = userAuthSlice.actions;
-
+export const { onAuthSuccess, onRefreshToken, logOut } = userAuthSlice.actions;
 
 export const getUserauthState = (rootState: RootState): UserauthState =>
   rootState[USERAUTH_FEATURE_KEY];
 
-export const getToken = createSelector(getUserauthState,(state)=> state.token)
+export const getToken = createSelector(
+  getUserauthState,
+  (state) => state.token
+);
 
-export const getRefreshToken = createSelector(getUserauthState,(state) => state.refreshToken)
+export const getRefreshToken = createSelector(
+  getUserauthState,
+  (state) => state.refreshToken
+);
 
-export const getUserData = createSelector(getUserauthState,(state) => state.userData)
+export const getUserData = createSelector(
+  getUserauthState,
+  (state) => state.userData
+);
 
-export const getIsAuthenticated = createSelector(getUserauthState,state => state.isAuthenticated)
+export const getIsAuthenticated = createSelector(
+  getUserauthState,
+  (state) => state.isAuthenticated
+);
 
-export const getOtp = createSelector(getUserauthState,state => state.otp)
+export const getOtp = createSelector(getUserauthState, (state) => state.otp);

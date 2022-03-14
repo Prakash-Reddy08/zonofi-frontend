@@ -23,6 +23,8 @@ import { Button } from '@zonofi/design-system';
 export interface OutstandingPaymentCardProps {
   variant?: 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
+  buyerWorkspaceId: string | undefined
+  sellerWorkspaceId: string | undefined
 }
 
 /* eslint-disable-next-line */
@@ -33,23 +35,24 @@ export enum CardVariant {
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
+  buyerWorkspaceId,
+  sellerWorkspaceId
 }) => {
-  const custInviteData = getCustomerInvite(store.getState());
 
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
   useEffect(() => {
     if (
-      custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
+      buyerWorkspaceId &&
+      sellerWorkspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        buyerWorkspaceId: buyerWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
       });
     }
-  }, [custInviteData]);
+  }, [buyerWorkspaceId,sellerWorkspaceId]);
 
   switch (variant) {
     case CardVariant.without_button:

@@ -23,6 +23,8 @@ import {
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
+  buyerWorkspaceId: string | undefined;
+  sellerWorkspaceId: string | undefined;
 }
 
 const getStatusByType = (Type: string) => {
@@ -52,6 +54,8 @@ export interface HeadingTabsProps {
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
   navigateToInvoiceScreen,
+  buyerWorkspaceId,
+  sellerWorkspaceId,
 }) => {
   const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
@@ -71,8 +75,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     },
   ]);
 
-  const custInviteData = getCustomerInvite(store.getState());
-
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
@@ -87,20 +89,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   }, [getInvoiceResponse]);
 
   useEffect(() => {
-    if (
-      type &&
-      custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
-    ) {
+    if (type && buyerWorkspaceId && sellerWorkspaceId) {
       getInvoiceRequest({
         pageNo: 1,
         pageSize: 20,
         invoiceStatus: getStatusByType(type),
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        buyerWorkspaceId: buyerWorkspaceId,
+        sellerWorkspaceId: sellerWorkspaceId,
       });
     }
-  }, [type]);
+  }, [type, buyerWorkspaceId, sellerWorkspaceId]);
 
   const changeTabs = (selectedValue: string) => {
     setType(selectedValue);

@@ -13,10 +13,12 @@ import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigate = useNavigate();
+  const customerInviteData = getCustomerInvite(store.getState());
 
   const navigateToInvoiceScreen = (invoiceId: string) => {
     navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
@@ -34,16 +36,22 @@ export const VendorScreen: React.FC = () => {
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
-        <VendorInfoCard />
+        <VendorInfoCard 
+        sellerWorkspaceId={customerInviteData.seller?.workspaceId}
+        />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
+          buyerWorkspaceId={customerInviteData.buyer?.workspaceId}
+          sellerWorkspaceId={customerInviteData.seller?.workspaceId}
         />
         <InvoiceList
           navigateToInvoiceScreen={(invoiceId) => {
             navigateToInvoiceScreen(invoiceId);
           }}
+          buyerWorkspaceId={customerInviteData.buyer?.workspaceId}
+          sellerWorkspaceId={customerInviteData.seller?.workspaceId}
         />
       </ScrollView>
     </LinearGradient>
