@@ -32,8 +32,7 @@ export const InvoiceScreen: React.FC = () => {
       style={{ alignItems: 'center', minHeight: hp(100) }}
     >
       <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-        stickyHeaderIndices={[0]}
+        contentContainerStyle={{ height: hp(80), alignItems: 'center' }}
       >
         <Header headerLeft={<BackButton />} />
         <View>

@@ -19,7 +19,6 @@ import {
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import { Strings } from '@zonofi/helpers';
 
-interface InvoiceScreenProps {}
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,
 }) => {

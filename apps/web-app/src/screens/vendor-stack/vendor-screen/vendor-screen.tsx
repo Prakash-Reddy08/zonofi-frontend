@@ -9,6 +9,7 @@ import {
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { CombinedInvoiceList, HomeHeader } from '@zonofi/home-stack';
 
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
@@ -31,11 +32,10 @@ export const VendorScreen: React.FC = () => {
         colors.blackLinearGradient.secondcolor,
       ]}
     >
+      <Header headerLeft={<BackButton />} />
       <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-        stickyHeaderIndices={[0]}
+        contentContainerStyle={{ height: hp(80), alignItems: 'center' }}
       >
-        <Header headerLeft={<BackButton />} />
         <VendorInfoCard />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {

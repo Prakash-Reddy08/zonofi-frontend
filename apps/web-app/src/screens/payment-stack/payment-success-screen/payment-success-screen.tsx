@@ -11,10 +11,12 @@ import {
 } from 'react-native';
 import { persistor, store } from '@zonofi/store';
 import {
+  BackButton,
   Button,
   ButtonVariants,
   colors,
   fontConfig,
+  Header,
   ZonoLogo,
 } from '@zonofi/design-system';
 import {
@@ -28,9 +30,13 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Strings, WEBROUTES } from '@zonofi/helpers';
-import { AddBankAccountCard, DownloadCard, PaymentSuccessCard, TripCard } from '@zonofi/payment-stack';
+import {
+  AddBankAccountCard,
+  DownloadCard,
+  PaymentSuccessCard,
+  TripCard,
+} from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
@@ -38,10 +44,12 @@ interface PaymentSuccessScreenProps {}
 export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const { width } = useWindowDimensions();
   const [searchParams] = useSearchParams();
-  const  order_id  = searchParams.get('order_id');
+  const order_id = searchParams.get('order_id');
   const navigate = useNavigate();
-  const navigateToAddBankAccountScreen = (selectedOption : string) => {
-    navigate(`${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`);
+  const navigateToAddBankAccountScreen = (selectedOption: string) => {
+    navigate(
+      `${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`
+    );
   };
   return (
     <LinearGradient
@@ -51,13 +59,16 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       ]}
       style={{ alignItems: 'center', height: hp('100%'), width: width }}
     >
+      <Header headerLeft={<BackButton />} />
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-      <PaymentSuccessCard paymentId={order_id}/>
-      <AddBankAccountCard navigateToAddBankAccount={navigateToAddBankAccountScreen}/>
-      <DownloadCard/>
-      <TripCard/>
+        <PaymentSuccessCard paymentId={order_id} />
+        <AddBankAccountCard
+          navigateToAddBankAccount={navigateToAddBankAccountScreen}
+        />
+        <DownloadCard />
+        <TripCard />
       </ScrollView>
     </LinearGradient>
   );
