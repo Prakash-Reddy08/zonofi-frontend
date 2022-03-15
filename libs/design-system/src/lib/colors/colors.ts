@@ -39,15 +39,15 @@ export const colors = {
   },
   redLinearGradient: {
     firstRedColor: '#E85B49',
-    secondRedColor: '#CE4837'
+    secondRedColor: '#CE4837',
   },
-  greenLinearGradient:{
+  greenLinearGradient: {
     firstGreenColor: '#00B778',
-    secondGreenColor: '#4BCBA0'
+    secondGreenColor: '#4BCBA0',
   },
-  yellowLinearGradient:{
+  yellowLinearGradient: {
     firstYellowColor: '#D57F35',
-    secondYellowColor: '#E67F26'
+    secondYellowColor: '#E67F26',
   },
   primaryButtonBorderColor: {
     color: '#FFCBCB',
@@ -137,7 +137,7 @@ export const colors = {
   },
   cardColor: {
     color: '#21222B',
-    zcolor:'#292A34'
+    zcolor: '#292A34',
   },
   textLinearGradientColor: {
     firstColor: '#CC3334',
@@ -161,7 +161,7 @@ export const colors = {
     grey2: '#292A34',
     darkerGrey: '#0000004F',
     grey40Opacity: 'rgba(58, 62, 75,0.4)',
-    darkgrey70opacity: 'rgba(24, 26, 33, 0.7)'
+    darkgrey70opacity: 'rgba(24, 26, 33, 0.7)',
   },
   zonoBlack: {
     color: '#000000',
@@ -190,19 +190,28 @@ export const colors = {
   tickColor: {
     green: '#41A784',
   },
-  invoiceColors:{
-    invNumber: '#DBDBDB'
+  invoiceColors: {
+    invNumber: '#DBDBDB',
   },
-  downloadCardColor:{
-    color:'#352567',
-    cashColor:'#D6D6D6',
-    buttonColor:'#17191F'
+  downloadCardColor: {
+    color: '#352567',
+    cashColor: '#D6D6D6',
+    buttonColor: '#17191F',
   },
-  addbankaccountCard:{
-    color:'#252631'
+  addbankaccountCard: {
+    color: '#252631',
   },
   headingColor: {
     color: '#DBDBDB',
-  }
-
+  },
+  headerGradient: {
+    firstColor: '#1C1D25',
+    secondColor: '#1C1D2500',
+  },
+  zCoinsBackground: {
+    color: '#30333E',
+  },
+  backButtonBorder: {
+    color: '#535353',
+  },
 };

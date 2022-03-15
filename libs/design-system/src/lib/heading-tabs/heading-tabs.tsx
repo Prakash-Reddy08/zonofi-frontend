@@ -3,7 +3,13 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
@@ -23,6 +29,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
 }) => {
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
@@ -38,12 +45,22 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                   styles.headingTextWeb,
                   styles.headingSelected,
                   isWeb() && { lineHeight: hp('5%') },
+                  {
+                    width: width / (headings.length + 1),
+                  },
                 ]}
               >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
             ) : value.badge ? (
-              <View style={styles.tabStyle}>
+              <View
+                style={[
+                  styles.tabStyle,
+                  {
+                    width: width / (headings.length + 1),
+                  },
+                ]}
+              >
                 <Text
                   style={[
                     styles.headingTextStyle,
@@ -60,7 +77,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                   styles.headingTextStyle,
                   isWeb() ? styles.headingTextWeb : styles.headingTextNative,
                   {
-                    width: wp('21%'),
+                    width: width / (headings.length + 1),
                   },
                 ]}
               >
@@ -104,7 +121,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     textAlign: 'center',
     lineHeight: hp('4%'),
-    width: wp('21%'),
   },
   circle: {
     backgroundColor: 'red',
@@ -118,7 +134,6 @@ const styles = StyleSheet.create({
   tabStyle: {
     flexDirection: 'row',
     justifyContent: 'center',
-    width: wp('21%'),
   },
 });
 

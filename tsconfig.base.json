@@ -19,6 +19,7 @@
       "@zonofi/bank-stack": ["libs/bank-stack/src/index.ts"],
       "@zonofi/design-system": ["libs/design-system/src/index.ts"],
       "@zonofi/helpers": ["libs/helpers/src/index.ts"],
+      "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],
       "@zonofi/payment-stack": ["libs/payment-stack/src/index.ts"],
       "@zonofi/store": ["libs/store/src/index.ts"],
       "@zonofi/vendor-stack": ["libs/vendor-stack/src/index.ts"]

@@ -1,21 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  SafeAreaView,
   ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
   useWindowDimensions,
   StyleSheet,
   View,
 } from 'react-native';
-import { persistor, store } from '@zonofi/store';
-import {
-  Button,
-  ButtonVariants,
-  colors,
-  ZonoLogo,
-} from '@zonofi/design-system';
+import { BackButton, colors, Header } from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
@@ -27,36 +17,34 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
-import {
-  Navigate,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 
 export const InvoiceScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const params = useParams();
   const { invoiceId } = params;
   return (
-    <ScrollView contentContainerStyle={{ height: hp(100) }}>
-      <LinearGradient
-        colors={[
-          colors.blackLinearGradient.firstcolor,
-          colors.blackLinearGradient.secondcolor,
-        ]}
-        style={{ alignItems: 'center', minHeight: hp(100) }}
+    <LinearGradient
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+      style={{ alignItems: 'center', minHeight: hp(100) }}
+    >
+      <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        stickyHeaderIndices={[0]}
       >
+        <Header headerLeft={<BackButton />} />
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
-        <OutstandingPaymentCard variant={CardVariant.without_button} />
+        <OutstandingPaymentCard variant={CardVariant.without_overdue} />
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
-      </LinearGradient>
-    </ScrollView>
+      </ScrollView>
+    </LinearGradient>
   );
 };
 
@@ -68,7 +56,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
-    marginTop: hp('18%'),
+    marginTop: hp('15%'),
     width: wp('94%'),
     alignSelf: 'center',
   },

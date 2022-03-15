@@ -2,7 +2,7 @@ import React from 'react';
 
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 
-import { colors } from '@zonofi/design-system';
+import { BackButton, colors, Header } from '@zonofi/design-system';
 import {
   InvoiceList,
   OutstandingPaymentCard,
@@ -33,7 +33,9 @@ export const VendorScreen: React.FC = () => {
     >
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        stickyHeaderIndices={[0]}
       >
+        <Header headerLeft={<BackButton />} />
         <VendorInfoCard />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {
