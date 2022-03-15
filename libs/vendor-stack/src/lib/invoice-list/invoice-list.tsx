@@ -81,7 +81,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     useLazyGetInvoiceDetailsBySellerQuery();
 
   useEffect(() => {
-    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
+    if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data?.invoices);
     }
   }, [getInvoiceResponse]);

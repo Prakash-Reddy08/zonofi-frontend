@@ -19,6 +19,7 @@ import { IconButton } from 'react-native-paper';
 /* eslint-disable-next-line */
 export interface AccountOptionFormProps {
   selectedOption: string | null;
+  navigateToBankUPISuccessScreen : () => void;
 }
 
 const options = [
@@ -47,6 +48,7 @@ const options = [
 // eslint-disable-next-line no-empty-pattern
 export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
   selectedOption,
+  navigateToBankUPISuccessScreen
 }) => {
   const [userOption, setUserOption] = useState(
     Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase()
@@ -77,7 +79,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
       />
       <View style={styles.HDivider} />
       {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
-        <BankForm />
+        <BankForm navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen} />
       ) : (
         <UpiForm />
       )}

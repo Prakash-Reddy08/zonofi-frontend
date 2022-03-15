@@ -82,7 +82,7 @@ export const PaymentForm: React.FC = () => {
   }, [selectedAmount]);
 
   useEffect(() => {
-    if (!partyAccountData.isUninitialized && partyAccountData.isSuccess) {
+    if (partyAccountData.isSuccess && partyAccountData.data) {
       const paymentData: PaymentFormData[] = [
         {
           headerText: Strings.OVERDUE_AMOUNT,

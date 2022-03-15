@@ -4,8 +4,9 @@ import {
   fontConfig,
   Button,
   ButtonVariants,
+  ToastComponent,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { ErrorVariants, Strings } from '@zonofi/helpers';
 import {
   BankAccount,
   CreateBankAccountResponse,
@@ -23,10 +24,14 @@ import {
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface BankFormProps {}
+export interface BankFormProps {
+  navigateToBankUPISuccessScreen : () => void
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const BankForm: React.FC<BankFormProps> = ({}) => {
+export const BankForm: React.FC<BankFormProps> = ({
+  navigateToBankUPISuccessScreen
+}) => {
   const [accountNumber, setAccountNumber] = useState('');
   const [IFSCCode, setIFSCCode] = useState('');
   const [accountNumberCopy, setAccountNumberCopy] = useState('');
@@ -34,9 +39,13 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
     useCreateBankAccountMutation();
   const [areAccountNumbersEqual, setAreAccountNumbersEqual] = useState(false);
   const custInviteData = getCustomerInvite(store.getState());
-  const [bankAccountResponse, setBankAccountResponse] = useState<CreateBankAccountResponse>();
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
+  const [errorMsg, setErrorMsg] = useState('');
+  const [openToast, setOpenToast] = useState(false);
+  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
+
 
   useEffect(() => {
     if (accountNumberCopy) {
@@ -68,8 +77,13 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   }, [getBankAccountResponse]);
 
   useEffect(() => {
-    if (createBankAccountResponse.isSuccess && createBankAccountResponse.data) {
-      setBankAccountResponse(createBankAccountResponse.data);
+    if (createBankAccountResponse.isError && createBankAccountResponse.error) {
+      setOpenToast(true);
+      //@ts-ignore
+      setErrorMsg(createBankAccountResponse?.error?.data?.message);
+    }
+    else if(createBankAccountResponse?.isSuccess && createBankAccountResponse?.data){
+      navigateToBankUPISuccessScreen();
     }
   }, [createBankAccountResponse]);
 
@@ -84,7 +98,9 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
         });
       }
     } else {
-      //wil display in Toast
+      setErrorType(ErrorVariants.WARNING);
+      setErrorMsg('Account Number Must Match');
+      setOpenToast(true);
     }
   };
 
@@ -103,7 +119,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           onChangeText={(value) => {
             setAccountNumber(value);
           }}
-          disabled = {bankDetails ? true : false}
+          disabled={bankDetails ? true : false}
         />
       </View>
       <View style={styles.inputContainer}>
@@ -118,7 +134,7 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           onChangeText={(value) => {
             setAccountNumberCopy(value);
           }}
-          disabled = {bankDetails ? true : false}
+          disabled={bankDetails ? true : false}
         />
       </View>
       <View style={styles.inputContainer}>
@@ -133,14 +149,14 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           onChangeText={(value) => {
             setIFSCCode(value);
           }}
-          disabled = {bankDetails ? true : false}
+          disabled={bankDetails ? true : false}
         />
       </View>
       <View style={styles.buttonContainer}>
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => ( !bankDetails && handleBankAccountClick())}
+          onPress={() => !bankDetails && handleBankAccountClick()}
           gradientColors={
             bankDetails
               ? [
@@ -154,6 +170,17 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           }
         />
       </View>
+      {
+        <ToastComponent
+          variant={errorType}
+          dismiss={() => {
+            setOpenToast(false);
+          }}
+          bodyText={errorMsg}
+          headerText={'Error'}
+          trigger={openToast}
+        />
+      }
     </>
   );
 };
