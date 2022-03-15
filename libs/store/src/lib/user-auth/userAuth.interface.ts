@@ -20,7 +20,26 @@ export interface UserAuthResponse {
   systemLastName: string;
   token: string;
   userType: string;
+  workspace?: Workspace;
 }
+
+export interface Workspace {
+  id: string;
+  spaceName: string;
+  location: number[];
+  address?: any;
+  userId: string;
+  createdDate: Date;
+  updatedDate: Date;
+  updatedBy?: any;
+  profilePic?: any;
+  timeZone: string;
+  defaultCurrencyCode: string;
+  isoLanguageCode?: any;
+  isoCountryCode: string;
+}
+
+
 
 export interface SendOtpResponse {
   status: string;
