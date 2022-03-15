@@ -5,6 +5,7 @@ import {
   fontConfig,
   GradientText,
   SVGS,
+  Shimmer_PlaceHolder,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -31,6 +32,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
+  const [canViewPayment, setCanViewPayment] = useState(false);
   const paymentDetails = getPaymentDetails(store.getState());
 
   useEffect(() => {
@@ -42,6 +44,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   useEffect(() => {
     if (!getPaymentResponse.isUninitialized && getPaymentResponse.data) {
       setPaymentResponse(getPaymentResponse?.data);
+      setCanViewPayment(true);
     }
   }, [getPaymentResponse]);
 
@@ -55,12 +58,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewPayment} shimmerStyle={styles.cashShimmerStyle}>
               <GradientText
                 text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
               >
                 {Strings.RUPEE_SIGN}
                 {paymentResponse?.amountPaid}
               </GradientText>
+              </Shimmer_PlaceHolder>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -76,9 +81,11 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
+        <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewPayment} shimmerStyle={styles.customerShimmerStyle}>
           <GradientText text={paymentDetails?.sellerDetails?.name}>
             {paymentDetails?.sellerDetails?.name}
           </GradientText>
+        </Shimmer_PlaceHolder>
         </View>
       </ZCard>
     </View>
@@ -140,4 +147,6 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
   },
+  cashShimmerStyle:{borderRadius:10,height:hp('5%'),marginBottom:30,width:wp('20%')},
+  customerShimmerStyle:{borderRadius:10,height:hp('5%'),marginBottom:30,width:wp('60%')}
 });

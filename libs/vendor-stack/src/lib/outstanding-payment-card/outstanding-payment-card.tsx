@@ -86,7 +86,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.daysTextShimmerStyle}>
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             </Shimmer_PlaceHolder>
-            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.textShimmerStyle}>
+            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.textlineShimmerStyle}>
             <Text style={styles.messageStyle}>
               Unlock {partyAccountData?.data?.outStandingBalance} coins with
               above payment.
@@ -233,11 +233,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   overdueSectionStyle: { paddingVertical: hp('2%') },
-  cardShimmerStyle:{borderRadius:10,height:hp('1.5%'),marginBottom:15,width:wp('16%')},
-  cashShimmerStyle:{borderRadius:10,height:hp('3.5%'),marginBottom:28,width:wp('11%')},
-  textShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:25,width:wp('22%')},
-  subTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('5%'),alignSelf:'flex-end'},
-  subOverDueTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('3%'),alignSelf:'flex-end'},
-  buttonShimmerStyle:{borderRadius:10,height:hp('7%'),marginBottom:28,width:wp('10%')},
-  daysTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:25,width:wp('15%')},
+  cardShimmerStyle:{borderRadius:10,height:hp('1.5%'),marginBottom:15,width:wp('45%')},
+  cashShimmerStyle:{borderRadius:10,height:hp('3.5%'),marginBottom:30,width:wp('30%')},
+  textShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:25,width:wp('47%')},
+  subTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('15%'),alignSelf:'flex-end'},
+  subOverDueTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%'),alignSelf:'flex-end'},
+  buttonShimmerStyle:{borderRadius:10,height:hp('7%'),marginBottom:5,width:wp('30%')},
+  daysTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:25,width:wp('35%')},
+  textlineShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('75%')},
 });

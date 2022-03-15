@@ -26,7 +26,7 @@ import Shimmer_PlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 // }
 export interface ListItemProps {
   // variant?:'shimmer_effect',
-  // canView?:boolean,
+  canView?:boolean,
   date: string;
   amount: string;
   due: string;
@@ -72,7 +72,7 @@ export const ListInvoiceItem: React.FC<ListItemProps> = ({
 };
 export const ListItem: React.FC<ListItemProps> = ({
   // variant,
-  // canView,
+  canView,
   date,
   amount,
   due,
@@ -95,18 +95,18 @@ export const ListItem: React.FC<ListItemProps> = ({
             style={styles.itemStyle}
           >
             <View>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
               <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} >
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} >
               <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
               </Shimmer_PlaceHolder>
             </View>
             <View>
-            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
+            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
               <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} style={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}} >
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}} >
               <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
               </Shimmer_PlaceHolder>
             </View>

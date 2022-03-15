@@ -22,23 +22,26 @@ export interface HeadingTabsProps {
     badge?: boolean;
   }[];
   switchTabs: (selectedValue: string) => void;
+  canViewTab?:boolean;
 }
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
+  canViewTab
 }) => {
   // const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
+          <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
           <TouchableOpacity
             onPress={() => switchTabs(value.tabName)}
             key={index}
           >
             {value.selected ? (
-               <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+               <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               {/* <ShimmerPlaceholder  stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
               {/* <Text style={styles.headingSelected}> */}
               <Text
@@ -55,7 +58,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               </Shimmer_PlaceHolder>
             ) : value.badge ? (
               <View style={styles.tabStyle}>
-                <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+                <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                 {/* <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
                 {/* <Text style={styles.headingTextStyle}> */}
                 <Text
@@ -72,7 +75,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               </View>
             ) : (
               // <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
-              <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} >
               {/* <Text style={styles.headingTextStyle}> */}
               <Text
                 style={[
@@ -89,6 +92,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               </Shimmer_PlaceHolder>
             )}
           </TouchableOpacity>
+          </Shimmer_PlaceHolder>
         );
       })}
     </View>

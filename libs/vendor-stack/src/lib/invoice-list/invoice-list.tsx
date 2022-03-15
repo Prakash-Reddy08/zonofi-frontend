@@ -177,7 +177,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           colors.containerColor.color,
           colors.cardBackgrounds.darkgrey70opacity,
         ]}
-        // visible={canViewVendorInvoiceData}
+        visible={canViewVendorInvoiceData}
       > */}
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
       {/* </Shimmer_PlaceHolder> */}
@@ -217,7 +217,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             // >
             return(
               <ListItem
-                // canView={canViewVendorInvoiceData}
+                canView={canViewVendorInvoiceData}
                 // variant={listItemVariant.shimmer_effect}
                 key={index}
                 // date={value?.invoiceDate}

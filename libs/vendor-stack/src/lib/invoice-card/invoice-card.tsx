@@ -62,7 +62,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
-        <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+        <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.companyShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
         <GradientText text={custInviteData?.seller?.name} />
         </Shimmer_PlaceHolder>
         <View style={styles.DividerPadding}>
@@ -71,24 +71,24 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
             <View style={styles.alignment}>
-            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.invoiceShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.INVOICE_NUMBER}
               </Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.invoiceinputShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {invoiceData?.docNumber}
               </Text>
               </Shimmer_PlaceHolder>
             </View>
             <View style={styles.alignment}>
-            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.amountShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.AMOUNT}
               </Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.amountinputShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
               </Text>
@@ -98,24 +98,24 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
 
           <View style={styles.columnTwo}>
             <View style={styles.alignment}>
-            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.dateShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DATE}
               </Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.dateinputShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {formatDate(invoiceData?.invoiceDate!)}
               </Text>
               </Shimmer_PlaceHolder>
             </View>
             <View style={styles.alignment}>
-            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+            <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.dueShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                 {Strings.DUE_DATE}
               </Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> 
+              <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.dueinputShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> 
               <Text style={[styles.valueFontStyle, styles.valueColors]}>
                 {formatDate(invoiceData?.dueDate!)}
               </Text>
@@ -124,12 +124,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           </View>
         </View>
         <View style={styles.alignment}>
-        <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+        <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.descriptionShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.fontStyle, styles.invoiceNumber]}>
             {Strings.DESCRIPTION}
           </Text>
           </Shimmer_PlaceHolder>
-          <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
+          <Shimmer_PlaceHolder visible={canViewVendorInvoiceData} shimmerStyle={styles.descriptioninputShimmerStyle} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
           <Text style={[styles.valueFontStyle, styles.valueColors]}>
             You have purchased electrical items for John’s house
           </Text>
@@ -195,4 +195,15 @@ const styles = StyleSheet.create({
   infoContainer: { flexDirection: 'row', width: '100%' },
   columnOne: { flex: 2 },
   columnTwo: { flex: 1 },
+  companyShimmerStyle:{borderRadius:10,height:hp('3%'),marginBottom:30,width:wp('50%')},
+  invoiceShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('20%')},
+  invoiceinputShimmerStyle:{borderRadius:10,height:hp('2.5%'),marginBottom:10,width:wp('48%')},
+  amountShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('15%')},
+  descriptionShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('18%')},
+  dateShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('12%')},
+  dueShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('15%')},
+  amountinputShimmerStyle:{borderRadius:10,height:hp('2.5%'),marginBottom:10,width:wp('15%')},
+  dueinputShimmerStyle:{borderRadius:10,height:hp('2.5%'),marginBottom:10,width:wp('20%')},
+  dateinputShimmerStyle:{borderRadius:10,height:hp('2.5%'),marginBottom:10,width:wp('23%')},
+  descriptioninputShimmerStyle:{borderRadius:10,height:hp('2.5%'),marginBottom:10,width:wp('78%')},
 });
