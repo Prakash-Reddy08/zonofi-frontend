@@ -1,11 +1,11 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 
-import OneTimePasswordToast from './one-time-password-toast';
+import {Snackbar} from './snackbar';
 
-describe('OneTimePasswordToast', () => {
+describe('Snackbar', () => {
   it('should render successfully', () => {
-    const { container } = render(<OneTimePasswordToast />);
+    const { container } = render(<Snackbar />);
     expect(container).toBeTruthy();
   });
 });
