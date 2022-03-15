@@ -216,6 +216,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             //   // visible={canViewVendorInvoiceData}
             // >
             return(
+              // <Shimmer_PlaceHolder>
               <ListItem
                 canView={canViewVendorInvoiceData}
                 // variant={listItemVariant.shimmer_effect}
@@ -238,8 +239,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                 }}
                 invoiceId={value?.id}
               />
+             
             )
-            // </Shimmer_PlaceHolder>
+          
           // );
         })}
     </ZCard>

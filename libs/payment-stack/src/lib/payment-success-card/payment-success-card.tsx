@@ -40,7 +40,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       getPayment(paymentId);
     }
   }, [paymentId]);
-
+  
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
       setPaymentResponse(getPaymentResponse?.data);
@@ -147,6 +147,6 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
   },
-  cashShimmerStyle:{borderRadius:10,height:hp('5%'),marginBottom:30,width:wp('20%')},
-  customerShimmerStyle:{borderRadius:10,height:hp('5%'),marginBottom:30,width:wp('60%')}
+  cashShimmerStyle:{borderRadius:20,height:hp('5%'),marginBottom:30,width:wp('20%')},
+  customerShimmerStyle:{borderRadius:20,height:hp('5%'),marginBottom:30,width:wp('60%')}
 });
