@@ -126,11 +126,23 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   // const renderItem = ({item}) => <ListItem {...item} />;
 
-  const onPagination = () => {
-    if (stopFetching) {
-      console.log(stopFetching);
+  const handleEndPage = () => {
+    if(stopFetching || getInvoiceResponse?.data?.invoices != []){
+      onPagination()
       setIsLoading(true);
       setPageNo(pageNo + 1);
+    } else if(getInvoiceResponse?.data?.invoices == []){
+      alert('page is ended');
+      setStopFetching(false);
+      setIsLoading(false);
+    }
+  }
+
+  const onPagination = () => {
+    // if (stopFetching) {
+    //   console.log(stopFetching);
+    //   setIsLoading(true);
+    //   setPageNo(pageNo + 1);
       console.log(
         getInvoiceRequest({
           pageNo: pageNo + 1,
@@ -140,9 +152,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         })
       );
-      setStopFetching(false);
-      setIsLoading(false);
-    }
+      // setStopFetching(false);
+      // setIsLoading(false);
+    // }
   };
 
   return (
@@ -178,7 +190,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           initialNumToRender={20}
           onEndReached={() => {
             console.log('hhhhhhhhhhhhhhhh');
-            onPagination();
+            handleEndPage();
           }}
           maxToRenderPerBatch={20}
           keyboardShouldPersistTaps="always"
