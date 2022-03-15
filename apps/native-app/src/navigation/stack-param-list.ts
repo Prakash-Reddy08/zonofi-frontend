@@ -24,6 +24,7 @@ export type AuthStackParamList = {
     mobileNumber: string;
   };
   LoginScreen: undefined;
+  OneTimePasswordLockScreen: undefined
 };
 
 export type AuthStackNavProps<T extends keyof AuthStackParamList> = {

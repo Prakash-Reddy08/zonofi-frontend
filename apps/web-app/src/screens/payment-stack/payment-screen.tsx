@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
     marginTop: hp('18%'),
-    width: wp('90%'),
+    width: wp('95%'),
     alignSelf: 'center',
   },
   buttonTextStyle: {

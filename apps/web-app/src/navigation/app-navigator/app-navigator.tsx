@@ -16,6 +16,7 @@ import {
   CustomerInviteLoadingScreen,
   InvoiceScreen,
   PaymentSuccessScreen,
+  OneTimePasswordLockScreen,
   AddBankDetailsScreen
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
@@ -25,10 +26,16 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={WEBROUTES.LOGIN_SCREEN} element={<LoginScreen />} />
+        <Route path={WEBROUTES.LOGIN_SCREEN} element={<LoginScreen />} >
+        <Route path=":mobileNumber" element={<LoginScreen />} />
+        </Route>
         <Route path={WEBROUTES.OTP_SCREEN} element={<OtpScreen />}>
           <Route path=":mobileNumber" element={<OtpScreen />} />
         </Route>
+        <Route
+          path={WEBROUTES.OTP_LOCK_SCREEN}
+          element={<OneTimePasswordLockScreen />}
+        />
         <Route
           path={WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN}
           element={<CustomerInviteLoadingScreen />}

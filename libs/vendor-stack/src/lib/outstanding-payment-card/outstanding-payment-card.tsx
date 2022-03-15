@@ -114,8 +114,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 </Shimmer_PlaceHolder>
                 <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.textShimmerStyle}>
                 <Text style={styles.messageStyle}>
-                  Unlock {partyAccountData?.data?.outStandingBalance} coins with
-                  above payment.
+                  Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
+                  coins with above payment.
                 </Text>
                 </Shimmer_PlaceHolder>
               </View>
@@ -142,12 +142,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       colors.teritiaryButtonBackgroundColor.firstcolor,
                       colors.teritiaryButtonBackgroundColor.secondcolor,
                     ]}
-                    textStyle={styles.buttonTextStyle}
                     onPress={() => {
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}
                     style={styles.buttonStyle}
+                    fontSize={12}
                   />
                   </Shimmer_PlaceHolder>
                 </View>
@@ -184,6 +184,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     fontSize: 25,
+    paddingTop: hp('1.5%'),
   },
   messageStyle: {
     color: colors.zonoWhite.color,
@@ -202,6 +203,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: 'red',
     textAlign: 'right',
+    paddingTop: hp('1%'),
   },
   messageTextStyle: {
     color: colors.zonoWhite.color,
@@ -211,20 +213,24 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
-    fontSize: 12,
-    paddingLeft: wp('1.5'),
-    paddingRight: wp('1.5'),
   },
-  buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {
-    paddingTop: hp('2%'),
-    alignSelf: 'flex-end',
+    marginBottom: hp('-1%'),
   },
-  sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
-  columnLeft: { flexDirection: 'column', width: wp('50%') },
+  sectionStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  columnLeft: {
+    flexDirection: 'column',
+    width: wp('50%'),
+    justifyContent: 'space-between',
+  },
   columnRight: {
     flexDirection: 'column',
     alignContent: 'flex-end',
+    width: wp('32%'),
+    justifyContent: 'space-between',
   },
   overdueSectionStyle: { paddingVertical: hp('2%') },
   cardShimmerStyle:{borderRadius:10,height:hp('1.5%'),marginBottom:15,width:wp('16%')},

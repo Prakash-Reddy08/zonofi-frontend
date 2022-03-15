@@ -23,7 +23,7 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
         <View style={styles.logoRowContainer}>
           <View style={styles.rectangleRow}>
             {isWeb() ? (
-              <img src={SVGS.ZonoFiLogo} height={47} width={45} />
+              <img src={SVGS.ZonoFiLogo} height={47} width={45}  />
             ) : (
               //@ts-ignore
               <SVGS.ZonoFiLogo height={47} width={45} />
@@ -40,9 +40,12 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
           <View style={styles.rectangle}>
             {isWeb() ? <img src={SVGS.ZonoFiLogo} /> : <SVGS.ZonoFiLogo />}
           </View>
-          <Text style={styles.logoText}>
+          {isWeb()?
+          <Text style={[styles.logoText,{marginTop:hp('2%')}]}>
             {Strings.ZONOFI.toLocaleUpperCase()}
-          </Text>
+          </Text>:<Text style={styles.logoText}>
+            {Strings.ZONOFI.toLocaleUpperCase()}
+          </Text>}
         </View>
       );
 
@@ -78,7 +81,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     justifyContent: 'center',
     letterSpacing: 3,
-    paddingTop: hp('1%'),
   },
 
   rectangle: {

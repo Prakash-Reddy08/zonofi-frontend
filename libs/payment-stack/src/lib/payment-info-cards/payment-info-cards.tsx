@@ -24,11 +24,12 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
       {info.map((item, index) => {
         return (
           <ZCard
-            style={
+            style={[
+              styles.innerContainer,
               item.progressBar
-                ? styles.innerContainerProgress
-                : styles.innerContainer
-            }
+                ? { backgroundColor: colors.cardBackgrounds.grey40Opacity }
+                : { backgroundColor: colors.cardBackgrounds.darkerGrey },
+            ]}
             key={index}
           >
             <Text style={styles.textStyle}>{item.message}</Text>
@@ -62,32 +63,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBackgrounds.grey,
     margin: 0,
     paddingHorizontal: wp('3%'),
-    paddingVertical: hp('3%'),
+    paddingVertical: hp('2%'),
     width: wp('90%'),
-    // marginTop: hp('3%'),
-    borderWidth: 0,
+    borderRadius: 10,
   },
   innerContainer: {
-    backgroundColor: colors.cardBackgrounds.grey40Opacity,
-    marginHorizontal: wp('1%'),
+    marginHorizontal: wp('2%'),
     margin: 0,
     paddingHorizontal: wp('3%'),
-    borderWidth: 0,
+    borderRadius: 10,
     width: wp('85%'),
     alignSelf: 'center',
     paddingVertical: hp('2%'),
-  },
-  innerContainerProgress: {
-    backgroundColor: colors.cardBackgrounds.darkerGrey,
-    // marginHorizontal: 12,
-    marginHorizontal: wp('1%'),
-    margin: 0,
-    paddingHorizontal: wp('3%'),
-    borderWidth: 0,
-    marginBottom: hp('2%'),
-    paddingVertical: hp('2%'),
-    width: wp('85%'),
-    alignSelf: 'center',
+    marginVertical: hp('1%'),
   },
 });
 

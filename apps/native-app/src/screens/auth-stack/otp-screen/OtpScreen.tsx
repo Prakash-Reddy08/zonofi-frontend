@@ -20,6 +20,9 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
     navigation.navigate(ROUTES.LOGIN_SCREEN);
   };
 
+  const navigateToOtpLockScreen = () => {
+    navigation.navigate('OneTimePasswordLockScreen');
+  };
   return (
     <LinearGradient
       colors={[
@@ -56,6 +59,9 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         mobileNumber={route.params.mobileNumber}
         otpCode={route.params.otp}
         navigateToLoginScreen={navigateToLoginScreen}
+        navigateToOtpLockScreen={() => {
+          navigateToOtpLockScreen()
+        }}
       />
     </LinearGradient>
   );

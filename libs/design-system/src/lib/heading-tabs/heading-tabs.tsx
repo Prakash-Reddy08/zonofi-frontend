@@ -11,6 +11,8 @@ import { fontConfig } from '../fonts/fonts';
 // import ShimmerPlaceholder,{ createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 // import LinearGradient  from 'react-native-linear-gradient';
 import { Shimmer_PlaceHolder } from '@zonofi/design-system';
+import { isWeb } from '@zonofi/helpers';
+
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -34,12 +36,19 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
           <TouchableOpacity
             onPress={() => switchTabs(value.tabName)}
             key={index}
-            style={styles.container}
           >
             {value.selected ? (
                <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               {/* <ShimmerPlaceholder  stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
-              <Text style={styles.headingSelected}>
+              {/* <Text style={styles.headingSelected}> */}
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  styles.headingTextWeb,
+                  styles.headingSelected,
+                  isWeb() && { lineHeight: hp('5%') },
+                ]}
+              >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
               {/* </ShimmerPlaceholder> */}
@@ -48,7 +57,13 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               <View style={styles.tabStyle}>
                 <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
                 {/* <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
-                <Text style={styles.headingTextStyle}>
+                {/* <Text style={styles.headingTextStyle}> */}
+                <Text
+                  style={[
+                    styles.headingTextStyle,
+                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                  ]}
+                >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
                 {/* </ShimmerPlaceholder> */}
@@ -58,7 +73,16 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
             ) : (
               // <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
               <Shimmer_PlaceHolder style={{borderRadius:10,margin:hp('2%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
-              <Text style={styles.headingTextStyle}>
+              {/* <Text style={styles.headingTextStyle}> */}
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                  {
+                    width: wp('21%'),
+                  },
+                ]}
+              >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
               {/* // </ShimmerPlaceholder> */}
@@ -73,47 +97,50 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
 
 const styles = StyleSheet.create({
   headingStyle: {
-    backgroundColor: colors.cardBackgrounds.darkgrey,
-    justifyContent: 'space-between',
     flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    backgroundColor: colors.cardBackgrounds.darkgrey,
     borderRadius: 10,
     marginBottom: hp('3%'),
     alignItems: 'center',
-    paddingHorizontal: wp('1%'),
-  },
-  container: {
-    width: wp('25%'),
-    flex: 1,
-    // paddingVertical: hp('1%'),
   },
   headingTextStyle: {
     textAlign: 'center',
-    color: colors.zonoWhite.opacity50,
-    fontSize: 12,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    lineHeight: hp('5%'),
+    color: colors.zonoWhite.color,
   },
-  headingSelected: {
-    letterSpacing: 2,
-    // paddingVertical: hp('1%'),
+  headingTextWeb: {
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    color: colors.zonoWhite.color,
+    lineHeight: hp('7%'),
+  },
+  headingTextNative: {
+    lineHeight: hp('5.5%'),
+    fontSize: 12,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
+  },
+  headingSelected: {
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
     textAlign: 'center',
     lineHeight: hp('4%'),
+    width: wp('21%'),
   },
   circle: {
     backgroundColor: 'red',
     borderRadius: 3,
     width: 6,
     height: 6,
-    marginTop: hp('1.5%'),
+    alignSelf: 'center',
+    marginTop: hp('-1.5%'),
+    marginLeft: wp('0.2%'),
   },
-  tabStyle: { flexDirection: 'row', justifyContent: 'center' },
+  tabStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    width: wp('21%'),
+  },
 });
 
 export default HeadingTabs;

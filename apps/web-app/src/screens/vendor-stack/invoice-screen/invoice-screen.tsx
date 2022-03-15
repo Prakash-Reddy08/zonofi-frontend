@@ -21,15 +21,19 @@ import {
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
-import {PayNowButton} from  '@zonofi/payment-stack';
+import { PayNowButton } from '@zonofi/payment-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
-import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-
+import {
+  Navigate,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from 'react-router-dom';
 
 export const InvoiceScreen: React.FC = () => {
   const { width } = useWindowDimensions();
@@ -37,17 +41,13 @@ export const InvoiceScreen: React.FC = () => {
   const { invoiceId } = params;
   return (
     <ScrollView contentContainerStyle={{ height: hp(100) }}>
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      // style={{ alignItems: 'center', height: hp('100%'), width: width }}
-      style={{ alignItems: 'center', minHeight: hp(100) }}
-    >
-      {/* <ScrollView
-        contentContainerStyle={[styles.scrollContainer, { width: width }]}
-      > */}
+      <LinearGradient
+        colors={[
+          colors.blackLinearGradient.firstcolor,
+          colors.blackLinearGradient.secondcolor,
+        ]}
+        style={{ alignItems: 'center', minHeight: hp(100) }}
+      >
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
@@ -55,8 +55,7 @@ export const InvoiceScreen: React.FC = () => {
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
-      {/* </ScrollView> */}
-    </LinearGradient>
+      </LinearGradient>
     </ScrollView>
   );
 };
@@ -70,7 +69,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
     marginTop: hp('18%'),
-    width: wp('90%'),
+    width: wp('94%'),
     alignSelf: 'center',
   },
   buttonTextStyle: {

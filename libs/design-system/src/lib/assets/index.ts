@@ -6,8 +6,8 @@ import BackGround from './pngs/background.png';
 import GoaTripWeb from './svgs/goatripweb.svg';
 import CreditCard from './svgs/credit_card.svg';
 import Internet from './svgs/internet.svg';
+import OTPLock from './svgs/otp_lock.svg';
 import UpiIcon from './svgs/upi-icon.svg';
-
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
   ZonoFiLogo: ZonoFiLogo,
@@ -15,9 +15,9 @@ export const SVGS = {
   GoaTripWeb: GoaTripWeb,
   CreditCard: CreditCard,
   Internet: Internet,
+  OTPLock: OTPLock,
   UpiIcon: UpiIcon,
 };
-
 export const PNGS = {
   GoaTrip: GoaTrip,
   BackGround: BackGround,

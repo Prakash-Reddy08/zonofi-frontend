@@ -20,30 +20,50 @@ import {
 
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
-import { useLazySendOtpQuery } from '@zonofi/store';
+import { Linking } from 'react-native';
+import { getOtp, store, useLazySendOtpQuery } from '@zonofi/store';
+import { useSelector, useStore } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
   navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
+  navigateToOtpLockScreen: () => void;
 }
 
 const MASK_PATTERN = '9999999999';
 export const LoginForm: React.FC<LoginFormProps> = ({
   navigateToOtpScreen,
+  navigateToOtpLockScreen,
 }) => {
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
+  const otp = getOtp(store.getState());
 
   const [sendOtp, response] = useLazySendOtpQuery();
 
   useEffect(() => {
+    console.log(response)
     if (response) {
-      if (response.isSuccess && response.data.otp) {
-        navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+      if(!response.isLoading){
+        if (response.isSuccess && response.data) {
+          if(response.data.attemptsLeft === 0){
+            navigateToOtpLockScreen();
+          }else{
+            if (!_.isUndefined(response.data.otp)) {
+              if (otp === response.data.otp.toString()) {
+                navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+              }
+            } else {
+              navigateToOtpLockScreen();
+            }
+          }
+          
+        }
       }
     }
-  }, [response]);
+  }, [response, otp]);
 
   const screenEffect = Platform.select({
     native: () => {
@@ -104,7 +124,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             />
             <Text style={styles.checkBoxStyling}>
               <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
-              <Text style={styles.secondaryTextStyle}>
+              <Text  onPress={() => Linking.openURL('https://www.zonoapp.com/terms-of-use.html')} style={styles.secondaryTextStyle}>
+               
                 {' ' + Strings.TERMS_CONDITION + ' '}
               </Text>
               <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
@@ -112,7 +133,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </View>
         </View>
       </View>
-
+  
       <Button
         text={
           Strings.CONTINUE[0].toLocaleUpperCase() +
@@ -134,6 +155,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           isValid &&
           sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false })
         }
+        style={{width:wp('90%'),
+        alignItems:'center',
+        alignContent:'center',
+      // marginTop:hp('6%')
+    }}
       />
     </View>
   );
@@ -150,7 +176,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   buttonContainer: {
-    marginBottom: hp('7%'),
+    marginBottom: hp('0%'),
     color: colors.containerColor.color,
   },
   prefixTextStlye: { color: colors.zonoWhite.color },
@@ -198,4 +224,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingBottom: 140,
   },
+  buttonStyle:{
+    width:wp('90%'),
+    alignItems:'center',
+    alignContent:'center'
+  }
 });
