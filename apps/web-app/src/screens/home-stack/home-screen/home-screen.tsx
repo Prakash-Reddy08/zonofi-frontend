@@ -41,10 +41,10 @@ export const HomeScreen: React.FC = () => {
         colors.blackLinearGradient.secondcolor,
       ]}
     >
+      <HomeHeader />
       <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        contentContainerStyle={{ height: hp(80), alignItems: 'center' }}
       >
-        <HomeHeader />
         <OutstandingPaymentCard
           variant={CardVariant.without_button}
           navigateToOutstandingPaymentScreen={() => {

@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '@zonofi/design-system';
 import { OutstandingPaymentCard, CardVariant } from '@zonofi/vendor-stack';
-import { CombinedInvoiceList } from '@zonofi/home-stack';
+import { CombinedInvoiceList, HomeHeader } from '@zonofi/home-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
@@ -28,6 +28,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
       ]}
       style={styles.container}
     >
+      <HomeHeader />
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
