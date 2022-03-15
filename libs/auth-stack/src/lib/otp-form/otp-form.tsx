@@ -11,6 +11,10 @@ import {
   useCreateUserMutation,
   cacheKeys,
   useLazySendOtpQuery,
+  getCustomerInvite,
+  store,
+  getUserData,
+  updateBuyerWorkSpaceId
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -34,6 +38,7 @@ import {
 import _ from 'lodash';
 import OtpInput from 'react-otp-input';
 import OTPInputView from '@twotalltotems/react-native-otp-input';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
@@ -66,6 +71,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
   const [otpAttempts, setOtpAttempts] = useState(0);
 
+  const custInviteData = getCustomerInvite(store.getState());
+  const user = getUserData(store.getState());
+  const dispatch = useDispatch();
+
   useEffect(() => {
     if (otpCode) {
       setCode(otpCode);
@@ -95,6 +104,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             setOpenToast(true);
           }
         } else {
+          if (
+            custInviteData &&
+            custInviteData.buyer &&
+            !custInviteData.buyer.workspaceId &&
+            user.workspace
+          ) {
+            dispatch(updateBuyerWorkSpaceId(user.workspace.id));
+          }
           navigateToVendorInvoiceListOrHomeScreen &&
             navigateToVendorInvoiceListOrHomeScreen();
         }
@@ -294,7 +311,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             if (mobileNumber)
               !isOTPInputEmpty &&
                 isValid &&
-                createUser({ mobileNumber: `091${mobileNumber}`, otp: code });
+                createUser({
+                  mobile: `091${mobileNumber}`,
+                  otp: code,
+                  inviteId: custInviteData?.inviteId,
+                });
           }}
         />
       </View>

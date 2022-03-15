@@ -70,5 +70,7 @@
   "ADD_UPI_PAYMENT_HEADER": "UPI Payment",
   "ENTER_YOUR_BANK_DETAILS": "Enter your Bank Details",
   "SELECTED_OPTION_UPI" : "upi",
-  "SELECTED_OPTION_BANK" : "bank"
+  "SELECTED_OPTION_BANK" : "bank",
+  "TRANSFER_CASHBACK":"Transfered",
+  "CASHBACK_CREDIT":"Cashback credited to"
 }

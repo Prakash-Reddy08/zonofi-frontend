@@ -42,7 +42,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [paymentId]);
 
   useEffect(() => {
-    if (!getPaymentResponse.isUninitialized && getPaymentResponse.data) {
+    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
       setPaymentResponse(getPaymentResponse?.data);
       setCanViewPayment(true);
     }
