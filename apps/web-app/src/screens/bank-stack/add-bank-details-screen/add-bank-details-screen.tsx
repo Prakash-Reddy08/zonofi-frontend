@@ -32,7 +32,7 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
     >
       <Header headerLeft={<BackButton />} />
       <ScrollView
-        contentContainerStyle={{ height: hp(80), alignItems: 'center' }}
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <AccountOptionForm selectedOption={selectedOption} />
       </ScrollView>

@@ -34,7 +34,7 @@ export const VendorScreen: React.FC = () => {
     >
       <Header headerLeft={<BackButton />} />
       <ScrollView
-        contentContainerStyle={{ height: hp(80), alignItems: 'center' }}
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard

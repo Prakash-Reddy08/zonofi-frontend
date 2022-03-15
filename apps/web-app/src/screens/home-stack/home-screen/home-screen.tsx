@@ -43,7 +43,7 @@ export const HomeScreen: React.FC = () => {
     >
       <HomeHeader />
       <ScrollView
-        contentContainerStyle={{ height: hp(80), alignItems: 'center' }}
+        contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
         <OutstandingPaymentCard
           variant={CardVariant.without_button}
