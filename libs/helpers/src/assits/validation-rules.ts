@@ -31,3 +31,37 @@ export const onlyDigits: ValidationRule = (
       return { success: true }
     }
   }
+
+  export const bankAccountNumberValidate: ValidationRule = (
+    value: string,
+    error = 'Please enter a valid account number with minimum of 9 digits and maximum of 18 digits'
+  ): ValidationResult => {
+    const reg = /^[0-9]{9,18}$/
+    if (reg.test(value) === false) {
+      return { success: false, error }
+    } else {
+      return { success: true }
+    }
+  }
+  export const bankIFSCValidate: ValidationRule = (
+    value: string,
+    error = 'Please enter a valid IFSC with 11 characters'
+  ): ValidationResult => {
+    const reg = /^[A-Z0-9]{11}$/
+    if (reg.test(value) === false) {
+      return { success: false, error }
+    } else {
+      return { success: true }
+    }
+  }
+  export const UPIValidate: ValidationRule = (
+    value: string,
+    error = 'Please enter a valid UPI'
+  ): ValidationResult => {
+    const reg = '[\\w.+-]+\\@[\\w-]+(?!\\w*\\.[\\w]+)';
+    if (new RegExp(`^${reg}$`).test(value) === false) {
+      return { success: false, error }
+    } else {
+      return { success: true }
+    }
+  }
