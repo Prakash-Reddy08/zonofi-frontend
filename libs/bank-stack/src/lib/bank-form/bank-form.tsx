@@ -23,14 +23,21 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
+import {
+  bankAccountNumberValidate,
+  valueRequired,
+  InputKeyboardType,
+  bankIFSCValidate,
+  UPIValidate
+} from '@zonofi/helpers';
 /* eslint-disable-next-line */
 export interface BankFormProps {
-  navigateToBankUPISuccessScreen : () => void
+  navigateToBankUPISuccessScreen: () => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const BankForm: React.FC<BankFormProps> = ({
-  navigateToBankUPISuccessScreen
+  navigateToBankUPISuccessScreen,
 }) => {
   const [accountNumber, setAccountNumber] = useState('');
   const [IFSCCode, setIFSCCode] = useState('');
@@ -45,7 +52,9 @@ export const BankForm: React.FC<BankFormProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [openToast, setOpenToast] = useState(false);
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
-
+  const [isValidBankNumber, setIsValidBankNumber] = useState(false);
+  const [isValidBankNumberCopy, setIsValidBankNumberCopy] = useState(false);
+  const [isValidIFSC, setIsValidIFSC] = useState(false);
 
   useEffect(() => {
     if (accountNumberCopy) {
@@ -81,8 +90,10 @@ export const BankForm: React.FC<BankFormProps> = ({
       setOpenToast(true);
       //@ts-ignore
       setErrorMsg(createBankAccountResponse?.error?.data?.message);
-    }
-    else if(createBankAccountResponse?.isSuccess && createBankAccountResponse?.data){
+    } else if (
+      createBankAccountResponse?.isSuccess &&
+      createBankAccountResponse?.data
+    ) {
       navigateToBankUPISuccessScreen();
     }
   }, [createBankAccountResponse]);
@@ -113,11 +124,17 @@ export const BankForm: React.FC<BankFormProps> = ({
           label={Strings.BANK_ACCOUNT_NUMBER}
           initialValue={bankDetails ? bankDetails.accountNumber : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
-          placeholder={Strings.BANK_ACCOUNT_NUMBER}
+          validationRules={[valueRequired, bankAccountNumberValidate]}
+          keyboardType={InputKeyboardType.NUMBER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
+          mask={{
+            mask: '999999999999999999',
+          }}
+          onUnmaskedText={(value) => {
             setAccountNumber(value);
+          }}
+          onValidate={(isValid) => {
+            setIsValidBankNumber(isValid);
           }}
           disabled={bankDetails ? true : false}
         />
@@ -125,13 +142,19 @@ export const BankForm: React.FC<BankFormProps> = ({
       <View style={styles.inputContainer}>
         <FloatingLabelInput
           mode={'flat'}
-          label={Strings.BANK_ACCOUNT_NUMBER}
+          label={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
           initialValue={bankDetails ? bankDetails.accountNumber : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
-          placeholder={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
+          validationRules={[valueRequired, bankAccountNumberValidate]}
+          keyboardType={InputKeyboardType.NUMBER}
+          mask={{
+            mask: '999999999999999999',
+          }}
+          onValidate={(isValid) => {
+            setIsValidBankNumberCopy(isValid);
+          }}
+          onUnmaskedText ={(value) => {
             setAccountNumberCopy(value);
           }}
           disabled={bankDetails ? true : false}
@@ -143,11 +166,17 @@ export const BankForm: React.FC<BankFormProps> = ({
           label={Strings.BANK_IFSC}
           initialValue={bankDetails ? bankDetails.IFSCCode : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
-          placeholder={Strings.BANK_IFSC}
-          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
-            setIFSCCode(value);
+          validationRules={[valueRequired, bankIFSCValidate]}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 10 }}
+          mask={{
+            mask : 'SSSSSSSSSSS'
+          }}
+          autoCapitalize = {true}
+          onValidate={(isValid) => {
+            setIsValidIFSC(isValid);
+          }}
+          onUnmaskedText={(value) => {
+            setIFSCCode(value.toLocaleUpperCase());
           }}
           disabled={bankDetails ? true : false}
         />
@@ -156,9 +185,16 @@ export const BankForm: React.FC<BankFormProps> = ({
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => !bankDetails && handleBankAccountClick()}
+          onPress={() =>
+            !bankDetails &&
+            isValidBankNumber &&
+            isValidBankNumberCopy &&
+            isValidIFSC &&
+            handleBankAccountClick()
+          }
           gradientColors={
-            bankDetails
+            bankDetails ||
+            !(isValidBankNumber && isValidBankNumberCopy && isValidIFSC)
               ? [
                   colors.blackLinearGradient.firstcolor,
                   colors.blackLinearGradient.secondcolor,

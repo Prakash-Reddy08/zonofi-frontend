@@ -49,6 +49,7 @@ export interface FloatingLabelInputProps {
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
   disabled?: boolean;
+  autoCapitalize? : boolean
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -73,6 +74,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   selectionColor,
   style,
   disabled,
+  autoCapitalize
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');
@@ -148,7 +150,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 onChangeText(text);
               }
               checkValue(
-                text,
+                (!_.isUndefined(autoCapitalize) && autoCapitalize) ? text.toLocaleUpperCase() : text,
                 mask,
                 maskType,
                 setValue,
