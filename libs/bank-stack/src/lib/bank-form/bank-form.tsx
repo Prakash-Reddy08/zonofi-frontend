@@ -157,6 +157,7 @@ export const BankForm: React.FC<BankFormProps> = ({
           onUnmaskedText ={(value) => {
             setAccountNumberCopy(value);
           }}
+          pasteDisabled={true}
           disabled={bankDetails ? true : false}
         />
       </View>
