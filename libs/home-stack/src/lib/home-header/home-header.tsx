@@ -3,8 +3,14 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Text } from 'react-native';
-import { colors, fontConfig, Header, SVGS } from '@zonofi/design-system';
+import { Text, StyleSheet } from 'react-native';
+import {
+  colors,
+  fontConfig,
+  Header,
+  SvgAsset,
+  SVGS,
+} from '@zonofi/design-system';
 import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
@@ -16,40 +22,34 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({}) => {
       title={'zonofi'}
       headerLeft={
         <>
-          {isWeb() ? <img src={SVGS.UserIcon} /> : <SVGS.UserIcon />}
-          <Text
-            style={{
-              paddingHorizontal: wp('1%'),
-              alignSelf: 'center',
-              fontSize: 14,
-              fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-              fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-              color: colors.zonoWhite.color,
-            }}
-          >
-            Jenny
-          </Text>
+          <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
+          <Text style={[styles.fontStyle, styles.leftStyle]}>Jenny</Text>
         </>
       }
       headerRight={
-        <Text
-          style={{
-            color: colors.zonoWhite.color,
-            paddingHorizontal: wp('5%'),
-            alignSelf: 'center',
-            fontSize: 14,
-            fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-            fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-            backgroundColor: colors.zCoinsBackground.color,
-            lineHeight: hp('4%'),
-            borderRadius: 6,
-          }}
-        >
-          5000
-        </Text>
+        <Text style={[styles.fontStyle, styles.rightStyle]}>5000</Text>
       }
     />
   );
 };
 
 export default HomeHeader;
+
+const styles = StyleSheet.create({
+  fontStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    color: colors.zonoWhite.color,
+    alignSelf: 'center',
+  },
+  leftStyle: {
+    paddingHorizontal: wp('1%'),
+  },
+  rightStyle: {
+    paddingHorizontal: wp('5%'),
+    backgroundColor: colors.zCoinsBackground.color,
+    lineHeight: hp('4%'),
+    borderRadius: 6,
+  },
+});

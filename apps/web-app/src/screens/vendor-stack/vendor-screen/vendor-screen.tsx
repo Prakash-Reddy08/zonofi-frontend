@@ -2,7 +2,12 @@ import React from 'react';
 
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 
-import { BackButton, colors, Header } from '@zonofi/design-system';
+import {
+  BackButton,
+  colors,
+  Header,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
 import {
   InvoiceList,
   OutstandingPaymentCard,
@@ -25,15 +30,9 @@ export const VendorScreen: React.FC = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-        stickyHeaderIndices={[0]}
       >
         <Header headerLeft={<BackButton />} />
         <VendorInfoCard />
@@ -48,6 +47,6 @@ export const VendorScreen: React.FC = () => {
           }}
         />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };

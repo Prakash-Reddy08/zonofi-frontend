@@ -5,7 +5,12 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { BackButton, colors, Header } from '@zonofi/design-system';
+import {
+  BackButton,
+  colors,
+  Header,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
@@ -24,13 +29,7 @@ export const InvoiceScreen: React.FC = () => {
   const params = useParams();
   const { invoiceId } = params;
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', minHeight: hp(100) }}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
         stickyHeaderIndices={[0]}
@@ -44,7 +43,7 @@ export const InvoiceScreen: React.FC = () => {
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 

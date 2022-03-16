@@ -11,8 +11,6 @@ import { Strings, formatDate } from '@zonofi/helpers';
 import {
   getCustomerInvite,
   store,
-  useLazyGetInvoiceDetailsBySellerQuery,
-  Invoice,
   useLazyGetInvoiceBySellerQuery,
   SellerInvoice,
 } from '@zonofi/store';
@@ -49,7 +47,7 @@ const getStatusByType = (Type: string) => {
   return status;
 };
 
-interface HeadingTabsProps {
+export interface HeadingTabsProps {
   tabName: string;
   selected: boolean;
   badge: boolean;
@@ -141,14 +139,6 @@ export const CombinedInvoiceList: React.FC<CombinedInvoiceListProps> = (
                   ? `Due ${formatDate(value?.latestDueDate)}`
                   : ''
               }
-              // amountStyle={{
-              //   color: value.outstandingAmount
-              //     ? colors.zonoRed.color2
-              //     : colors.zonoWhite.opacity80,
-              // }}
-              // navigateToInvoiceScreen={(invoiceId) => {
-              //   navigateToInvoiceScreen(invoiceId);
-              // }}
               invoiceId={value?.sellerWorksapce.id}
               navigateToInvoiceScreen={() => void {}}
             />

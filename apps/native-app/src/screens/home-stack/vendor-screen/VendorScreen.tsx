@@ -25,7 +25,7 @@ import {
 } from 'react-native-responsive-screen';
 
 import { Invoice, persistor, store } from '@zonofi/store';
-import { colors } from '@zonofi/design-system';
+import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   useGetInvoiceQuery,
   userApi,
@@ -48,13 +48,8 @@ export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
   const { width } = useWindowDimensions();
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={styles.container}
-    >
+    <LinearBackgroundWrapper>
+      {' '}
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
@@ -62,7 +57,7 @@ export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
         <OutstandingPaymentCard />
         <InvoiceList />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 
