@@ -55,7 +55,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [pageNo, setPageNo] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
   const flatListRef = useRef<FlatList>(null);
   const [stopFetching, setStopFetching] = useState(false);
   const [headings, setHeadings] = useState<HeadingTabsProps[]>([
@@ -88,14 +87,13 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   useEffect(() => {
     if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
       setInvoiceData(getInvoiceResponse?.data?.invoices);
-      // setPageNo(getInvoiceResponse?.data?.startRecord)
-      // setPageSize(getInvoiceResponse?.data?.endRecord)
+      if (invoiceData) {
+        setInvoiceData([...invoiceData, ...getInvoiceResponse?.data?.invoices]);
+      } else {
+        setInvoiceData(getInvoiceResponse?.data?.invoices);
+      }
       setStopFetching(true);
-      // setIsLoading(false);
-    } 
-    // else {
-    //   setStopFetching(false);
-    // }
+    }
   }, [getInvoiceResponse]);
 
   useEffect(() => {
@@ -124,106 +122,67 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     setHeadings(tabs);
   };
 
-  // const renderItem = ({item}) => <ListItem {...item} />;
-
-  const handleEndPage = () => {
-    if(stopFetching || getInvoiceResponse?.data?.invoices != []){
-      onPagination()
-      setIsLoading(true);
-      setPageNo(pageNo + 1);
-    } else if(getInvoiceResponse?.data?.invoices == []){
-      alert('page is ended');
-      setStopFetching(false);
-      setIsLoading(false);
-    }
-  }
+  useEffect(() => {
+    onPagination();
+  }, [
+    pageNo,
+    custInviteData.buyer?.workspaceId,
+    custInviteData.seller?.workspaceId,
+    type,
+  ]);
 
   const onPagination = () => {
-    // if (stopFetching) {
-    //   console.log(stopFetching);
-    //   setIsLoading(true);
-    //   setPageNo(pageNo + 1);
-      console.log(
-        getInvoiceRequest({
-          pageNo: pageNo + 1,
-          pageSize: pageSize,
-          invoiceStatus: getStatusByType(type),
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        })
-      );
-      // setStopFetching(false);
-      // setIsLoading(false);
-    // }
+    getInvoiceRequest({
+      pageNo: pageNo,
+      pageSize: 20,
+      invoiceStatus: getStatusByType(type),
+      buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+      sellerWorkspaceId: custInviteData.seller?.workspaceId,
+    });
   };
 
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
       {invoiceData && (
-        <FlatList
-          ref={flatListRef}
-          onContentSizeChange={() => flatListRef?.current?.scrollToEnd()}
-          data={invoiceData}
-          renderItem={({ item }) => (
-            <ListItem
-              date={formatDate(item.invoiceDate)}
-              amount={
-                Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)
-              }
-              due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
-              zcoins={Number(item.invoiceAmount.toString()).toFixed(0)}
-              invoiceId={item?.id}
-              amountStyle={{
-                color: item.invoiceAmount
-                  ? colors.zonoRed.color2
-                  : colors.zonoWhite.opacity80,
-              }}
-              navigateToInvoiceScreen={(invoiceId) => {
-                navigateToInvoiceScreen(invoiceId);
-              }}
-              {...item}
-            />
-          )}
-          keyExtractor={(item) => item.id}
-          onEndReachedThreshold={0.6}
-          initialNumToRender={20}
-          onEndReached={() => {
-            console.log('hhhhhhhhhhhhhhhh');
-            handleEndPage();
-          }}
-          maxToRenderPerBatch={20}
-          keyboardShouldPersistTaps="always"
-          numColumns={1}
-        />
-
-         // <VirtualizedList
-        // data={invoiceData}
-        // initialNumToRender={4}
-        // renderItem={({ item }) => (
-        //     <ListItem
-        //       date={formatDate(item.invoiceDate)}
-        //       amount={
-        //         Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)
-        //       }
-        //       due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
-        //       zcoins={Number(item.invoiceAmount.toString()).toFixed(0)}
-        //       invoiceId={item?.id}
-        //       amountStyle={{
-        //         color: item.invoiceAmount
-        //           ? colors.zonoRed.color2
-        //           : colors.zonoWhite.opacity80,
-        //       }}
-        //       navigateToInvoiceScreen={(invoiceId) => {
-        //         navigateToInvoiceScreen(invoiceId);
-        //       }}
-        //       {...item}
-        //     />
-      //     )}
-      //   keyExtractor={item => item.key}
-      //   getItemCount={getItemCount}
-      //   getItem={getItem}
-      // />
+        <View style={{ flex: 1, height: 100 }}>
+          <FlatList
+            contentContainerStyle={{ height: hp(37) }}
+            ref={flatListRef}
+            onContentSizeChange={() => flatListRef?.current?.scrollToEnd()}
+            data={invoiceData}
+            renderItem={({ item }) => (
+              <ListItem
+                date={formatDate(item.invoiceDate)}
+                amount={
+                  Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)
+                }
+                due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
+                zcoins={Number(item.invoiceAmount.toString()).toFixed(0)}
+                invoiceId={item?.id}
+                amountStyle={{
+                  color: item.invoiceAmount
+                    ? colors.zonoRed.color2
+                    : colors.zonoWhite.opacity80,
+                }}
+                navigateToInvoiceScreen={(invoiceId) => {
+                  navigateToInvoiceScreen(invoiceId);
+                }}
+                {...item}
+              />
+            )}
+            keyExtractor={(item) => item.id}
+            // onEndReachedThreshold={0.6}
+            initialNumToRender={20}
+            onEndReached={() => {
+              // onPagination();
+              setPageNo(pageNo + 1);
+            }}
+            maxToRenderPerBatch={20}
+            keyboardShouldPersistTaps="always"
+            numColumns={1}
+          />
+        </View>
 
         // invoiceData.map((value, index) => {
         // return (
