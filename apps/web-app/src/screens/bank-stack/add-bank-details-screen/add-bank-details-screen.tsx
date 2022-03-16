@@ -21,6 +21,7 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
   const navigateToBankUPISuccessScreen = () => {
     navigate(WEBROUTES.ADD_BANK_DETAILS_RESPONSE_SCREEN);
   };
+  const goBack = () => navigate(-1);
 
   return (
     <LinearGradient
@@ -30,7 +31,7 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
       ]}
       style={{ alignItems: 'center', minHeight: hp(100) }}
     >
-      <Header headerLeft={<BackButton />} />
+      <Header headerLeft={<BackButton goBack={goBack} />} />
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >

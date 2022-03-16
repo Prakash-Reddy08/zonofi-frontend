@@ -8,9 +8,11 @@ import { colors } from '../colors/colors';
 import { IconButton } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface BackButtonProps {}
+export interface BackButtonProps {
+  goBack: () => void;
+}
 
-export const BackButton: React.FC<BackButtonProps> = ({}) => {
+export const BackButton: React.FC<BackButtonProps> = ({ goBack }) => {
   return (
     <TouchableOpacity
       style={{
@@ -23,6 +25,7 @@ export const BackButton: React.FC<BackButtonProps> = ({}) => {
         justifyContent: 'center',
         alignItems: 'center',
       }}
+      onPress={() => goBack()}
     >
       <Text
         style={{

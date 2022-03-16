@@ -24,11 +24,14 @@ import {
   PayNowButton,
 } from '@zonofi/payment-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigate } from 'react-router-dom';
 //import { ScrollView } from 'react-native-gesture-handler';
 
 export const PaymentScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const distubutor = 'Maxima Electrical Distributors';
+  const navigate = useNavigate();
+  const goBack = () => navigate(-1);
   const data = [
     {
       headerText: Strings.OVERDUE_AMOUNT,
@@ -50,6 +53,7 @@ export const PaymentScreen: React.FC = () => {
       progressBar: false,
     },
   ];
+
   return (
     <LinearGradient
       colors={[
@@ -58,7 +62,7 @@ export const PaymentScreen: React.FC = () => {
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
-      <Header headerLeft={<BackButton />} />
+      <Header headerLeft={<BackButton goBack={goBack} />} />
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >

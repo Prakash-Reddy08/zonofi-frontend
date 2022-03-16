@@ -25,6 +25,8 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+  const goBack = () => navigate(-1);
+
   return (
     <LinearGradient
       colors={[
@@ -32,7 +34,7 @@ export const VendorScreen: React.FC = () => {
         colors.blackLinearGradient.secondcolor,
       ]}
     >
-      <Header headerLeft={<BackButton />} />
+      <Header headerLeft={<BackButton goBack={goBack} />} />
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >

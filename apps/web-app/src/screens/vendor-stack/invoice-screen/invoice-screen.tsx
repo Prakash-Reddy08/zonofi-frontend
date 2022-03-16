@@ -17,12 +17,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const InvoiceScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const params = useParams();
+  const navigate = useNavigate();
   const { invoiceId } = params;
+  const goBack = () => navigate(-1);
+
   return (
     <LinearGradient
       colors={[
@@ -34,7 +37,7 @@ export const InvoiceScreen: React.FC = () => {
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
-        <Header headerLeft={<BackButton />} />
+        <Header headerLeft={<BackButton goBack={goBack} />} />
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>

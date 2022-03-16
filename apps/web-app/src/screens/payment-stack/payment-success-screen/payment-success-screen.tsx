@@ -51,6 +51,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       `${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`
     );
   };
+  const goBack = () => navigate(-1);
+
   return (
     <LinearGradient
       colors={[
@@ -59,7 +61,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       ]}
       style={{ alignItems: 'center', height: hp('100%'), width: width }}
     >
-      <Header headerLeft={<BackButton />} />
+      <Header headerLeft={<BackButton goBack={goBack} />} />
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
