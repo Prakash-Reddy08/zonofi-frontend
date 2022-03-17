@@ -1,35 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  useWindowDimensions,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { persistor, store } from '@zonofi/store';
-import {
-  BackButton,
-  Button,
-  ButtonVariants,
-  colors,
-  fontConfig,
-  Header,
-  ZonoLogo,
-} from '@zonofi/design-system';
-import {
-  CardVariant,
-  OutstandingPaymentCard,
-  InvoiceCard,
-} from '@zonofi/vendor-stack';
+import React from 'react';
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { Strings, WEBROUTES } from '@zonofi/helpers';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { WEBROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
   DownloadCard,
@@ -54,14 +28,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const goBack = () => navigate(-1);
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', height: hp('100%'), width: width }}
-    >
-      <Header headerLeft={<BackButton goBack={goBack} />} />
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
@@ -72,13 +39,13 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
         <DownloadCard />
         <TripCard />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 
 const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
-    marginBottom:hp('12%')
+    marginBottom: hp('12%'),
   },
 });

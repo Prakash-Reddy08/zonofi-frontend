@@ -5,7 +5,12 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { BackButton, colors, Header } from '@zonofi/design-system';
+import {
+  BackButton,
+  colors,
+  Header,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
@@ -27,17 +32,10 @@ export const InvoiceScreen: React.FC = () => {
   const goBack = () => navigate(-1);
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', minHeight: hp(100) }}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
-        <Header headerLeft={<BackButton goBack={goBack} />} />
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
@@ -46,7 +44,7 @@ export const InvoiceScreen: React.FC = () => {
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 

@@ -58,20 +58,24 @@ export const CustomerInviteLoadingScreen: React.FC<
       if (inviteId) {
         if (inviteId !== storeInviteId) {
           dispatch(logOut());
-          invitedUserOperations(inviteId)
-        }else{
-          invitedUserOperations(inviteId)
+          invitedUserOperations(inviteId);
+        } else {
+          invitedUserOperations(inviteId);
         }
       }
     } else {
-      invitedUserOperations(inviteId)
+      invitedUserOperations(inviteId);
     }
   }, [inviteId, storeInviteId]);
 
   const navigateToAuthScreen = (phoneNumber: string | undefined) => {
     if (phoneNumber) {
-      const updatePhoneNumber = phoneNumber.replace('091','')
-      navigate(`${WEBROUTES.OTP_SCREEN}/${updatePhoneNumber}?${searchParams.INVITED_CHECK}=${true}`);
+      const updatePhoneNumber = phoneNumber.replace('091', '');
+      navigate(
+        `${WEBROUTES.OTP_SCREEN}/${updatePhoneNumber}?${
+          searchParams.INVITED_CHECK
+        }=${true}`
+      );
     } else {
       navigate(`${WEBROUTES.LOGIN_SCREEN}`);
     }
@@ -92,7 +96,7 @@ export const CustomerInviteLoadingScreen: React.FC<
         // } else {
         //   dispatch(logOut());
         // }
-        navigateToVendorScreen()
+        navigateToVendorScreen();
       } else {
         const phoneNumber = sellerData.data.buyer?.phone;
         navigateToAuthScreen(phoneNumber);

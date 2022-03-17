@@ -10,8 +10,7 @@ import {
   ButtonVariants,
   colors,
   Button,
-  Header,
-  BackButton,
+  LinearBackgroundWrapper,
 } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
@@ -55,24 +54,15 @@ export const PaymentScreen: React.FC = () => {
   ];
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', height: hp(100) }}
-    >
-      <Header headerLeft={<BackButton goBack={goBack} />} />
-      <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-      >
+    <LinearBackgroundWrapper>
+      <ScrollView>
         <PaymentForm />
         <PaymentInfoCards info={info} />
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} />
         </View>
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 

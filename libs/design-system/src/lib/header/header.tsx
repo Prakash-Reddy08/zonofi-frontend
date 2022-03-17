@@ -50,6 +50,7 @@ export default Header;
 
 const styles = StyleSheet.create({
   containerGradient: {
+    width: wp('100%'),
     height: hp('12%'),
     justifyContent: 'center',
     marginBottom: hp('2%'),

@@ -2,7 +2,12 @@ import React from 'react';
 
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 
-import { BackButton, colors, Header } from '@zonofi/design-system';
+import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
+import {
+  InvoiceList,
+  OutstandingPaymentCard,
+  VendorInfoCard,
+} from '@zonofi/vendor-stack';
 import LinearGradient from 'react-native-linear-gradient';
 import { AccountOptionForm } from '@zonofi/bank-stack';
 
@@ -24,22 +29,13 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
   const goBack = () => navigate(-1);
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', minHeight: hp(100) }}
-    >
-      <Header headerLeft={<BackButton goBack={goBack} />} />
-      <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-      >
+    <LinearBackgroundWrapper>
+      <ScrollView>
         <AccountOptionForm
           selectedOption={selectedOption}
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
         />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };

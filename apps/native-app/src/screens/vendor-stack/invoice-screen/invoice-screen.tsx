@@ -16,7 +16,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { VendorStackNavProps } from '../../../navigation/stack-param-list';
+import { VendorStackNavProps } from '../../../navigation/';
 import { Strings } from '@zonofi/helpers';
 
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({

@@ -2,7 +2,12 @@ import React from 'react';
 
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 
-import { BackButton, colors, Header } from '@zonofi/design-system';
+import {
+  BackButton,
+  colors,
+  Header,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
 import {
   InvoiceList,
   OutstandingPaymentCard,
@@ -28,13 +33,7 @@ export const VendorScreen: React.FC = () => {
   const goBack = () => navigate(-1);
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-    >
-      <Header headerLeft={<BackButton goBack={goBack} />} />
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
@@ -50,6 +49,6 @@ export const VendorScreen: React.FC = () => {
           }}
         />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };

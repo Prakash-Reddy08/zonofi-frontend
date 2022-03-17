@@ -4,7 +4,7 @@ import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { getRefreshToken, getToken, getUserData, store } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '@zonofi/design-system';
+import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
 import { OutstandingPaymentCard, CardVariant } from '@zonofi/vendor-stack';
 import { CombinedInvoiceList, HomeHeader } from '@zonofi/home-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -21,13 +21,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   const { width } = useWindowDimensions();
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={styles.container}
-    >
+    <LinearBackgroundWrapper>
       <HomeHeader />
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
@@ -35,7 +29,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
         <OutstandingPaymentCard variant={CardVariant.without_button} />
         <CombinedInvoiceList />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 
@@ -45,6 +39,6 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     alignItems: 'center',
-    minHeight: hp('100%'),
+    height: hp('100%'),
   },
 });

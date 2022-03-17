@@ -8,7 +8,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Button,
   StyleProp,
   TextStyle,
 } from 'react-native';

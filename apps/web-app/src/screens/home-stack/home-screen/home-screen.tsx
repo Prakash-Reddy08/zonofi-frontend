@@ -7,7 +7,13 @@ import {
   Text,
 } from 'react-native';
 
-import { colors, fontConfig, Header, SVGS } from '@zonofi/design-system';
+import {
+  colors,
+  fontConfig,
+  Header,
+  LinearBackgroundWrapper,
+  SVGS,
+} from '@zonofi/design-system';
 import {
   CardVariant,
   InvoiceList,
@@ -35,12 +41,7 @@ export const HomeScreen: React.FC = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-    >
+    <LinearBackgroundWrapper headerShown={false}>
       <HomeHeader />
       <ScrollView
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
@@ -53,6 +54,6 @@ export const HomeScreen: React.FC = () => {
         />
         <CombinedInvoiceList />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
