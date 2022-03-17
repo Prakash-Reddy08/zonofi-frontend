@@ -14,6 +14,7 @@ import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { isWeb } from '@zonofi/helpers';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {

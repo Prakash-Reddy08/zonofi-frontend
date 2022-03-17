@@ -10,6 +10,8 @@ import {
 } from '@zonofi/design-system';
 import {
   InvoiceList,
+  InvoiceListCard,
+  InvoiceListVariants,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
@@ -41,10 +43,9 @@ export const VendorScreen: React.FC = () => {
             navigateToOutstandingPaymentScreen();
           }}
         />
-        <InvoiceList
-          navigateToInvoiceScreen={(invoiceId) => {
-            navigateToInvoiceScreen(invoiceId);
-          }}
+        <InvoiceListCard
+          variant={InvoiceListVariants.invoice_details}
+          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
         />
       </ScrollView>
     </LinearBackgroundWrapper>
