@@ -35,15 +35,15 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
-          <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
+          // <Shimmer_PlaceHolder shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
           <TouchableOpacity
             onPress={() => switchTabs(value.tabName)}
             key={index}
           >
             {value.selected ? (
-               <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
-              {/* <ShimmerPlaceholder  stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
-              {/* <Text style={styles.headingSelected}> */}
+              //  <Shimmer_PlaceHolder shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
+              /* <ShimmerPlaceholder  stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */
+              /* <Text style={styles.headingSelected}> */
               <Text
                 style={[
                   styles.headingTextStyle,
@@ -54,13 +54,11 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
-              {/* </ShimmerPlaceholder> */}
-              </Shimmer_PlaceHolder>
+              /* </ShimmerPlaceholder> */
+              // </Shimmer_PlaceHolder>
             ) : value.badge ? (
               <View style={styles.tabStyle}>
-                <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
-                {/* <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}> */}
-                {/* <Text style={styles.headingTextStyle}> */}
+                {/* <Shimmer_PlaceHolder shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>  */}
                 <Text
                   style={[
                     styles.headingTextStyle,
@@ -70,13 +68,12 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
                 {/* </ShimmerPlaceholder> */}
-                </Shimmer_PlaceHolder>
+                {/* </Shimmer_PlaceHolder> */}
                 <View style={styles.circle} />
               </View>
             ) : (
               // <ShimmerPlaceholder stopAutoRun={false} style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]}>
-              <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} >
-              {/* <Text style={styles.headingTextStyle}> */}
+              // <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
               <Text
                 style={[
                   styles.headingTextStyle,
@@ -88,11 +85,11 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               >
                 {value.tabName.toLocaleUpperCase()}
               </Text>
-              {/* // </ShimmerPlaceholder> */}
-              </Shimmer_PlaceHolder>
+             
+            //  </Shimmer_PlaceHolder>
             )}
           </TouchableOpacity>
-          </Shimmer_PlaceHolder>
+          // </Shimmer_PlaceHolder>
         );
       })}
     </View>

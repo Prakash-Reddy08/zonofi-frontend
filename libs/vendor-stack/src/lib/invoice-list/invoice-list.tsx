@@ -5,6 +5,7 @@ import {
   ZCard,
   ListItem,
   Shimmer_PlaceHolder,
+  ListInvoiceItem,
   // listItemVariant,
 } from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
@@ -172,15 +173,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   return (
     <ZCard style={styles.cardStyle}>
-      {/* <Shimmer_PlaceHolder
+      <Shimmer_PlaceHolder
         shimmerColors={[
           colors.containerColor.color,
           colors.cardBackgrounds.darkgrey70opacity,
         ]}
         visible={canViewVendorInvoiceData}
-      > */}
+        shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}}
+      >
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      {/* </Shimmer_PlaceHolder> */}
+      </Shimmer_PlaceHolder>
 
       {invoiceData &&
         invoiceData.map((value, index) => {
@@ -217,6 +219,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             // >
             return(
               // <Shimmer_PlaceHolder>
+              canViewVendorInvoiceData ?
               <ListItem
                 canView={canViewVendorInvoiceData}
                 // variant={listItemVariant.shimmer_effect}
@@ -238,7 +241,28 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                   navigateToInvoiceScreen(invoiceId);
                 }}
                 invoiceId={value?.id}
+              /> : <ListInvoiceItem
+                // variant={listItemVariant.shimmer_effect}
+                key={index}
+                // date={value?.invoiceDate}
+                date={formatDate(value?.invoiceDate)}
+                amount={
+                  Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
+                }
+                // due={value?.dueDate ? `Due ${value?.dueDate}` : ''}
+                due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
+                zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
+                amountStyle={{
+                  color: value.invoiceAmount
+                    ? colors.zonoRed.color2
+                    : colors.zonoWhite.opacity80,
+                }}
+                navigateToInvoiceScreen={(invoiceId) => {
+                  navigateToInvoiceScreen(invoiceId);
+                }}
+                invoiceId={value?.id}
               />
+                  
              
             )
           

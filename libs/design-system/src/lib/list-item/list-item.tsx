@@ -98,7 +98,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
               <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
               </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} >
+              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView}  shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} >
               <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
               </Shimmer_PlaceHolder>
             </View>
