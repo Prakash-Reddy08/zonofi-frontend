@@ -220,7 +220,6 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
-        console.log(invoiceData);
         return {
           variant: variant,
           data: invoiceData,

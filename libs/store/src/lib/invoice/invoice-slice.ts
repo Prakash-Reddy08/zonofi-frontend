@@ -21,7 +21,6 @@ export const invoiceSlice = createSlice({
   reducers: {
     updatePayableAmount(state, action: PayloadAction<PaymentDetails>) {
       state.paymentDetails = action.payload;
-      console.log(state.paymentDetails, 'state.paymentDetails');
     },
   },
   extraReducers: (builder) => {
@@ -29,7 +28,7 @@ export const invoiceSlice = createSlice({
       invoiceApi.endpoints.getInvoiceById.matchFulfilled,
       (state, action) => {
         state.paymentDetails = {
-          amountToPay: action?.payload?.invoiceAmount,
+          amountToPay: Number((Math.round(action?.payload?.invoiceAmount * 100) / 100).toFixed(2)) ,
           canPay: action.payload.invoiceStatus !== 'PD',
         };
       }

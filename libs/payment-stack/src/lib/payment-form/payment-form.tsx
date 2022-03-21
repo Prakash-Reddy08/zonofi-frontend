@@ -38,12 +38,8 @@ interface PaymentFormData {
   dataValue: string | number;
 }
 
-interface PaymentFormDataProps {
-  initiatePayment: () => void;
-}
-
 // eslint-disable-next-line no-empty-pattern
-export const PaymentForm: React.FC = (initiatePayment) => {
+export const PaymentForm: React.FC = () => {
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
