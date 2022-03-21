@@ -22,7 +22,8 @@ export interface UserauthState {
   error: string;
   token:string;
   refreshToken:string
-  otp?:string
+  otp?:string;
+  lastViewedDate?:Date
 }
 
 export const userauthAdapter = createEntityAdapter<UserAuthResponse>({
@@ -81,7 +82,10 @@ export const userAuthSlice = createSlice({
     },
     saveOtp(state,action:PayloadAction<SendOtpResponse>){
       state.otp = action.payload.otp.toString()
-    }
+    },
+    updateLastViewedDate(state,action:PayloadAction<Date>){
+      state.lastViewedDate = action.payload
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -101,8 +105,7 @@ export const userAuthSlice = createSlice({
 
 export const userauthReducer = userAuthSlice.reducer;
 
-export const {  onAuthSuccess, onRefreshToken,logOut } = userAuthSlice.actions;
-
+export const {  onAuthSuccess, onRefreshToken,logOut,updateLastViewedDate } = userAuthSlice.actions;
 
 export const getUserauthState = (rootState: RootState): UserauthState =>
   rootState[USERAUTH_FEATURE_KEY];
@@ -116,3 +119,6 @@ export const getUserData = createSelector(getUserauthState,(state) => state.user
 export const getIsAuthenticated = createSelector(getUserauthState,state => state.isAuthenticated)
 
 export const getOtp = createSelector(getUserauthState,state => state.otp)
+
+export const latestViewedDate = createSelector(getUserauthState,state => state.lastViewedDate)
+

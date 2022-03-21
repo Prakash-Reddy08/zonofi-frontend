@@ -13,16 +13,20 @@ import {
   store,
   useLazyGetInvoiceDetailsBySellerQuery,
   Invoice,
+  latestViewedDate
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { config } from 'localforage';
+// import {latestViewedDate, store, updateLastViewedDate} from '@zonofi/store';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
+  // latestDataViewed?:boolean;
 }
 
 const getStatusByType = (Type: string) => {
@@ -70,22 +74,33 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       badge: true,
     },
   ]);
-
+  // const lastViewed = latestViewedDate(store.getState());
+  // console.log(lastViewed)
+  let lastViewed = new Date("2022-02-22");
+  let latestViewed = new Date("2022-02-24");
+  // console.log(formatDate(lastViewed))
+  const configDate = 7;
+  const [redDot, setRedDot]= useState(false)
   const custInviteData = getCustomerInvite(store.getState());
-
+  const [firstDate,setFirstdate] = useState<Date>();
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
-
+  
   const [getInvoiceRequest, getInvoiceResponse] =
     useLazyGetInvoiceDetailsBySellerQuery();
-
   useEffect(() => {
     if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data?.invoices);
+      // console.log(formatDate(getInvoiceResponse?.data?.invoices[0]?.invoiceDate))
+      setFirstdate(getInvoiceResponse?.data?.invoices[0]?.invoiceDate)
     }
   }, [getInvoiceResponse]);
-
+  // const diff =formatDate(firstDate-lastViewed);
+  // const diffDays = (date, otherDate) => Math.ceil(Math.abs(date - otherDate) / (1000 * 60 * 60 * 24));
+  // diffDays(firstDate,lastViewed);
+  const diff = latestViewed.getDate() - lastViewed.getDate();
+  console.log(diff)
   useEffect(() => {
     if (
       type &&
@@ -103,6 +118,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   }, [type]);
 
   const changeTabs = (selectedValue: string) => {
+    // if (selectedValue=='N'){
+      if (diff > 0 && diff < configDate){
+        console.log('done')
+        setRedDot(true)
+      }
+      else{
+        setRedDot(false)
+      }
+    // }
     setType(selectedValue);
     tabs?.map((value, index) => {
       value.tabName === selectedValue
@@ -110,11 +134,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         : (value.selected = false);
     });
     setHeadings(tabs);
+  
   };
 
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} />
+      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewRedDot={redDot}/>
       {invoiceData &&
         invoiceData.map((value, index) => {
           return (
@@ -190,3 +215,7 @@ const styles = StyleSheet.create({
     height: 1,
   },
 });
+function newDate(arg0: string) {
+  throw new Error('Function not implemented.');
+}
+

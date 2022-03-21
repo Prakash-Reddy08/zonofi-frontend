@@ -9,6 +9,7 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { isWeb } from '@zonofi/helpers';
 
+
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
   headings: {
@@ -17,12 +18,17 @@ export interface HeadingTabsProps {
     badge?: boolean;
   }[];
   switchTabs: (selectedValue: string) => void;
+  canViewRedDot?:boolean;
 }
+
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
+  canViewRedDot,
 }) => {
+  
+  
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
@@ -52,7 +58,11 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                 >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
+                {canViewRedDot?
+                (
                 <View style={styles.circle} />
+                )
+                :(<></>)}
               </View>
             ) : (
               <Text
