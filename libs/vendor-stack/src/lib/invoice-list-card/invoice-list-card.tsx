@@ -27,49 +27,66 @@ export interface HeadingTabsProps {
   badge: boolean;
 }
 
+enum InvoiceStatus {
+  all = 'all',
+  overdue = 'overdue',
+  due = 'due',
+  unpaid = 'unpaid',
+  paid = 'paid',
+  new = 'new',
+}
+
+enum InvoiceStatusCode {
+  overdue = 'OD',
+  due = 'D',
+  unpaid = 'UD',
+  paid = 'PD',
+  new = 'N',
+}
+
 export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   variant,
   navigateToListItem,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
-    variant === 'invoice_details'
+    variant === InvoiceListVariants.invoice_details
       ? [
           {
-            tabName: 'unpaid',
+            tabName: InvoiceStatus.unpaid,
             selected: true,
             badge: false,
           },
           {
-            tabName: 'paid',
+            tabName: InvoiceStatus.paid,
             selected: false,
             badge: false,
           },
           {
-            tabName: 'new',
+            tabName: InvoiceStatus.new,
             selected: false,
             badge: true,
           },
         ]
-      : variant === 'by_seller'
+      : variant === InvoiceListVariants.by_seller
       ? [
           {
-            tabName: 'all',
+            tabName: InvoiceStatus.all,
             selected: true,
             badge: false,
           },
           {
-            tabName: 'overdue',
+            tabName: InvoiceStatus.overdue,
             selected: false,
             badge: false,
           },
           {
-            tabName: 'due',
+            tabName: InvoiceStatus.due,
             selected: false,
             badge: false,
           },
           {
-            tabName: 'new',
+            tabName: InvoiceStatus.new,
             selected: false,
             badge: true,
           },
@@ -83,10 +100,10 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         ]
   );
   const [type, setType] = useState(
-    variant === 'invoice_details'
-      ? 'unpaid'
-      : variant === 'by_seller'
-      ? 'all'
+    variant === InvoiceListVariants.invoice_details
+      ? InvoiceStatus.unpaid
+      : variant === InvoiceListVariants.by_seller
+      ? InvoiceStatus.all
       : ''
   );
 
@@ -99,16 +116,16 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         const getStatusByType = (Type: string) => {
           let status = '';
           switch (Type) {
-            case 'overdue': {
-              status = 'OD';
+            case InvoiceStatus.overdue: {
+              status = InvoiceStatusCode.overdue;
               break;
             }
-            case 'due': {
-              status = 'D';
+            case InvoiceStatus.due: {
+              status = InvoiceStatusCode.due;
               break;
             }
-            case 'new': {
-              status = 'N';
+            case InvoiceStatus.new: {
+              status = InvoiceStatusCode.new;
               break;
             }
             default: {
@@ -152,16 +169,16 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         const getStatusByType = (Type: string) => {
           let status = '';
           switch (Type) {
-            case 'unpaid': {
-              status = 'UD';
+            case InvoiceStatus.unpaid: {
+              status = InvoiceStatusCode.unpaid;
               break;
             }
-            case 'paid': {
-              status = 'PD';
+            case InvoiceStatus.paid: {
+              status = InvoiceStatusCode.paid;
               break;
             }
             default: {
-              status = 'N';
+              status = InvoiceStatusCode.new;
               break;
             }
           }
@@ -191,6 +208,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
+        console.log(invoiceData);
         return {
           variant: variant,
           data: invoiceData,
