@@ -1,11 +1,7 @@
 import React from 'react';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
-import { IconButton } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
@@ -14,7 +10,7 @@ export interface BackButtonProps {}
 export const BackButton: React.FC<BackButtonProps> = ({}) => {
   return (
     <TouchableOpacity style={styles.buttonStyle}>
-      <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
+      <Icon name="chevron-left" color={colors.zonoWhite.color} size={28} />
     </TouchableOpacity>
   );
 };
