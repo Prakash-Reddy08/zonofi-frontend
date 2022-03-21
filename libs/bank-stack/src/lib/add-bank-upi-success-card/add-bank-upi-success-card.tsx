@@ -29,7 +29,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
   const [getBankAccount, getBankAccountResponse] =
     useLazyGetBankAccountsQuery();
   const custInviteData = getCustomerInvite(store.getState());
-  const [canViewCreditAmount, setCanViewCreditAmount] = useState(false)
+  const [canViewCreditAmount, setCanViewCreditAmount] = useState(false);
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -39,11 +39,11 @@ export const AddBankUPISuccessCard: React.FC = () => {
       });
     }
   }, [custInviteData]);
-  useEffect(()=>{
-    if(getBankAccountResponse && getBankAccountResponse.isSuccess){
-      setCanViewCreditAmount(true)
+  useEffect(() => {
+    if (getBankAccountResponse && getBankAccountResponse.isSuccess) {
+      setCanViewCreditAmount(true);
     }
-  },[getBankAccountResponse])
+  }, [getBankAccountResponse]);
   return (
     <View style={styles.container}>
       <Text style={styles.textStyle}>{}</Text>
@@ -54,12 +54,20 @@ export const AddBankUPISuccessCard: React.FC = () => {
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewCreditAmount} shimmerStyle={styles.cashShimmerStyle}>
-              <GradientText text={`${Strings.RUPEE_SIGN} ${500}`}>
-                {Strings.RUPEE_SIGN}
-                {500}
-              </GradientText>
-              </Shimmer_PlaceHolder>
+              // will uncomment the shimmer code once the API is working fine, as the data is being sent statically
+              {/* <Shimmer_PlaceHolder
+                shimmerColors={[
+                  colors.containerColor.color,
+                  colors.cardBackgrounds.darkgrey70opacity,
+                ]}
+                visible={canViewCreditAmount}
+                shimmerStyle={styles.cashShimmerStyle}
+              > */}
+                <GradientText text={`${Strings.RUPEE_SIGN} ${500}`}>
+                  {Strings.RUPEE_SIGN}
+                  {500}
+                </GradientText>
+              {/* </Shimmer_PlaceHolder> */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -75,17 +83,25 @@ export const AddBankUPISuccessCard: React.FC = () => {
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-        <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewCreditAmount} shimmerStyle={styles.cashbackShimmerStyle}>
-          <GradientText
-            text={`${Strings.CASHBACK_CREDIT}  ${'xxx'}${
-              getBankAccountResponse?.data?.bankAccounts[0]
-                ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
-                    -3
-                  )
-                : ''
-            }`}
-          ></GradientText>
-          </Shimmer_PlaceHolder>
+        // will uncomment the shimmer code once the API is working fine, as the data is being sent statically
+          {/* <Shimmer_PlaceHolder
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canViewCreditAmount}
+            shimmerStyle={styles.cashbackShimmerStyle}
+          > */}
+            <GradientText
+              text={`${Strings.CASHBACK_CREDIT}  ${'xxx'}${
+                getBankAccountResponse?.data?.bankAccounts[0]
+                  ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
+                      -3
+                    )
+                  : ''
+              }`}
+            ></GradientText>
+          {/* </Shimmer_PlaceHolder> */}
         </View>
       </ZCard>
     </View>
@@ -147,6 +163,16 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
   },
-  cashShimmerStyle:{borderRadius:10,height:hp('5%'),marginBottom:30,width:wp('30%')},
-  cashbackShimmerStyle:{borderRadius:10,height:hp('3%'),marginBottom:30,width:wp('50%')},
+  cashShimmerStyle: {
+    borderRadius: 10,
+    height: hp('5%'),
+    marginBottom: 30,
+    width: wp('30%'),
+  },
+  cashbackShimmerStyle: {
+    borderRadius: 10,
+    height: hp('3%'),
+    marginBottom: 30,
+    width: wp('50%'),
+  },
 });

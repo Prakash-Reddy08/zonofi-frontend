@@ -40,7 +40,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       getPayment(paymentId);
     }
   }, [paymentId]);
-  
+
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
       setPaymentResponse(getPaymentResponse?.data);
@@ -58,14 +58,23 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewPayment} shimmerStyle={styles.cashShimmerStyle}>
-              <GradientText
-                text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
-              >
-                {Strings.RUPEE_SIGN}
-                {paymentResponse?.amountPaid}
-              </GradientText>
-              </Shimmer_PlaceHolder>
+              // will uncomment the shimmer code once the API is working fine
+              {/* {getPaymentResponse.data!= undefined && (
+              <Shimmer_PlaceHolder
+                shimmerColors={[
+                  colors.containerColor.color,
+                  colors.cardBackgrounds.darkgrey70opacity,
+                ]}
+                visible={canViewPayment}
+                shimmerStyle={styles.cashShimmerStyle}
+              > */}
+                <GradientText
+                  text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
+                >
+                  {Strings.RUPEE_SIGN}
+                  {paymentResponse?.amountPaid}
+                </GradientText>
+              {/* </Shimmer_PlaceHolder> )} */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -81,11 +90,19 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-        <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewPayment} shimmerStyle={styles.customerShimmerStyle}>
-          <GradientText text={paymentDetails?.sellerDetails?.name}>
-            {paymentDetails?.sellerDetails?.name}
-          </GradientText>
-        </Shimmer_PlaceHolder>
+        // will uncomment the shimmer code once the API is working fine
+          {/* <Shimmer_PlaceHolder
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canViewPayment}
+            shimmerStyle={styles.customerShimmerStyle}
+          > */}
+            <GradientText text={paymentDetails?.sellerDetails?.name}>
+              {paymentDetails?.sellerDetails?.name}
+            </GradientText>
+          {/* </Shimmer_PlaceHolder> */}
         </View>
       </ZCard>
     </View>
@@ -147,6 +164,16 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
   },
-  cashShimmerStyle:{borderRadius:20,height:hp('5%'),marginBottom:30,width:wp('20%')},
-  customerShimmerStyle:{borderRadius:20,height:hp('5%'),marginBottom:30,width:wp('60%')}
+  cashShimmerStyle: {
+    borderRadius: 20,
+    height: hp('5%'),
+    marginBottom: 30,
+    width: wp('20%'),
+  },
+  customerShimmerStyle: {
+    borderRadius: 20,
+    height: hp('5%'),
+    marginBottom: 30,
+    width: wp('60%'),
+  },
 });

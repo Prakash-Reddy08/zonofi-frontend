@@ -17,16 +17,10 @@ import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
 import Shimmer_PlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
-// import ShimmerPlaceholder, { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-// import LinearGradient from 'react-native-linear-gradient';
-
 /* eslint-disable-next-line */
-// export enum listItemVariant {
-//   shimmer_effect = 'shimmer_effect',
-// }
+
 export interface ListItemProps {
-  // variant?:'shimmer_effect',
-  canView?:boolean,
+  canView?: boolean;
   date: string;
   amount: string;
   due: string;
@@ -39,7 +33,8 @@ export interface ListItemProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
 }
 
-export const ListInvoiceItem: React.FC<ListItemProps> = ({
+export const ListItem: React.FC<ListItemProps> = ({
+  canView,
   date,
   amount,
   due,
@@ -58,82 +53,73 @@ export const ListInvoiceItem: React.FC<ListItemProps> = ({
         style={styles.itemStyle}
       >
         <View>
-          <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
-          <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          <Shimmer_PlaceHolder
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: 5,
+              width: wp('15%'),
+            }}
+          >
+            <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+          </Shimmer_PlaceHolder>
+          <Shimmer_PlaceHolder
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: 5,
+              width: wp('25%'),
+            }}
+          >
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          </Shimmer_PlaceHolder>
         </View>
         <View>
-          <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-          <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+          <Shimmer_PlaceHolder
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: 5,
+              width: wp('15%'),
+            }}
+          >
+            <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+          </Shimmer_PlaceHolder>
+          <Shimmer_PlaceHolder
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: 5,
+              width: wp('10%'),
+            }}
+          >
+            <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+          </Shimmer_PlaceHolder>
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
     </>
   );
-};
-export const ListItem: React.FC<ListItemProps> = ({
-  // variant,
-  canView,
-  date,
-  amount,
-  due,
-  zcoins,
-  dateStyle,
-  amountStyle,
-  dueStyle,
-  zcoinsStyle,
-  invoiceId,
-  navigateToInvoiceScreen,
-}) => {
-  // const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
-  // switch (variant) {
-  //   case listItemVariant.shimmer_effect:
-  
-        return (
-        <>
-          <TouchableOpacity
-            onPress={() => navigateToInvoiceScreen(invoiceId)}
-            style={styles.itemStyle}
-          >
-            <View>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
-              <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
-              </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView}  shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')}} >
-              <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-              </Shimmer_PlaceHolder>
-            </View>
-            <View>
-            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')}} >
-              <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-              </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canView} shimmerStyle={{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}} >
-              <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
-              </Shimmer_PlaceHolder>
-            </View>
-          </TouchableOpacity>
-          <View style={styles.HDivider} />
-        </>
-    );
-  //   default:
-  //     return(
-  //     <>
-  //     <TouchableOpacity
-  //       onPress={() => navigateToInvoiceScreen(invoiceId)}
-  //       style={styles.itemStyle}
-  //     >
-  //       <View>
-  //         <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
-  //         <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-  //       </View>
-  //       <View>
-  //         <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-  //         <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
-  //       </View>
-  //     </TouchableOpacity>
-  //     <View style={styles.HDivider} />
-  //   </>
-  //   );
-  // }
 };
 
 const styles = StyleSheet.create({
@@ -176,15 +162,30 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
     height: 1,
   },
-  subshimmerStyle:{
-    borderRadius:6,
-    // width:wp('83.5%'),
+  dateshimmerStyle: {
+    borderRadius: 10,
     height: hp('1%'),
-    marginBottom:6
+    marginBottom: 5,
+    width: wp('15%'),
   },
-  listShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('15%')},
-  dueShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('25%')},
-  zcoinShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%')}
+  listShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('15%'),
+  },
+  dueShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('25%'),
+  },
+  zcoinShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('10%'),
+  },
 });
 
 export default ListItem;

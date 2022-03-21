@@ -5,11 +5,15 @@ import {
   ZCard,
   ListItem,
   Shimmer_PlaceHolder,
-  ListInvoiceItem,
-  // listItemVariant,
 } from '@zonofi/design-system';
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  Animated,
+  FlatList,
+  VirtualizedList,
+} from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
 import {
   getCustomerInvite,
@@ -22,8 +26,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-// import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder'
-// import LinearGradient from 'react-native-linear-gradient';
+
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToInvoiceScreen: (invoiceId: string) => void;
@@ -53,23 +56,14 @@ export interface HeadingTabsProps {
   selected: boolean;
   badge: boolean;
 }
-// const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient)
+
 export const InvoiceList: React.FC<InvoiceListProps> = ({
   navigateToInvoiceScreen,
 }) => {
-  // Handle animation
-  // const headingsRef = React.createRef()
-  // const firstLineRef = React.createRef()
-
-  // React.useEffect(() => {
-  //   const facebookAnimated = Animated.stagger(
-  //     400,
-  //     [
-  //       firstLineRef.current.getAnimated(),
-  //     ]
-  //   );
-  //   Animated.loop(facebookAnimated).start();
-  // }, [])
+  const [isLoading, setIsLoading] = useState(false);
+  const [pageNo, setPageNo] = useState(1);
+  const flatListRef = useRef<FlatList>(null);
+  const [stopFetching, setStopFetching] = useState(false);
   const [headings, setHeadings] = useState<HeadingTabsProps[]>([
     {
       tabName: 'unpaid',
@@ -93,48 +87,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   const tabs = [...headings];
   const [type, setType] = useState('unpaid');
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
-  const [canViewVendorInvoiceData, setCanViewVendorInvoiceData] =useState(false);
-  // const [invoiceData, setInvoiceData] = useState<Invoice[]>([
+  const [canViewVendorInvoiceData, setCanViewVendorInvoiceData] =
+    useState(false);
 
-  //   {
-
-  //     invoiceDate: '29mar2022',
-
-  //     invoiceAmount: 5000,
-
-  //     dueDate: '30mar2022',
-
-  //   },
-
-  //   {
-
-  //     invoiceDate: '29mar2022',
-
-  //     invoiceAmount: 5000,
-
-  //     dueDate: '30mar2022',
-
-  //   },
-
-  //   {
-
-  //     invoiceDate: '29mar2022',
-
-  //     invoiceAmount: 5000,
-
-  //     dueDate: '30mar2022',
-
-  //   },
-
-  // ]);
-  //
   const [getInvoiceRequest, getInvoiceResponse] =
     useLazyGetInvoiceDetailsBySellerQuery();
 
   useEffect(() => {
     if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data?.invoices);
-      setCanViewVendorInvoiceData(true);
     }
   }, [getInvoiceResponse]);
 
@@ -144,23 +105,24 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       custInviteData.buyer?.workspaceId &&
       custInviteData.seller?.workspaceId
     ) {
-      setTimeout(() => {
-        getInvoiceRequest({
-          pageNo: 1,
-          pageSize: 20,
-          invoiceStatus: getStatusByType(type),
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId!,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId!,
-        });
-      }, 4000);
+      getInvoiceRequest({
+        pageNo: 1,
+        pageSize: 20,
+        invoiceStatus: getStatusByType(type),
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId!,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId!,
+      });
     }
   }, [type]);
-  //   useEffect(() => {
-  //     if (getInvoiceResponse.data && getInvoiceResponse.isSuccess) {
-  //       setCanViewVendorInvoiceData(true);
-  //     }
-  //   }, [getInvoiceResponse]);
-  // console.log(getInvoiceResponse.data);
+
+  useEffect(() => {
+    if (!_.isEmpty(invoiceData)) {
+      setTimeout(() => {
+        setCanViewVendorInvoiceData(true);
+      }, 400);
+    }
+  }, [invoiceData]);
+
   const changeTabs = (selectedValue: string) => {
     setType(selectedValue);
     tabs?.map((value, index) => {
@@ -173,101 +135,52 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   return (
     <ZCard style={styles.cardStyle}>
-      <Shimmer_PlaceHolder
-        shimmerColors={[
-          colors.containerColor.color,
-          colors.cardBackgrounds.darkgrey70opacity,
-        ]}
-        visible={canViewVendorInvoiceData}
-        shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}}
-      >
-      <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      </Shimmer_PlaceHolder>
-
-      {invoiceData &&
-        invoiceData.map((value, index) => {
-          // return canViewVendorInvoiceData ? (
-          //   <ListItem
-          //     canView={canViewVendorInvoiceData}
-          //     // variant={listItemVariant.shimmer_effect}
-          //     key={index}
-          //     // date={value?.invoiceDate}
-          //     date={formatDate(value?.invoiceDate)}
-          //     amount={
-          //       Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
-          //     }
-          //     // due={value?.dueDate ? `Due ${value?.dueDate}` : ''}
-          //     due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-          //     zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
-          //     amountStyle={{
-          //       color: value.invoiceAmount
-          //         ? colors.zonoRed.color2
-          //         : colors.zonoWhite.opacity80,
-          //     }}
-          //     navigateToInvoiceScreen={(invoiceId) => {
-          //       navigateToInvoiceScreen(invoiceId);
-          //     }}
-          //     invoiceId={value?.id}
-          //   />
-          // ) : (
-            // <Shimmer_PlaceHolder
-            //   shimmerColors={[
-            //     colors.containerColor.color,
-            //     colors.cardBackgrounds.darkgrey70opacity,
-            //   ]}
-            //   // visible={canViewVendorInvoiceData}
-            // >
-            return(
-              // <Shimmer_PlaceHolder>
-              canViewVendorInvoiceData ?
+      <HeadingTabs
+        canViewTab={canViewVendorInvoiceData}
+        headings={headings}
+        switchTabs={changeTabs}
+      />
+      {invoiceData && (
+        <View style={{ flex: 1, height: 100 }}>
+          <FlatList
+            contentContainerStyle={{ height: hp(37) }}
+            ref={flatListRef}
+            onContentSizeChange={() => flatListRef?.current?.scrollToEnd()}
+            data={invoiceData}
+            renderItem={({ item }) => (
               <ListItem
                 canView={canViewVendorInvoiceData}
-                // variant={listItemVariant.shimmer_effect}
-                key={index}
-                // date={value?.invoiceDate}
-                date={formatDate(value?.invoiceDate)}
+                date={formatDate(item.invoiceDate)}
                 amount={
-                  Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
+                  Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)
                 }
-                // due={value?.dueDate ? `Due ${value?.dueDate}` : ''}
-                due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-                zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
+                due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
+                zcoins={Number(item.invoiceAmount.toString()).toFixed(0)}
+                invoiceId={item?.id}
                 amountStyle={{
-                  color: value.invoiceAmount
+                  color: item.invoiceAmount
                     ? colors.zonoRed.color2
                     : colors.zonoWhite.opacity80,
                 }}
                 navigateToInvoiceScreen={(invoiceId) => {
                   navigateToInvoiceScreen(invoiceId);
                 }}
-                invoiceId={value?.id}
-              /> : <ListInvoiceItem
-                // variant={listItemVariant.shimmer_effect}
-                key={index}
-                // date={value?.invoiceDate}
-                date={formatDate(value?.invoiceDate)}
-                amount={
-                  Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
-                }
-                // due={value?.dueDate ? `Due ${value?.dueDate}` : ''}
-                due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-                zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
-                amountStyle={{
-                  color: value.invoiceAmount
-                    ? colors.zonoRed.color2
-                    : colors.zonoWhite.opacity80,
-                }}
-                navigateToInvoiceScreen={(invoiceId) => {
-                  navigateToInvoiceScreen(invoiceId);
-                }}
-                invoiceId={value?.id}
+                {...item}
               />
-                  
-             
-            )
-          
-          // );
-        })}
+            )}
+            keyExtractor={(item) => item.id}
+            // onEndReachedThreshold={0.6}
+            initialNumToRender={20}
+            onEndReached={() => {
+              // onPagination();
+              setPageNo(pageNo + 1);
+            }}
+            maxToRenderPerBatch={20}
+            keyboardShouldPersistTaps="always"
+            numColumns={1}
+          />
+        </View>
+      )}
     </ZCard>
   );
 };

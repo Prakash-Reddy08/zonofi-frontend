@@ -38,7 +38,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   navigateToOutstandingPaymentScreen,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const [canViewVendorData,setCanViewVendorData]= useState(false);
+  const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
@@ -46,51 +46,77 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     if (
       custInviteData.buyer?.workspaceId &&
       custInviteData.seller?.workspaceId
-    ) 
-    {
-      setTimeout(()=>{
+    ) {
+      setTimeout(() => {
         getPartyAccountData({
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         });
-      },4000);
-      
+      }, 400);
     }
   }, [custInviteData]);
 
-  useEffect(()=>{
-    if (partyAccountData && partyAccountData.isSuccess){
+  useEffect(() => {
+    if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
     }
-  },[partyAccountData]);
+  }, [partyAccountData]);
   switch (variant) {
     case CardVariant.without_button:
       return (
         <View style={styles.container}>
           <ZCard style={styles.cardStyle}>
-          <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.cardShimmerStyle}>
-            <Text style={styles.outstandingTextStyle}>
-              {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-            </Text>
-          </Shimmer_PlaceHolder>
+            <Shimmer_PlaceHolder
+              shimmerColors={[
+                colors.containerColor.color,
+                colors.cardBackgrounds.darkgrey70opacity,
+              ]}
+              visible={canViewVendorData}
+              shimmerStyle={styles.cardShimmerStyle}
+            >
+              <Text style={styles.outstandingTextStyle}>
+                {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+              </Text>
+            </Shimmer_PlaceHolder>
             <View style={styles.spacingStyle}>
-            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.cashShimmerStyle}>
-              <GradientText
-                text={
-                  Strings.RUPEE_SIGN +
-                  partyAccountData?.data?.outStandingBalance
-                }
-              />
-            </Shimmer_PlaceHolder>
+              <Shimmer_PlaceHolder
+                shimmerColors={[
+                  colors.containerColor.color,
+                  colors.cardBackgrounds.darkgrey70opacity,
+                ]}
+                visible={canViewVendorData}
+                shimmerStyle={styles.cashShimmerStyle}
+              >
+                <GradientText
+                  text={
+                    Strings.RUPEE_SIGN +
+                    partyAccountData?.data?.outStandingBalance
+                  }
+                />
+              </Shimmer_PlaceHolder>
             </View>
-            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.daysTextShimmerStyle}>
-            <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
+            <Shimmer_PlaceHolder
+              shimmerColors={[
+                colors.containerColor.color,
+                colors.cardBackgrounds.darkgrey70opacity,
+              ]}
+              visible={canViewVendorData}
+              shimmerStyle={styles.daysTextShimmerStyle}
+            >
+              <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             </Shimmer_PlaceHolder>
-            <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.textlineShimmerStyle}>
-            <Text style={styles.messageStyle}>
-              Unlock {partyAccountData?.data?.outStandingBalance} coins with
-              above payment.
-            </Text>
+            <Shimmer_PlaceHolder
+              shimmerColors={[
+                colors.containerColor.color,
+                colors.cardBackgrounds.darkgrey70opacity,
+              ]}
+              visible={canViewVendorData}
+              shimmerStyle={styles.textlineShimmerStyle}
+            >
+              <Text style={styles.messageStyle}>
+                Unlock {partyAccountData?.data?.outStandingBalance} coins with
+                above payment.
+              </Text>
             </Shimmer_PlaceHolder>
           </ZCard>
         </View>
@@ -101,54 +127,96 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
-                <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.cardShimmerStyle}>
-                <Text style={styles.outstandingTextStyle}>
-                  {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-                </Text>
+                <Shimmer_PlaceHolder
+                  shimmerColors={[
+                    colors.containerColor.color,
+                    colors.cardBackgrounds.darkgrey70opacity,
+                  ]}
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.cardShimmerStyle}
+                >
+                  <Text style={styles.outstandingTextStyle}>
+                    {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                  </Text>
                 </Shimmer_PlaceHolder>
-                <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.cashShimmerStyle}>
-                <Text style={styles.outstandingBalanceStyle}>
-                  {Strings.RUPEE_SIGN}
-                  {partyAccountData?.data?.outStandingBalance}
-                </Text>
+                <Shimmer_PlaceHolder
+                  shimmerColors={[
+                    colors.containerColor.color,
+                    colors.cardBackgrounds.darkgrey70opacity,
+                  ]}
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.cashShimmerStyle}
+                >
+                  <Text style={styles.outstandingBalanceStyle}>
+                    {Strings.RUPEE_SIGN}
+                    {partyAccountData?.data?.outStandingBalance}
+                  </Text>
                 </Shimmer_PlaceHolder>
-                <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.textShimmerStyle}>
-                <Text style={styles.messageStyle}>
-                  Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
-                  coins with above payment.
-                </Text>
+                <Shimmer_PlaceHolder
+                  shimmerColors={[
+                    colors.containerColor.color,
+                    colors.cardBackgrounds.darkgrey70opacity,
+                  ]}
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.textShimmerStyle}
+                >
+                  <Text style={styles.messageStyle}>
+                    Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
+                    coins with above payment.
+                  </Text>
                 </Shimmer_PlaceHolder>
               </View>
               <View style={styles.columnRight}>
                 <View style={styles.overdueSectionStyle}>
-                <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.subTextShimmerStyle}>
-                  <Text style={styles.overDueTextStyle}>
-                    {Strings.OVERDUE.toLocaleUpperCase()}
-                  </Text>
-                </Shimmer_PlaceHolder>
-                  <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.subOverDueTextShimmerStyle}>
-                  <Text style={styles.overDueBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                  </Text>
+                  <Shimmer_PlaceHolder
+                    shimmerColors={[
+                      colors.containerColor.color,
+                      colors.cardBackgrounds.darkgrey70opacity,
+                    ]}
+                    visible={canViewVendorData}
+                    shimmerStyle={styles.subTextShimmerStyle}
+                  >
+                    <Text style={styles.overDueTextStyle}>
+                      {Strings.OVERDUE.toLocaleUpperCase()}
+                    </Text>
+                  </Shimmer_PlaceHolder>
+                  <Shimmer_PlaceHolder
+                    shimmerColors={[
+                      colors.containerColor.color,
+                      colors.cardBackgrounds.darkgrey70opacity,
+                    ]}
+                    visible={canViewVendorData}
+                    shimmerStyle={styles.subOverDueTextShimmerStyle}
+                  >
+                    <Text style={styles.overDueBalanceStyle}>
+                      {Strings.RUPEE_SIGN}
+                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
+                    </Text>
                   </Shimmer_PlaceHolder>
                 </View>
                 <View style={styles.buttonViewStyle}>
-                <Shimmer_PlaceHolder shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewVendorData} shimmerStyle={styles.buttonShimmerStyle}>
-                  <Button
-                    text={Strings.PAY_NOW.toLocaleUpperCase()}
-                    variant={ButtonVariants.gradient_filled_action}
-                    gradientColors={[
-                      colors.teritiaryButtonBackgroundColor.firstcolor,
-                      colors.teritiaryButtonBackgroundColor.secondcolor,
+                  <Shimmer_PlaceHolder
+                    shimmerColors={[
+                      colors.containerColor.color,
+                      colors.cardBackgrounds.darkgrey70opacity,
                     ]}
-                    onPress={() => {
-                      navigateToOutstandingPaymentScreen &&
-                        navigateToOutstandingPaymentScreen();
-                    }}
-                    style={styles.buttonStyle}
-                    fontSize={12}
-                  />
+                    visible={canViewVendorData}
+                    shimmerStyle={styles.buttonShimmerStyle}
+                  >
+                    <Button
+                      text={Strings.PAY_NOW.toLocaleUpperCase()}
+                      variant={ButtonVariants.gradient_filled_action}
+                      gradientColors={[
+                        colors.teritiaryButtonBackgroundColor.firstcolor,
+                        colors.teritiaryButtonBackgroundColor.secondcolor,
+                      ]}
+                      onPress={() => {
+                        navigateToOutstandingPaymentScreen &&
+                          navigateToOutstandingPaymentScreen();
+                      }}
+                      style={styles.buttonStyle}
+                      fontSize={12}
+                    />
                   </Shimmer_PlaceHolder>
                 </View>
               </View>
@@ -233,12 +301,54 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   overdueSectionStyle: { paddingVertical: hp('2%') },
-  cardShimmerStyle:{borderRadius:10,height:hp('1.5%'),marginBottom:15,width:wp('45%')},
-  cashShimmerStyle:{borderRadius:10,height:hp('3.5%'),marginBottom:30,width:wp('30%')},
-  textShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:25,width:wp('47%')},
-  subTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:10,width:wp('15%'),alignSelf:'flex-end'},
-  subOverDueTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('10%'),alignSelf:'flex-end'},
-  buttonShimmerStyle:{borderRadius:10,height:hp('7%'),marginBottom:5,width:wp('30%')},
-  daysTextShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:25,width:wp('35%')},
-  textlineShimmerStyle:{borderRadius:10,height:hp('1%'),marginBottom:5,width:wp('75%')},
+  cardShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1.5%'),
+    marginBottom: 15,
+    width: wp('45%'),
+  },
+  cashShimmerStyle: {
+    borderRadius: 10,
+    height: hp('3.5%'),
+    marginBottom: 30,
+    width: wp('30%'),
+  },
+  textShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 25,
+    width: wp('47%'),
+  },
+  subTextShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 10,
+    width: wp('15%'),
+    alignSelf: 'flex-end',
+  },
+  subOverDueTextShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('10%'),
+    alignSelf: 'flex-end',
+  },
+  buttonShimmerStyle: {
+    borderRadius: 10,
+    height: hp('7%'),
+    marginBottom: 5,
+    width: wp('30%'),
+  },
+  daysTextShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 25,
+    width: wp('35%'),
+  },
+  textlineShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('75%'),
+  },
 });
