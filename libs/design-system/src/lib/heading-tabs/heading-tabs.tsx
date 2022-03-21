@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
-import { ButtonVariants, Button } from '../button/button';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { isWeb } from '@zonofi/helpers';

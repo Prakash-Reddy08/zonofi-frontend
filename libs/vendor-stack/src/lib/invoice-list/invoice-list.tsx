@@ -5,22 +5,10 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  Text,
-} from 'react-native';
+import React from 'react';
+import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
-import {
-  getCustomerInvite,
-  store,
-  useLazyGetInvoiceDetailsBySellerQuery,
-  Invoice,
-  SellerInvoice,
-} from '@zonofi/store';
+import { Invoice, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
