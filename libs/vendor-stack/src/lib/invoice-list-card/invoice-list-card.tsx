@@ -49,9 +49,10 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   navigateToListItem,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const [headings, setHeadings] = useState<HeadingTabsProps[]>(
-    variant === InvoiceListVariants.invoice_details
-      ? [
+  const getTabs = (variant: string) => {
+    switch (variant) {
+      case InvoiceListVariants.invoice_details:
+        return [
           {
             tabName: InvoiceStatus.unpaid,
             selected: true,
@@ -67,9 +68,9 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             selected: false,
             badge: true,
           },
-        ]
-      : variant === InvoiceListVariants.by_seller
-      ? [
+        ];
+      case InvoiceListVariants.by_seller:
+        return [
           {
             tabName: InvoiceStatus.all,
             selected: true,
@@ -90,21 +91,32 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             selected: false,
             badge: true,
           },
-        ]
-      : [
+        ];
+      default:
+        return [
           {
             tabName: '',
             selected: false,
             badge: false,
           },
-        ]
-  );
-  const [type, setType] = useState(
-    variant === InvoiceListVariants.invoice_details
-      ? InvoiceStatus.unpaid
-      : variant === InvoiceListVariants.by_seller
-      ? InvoiceStatus.all
-      : ''
+        ];
+    }
+  };
+
+  const getType = (variant: string) => {
+    switch (variant) {
+      case InvoiceListVariants.invoice_details:
+        return InvoiceStatus.unpaid;
+      case InvoiceListVariants.by_seller:
+        return InvoiceStatus.all;
+      default:
+        return '';
+    }
+  };
+  
+  const [type, setType] = useState(getType(variant));
+  const [headings, setHeadings] = useState<HeadingTabsProps[]>(
+    getTabs(variant)
   );
 
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
