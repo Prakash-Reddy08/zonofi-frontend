@@ -31,7 +31,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
-      <ScrollView>
+      {/* <ScrollView> */}
       <ZonoLogo align="column" />
       <LoginForm
         navigateToOtpScreen={(otp, mobileNumber) => {
@@ -39,7 +39,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = () => {
         }}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
-      </ScrollView>
+      {/* </ScrollView> */}
     </LinearGradient>
   );
 };

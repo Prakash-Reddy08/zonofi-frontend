@@ -66,5 +66,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
 const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
+    marginBottom:hp('12%')
   },
 });

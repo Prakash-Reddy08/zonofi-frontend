@@ -100,11 +100,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   }, [type]);
 
   useEffect(() => {
-    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
+    if (
+      !getInvoiceResponse.isUninitialized &&
+      getInvoiceResponse.isSuccess &&
+      !_.isEmpty(getInvoiceResponse?.data?.invoices)
+    ) {
       setInvoiceData(getInvoiceResponse?.data?.invoices);
       if (invoiceData) {
         setInvoiceData([...invoiceData, ...getInvoiceResponse?.data?.invoices]);
-      } else if (!_.isEmpty(getInvoiceResponse?.data?.invoices)) {
+      } else {
         setInvoiceData(getInvoiceResponse?.data?.invoices);
       }
     }
@@ -112,10 +116,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   const changeTabs = (selectedValue: string) => {
     setType(selectedValue);
-    if(selectedValue && !_.isEmpty(getInvoiceResponse?.data?.invoices)){
       onPagination();
-      setInvoiceData(getInvoiceResponse?.data?.invoices)
-    }
     tabs?.map((value, index) => {
       value.tabName === selectedValue
         ? (value.selected = true)
@@ -174,10 +175,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               />
             )}
             keyExtractor={(item) => item.id}
-            // onEndReachedThreshold={0.6}
             initialNumToRender={20}
             onEndReached={() => {
-              // onPagination();
               setPageNo(pageNo + 1);
             }}
             maxToRenderPerBatch={20}
@@ -185,30 +184,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             numColumns={1}
           />
         </View>
-
-        // invoiceData.map((value, index) => {
-        // return (
-        // <ListItem
-        // data={value}
-        //   key={index}
-        //   date={formatDate(value?.invoiceDate)}
-        //   amount={
-        //     Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
-        //   }
-        //   due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-        //   zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
-        //   amountStyle={{
-        //     color: value.invoiceAmount
-        //       ? colors.zonoRed.color2
-        //       : colors.zonoWhite.opacity80,
-        //   }}
-        //   navigateToInvoiceScreen={(invoiceId) => {
-        //     navigateToInvoiceScreen(invoiceId);
-        //   }}
-        //   invoiceId={value?.id}
-        // />
-        // );
-        // })
       )}
     </ZCard>
   );

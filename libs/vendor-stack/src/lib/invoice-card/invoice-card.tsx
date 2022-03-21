@@ -33,7 +33,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   }, [invoiceId]);
 
   useEffect(() => {
-    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
+    if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data);
       if (custInviteData?.seller && custInviteData?.buyer) {
         dispatch(

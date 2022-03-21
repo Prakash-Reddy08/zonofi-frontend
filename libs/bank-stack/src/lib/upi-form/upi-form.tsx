@@ -13,12 +13,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import {
+  valueRequired,
+  UPIValidate
+} from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface UpiFormProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const UpiForm: React.FC<UpiFormProps> = ({}) => {
+  const [isValidUPI, setIsValidUPI] = useState(false);
+  const [upiValue, setUPIValue] = useState('');
   return (
     <View>
       <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
@@ -28,20 +34,33 @@ export const UpiForm: React.FC<UpiFormProps> = ({}) => {
           label={Strings.ENTER_YOUR_UPI}
           initialValue={''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
+          validationRules={[valueRequired, UPIValidate]}
           placeholder={Strings.UPI_PLACE_HOLDER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          onValidate={(isValid) => {
+            setIsValidUPI(isValid);
+          }}
+          onUnmaskedText={(value) => {
+            setUPIValue(value);
+          }}
         />
       </View>
       <View style={styles.buttonContainer}>
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => console.log('UPI')}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
+          onPress={() => isValidUPI && console.log('UPI')}
+          gradientColors={
+            !isValidUPI
+              ? [
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
+              : [
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
+          }
         />
       </View>
     </View>
