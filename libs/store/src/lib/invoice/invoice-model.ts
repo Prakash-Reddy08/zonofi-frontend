@@ -7,6 +7,23 @@ export interface PartyAccountBookResponse {
   responseStatus: string;
 }
 
+export enum InvoiceStatus {
+  all = 'all',
+  overdue = 'overdue',
+  due = 'due',
+  unpaid = 'unpaid',
+  paid = 'paid',
+  new = 'new',
+}
+
+export enum InvoiceStatusCode {
+  overdue = 'OD',
+  due = 'D',
+  unpaid = 'UD',
+  paid = 'PD',
+  new = 'N',
+}
+
 export interface BusinessDetails {
   id: string;
   companyName?: any;
