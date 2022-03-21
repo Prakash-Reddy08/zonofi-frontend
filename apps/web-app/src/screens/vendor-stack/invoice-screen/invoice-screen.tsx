@@ -27,16 +27,14 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
-import {
-  Navigate,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
+import { Strings, WEBROUTES } from '@zonofi/helpers';
+import { useNavigate, useParams } from 'react-router-dom';
 
 export const InvoiceScreen: React.FC = () => {
-  const { width } = useWindowDimensions();
+  const navigate = useNavigate();
+  const navigateToPaymentScreen = () => {
+    navigate(WEBROUTES.PAYMENT_SCREEN);
+  };
   const params = useParams();
   const { invoiceId } = params;
   return (
@@ -53,7 +51,7 @@ export const InvoiceScreen: React.FC = () => {
         </View>
         <OutstandingPaymentCard variant={CardVariant.without_button} />
         <View style={styles.buttonStyle}>
-          <PayNowButton textStyle={styles.buttonTextStyle} />
+          <PayNowButton textStyle={styles.buttonTextStyle} navigateToPaymentScreen = {() =>{navigateToPaymentScreen()}} />
         </View>
       </LinearGradient>
     </ScrollView>

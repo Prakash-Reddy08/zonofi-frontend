@@ -1,3 +1,5 @@
+import { store } from "../root/ReduxStore.store";
+
 export interface PartyAccountBookResponse {
   outStandingBalance: number;
   buyerWorkspaceId: string;
@@ -30,6 +32,11 @@ export interface IsoCode {
   endFY: Date;
   createdDate?: any;
   updatedDate?: any;
+}
+
+export interface PaymentDetails{
+  amountToPay : number,
+  canPay?:boolean
 }
 
 export interface workspaceDetails {
@@ -124,4 +131,6 @@ export interface InvoiceResponse {
   statusCode: number
   responseStatus: string
 }
+
+export type InvoiceRootState = ReturnType<typeof store.getState>;
 

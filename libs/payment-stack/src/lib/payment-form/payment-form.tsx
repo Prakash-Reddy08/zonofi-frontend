@@ -1,13 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import {
+  Button,
+  ButtonVariants,
   colors,
   fontConfig,
   GradientText,
   LabelInputVariants,
   OptionsButton,
+  ToastComponent,
   ZlabelInput,
 } from '@zonofi/design-system';
-import { InputKeyboardType, Strings, isWeb } from '@zonofi/helpers';
+import {
+  InputKeyboardType,
+  Strings,
+  isWeb,
+  ErrorVariants,
+} from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -15,12 +23,14 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
+  getPaymentState,
   store,
-  updatePaymentDetails,
+  updatePayableAmount,
   useLazyGetPatyBookAccountQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 interface PaymentFormData {
@@ -28,17 +38,23 @@ interface PaymentFormData {
   dataValue: string | number;
 }
 
+interface PaymentFormDataProps {
+  initiatePayment: () => void;
+}
+
 // eslint-disable-next-line no-empty-pattern
-export const PaymentForm: React.FC = () => {
-  const [selectedAmount, setSelectedAmount] = useState('');
+export const PaymentForm: React.FC = (initiatePayment) => {
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
+  const paymentData = getPaymentState(store.getState());
+  const [selectedAmount, setSelectedAmount] = useState(
+    paymentData.paymentDetails?.amountToPay
+  );
   const dispatch = useDispatch();
 
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
-
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
@@ -61,26 +77,15 @@ export const PaymentForm: React.FC = () => {
   }, [custInviteData.seller?.workspaceId]);
 
   useEffect(() => {
-    if (selectedAmount) {
-      if (custInviteData.seller && custInviteData.buyer) {
-        dispatch(
-          updatePaymentDetails({
-            amountToPay: Number(Number(selectedAmount).toFixed(2)),
-            sellerDetails: {
-              id: custInviteData.seller.workspaceId,
-              name: custInviteData.seller.name,
-            },
-            buyerDetails: {
-              id: custInviteData?.buyer?.workspaceId,
-              name: custInviteData?.buyer?.name,
-            },
-            inviteId: custInviteData?.inviteId,
-          })
-        );
-      }
+    if (!_.isUndefined(selectedAmount)) {
+      dispatch(
+        updatePayableAmount({
+          amountToPay: selectedAmount,
+          canPay: true,
+        })
+      );
     }
   }, [selectedAmount]);
-
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
       const paymentData: PaymentFormData[] = [
@@ -94,10 +99,8 @@ export const PaymentForm: React.FC = () => {
         },
       ];
       setpaymentFormData(paymentData);
-      setSelectedAmount(paymentData[0].dataValue?.toString());
     }
   }, [partyAccountData]);
-
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -125,7 +128,7 @@ export const PaymentForm: React.FC = () => {
           variant={LabelInputVariants.label_inside}
           actionText={''}
           labelText={'Enter Payable Amount'}
-          initialValue={selectedAmount}
+          initialValue={selectedAmount.toString()}
           validationRules={[]}
           prefixText={Strings.RUPEE_SIGN}
           labelTextStyle={styles.labelStyle}
@@ -142,7 +145,7 @@ export const PaymentForm: React.FC = () => {
           }}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(event.toString());
+            setSelectedAmount(Number(event));
           }}
           style={{
             borderColor: colors.containerColor.color,
@@ -195,6 +198,17 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'flex-start',
     paddingHorizontal: wp('2%'),
+  },
+  buttonStyle: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    marginBottom: hp('2%'),
+    marginTop: hp('18%'),
+    width: wp('95%'),
+    alignSelf: 'center',
+  },
+  buttonTextStyle: {
+    fontSize: 18,
   },
 });
 
