@@ -29,15 +29,11 @@ import { useNavigate } from 'react-router-dom';
 //import { ScrollView } from 'react-native-gesture-handler';
 
 export const PaymentScreen: React.FC = () => {
-  const navigate = useNavigate();
   const [errorMsg, setErrorMsg] = useState('');
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
   const [openToast, setOpenToast] = useState(false);
-  const[responseStatus, setResponseStatus] = useState('');
+  const [responseStatus, setResponseStatus] = useState('');
 
-  const navigateToPaymentScreen = () => {
-    navigate(`${WEBROUTES.PAYMENT_SCREEN}`);
-  };
   const info = [
     {
       message:
@@ -55,28 +51,27 @@ export const PaymentScreen: React.FC = () => {
         <PaymentForm />
         <PaymentInfoCards info={info} />
         <View style={styles.buttonStyle}>
-           <PayNowButton
+          <PayNowButton
             textStyle={styles.buttonTextStyle}
             setErrorMsg={setErrorMsg}
             setErrorType={setErrorType}
             setOpenToast={setOpenToast}
-            setResponseStatus ={setResponseStatus}
+            setResponseStatus={setResponseStatus}
           />
         </View>
-         {
-        <ToastComponent
-          bodyText={errorMsg}
-          headerText={responseStatus}
-          dismiss={() => {
-            setOpenToast(false);
-          }}
-          trigger={openToast}
-          variant={errorType}
-        />
-      }
+        {
+          <ToastComponent
+            bodyText={errorMsg}
+            headerText={responseStatus}
+            dismiss={() => {
+              setOpenToast(false);
+            }}
+            trigger={openToast}
+            variant={errorType}
+          />
+        }
       </ScrollView>
     </LinearBackgroundWrapper>
-
   );
 };
 
