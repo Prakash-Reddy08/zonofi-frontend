@@ -111,9 +111,10 @@ const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
     marginHorizontal: wp('2%'),
-    marginVertical: hp('3%'),
+    marginTop: hp('3%'),
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
+    marginBottom: hp('15%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
