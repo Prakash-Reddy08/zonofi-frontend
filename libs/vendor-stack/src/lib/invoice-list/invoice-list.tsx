@@ -53,7 +53,6 @@ export interface HeadingTabsProps {
 export const InvoiceList: React.FC<InvoiceListProps> = ({
   navigateToInvoiceScreen,
 }) => {
-  const [isLoading, setIsLoading] = useState(false);
   const [pageNo, setPageNo] = useState(1);
   const flatListRef = useRef<FlatList>(null);
   const [stopFetching, setStopFetching] = useState(false);
@@ -85,18 +84,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     useLazyGetInvoiceDetailsBySellerQuery();
 
   useEffect(() => {
-    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
-      setInvoiceData(getInvoiceResponse?.data?.invoices);
-      if (invoiceData) {
-        setInvoiceData([...invoiceData, ...getInvoiceResponse?.data?.invoices]);
-      } else {
-        setInvoiceData(getInvoiceResponse?.data?.invoices);
-      }
-      setStopFetching(true);
-    }
-  }, [getInvoiceResponse]);
-
-  useEffect(() => {
     if (
       type &&
       custInviteData.buyer?.workspaceId &&
@@ -112,8 +99,23 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
   }, [type]);
 
+  useEffect(() => {
+    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
+      setInvoiceData(getInvoiceResponse?.data?.invoices);
+      if (invoiceData) {
+        setInvoiceData([...invoiceData, ...getInvoiceResponse?.data?.invoices]);
+      } else if (!_.isEmpty(getInvoiceResponse?.data?.invoices)) {
+        setInvoiceData(getInvoiceResponse?.data?.invoices);
+      }
+    }
+  }, [getInvoiceResponse]);
+
   const changeTabs = (selectedValue: string) => {
     setType(selectedValue);
+    if(selectedValue && !_.isEmpty(getInvoiceResponse?.data?.invoices)){
+      onPagination();
+      setInvoiceData(getInvoiceResponse?.data?.invoices)
+    }
     tabs?.map((value, index) => {
       value.tabName === selectedValue
         ? (value.selected = true)
