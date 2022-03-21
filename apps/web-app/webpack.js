@@ -9,7 +9,6 @@ function getCustomWebpackConfig(webpackConfig) {
       'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
-      'react-native-shimmer-placeholder': 'react-native-shimmer-placeholder'
     };
 
     config.module.rules.push(
@@ -59,7 +58,6 @@ function getCustomWebpackConfig(webpackConfig) {
                       "^react-native$": "react-native-web",
                       "react-native-linear-gradient": "react-native-web-linear-gradient",
                       "react-native-localization": "react-localization",
-                      "react-native-shimmer-placeholder": "react-native-shimmer-placeholder"
                     }
                   }]
             ],
