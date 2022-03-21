@@ -1,6 +1,11 @@
 import React from 'react';
 
-import { ScrollView, useWindowDimensions, StyleSheet, View } from 'react-native';
+import {
+  ScrollView,
+  useWindowDimensions,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import { colors } from '@zonofi/design-system';
 import {
@@ -31,11 +36,7 @@ export const VendorScreen: React.FC = () => {
         colors.blackLinearGradient.secondcolor,
       ]}
     >
-      {/* <ScrollView
-      contentContainerStyle= {{ height: hp(100), alignItems: 'center'}}> */}
-      <View
-        style={{ height: hp(100), alignItems: 'center', flex: 1}}
-      >
+      <View style={{ height: hp(100), alignItems: 'center', flex: 1 }}>
         <VendorInfoCard />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {
@@ -48,7 +49,6 @@ export const VendorScreen: React.FC = () => {
           }}
         />
       </View>
-      {/* </ScrollView> */}
     </LinearGradient>
   );
 };
