@@ -33,7 +33,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   setOpenToast,
   setResponseStatus,
 }) => {
-  const [createPayment, createPaymentesponse] =
+  const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
   const customerInvite = getCustomerInvite(store.getState());
   const [paymentData, SetPaymentData] = useState<PaymentDetails>();
@@ -78,18 +78,18 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   };
 
   useEffect(() => {
-    if (createPaymentesponse?.isSuccess && createPaymentesponse?.data) {
-      window.location.href = createPaymentesponse.data.paymentLink;
-    } else if (createPaymentesponse.isError) {
+    if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {
+      window.location.href = createPaymentResponse.data.paymentLink;
+    } else if (createPaymentResponse.isError) {
       InitializeToast(
         // @ts-ignore
-        createPaymentesponse?.error?.data?.message,
+        createPaymentResponse?.error?.data?.message,
         ErrorVariants.DANGER,
         // @ts-ignore
-        createPaymentesponse?.error?.data?.responseStatus
+        createPaymentResponse?.error?.data?.responseStatus
       );
     }
-  }, [createPaymentesponse]);
+  }, [createPaymentResponse]);
 
   return (
     <View>
