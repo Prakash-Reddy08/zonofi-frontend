@@ -10,7 +10,6 @@ import { fontConfig } from '../fonts/fonts';
 import { Shimmer_PlaceHolder } from '@zonofi/design-system';
 import { isWeb } from '@zonofi/helpers';
 
-
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
   headings: {
@@ -19,67 +18,74 @@ export interface HeadingTabsProps {
     badge?: boolean;
   }[];
   switchTabs: (selectedValue: string) => void;
-  canViewTab?:boolean;
+  canViewTab?: boolean;
 }
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
-  canViewTab
+  canViewTab,
 }) => {
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
-          <Shimmer_PlaceHolder shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
-          <TouchableOpacity
-            onPress={() => switchTabs(value.tabName)}
-            key={index}
+          <Shimmer_PlaceHolder
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1.5%'),
+              margin: hp('2%'),
+              width: wp('12%'),
+            }}
+            shimmerColors={[
+              colors.containerColor.color,
+              colors.cardBackgrounds.darkgrey70opacity,
+            ]}
+            visible={canViewTab}
           >
-            {value.selected ? (
-              //  <Shimmer_PlaceHolder shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
-              <Text
-                style={[
-                  styles.headingTextStyle,
-                  styles.headingTextWeb,
-                  styles.headingSelected,
-                  isWeb() && { lineHeight: hp('5%') },
-                ]}
-              >
-                {value.tabName.toLocaleUpperCase()}
-              </Text>
-              // </Shimmer_PlaceHolder>
-            ) : value.badge ? (
-              <View style={styles.tabStyle}>
-                {/* <Shimmer_PlaceHolder shimmerStyle={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('12%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>  */}
+            <TouchableOpacity
+              onPress={() => switchTabs(value.tabName)}
+              key={index}
+            >
+              {value.selected ? (
                 <Text
                   style={[
                     styles.headingTextStyle,
-                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                    styles.headingTextWeb,
+                    styles.headingSelected,
+                    isWeb() && { lineHeight: hp('5%') },
                   ]}
                 >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
-                {/* </Shimmer_PlaceHolder> */}
-                <View style={styles.circle} />
-              </View>
-            ) : (
-              // <Shimmer_PlaceHolder style={{borderRadius:10,height:hp('1.5%'),margin:hp('2%'),width:wp('8%')}} shimmerColors={[colors.containerColor.color,colors.cardBackgrounds.darkgrey70opacity]} visible={canViewTab}>
-              <Text
-                style={[
-                  styles.headingTextStyle,
-                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
-                  {
-                    width: wp('21%'),
-                  },
-                ]}
-              >
-                {value.tabName.toLocaleUpperCase()}
-              </Text>
-             
-            //  </Shimmer_PlaceHolder>
-            )}
-          </TouchableOpacity>
+              ) : value.badge ? (
+                <View style={styles.tabStyle}>
+                  <Text
+                    style={[
+                      styles.headingTextStyle,
+                      isWeb()
+                        ? styles.headingTextWeb
+                        : styles.headingTextNative,
+                    ]}
+                  >
+                    {value.tabName.toLocaleUpperCase()}
+                  </Text>
+                  <View style={styles.circle} />
+                </View>
+              ) : (
+                <Text
+                  style={[
+                    styles.headingTextStyle,
+                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                    {
+                      width: wp('21%'),
+                    },
+                  ]}
+                >
+                  {value.tabName.toLocaleUpperCase()}
+                </Text>
+              )}
+            </TouchableOpacity>
           </Shimmer_PlaceHolder>
         );
       })}

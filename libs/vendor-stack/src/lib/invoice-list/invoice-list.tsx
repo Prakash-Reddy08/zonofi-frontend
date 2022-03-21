@@ -117,9 +117,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   useEffect(() => {
     if (!_.isEmpty(invoiceData)) {
-      setTimeout(() => {
         setCanViewVendorInvoiceData(true);
-      }, 400);
     }
   }, [invoiceData]);
 

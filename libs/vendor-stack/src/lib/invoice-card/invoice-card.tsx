@@ -44,24 +44,22 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
       setInvoiceData(getInvoiceResponse?.data);
       setCanViewVendorInvoiceData(true);
       if (custInviteData?.seller && custInviteData?.buyer) {
-        setTimeout(() => {
-          dispatch(
-            updatePaymentDetails({
-              amountToPay: Number(
-                Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
-              ),
-              sellerDetails: {
-                id: custInviteData?.seller?.workspaceId!,
-                name: custInviteData?.seller?.name!,
-              },
-              buyerDetails: {
-                id: custInviteData?.buyer?.workspaceId!,
-                name: custInviteData?.buyer?.name!,
-              },
-              inviteId: custInviteData?.inviteId,
-            })
-          );
-        }, 10000);
+        dispatch(
+          updatePaymentDetails({
+            amountToPay: Number(
+              Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
+            ),
+            sellerDetails: {
+              id: custInviteData?.seller?.workspaceId!,
+              name: custInviteData?.seller?.name!,
+            },
+            buyerDetails: {
+              id: custInviteData?.buyer?.workspaceId!,
+              name: custInviteData?.buyer?.name!,
+            },
+            inviteId: custInviteData?.inviteId,
+          })
+        );
       }
     }
   }, [getInvoiceResponse]);

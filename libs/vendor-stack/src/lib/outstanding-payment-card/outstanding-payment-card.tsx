@@ -47,12 +47,10 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       custInviteData.buyer?.workspaceId &&
       custInviteData.seller?.workspaceId
     ) {
-      setTimeout(() => {
         getPartyAccountData({
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         });
-      }, 400);
     }
   }, [custInviteData]);
 
