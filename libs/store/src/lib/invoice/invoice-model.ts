@@ -109,28 +109,60 @@ export interface PartyAccountBookRequest {
   sellerWorkspaceId?: string;
 }
 export interface InvoiceResponse {
-  id: string
-  createdDate: Date
-  updatedDate: Date
-  referenceInvoiceNumber: string
-  supTyp: string
-  invoiceDate: Date
-  dueDate: Date
-  invoiceAmount: number
-  paidAmount: number
-  irn: string
-  customerName: string
-  docType: string
-  docNumber: string
-  status: string
-  invoiceStatus: string
-  workspaceId: string
-  inviteId: string
-  linkedWorkspacesId: string
-  outStandingAmount: number
-  statusCode: number
-  responseStatus: string
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+  outStandingAmount: number;
+  statusCode: number;
+  responseStatus: string;
 }
 
-export type InvoiceRootState = ReturnType<typeof store.getState>;
+export interface SellerInvoiceRequest {
+  buyerWorkspaceId: string;
+  pageNo?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: string;
+  startDate?: Date;
+  endDate?: Date;
+  invoiceStatus?: string;
+}
 
+export interface SellerInvoiceResponse {
+  invoices: SellerInvoice[];
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface SellerInvoice {
+  outstandingAmount: string;
+  oldestInvoiceDate: Date;
+  latestInvoiceDate: Date;
+  oldestDueDate: Date;
+  latestDueDate: Date;
+  sellerWorksapce: SellerWorksapce;
+}
+
+export interface SellerWorksapce {
+  id: string;
+  spaceName: string;
+}
+export type InvoiceRootState = ReturnType<typeof store.getState>;

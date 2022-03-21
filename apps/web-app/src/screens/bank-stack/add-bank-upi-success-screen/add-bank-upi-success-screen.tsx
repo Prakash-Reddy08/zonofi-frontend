@@ -15,6 +15,7 @@ import {
   ButtonVariants,
   colors,
   fontConfig,
+  LinearBackgroundWrapper,
   ZonoLogo,
 } from '@zonofi/design-system';
 import {
@@ -28,34 +29,34 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { Strings, WEBROUTES } from '@zonofi/helpers';
-import { AddBankAccountCard, DownloadCard, PaymentSuccessCard, TripCard } from '@zonofi/payment-stack';
+import {
+  AddBankAccountCard,
+  DownloadCard,
+  PaymentSuccessCard,
+  TripCard,
+} from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
-
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankUPISuccessScreenProps {}
 
-export const AddBankUPISuccessScreen: React.FC<AddBankUPISuccessScreenProps> = () => {
+export const AddBankUPISuccessScreen: React.FC<
+  AddBankUPISuccessScreenProps
+> = () => {
   const { width } = useWindowDimensions();
   const [searchParams] = useSearchParams();
-  
+
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={{ alignItems: 'center', height: hp('100%'), width: width }}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-      <AddBankUPISuccessCard/>
-      <DownloadCard/>
-      <TripCard/>
+        <AddBankUPISuccessCard />
+        <DownloadCard />
+        <TripCard />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 

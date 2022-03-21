@@ -5,12 +5,14 @@ import {
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
+
 import { ErrorVariants, Strings, WEBROUTES } from '@zonofi/helpers';
 import {
   ButtonVariants,
   colors,
   Button,
   ToastComponent,
+  LinearBackgroundWrapper,
 } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
@@ -48,18 +50,12 @@ export const PaymentScreen: React.FC = () => {
     },
   ];
   return (
-    <ScrollView>
-      <LinearGradient
-        colors={[
-          colors.blackLinearGradient.firstcolor,
-          colors.blackLinearGradient.secondcolor,
-        ]}
-        style={{ alignItems: 'center', height: hp(100) }}
-      >
+    <LinearBackgroundWrapper>
+      <ScrollView>
         <PaymentForm />
         <PaymentInfoCards info={info} />
         <View style={styles.buttonStyle}>
-          <PayNowButton
+           <PayNowButton
             textStyle={styles.buttonTextStyle}
             setErrorMsg={setErrorMsg}
             setErrorType={setErrorType}
@@ -67,8 +63,7 @@ export const PaymentScreen: React.FC = () => {
             setResponseStatus ={setResponseStatus}
           />
         </View>
-      </LinearGradient>
-      {
+         {
         <ToastComponent
           bodyText={errorMsg}
           headerText={responseStatus}
@@ -79,7 +74,9 @@ export const PaymentScreen: React.FC = () => {
           variant={errorType}
         />
       }
-    </ScrollView>
+      </ScrollView>
+    </LinearBackgroundWrapper>
+
   );
 };
 

@@ -7,13 +7,13 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { IconButton, ToggleButton } from 'react-native-paper';
+import { ToggleButton } from 'react-native-paper';
 import {
-  widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface OptionsButtonProps {
@@ -67,15 +67,15 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                     {prefix} {item.dataValue.toString()}
                   </Text>
                 </View>
-                {item.dataValue.toString() === value ? (
-                  <IconButton
-                    icon="check-circle"
-                    color={colors.tickColor.green}
-                  />
-                ) : (
-                  //ts-ignore
-                  <IconButton icon="" />
-                )}
+                <View style={{ justifyContent: 'center' }}>
+                  {item.dataValue.toString() === value && (
+                    <Icon
+                      size={24}
+                      color={colors.tickColor.green}
+                      name="check-circle"
+                    />
+                  )}
+                </View>
               </View>
             )}
             style={[
@@ -98,9 +98,9 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
-    alignContent: 'space-between',
+    justifyContent: 'space-between',
   },
-  infoStyle: { flexDirection: 'column' },
+  infoStyle: { flexDirection: 'column', justifyContent: 'center' },
   headerTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,

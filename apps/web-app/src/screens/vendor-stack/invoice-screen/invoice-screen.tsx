@@ -1,20 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  SafeAreaView,
   ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
   useWindowDimensions,
   StyleSheet,
   View,
 } from 'react-native';
-import { persistor, store } from '@zonofi/store';
 import {
-  Button,
-  ButtonVariants,
+  BackButton,
   colors,
-  ZonoLogo,
+  Header,
+  LinearBackgroundWrapper,
 } from '@zonofi/design-system';
 import {
   CardVariant,
@@ -27,6 +22,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+
 import { Strings, WEBROUTES } from '@zonofi/helpers';
 import { useNavigate, useParams } from 'react-router-dom';
 
@@ -38,23 +34,21 @@ export const InvoiceScreen: React.FC = () => {
   const params = useParams();
   const { invoiceId } = params;
   return (
-    <ScrollView contentContainerStyle={{ height: hp(100) }}>
-      <LinearGradient
-        colors={[
-          colors.blackLinearGradient.firstcolor,
-          colors.blackLinearGradient.secondcolor,
-        ]}
-        style={{ alignItems: 'center', minHeight: hp(100) }}
+    <LinearBackgroundWrapper>
+      <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        stickyHeaderIndices={[0]}
       >
+        <Header headerLeft={<BackButton />} />
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
-        <OutstandingPaymentCard variant={CardVariant.without_button} />
+        <OutstandingPaymentCard variant={CardVariant.without_overdue} />
         <View style={styles.buttonStyle}>
           <PayNowButton textStyle={styles.buttonTextStyle} navigateToPaymentScreen = {() =>{navigateToPaymentScreen()}} />
         </View>
-      </LinearGradient>
-    </ScrollView>
+      </ScrollView>
+    </LinearBackgroundWrapper>
   );
 };
 
@@ -66,7 +60,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
-    marginTop: hp('18%'),
+    marginTop: hp('15%'),
     width: wp('94%'),
     alignSelf: 'center',
   },
