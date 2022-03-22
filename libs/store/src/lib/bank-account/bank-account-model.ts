@@ -35,11 +35,29 @@ export interface BankAccount {
   micr: string
   isUsedForCashBack: boolean
   status: string
+  upiId?: string
 }
 
 //Expected Model - can be changed
-export interface UPIAccount {
+export interface UPIAccountRequest {
   id: string
   name : string
+  upiId: string
+}
+
+export interface CreateUpiAccountRequest {
+  workspaceId: string;
+  upiId: string;
+}
+
+export interface CreateUpiAccountResponse {
+  data: Data
+  statusCode: number
+  responseStatus: string
+}
+
+export interface Data {
+  workspaceId?: string
+  upiId?: string
 }
 

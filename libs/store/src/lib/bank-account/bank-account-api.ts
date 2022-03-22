@@ -1,6 +1,6 @@
 import { CreateBankAccountRequest, CreateBankAccountResponse } from '.';
 import { zonoApi } from '../api';
-import { GetBankAccountResponse } from './bank-account-model';
+import { CreateUpiAccountRequest, GetBankAccountResponse } from './bank-account-model';
 
 export const bankAccountApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -27,9 +27,34 @@ export const bankAccountApi = zonoApi.injectEndpoints({
       }),
       providesTags: ['BankAccount'],
     }),
+    //UPI API's
+    createUPIAccount: builder.mutation<
+      CreateBankAccountResponse,
+      CreateUpiAccountRequest
+    >({
+      query: (UPIAccountRequest) => {
+        return {
+          url: 'invoiceservice/upi',
+          body: UPIAccountRequest,
+          method: 'POST',
+        };
+      },
+      invalidatesTags: ['UPIAccount'],
+    }),
+    getUPIAccounts: builder.query<GetBankAccountResponse, { id: string }>({
+      query: (arg) => ({
+        url: `invoiceservice/upi/${arg.id}`,
+        method: 'GET',
+      }),
+      providesTags: ['UPIAccount'],
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useCreateBankAccountMutation, useLazyGetBankAccountsQuery } =
-  bankAccountApi;
+export const {
+  useCreateBankAccountMutation,
+  useLazyGetBankAccountsQuery,
+  useCreateUPIAccountMutation,
+  useLazyGetUPIAccountsQuery,
+} = bankAccountApi;

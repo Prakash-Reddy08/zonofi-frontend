@@ -59,8 +59,8 @@ export interface Address {
   country: string;
 }
 export interface InvoiceBysellerRequest {
-  sellerWorkspaceId: string;
-  buyerWorkspaceId: string;
+  sellerWorkspaceId?: string;
+  buyerWorkspaceId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;

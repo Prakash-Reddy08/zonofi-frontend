@@ -21,7 +21,7 @@ import {
   BankAccount,
   getCustomerInvite,
   store,
-  UPIAccount,
+  UPIAccountRequest,
   useLazyGetBankAccountsQuery,
 } from '@zonofi/store';
 
@@ -39,7 +39,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] = useState(true);
   //Yet to be implemented - DOnt have API
-  const [upiDetails, setUpidetails] = useState<UPIAccount>();
+  const [upiDetails, setUpidetails] = useState<UPIAccountRequest>();
 
   useEffect(() => {
     if (bankDetails && upiDetails) {

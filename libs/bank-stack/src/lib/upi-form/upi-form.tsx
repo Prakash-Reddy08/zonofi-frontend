@@ -6,25 +6,84 @@ import {
   Button,
   ButtonVariants,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { ErrorVariants, Strings } from '@zonofi/helpers';
+import {
+  BankAccount,
+  CreateBankAccountResponse,
+  CreateUpiAccountRequest,
+  getCustomerInvite,
+  store,
+  useCreateUPIAccountMutation,
+  useLazyGetUPIAccountsQuery,
+} from '@zonofi/store';
 import React, { useState } from 'react';
+import { useEffect } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  valueRequired,
-  UPIValidate
-} from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
-export interface UpiFormProps {}
+export interface UpiFormProps {
+  navigateToBankUPISuccessScreen: () => void;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const UpiForm: React.FC<UpiFormProps> = ({}) => {
-  const [isValidUPI, setIsValidUPI] = useState(false);
-  const [upiValue, setUPIValue] = useState('');
+export const UpiForm: React.FC<UpiFormProps> = ({
+  navigateToBankUPISuccessScreen,
+}) => {
+  const [createUPIAccount, createUPIAccountResponse] =
+    useCreateUPIAccountMutation();
+  const custInviteData = getCustomerInvite(store.getState());
+  const [getUPIAccount, getUPIAccountResponse] = useLazyGetUPIAccountsQuery();
+  const [upiDetails, setUPIDetails] = useState<BankAccount>();
+  const [upiAccount, setUPIAccount] = useState('');
+  const [upiAccountResponse, setUpiAccountResponse] =
+    useState<CreateBankAccountResponse>();
+  const [upiId, setUpiID] = useState('');
+  const [isValidUpiID, setIsValidUpiID] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [openToast, setOpenToast] = useState(false);
+  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
+
+  useEffect(() => {
+    if (custInviteData && custInviteData?.buyer) {
+      getUPIAccount({
+        id: custInviteData?.buyer?.workspaceId,
+      });
+    }
+  }, [custInviteData]);
+
+  useEffect(() => {
+    if (getUPIAccountResponse.isSuccess && getUPIAccountResponse.data) {
+      if (
+        getUPIAccountResponse.data?.statusCode == 200 &&
+        getUPIAccountResponse.data?.bankAccounts?.length > 0
+      ) {
+        //considering buyer can have only one account
+        setUPIDetails(getUPIAccountResponse?.data?.bankAccounts[0]);
+      }
+    }
+  }, [getUPIAccountResponse]);
+
+  useEffect(() => {
+    if (createUPIAccountResponse.isSuccess && createUPIAccountResponse.data) {
+      setUpiAccountResponse(createUPIAccountResponse.data);
+    }
+  }, [createUPIAccountResponse]);
+
+  const handleUPIAccountClick = () => {
+    if (custInviteData?.buyer) {
+      createUPIAccount({
+        workspaceId: custInviteData?.buyer?.workspaceId,
+        upiId: upiId,
+      });
+    } else {
+      //wil display in Toast
+    }
+  };
+
   return (
     <View>
       <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
@@ -32,26 +91,27 @@ export const UpiForm: React.FC<UpiFormProps> = ({}) => {
         <FloatingLabelInput
           mode={'flat'}
           label={Strings.ENTER_YOUR_UPI}
-          initialValue={''}
+          initialValue={upiDetails ? upiDetails.IFSCCode : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[valueRequired, UPIValidate]}
+          validationRules={[]}
           placeholder={Strings.UPI_PLACE_HOLDER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          onChangeText={(value) => {
+            setUPIAccount(value);
+          }}
           onValidate={(isValid) => {
-            setIsValidUPI(isValid);
+            setIsValidUpiID(isValid);
           }}
-          onUnmaskedText={(value) => {
-            setUPIValue(value);
-          }}
+          disabled={upiDetails ? true : false}
         />
       </View>
       <View style={styles.buttonContainer}>
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => isValidUPI && console.log('UPI')}
+          onPress={() => !upiDetails && isValidUpiID && handleUPIAccountClick()}
           gradientColors={
-            !isValidUPI
+            upiDetails || !isValidUpiID
               ? [
                   colors.blackLinearGradient.firstcolor,
                   colors.blackLinearGradient.secondcolor,

@@ -81,7 +81,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
       {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
         <BankForm navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen} />
       ) : (
-        <UpiForm />
+        <UpiForm navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen} />
       )}
     </View>
   );
