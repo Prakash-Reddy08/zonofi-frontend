@@ -1,32 +1,16 @@
 import React, { useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  useWindowDimensions,
-} from 'react-native';
-
-import { ErrorVariants, Strings, WEBROUTES } from '@zonofi/helpers';
-import {
-  ButtonVariants,
-  colors,
-  Button,
-  ToastComponent,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { View, StyleSheet, ScrollView } from 'react-native';
+import { ErrorVariants, Strings } from '@zonofi/helpers';
+import { ToastComponent, LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
 import {
   PaymentForm,
   PaymentInfoCards,
   PayNowButton,
 } from '@zonofi/payment-stack';
-import LinearGradient from 'react-native-linear-gradient';
-import { useNavigate } from 'react-router-dom';
-//import { ScrollView } from 'react-native-gesture-handler';
 
 export const PaymentScreen: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
@@ -45,9 +29,12 @@ export const PaymentScreen: React.FC = () => {
       progressBar: false,
     },
   ];
+
   return (
     <LinearBackgroundWrapper>
-      <ScrollView>
+      <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+      >
         <PaymentForm />
         <PaymentInfoCards info={info} />
         <View style={styles.buttonStyle}>
@@ -78,9 +65,8 @@ export const PaymentScreen: React.FC = () => {
 const styles = StyleSheet.create({
   buttonStyle: {
     flex: 1,
-    justifyContent: 'flex-end',
-    marginBottom: hp('2%'),
-    marginTop: hp('18%'),
+    marginBottom: hp('1%'),
+    marginTop: hp('15%'),
     width: wp('95%'),
     alignSelf: 'center',
   },

@@ -1,29 +1,21 @@
 import React from 'react';
 import {
   ScrollView,
-  useWindowDimensions,
   StyleSheet,
   View,
 } from 'react-native';
-import {
-  BackButton,
-  colors,
-  Header,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
 import { PayNowButton } from '@zonofi/payment-stack';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
-import { Strings, WEBROUTES } from '@zonofi/helpers';
+import { WEBROUTES } from '@zonofi/helpers';
 import { useNavigate, useParams } from 'react-router-dom';
 
 export const InvoiceScreen: React.FC = () => {
@@ -33,13 +25,12 @@ export const InvoiceScreen: React.FC = () => {
   };
   const params = useParams();
   const { invoiceId } = params;
+
   return (
     <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-        stickyHeaderIndices={[0]}
       >
-        <Header headerLeft={<BackButton />} />
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>

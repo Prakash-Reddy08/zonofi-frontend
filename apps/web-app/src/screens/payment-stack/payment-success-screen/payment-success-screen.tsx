@@ -1,7 +1,6 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
-import LinearGradient from 'react-native-linear-gradient';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { WEBROUTES } from '@zonofi/helpers';
 import {
@@ -25,6 +24,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       `${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`
     );
   };
+  const goBack = () => navigate(-1);
+
   return (
     <LinearBackgroundWrapper>
       <ScrollView
@@ -44,6 +45,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
 const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
-    marginBottom:hp('12%')
+    marginBottom: hp('12%'),
   },
 });
