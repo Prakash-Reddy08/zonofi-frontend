@@ -11,7 +11,7 @@ import {
   SvgAsset,
   SVGS,
 } from '@zonofi/design-system';
-import { isWeb } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface HomeHeaderProps {}
@@ -19,7 +19,7 @@ export interface HomeHeaderProps {}
 export const HomeHeader: React.FC<HomeHeaderProps> = ({}) => {
   return (
     <Header
-      title={'zonofi'}
+      title={Strings.ZONOFI}
       headerLeft={
         <>
           <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />

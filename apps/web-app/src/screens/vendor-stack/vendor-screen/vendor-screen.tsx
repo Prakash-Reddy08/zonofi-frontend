@@ -1,21 +1,12 @@
 import React from 'react';
-
-import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-
+import { ScrollView, useWindowDimensions } from 'react-native';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
-  BackButton,
-  colors,
-  Header,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
-import {
-  InvoiceList,
+  InvoiceListCard,
+  InvoiceListVariants,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import LinearGradient from 'react-native-linear-gradient';
-import { CombinedInvoiceList, HomeHeader } from '@zonofi/home-stack';
-
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
@@ -43,10 +34,9 @@ export const VendorScreen: React.FC = () => {
             navigateToOutstandingPaymentScreen();
           }}
         />
-        <InvoiceList
-          navigateToInvoiceScreen={(invoiceId) => {
-            navigateToInvoiceScreen(invoiceId);
-          }}
+        <InvoiceListCard
+          variant={InvoiceListVariants.invoice_details}
+          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
         />
       </ScrollView>
     </LinearBackgroundWrapper>

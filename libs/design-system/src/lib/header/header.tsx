@@ -26,22 +26,23 @@ export const Header: React.FC<HeaderProps> = ({
         designColors.headerGradient.secondColor,
       ]}
       style={{
+        flex: 1,
         width: wp('100%'),
         height: hp('12%'),
-        justifyContent: 'center',
-        marginBottom: hp('1%'),
+        justifyContent: 'space-between',
+        marginBottom: hp('3%'),
         paddingTop: hp('5%'),
+        flexDirection: 'row',
+        alignItems: 'center',
       }}
     >
-      <View style={styles.container}>
-        <TouchableOpacity style={styles.side}>{headerLeft}</TouchableOpacity>
-        <View style={styles.titleContainer}>
-          <Text style={styles.titleText}>
-            {title && title.toLocaleUpperCase()}
-          </Text>
-        </View>
-        <TouchableOpacity style={styles.side}>{headerRight}</TouchableOpacity>
+      <TouchableOpacity style={styles.side}>{headerLeft}</TouchableOpacity>
+      <View style={styles.titleContainer}>
+        <Text style={styles.titleText}>
+          {title && title.toLocaleUpperCase()}
+        </Text>
       </View>
+      <TouchableOpacity style={styles.side}>{headerRight}</TouchableOpacity>
     </LinearGradient>
   );
 };
@@ -49,14 +50,6 @@ export const Header: React.FC<HeaderProps> = ({
 export default Header;
 
 const styles = StyleSheet.create({
-  containerGradient: {
-    width: wp('100%'),
-    height: hp('12%'),
-    justifyContent: 'center',
-    marginBottom: hp('2%'),
-    paddingTop: hp('5%'),
-  },
-  container: { flexDirection: 'row', justifyContent: 'space-between' },
   side: {
     flexDirection: 'row',
     justifyContent: 'center',

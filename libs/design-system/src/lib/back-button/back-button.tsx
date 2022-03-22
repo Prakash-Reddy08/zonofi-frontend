@@ -1,11 +1,7 @@
 import React from 'react';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
-import { IconButton } from 'react-native-paper';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 

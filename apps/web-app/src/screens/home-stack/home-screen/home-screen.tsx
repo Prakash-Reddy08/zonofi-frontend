@@ -1,41 +1,23 @@
 import React from 'react';
-
-import {
-  ScrollView,
-  useWindowDimensions,
-  StyleSheet,
-  Text,
-} from 'react-native';
-
-import {
-  colors,
-  fontConfig,
-  Header,
-  LinearBackgroundWrapper,
-  SVGS,
-} from '@zonofi/design-system';
+import { ScrollView, useWindowDimensions } from 'react-native';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   CardVariant,
-  InvoiceList,
+  InvoiceListCard,
+  InvoiceListVariants,
   OutstandingPaymentCard,
-  VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import LinearGradient from 'react-native-linear-gradient';
-
-import { CombinedInvoiceList, HomeHeader } from '@zonofi/home-stack';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { HomeHeader } from '@zonofi/home-stack';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
-import { isWeb, WEBROUTES } from '@zonofi/helpers';
+import { WEBROUTES } from '@zonofi/helpers';
 
 export const HomeScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigate = useNavigate();
 
-  const navigateToInvoiceScreen = (invoiceId: string) => {
-    navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
+  const navigateToInvoiceScreen = (sellerId: string) => {
+    navigate(`${WEBROUTES.VENDOR_SCREEN}/${sellerId}`);
   };
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
@@ -52,7 +34,10 @@ export const HomeScreen: React.FC = () => {
             navigateToOutstandingPaymentScreen();
           }}
         />
-        <CombinedInvoiceList />
+        <InvoiceListCard
+          variant={InvoiceListVariants.by_seller}
+          navigateToListItem={() => void {}}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
