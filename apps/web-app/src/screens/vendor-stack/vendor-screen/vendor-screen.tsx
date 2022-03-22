@@ -26,7 +26,7 @@ export const VendorScreen: React.FC = () => {
     <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-        // showsVerticalScrollIndicator={false}
+        showsVerticalScrollIndicator={false}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard
