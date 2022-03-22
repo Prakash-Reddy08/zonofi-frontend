@@ -29,17 +29,18 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
+  canUpdatePayment? : boolean
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
+  canUpdatePayment
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
 
   useEffect(() => {
     if (partyAccountData) {
@@ -57,8 +58,11 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        PartyAccountBookRequest:{
+          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+          sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        },
+        canUpdatePayment : canUpdatePayment
       });
     }
   }, [custInviteData]);

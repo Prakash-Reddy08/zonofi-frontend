@@ -19,6 +19,10 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const [searchParams] = useSearchParams();
   const order_id = searchParams.get('order_id');
   const navigate = useNavigate();
+
+  const navigateToPaymentScreen = () => {
+    navigate(WEBROUTES.PAYMENT_SCREEN);
+  };
   const navigateToAddBankAccountScreen = (selectedOption: string) => {
     navigate(
       `${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`
@@ -31,7 +35,12 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <PaymentSuccessCard paymentId={order_id} />
+        <PaymentSuccessCard
+          paymentId={order_id}
+          navigateToPaymentScreen={() => {
+            navigateToPaymentScreen();
+          }}
+        />
         <AddBankAccountCard
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
