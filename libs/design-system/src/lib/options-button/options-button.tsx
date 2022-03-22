@@ -52,18 +52,10 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             key={index}
             value={item.dataValue.toString()}
             icon={() => (
-              <View style={styles.buttonStyle}>
+              <View style={[styles.buttonStyle]}>
                 <View style={styles.infoStyle}>
                   {item.icon && (
-                    <View
-                      style={{
-                        alignItems: 'center',
-                        paddingVertical: hp(1),
-                        paddingHorizontal: wp(1),
-                      }}
-                    >
-                      {item.icon}
-                    </View>
+                    <View style={styles.iconStyle}>{item.icon}</View>
                   )}
                   <Text style={styles.headerTextStyle}>{item.headerText}</Text>
                   <Text
@@ -78,7 +70,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                     {prefix} {item.dataValue.toString()}
                   </Text>
                 </View>
-                <View style={{ justifyContent: 'center' }}>
+                <View style={styles.tickStyle}>
                   {item.dataValue.toString() === value && (
                     <Icon
                       size={24}
@@ -111,9 +103,13 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   infoStyle: { flexDirection: 'column', justifyContent: 'center' },
+  iconStyle: {
+    alignItems: 'center',
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(1),
+  },
   headerTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
@@ -127,6 +123,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     paddingTop: hp('0.5%'),
   },
+  tickStyle: { justifyContent: 'center', paddingHorizontal: wp(3) },
 });
 
 export default OptionsButton;

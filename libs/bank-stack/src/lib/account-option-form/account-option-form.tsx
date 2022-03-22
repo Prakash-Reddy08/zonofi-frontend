@@ -64,10 +64,6 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
         setValue={setUserOption}
         optionWidth={wp('45%')}
         optionHeight={hp('12%')}
-        optionStyle={{
-          borderRadius: 10,
-          alignItems: 'center',
-        }}
         optionTextStyle={styles.optionTextStyle}
       />
       <View style={styles.HDivider} />
