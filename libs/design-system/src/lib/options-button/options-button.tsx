@@ -10,6 +10,7 @@ import {
 import { ToggleButton } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
@@ -40,7 +41,6 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   optionWidth,
   value,
   setValue,
-  style,
   optionStyle,
   optionTextStyle,
 }) => {
@@ -54,7 +54,17 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             icon={() => (
               <View style={styles.buttonStyle}>
                 <View style={styles.infoStyle}>
-                  {item.icon}
+                  {item.icon && (
+                    <View
+                      style={{
+                        alignItems: 'center',
+                        paddingVertical: hp(1),
+                        paddingHorizontal: wp(1),
+                      }}
+                    >
+                      {item.icon}
+                    </View>
+                  )}
                   <Text style={styles.headerTextStyle}>{item.headerText}</Text>
                   <Text
                     style={[
@@ -62,6 +72,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                       item.dataValue.toString() === value
                         ? { color: colors.zonoWhite.color }
                         : { color: colors.zonoGrey.color },
+                      optionTextStyle,
                     ]}
                   >
                     {prefix} {item.dataValue.toString()}
@@ -82,6 +93,8 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
               {
                 width: optionWidth,
                 height: optionHeight,
+                borderColor: colors.containerColor.color,
+                borderRadius: 10,
               },
               item.dataValue.toString() === value && {
                 backgroundColor: colors.cardBackgrounds.blue,

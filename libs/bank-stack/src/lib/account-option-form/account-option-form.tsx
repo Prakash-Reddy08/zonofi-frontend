@@ -3,6 +3,7 @@ import {
   colors,
   fontConfig,
   OptionsButton,
+  SvgAsset,
   SVGS,
 } from '@zonofi/design-system';
 import React, { useEffect, useState } from 'react';
@@ -15,40 +16,28 @@ import {
 } from 'react-native-responsive-screen';
 import { Strings, isWeb } from '@zonofi/helpers';
 import { IconButton } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface AccountOptionFormProps {
   selectedOption: string | null;
-  navigateToBankUPISuccessScreen : () => void;
+  navigateToBankUPISuccessScreen: () => void;
 }
 
 const options = [
   {
     dataValue: Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase(),
-    icon: (
-      <IconButton
-        icon="credit-card"
-        color={colors.zonoWhite.color}
-        size={50}
-        style={{ alignSelf: 'center', padding: 0 }}
-      />
-    ),
+    icon: <Icon name="credit-card-outline" size={50} />,
   },
   {
     dataValue: Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase(),
-    icon: isWeb() ? (
-      // eslint-disable-next-line jsx-a11y/alt-text
-      <img src={SVGS.UpiIcon} height={75} />
-    ) : (
-      //@ts-ignore
-      <SVGS.UpiIcon height={50} />
-    ),
+    icon: <SvgAsset SVGComponent={SVGS.UpiIcon} height={50} width={50} />,
   },
 ];
 // eslint-disable-next-line no-empty-pattern
 export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
   selectedOption,
-  navigateToBankUPISuccessScreen
+  navigateToBankUPISuccessScreen,
 }) => {
   const [userOption, setUserOption] = useState(
     Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase()
@@ -70,16 +59,18 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
         value={userOption}
         setValue={setUserOption}
         optionWidth={wp('45%')}
-        optionHeight={hp('18%')}
+        optionHeight={hp('12%')}
         optionStyle={{
           borderRadius: 10,
           alignItems: 'center',
         }}
-        optionTextStyle={{ fontSize: 12 }}
+        optionTextStyle={styles.optionTextStyle}
       />
       <View style={styles.HDivider} />
       {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
-        <BankForm navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen} />
+        <BankForm
+          navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
+        />
       ) : (
         <UpiForm />
       )}
@@ -96,7 +87,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textTransform: 'uppercase',
     paddingVertical: 30,
   },
   HDivider: {
@@ -105,7 +95,9 @@ const styles = StyleSheet.create({
     marginTop: 30,
     marginBottom: 20,
   },
-  buttonViewStyle: {
-    marginVertical: hp('2%'),
+  optionTextStyle: {
+    fontSize: 12,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
   },
 });
