@@ -1,3 +1,5 @@
+export * from './lib/back-button/back-button';
+export * from './lib/header/header';
 export * from './lib/toast-component/toast-component';
 export * from './lib/linear-background-wrapper/linear-background-wrapper';
 export * from './lib/svg-asset/svg-asset';

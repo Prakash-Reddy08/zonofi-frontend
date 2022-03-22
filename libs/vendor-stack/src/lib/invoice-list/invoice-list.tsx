@@ -6,52 +6,43 @@ import {
   ListItem,
 } from '@zonofi/design-system';
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, FlatList, VirtualizedList } from 'react-native';
+import React from 'react';
+import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
-import {
-  getCustomerInvite,
-  store,
-  useLazyGetInvoiceDetailsBySellerQuery,
-  Invoice,
-} from '@zonofi/store';
+import { Invoice, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
-  navigateToInvoiceScreen: (invoiceId: string) => void;
-}
-
-const getStatusByType = (Type: string) => {
-  let status = '';
-  switch (Type) {
-    case 'unpaid': {
-      status = 'UD';
-      break;
-    }
-    case 'paid': {
-      status = 'PD';
-      break;
-    }
-    default: {
-      status = 'N';
-      break;
-    }
-  }
-  return status;
-};
-
-export interface HeadingTabsProps {
-  tabName: string;
-  selected: boolean;
-  badge: boolean;
+  navigateToListItem: (id: string) => void;
+  headings: {
+    tabName: string;
+    selected: boolean;
+    badge: boolean;
+  }[];
+  changeTabs: (selectedValue: string) => void;
+  info:
+    | {
+        variant: InvoiceListVariants.invoice_details;
+        data: Invoice[] | undefined;
+      }
+    | {
+        variant: InvoiceListVariants.by_seller;
+        data: SellerInvoice[] | undefined;
+      }
+    | { variant: string; data: never[] };
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
-  navigateToInvoiceScreen,
+  navigateToListItem,
+  headings,
+  changeTabs,
+  info,
 }) => {
   const [pageNo, setPageNo] = useState(1);
   const flatListRef = useRef<FlatList>(null);
@@ -114,16 +105,32 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
   }, [getInvoiceResponse]);
 
-  const changeTabs = (selectedValue: string) => {
-    setType(selectedValue);
-      onPagination();
-    tabs?.map((value, index) => {
-      value.tabName === selectedValue
-        ? (value.selected = true)
-        : (value.selected = false);
-    });
-    setHeadings(tabs);
-  };
+ 
+  //@ts-ignore
+  const renderInvoiceItem = ({ item }) => (
+    <ListItem
+      mainInfo={formatDate(item?.invoiceDate)}
+      amount={Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)}
+      due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
+      extra={Number(item?.invoiceAmount.toString()).toFixed(0)}
+      id={item?.id}
+      navigateToListItem={(id) => navigateToListItem(id)}
+    />
+  );
+
+  //@ts-ignore
+  const renderSellerItem = ({ item }) => (
+    <ListItem
+      mainInfo={item?.sellerWorksapce.spaceName}
+      amount={Strings.RUPEE_SIGN + Number(item?.outstandingAmount).toFixed(2)}
+      due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
+      extra={
+        item?.latestDueDate ? `Due ${formatDate(item?.latestDueDate)}` : ''
+      }
+      id={item?.sellerWorksapce.id}
+      navigateToListItem={(id) => navigateToListItem(id)}
+    />
+  );
 
   useEffect(() => {
     onPagination();
@@ -147,43 +154,24 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      {invoiceData && (
-        <View style={{ flex: 1, height: 100 }}>
-          <FlatList
-            contentContainerStyle={{ height: hp(37) }}
-            ref={flatListRef}
-            onContentSizeChange={() => flatListRef?.current?.scrollToEnd()}
-            data={invoiceData}
-            renderItem={({ item }) => (
-              <ListItem
-                date={formatDate(item.invoiceDate)}
-                amount={
-                  Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)
-                }
-                due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
-                zcoins={Number(item.invoiceAmount.toString()).toFixed(0)}
-                invoiceId={item?.id}
-                amountStyle={{
-                  color: item.invoiceAmount
-                    ? colors.zonoRed.color2
-                    : colors.zonoWhite.opacity80,
-                }}
-                navigateToInvoiceScreen={(invoiceId) => {
-                  navigateToInvoiceScreen(invoiceId);
-                }}
-                {...item}
-              />
-            )}
-            keyExtractor={(item) => item.id}
-            initialNumToRender={20}
-            onEndReached={() => {
-              setPageNo(pageNo + 1);
-            }}
-            maxToRenderPerBatch={20}
-            keyboardShouldPersistTaps="always"
-            numColumns={1}
-          />
-        </View>
+      {info.variant === InvoiceListVariants.invoice_details ? (
+        <FlatList
+          showsVerticalScrollIndicator={true}
+          scrollEnabled={true}
+          data={info.data}
+          renderItem={renderInvoiceItem}
+          keyExtractor={(item) => item.id}
+        />
+      ) : info.variant === InvoiceListVariants.by_seller ? (
+        <FlatList
+          showsVerticalScrollIndicator={true}
+          scrollEnabled={true}
+          data={info.data}
+          renderItem={renderSellerItem}
+          keyExtractor={(item) => item.sellerWorksapce.id}
+        />
+      ) : (
+        <View />
       )}
     </ZCard>
   );
@@ -193,9 +181,10 @@ const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
     marginHorizontal: wp('2%'),
-    marginVertical: hp('3%'),
+    marginTop: hp('3%'),
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
+    marginBottom: hp('15%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
