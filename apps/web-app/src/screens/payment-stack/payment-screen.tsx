@@ -1,15 +1,17 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   StyleSheet,
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
-import { Strings } from '@zonofi/helpers';
+
+import { ErrorVariants, Strings, WEBROUTES } from '@zonofi/helpers';
 import {
   ButtonVariants,
   colors,
   Button,
+  ToastComponent,
   LinearBackgroundWrapper,
 } from '@zonofi/design-system';
 import {
@@ -23,21 +25,15 @@ import {
   PayNowButton,
 } from '@zonofi/payment-stack';
 import LinearGradient from 'react-native-linear-gradient';
+import { useNavigate } from 'react-router-dom';
 //import { ScrollView } from 'react-native-gesture-handler';
 
 export const PaymentScreen: React.FC = () => {
-  const { width } = useWindowDimensions();
-  const distubutor = 'Maxima Electrical Distributors';
-  const data = [
-    {
-      headerText: Strings.OVERDUE_AMOUNT,
-      dataValue: 200,
-    },
-    {
-      headerText: Strings.TOTAL_DUE,
-      dataValue: 1000,
-    },
-  ];
+  const [errorMsg, setErrorMsg] = useState('');
+  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
+  const [openToast, setOpenToast] = useState(false);
+  const [responseStatus, setResponseStatus] = useState('');
+
   const info = [
     {
       message:
@@ -55,8 +51,25 @@ export const PaymentScreen: React.FC = () => {
         <PaymentForm />
         <PaymentInfoCards info={info} />
         <View style={styles.buttonStyle}>
-          <PayNowButton textStyle={styles.buttonTextStyle} />
+          <PayNowButton
+            textStyle={styles.buttonTextStyle}
+            setErrorMsg={setErrorMsg}
+            setErrorType={setErrorType}
+            setOpenToast={setOpenToast}
+            setResponseStatus={setResponseStatus}
+          />
         </View>
+        {
+          <ToastComponent
+            bodyText={errorMsg}
+            headerText={responseStatus}
+            dismiss={() => {
+              setOpenToast(false);
+            }}
+            trigger={openToast}
+            variant={errorType}
+          />
+        }
       </ScrollView>
     </LinearBackgroundWrapper>
   );
