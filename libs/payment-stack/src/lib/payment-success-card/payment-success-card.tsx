@@ -14,7 +14,7 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
-  getPaymentDetails,
+  getCustomerInvite,
   GetPaymentResponse,
   store,
   useLazyGetPaymentQuery,
@@ -31,7 +31,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
-  const paymentDetails = getPaymentDetails(store.getState());
+  const custInviteData = getCustomerInvite(store.getState());
 
   useEffect(() => {
     if (paymentId) {
@@ -76,8 +76,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          <GradientText text={paymentDetails?.sellerDetails?.name}>
-            {paymentDetails?.sellerDetails?.name}
+          <GradientText text={custInviteData?.seller?.name}>
+            {custInviteData?.seller?.name}
           </GradientText>
         </View>
       </ZCard>

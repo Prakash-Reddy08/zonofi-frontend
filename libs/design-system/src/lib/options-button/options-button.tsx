@@ -25,8 +25,8 @@ export interface OptionsButtonProps {
   prefix?: string;
   optionWidth?: string | number;
   optionHeight: string | number;
-  value: string;
-  setValue: (value: string) => void;
+  value: any;
+  setValue: (value: any) => void;
   optionTextStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   optionStyle?: StyleProp<ViewStyle>;

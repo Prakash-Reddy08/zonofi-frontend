@@ -20,7 +20,7 @@ export interface ListItemProps {
   mainInfo: string;
   amount: string;
   due: string;
-  extra: string;
+  extra: string | Number;
   mainInfoStyle?: StyleProp<TextStyle>;
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;
