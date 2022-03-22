@@ -1,5 +1,4 @@
 import {
-  Button,
   colors,
   fontConfig,
   OptionsButton,
@@ -14,8 +13,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings, isWeb } from '@zonofi/helpers';
-import { IconButton } from 'react-native-paper';
+import { Strings } from '@zonofi/helpers';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
@@ -27,7 +25,13 @@ export interface AccountOptionFormProps {
 const options = [
   {
     dataValue: Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase(),
-    icon: <Icon name="credit-card-outline" size={50} />,
+    icon: (
+      <Icon
+        name="credit-card-outline"
+        size={50}
+        color={colors.zonoWhite.color}
+      />
+    ),
   },
   {
     dataValue: Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase(),
