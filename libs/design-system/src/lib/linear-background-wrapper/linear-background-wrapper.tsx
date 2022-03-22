@@ -15,7 +15,7 @@ export interface LinearBackgroundWrapperProps {
 
 export const LinearBackgroundWrapper: React.FC<
   LinearBackgroundWrapperProps
-> = ({ children, headerShown }) => {
+> = ({ children, headerShown = true }) => {
   return (
     <LinearGradient
       colors={[
@@ -24,9 +24,9 @@ export const LinearBackgroundWrapper: React.FC<
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
-      {!_.isUndefined(headerShown)
-        ? headerShown
-        : true && <Header headerLeft={<BackButton />} />}
+      {!_.isUndefined(headerShown) && headerShown && (
+        <Header headerLeft={<BackButton />} />
+      )}
       {children}
     </LinearGradient>
   );
