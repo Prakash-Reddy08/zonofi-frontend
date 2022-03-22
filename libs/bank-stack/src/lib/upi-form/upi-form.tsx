@@ -91,7 +91,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
         <FloatingLabelInput
           mode={'flat'}
           label={Strings.ENTER_YOUR_UPI}
-          initialValue={upiDetails ? upiDetails.IFSCCode : ''}
+          initialValue={upiDetails ? upiDetails.upiId : ''}
           outlineColor={colors.darkGreyBorderColor.color}
           validationRules={[]}
           placeholder={Strings.UPI_PLACE_HOLDER}
