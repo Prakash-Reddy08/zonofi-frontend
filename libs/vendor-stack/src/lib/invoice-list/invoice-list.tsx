@@ -8,7 +8,7 @@ import {
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
-import { Invoice, InvoiceStatus, InvoiceStatusCode, SellerInvoice } from '@zonofi/store';
+import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
@@ -35,7 +35,7 @@ export interface InvoiceListProps {
         data: SellerInvoice[] | undefined;
       }
     | { variant: string; data: never[] };
-  type?: string
+  type?: string;
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -43,7 +43,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   headings,
   changeTabs,
   info,
-  type
+  type,
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
@@ -77,7 +77,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   );
 
   const getAmountByType = (item: Invoice, Type?: string) => {
-    let amountToDisplay = 0 
+    let amountToDisplay = 0;
     switch (Type) {
       case InvoiceStatus.unpaid: {
         amountToDisplay = item.invoiceAmount - item.paidAmount;
@@ -102,16 +102,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
       {info.variant === InvoiceListVariants.invoice_details ? (
         <FlatList
-          showsVerticalScrollIndicator={true}
-          scrollEnabled={true}
+          showsVerticalScrollIndicator={false}
+          scrollEnabled={false}
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
         />
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
-          showsVerticalScrollIndicator={true}
-          scrollEnabled={true}
+          showsVerticalScrollIndicator={false}
+          scrollEnabled={false}
           data={info.data}
           renderItem={renderSellerItem}
           keyExtractor={(item) => item.sellerWorksapce.id}
