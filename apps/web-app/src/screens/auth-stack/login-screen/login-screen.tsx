@@ -1,17 +1,7 @@
 import { LoginForm } from '@zonofi/auth-stack';
-import {
-  colors,
-  LinearBackgroundWrapper,
-  ZonoLogo,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
 import { WEBROUTES } from '@zonofi/helpers';
 import React from 'react';
-import { ScrollView } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 
 interface LoginScreenProps {}

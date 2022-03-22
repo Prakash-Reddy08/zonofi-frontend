@@ -21,7 +21,6 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
-  const goBack = () => navigate(-1);
 
   return (
     <LinearBackgroundWrapper>

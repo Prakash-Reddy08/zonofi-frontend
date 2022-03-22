@@ -6,31 +6,22 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import { Strings } from '@zonofi/helpers';
-import {
-  ButtonVariants,
-  colors,
-  Button,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
 import {
   PaymentForm,
   PaymentInfoCards,
   PayNowButton,
 } from '@zonofi/payment-stack';
-import LinearGradient from 'react-native-linear-gradient';
 import { useNavigate } from 'react-router-dom';
-//import { ScrollView } from 'react-native-gesture-handler';
 
 export const PaymentScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const distubutor = 'Maxima Electrical Distributors';
   const navigate = useNavigate();
-  const goBack = () => navigate(-1);
   const data = [
     {
       headerText: Strings.OVERDUE_AMOUNT,
@@ -69,7 +60,6 @@ export const PaymentScreen: React.FC = () => {
 const styles = StyleSheet.create({
   buttonStyle: {
     flex: 1,
-    // justifyContent: 'flex-end',
     marginBottom: hp('1%'),
     marginTop: hp('15%'),
     width: wp('95%'),

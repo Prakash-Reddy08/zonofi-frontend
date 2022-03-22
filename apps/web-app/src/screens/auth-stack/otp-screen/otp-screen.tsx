@@ -1,21 +1,7 @@
-import { LoginForm, OtpCardForm } from '@zonofi/auth-stack';
-import {
-  colors,
-  LinearBackgroundWrapper,
-  ZonoLogo,
-} from '@zonofi/design-system';
+import { OtpCardForm } from '@zonofi/auth-stack';
+import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
 import React from 'react';
-import LinearGradient from 'react-native-linear-gradient';
-import {
-  Navigate,
-  useNavigate,
-  useParams,
-  useSearchParams,
-} from 'react-router-dom';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getLastLinkClicked, getOtp, store } from '@zonofi/store';
 import { WEBROUTES, searchParams as sp } from '@zonofi/helpers';
 

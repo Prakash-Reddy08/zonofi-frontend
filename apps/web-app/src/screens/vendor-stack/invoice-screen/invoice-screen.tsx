@@ -5,19 +5,13 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import {
-  BackButton,
-  colors,
-  Header,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
 import { PayNowButton } from '@zonofi/payment-stack';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
