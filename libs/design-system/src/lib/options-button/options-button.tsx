@@ -7,9 +7,8 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { IconButton, ToggleButton } from 'react-native-paper';
+import { ToggleButton } from 'react-native-paper';
 import {
-  widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';

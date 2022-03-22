@@ -3,12 +3,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { ButtonVariants, Button } from '../button/button';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { Shimmer_PlaceHolder } from '@zonofi/design-system';
 import { isWeb } from '@zonofi/helpers';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -26,6 +32,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   switchTabs,
   canViewTab,
 }) => {
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
@@ -47,32 +54,29 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               onPress={() => switchTabs(value.tabName)}
               key={index}
             >
-              {value.selected ? (
-                <Text
-                  style={[
-                    styles.headingTextStyle,
-                    styles.headingTextWeb,
-                    styles.headingSelected,
-                    isWeb() && { lineHeight: hp('5%') },
-                  ]}
-                >
-                  {value.tabName.toLocaleUpperCase()}
-                </Text>
-              ) : value.badge ? (
-                <View style={styles.tabStyle}>
-                  <Text
-                    style={[
-                      styles.headingTextStyle,
-                      isWeb()
-                        ? styles.headingTextWeb
-                        : styles.headingTextNative,
-                    ]}
-                  >
-                    {value.tabName.toLocaleUpperCase()}
-                  </Text>
-                  <View style={styles.circle} />
-                </View>
-              ) : (
+            {value.selected ? (
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  styles.headingTextWeb,
+                  styles.headingSelected,
+                  isWeb() && { lineHeight: hp('5%') },
+                  {
+                    width: width / (headings.length + 1),
+                  },
+                ]}
+              >
+                {value.tabName.toLocaleUpperCase()}
+              </Text>
+            ) : value.badge ? (
+              <View
+                style={[
+                  styles.tabStyle,
+                  {
+                    width: width / (headings.length + 1),
+                  },
+                ]}
+              >
                 <Text
                   style={[
                     styles.headingTextStyle,
@@ -84,8 +88,22 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                 >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
-              )}
-            </TouchableOpacity>
+                <View style={styles.circle} />
+              </View>
+            ) : (
+              <Text
+                style={[
+                  styles.headingTextStyle,
+                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                  {
+                    width: width / (headings.length + 1),
+                  },
+                ]}
+              >
+                {value.tabName.toLocaleUpperCase()}
+              </Text>
+            )}
+          </TouchableOpacity>
           </Shimmer_PlaceHolder>
         );
       })}
@@ -123,7 +141,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     textAlign: 'center',
     lineHeight: hp('4%'),
-    width: wp('21%'),
   },
   circle: {
     backgroundColor: 'red',
@@ -137,7 +154,6 @@ const styles = StyleSheet.create({
   tabStyle: {
     flexDirection: 'row',
     justifyContent: 'center',
-    width: wp('21%'),
   },
 });
 

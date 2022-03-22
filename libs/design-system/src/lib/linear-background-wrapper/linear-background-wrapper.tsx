@@ -6,7 +6,7 @@ import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {
-  children: React.ReactChild | React.ReactChild[]
+  children: React.ReactChild | React.ReactChild[];
 }
 
 export const LinearBackgroundWrapper: React.FC<

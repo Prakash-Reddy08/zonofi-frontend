@@ -8,7 +8,6 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Button,
   StyleProp,
   TextStyle,
 } from 'react-native';
@@ -21,35 +20,35 @@ import Shimmer_PlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
 export interface ListItemProps {
   canView?: boolean;
-  date: string;
+  mainInfo: string;
   amount: string;
   due: string;
-  zcoins: string;
-  dateStyle?: StyleProp<TextStyle>;
+  extra: string;
+  mainInfoStyle?: StyleProp<TextStyle>;
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;
-  zcoinsStyle?: StyleProp<TextStyle>;
-  invoiceId: string;
-  navigateToInvoiceScreen: (invoiceId: string) => void;
+  extraStyle?: StyleProp<TextStyle>;
+  id: string;
+  navigateToListItem: (id: string) => void;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
   canView,
-  date,
+  mainInfo,
   amount,
   due,
-  zcoins,
-  dateStyle,
+  extra,
+  mainInfoStyle,
   amountStyle,
   dueStyle,
-  zcoinsStyle,
-  invoiceId,
-  navigateToInvoiceScreen,
+  extraStyle,
+  id,
+  navigateToListItem,
 }) => {
   return (
     <>
       <TouchableOpacity
-        onPress={() => navigateToInvoiceScreen(invoiceId)}
+        onPress={() => navigateToListItem(id)}
         style={styles.itemStyle}
       >
         <View>
@@ -66,7 +65,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('15%'),
             }}
           >
-            <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
+            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
           </Shimmer_PlaceHolder>
           <Shimmer_PlaceHolder
             shimmerColors={[
@@ -113,7 +112,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('10%'),
             }}
           >
-            <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
           </Shimmer_PlaceHolder>
         </View>
       </TouchableOpacity>
@@ -128,7 +127,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('1%'),
     justifyContent: 'space-between',
   },
-  dateStyle: {
+  mainInfoStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 16,
@@ -149,7 +148,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.opacity80,
     textAlign: 'right',
   },
-  zcoinsStyle: {
+  extraStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
@@ -162,7 +161,7 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
     height: 1,
   },
-  dateshimmerStyle: {
+  mainInfoshimmerStyle: {
     borderRadius: 10,
     height: hp('1%'),
     marginBottom: 5,
@@ -180,7 +179,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     width: wp('25%'),
   },
-  zcoinShimmerStyle: {
+  extrahimmerStyle: {
     borderRadius: 10,
     height: hp('1%'),
     marginBottom: 5,

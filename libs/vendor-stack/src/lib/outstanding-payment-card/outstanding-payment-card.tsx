@@ -23,14 +23,15 @@ import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
-export interface OutstandingPaymentCardProps {
-  variant?: 'without_button';
-  navigateToOutstandingPaymentScreen?: () => void;
+export enum CardVariant {
+  without_overdue = 'without_overdue',
+  without_button = 'without_button',
 }
 
 /* eslint-disable-next-line */
-export enum CardVariant {
-  without_button = 'without_button',
+export interface OutstandingPaymentCardProps {
+  variant?: 'without_overdue' | 'without_button';
+  navigateToOutstandingPaymentScreen?: () => void;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
@@ -60,7 +61,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     }
   }, [partyAccountData]);
   switch (variant) {
-    case CardVariant.without_button:
+    case CardVariant.without_overdue:
       return (
         <View style={styles.container}>
           <ZCard style={styles.cardStyle}>
@@ -116,6 +117,41 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 above payment.
               </Text>
             </Shimmer_PlaceHolder>
+          </ZCard>
+        </View>
+      );
+    case CardVariant.without_button:
+      return (
+        <View style={styles.container}>
+          <ZCard style={styles.cardStyle}>
+            <View style={styles.sectionStyle}>
+              <View style={styles.columnLeft}>
+                <View>
+                  <Text style={styles.outstandingTextStyle}>
+                    {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                  </Text>
+                  <Text style={styles.outstandingBalanceStyle}>
+                    {Strings.RUPEE_SIGN}
+                    {partyAccountData?.data?.outStandingBalance}
+                  </Text>
+                </View>
+              </View>
+              <View style={styles.columnRight}>
+                <View style={styles.overdueSectionStyle}>
+                  <Text style={styles.overDueTextStyle}>
+                    {Strings.OVERDUE.toLocaleUpperCase()}
+                  </Text>
+                  <Text style={styles.overDueBalanceStyle}>
+                    {Strings.RUPEE_SIGN}
+                    {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
+                  </Text>
+                </View>
+              </View>
+            </View>
+            <Text style={styles.messageStyle}>
+              Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
+              with above payment.
+            </Text>
           </ZCard>
         </View>
       );
@@ -267,7 +303,7 @@ const styles = StyleSheet.create({
   overDueBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: 'red',
+    color: colors.zonoRed.color1,
     textAlign: 'right',
     paddingTop: hp('1%'),
   },

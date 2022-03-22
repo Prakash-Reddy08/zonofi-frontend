@@ -16,8 +16,9 @@ import {
 } from 'react-native';
 import {
   VendorInfoCard,
-  InvoiceList,
   OutstandingPaymentCard,
+  InvoiceListCard,
+  InvoiceListVariants,
 } from '@zonofi/vendor-stack';
 import {
   heightPercentageToDP as hp,
@@ -31,6 +32,7 @@ import {
   userApi,
   useGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { workspaceDetails } from '@zonofi/store';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
@@ -48,21 +50,15 @@ export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
   const { width } = useWindowDimensions();
   const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={styles.container}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard />
-        <InvoiceList />
+        <InvoiceListCard variant={InvoiceListVariants.invoice_details} />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 

@@ -34,6 +34,7 @@
     "react-otp-input": "*",
     "react-native-confirmation-code-field": "*",
     "react-native-pg-react-native-sdk": "*",
-    "react-native-shimmer-placeholder": "*"
+    "react-native-shimmer-placeholder": "*",
+    "react-native-vector-icons": "*"
   }
 }
