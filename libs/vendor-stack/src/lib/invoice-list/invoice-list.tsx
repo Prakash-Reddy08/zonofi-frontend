@@ -103,7 +103,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       {info.variant === InvoiceListVariants.invoice_details ? (
         <FlatList
           showsVerticalScrollIndicator={false}
-          scrollEnabled={false}
+          scrollEnabled={true}
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
@@ -111,7 +111,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
-          scrollEnabled={false}
+          scrollEnabled={true}
           data={info.data}
           renderItem={renderSellerItem}
           keyExtractor={(item) => item.sellerWorksapce.id}

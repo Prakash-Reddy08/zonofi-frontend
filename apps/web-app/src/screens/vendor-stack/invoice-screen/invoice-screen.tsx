@@ -1,9 +1,5 @@
 import React from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   CardVariant,
@@ -29,14 +25,20 @@ export const InvoiceScreen: React.FC = () => {
   return (
     <LinearBackgroundWrapper>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
-        <OutstandingPaymentCard variant={CardVariant.without_overdue} />
+        <OutstandingPaymentCard variant={CardVariant.without_overdue} canUpdatePayment ={false} />
         <View style={styles.buttonStyle}>
-          <PayNowButton textStyle={styles.buttonTextStyle} navigateToPaymentScreen = {() =>{navigateToPaymentScreen()}} />
+          <PayNowButton
+            textStyle={styles.buttonTextStyle}
+            navigateToPaymentScreen={() => {
+              navigateToPaymentScreen();
+            }}
+          />
         </View>
       </ScrollView>
     </LinearBackgroundWrapper>
@@ -49,10 +51,9 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     flex: 1,
-    justifyContent: 'flex-end',
-    marginBottom: hp('2%'),
+    marginBottom: hp('1%'),
     marginTop: hp('15%'),
-    width: wp('94%'),
+    width: wp('95%'),
     alignSelf: 'center',
   },
   buttonTextStyle: {
