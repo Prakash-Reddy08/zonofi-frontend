@@ -81,9 +81,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                   style={[
                     styles.headingTextStyle,
                     isWeb() ? styles.headingTextWeb : styles.headingTextNative,
-                    {
-                      width: wp('21%'),
-                    },
+
                   ]}
                 >
                   {value.tabName.toLocaleUpperCase()}

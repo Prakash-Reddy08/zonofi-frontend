@@ -51,7 +51,7 @@ export const PaymentScreen: React.FC = () => {
   ];
   return (
     <LinearBackgroundWrapper>
-      <ScrollView>
+      <ScrollView contentContainerStyle={{ height: hp(100), alignItems: 'center' }}>
         <PaymentForm />
         <PaymentInfoCards info={info} />
         <View style={styles.buttonStyle}>
