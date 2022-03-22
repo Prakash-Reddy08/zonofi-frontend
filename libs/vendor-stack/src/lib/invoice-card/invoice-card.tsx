@@ -15,8 +15,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   Invoice,
+  PaymentDetails,
   store,
-  updatePaymentDetails,
   useLazyGetInvoiceByIdQuery,
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
@@ -30,6 +30,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const [getInvoiceRequest, getInvoiceResponse] = useLazyGetInvoiceByIdQuery();
   const [invoiceData, setInvoiceData] = useState<Invoice>();
   const custInviteData = getCustomerInvite(store.getState());
+  const [paymentData, SetPaymentData] = useState<PaymentDetails>();
+
   const dispatch = useDispatch();
   const [canViewVendorInvoiceData, setCanViewVendorInvoiceData] =
     useState(false);
@@ -43,24 +45,24 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data);
       setCanViewVendorInvoiceData(true);
-      if (custInviteData?.seller && custInviteData?.buyer) {
-        dispatch(
-          updatePaymentDetails({
-            amountToPay: Number(
-              Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
-            ),
-            sellerDetails: {
-              id: custInviteData?.seller?.workspaceId!,
-              name: custInviteData?.seller?.name!,
-            },
-            buyerDetails: {
-              id: custInviteData?.buyer?.workspaceId!,
-              name: custInviteData?.buyer?.name!,
-            },
-            inviteId: custInviteData?.inviteId,
-          })
-        );
-      }
+      // if (custInviteData?.seller && custInviteData?.buyer) {
+      //   dispatch(
+      //     updatePaymentDetails({
+      //       amountToPay: Number(
+      //         Number(getInvoiceResponse?.data?.invoiceAmount).toFixed(2)
+      //       ),
+      //       sellerDetails: {
+      //         id: custInviteData?.seller?.workspaceId!,
+      //         name: custInviteData?.seller?.name!,
+      //       },
+      //       buyerDetails: {
+      //         id: custInviteData?.buyer?.workspaceId!,
+      //         name: custInviteData?.buyer?.name!,
+      //       },
+      //       inviteId: custInviteData?.inviteId,
+      //     })
+      //   );
+      // }
     }
   }, [getInvoiceResponse]);
   return (

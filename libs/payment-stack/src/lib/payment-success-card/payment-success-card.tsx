@@ -15,7 +15,7 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
-  getPaymentDetails,
+  getCustomerInvite,
   GetPaymentResponse,
   store,
   useLazyGetPaymentQuery,
@@ -33,7 +33,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
   const [canViewPayment, setCanViewPayment] = useState(false);
-  const paymentDetails = getPaymentDetails(store.getState());
+  const custInviteData = getCustomerInvite(store.getState());
 
   useEffect(() => {
     if (paymentId) {
@@ -99,9 +99,9 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             visible={canViewPayment}
             shimmerStyle={styles.customerShimmerStyle}
           > */}
-            <GradientText text={paymentDetails?.sellerDetails?.name}>
-              {paymentDetails?.sellerDetails?.name}
-            </GradientText>
+          <GradientText text={custInviteData?.seller?.name}>
+            {custInviteData?.seller?.name}
+          </GradientText>
           {/* </Shimmer_PlaceHolder> */}
         </View>
       </ZCard>

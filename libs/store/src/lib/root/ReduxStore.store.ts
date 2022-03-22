@@ -15,12 +15,12 @@ import { configureStore } from '@reduxjs/toolkit';
 import { zonoApi } from '../api';
 import { userAuthSlice } from '../user-auth';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
-import { paymentSlice } from '../payment/payment-slice';
+import { invoiceSlice } from '../invoice/invoice-slice';
 
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['zonoAPI', userAuthSlice.name, customerInviteSlice.name, paymentSlice.name],
+  whitelist: ['zonoAPI', userAuthSlice.name, customerInviteSlice.name, invoiceSlice.name],
 };
 
 const rootReducer = (state: any, action: any) => {

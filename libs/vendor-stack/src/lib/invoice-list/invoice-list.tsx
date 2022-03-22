@@ -15,7 +15,7 @@ import {
   VirtualizedList,
 } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
-import { Invoice, SellerInvoice } from '@zonofi/store';
+import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
@@ -43,6 +43,7 @@ export interface InvoiceListProps {
         data: SellerInvoice[] | undefined;
       }
     | { variant: string; data: never[] };
+  type?: string;
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -51,15 +52,21 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   changeTabs,
   info,
   canView,
+  type,
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
-      amount={Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)}
+      amount={Strings.RUPEE_SIGN + getAmountByType(item, type)}
+      amountStyle={{
+        color: item?.invoiceAmount
+          ? colors.zonoRed.color2
+          : colors.zonoWhite.opacity80,
+      }}
       due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
-      extra={Number(item?.invoiceAmount.toString()).toFixed(0)}
+      extra={getAmountByType(item, type)}
       id={item?.id}
       navigateToListItem={(id) => navigateToListItem(id)}
     />
@@ -80,21 +87,42 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     />
   );
 
+  const getAmountByType = (item: Invoice, Type?: string) => {
+    let amountToDisplay = 0;
+    switch (Type) {
+      case InvoiceStatus.unpaid: {
+        amountToDisplay = item.invoiceAmount - item.paidAmount;
+        break;
+      }
+      case InvoiceStatus.paid: {
+        amountToDisplay = item.paidAmount;
+        break;
+      }
+      case InvoiceStatus.new: {
+        amountToDisplay = item.invoiceAmount - item.paidAmount;
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+    return amountToDisplay;
+  };
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} />
       {info.variant === InvoiceListVariants.invoice_details ? (
         <FlatList
-          showsVerticalScrollIndicator={true}
-          scrollEnabled={true}
+          showsVerticalScrollIndicator={false}
+          scrollEnabled={false}
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
         />
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
-          showsVerticalScrollIndicator={true}
-          scrollEnabled={true}
+          showsVerticalScrollIndicator={false}
+          scrollEnabled={false}
           data={info.data}
           renderItem={renderSellerItem}
           keyExtractor={(item) => item.sellerWorksapce.id}

@@ -27,12 +27,13 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+
   return (
     <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        showsVerticalScrollIndicator={false}
       >
-        <Header headerLeft={<BackButton />} />
         <VendorInfoCard />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {

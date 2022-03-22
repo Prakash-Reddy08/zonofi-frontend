@@ -40,9 +40,21 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
+  const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
+
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
+  useEffect(() => {
+    if (partyAccountData) {
+      if (
+        partyAccountData?.data?.overDueAmount &&
+        partyAccountData?.data?.overDueAmount === 0
+      ) {
+        setCanViewOverDueSection(false);
+      }
+    }
+  }, [partyAccountData]);
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
@@ -136,17 +148,19 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                 </View>
               </View>
-              <View style={styles.columnRight}>
-                <View style={styles.overdueSectionStyle}>
-                  <Text style={styles.overDueTextStyle}>
-                    {Strings.OVERDUE.toLocaleUpperCase()}
-                  </Text>
-                  <Text style={styles.overDueBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                  </Text>
+              {canViewOverDueSection ? (
+                <View style={styles.columnRight}>
+                  <View style={styles.overdueSectionStyle}>
+                    <Text style={styles.overDueTextStyle}>
+                      {Strings.OVERDUE.toLocaleUpperCase()}
+                    </Text>
+                    <Text style={styles.overDueBalanceStyle}>
+                      {Strings.RUPEE_SIGN}
+                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+              ) : null}
             </View>
             <Text style={styles.messageStyle}>
               Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
@@ -201,15 +215,17 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 </Shimmer_PlaceHolder>
               </View>
               <View style={styles.columnRight}>
-                <View style={styles.overdueSectionStyle}>
+                {canViewOverDueSection ? (
+                  <View
+                    style={[styles.overdueSectionStyle, { display: 'flex' }]}
+                  >
                   <Shimmer_PlaceHolder
                     shimmerColors={[
                       colors.containerColor.color,
                       colors.cardBackgrounds.darkgrey70opacity,
                     ]}
                     visible={canViewVendorData}
-                    shimmerStyle={styles.subTextShimmerStyle}
-                  >
+                    shimmerStyle={styles.subTextShimmerStyle}>
                     <Text style={styles.overDueTextStyle}>
                       {Strings.OVERDUE.toLocaleUpperCase()}
                     </Text>
@@ -227,7 +243,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
                     </Text>
                   </Shimmer_PlaceHolder>
-                </View>
+                </View>) : null}
                 <View style={styles.buttonViewStyle}>
                   <Shimmer_PlaceHolder
                     shimmerColors={[

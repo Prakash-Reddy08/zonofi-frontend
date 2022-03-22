@@ -2,15 +2,19 @@ import React from 'react';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
+import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface BackButtonProps {}
 
 export const BackButton: React.FC<BackButtonProps> = ({}) => {
+  const navigate = useNavigate();
+  const goBack = () => navigate(-1);
+
   return (
-    <TouchableOpacity style={styles.buttonStyle}>
-      <Icon name="chevron-left" color={colors.zonoWhite.color} size={28} />
+    <TouchableOpacity style={styles.buttonStyle} onPress={() => goBack()}>
+      <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>
   );
 };
