@@ -63,7 +63,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
         value={userOption}
         setValue={setUserOption}
         optionWidth={wp('45%')}
-        optionHeight={hp('12%')}
+        optionHeight={hp('15%')}
         optionTextStyle={{
           fontSize: 12,
           fontFamily: fontConfig.default.circularStdBold.fontFamily,
