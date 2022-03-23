@@ -117,17 +117,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          {!_.isUndefined(prefixText) && prefixText?.length > 0 && (
-            <Text
-              style={[
-                styles.inputFontStyle,
-                prefixTextStyle,
-                styles.labelPrefixStyle,
-              ]}
-            >
-              {prefixText}
-            </Text>
-          )}
           <TextInput
             label={<Text style={styles.inputFontStyle}>{label}</Text>}
             theme={{
@@ -144,7 +133,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             }}
             caretHidden={true}
             onKeyPress={(event) => {
-              console.log(event)
+              console.log(event);
               if (pasteDisabled) {
                 if (
                   //@ts-ignore
@@ -152,9 +141,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                   //@ts-ignore
                   event.key === 'V' ||
                   //@ts-ignore
-                  event.key === 'v' || 
+                  event.key === 'v' ||
                   //@ts-ignore
-                  event.key === "Meta"
+                  event.key === 'Meta'
                 ) {
                   setValue('');
                 }
@@ -186,6 +175,19 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             }}
             autoCapitalize="none"
             disabled={!_.isUndefined(disabled) ? disabled : false}
+            left={
+              !_.isUndefined(prefixText) &&
+              prefixText?.length > 0 && (
+                <TextInput.Affix
+                  text={prefixText}
+                  textStyle={{
+                    fontSize: 18,
+                    color: colors.zonoWhite.color,
+                    paddingHorizontal: wp(1),
+                  }}
+                />
+              )
+            }
           />
         </View>
       </View>

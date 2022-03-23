@@ -1,20 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button,
-  ButtonVariants,
   colors,
+  FloatingLabelInput,
   fontConfig,
   GradientText,
-  LabelInputVariants,
   OptionsButton,
-  ToastComponent,
-  ZlabelInput,
 } from '@zonofi/design-system';
 import {
   InputKeyboardType,
   Strings,
-  isWeb,
-  ErrorVariants,
+  valueRequired,
+  onlyDigits,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -44,10 +40,13 @@ export const PaymentForm: React.FC = () => {
 
   const custInviteData = getCustomerInvite(store.getState());
   const paymentData = getPaymentState(store.getState());
-  const [selectedAmount, setSelectedAmount] = useState(paymentData.paymentDetails?.amountToPay);
+  const [selectedAmount, setSelectedAmount] = useState(
+    paymentData.paymentDetails?.amountToPay
+  );
   const dispatch = useDispatch();
 
-  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] =
+    useLazyGetPatyBookAccountQuery();
 
   useEffect(() => {
     if (
@@ -55,11 +54,11 @@ export const PaymentForm: React.FC = () => {
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        PartyAccountBookRequest :{
+        PartyAccountBookRequest: {
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         },
-        canUpdatePayment : false
+        canUpdatePayment: false,
       });
     }
   }, [custInviteData]);
@@ -122,33 +121,16 @@ export const PaymentForm: React.FC = () => {
             optionHeight={hp('8%')}
           />
         </View>
-        <ZlabelInput
-          variant={LabelInputVariants.label_inside}
-          actionText={''}
-          labelText={'Enter Payable Amount'}
+        <FloatingLabelInput
+          mode={'flat'}
+          label={'Enter Payable Amount'}
           initialValue={selectedAmount.toString()}
-          validationRules={[]}
+          outlineColor={''}
+          validationRules={[valueRequired, onlyDigits]}
           prefixText={Strings.RUPEE_SIGN}
-          labelTextStyle={styles.labelStyle}
-          inputStyle={{
-            fontSize: 16,
-            lineHeight: 16,
-            color: colors.zonoWhite.color,
-          }}
-          prefixTextStyle={{
-            fontSize: 16,
-            lineHeight: 16,
-            color: colors.zonoWhite.color,
-            margin: 0,
-          }}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
             setSelectedAmount(Number(event));
-          }}
-          style={{
-            borderColor: colors.containerColor.color,
-            alignSelf: 'center',
-            width: wp('90%'),
           }}
         />
       </View>
