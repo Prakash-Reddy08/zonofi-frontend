@@ -33,6 +33,7 @@ export const PaymentScreen: React.FC = () => {
   return (
     <LinearBackgroundWrapper>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <PaymentForm />

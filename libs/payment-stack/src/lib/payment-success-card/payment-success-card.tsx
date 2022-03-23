@@ -24,10 +24,19 @@ import {
 
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
+  navigateToPaymentScreen: () => void;
+}
+
+export enum PaymentRequestStatusEnum {
+  PENDING = 'P',
+  FAILED = 'F',
+  SUCCESS = 'S',
+  CANCELLED = 'C',
 }
 
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
+  navigateToPaymentScreen,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
@@ -41,8 +50,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      setPaymentResponse(getPaymentResponse?.data);
+      if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED)
+        navigateToPaymentScreen();
     }
+    setPaymentResponse(getPaymentResponse?.data);
   }, [getPaymentResponse]);
 
   return (

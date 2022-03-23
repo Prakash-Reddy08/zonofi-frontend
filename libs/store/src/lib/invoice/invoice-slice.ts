@@ -28,9 +28,28 @@ export const invoiceSlice = createSlice({
       invoiceApi.endpoints.getInvoiceById.matchFulfilled,
       (state, action) => {
         state.paymentDetails = {
-          amountToPay: Number((Math.round(action?.payload?.invoiceAmount * 100) / 100).toFixed(2)) ,
+          amountToPay: Number(
+            (Math.round(action?.payload?.invoiceAmount * 100) / 100).toFixed(2)
+          ),
           canPay: action.payload.invoiceStatus !== 'PD',
         };
+      }
+    );
+    builder.addMatcher(
+      invoiceApi.endpoints.getPatyBookAccount.matchFulfilled,
+      (state, action) => {
+        if (
+          !_.isUndefined(action.meta.arg.originalArgs.canUpdatePayment) &&
+          action.meta.arg.originalArgs.canUpdatePayment
+        )
+          state.paymentDetails = {
+            amountToPay: Number(
+              (Math.round(action?.payload?.overDueAmount * 100) / 100).toFixed(
+                2
+              )
+            ),
+            canPay: true,
+          };
       }
     );
   },
