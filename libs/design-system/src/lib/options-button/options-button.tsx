@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     paddingTop: hp('0.5%'),
   },
-  tickStyle: { justifyContent: 'center', paddingHorizontal: wp(3) },
+  tickStyle: { justifyContent: 'center' },
 });
 
 export default OptionsButton;

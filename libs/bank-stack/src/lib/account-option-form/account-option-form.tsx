@@ -64,7 +64,11 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
         setValue={setUserOption}
         optionWidth={wp('45%')}
         optionHeight={hp('12%')}
-        optionTextStyle={styles.optionTextStyle}
+        optionTextStyle={{
+          fontSize: 12,
+          fontFamily: fontConfig.default.circularStdBold.fontFamily,
+          fontWeight: fontConfig.default.circularStdBold.fontWeight,
+        }}
       />
       <View style={styles.HDivider} />
       {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
@@ -81,7 +85,6 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
 export default AccountOptionForm;
 
 const styles = StyleSheet.create({
-  // container: { flex: 1, justifyContent: 'space-between' },
   headingStyle: {
     color: colors.labelColor.grey,
     fontSize: 14,
