@@ -1,4 +1,3 @@
-import { LoginForm } from '@zonofi/auth-stack';
 import { colors, FadeInView, ZonoLogo } from '@zonofi/design-system';
 import { searchParams, WEBROUTES } from '@zonofi/helpers';
 import {
@@ -9,18 +8,11 @@ import {
   getUserData,
   logOut,
 } from '@zonofi/store';
-import {
-  useGetCustomerInviteDeatilsQuery,
-  useLazyGetCustomerInviteDeatilsQuery,
-} from 'libs/store/src/lib/customer-invite/customer-invite-api';
-import React, { useEffect, useRef } from 'react';
-import { Animated } from 'react-native';
+import { useLazyGetCustomerInviteDeatilsQuery } from 'libs/store/src/lib/customer-invite/customer-invite-api';
+import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 

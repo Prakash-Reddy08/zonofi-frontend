@@ -32,6 +32,7 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+
   return (
     <LinearBackgroundWrapper>
        <View style={{ height: hp(100), alignItems: 'center', flex: 1 }}>
@@ -41,10 +42,10 @@ export const VendorScreen: React.FC = () => {
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
+          canUpdatePayment  ={true}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}
-          // onPagination={() => void {}}
           navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}  />
       </View>
     </LinearBackgroundWrapper>

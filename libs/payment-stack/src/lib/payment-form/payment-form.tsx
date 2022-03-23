@@ -44,21 +44,22 @@ export const PaymentForm: React.FC = () => {
 
   const custInviteData = getCustomerInvite(store.getState());
   const paymentData = getPaymentState(store.getState());
-  const [selectedAmount, setSelectedAmount] = useState(
-    paymentData.paymentDetails?.amountToPay
-  );
+  const [selectedAmount, setSelectedAmount] = useState(paymentData.paymentDetails?.amountToPay);
   const dispatch = useDispatch();
 
-  const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        PartyAccountBookRequest :{
+          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+          sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        },
+        canUpdatePayment : false
       });
     }
   }, [custInviteData]);
@@ -82,6 +83,7 @@ export const PaymentForm: React.FC = () => {
       );
     }
   }, [selectedAmount]);
+
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
       const paymentData: PaymentFormData[] = [

@@ -8,7 +8,7 @@ import {
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
-import { Invoice, SellerInvoice } from '@zonofi/store';
+import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
@@ -37,6 +37,7 @@ export interface InvoiceListProps {
     | { variant: string; data: never[] };
   pageNo: number;
   setPageNo: (page: number) => void;
+  type?: string;
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -46,6 +47,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   info,
   pageNo,
   setPageNo,
+  type,
 }) => {
 
 
@@ -76,12 +78,34 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     />
   );
 
+  const getAmountByType = (item: Invoice, Type?: string) => {
+    let amountToDisplay = 0;
+    switch (Type) {
+      case InvoiceStatus.unpaid: {
+        amountToDisplay = item.invoiceAmount - item.paidAmount;
+        break;
+      }
+      case InvoiceStatus.paid: {
+        amountToDisplay = item.paidAmount;
+        break;
+      }
+      case InvoiceStatus.new: {
+        amountToDisplay = item.invoiceAmount - item.paidAmount;
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+    return amountToDisplay;
+  };
+  
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
       {info.variant === InvoiceListVariants.invoice_details ? (
         <FlatList
-          showsVerticalScrollIndicator={true}
+          showsVerticalScrollIndicator={false}
           scrollEnabled={true}
           data={info.data}
           renderItem={renderInvoiceItem}
@@ -96,7 +120,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         />
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
-          showsVerticalScrollIndicator={true}
+          showsVerticalScrollIndicator={false}
           scrollEnabled={true}
           data={info.data}
           renderItem={renderSellerItem}
