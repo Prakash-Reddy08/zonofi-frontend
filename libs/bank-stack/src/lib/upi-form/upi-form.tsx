@@ -5,6 +5,7 @@ import {
   FloatingLabelInput,
   Button,
   ButtonVariants,
+  ToastComponent,
 } from '@zonofi/design-system';
 import { ErrorVariants, Strings, valueRequired, UPIValidate } from '@zonofi/helpers';
 import {
@@ -23,6 +24,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import _, { isEmpty } from 'lodash';
 
 /* eslint-disable-next-line */
 export interface UpiFormProps {
@@ -48,7 +50,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
 
   useEffect(() => {
-    if (custInviteData && custInviteData?.buyer) {
+    if (custInviteData && custInviteData?.buyer && custInviteData?.buyer.workspaceId) {
       getUPIAccount({
         id: custInviteData?.buyer?.workspaceId,
       });
@@ -59,7 +61,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
     if (getUPIAccountResponse.isSuccess && getUPIAccountResponse.data) {
       if (
         getUPIAccountResponse.data?.statusCode == 200 &&
-        getUPIAccountResponse.data?.bankAccounts?.length > 0
+        !_.isEmpty(getUPIAccountResponse.data?.bankAccounts)
       ) {
         //considering buyer can have only one account
         setUPIDetails(getUPIAccountResponse?.data?.bankAccounts[0]);
@@ -73,14 +75,28 @@ export const UpiForm: React.FC<UpiFormProps> = ({
     }
   }, [createUPIAccountResponse]);
 
+  useEffect(() => {
+    if (createUPIAccountResponse.isError && createUPIAccountResponse.error) {
+      setOpenToast(true);
+      //@ts-ignore
+    } else if (
+      createUPIAccountResponse?.isSuccess &&
+      createUPIAccountResponse?.data
+    ) {
+      navigateToBankUPISuccessScreen();
+    }
+  }, [createUPIAccountResponse]);
+
   const handleUPIAccountClick = () => {
-    if (custInviteData?.buyer) {
+    if (custInviteData && custInviteData?.buyer  && custInviteData?.buyer.workspaceId) {
       createUPIAccount({
         workspaceId: custInviteData?.buyer?.workspaceId,
         upiId: upiId,
       });
     } else {
       //wil display in Toast
+      setErrorType(ErrorVariants.WARNING);
+      setOpenToast(true);
     }
   };
 
@@ -109,9 +125,9 @@ export const UpiForm: React.FC<UpiFormProps> = ({
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => !upiDetails && isValidUpiID && handleUPIAccountClick()}
+          onPress={() => handleUPIAccountClick()}
           gradientColors={
-            upiDetails || !isValidUpiID
+            !isValidUpiID
               ? [
                   colors.blackLinearGradient.firstcolor,
                   colors.blackLinearGradient.secondcolor,
@@ -123,6 +139,17 @@ export const UpiForm: React.FC<UpiFormProps> = ({
           }
         />
       </View>
+      {
+        <ToastComponent
+          variant={errorType}
+          dismiss={() => {
+            setOpenToast(false);
+          }}
+          bodyText={errorMsg}
+          headerText={'Error'}
+          trigger={openToast}
+        />
+      }
     </View>
   );
 };
