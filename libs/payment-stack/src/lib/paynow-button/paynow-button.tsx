@@ -7,7 +7,9 @@ import {
 import { ErrorVariants, Strings } from '@zonofi/helpers';
 import { StyleProp, TextStyle, View } from 'react-native';
 import {
-  getPaymentDetails,
+  getCustomerInvite,
+  getPaymentState,
+  PaymentDetails,
   store,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
@@ -17,61 +19,103 @@ export interface PayNowButtonProps {
   textStyle?: StyleProp<TextStyle>;
   amountToPay?: number;
   sellerName?: string;
+  navigateToPaymentScreen?: () => void;
+  setErrorMsg?: (msg: string) => void;
+  setErrorType?: (type: ErrorVariants) => void;
+  setOpenToast?: (canDisplay: boolean) => void;
+  setResponseStatus?: (status: string) => void;
 }
-export const PayNowButton: React.FC<PayNowButtonProps> = ({ textStyle }) => {
-  const [createPayment, createPaymentesponse] =
+export const PayNowButton: React.FC<PayNowButtonProps> = ({
+  textStyle,
+  navigateToPaymentScreen,
+  setErrorMsg,
+  setErrorType,
+  setOpenToast,
+  setResponseStatus,
+}) => {
+  const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
-  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
-  const [openToast, setOpenToast] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const customerInvite = getCustomerInvite(store.getState());
+  const [paymentData, SetPaymentData] = useState<PaymentDetails>();
+
+  useEffect(() => {
+    setTimeout(() => {
+      SetPaymentData(getPaymentState(store.getState())?.paymentDetails);
+    }, 400);
+  }, []);
 
   const InitiatePayment = () => {
-    const paymentDetails = getPaymentDetails(store.getState());
-    createPayment({
-      CreatePaymentRequest: {
-        sellerWorkspaceId: paymentDetails?.sellerDetails?.id,
-        inviteId: paymentDetails?.inviteId,
-        amountPaid: paymentDetails?.amountToPay,
-        currencyCode: 'INR',
-      },
-      env: 'QA',
-    });
+    const data = getPaymentState(store.getState())?.paymentDetails;
+    if (customerInvite?.seller?.workspaceId) {
+      if (data?.amountToPay && data?.amountToPay > 0) {
+        createPayment({
+          CreatePaymentRequest: {
+            sellerWorkspaceId: customerInvite?.seller?.workspaceId,
+            inviteId: customerInvite?.inviteId,
+            amountPaid: data?.amountToPay,
+            currencyCode: 'INR',
+          },
+          env: 'QA',
+        });
+      } else {
+        InitializeToast(
+          Strings.PAYMENT_WARNING,
+          ErrorVariants.WARNING,
+          Strings.WARNING_TEXT
+        );
+      }
+    }
+  };
+  const InitializeToast = (
+    errorMsg: string,
+    errorType: ErrorVariants,
+    responseStatus: string
+  ) => {
+    setErrorMsg && setErrorMsg(errorMsg);
+    setErrorType && setErrorType(errorType);
+    setOpenToast && setOpenToast(true);
+    setResponseStatus && setResponseStatus(responseStatus);
   };
 
   useEffect(() => {
-    if (createPaymentesponse?.isSuccess && createPaymentesponse?.data) {
-      window.location.href = createPaymentesponse.data.paymentLink;
-    } 
-    else if (createPaymentesponse.isError){
-      // @ts-ignore
-      setErrorMsg(createPaymentesponse?.error?.data?.message);
-      setOpenToast(true);
+    if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {
+      window.location.href = createPaymentResponse.data.paymentLink;
+    } else if (createPaymentResponse.isError) {
+      InitializeToast(
+        // @ts-ignore
+        createPaymentResponse?.error?.data?.message,
+        ErrorVariants.DANGER,
+        // @ts-ignore
+        createPaymentResponse?.error?.data?.responseStatus
+      );
     }
-  }, [createPaymentesponse]);
+  }, [createPaymentResponse]);
 
   return (
     <View>
       <Button
         variant={ButtonVariants.gradient_filled_action}
         text={Strings.PAY_NOW.toLocaleUpperCase()}
-        onPress={() => InitiatePayment()}
+        onPress={() =>
+          navigateToPaymentScreen
+            ? paymentData?.canPay
+              ? navigateToPaymentScreen()
+              : undefined
+            : InitiatePayment()
+        }
         textStyle={textStyle}
-        gradientColors={[
-          colors.teritiaryButtonBackgroundColor.firstcolor,
-          colors.teritiaryButtonBackgroundColor.secondcolor,
-        ]}
+        gradientColors={
+          paymentData?.canPay
+            ? [
+                colors.teritiaryButtonBackgroundColor.firstcolor,
+                colors.teritiaryButtonBackgroundColor.secondcolor,
+              ]
+            : [
+                colors.blackLinearGradient.firstcolor,
+                colors.blackLinearGradient.secondcolor,
+              ]
+        }
       />
-      {
-        <ToastComponent
-          variant={errorType}
-          dismiss={() => {
-            setOpenToast(false);
-          }}
-          bodyText={errorMsg}
-          headerText={'Error'}
-          trigger={openToast}
-        />
-      }
     </View>
   );
 };

@@ -136,6 +136,7 @@ export const BankForm: React.FC<BankFormProps> = ({
           onValidate={(isValid) => {
             setIsValidBankNumber(isValid);
           }}
+          maxLength = {18}
           disabled={bankDetails ? true : false}
         />
       </View>
@@ -158,6 +159,7 @@ export const BankForm: React.FC<BankFormProps> = ({
             setAccountNumberCopy(value);
           }}
           pasteDisabled={true}
+          maxLength = {18}
           disabled={bankDetails ? true : false}
         />
       </View>
@@ -180,6 +182,7 @@ export const BankForm: React.FC<BankFormProps> = ({
             setIFSCCode(value.toLocaleUpperCase());
           }}
           disabled={bankDetails ? true : false}
+          maxLength = {11}
         />
       </View>
       <View style={styles.buttonContainer}>

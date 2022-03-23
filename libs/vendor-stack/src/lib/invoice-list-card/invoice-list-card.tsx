@@ -6,8 +6,11 @@ import {
   Invoice,
   SellerInvoice,
   useLazyGetInvoiceBySellerQuery,
+  InvoiceStatus,
+  InvoiceStatusCode,
+  ListInvoices,
 } from '@zonofi/store';
-import _ from 'lodash';
+import _, { debounce, isEmpty } from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
 
 export enum InvoiceListVariants {
@@ -25,23 +28,6 @@ export interface HeadingTabsProps {
   tabName: string;
   selected: boolean;
   badge: boolean;
-}
-
-enum InvoiceStatus {
-  all = 'all',
-  overdue = 'overdue',
-  due = 'due',
-  unpaid = 'unpaid',
-  paid = 'paid',
-  new = 'new',
-}
-
-enum InvoiceStatusCode {
-  overdue = 'OD',
-  due = 'D',
-  unpaid = 'UD',
-  paid = 'PD',
-  new = 'N',
 }
 
 export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
@@ -113,11 +99,27 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         return '';
     }
   };
-  
+
   const [type, setType] = useState(getType(variant));
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
     getTabs(variant)
   );
+  const [pageNo, setPageNo] = useState(1);
+
+  const InvoiceSAMPLE = [
+    {
+      type: InvoiceStatus.overdue,
+      invoiceData: [],
+    },
+    {
+      type: InvoiceStatus.due,
+      invoiceData: [],
+    },
+    {
+      type: InvoiceStatus.new,
+      invoiceData: [],
+    },
+  ];
 
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
@@ -177,6 +179,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
           data: sellerData,
         };
       }
+
       case InvoiceListVariants.invoice_details: {
         const getStatusByType = (Type: string) => {
           let status = '';
@@ -199,9 +202,23 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         const [getInvoiceRequest, getInvoiceResponse] =
           useLazyGetInvoiceDetailsBySellerQuery();
 
+        const [stopFetching, setStopFetching] = useState(false);
+
         useEffect(() => {
-          if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
-            setInvoiceData(getInvoiceResponse?.data?.invoices);
+          if (
+            getInvoiceResponse.isSuccess &&
+            !_.isEmpty(getInvoiceResponse?.data?.invoices)
+          ) {
+            if (!stopFetching) {
+              if (invoiceData) {
+                setInvoiceData([
+                  ...invoiceData,
+                  ...getInvoiceResponse?.data?.invoices,
+                ]);
+              } else {
+                setInvoiceData(getInvoiceResponse?.data?.invoices);
+              }
+            }
           }
         }, [getInvoiceResponse]);
 
@@ -220,12 +237,33 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
-        console.log(invoiceData);
+
+        useEffect(() => {
+          if (!_.isEmpty(getInvoiceResponse?.data?.invoices)) {
+            onPagination();
+            setStopFetching(true);
+          }
+        }, [
+          pageNo,
+          custInviteData.buyer?.workspaceId,
+          custInviteData.seller?.workspaceId,
+        ]);
+
+        const onPagination = () => {
+          getInvoiceRequest({
+            pageNo: pageNo,
+            pageSize: 20,
+            invoiceStatus: getStatusByType(type),
+            buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+            sellerWorkspaceId: custInviteData.seller?.workspaceId,
+          });
+        };
         return {
           variant: variant,
           data: invoiceData,
         };
       }
+
       default:
         return {
           variant: '',
@@ -251,6 +289,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
       changeTabs={changeTabs}
       navigateToListItem={(id) => navigateToListItem(id)}
       info={getData(variant)}
+      pageNo={pageNo}
+      setPageNo={setPageNo}
     />
   );
 };

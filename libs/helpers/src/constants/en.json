@@ -72,5 +72,8 @@
   "SELECTED_OPTION_UPI" : "upi",
   "SELECTED_OPTION_BANK" : "bank",
   "TRANSFER_CASHBACK":"Transfered",
-  "CASHBACK_CREDIT":"Cashback credited to"
+  "CASHBACK_CREDIT":"Cashback credited to",
+  "PAYMENT_WARNING" : "Amount Should be greater than zero",
+  "WARNING_TEXT": "Warning"
+
 }

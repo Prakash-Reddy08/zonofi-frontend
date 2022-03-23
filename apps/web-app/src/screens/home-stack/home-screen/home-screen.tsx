@@ -36,8 +36,9 @@ export const HomeScreen: React.FC = () => {
         />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
-          navigateToListItem={() => void {}}
-        />
+          navigateToListItem={() => void {}} 
+          // onPagination={() => void {}} 
+          />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

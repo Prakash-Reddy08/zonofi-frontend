@@ -6,7 +6,7 @@ import {
   GradientText,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -36,10 +36,21 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   navigateToOutstandingPaymentScreen,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
+  const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
+  useEffect(() => {
+    if (partyAccountData) {
+      if (
+        partyAccountData?.data?.overDueAmount &&
+        partyAccountData?.data?.overDueAmount === 0
+      ) {
+        setCanViewOverDueSection(false);
+      }
+    }
+  }, [partyAccountData]);
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
@@ -92,17 +103,19 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                 </View>
               </View>
-              <View style={styles.columnRight}>
-                <View style={styles.overdueSectionStyle}>
-                  <Text style={styles.overDueTextStyle}>
-                    {Strings.OVERDUE.toLocaleUpperCase()}
-                  </Text>
-                  <Text style={styles.overDueBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                  </Text>
+              {canViewOverDueSection ? (
+                <View style={styles.columnRight}>
+                  <View style={styles.overdueSectionStyle}>
+                    <Text style={styles.overDueTextStyle}>
+                      {Strings.OVERDUE.toLocaleUpperCase()}
+                    </Text>
+                    <Text style={styles.overDueBalanceStyle}>
+                      {Strings.RUPEE_SIGN}
+                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
+                    </Text>
+                  </View>
                 </View>
-              </View>
+              ) : null}
             </View>
             <Text style={styles.messageStyle}>
               Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
@@ -132,15 +145,19 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 </Text>
               </View>
               <View style={styles.columnRight}>
-                <View style={styles.overdueSectionStyle}>
-                  <Text style={styles.overDueTextStyle}>
-                    {Strings.OVERDUE.toLocaleUpperCase()}
-                  </Text>
-                  <Text style={styles.overDueBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                  </Text>
-                </View>
+                {canViewOverDueSection ? (
+                  <View
+                    style={[styles.overdueSectionStyle, { display: 'flex' }]}
+                  >
+                    <Text style={styles.overDueTextStyle}>
+                      {Strings.OVERDUE.toLocaleUpperCase()}
+                    </Text>
+                    <Text style={styles.overDueBalanceStyle}>
+                      {Strings.RUPEE_SIGN}
+                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
+                    </Text>
+                  </View>
+                ) : null}
                 <View style={styles.buttonViewStyle}>
                   <Button
                     text={Strings.PAY_NOW.toLocaleUpperCase()}

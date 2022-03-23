@@ -44,8 +44,8 @@ export const VendorScreen: React.FC = () => {
         />
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}
-          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
-        />
+          // onPagination={() => void {}}
+          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}  />
       </View>
     </LinearBackgroundWrapper>
   );

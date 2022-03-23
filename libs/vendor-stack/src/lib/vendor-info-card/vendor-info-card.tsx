@@ -52,14 +52,14 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
           </Text>
         </View>
         <View style={styles.buttonViewStyle}>
-          <Button
+          {/* <Button
             variant={ButtonVariants.color_filled_action}
             text={Strings.EDIT.toLocaleUpperCase()}
             onPress={() => console.log('edit')}
             style={styles.editButtonStyle}
             textStyle={styles.editButtonTextStyle}
             fontSize={12}
-          />
+          /> */}
         </View>
       </View>
       <View style={styles.HDivider} />

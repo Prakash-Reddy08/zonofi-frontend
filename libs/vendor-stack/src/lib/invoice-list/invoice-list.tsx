@@ -5,7 +5,6 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React, { useEffect, useRef, useState } from 'react';
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
@@ -36,6 +35,8 @@ export interface InvoiceListProps {
         data: SellerInvoice[] | undefined;
       }
     | { variant: string; data: never[] };
+  pageNo: number;
+  setPageNo: (page: number) => void;
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -43,69 +44,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   headings,
   changeTabs,
   info,
+  pageNo,
+  setPageNo,
 }) => {
-  const [pageNo, setPageNo] = useState(1);
-  const flatListRef = useRef<FlatList>(null);
-  const [stopFetching, setStopFetching] = useState(false);
-  const [headings, setHeadings] = useState<HeadingTabsProps[]>([
-    {
-      tabName: 'unpaid',
-      selected: true,
-      badge: false,
-    },
-    {
-      tabName: 'paid',
-      selected: false,
-      badge: false,
-    },
-    {
-      tabName: 'new',
-      selected: false,
-      badge: true,
-    },
-  ]);
 
-  const custInviteData = getCustomerInvite(store.getState());
 
-  const tabs = [...headings];
-  const [type, setType] = useState('unpaid');
-  const [invoiceData, setInvoiceData] = useState<Invoice[]>();
-
-  const [getInvoiceRequest, getInvoiceResponse] =
-    useLazyGetInvoiceDetailsBySellerQuery();
-
-  useEffect(() => {
-    if (
-      type &&
-      custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
-    ) {
-      getInvoiceRequest({
-        pageNo: 1,
-        pageSize: 20,
-        invoiceStatus: getStatusByType(type),
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        sellerWorkspaceId: custInviteData.seller?.workspaceId,
-      });
-    }
-  }, [type]);
-
-  useEffect(() => {
-    if (
-      !getInvoiceResponse.isUninitialized &&
-      getInvoiceResponse.isSuccess &&
-      !_.isEmpty(getInvoiceResponse?.data?.invoices)
-    ) {
-      setInvoiceData(getInvoiceResponse?.data?.invoices);
-      if (invoiceData) {
-        setInvoiceData([...invoiceData, ...getInvoiceResponse?.data?.invoices]);
-      } else {
-        setInvoiceData(getInvoiceResponse?.data?.invoices);
-      }
-    }
-  }, [getInvoiceResponse]);
-
- 
+  
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -132,25 +76,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     />
   );
 
-  useEffect(() => {
-    onPagination();
-  }, [
-    pageNo,
-    custInviteData.buyer?.workspaceId,
-    custInviteData.seller?.workspaceId,
-    type,
-  ]);
-
-  const onPagination = () => {
-    getInvoiceRequest({
-      pageNo: pageNo,
-      pageSize: 20,
-      invoiceStatus: getStatusByType(type),
-      buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-      sellerWorkspaceId: custInviteData.seller?.workspaceId,
-    });
-  };
-
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
@@ -161,6 +86,13 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
+          initialNumToRender={20}
+          onEndReached={() => {
+            setPageNo(pageNo + 1);
+          }}
+          maxToRenderPerBatch={20}
+          keyboardShouldPersistTaps="always"
+          numColumns={1}
         />
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
@@ -188,6 +120,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
+    // height:hp(40)
   },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },
