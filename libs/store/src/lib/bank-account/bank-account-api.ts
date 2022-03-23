@@ -32,10 +32,10 @@ export const bankAccountApi = zonoApi.injectEndpoints({
       CreateBankAccountResponse,
       CreateUpiAccountRequest
     >({
-      query: (UPIAccountRequest) => {
+      query: (UPIAccount) => {
         return {
           url: 'invoiceservice/upi',
-          body: UPIAccountRequest,
+          body: UPIAccount,
           method: 'POST',
         };
       },

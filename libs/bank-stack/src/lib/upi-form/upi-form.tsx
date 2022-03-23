@@ -6,7 +6,7 @@ import {
   Button,
   ButtonVariants,
 } from '@zonofi/design-system';
-import { ErrorVariants, Strings } from '@zonofi/helpers';
+import { ErrorVariants, Strings, valueRequired, UPIValidate } from '@zonofi/helpers';
 import {
   BankAccount,
   CreateBankAccountResponse,
@@ -93,7 +93,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
           label={Strings.ENTER_YOUR_UPI}
           initialValue={upiDetails ? upiDetails.upiId : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
+          validationRules={[valueRequired, UPIValidate]}
           placeholder={Strings.UPI_PLACE_HOLDER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
           onChangeText={(value) => {
