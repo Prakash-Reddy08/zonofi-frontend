@@ -1,16 +1,41 @@
-import { HomeStackParamList } from '../../../navigation/stack-param-list';
-import React from 'react';
-import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+import {
+  HomeStackParamList,
+  VendorStackNavProps,
+} from '../../../navigation/stack-param-list';
+import ShimmerPlaceHolder from 'react-native-shimmer-placeholder';
+import React, { useEffect, useState } from 'react';
+import {
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+  StyleSheet,
+  View,
+} from 'react-native';
 import {
   VendorInfoCard,
   OutstandingPaymentCard,
   InvoiceListCard,
   InvoiceListVariants,
 } from '@zonofi/vendor-stack';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { useGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
+import { Invoice, persistor, store } from '@zonofi/store';
+import { colors, Shimmer_PlaceHolder } from '@zonofi/design-system';
+import {
+  useGetInvoiceQuery,
+  userApi,
+  useGetWorkSpaceDetailsByIdQuery,
+} from '@zonofi/store';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { workspaceDetails } from '@zonofi/store';
+import LinearGradient from 'react-native-linear-gradient';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 export const GetWorkspaceDetails = () => {
   const { data } = useGetWorkSpaceDetailsByIdQuery(
     '48d7b446-6f6d-4ee0-86de-a373fae52321'
@@ -23,7 +48,7 @@ export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
   return (
     <LinearBackgroundWrapper>
       <ScrollView

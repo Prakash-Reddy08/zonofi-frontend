@@ -5,6 +5,7 @@ import {
   fontConfig,
   GradientText,
   SVGS,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -40,6 +41,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
+  const [canViewPayment, setCanViewPayment] = useState(false);
   const custInviteData = getCustomerInvite(store.getState());
 
   useEffect(() => {
@@ -52,8 +54,11 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
       if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED)
         navigateToPaymentScreen();
+        
     }
     setPaymentResponse(getPaymentResponse?.data);
+    setCanViewPayment(true);
+   
   }, [getPaymentResponse]);
 
   return (
@@ -66,12 +71,18 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <GradientText
-                text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
+              <ShimmerPlaceHolder
+                visible={canViewPayment}
+                shimmerStyle={styles.cashShimmerStyle}
               >
-                {Strings.RUPEE_SIGN}
-                {paymentResponse?.amountPaid}
-              </GradientText>
+                <GradientText
+                  text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
+                >
+                  {Strings.RUPEE_SIGN}
+                  {paymentResponse?.amountPaid}
+                </GradientText>
+              </ShimmerPlaceHolder> 
+              {/* )} */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -87,9 +98,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
+          <ShimmerPlaceHolder
+            visible={canViewPayment}
+            shimmerStyle={styles.customerShimmerStyle}
+          >
           <GradientText text={custInviteData?.seller?.name}>
             {custInviteData?.seller?.name}
           </GradientText>
+          </ShimmerPlaceHolder>
         </View>
       </ZCard>
     </View>
@@ -150,5 +166,17 @@ const styles = StyleSheet.create({
     paddingTop: hp('1.5%'),
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
+  },
+  cashShimmerStyle: {
+    borderRadius: 20,
+    height: hp('5%'),
+    marginBottom: hp(0.5),
+    width: wp('20%'),
+  },
+  customerShimmerStyle: {
+    borderRadius: 20,
+    height: hp('5%'),
+    marginBottom: hp(3),
+    width: wp('60%'),
   },
 });

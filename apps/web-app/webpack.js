@@ -8,7 +8,7 @@ function getCustomWebpackConfig(webpackConfig) {
     config.resolve.alias = {
       'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
-      'react-native-localization': 'react-localization'
+      'react-native-localization': 'react-localization',
     };
 
     config.module.rules.push(
@@ -36,8 +36,8 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-vector-icons\//.test(content) &&
             !/\/react-native-otp-input\//.test(content) && 
             !/\/react-native-countdown-component\//.test(content) &&
-            !/\/react-native-confirmation-code-field\//.test(content)
-            
+            !/\/react-native-confirmation-code-field\//.test(content) &&
+            !/\/react-native-shimmer-placeholder\//.test(content)
           );
         },
         use: {
@@ -57,7 +57,7 @@ function getCustomWebpackConfig(webpackConfig) {
                     "alias": {
                       "^react-native$": "react-native-web",
                       "react-native-linear-gradient": "react-native-web-linear-gradient",
-                      "react-native-localization": "react-localization"
+                      "react-native-localization": "react-localization",
                     }
                   }]
             ],

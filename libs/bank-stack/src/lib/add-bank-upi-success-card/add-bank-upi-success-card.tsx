@@ -5,6 +5,7 @@ import {
   fontConfig,
   GradientText,
   SVGS,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -28,6 +29,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
   const [getBankAccount, getBankAccountResponse] =
     useLazyGetBankAccountsQuery();
   const custInviteData = getCustomerInvite(store.getState());
+  const [canViewCreditAmount, setCanViewCreditAmount] = useState(false);
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -37,6 +39,11 @@ export const AddBankUPISuccessCard: React.FC = () => {
       });
     }
   }, [custInviteData]);
+  useEffect(() => {
+    if (getBankAccountResponse && getBankAccountResponse.isSuccess) {
+      setCanViewCreditAmount(true);
+    }
+  }, [getBankAccountResponse]);
   return (
     <View style={styles.container}>
       <Text style={styles.textStyle}>{}</Text>
@@ -47,10 +54,15 @@ export const AddBankUPISuccessCard: React.FC = () => {
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <GradientText text={`${Strings.RUPEE_SIGN} ${500}`}>
-                {Strings.RUPEE_SIGN}
-                {500}
-              </GradientText>
+              <ShimmerPlaceHolder
+                visible={canViewCreditAmount}
+                shimmerStyle={styles.cashShimmerStyle}
+              >
+                <GradientText text={`${Strings.RUPEE_SIGN} ${500}`}>
+                  {Strings.RUPEE_SIGN}
+                  {500}
+                </GradientText>
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -66,15 +78,20 @@ export const AddBankUPISuccessCard: React.FC = () => {
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          <GradientText
-            text={`${Strings.CASHBACK_CREDIT}  ${'xxx'}${
-              getBankAccountResponse?.data?.bankAccounts[0]
-                ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
-                    -3
-                  )
-                : ''
-            }`}
-          ></GradientText>
+          <ShimmerPlaceHolder
+            visible={canViewCreditAmount}
+            shimmerStyle={styles.cashbackShimmerStyle}
+          >
+            <GradientText
+              text={`${Strings.CASHBACK_CREDIT}  ${'xxx'}${
+                getBankAccountResponse?.data?.bankAccounts[0]
+                  ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
+                      -3
+                    )
+                  : ''
+              }`}
+            ></GradientText>
+          </ShimmerPlaceHolder>
         </View>
       </ZCard>
     </View>
@@ -135,5 +152,17 @@ const styles = StyleSheet.create({
     paddingTop: hp('1.5%'),
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
+  },
+  cashShimmerStyle: {
+    borderRadius: 10,
+    height: hp('5%'),
+    marginBottom: hp(1),
+    width: wp('30%'),
+  },
+  cashbackShimmerStyle: {
+    borderRadius: 10,
+    height: hp('3%'),
+    marginBottom: hp(2),
+    width: wp('50%'),
   },
 });

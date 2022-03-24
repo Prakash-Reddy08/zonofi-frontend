@@ -1,4 +1,10 @@
-import { ZCard, GradientText, colors, fontConfig } from '@zonofi/design-system';
+import {
+  ZCard,
+  GradientText,
+  colors,
+  fontConfig,
+  ShimmerPlaceHolder,
+} from '@zonofi/design-system';
 import { Strings, formatDate } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
@@ -27,7 +33,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const [paymentData, SetPaymentData] = useState<PaymentDetails>();
 
   const dispatch = useDispatch();
-
+  const [canViewVendorInvoiceData, setCanViewVendorInvoiceData] =
+    useState(false);
   useEffect(() => {
     if (invoiceId) {
       getInvoiceRequest(invoiceId);
@@ -37,61 +44,117 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   useEffect(() => {
     if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data);
+      setCanViewVendorInvoiceData(true);
     }
   }, [getInvoiceResponse]);
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
-        <GradientText text={custInviteData?.seller?.name} />
+        <ShimmerPlaceHolder
+          visible={canViewVendorInvoiceData}
+          shimmerStyle={styles.companyShimmerStyle}
+        >
+          <GradientText text={custInviteData?.seller?.name} />
+        </ShimmerPlaceHolder>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
             <View style={styles.alignment}>
-              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                {Strings.INVOICE_NUMBER}
-              </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {invoiceData?.docNumber}
-              </Text>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.invoiceShimmerStyle}
+              >
+                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+                  {Strings.INVOICE_NUMBER}
+                </Text>
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.invoiceinputShimmerStyle}
+              >
+                <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                  {invoiceData?.docNumber}
+                </Text>
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.alignment}>
-              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                {Strings.AMOUNT}
-              </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
-              </Text>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.amountShimmerStyle}
+              >
+                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+                  {Strings.AMOUNT}
+                </Text>
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.amountinputShimmerStyle}
+              >
+                <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                  {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
+                </Text>
+              </ShimmerPlaceHolder>
             </View>
           </View>
 
           <View style={styles.columnTwo}>
             <View style={styles.alignment}>
-              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                {Strings.DATE}
-              </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {formatDate(invoiceData?.invoiceDate!)}
-              </Text>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.dateShimmerStyle}
+              >
+                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+                  {Strings.DATE}
+                </Text>
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.dateinputShimmerStyle}
+              >
+                <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                  {formatDate(invoiceData?.invoiceDate!)}
+                </Text>
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.alignment}>
-              <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                {Strings.DUE_DATE}
-              </Text>
-              <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                {formatDate(invoiceData?.dueDate!)}
-              </Text>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.dueShimmerStyle}
+              >
+                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+                  {Strings.DUE_DATE}
+                </Text>
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
+                visible={canViewVendorInvoiceData}
+                shimmerStyle={styles.dueinputShimmerStyle}
+              >
+                <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                  {formatDate(invoiceData?.dueDate!)}
+                </Text>
+              </ShimmerPlaceHolder>
             </View>
           </View>
         </View>
         <View style={styles.alignment}>
-          <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-            {Strings.DESCRIPTION}
-          </Text>
-          <Text style={[styles.valueFontStyle, styles.valueColors]}>
-            You have purchased electrical items for John’s house
-          </Text>
+          <ShimmerPlaceHolder
+            visible={canViewVendorInvoiceData}
+            shimmerStyle={styles.descriptionShimmerStyle}
+          >
+            <Text style={[styles.fontStyle, styles.invoiceNumber]}>
+              {Strings.DESCRIPTION}
+            </Text>
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
+            visible={canViewVendorInvoiceData}
+            shimmerStyle={styles.descriptioninputShimmerStyle}
+          >
+            <Text style={[styles.valueFontStyle, styles.valueColors]}>
+              You have purchased electrical items for John’s house
+            </Text>
+          </ShimmerPlaceHolder>
         </View>
       </View>
     </View>
@@ -153,4 +216,70 @@ const styles = StyleSheet.create({
   infoContainer: { flexDirection: 'row', width: '100%' },
   columnOne: { flex: 2 },
   columnTwo: { flex: 1 },
+  companyShimmerStyle: {
+    borderRadius: 10,
+    height: hp('3%'),
+    marginBottom: hp(2),
+    width: wp('50%'),
+  },
+  invoiceShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(1),
+    width: wp('20%'),
+  },
+  invoiceinputShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2.5%'),
+    marginBottom: hp(2),
+    width: wp('48%'),
+  },
+  amountShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(1),
+    width: wp('15%'),
+  },
+  descriptionShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(1),
+    width: wp('18%'),
+  },
+  dateShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(1),
+    width: wp('12%'),
+  },
+  dueShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(1),
+    width: wp('15%'),
+  },
+  amountinputShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2.5%'),
+    marginBottom: hp(2),
+    width: wp('15%'),
+  },
+  dueinputShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2.5%'),
+    marginBottom: hp(2),
+    width: wp('20%'),
+  },
+  dateinputShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2.5%'),
+    marginBottom: hp(2),
+    width: wp('23%'),
+  },
+  descriptioninputShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2.5%'),
+    marginBottom: hp(2),
+    width: wp('78%'),
+  },
 });

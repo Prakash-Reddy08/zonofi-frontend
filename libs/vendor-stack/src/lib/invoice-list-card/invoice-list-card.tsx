@@ -105,7 +105,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
     getTabs(variant)
   );
-
+  const [canViewData, setCanViewData] =
+  useState(false);
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
 
@@ -159,6 +160,11 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
+        useEffect(() => {
+          if (!_.isEmpty(sellerData)) {
+              setCanViewData(true);
+          }
+        }, [sellerData]);
         return {
           variant: variant,
           data: sellerData,
@@ -207,6 +213,12 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
+
+        useEffect(() => {
+          if (!_.isEmpty(invoiceData)) {
+              setCanViewData(true);
+          }
+        }, [invoiceData]);
         return {
           variant: variant,
           data: invoiceData,
@@ -233,6 +245,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   return (
     <InvoiceList
+      canView={canViewData}
       headings={headings}
       changeTabs={changeTabs}
       navigateToListItem={(id) => navigateToListItem(id)}
