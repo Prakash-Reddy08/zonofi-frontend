@@ -76,7 +76,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
         />
       ) : (
-        <UpiForm />
+        <UpiForm navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen} />
       )}
     </View>
   );
