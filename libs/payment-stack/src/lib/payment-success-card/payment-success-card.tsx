@@ -25,10 +25,19 @@ import {
 
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
+  navigateToPaymentScreen: () => void;
+}
+
+export enum PaymentRequestStatusEnum {
+  PENDING = 'P',
+  FAILED = 'F',
+  SUCCESS = 'S',
+  CANCELLED = 'C',
 }
 
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
+  navigateToPaymentScreen,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
@@ -43,9 +52,13 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      setPaymentResponse(getPaymentResponse?.data);
-      setCanViewPayment(true);
+      if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED)
+        navigateToPaymentScreen();
+        
     }
+    setPaymentResponse(getPaymentResponse?.data);
+    setCanViewPayment(true);
+   
   }, [getPaymentResponse]);
 
   return (
@@ -58,23 +71,18 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              // will uncomment the shimmer code once the API is working fine
-              {/* {getPaymentResponse.data!= undefined && (
               <ShimmerPlaceHolder
-                shimmerColors={[
-                  colors.containerColor.color,
-                  colors.cardBackgrounds.darkgrey70opacity,
-                ]}
                 visible={canViewPayment}
                 shimmerStyle={styles.cashShimmerStyle}
-              > */}
+              >
                 <GradientText
                   text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
                 >
                   {Strings.RUPEE_SIGN}
                   {paymentResponse?.amountPaid}
                 </GradientText>
-              {/* </ShimmerPlaceHolder> )} */}
+              </ShimmerPlaceHolder> 
+              {/* )} */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -90,19 +98,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-        // will uncomment the shimmer code once the API is working fine
-          {/* <ShimmerPlaceHolder
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
+          <ShimmerPlaceHolder
             visible={canViewPayment}
             shimmerStyle={styles.customerShimmerStyle}
-          > */}
+          >
           <GradientText text={custInviteData?.seller?.name}>
             {custInviteData?.seller?.name}
           </GradientText>
-          {/* </ShimmerPlaceHolder> */}
+          </ShimmerPlaceHolder>
         </View>
       </ZCard>
     </View>
@@ -167,13 +170,13 @@ const styles = StyleSheet.create({
   cashShimmerStyle: {
     borderRadius: 20,
     height: hp('5%'),
-    marginBottom: 30,
+    marginBottom: hp(0.5),
     width: wp('20%'),
   },
   customerShimmerStyle: {
     borderRadius: 20,
     height: hp('5%'),
-    marginBottom: 30,
+    marginBottom: hp(3),
     width: wp('60%'),
   },
 });

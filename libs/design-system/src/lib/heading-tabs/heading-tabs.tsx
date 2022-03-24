@@ -44,64 +44,61 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               margin: hp('2%'),
               width: wp('12%'),
             }}
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
             visible={canViewTab}
           >
             <TouchableOpacity
               onPress={() => switchTabs(value.tabName)}
               key={index}
             >
-            {value.selected ? (
-              <Text
-                style={[
-                  styles.headingTextStyle,
-                  styles.headingTextWeb,
-                  styles.headingSelected,
-                  isWeb() && { lineHeight: hp('5%') },
-                  {
-                    width: width / (headings.length + 1),
-                  },
-                ]}
-              >
-                {value.tabName.toLocaleUpperCase()}
-              </Text>
-            ) : value.badge ? (
-              <View
-                style={[
-                  styles.tabStyle,
-                  {
-                    width: width / (headings.length + 1),
-                  },
-                ]}
-              >
+              {value.selected ? (
                 <Text
                   style={[
                     styles.headingTextStyle,
-                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
-
+                    styles.headingTextWeb,
+                    styles.headingSelected,
+                    isWeb() && { lineHeight: hp('5%') },
+                    {
+                      width: width / (headings.length + 1),
+                    },
                   ]}
                 >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
-                <View style={styles.circle} />
-              </View>
-            ) : (
-              <Text
-                style={[
-                  styles.headingTextStyle,
-                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
-                  {
-                    width: width / (headings.length + 1),
-                  },
-                ]}
-              >
-                {value.tabName.toLocaleUpperCase()}
-              </Text>
-            )}
-          </TouchableOpacity>
+              ) : value.badge ? (
+                <View
+                  style={[
+                    styles.tabStyle,
+                    {
+                      width: width / (headings.length + 1),
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.headingTextStyle,
+                      isWeb()
+                        ? styles.headingTextWeb
+                        : styles.headingTextNative,
+                    ]}
+                  >
+                    {value.tabName.toLocaleUpperCase()}
+                  </Text>
+                  <View style={styles.circle} />
+                </View>
+              ) : (
+                <Text
+                  style={[
+                    styles.headingTextStyle,
+                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                    {
+                      width: width / (headings.length + 1),
+                    },
+                  ]}
+                >
+                  {value.tabName.toLocaleUpperCase()}
+                </Text>
+              )}
+            </TouchableOpacity>
           </ShimmerPlaceHolder>
         );
       })}
@@ -152,6 +149,12 @@ const styles = StyleSheet.create({
   tabStyle: {
     flexDirection: 'row',
     justifyContent: 'center',
+  },
+  headerShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1.5%'),
+    margin: hp('2%'),
+    width: wp('12%'),
   },
 });
 

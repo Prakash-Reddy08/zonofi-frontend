@@ -113,7 +113,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       {info.variant === InvoiceListVariants.invoice_details ? (
         <FlatList
           showsVerticalScrollIndicator={false}
-          scrollEnabled={false}
+          scrollEnabled={true}
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
@@ -121,7 +121,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
-          scrollEnabled={false}
+          scrollEnabled={true}
           data={info.data}
           renderItem={renderSellerItem}
           keyExtractor={(item) => item.sellerWorksapce.id}
@@ -180,17 +180,5 @@ const styles = StyleSheet.create({
     width: '100%',
     marginVertical: hp('1%'),
     height: 1,
-  },
-  shimmerStyle: {
-    borderRadius: 6,
-    width: wp('83.5%'),
-    height: hp('5%'),
-    marginBottom: 5,
-  },
-  subshimmerStyle: {
-    borderRadius: 6,
-    width: wp('83.5%'),
-    height: hp('2%'),
-    marginBottom: 5,
   },
 });

@@ -53,30 +53,22 @@ export const ListItem: React.FC<ListItemProps> = ({
       >
         <View>
           <ShimmerPlaceHolder
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
             visible={canView}
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1%'),
-              marginBottom: 5,
+              marginBottom: hp(1),
               width: wp('15%'),
             }}
           >
             <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
           </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
             visible={canView}
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1%'),
-              marginBottom: 5,
+              marginBottom: hp(1),
               width: wp('25%'),
             }}
           >
@@ -85,31 +77,24 @@ export const ListItem: React.FC<ListItemProps> = ({
         </View>
         <View>
           <ShimmerPlaceHolder
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
             visible={canView}
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1%'),
-              marginBottom: 5,
+              marginBottom: hp(1),
               width: wp('15%'),
             }}
           >
             <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
           </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
             visible={canView}
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1%'),
-              marginBottom: 5,
+              marginBottom: hp(1),
               width: wp('10%'),
+              alignSelf:'flex-end'
             }}
           >
             <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>

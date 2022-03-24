@@ -14,11 +14,11 @@ export const invoiceApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     getPatyBookAccount: builder.query<
       PartyAccountBookResponse,
-      PartyAccountBookRequest
+      {PartyAccountBookRequest : PartyAccountBookRequest, canUpdatePayment?: boolean}
     >({
-      query: (PartyAccountBookRequest: PartyAccountBookRequest) => ({
+      query: (arg) => ({
         url: `invoiceservice/partyAccountBook/balanceBySeller`,
-        params: PartyAccountBookRequest,
+        params: arg.PartyAccountBookRequest,
         method: 'GET',
       }),
       providesTags: ['PartyAccountBook'],

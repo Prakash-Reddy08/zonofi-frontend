@@ -32,11 +32,13 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
+  canUpdatePayment?: boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
+  canUpdatePayment,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
@@ -60,10 +62,13 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       custInviteData.buyer?.workspaceId &&
       custInviteData.seller?.workspaceId
     ) {
-        getPartyAccountData({
+      getPartyAccountData({
+        PartyAccountBookRequest: {
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        });
+        },
+        canUpdatePayment: canUpdatePayment,
+      });
     }
   }, [custInviteData]);
 
@@ -78,10 +83,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         <View style={styles.container}>
           <ZCard style={styles.cardStyle}>
             <ShimmerPlaceHolder
-              shimmerColors={[
-                colors.containerColor.color,
-                colors.cardBackgrounds.darkgrey70opacity,
-              ]}
               visible={canViewVendorData}
               shimmerStyle={styles.cardShimmerStyle}
             >
@@ -91,10 +92,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             </ShimmerPlaceHolder>
             <View style={styles.spacingStyle}>
               <ShimmerPlaceHolder
-                shimmerColors={[
-                  colors.containerColor.color,
-                  colors.cardBackgrounds.darkgrey70opacity,
-                ]}
                 visible={canViewVendorData}
                 shimmerStyle={styles.cashShimmerStyle}
               >
@@ -107,20 +104,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               </ShimmerPlaceHolder>
             </View>
             <ShimmerPlaceHolder
-              shimmerColors={[
-                colors.containerColor.color,
-                colors.cardBackgrounds.darkgrey70opacity,
-              ]}
               visible={canViewVendorData}
               shimmerStyle={styles.daysTextShimmerStyle}
             >
               <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
             </ShimmerPlaceHolder>
             <ShimmerPlaceHolder
-              shimmerColors={[
-                colors.containerColor.color,
-                colors.cardBackgrounds.darkgrey70opacity,
-              ]}
               visible={canViewVendorData}
               shimmerStyle={styles.textlineShimmerStyle}
             >
@@ -148,7 +137,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                 </View>
               </View>
-              {canViewOverDueSection ? (
+              {canViewOverDueSection && (
                 <View style={styles.columnRight}>
                   <View style={styles.overdueSectionStyle}>
                     <Text style={styles.overDueTextStyle}>
@@ -160,7 +149,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     </Text>
                   </View>
                 </View>
-              ) : null}
+              )}
             </View>
             <Text style={styles.messageStyle}>
               Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
@@ -176,10 +165,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
                 <ShimmerPlaceHolder
-                  shimmerColors={[
-                    colors.containerColor.color,
-                    colors.cardBackgrounds.darkgrey70opacity,
-                  ]}
                   visible={canViewVendorData}
                   shimmerStyle={styles.cardShimmerStyle}
                 >
@@ -188,10 +173,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                 </ShimmerPlaceHolder>
                 <ShimmerPlaceHolder
-                  shimmerColors={[
-                    colors.containerColor.color,
-                    colors.cardBackgrounds.darkgrey70opacity,
-                  ]}
                   visible={canViewVendorData}
                   shimmerStyle={styles.cashShimmerStyle}
                 >
@@ -201,10 +182,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                 </ShimmerPlaceHolder>
                 <ShimmerPlaceHolder
-                  shimmerColors={[
-                    colors.containerColor.color,
-                    colors.cardBackgrounds.darkgrey70opacity,
-                  ]}
                   visible={canViewVendorData}
                   shimmerStyle={styles.textShimmerStyle}
                 >
@@ -215,41 +192,33 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 </ShimmerPlaceHolder>
               </View>
               <View style={styles.columnRight}>
-                {canViewOverDueSection ? (
+                {canViewOverDueSection && (
                   <View
                     style={[styles.overdueSectionStyle, { display: 'flex' }]}
                   >
-                  <ShimmerPlaceHolder
-                    shimmerColors={[
-                      colors.containerColor.color,
-                      colors.cardBackgrounds.darkgrey70opacity,
-                    ]}
-                    visible={canViewVendorData}
-                    shimmerStyle={styles.subTextShimmerStyle}>
-                    <Text style={styles.overDueTextStyle}>
-                      {Strings.OVERDUE.toLocaleUpperCase()}
-                    </Text>
-                  </ShimmerPlaceHolder>
-                  <ShimmerPlaceHolder
-                    shimmerColors={[
-                      colors.containerColor.color,
-                      colors.cardBackgrounds.darkgrey70opacity,
-                    ]}
-                    visible={canViewVendorData}
-                    shimmerStyle={styles.subOverDueTextShimmerStyle}
-                  >
-                    <Text style={styles.overDueBalanceStyle}>
-                      {Strings.RUPEE_SIGN}
-                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                    </Text>
-                  </ShimmerPlaceHolder>
-                </View>) : null}
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.subTextShimmerStyle}
+                    >
+                      <Text style={styles.overDueTextStyle}>
+                        {Strings.OVERDUE.toLocaleUpperCase()}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.subOverDueTextShimmerStyle}
+                    >
+                      <Text style={styles.overDueBalanceStyle}>
+                        {Strings.RUPEE_SIGN}
+                        {Number(partyAccountData?.data?.overDueAmount).toFixed(
+                          2
+                        )}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                  </View>
+                )}
                 <View style={styles.buttonViewStyle}>
                   <ShimmerPlaceHolder
-                    shimmerColors={[
-                      colors.containerColor.color,
-                      colors.cardBackgrounds.darkgrey70opacity,
-                    ]}
                     visible={canViewVendorData}
                     shimmerStyle={styles.buttonShimmerStyle}
                   >
@@ -354,19 +323,19 @@ const styles = StyleSheet.create({
   cardShimmerStyle: {
     borderRadius: 10,
     height: hp('1.5%'),
-    marginBottom: 15,
+    marginBottom: hp(2),
     width: wp('45%'),
   },
   cashShimmerStyle: {
     borderRadius: 10,
     height: hp('3.5%'),
-    marginBottom: 30,
+    marginBottom: hp(3.5),
     width: wp('30%'),
   },
   textShimmerStyle: {
     borderRadius: 10,
     height: hp('1%'),
-    marginBottom: 25,
+    marginBottom: hp(1.5),
     width: wp('47%'),
   },
   subTextShimmerStyle: {
@@ -392,13 +361,13 @@ const styles = StyleSheet.create({
   daysTextShimmerStyle: {
     borderRadius: 10,
     height: hp('1%'),
-    marginBottom: 25,
+    marginBottom: hp(3),
     width: wp('35%'),
   },
   textlineShimmerStyle: {
     borderRadius: 10,
     height: hp('1%'),
-    marginBottom: 5,
+    marginBottom: hp(2),
     width: wp('75%'),
   },
 });

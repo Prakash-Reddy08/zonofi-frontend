@@ -39,6 +39,7 @@ export const VendorScreen: React.FC = () => {
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
+          canUpdatePayment  ={true}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}

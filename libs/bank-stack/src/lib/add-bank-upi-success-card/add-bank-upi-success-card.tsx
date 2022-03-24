@@ -54,20 +54,15 @@ export const AddBankUPISuccessCard: React.FC = () => {
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              // will uncomment the shimmer code once the API is working fine, as the data is being sent statically
-              {/* <ShimmerPlaceHolder
-                shimmerColors={[
-                  colors.containerColor.color,
-                  colors.cardBackgrounds.darkgrey70opacity,
-                ]}
+              <ShimmerPlaceHolder
                 visible={canViewCreditAmount}
                 shimmerStyle={styles.cashShimmerStyle}
-              > */}
+              >
                 <GradientText text={`${Strings.RUPEE_SIGN} ${500}`}>
                   {Strings.RUPEE_SIGN}
                   {500}
                 </GradientText>
-              {/* </ShimmerPlaceHolder> */}
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -83,15 +78,10 @@ export const AddBankUPISuccessCard: React.FC = () => {
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-        // will uncomment the shimmer code once the API is working fine, as the data is being sent statically
-          {/* <ShimmerPlaceHolder
-            shimmerColors={[
-              colors.containerColor.color,
-              colors.cardBackgrounds.darkgrey70opacity,
-            ]}
+          <ShimmerPlaceHolder
             visible={canViewCreditAmount}
             shimmerStyle={styles.cashbackShimmerStyle}
-          > */}
+          >
             <GradientText
               text={`${Strings.CASHBACK_CREDIT}  ${'xxx'}${
                 getBankAccountResponse?.data?.bankAccounts[0]
@@ -101,7 +91,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
                   : ''
               }`}
             ></GradientText>
-          {/* </ShimmerPlaceHolder> */}
+          </ShimmerPlaceHolder>
         </View>
       </ZCard>
     </View>
@@ -166,13 +156,13 @@ const styles = StyleSheet.create({
   cashShimmerStyle: {
     borderRadius: 10,
     height: hp('5%'),
-    marginBottom: 30,
+    marginBottom: hp(1),
     width: wp('30%'),
   },
   cashbackShimmerStyle: {
     borderRadius: 10,
     height: hp('3%'),
-    marginBottom: 30,
+    marginBottom: hp(2),
     width: wp('50%'),
   },
 });
