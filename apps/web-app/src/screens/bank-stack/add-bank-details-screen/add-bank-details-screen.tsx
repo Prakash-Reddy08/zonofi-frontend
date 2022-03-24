@@ -4,6 +4,7 @@ import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { AccountOptionForm } from '@zonofi/bank-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankDetailsProps {}
@@ -16,11 +17,12 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
   const navigateToBankUPISuccessScreen = () => {
     navigate(WEBROUTES.ADD_BANK_DETAILS_RESPONSE_SCREEN);
   };
-  const goBack = () => navigate(-1);
 
   return (
     <LinearBackgroundWrapper>
-      <ScrollView>
+      <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+      >
         <AccountOptionForm
           selectedOption={selectedOption}
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}

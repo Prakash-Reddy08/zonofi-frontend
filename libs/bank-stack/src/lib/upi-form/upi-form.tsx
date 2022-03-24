@@ -13,10 +13,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  valueRequired,
-  UPIValidate
-} from '@zonofi/helpers';
+import { valueRequired, UPIValidate } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface UpiFormProps {}
@@ -79,7 +76,7 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
   },
   buttonContainer: {
-    marginTop: hp('30%'),
+    marginTop: hp('28%'),
     marginBottom: hp('1%'),
   },
 });

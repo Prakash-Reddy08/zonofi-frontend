@@ -110,14 +110,7 @@ export const PaymentForm: React.FC = () => {
             optionWidth={wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
-            style={[
-              styles.optionButtonStyle,
-              { borderColor: colors.containerColor.color },
-            ]}
-            optionStyle={[
-              styles.optionStyle,
-              { borderColor: colors.containerColor.color },
-            ]}
+            optionStyle={[styles.optionStyle]}
             optionHeight={hp('8%')}
           />
         </View>
@@ -156,7 +149,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.labelColor.grey,
   },
-
   viewStyle: {
     flex: 1,
     flexDirection: 'column',
@@ -167,7 +159,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingBottom: hp('1%'),
   },
-
   optionButtonStyle: {
     paddingVertical: hp('1%'),
     justifyContent: 'center',
@@ -175,7 +166,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   optionStyle: {
-    borderRadius: 10,
     alignItems: 'flex-start',
     paddingHorizontal: wp('2%'),
   },
