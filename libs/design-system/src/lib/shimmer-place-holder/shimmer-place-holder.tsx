@@ -22,7 +22,7 @@ export interface ShimmerPlaceHolderProps {
   childrenContainerProps?:ViewProps;
 }
 
-export const Shimmer_PlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
+export const ShimmerPlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
      visible,
      stopAutoRun,
      style,
@@ -49,4 +49,4 @@ export const Shimmer_PlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
 };
 
 
-export default Shimmer_PlaceHolder;
+export default ShimmerPlaceHolder;

@@ -4,7 +4,7 @@ import {
   ZCard,
   fontConfig,
   GradientText,
-  Shimmer_PlaceHolder,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -77,7 +77,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       return (
         <View style={styles.container}>
           <ZCard style={styles.cardStyle}>
-            <Shimmer_PlaceHolder
+            <ShimmerPlaceHolder
               shimmerColors={[
                 colors.containerColor.color,
                 colors.cardBackgrounds.darkgrey70opacity,
@@ -88,9 +88,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               <Text style={styles.outstandingTextStyle}>
                 {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
               </Text>
-            </Shimmer_PlaceHolder>
+            </ShimmerPlaceHolder>
             <View style={styles.spacingStyle}>
-              <Shimmer_PlaceHolder
+              <ShimmerPlaceHolder
                 shimmerColors={[
                   colors.containerColor.color,
                   colors.cardBackgrounds.darkgrey70opacity,
@@ -104,9 +104,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     partyAccountData?.data?.outStandingBalance
                   }
                 />
-              </Shimmer_PlaceHolder>
+              </ShimmerPlaceHolder>
             </View>
-            <Shimmer_PlaceHolder
+            <ShimmerPlaceHolder
               shimmerColors={[
                 colors.containerColor.color,
                 colors.cardBackgrounds.darkgrey70opacity,
@@ -115,8 +115,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               shimmerStyle={styles.daysTextShimmerStyle}
             >
               <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
-            </Shimmer_PlaceHolder>
-            <Shimmer_PlaceHolder
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
               shimmerColors={[
                 colors.containerColor.color,
                 colors.cardBackgrounds.darkgrey70opacity,
@@ -128,7 +128,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 Unlock {partyAccountData?.data?.outStandingBalance} coins with
                 above payment.
               </Text>
-            </Shimmer_PlaceHolder>
+            </ShimmerPlaceHolder>
           </ZCard>
         </View>
       );
@@ -175,7 +175,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
-                <Shimmer_PlaceHolder
+                <ShimmerPlaceHolder
                   shimmerColors={[
                     colors.containerColor.color,
                     colors.cardBackgrounds.darkgrey70opacity,
@@ -186,8 +186,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   <Text style={styles.outstandingTextStyle}>
                     {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
                   </Text>
-                </Shimmer_PlaceHolder>
-                <Shimmer_PlaceHolder
+                </ShimmerPlaceHolder>
+                <ShimmerPlaceHolder
                   shimmerColors={[
                     colors.containerColor.color,
                     colors.cardBackgrounds.darkgrey70opacity,
@@ -199,8 +199,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     {Strings.RUPEE_SIGN}
                     {partyAccountData?.data?.outStandingBalance}
                   </Text>
-                </Shimmer_PlaceHolder>
-                <Shimmer_PlaceHolder
+                </ShimmerPlaceHolder>
+                <ShimmerPlaceHolder
                   shimmerColors={[
                     colors.containerColor.color,
                     colors.cardBackgrounds.darkgrey70opacity,
@@ -212,14 +212,14 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
                     coins with above payment.
                   </Text>
-                </Shimmer_PlaceHolder>
+                </ShimmerPlaceHolder>
               </View>
               <View style={styles.columnRight}>
                 {canViewOverDueSection ? (
                   <View
                     style={[styles.overdueSectionStyle, { display: 'flex' }]}
                   >
-                  <Shimmer_PlaceHolder
+                  <ShimmerPlaceHolder
                     shimmerColors={[
                       colors.containerColor.color,
                       colors.cardBackgrounds.darkgrey70opacity,
@@ -229,8 +229,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     <Text style={styles.overDueTextStyle}>
                       {Strings.OVERDUE.toLocaleUpperCase()}
                     </Text>
-                  </Shimmer_PlaceHolder>
-                  <Shimmer_PlaceHolder
+                  </ShimmerPlaceHolder>
+                  <ShimmerPlaceHolder
                     shimmerColors={[
                       colors.containerColor.color,
                       colors.cardBackgrounds.darkgrey70opacity,
@@ -242,10 +242,10 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       {Strings.RUPEE_SIGN}
                       {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
                     </Text>
-                  </Shimmer_PlaceHolder>
+                  </ShimmerPlaceHolder>
                 </View>) : null}
                 <View style={styles.buttonViewStyle}>
-                  <Shimmer_PlaceHolder
+                  <ShimmerPlaceHolder
                     shimmerColors={[
                       colors.containerColor.color,
                       colors.cardBackgrounds.darkgrey70opacity,
@@ -267,7 +267,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       style={styles.buttonStyle}
                       fontSize={12}
                     />
-                  </Shimmer_PlaceHolder>
+                  </ShimmerPlaceHolder>
                 </View>
               </View>
             </View>

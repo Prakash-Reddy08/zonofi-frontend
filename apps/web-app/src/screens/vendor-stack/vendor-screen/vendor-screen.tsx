@@ -2,7 +2,7 @@ import React from 'react';
 
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 
-import { colors, Shimmer_PlaceHolder } from '@zonofi/design-system';
+import { colors, ShimmerPlaceHolder } from '@zonofi/design-system';
 import {
   BackButton,
   Header,

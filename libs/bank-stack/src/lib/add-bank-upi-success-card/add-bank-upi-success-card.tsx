@@ -5,7 +5,7 @@ import {
   fontConfig,
   GradientText,
   SVGS,
-  Shimmer_PlaceHolder,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -55,7 +55,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
               // will uncomment the shimmer code once the API is working fine, as the data is being sent statically
-              {/* <Shimmer_PlaceHolder
+              {/* <ShimmerPlaceHolder
                 shimmerColors={[
                   colors.containerColor.color,
                   colors.cardBackgrounds.darkgrey70opacity,
@@ -67,7 +67,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
                   {Strings.RUPEE_SIGN}
                   {500}
                 </GradientText>
-              {/* </Shimmer_PlaceHolder> */}
+              {/* </ShimmerPlaceHolder> */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -84,7 +84,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
         </View>
         <View style={styles.distributorTextStyle}>
         // will uncomment the shimmer code once the API is working fine, as the data is being sent statically
-          {/* <Shimmer_PlaceHolder
+          {/* <ShimmerPlaceHolder
             shimmerColors={[
               colors.containerColor.color,
               colors.cardBackgrounds.darkgrey70opacity,
@@ -101,7 +101,7 @@ export const AddBankUPISuccessCard: React.FC = () => {
                   : ''
               }`}
             ></GradientText>
-          {/* </Shimmer_PlaceHolder> */}
+          {/* </ShimmerPlaceHolder> */}
         </View>
       </ZCard>
     </View>

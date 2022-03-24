@@ -14,7 +14,7 @@ import {
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
-import Shimmer_PlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
+import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
 /* eslint-disable-next-line */
 
@@ -52,7 +52,7 @@ export const ListItem: React.FC<ListItemProps> = ({
         style={styles.itemStyle}
       >
         <View>
-          <Shimmer_PlaceHolder
+          <ShimmerPlaceHolder
             shimmerColors={[
               colors.containerColor.color,
               colors.cardBackgrounds.darkgrey70opacity,
@@ -66,8 +66,8 @@ export const ListItem: React.FC<ListItemProps> = ({
             }}
           >
             <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
-          </Shimmer_PlaceHolder>
-          <Shimmer_PlaceHolder
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
             shimmerColors={[
               colors.containerColor.color,
               colors.cardBackgrounds.darkgrey70opacity,
@@ -81,10 +81,10 @@ export const ListItem: React.FC<ListItemProps> = ({
             }}
           >
             <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-          </Shimmer_PlaceHolder>
+          </ShimmerPlaceHolder>
         </View>
         <View>
-          <Shimmer_PlaceHolder
+          <ShimmerPlaceHolder
             shimmerColors={[
               colors.containerColor.color,
               colors.cardBackgrounds.darkgrey70opacity,
@@ -98,8 +98,8 @@ export const ListItem: React.FC<ListItemProps> = ({
             }}
           >
             <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-          </Shimmer_PlaceHolder>
-          <Shimmer_PlaceHolder
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
             shimmerColors={[
               colors.containerColor.color,
               colors.cardBackgrounds.darkgrey70opacity,
@@ -113,7 +113,7 @@ export const ListItem: React.FC<ListItemProps> = ({
             }}
           >
             <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-          </Shimmer_PlaceHolder>
+          </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />

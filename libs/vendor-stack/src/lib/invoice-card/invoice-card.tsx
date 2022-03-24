@@ -3,7 +3,7 @@ import {
   GradientText,
   colors,
   fontConfig,
-  Shimmer_PlaceHolder,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { Strings, formatDate } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -50,7 +50,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
-        <Shimmer_PlaceHolder
+        <ShimmerPlaceHolder
           visible={canViewVendorInvoiceData}
           shimmerStyle={styles.companyShimmerStyle}
           shimmerColors={[
@@ -59,14 +59,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           ]}
         >
           <GradientText text={custInviteData?.seller?.name} />
-        </Shimmer_PlaceHolder>
+        </ShimmerPlaceHolder>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
         <View style={styles.infoContainer}>
           <View style={styles.columnOne}>
             <View style={styles.alignment}>
-              <Shimmer_PlaceHolder
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.invoiceShimmerStyle}
                 shimmerColors={[
@@ -77,8 +77,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                   {Strings.INVOICE_NUMBER}
                 </Text>
-              </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.invoiceinputShimmerStyle}
                 shimmerColors={[
@@ -89,10 +89,10 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.valueFontStyle, styles.valueColors]}>
                   {invoiceData?.docNumber}
                 </Text>
-              </Shimmer_PlaceHolder>
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.alignment}>
-              <Shimmer_PlaceHolder
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.amountShimmerStyle}
                 shimmerColors={[
@@ -103,8 +103,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                   {Strings.AMOUNT}
                 </Text>
-              </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.amountinputShimmerStyle}
                 shimmerColors={[
@@ -115,13 +115,13 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.valueFontStyle, styles.valueColors]}>
                   {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
                 </Text>
-              </Shimmer_PlaceHolder>
+              </ShimmerPlaceHolder>
             </View>
           </View>
 
           <View style={styles.columnTwo}>
             <View style={styles.alignment}>
-              <Shimmer_PlaceHolder
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.dateShimmerStyle}
                 shimmerColors={[
@@ -132,8 +132,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                   {Strings.DATE}
                 </Text>
-              </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.dateinputShimmerStyle}
                 shimmerColors={[
@@ -144,10 +144,10 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.valueFontStyle, styles.valueColors]}>
                   {formatDate(invoiceData?.invoiceDate!)}
                 </Text>
-              </Shimmer_PlaceHolder>
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.alignment}>
-              <Shimmer_PlaceHolder
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.dueShimmerStyle}
                 shimmerColors={[
@@ -158,8 +158,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.fontStyle, styles.invoiceNumber]}>
                   {Strings.DUE_DATE}
                 </Text>
-              </Shimmer_PlaceHolder>
-              <Shimmer_PlaceHolder
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
                 visible={canViewVendorInvoiceData}
                 shimmerStyle={styles.dueinputShimmerStyle}
                 shimmerColors={[
@@ -170,12 +170,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 <Text style={[styles.valueFontStyle, styles.valueColors]}>
                   {formatDate(invoiceData?.dueDate!)}
                 </Text>
-              </Shimmer_PlaceHolder>
+              </ShimmerPlaceHolder>
             </View>
           </View>
         </View>
         <View style={styles.alignment}>
-          <Shimmer_PlaceHolder
+          <ShimmerPlaceHolder
             visible={canViewVendorInvoiceData}
             shimmerStyle={styles.descriptionShimmerStyle}
             shimmerColors={[
@@ -186,8 +186,8 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             <Text style={[styles.fontStyle, styles.invoiceNumber]}>
               {Strings.DESCRIPTION}
             </Text>
-          </Shimmer_PlaceHolder>
-          <Shimmer_PlaceHolder
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
             visible={canViewVendorInvoiceData}
             shimmerStyle={styles.descriptioninputShimmerStyle}
             shimmerColors={[
@@ -198,7 +198,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             <Text style={[styles.valueFontStyle, styles.valueColors]}>
               You have purchased electrical items for John’s house
             </Text>
-          </Shimmer_PlaceHolder>
+          </ShimmerPlaceHolder>
         </View>
       </View>
     </View>

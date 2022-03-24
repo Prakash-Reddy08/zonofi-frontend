@@ -4,7 +4,6 @@ import {
   HeadingTabs,
   ZCard,
   ListItem,
-  Shimmer_PlaceHolder,
 } from '@zonofi/design-system';
 import React, { useEffect, useRef, useState } from 'react';
 import {

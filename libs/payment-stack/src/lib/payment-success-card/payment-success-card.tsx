@@ -5,7 +5,7 @@ import {
   fontConfig,
   GradientText,
   SVGS,
-  Shimmer_PlaceHolder,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -60,7 +60,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             <View style={styles.columnLeft}>
               // will uncomment the shimmer code once the API is working fine
               {/* {getPaymentResponse.data!= undefined && (
-              <Shimmer_PlaceHolder
+              <ShimmerPlaceHolder
                 shimmerColors={[
                   colors.containerColor.color,
                   colors.cardBackgrounds.darkgrey70opacity,
@@ -74,7 +74,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                   {Strings.RUPEE_SIGN}
                   {paymentResponse?.amountPaid}
                 </GradientText>
-              {/* </Shimmer_PlaceHolder> )} */}
+              {/* </ShimmerPlaceHolder> )} */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -91,7 +91,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         </View>
         <View style={styles.distributorTextStyle}>
         // will uncomment the shimmer code once the API is working fine
-          {/* <Shimmer_PlaceHolder
+          {/* <ShimmerPlaceHolder
             shimmerColors={[
               colors.containerColor.color,
               colors.cardBackgrounds.darkgrey70opacity,
@@ -102,7 +102,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <GradientText text={custInviteData?.seller?.name}>
             {custInviteData?.seller?.name}
           </GradientText>
-          {/* </Shimmer_PlaceHolder> */}
+          {/* </ShimmerPlaceHolder> */}
         </View>
       </ZCard>
     </View>

@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { Shimmer_PlaceHolder } from '@zonofi/design-system';
+import { ShimmerPlaceHolder } from '@zonofi/design-system';
 import { isWeb } from '@zonofi/helpers';
 import _ from 'lodash';
 
@@ -37,7 +37,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
-          <Shimmer_PlaceHolder
+          <ShimmerPlaceHolder
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1.5%'),
@@ -102,7 +102,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               </Text>
             )}
           </TouchableOpacity>
-          </Shimmer_PlaceHolder>
+          </ShimmerPlaceHolder>
         );
       })}
     </View>
