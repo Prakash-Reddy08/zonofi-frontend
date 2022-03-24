@@ -10,7 +10,7 @@ import {
   InputKeyboardType,
   Strings,
   valueRequired,
-  onlyDigits,
+  amountValidate,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -126,7 +126,7 @@ export const PaymentForm: React.FC = () => {
           label={'Enter Payable Amount'}
           initialValue={selectedAmount.toString()}
           outlineColor={''}
-          validationRules={[valueRequired, onlyDigits]}
+          validationRules={[valueRequired, amountValidate]}
           prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
