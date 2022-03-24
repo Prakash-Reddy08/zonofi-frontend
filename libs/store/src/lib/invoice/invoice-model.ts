@@ -1,3 +1,5 @@
+import { store } from "../root/ReduxStore.store";
+
 export interface PartyAccountBookResponse {
   outStandingBalance: number;
   buyerWorkspaceId: string;
@@ -5,6 +7,23 @@ export interface PartyAccountBookResponse {
   overDueAmount: number;
   statusCode: number;
   responseStatus: string;
+}
+
+export enum InvoiceStatus {
+  all = 'all',
+  overdue = 'overdue',
+  due = 'due',
+  unpaid = 'unpaid',
+  paid = 'paid',
+  new = 'new',
+}
+
+export enum InvoiceStatusCode {
+  overdue = 'OD',
+  due = 'D',
+  unpaid = 'UD',
+  paid = 'PD',
+  new = 'N',
 }
 
 export interface BusinessDetails {
@@ -30,6 +49,11 @@ export interface IsoCode {
   endFY: Date;
   createdDate?: any;
   updatedDate?: any;
+}
+
+export interface PaymentDetails{
+  amountToPay : number,
+  canPay?:boolean
 }
 
 export interface workspaceDetails {
@@ -158,3 +182,4 @@ export interface SellerWorksapce {
   id: string;
   spaceName: string;
 }
+export type InvoiceRootState = ReturnType<typeof store.getState>;

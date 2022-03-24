@@ -10,6 +10,7 @@ import {
 import { ToggleButton } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
@@ -25,8 +26,8 @@ export interface OptionsButtonProps {
   prefix?: string;
   optionWidth?: string | number;
   optionHeight: string | number;
-  value: string;
-  setValue: (value: string) => void;
+  value: any;
+  setValue: (value: any) => void;
   optionTextStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   optionStyle?: StyleProp<ViewStyle>;
@@ -40,7 +41,6 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   optionWidth,
   value,
   setValue,
-  style,
   optionStyle,
   optionTextStyle,
 }) => {
@@ -52,9 +52,11 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             key={index}
             value={item.dataValue.toString()}
             icon={() => (
-              <View style={styles.buttonStyle}>
+              <View style={[styles.buttonStyle]}>
                 <View style={styles.infoStyle}>
-                  {item.icon}
+                  {item.icon && (
+                    <View style={styles.iconStyle}>{item.icon}</View>
+                  )}
                   <Text style={styles.headerTextStyle}>{item.headerText}</Text>
                   <Text
                     style={[
@@ -62,12 +64,13 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                       item.dataValue.toString() === value
                         ? { color: colors.zonoWhite.color }
                         : { color: colors.zonoGrey.color },
+                      optionTextStyle,
                     ]}
                   >
                     {prefix} {item.dataValue.toString()}
                   </Text>
                 </View>
-                <View style={{ justifyContent: 'center' }}>
+                <View style={styles.tickStyle}>
                   {item.dataValue.toString() === value && (
                     <Icon
                       size={24}
@@ -82,6 +85,8 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
               {
                 width: optionWidth,
                 height: optionHeight,
+                borderColor: colors.containerColor.color,
+                borderRadius: 10,
               },
               item.dataValue.toString() === value && {
                 backgroundColor: colors.cardBackgrounds.blue,
@@ -98,9 +103,13 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
   },
   infoStyle: { flexDirection: 'column', justifyContent: 'center' },
+  iconStyle: {
+    alignItems: 'center',
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(1),
+  },
   headerTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
@@ -114,6 +123,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     paddingTop: hp('0.5%'),
   },
+  tickStyle: { justifyContent: 'center' },
 });
 
 export default OptionsButton;

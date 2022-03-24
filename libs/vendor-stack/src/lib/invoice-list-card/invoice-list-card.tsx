@@ -6,6 +6,8 @@ import {
   Invoice,
   SellerInvoice,
   useLazyGetInvoiceBySellerQuery,
+  InvoiceStatus,
+  InvoiceStatusCode,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
@@ -27,22 +29,7 @@ export interface HeadingTabsProps {
   badge: boolean;
 }
 
-enum InvoiceStatus {
-  all = 'all',
-  overdue = 'overdue',
-  due = 'due',
-  unpaid = 'unpaid',
-  paid = 'paid',
-  new = 'new',
-}
 
-enum InvoiceStatusCode {
-  overdue = 'OD',
-  due = 'D',
-  unpaid = 'UD',
-  paid = 'PD',
-  new = 'N',
-}
 
 export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   variant,
@@ -118,7 +105,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
     getTabs(variant)
   );
-
+  const [canViewData, setCanViewData] =
+  useState(false);
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
 
@@ -172,6 +160,11 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
+        useEffect(() => {
+          if (!_.isEmpty(sellerData)) {
+              setCanViewData(true);
+          }
+        }, [sellerData]);
         return {
           variant: variant,
           data: sellerData,
@@ -220,7 +213,12 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
-        console.log(invoiceData);
+
+        useEffect(() => {
+          if (!_.isEmpty(invoiceData)) {
+              setCanViewData(true);
+          }
+        }, [invoiceData]);
         return {
           variant: variant,
           data: invoiceData,
@@ -247,10 +245,12 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   return (
     <InvoiceList
+      canView={canViewData}
       headings={headings}
       changeTabs={changeTabs}
       navigateToListItem={(id) => navigateToListItem(id)}
       info={getData(variant)}
+      type ={type}
     />
   );
 };

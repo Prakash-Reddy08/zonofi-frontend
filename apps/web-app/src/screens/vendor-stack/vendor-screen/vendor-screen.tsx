@@ -1,5 +1,8 @@
 import React from 'react';
-import { ScrollView, useWindowDimensions } from 'react-native';
+
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+
+import { colors, ShimmerPlaceHolder } from '@zonofi/design-system';
 import {
   BackButton,
   Header,
@@ -14,7 +17,6 @@ import {
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
-
 export const VendorScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigate = useNavigate();
@@ -25,17 +27,19 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+
   return (
     <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        showsVerticalScrollIndicator={false}
       >
-        <Header headerLeft={<BackButton />} />
         <VendorInfoCard />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
+          canUpdatePayment  ={true}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}

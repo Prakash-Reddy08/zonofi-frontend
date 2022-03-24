@@ -14,13 +14,16 @@ import {
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
+import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
 /* eslint-disable-next-line */
+
 export interface ListItemProps {
+  canView?: boolean;
   mainInfo: string;
   amount: string;
   due: string;
-  extra: string;
+  extra: string | Number;
   mainInfoStyle?: StyleProp<TextStyle>;
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;
@@ -30,6 +33,7 @@ export interface ListItemProps {
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
+  canView,
   mainInfo,
   amount,
   due,
@@ -48,12 +52,53 @@ export const ListItem: React.FC<ListItemProps> = ({
         style={styles.itemStyle}
       >
         <View>
-          <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
-          <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('15%'),
+            }}
+          >
+            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('25%'),
+            }}
+          >
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          </ShimmerPlaceHolder>
         </View>
         <View>
-          <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-          <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('15%'),
+            }}
+          >
+            <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('10%'),
+              alignSelf:'flex-end'
+            }}
+          >
+            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+          </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
@@ -100,6 +145,30 @@ const styles = StyleSheet.create({
     width: '100%',
     marginVertical: hp('1%'),
     height: 1,
+  },
+  mainInfoshimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('15%'),
+  },
+  listShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('15%'),
+  },
+  dueShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('25%'),
+  },
+  extrahimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('10%'),
   },
 });
 

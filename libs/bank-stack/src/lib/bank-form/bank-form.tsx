@@ -22,13 +22,12 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
 import {
   bankAccountNumberValidate,
   valueRequired,
   InputKeyboardType,
   bankIFSCValidate,
-  UPIValidate
+  UPIValidate,
 } from '@zonofi/helpers';
 /* eslint-disable-next-line */
 export interface BankFormProps {
@@ -136,6 +135,7 @@ export const BankForm: React.FC<BankFormProps> = ({
           onValidate={(isValid) => {
             setIsValidBankNumber(isValid);
           }}
+          maxLength={18}
           disabled={bankDetails ? true : false}
         />
       </View>
@@ -154,10 +154,11 @@ export const BankForm: React.FC<BankFormProps> = ({
           onValidate={(isValid) => {
             setIsValidBankNumberCopy(isValid);
           }}
-          onUnmaskedText ={(value) => {
+          onUnmaskedText={(value) => {
             setAccountNumberCopy(value);
           }}
           pasteDisabled={true}
+          maxLength={18}
           disabled={bankDetails ? true : false}
         />
       </View>
@@ -170,9 +171,9 @@ export const BankForm: React.FC<BankFormProps> = ({
           validationRules={[valueRequired, bankIFSCValidate]}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 10 }}
           mask={{
-            mask : 'SSSSSSSSSSS'
+            mask: 'SSSSSSSSSSS',
           }}
-          autoCapitalize = {true}
+          autoCapitalize={true}
           onValidate={(isValid) => {
             setIsValidIFSC(isValid);
           }}
@@ -180,6 +181,7 @@ export const BankForm: React.FC<BankFormProps> = ({
             setIFSCCode(value.toLocaleUpperCase());
           }}
           disabled={bankDetails ? true : false}
+          maxLength={11}
         />
       </View>
       <View style={styles.buttonContainer}>
@@ -232,7 +234,7 @@ const styles = StyleSheet.create({
   },
   inputContainer: { marginTop: hp('1%') },
   buttonContainer: {
-    marginTop: hp('12%'),
+    marginTop: hp('10%'),
     marginBottom: hp('1%'),
   },
 });

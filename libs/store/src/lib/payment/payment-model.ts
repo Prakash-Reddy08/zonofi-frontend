@@ -41,12 +41,6 @@ export interface CreatePaymentRequest {
     env?: string
 }
 
-export interface PaymentDetails{
-    amountToPay : number
-    sellerDetails : SellerDetails
-    buyerDetails : BuyerDetails
-    inviteId : string
-}
 export interface SellerDetails{
     id : string,
     name : string

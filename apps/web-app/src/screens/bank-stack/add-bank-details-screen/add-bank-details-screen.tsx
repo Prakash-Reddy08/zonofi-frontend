@@ -1,19 +1,10 @@
 import React from 'react';
-
-import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-
-import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
-import {
-  InvoiceList,
-  OutstandingPaymentCard,
-  VendorInfoCard,
-} from '@zonofi/vendor-stack';
-import LinearGradient from 'react-native-linear-gradient';
+import { ScrollView, useWindowDimensions } from 'react-native';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { AccountOptionForm } from '@zonofi/bank-stack';
-
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankDetailsProps {}
@@ -29,7 +20,9 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
 
   return (
     <LinearBackgroundWrapper>
-      <ScrollView>
+      <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+      >
         <AccountOptionForm
           selectedOption={selectedOption}
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
