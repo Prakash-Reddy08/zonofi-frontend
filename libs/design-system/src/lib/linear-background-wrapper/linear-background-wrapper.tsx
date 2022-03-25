@@ -11,11 +11,12 @@ import _ from 'lodash';
 export interface LinearBackgroundWrapperProps {
   children: React.ReactChild | React.ReactChild[];
   headerShown?: boolean;
+  allowBack?: boolean;
 }
 
 export const LinearBackgroundWrapper: React.FC<
   LinearBackgroundWrapperProps
-> = ({ children, headerShown = true }) => {
+> = ({ children, headerShown = true, allowBack = true }) => {
   return (
     <LinearGradient
       colors={[
@@ -24,9 +25,13 @@ export const LinearBackgroundWrapper: React.FC<
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
-      {!_.isUndefined(headerShown) && headerShown && (
-        <Header headerLeft={<BackButton />} />
-      )}
+      {!_.isUndefined(headerShown) &&
+        headerShown &&
+        (!_.isUndefined(allowBack) && allowBack ? (
+          <Header headerLeft={<BackButton />} />
+        ) : (
+          <Header />
+        ))}
       {children}
     </LinearGradient>
   );
