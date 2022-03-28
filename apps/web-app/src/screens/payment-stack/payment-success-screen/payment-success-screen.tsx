@@ -45,7 +45,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
         <DownloadCard />
-        <TripCard />
+        {/* <TripCard /> */}
       </ScrollView>
     </LinearBackgroundWrapper>
   );
