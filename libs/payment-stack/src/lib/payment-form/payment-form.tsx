@@ -11,6 +11,7 @@ import {
   Strings,
   valueRequired,
   amountValidate,
+  currencyFormat
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -98,6 +99,8 @@ export const PaymentForm: React.FC = () => {
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
+
+  
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -117,7 +120,7 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={selectedAmount.toString()}
+          initialValue={currencyFormat.format(Number(selectedAmount.toString()))}
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           prefixText={Strings.RUPEE_SIGN}

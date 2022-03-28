@@ -8,6 +8,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { ToggleButton } from 'react-native-paper';
+import { Strings, currencyFormat } from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -67,7 +68,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                       optionTextStyle,
                     ]}
                   >
-                    {prefix} {item.dataValue.toString()}
+                    {prefix} {currencyFormat.format(Number(item.dataValue.toString()))}
                   </Text>
                 </View>
                 <View style={styles.tickStyle}>

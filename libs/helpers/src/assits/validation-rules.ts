@@ -83,3 +83,4 @@ export const amountValidate: ValidationRule = (
     return { success: true };
   }
 };
+export const currencyFormat = Intl.NumberFormat("en-US");

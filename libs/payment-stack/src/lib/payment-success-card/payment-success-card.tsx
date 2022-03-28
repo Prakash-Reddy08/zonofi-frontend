@@ -7,7 +7,7 @@ import {
   SVGS,
   ShimmerPlaceHolder,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import { isWeb, Strings, currencyFormat } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -76,10 +76,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                 shimmerStyle={styles.cashShimmerStyle}
               >
                 <GradientText
-                  text={`${Strings.RUPEE_SIGN} ${paymentResponse?.amountPaid}`}
+                  text={`${Strings.RUPEE_SIGN} ${currencyFormat.format(Number(paymentResponse?.amountPaid))}`}
                 >
                   {Strings.RUPEE_SIGN}
-                  {paymentResponse?.amountPaid}
+                  {currencyFormat.format(Number(paymentResponse?.amountPaid))}
                 </GradientText>
               </ShimmerPlaceHolder> 
               {/* )} */}

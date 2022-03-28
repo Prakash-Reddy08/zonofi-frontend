@@ -6,7 +6,7 @@ import {
   GradientText,
   ShimmerPlaceHolder,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { Strings, currencyFormat } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -98,7 +98,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 <GradientText
                   text={
                     Strings.RUPEE_SIGN +
-                    partyAccountData?.data?.outStandingBalance
+                    currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance.toString()))
                   }
                 />
               </ShimmerPlaceHolder>
@@ -178,7 +178,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 >
                   <Text style={styles.outstandingBalanceStyle}>
                     {Strings.RUPEE_SIGN}
-                    {partyAccountData?.data?.outStandingBalance}
+                    {currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance))}
                   </Text>
                 </ShimmerPlaceHolder>
                 <ShimmerPlaceHolder
