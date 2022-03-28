@@ -8,9 +8,14 @@ import {
   useLazyGetInvoiceBySellerQuery,
   InvoiceStatus,
   InvoiceStatusCode,
+  getUserauthState,
+  updatelastViewedNewInvoiceDate,
+  getLastViewedNewInvoiceDate,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
+import { useDispatch } from 'react-redux';
+import { getDaysDifference } from '@zonofi/helpers';
 
 export enum InvoiceListVariants {
   invoice_details = 'invoice_details',
@@ -29,13 +34,59 @@ export interface HeadingTabsProps {
   badge: boolean;
 }
 
-
-
 export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   variant,
   navigateToListItem,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
+
+  const [getNewInvoiceRequest, getNewInvoiceResponse] =
+    useLazyGetInvoiceDetailsBySellerQuery();
+
+  const [latestInvoiceDate, setLatestInvoiceDate] = useState<string>('');
+
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (
+      custInviteData.buyer?.workspaceId &&
+      custInviteData.seller?.workspaceId
+    ) {
+      getNewInvoiceRequest({
+        pageNo: 1,
+        pageSize: 1,
+        invoiceStatus: 'N',
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+      });
+    }
+  }, []);
+
+  const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(store.getState());
+
+  const [canViewNewNotifyTag, setCanViewNewNotifyTag] = useState(true);
+
+  useEffect(() => {
+    if (getNewInvoiceResponse?.isSuccess && getNewInvoiceResponse?.data) {
+      if (!_.isEmpty(getNewInvoiceResponse?.data?.invoices.length)) {
+        const latestInvoiceData = getNewInvoiceResponse?.data?.invoices[0].invoiceDate;
+        setLatestInvoiceDate(latestInvoiceData);
+        if (lastViewdNewInvoiceDate) {
+          const dateDiff = getDaysDifference(latestInvoiceData, lastViewdNewInvoiceDate);
+          if (dateDiff && dateDiff > 1)
+            setCanViewNewNotifyTag(true);
+          else
+            setCanViewNewNotifyTag(false);
+        }
+        else
+          setCanViewNewNotifyTag(true);
+      }
+      else
+        setCanViewNewNotifyTag(false);
+
+    }
+  }, [getNewInvoiceResponse]);
+
   const getTabs = (variant: string) => {
     switch (variant) {
       case InvoiceListVariants.invoice_details:
@@ -100,7 +151,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         return '';
     }
   };
-  
+
   const [type, setType] = useState(getType(variant));
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
     getTabs(variant)
@@ -158,10 +209,11 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
               buyerWorkspaceId: custInviteData.buyer?.workspaceId,
             });
           }
+
         }, [type]);
         useEffect(() => {
           if (!_.isEmpty(sellerData)) {
-              setCanViewData(true);
+            setCanViewData(true);
           }
         }, [sellerData]);
         return {
@@ -211,11 +263,21 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
               sellerWorkspaceId: custInviteData.seller?.workspaceId,
             });
           }
+
+          if (type === InvoiceStatus.new) {
+            setCanViewNewNotifyTag(false);
+            if (latestInvoiceDate) {
+              const dateDiff = getDaysDifference(latestInvoiceDate, lastViewdNewInvoiceDate);
+              if (!lastViewdNewInvoiceDate || (dateDiff && dateDiff > 0)) {
+                dispatch(updatelastViewedNewInvoiceDate(latestInvoiceDate))
+              }
+            }
+          }
         }, [type]);
 
         useEffect(() => {
           if (!_.isEmpty(invoiceData)) {
-              setCanViewData(true);
+            setCanViewData(true);
           }
         }, [invoiceData]);
         return {
@@ -250,7 +312,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
       changeTabs={changeTabs}
       navigateToListItem={(id) => navigateToListItem(id)}
       info={getData(variant)}
-      type ={type}
+      type={type}
+      canViewNewNotifyTag={canViewNewNotifyTag}
     />
   );
 };

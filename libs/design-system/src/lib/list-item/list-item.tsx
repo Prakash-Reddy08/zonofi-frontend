@@ -20,10 +20,10 @@ import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
 export interface ListItemProps {
   canView?: boolean;
-  mainInfo: string;
+  mainInfo: string | undefined;
   amount: string;
-  due: string;
-  extra: string | Number;
+  due: string | undefined;
+  extra: any;
   mainInfoStyle?: StyleProp<TextStyle>;
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;

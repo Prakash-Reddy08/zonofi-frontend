@@ -13,7 +13,7 @@ import {
   FlatList,
   VirtualizedList,
 } from 'react-native';
-import { Strings, formatDate } from '@zonofi/helpers';
+import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
 import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -25,7 +25,7 @@ import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToListItem: (id: string) => void;
-  canView:boolean;
+  canView: boolean;
   headings: {
     tabName: string;
     selected: boolean;
@@ -33,16 +33,17 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-    | {
-        variant: InvoiceListVariants.invoice_details;
-        data: Invoice[] | undefined;
-      }
-    | {
-        variant: InvoiceListVariants.by_seller;
-        data: SellerInvoice[] | undefined;
-      }
-    | { variant: string; data: never[] };
+  | {
+    variant: InvoiceListVariants.invoice_details;
+    data: Invoice[] | undefined;
+  }
+  | {
+    variant: InvoiceListVariants.by_seller;
+    data: SellerInvoice[] | undefined;
+  }
+  | { variant: string; data: never[] };
   type?: string;
+  canViewNewNotifyTag?: boolean
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -52,6 +53,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   info,
   canView,
   type,
+  canViewNewNotifyTag
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
@@ -64,7 +66,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? colors.zonoRed.color2
           : colors.zonoWhite.opacity80,
       }}
-      due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
+      due={formatDueDays(item?.dueDate)}
       extra={getAmountByType(item, type)}
       id={item?.id}
       navigateToListItem={(id) => navigateToListItem(id)}
@@ -78,9 +80,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       mainInfo={item?.sellerWorksapce.spaceName}
       amount={Strings.RUPEE_SIGN + Number(item?.outstandingAmount).toFixed(2)}
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
-      extra={
-        item?.latestDueDate ? `Due ${formatDate(item?.latestDueDate)}` : ''
-      }
+      extra={formatDueDays(item?.latestDueDate)}
       id={item?.sellerWorksapce.id}
       navigateToListItem={(id) => navigateToListItem(id)}
     />
@@ -109,14 +109,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   };
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} />
-      {info.variant === InvoiceListVariants.invoice_details ? (
+      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} canViewNewNotifyTag={canViewNewNotifyTag} />
+      {info.variant === InvoiceListVariants.invoice_details && !_.isUndefined(info.data) ? (
         <FlatList
           showsVerticalScrollIndicator={false}
           scrollEnabled={true}
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
+
         />
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
