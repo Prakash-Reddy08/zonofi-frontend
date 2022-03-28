@@ -1,13 +1,6 @@
 import React from 'react';
-
-import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-
-import { colors, ShimmerPlaceHolder } from '@zonofi/design-system';
-import {
-  BackButton,
-  Header,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { ScrollView, useWindowDimensions } from 'react-native';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   InvoiceListCard,
   InvoiceListVariants,
@@ -17,6 +10,8 @@ import {
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { getCustomerInvite, store } from '@zonofi/store';
+
 export const VendorScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigate = useNavigate();
@@ -28,8 +23,10 @@ export const VendorScreen: React.FC = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
 
+  const custInviteData = getCustomerInvite(store.getState());
+
   return (
-    <LinearBackgroundWrapper>
+    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ""}>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
@@ -39,7 +36,7 @@ export const VendorScreen: React.FC = () => {
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
-          canUpdatePayment  ={true}
+          canUpdatePayment={true}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}
