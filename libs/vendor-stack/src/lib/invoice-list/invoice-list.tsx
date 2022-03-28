@@ -5,8 +5,14 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React, { useState } from 'react';
-import { View, StyleSheet, FlatList } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  View,
+  StyleSheet,
+  Animated,
+  FlatList,
+  VirtualizedList,
+} from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
 import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
@@ -19,6 +25,7 @@ import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToListItem: (id: string) => void;
+  canView:boolean;
   headings: {
     tabName: string;
     selected: boolean;
@@ -44,12 +51,13 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   headings,
   changeTabs,
   info,
-
+  canView,
   type,
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
+      canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
       amount={Strings.RUPEE_SIGN + Number(item?.invoiceAmount).toFixed(2)}
       due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
@@ -62,6 +70,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   //@ts-ignore
   const renderSellerItem = ({ item }) => (
     <ListItem
+      canView={canView}
       mainInfo={item?.sellerWorksapce.spaceName}
       amount={Strings.RUPEE_SIGN + Number(item?.outstandingAmount).toFixed(2)}
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
@@ -97,7 +106,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} />
+      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} />
       {info.variant === InvoiceListVariants.invoice_details ? (
         <FlatList
           showsVerticalScrollIndicator={false}

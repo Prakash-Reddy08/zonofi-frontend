@@ -4,6 +4,7 @@ import {
   ZCard,
   fontConfig,
   GradientText,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -18,6 +19,8 @@ import {
   useLazyGetPatyBookAccountQuery,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export enum CardVariant {
@@ -29,18 +32,20 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
-  canUpdatePayment? : boolean
+  canUpdatePayment?: boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
-  canUpdatePayment
+  canUpdatePayment,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
+  const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] =
+    useLazyGetPatyBookAccountQuery();
 
   useEffect(() => {
     if (partyAccountData) {
@@ -58,36 +63,61 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        PartyAccountBookRequest:{
+        PartyAccountBookRequest: {
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         },
-        canUpdatePayment : canUpdatePayment
+        canUpdatePayment: canUpdatePayment,
       });
     }
   }, [custInviteData]);
 
+  useEffect(() => {
+    if (partyAccountData && partyAccountData.isSuccess) {
+      setCanViewVendorData(true);
+    }
+  }, [partyAccountData]);
   switch (variant) {
     case CardVariant.without_overdue:
       return (
         <View style={styles.container}>
           <ZCard style={styles.cardStyle}>
-            <Text style={styles.outstandingTextStyle}>
-              {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-            </Text>
+            <ShimmerPlaceHolder
+              visible={canViewVendorData}
+              shimmerStyle={styles.cardShimmerStyle}
+            >
+              <Text style={styles.outstandingTextStyle}>
+                {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+              </Text>
+            </ShimmerPlaceHolder>
             <View style={styles.spacingStyle}>
-              <GradientText
-                text={
-                  Strings.RUPEE_SIGN +
-                  partyAccountData?.data?.outStandingBalance
-                }
-              />
+              <ShimmerPlaceHolder
+                visible={canViewVendorData}
+                shimmerStyle={styles.cashShimmerStyle}
+              >
+                <GradientText
+                  text={
+                    Strings.RUPEE_SIGN +
+                    partyAccountData?.data?.outStandingBalance
+                  }
+                />
+              </ShimmerPlaceHolder>
             </View>
-            <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
-            <Text style={styles.messageStyle}>
-              Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
-              with above payment.
-            </Text>
+            <ShimmerPlaceHolder
+              visible={canViewVendorData}
+              shimmerStyle={styles.daysTextShimmerStyle}
+            >
+              <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
+              visible={canViewVendorData}
+              shimmerStyle={styles.textlineShimmerStyle}
+            >
+              <Text style={styles.messageStyle}>
+                Unlock {partyAccountData?.data?.outStandingBalance} coins with
+                above payment.
+              </Text>
+            </ShimmerPlaceHolder>
           </ZCard>
         </View>
       );
@@ -107,7 +137,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   </Text>
                 </View>
               </View>
-              {canViewOverDueSection ? (
+              {canViewOverDueSection && (
                 <View style={styles.columnRight}>
                   <View style={styles.overdueSectionStyle}>
                     <Text style={styles.overDueTextStyle}>
@@ -119,7 +149,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     </Text>
                   </View>
                 </View>
-              ) : null}
+              )}
             </View>
             <Text style={styles.messageStyle}>
               Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
@@ -134,49 +164,79 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
-                <View>
+                <ShimmerPlaceHolder
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.cardShimmerStyle}
+                >
                   <Text style={styles.outstandingTextStyle}>
                     {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
                   </Text>
+                </ShimmerPlaceHolder>
+                <ShimmerPlaceHolder
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.cashShimmerStyle}
+                >
                   <Text style={styles.outstandingBalanceStyle}>
                     {Strings.RUPEE_SIGN}
                     {partyAccountData?.data?.outStandingBalance}
                   </Text>
-                </View>
-                <Text style={styles.messageStyle}>
-                  Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
-                  coins with above payment.
-                </Text>
+                </ShimmerPlaceHolder>
+                <ShimmerPlaceHolder
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.textShimmerStyle}
+                >
+                  <Text style={styles.messageStyle}>
+                    Unlock {Number(partyAccountData?.data?.outStandingBalance)}{' '}
+                    coins with above payment.
+                  </Text>
+                </ShimmerPlaceHolder>
               </View>
               <View style={styles.columnRight}>
-                {canViewOverDueSection ? (
+                {canViewOverDueSection && (
                   <View
                     style={[styles.overdueSectionStyle, { display: 'flex' }]}
                   >
-                    <Text style={styles.overDueTextStyle}>
-                      {Strings.OVERDUE.toLocaleUpperCase()}
-                    </Text>
-                    <Text style={styles.overDueBalanceStyle}>
-                      {Strings.RUPEE_SIGN}
-                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                    </Text>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.subTextShimmerStyle}
+                    >
+                      <Text style={styles.overDueTextStyle}>
+                        {Strings.OVERDUE.toLocaleUpperCase()}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.subOverDueTextShimmerStyle}
+                    >
+                      <Text style={styles.overDueBalanceStyle}>
+                        {Strings.RUPEE_SIGN}
+                        {Number(partyAccountData?.data?.overDueAmount).toFixed(
+                          2
+                        )}
+                      </Text>
+                    </ShimmerPlaceHolder>
                   </View>
-                ) : null}
+                )}
                 <View style={styles.buttonViewStyle}>
-                  <Button
-                    text={Strings.PAY_NOW.toLocaleUpperCase()}
-                    variant={ButtonVariants.gradient_filled_action}
-                    gradientColors={[
-                      colors.teritiaryButtonBackgroundColor.firstcolor,
-                      colors.teritiaryButtonBackgroundColor.secondcolor,
-                    ]}
-                    onPress={() => {
-                      navigateToOutstandingPaymentScreen &&
-                        navigateToOutstandingPaymentScreen();
-                    }}
-                    style={styles.buttonStyle}
-                    fontSize={12}
-                  />
+                  <ShimmerPlaceHolder
+                    visible={canViewVendorData}
+                    shimmerStyle={styles.buttonShimmerStyle}
+                  >
+                    <Button
+                      text={Strings.PAY_NOW.toLocaleUpperCase()}
+                      variant={ButtonVariants.gradient_filled_action}
+                      gradientColors={[
+                        colors.teritiaryButtonBackgroundColor.firstcolor,
+                        colors.teritiaryButtonBackgroundColor.secondcolor,
+                      ]}
+                      onPress={() => {
+                        navigateToOutstandingPaymentScreen &&
+                          navigateToOutstandingPaymentScreen();
+                      }}
+                      style={styles.buttonStyle}
+                      fontSize={12}
+                    />
+                  </ShimmerPlaceHolder>
                 </View>
               </View>
             </View>
@@ -260,4 +320,54 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   overdueSectionStyle: { paddingVertical: hp('2%') },
+  cardShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1.5%'),
+    marginBottom: hp(2),
+    width: wp('45%'),
+  },
+  cashShimmerStyle: {
+    borderRadius: 10,
+    height: hp('3.5%'),
+    marginBottom: hp(3.5),
+    width: wp('30%'),
+  },
+  textShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(1.5),
+    width: wp('47%'),
+  },
+  subTextShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 10,
+    width: wp('15%'),
+    alignSelf: 'flex-end',
+  },
+  subOverDueTextShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('10%'),
+    alignSelf: 'flex-end',
+  },
+  buttonShimmerStyle: {
+    borderRadius: 10,
+    height: hp('7%'),
+    marginBottom: 5,
+    width: wp('30%'),
+  },
+  daysTextShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(3),
+    width: wp('35%'),
+  },
+  textlineShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: hp(2),
+    width: wp('75%'),
+  },
 });

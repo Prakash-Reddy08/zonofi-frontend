@@ -23,6 +23,7 @@ import {
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -45,8 +46,10 @@ export const VendorScreen: React.FC = () => {
     return false;
   }
 
+  const custInviteData = getCustomerInvite(store.getState());
+
   return (
-    <LinearBackgroundWrapper>
+    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ""}>
       <View style={{ height: hp(90) }}>
         <ScrollView
           contentContainerStyle={{ alignItems: 'center' }}
@@ -71,6 +74,22 @@ export const VendorScreen: React.FC = () => {
           />
         </ScrollView>
       </View>
+      {/* <ScrollView
+        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        showsVerticalScrollIndicator={false}
+      >
+        <VendorInfoCard />
+        <OutstandingPaymentCard
+          navigateToOutstandingPaymentScreen={() => {
+            navigateToOutstandingPaymentScreen();
+          }}
+          canUpdatePayment={true}
+        />
+        <InvoiceListCard
+          variant={InvoiceListVariants.invoice_details}
+          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
+        />
+      </ScrollView> */}
     </LinearBackgroundWrapper>
   );
 };

@@ -31,7 +31,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const goBack = () => navigate(-1);
 
   return (
-    <LinearBackgroundWrapper>
+    <LinearBackgroundWrapper allowBack={false}>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >

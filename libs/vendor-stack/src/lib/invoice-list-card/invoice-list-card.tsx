@@ -132,6 +132,9 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
     getTabs(variant)
   );
+  const [canViewData, setCanViewData] =
+  useState(false);
+  // const [invoiceData, setInvoiceData] = useState<Invoice[]>();
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
   const [getInvoiceRequest, getInvoiceResponse] =
     useLazyGetInvoiceDetailsBySellerQuery();
@@ -165,6 +168,18 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
     const invoiceGroup = invoiceData.find((value) => value.type === type);
     return invoiceGroup?.invoiceData;
   };
+  useEffect(() => {
+    if (!_.isEmpty(getInvoiceData(type))) {
+        setTimeout(() => {
+          setCanViewData(true);
+        }, 2000);
+    }
+  }, [invoiceData]);
+
+  useEffect(() => {
+    setCanViewData(false)
+  }, [type])
+  
 
   const getData = (variant: string) => {
     switch (variant) {
@@ -216,6 +231,11 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
             });
           }
         }, [type]);
+        useEffect(() => {
+          if (!_.isEmpty(sellerData)) {
+              setCanViewData(true);
+          }
+        }, [sellerData]);
         return {
           variant: variant,
           data: sellerData,
@@ -223,6 +243,29 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
       }
 
       case InvoiceListVariants.invoice_details: {
+        // useEffect(() => {
+        //   if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
+        //     setInvoiceData(getInvoiceResponse?.data?.invoices);
+        //   }
+        // }, [getInvoiceResponse]);
+
+        // useEffect(() => {
+        //   if (
+        //     type &&
+        //     custInviteData.buyer?.workspaceId &&
+        //     custInviteData.seller?.workspaceId
+        //   ) {
+        //     getInvoiceRequest({
+        //       pageNo: 1,
+        //       pageSize: 20,
+        //       invoiceStatus: getStatusByType(type),
+        //       buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        //       sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        //     });
+        //   }
+        // }, [type]);
+
+        
         return {
           variant: variant,
           data: getInvoiceData(type),
@@ -350,6 +393,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   return (
     <InvoiceList
+      canView={canViewData}
       headings={headings}
       changeTabs={changeTabs}
       navigateToListItem={(id) => navigateToListItem(id)}
