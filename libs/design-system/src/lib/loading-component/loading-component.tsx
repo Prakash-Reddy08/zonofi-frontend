@@ -7,27 +7,26 @@ import {
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { Blur } from '../blur/blur';
-// import { BlurView } from 'expo-blur';
-import { Card, CustomCard } from '@tsamantanis/react-glassmorphism';
-// import { BlurView } from '@react-native-community/blur';
 
 /* eslint-disable-next-line */
 export interface LoadingComponentProps {
   isVisible: boolean;
+  text: string;
 }
 
 export const LoadingComponent: React.FC<LoadingComponentProps> = ({
   isVisible,
+  text,
 }) => {
   return (
     <Modal visible={isVisible} animationType={'none'} transparent={true}>
-      <View style={styles.container}>
-        <Blur>
+      <Blur>
+        <View style={styles.container}>
           <View style={styles.msgContainer}>
-            <Text style={styles.msg}> Loading... </Text>
+            <Text style={styles.msg}>{text}</Text>
           </View>
-        </Blur>
-      </View>
+        </View>
+      </Blur>
     </Modal>
   );
 };
@@ -36,20 +35,14 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     margin: 0,
-  },
-  absolute: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
+    height: hp(98),
+    justifyContent: 'flex-end',
   },
   msgContainer: {
-    justifyContent: 'flex-end',
-    height: hp(90),
+    backgroundColor: '#193040',
+    paddingHorizontal: wp(2),
   },
   msg: {
-    backgroundColor: '#193040',
     lineHeight: hp(7),
     fontSize: 24,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
