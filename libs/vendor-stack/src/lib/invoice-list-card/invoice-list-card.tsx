@@ -374,7 +374,6 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   }, [invoiceData, paidPageNumber, unpaidPageNumber, newPageNumber, type]);
 
   useEffect(() => {
-    // setCanViewData(false);
     if (type === InvoiceStatus.new) {
       setCanViewNewNotifyTag(false);
       if (latestInvoiceDate) {
