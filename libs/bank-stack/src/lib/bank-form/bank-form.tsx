@@ -57,7 +57,7 @@ export const BankForm: React.FC<BankFormProps> = ({
 
   useEffect(() => {
     if (accountNumberCopy) {
-      if (accountNumberCopy == accountNumber)
+      if (accountNumberCopy === accountNumber)
         setAreAccountNumbersEqual(true);
       else
         setAreAccountNumbersEqual(false);

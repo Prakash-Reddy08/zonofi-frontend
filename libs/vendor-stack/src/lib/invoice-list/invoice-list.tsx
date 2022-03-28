@@ -110,7 +110,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} canViewNewNotifyTag={canViewNewNotifyTag} />
-      {info.variant === InvoiceListVariants.invoice_details ? (
+      {info.variant === InvoiceListVariants.invoice_details && !_.isUndefined(info.data) ? (
         <FlatList
           showsVerticalScrollIndicator={false}
           scrollEnabled={true}

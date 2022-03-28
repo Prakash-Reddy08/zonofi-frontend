@@ -85,7 +85,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                   >
                     {value.tabName.toLocaleUpperCase()}
                   </Text>
-                 {canViewNewNotifyTag ? <View style={styles.circle} />  : null } 
+                 {canViewNewNotifyTag && <View style={styles.circle} />} 
                 </View>
               ) : (
                 <Text

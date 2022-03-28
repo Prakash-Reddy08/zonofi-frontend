@@ -10,6 +10,7 @@ import {
   InvoiceStatusCode,
   getUserauthState,
   updatelastViewedNewInvoiceDate,
+  getLastViewedNewInvoiceDate,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
@@ -61,9 +62,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
     }
   }, []);
 
-  const lastViewdNewInvoiceDate = getUserauthState(
-    store.getState()
-  ).lastViewedNewInvoiceDate;
+  const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(store.getState());
 
   const [canViewNewNotifyTag, setCanViewNewNotifyTag] = useState(true);
 
