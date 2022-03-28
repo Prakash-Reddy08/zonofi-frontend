@@ -297,7 +297,7 @@ const styles = StyleSheet.create({
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),
-    
+    marginTop:hp('10%')
   },
   sectionStyle: {
     flexDirection: 'row',
