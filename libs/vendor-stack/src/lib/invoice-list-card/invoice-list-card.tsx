@@ -105,8 +105,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const [headings, setHeadings] = useState<HeadingTabsProps[]>(
     getTabs(variant)
   );
-  const [canViewData, setCanViewData] =
-  useState(false);
+  const [canViewData, setCanViewData] = useState(false);
   const [invoiceData, setInvoiceData] = useState<Invoice[]>();
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
 
@@ -235,6 +234,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const tabs = [...headings];
   const changeTabs = (selectedValue: string) => {
     setType(selectedValue);
+    setCanViewData(false)
     tabs?.map((value) => {
       value.tabName === selectedValue
         ? (value.selected = true)
