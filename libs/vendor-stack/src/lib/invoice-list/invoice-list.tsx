@@ -33,17 +33,20 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-  | {
-    variant: InvoiceListVariants.invoice_details;
-    data: Invoice[] | undefined;
-  }
-  | {
-    variant: InvoiceListVariants.by_seller;
-    data: SellerInvoice[] | undefined;
-  }
-  | { variant: string; data: never[] };
+    | {
+        variant: InvoiceListVariants.invoice_details;
+        data: Invoice[] | undefined;
+      }
+    | {
+        variant: InvoiceListVariants.by_seller;
+        data: SellerInvoice[] | undefined;
+      }
+    | { variant: string; data: never[] };
+  pageNo?: number;
   type?: string;
-  canViewNewNotifyTag?: boolean
+  canViewNewNotifyTag?: boolean;
+  extraLoading: boolean;
+  viewHeadingTabs: boolean
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -53,7 +56,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   info,
   canView,
   type,
-  canViewNewNotifyTag
+  canViewNewNotifyTag,
+  extraLoading,
+  viewHeadingTabs
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
@@ -107,18 +112,41 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
     return amountToDisplay;
   };
+
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} canViewNewNotifyTag={canViewNewNotifyTag} />
-      {info.variant === InvoiceListVariants.invoice_details && !_.isUndefined(info.data) ? (
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          scrollEnabled={true}
-          data={info.data}
-          renderItem={renderInvoiceItem}
-          keyExtractor={(item) => item.id}
-
-        />
+      <HeadingTabs
+        headings={headings}
+        switchTabs={changeTabs}
+        canViewTab={viewHeadingTabs}
+        canViewNewNotifyTag={canViewNewNotifyTag}
+      />
+      {info.variant === InvoiceListVariants.invoice_details &&
+      !_.isUndefined(info.data) ? (
+        <React.Fragment>
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderInvoiceItem}
+            keyExtractor={(item) => item.id}
+            initialNumToRender={20}
+            maxToRenderPerBatch={20}
+            keyboardShouldPersistTaps="always"
+            numColumns={1}
+          />
+          {extraLoading && (
+            <ListItem
+              canView={false}
+              amount={'1'}
+              due={''}
+              extra={''}
+              id={''}
+              mainInfo={''}
+              navigateToListItem={() => {}}
+            />
+          )}
+        </React.Fragment>
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
@@ -145,6 +173,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
+    // height:hp(40)
   },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },

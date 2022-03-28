@@ -91,7 +91,7 @@ export interface InvoiceBysellerRequest {
   sortDirection?: string;
   startDate?: string;
   endDate?: string;
-  invoiceStatus: string;
+  invoiceStatus?: string;
 }
 
 export interface Invoice {
@@ -112,6 +112,7 @@ export interface Invoice {
   workspaceId: string;
   inviteId: string;
   linkedWorkspacesId: string;
+  invoiceStatus: string;
 }
 
 export interface ListInvoices {
@@ -150,7 +151,7 @@ export interface InvoiceResponse {
 }
 
 export interface SellerInvoiceRequest {
-  buyerWorkspaceId: string;
+  buyerWorkspaceId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
