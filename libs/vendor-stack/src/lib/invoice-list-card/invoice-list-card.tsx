@@ -84,6 +84,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const [unpaidPageNumber, setUnpaidPageNumber] = useState(1);
   const [paidPageNumber, setPaidPageNumber] = useState(1);
   const [newPageNumber, setNewPageNumber] = useState(1);
+  const [extraLoading, setExtraLoading] = useState(false);
+  const [viewHeadingTabs, setViewHeadingTabs] = useState(false);
 
   const getTabs = (variant: string) => {
     switch (variant) {
@@ -253,50 +255,6 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
       }
 
       case InvoiceListVariants.invoice_details: {
-        // useEffect(() => {
-        //   if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
-        //     setInvoiceData(getInvoiceResponse?.data?.invoices);
-        //   }
-        // }, [getInvoiceResponse]);
-
-        // useEffect(() => {
-        //   if (
-        //     type &&
-        //     custInviteData.buyer?.workspaceId &&
-        //     custInviteData.seller?.workspaceId
-        //   ) {
-        //     getInvoiceRequest({
-        //       pageNo: 1,
-        //       pageSize: 20,
-        //       invoiceStatus: getStatusByType(type),
-        //       buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        //       sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        //     });
-        //   }
-        // }, [type]);
-
-        // useEffect(() => {
-        //   if (
-        //     type &&
-        //     custInviteData.buyer?.workspaceId &&
-        //     custInviteData.seller?.workspaceId
-        //   ) {
-        //     getInvoiceRequest({
-        //       pageNo: 1,
-        //       pageSize: 20,
-        //       invoiceStatus: getStatusByType(type),
-        //       buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        //       sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        //     });
-        //   }
-
-        // }, [type]);
-
-        // useEffect(() => {
-        //   if (!_.isEmpty(invoiceData)) {
-        //     setCanViewData(true);
-        //   }
-        // }, [invoiceData]);
         return {
           variant: variant,
           data: getInvoiceData(type),
@@ -349,6 +307,12 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
     }
   };
 
+  useEffect(() => {
+    setTimeout(() => {
+      setViewHeadingTabs(true);
+    }, 1500);
+  }, []);
+
   const getPageNo = (type: string) => {
     let pageNo;
     switch (type) {
@@ -362,6 +326,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         pageNo = newPageNumber;
         break;
       default:
+        pageNo = 1;
         break;
     }
     return pageNo;
@@ -401,15 +366,15 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   }, [getNewInvoiceResponse]);
 
   useEffect(() => {
-    if (!_.isEmpty(getInvoiceData(type))) {
+    if (!_.isEmpty(getInvoiceData(type)) || getPageNo(type) > 1) {
       setTimeout(() => {
         setCanViewData(true);
       }, 2000);
     }
-  }, [invoiceData]);
+  }, [invoiceData, paidPageNumber, unpaidPageNumber, newPageNumber, type]);
 
   useEffect(() => {
-    setCanViewData(false);
+    // setCanViewData(false);
     if (type === InvoiceStatus.new) {
       setCanViewNewNotifyTag(false);
       if (latestInvoiceDate) {
@@ -447,6 +412,16 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   }, [isScrolled]);
 
   useEffect(() => {
+    if (getPageNo(type) > 1) {
+      if (getInvoiceResponse.isFetching) {
+        setExtraLoading(true);
+      } else {
+        setExtraLoading(false);
+      }
+    }
+  }, [paidPageNumber, unpaidPageNumber, newPageNumber, getInvoiceResponse]);
+
+  useEffect(() => {
     if (getPageNo(type) === 1) {
       getInvoiceRequest({
         pageNo: getPageNo(type),
@@ -471,11 +446,13 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   return (
     <InvoiceList
       canView={canViewData}
+      viewHeadingTabs={viewHeadingTabs}
       headings={headings}
       changeTabs={changeTabs}
       navigateToListItem={(id) => navigateToListItem(id)}
       info={getData(variant)}
       type={type}
+      extraLoading={extraLoading}
       canViewNewNotifyTag={canViewNewNotifyTag}
     />
   );
