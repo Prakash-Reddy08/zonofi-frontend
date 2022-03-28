@@ -141,4 +141,9 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
+export const getBuyerWorkspaceId = createSelector(
+  getUserauthState,
+  (state) => state.userData.workspace.id
+)
+
 export const getOtp = createSelector(getUserauthState, (state) => state.otp);
