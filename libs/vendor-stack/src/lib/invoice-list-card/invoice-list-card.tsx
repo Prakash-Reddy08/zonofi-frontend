@@ -68,7 +68,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   useEffect(() => {
     if (getNewInvoiceResponse?.isSuccess && getNewInvoiceResponse?.data) {
-      if (getNewInvoiceResponse?.data?.invoices.length > 0) {
+      if (!_.isEmpty(getNewInvoiceResponse?.data?.invoices.length)) {
         const latestInvoiceData = getNewInvoiceResponse?.data?.invoices[0].invoiceDate;
         setLatestInvoiceDate(latestInvoiceData);
         if (lastViewdNewInvoiceDate) {
