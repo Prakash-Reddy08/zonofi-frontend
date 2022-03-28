@@ -6,17 +6,19 @@ import {
   PartyAccountBookRequest,
   PartyAccountBookResponse,
   InvoiceResponse,
+  SellerInvoiceRequest,
+  SellerInvoiceResponse,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     getPatyBookAccount: builder.query<
       PartyAccountBookResponse,
-      PartyAccountBookRequest
+      {PartyAccountBookRequest : PartyAccountBookRequest, canUpdatePayment?: boolean}
     >({
-      query: (PartyAccountBookRequest: PartyAccountBookRequest) => ({
+      query: (arg) => ({
         url: `invoiceservice/partyAccountBook/balanceBySeller`,
-        params: PartyAccountBookRequest,
+        params: arg.PartyAccountBookRequest,
         method: 'GET',
       }),
       providesTags: ['PartyAccountBook'],
@@ -40,6 +42,16 @@ export const invoiceApi = zonoApi.injectEndpoints({
       query: (invoiceId) => `invoiceservice/invoice/${invoiceId}`,
       providesTags: ['Invoice'],
     }),
+    getInvoiceBySeller: builder.query<
+      SellerInvoiceResponse,
+      SellerInvoiceRequest
+    >({
+      query: (SellerInvoiceRequest: SellerInvoiceRequest) => ({
+        url: `invoiceservice/invoice/balanceSellerwise`,
+        params: SellerInvoiceRequest,
+        method: 'GET',
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -50,5 +62,6 @@ export const {
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetInvoiceDetailsBySellerQuery,
   useLazyGetInvoiceDetailsBySellerQuery,
-  useLazyGetInvoiceByIdQuery
+  useLazyGetInvoiceByIdQuery,
+  useLazyGetInvoiceBySellerQuery,
 } = invoiceApi;

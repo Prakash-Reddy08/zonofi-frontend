@@ -8,53 +8,97 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Button,
   StyleProp,
   TextStyle,
 } from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
+import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
 /* eslint-disable-next-line */
+
 export interface ListItemProps {
-  date: string;
+  canView?: boolean;
+  mainInfo: string | undefined;
   amount: string;
-  due: string;
-  zcoins: string;
-  dateStyle?: StyleProp<TextStyle>;
+  due: string | undefined;
+  extra: any;
+  mainInfoStyle?: StyleProp<TextStyle>;
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;
-  zcoinsStyle?: StyleProp<TextStyle>;
-  invoiceId: string;
-  navigateToInvoiceScreen: (invoiceId: string) => void;
+  extraStyle?: StyleProp<TextStyle>;
+  id: string;
+  navigateToListItem: (id: string) => void;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
-  date,
+  canView,
+  mainInfo,
   amount,
   due,
-  zcoins,
-  dateStyle,
+  extra,
+  mainInfoStyle,
   amountStyle,
   dueStyle,
-  zcoinsStyle,
-  invoiceId,
-  navigateToInvoiceScreen,
+  extraStyle,
+  id,
+  navigateToListItem,
 }) => {
   return (
     <>
       <TouchableOpacity
-        onPress={() => navigateToInvoiceScreen(invoiceId)}
+        onPress={() => navigateToListItem(id)}
         style={styles.itemStyle}
       >
         <View>
-          <Text style={[styles.dateStyle, dateStyle]}>{date}</Text>
-          <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('15%'),
+            }}
+          >
+            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('25%'),
+            }}
+          >
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          </ShimmerPlaceHolder>
         </View>
         <View>
-          <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-          <Text style={[styles.zcoinsStyle, zcoinsStyle]}>{zcoins}</Text>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('15%'),
+            }}
+          >
+            <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+          </ShimmerPlaceHolder>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('10%'),
+              alignSelf:'flex-end'
+            }}
+          >
+            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+          </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
@@ -68,7 +112,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('1%'),
     justifyContent: 'space-between',
   },
-  dateStyle: {
+  mainInfoStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 16,
@@ -89,7 +133,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.opacity80,
     textAlign: 'right',
   },
-  zcoinsStyle: {
+  extraStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
@@ -101,6 +145,30 @@ const styles = StyleSheet.create({
     width: '100%',
     marginVertical: hp('1%'),
     height: 1,
+  },
+  mainInfoshimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('15%'),
+  },
+  listShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('15%'),
+  },
+  dueShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('25%'),
+  },
+  extrahimmerStyle: {
+    borderRadius: 10,
+    height: hp('1%'),
+    marginBottom: 5,
+    width: wp('10%'),
   },
 });
 

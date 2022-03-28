@@ -3,11 +3,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { ButtonVariants, Button } from '../button/button';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  useWindowDimensions,
+} from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
+import { ShimmerPlaceHolder } from '@zonofi/design-system';
 import { isWeb } from '@zonofi/helpers';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -17,57 +24,84 @@ export interface HeadingTabsProps {
     badge?: boolean;
   }[];
   switchTabs: (selectedValue: string) => void;
+  canViewTab?: boolean;
+  canViewNewNotifyTag?:boolean;
 }
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
+  canViewTab,
+  canViewNewNotifyTag
 }) => {
+  const { width } = useWindowDimensions();
   return (
     <View style={styles.headingStyle}>
       {headings.map((value, index) => {
         return (
-          <TouchableOpacity
-            onPress={() => switchTabs(value.tabName)}
-            key={index}
+          <ShimmerPlaceHolder
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1.5%'),
+              margin: hp('2%'),
+              width: wp('12%'),
+            }}
+            visible={canViewTab}
           >
-            {value.selected ? (
-              <Text
-                style={[
-                  styles.headingTextStyle,
-                  styles.headingTextWeb,
-                  styles.headingSelected,
-                  isWeb() && { lineHeight: hp('5%') },
-                ]}
-              >
-                {value.tabName.toLocaleUpperCase()}
-              </Text>
-            ) : value.badge ? (
-              <View style={styles.tabStyle}>
+            <TouchableOpacity
+              onPress={() => switchTabs(value.tabName)}
+              key={index}
+            >
+              {value.selected ? (
                 <Text
                   style={[
                     styles.headingTextStyle,
-                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                    styles.headingTextWeb,
+                    styles.headingSelected,
+                    isWeb() && { lineHeight: hp('5%') },
+                    {
+                      width: width / (headings.length + 1),
+                    },
                   ]}
                 >
                   {value.tabName.toLocaleUpperCase()}
                 </Text>
-                <View style={styles.circle} />
-              </View>
-            ) : (
-              <Text
-                style={[
-                  styles.headingTextStyle,
-                  isWeb() ? styles.headingTextWeb : styles.headingTextNative,
-                  {
-                    width: wp('21%'),
-                  },
-                ]}
-              >
-                {value.tabName.toLocaleUpperCase()}
-              </Text>
-            )}
-          </TouchableOpacity>
+              ) : value.badge ? (
+                <View
+                  style={[
+                    styles.tabStyle,
+                    {
+                      width: width / (headings.length + 1),
+                    },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.headingTextStyle,
+                      isWeb()
+                        ? styles.headingTextWeb
+                        : styles.headingTextNative,
+                    ]}
+                  >
+                    {value.tabName.toLocaleUpperCase()}
+                  </Text>
+                 {canViewNewNotifyTag && <View style={styles.circle} />} 
+                </View>
+              ) : (
+                <Text
+                  style={[
+                    styles.headingTextStyle,
+                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
+                    {
+                      width: width / (headings.length + 1),
+                    },
+                  ]}
+                >
+                  {value.tabName.toLocaleUpperCase()}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </ShimmerPlaceHolder>
         );
       })}
     </View>
@@ -104,7 +138,6 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     textAlign: 'center',
     lineHeight: hp('4%'),
-    width: wp('21%'),
   },
   circle: {
     backgroundColor: 'red',
@@ -118,7 +151,12 @@ const styles = StyleSheet.create({
   tabStyle: {
     flexDirection: 'row',
     justifyContent: 'center',
-    width: wp('21%'),
+  },
+  headerShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1.5%'),
+    margin: hp('2%'),
+    width: wp('12%'),
   },
 });
 

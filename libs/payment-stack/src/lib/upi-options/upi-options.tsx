@@ -46,7 +46,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   };
   useEffect(() => {
     if (
-      !createPaymentesponse.isUninitialized &&
       createPaymentesponse.isSuccess &&
       createPaymentesponse?.data
     ) {

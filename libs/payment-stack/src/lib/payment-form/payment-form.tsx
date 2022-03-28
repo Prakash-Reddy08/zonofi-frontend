@@ -1,13 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import {
   colors,
+  FloatingLabelInput,
   fontConfig,
   GradientText,
-  LabelInputVariants,
   OptionsButton,
-  ZlabelInput,
 } from '@zonofi/design-system';
-import { InputKeyboardType, Strings, isWeb } from '@zonofi/helpers';
+import {
+  InputKeyboardType,
+  Strings,
+  valueRequired,
+  amountValidate,
+} from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -15,12 +19,14 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
+  getPaymentState,
   store,
-  updatePaymentDetails,
+  updatePayableAmount,
   useLazyGetPatyBookAccountQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 interface PaymentFormData {
@@ -30,10 +36,13 @@ interface PaymentFormData {
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
-  const [selectedAmount, setSelectedAmount] = useState('');
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
+  const paymentData = getPaymentState(store.getState());
+  const [selectedAmount, setSelectedAmount] = useState(
+    paymentData.paymentDetails?.amountToPay
+  );
   const dispatch = useDispatch();
 
   const [getPartyAccountData, partyAccountData] =
@@ -45,11 +54,14 @@ export const PaymentForm: React.FC = () => {
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-        sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        PartyAccountBookRequest: {
+          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+          sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        },
+        canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);
+  }, [custInviteData]);    
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
@@ -61,28 +73,18 @@ export const PaymentForm: React.FC = () => {
   }, [custInviteData.seller?.workspaceId]);
 
   useEffect(() => {
-    if (selectedAmount) {
-      if (custInviteData.seller && custInviteData.buyer) {
-        dispatch(
-          updatePaymentDetails({
-            amountToPay: Number(Number(selectedAmount).toFixed(2)),
-            sellerDetails: {
-              id: custInviteData.seller.workspaceId,
-              name: custInviteData.seller.name,
-            },
-            buyerDetails: {
-              id: custInviteData?.buyer?.workspaceId,
-              name: custInviteData?.buyer?.name,
-            },
-            inviteId: custInviteData?.inviteId,
-          })
-        );
-      }
+    if (!_.isUndefined(selectedAmount)) {
+      dispatch(
+        updatePayableAmount({
+          amountToPay: selectedAmount,
+          canPay: true,
+        })
+      );
     }
   }, [selectedAmount]);
 
   useEffect(() => {
-    if (!partyAccountData.isUninitialized && partyAccountData.isSuccess) {
+    if (partyAccountData.isSuccess && partyAccountData.data) {
       const paymentData: PaymentFormData[] = [
         {
           headerText: Strings.OVERDUE_AMOUNT,
@@ -94,10 +96,8 @@ export const PaymentForm: React.FC = () => {
         },
       ];
       setpaymentFormData(paymentData);
-      setSelectedAmount(paymentData[0].dataValue?.toString());
     }
   }, [partyAccountData]);
-
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -110,38 +110,20 @@ export const PaymentForm: React.FC = () => {
             optionWidth={wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
-            style={[styles.optionButtonStyle,{borderColor: colors.containerColor.color}]}
-            optionStyle={[styles.oStyle,{borderColor: colors.containerColor.color}]}
+            optionStyle={[styles.optionStyle]}
             optionHeight={hp('8%')}
           />
         </View>
-        <ZlabelInput
-          variant={LabelInputVariants.label_inside}
-          actionText={''}
-          labelText={'Enter Payable Amount'}
-          initialValue={selectedAmount}
-          validationRules={[]}
+        <FloatingLabelInput
+          mode={'flat'}
+          label={'Enter Payable Amount'}
+          initialValue={selectedAmount.toString()}
+          outlineColor={''}
+          validationRules={[valueRequired, amountValidate]}
           prefixText={Strings.RUPEE_SIGN}
-          labelTextStyle={styles.labelStyle}
-          inputStyle={{
-            fontSize: 16,
-            lineHeight: 16,
-            color: colors.zonoWhite.color,
-          }}
-          prefixTextStyle={{
-            fontSize: 16,
-            lineHeight: 16,
-            color: colors.zonoWhite.color,
-            margin: 0,
-          }}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(event.toString());
-          }}
-          style={{
-            borderColor: colors.containerColor.color,
-            alignSelf: 'center',
-            width: wp('90%'),
+            setSelectedAmount(Number(event));
           }}
         />
       </View>
@@ -167,7 +149,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.labelColor.grey,
   },
-
   viewStyle: {
     flex: 1,
     flexDirection: 'column',
@@ -178,17 +159,26 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingBottom: hp('1%'),
   },
-
   optionButtonStyle: {
     paddingVertical: hp('1%'),
     justifyContent: 'center',
     alignContent: 'flex-start',
     alignItems: 'center',
   },
-  oStyle: {
-    borderColor: colors.containerColor.color,
-    borderRadius: 10,
+  optionStyle: {
+    alignItems: 'flex-start',
+    paddingHorizontal: wp('2%'),
+  },
+  buttonStyle: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    marginBottom: hp('2%'),
+    marginTop: hp('18%'),
+    width: wp('95%'),
     alignSelf: 'center',
+  },
+  buttonTextStyle: {
+    fontSize: 18,
   },
 });
 

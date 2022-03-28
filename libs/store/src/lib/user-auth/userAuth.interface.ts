@@ -16,28 +16,25 @@ export interface UserAuthResponse {
   registeredOn: string;
   address?: string;
   userType: string;
-  token: string;
-  refreshToken: string;
-  isVerified: boolean;
-  integrationToken?: string;
-  workspaceExists: boolean;
-  workspace: Workspace;
+  workspace?: Workspace;
 }
+
 export interface Workspace {
   id: string;
   spaceName: string;
-  location?: string;
-  address?: string;
+  location: number[];
+  address?: any;
   userId: string;
-  createdDate: string;
-  updatedDate: string;
-  updatedBy?: string;
-  profilePic?: string;
+  createdDate: Date;
+  updatedDate: Date;
+  updatedBy?: any;
+  profilePic?: any;
   timeZone: string;
   defaultCurrencyCode: string;
-  isoLanguageCode?: string;
+  isoLanguageCode?: any;
   isoCountryCode: string;
 }
+
 
 
 export interface SendOtpResponse {

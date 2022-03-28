@@ -1,22 +1,31 @@
-import React from 'react';
-
-import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import {
+  ScrollView,
+  useWindowDimensions,
+  StyleSheet,
+  View,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
 
 import { colors } from '@zonofi/design-system';
 import {
-  InvoiceList,
+  BackButton,
+  Header,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
+import {
+  InvoiceListCard,
+  InvoiceListVariants,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import LinearGradient from 'react-native-linear-gradient';
-
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
 import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
-  const { width } = useWindowDimensions();
   const navigate = useNavigate();
   const customerInviteData = getCustomerInvite(store.getState());
 
@@ -26,15 +35,49 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  function handleInfinityScroll(
+    event: NativeSyntheticEvent<NativeScrollEvent>
+  ) {
+    let mHeight = event.nativeEvent.layoutMeasurement.height;
+    let cSize = event.nativeEvent.contentSize.height;
+    let Y = event.nativeEvent.contentOffset.y;
+    if (Math.ceil(mHeight + Y) >= cSize) return true;
+    return false;
+  }
+
+  const custInviteData = getCustomerInvite(store.getState());
+
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-    >
-      <ScrollView
+    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ""}>
+      <View style={{ height: hp(90) }}>
+        <ScrollView
+          contentContainerStyle={{ alignItems: 'center' }}
+          scrollEventThrottle={16}
+          onScroll={(event) => {
+            setIsScrolled(handleInfinityScroll(event));
+          }}
+        >
+          <VendorInfoCard />
+          <OutstandingPaymentCard
+            navigateToOutstandingPaymentScreen={() => {
+              navigateToOutstandingPaymentScreen();
+            }}
+            canUpdatePayment={true}
+          />
+          <InvoiceListCard
+            variant={InvoiceListVariants.invoice_details}
+            isScrolled={isScrolled}
+            navigateToListItem={(invoiceId) =>
+              navigateToInvoiceScreen(invoiceId)
+            }
+          />
+        </ScrollView>
+      </View>
+      {/* <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        showsVerticalScrollIndicator={false}
       >
         <VendorInfoCard 
         sellerWorkspaceId={customerInviteData.seller?.workspaceId}
@@ -43,17 +86,13 @@ export const VendorScreen: React.FC = () => {
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
-          buyerWorkspaceId={customerInviteData.buyer?.workspaceId}
-          sellerWorkspaceId={customerInviteData.seller?.workspaceId}
+          canUpdatePayment={true}
         />
-        <InvoiceList
-          navigateToInvoiceScreen={(invoiceId) => {
-            navigateToInvoiceScreen(invoiceId);
-          }}
-          buyerWorkspaceId={customerInviteData.buyer?.workspaceId}
-          sellerWorkspaceId={customerInviteData.seller?.workspaceId}
+        <InvoiceListCard
+          variant={InvoiceListVariants.invoice_details}
+          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
         />
-      </ScrollView>
-    </LinearGradient>
+      </ScrollView> */}
+    </LinearBackgroundWrapper>
   );
 };

@@ -158,7 +158,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         style={{width:wp('90%'),
         alignItems:'center',
         alignContent:'center',
-      marginTop:hp('6%')}}
+      // marginTop:hp('6%')
+    }}
       />
     </View>
   );
@@ -175,7 +176,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   buttonContainer: {
-    marginBottom: hp('7%'),
+    marginBottom: hp('0%'),
     color: colors.containerColor.color,
   },
   prefixTextStlye: { color: colors.zonoWhite.color },

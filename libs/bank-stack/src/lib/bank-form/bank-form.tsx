@@ -4,8 +4,9 @@ import {
   fontConfig,
   Button,
   ButtonVariants,
+  ToastComponent,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { ErrorVariants, Strings } from '@zonofi/helpers';
 import {
   BankAccount,
   CreateBankAccountResponse,
@@ -21,12 +22,22 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
+import {
+  bankAccountNumberValidate,
+  valueRequired,
+  InputKeyboardType,
+  bankIFSCValidate,
+  UPIValidate,
+} from '@zonofi/helpers';
 /* eslint-disable-next-line */
-export interface BankFormProps {}
+export interface BankFormProps {
+  navigateToBankUPISuccessScreen: () => void;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const BankForm: React.FC<BankFormProps> = ({}) => {
+export const BankForm: React.FC<BankFormProps> = ({
+  navigateToBankUPISuccessScreen,
+}) => {
   const [accountNumber, setAccountNumber] = useState('');
   const [IFSCCode, setIFSCCode] = useState('');
   const [accountNumberCopy, setAccountNumberCopy] = useState('');
@@ -34,15 +45,22 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
     useCreateBankAccountMutation();
   const [areAccountNumbersEqual, setAreAccountNumbersEqual] = useState(false);
   const custInviteData = getCustomerInvite(store.getState());
-  const [bankAccountResponse, setBankAccountResponse] = useState<CreateBankAccountResponse>();
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
+  const [errorMsg, setErrorMsg] = useState('');
+  const [openToast, setOpenToast] = useState(false);
+  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
+  const [isValidBankNumber, setIsValidBankNumber] = useState(false);
+  const [isValidBankNumberCopy, setIsValidBankNumberCopy] = useState(false);
+  const [isValidIFSC, setIsValidIFSC] = useState(false);
 
   useEffect(() => {
     if (accountNumberCopy) {
-      if (accountNumberCopy == accountNumber) {
+      if (accountNumberCopy === accountNumber)
         setAreAccountNumbersEqual(true);
-      }
+      else
+        setAreAccountNumbersEqual(false);
     }
   }, [accountNumberCopy]);
 
@@ -68,8 +86,15 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
   }, [getBankAccountResponse]);
 
   useEffect(() => {
-    if (createBankAccountResponse.isSuccess && createBankAccountResponse.data) {
-      setBankAccountResponse(createBankAccountResponse.data);
+    if (createBankAccountResponse.isError && createBankAccountResponse.error) {
+      setOpenToast(true);
+      //@ts-ignore
+      setErrorMsg(createBankAccountResponse?.error?.data?.message);
+    } else if (
+      createBankAccountResponse?.isSuccess &&
+      createBankAccountResponse?.data
+    ) {
+      navigateToBankUPISuccessScreen();
     }
   }, [createBankAccountResponse]);
 
@@ -84,7 +109,9 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
         });
       }
     } else {
-      //wil display in Toast
+      setErrorType(ErrorVariants.WARNING);
+      setErrorMsg('Account Number Must Match');
+      setOpenToast(true);
     }
   };
 
@@ -97,28 +124,43 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           label={Strings.BANK_ACCOUNT_NUMBER}
           initialValue={bankDetails ? bankDetails.accountNumber : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
-          placeholder={Strings.BANK_ACCOUNT_NUMBER}
+          validationRules={[valueRequired, bankAccountNumberValidate]}
+          keyboardType={InputKeyboardType.NUMBER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
+          mask={{
+            mask: '999999999999999999',
+          }}
+          onUnmaskedText={(value) => {
             setAccountNumber(value);
           }}
-          disabled = {bankDetails ? true : false}
+          onValidate={(isValid) => {
+            setIsValidBankNumber(isValid);
+          }}
+          maxLength={18}
+          disabled={bankDetails ? true : false}
         />
       </View>
       <View style={styles.inputContainer}>
         <FloatingLabelInput
           mode={'flat'}
-          label={Strings.BANK_ACCOUNT_NUMBER}
+          label={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
           initialValue={bankDetails ? bankDetails.accountNumber : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
-          placeholder={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
           labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
+          validationRules={[valueRequired, bankAccountNumberValidate]}
+          keyboardType={InputKeyboardType.NUMBER}
+          mask={{
+            mask: '999999999999999999',
+          }}
+          onValidate={(isValid) => {
+            setIsValidBankNumberCopy(isValid);
+          }}
+          onUnmaskedText={(value) => {
             setAccountNumberCopy(value);
           }}
-          disabled = {bankDetails ? true : false}
+          pasteDisabled={true}
+          maxLength={18}
+          disabled={bankDetails ? true : false}
         />
       </View>
       <View style={styles.inputContainer}>
@@ -127,22 +169,36 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           label={Strings.BANK_IFSC}
           initialValue={bankDetails ? bankDetails.IFSCCode : ''}
           outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[]}
-          placeholder={Strings.BANK_IFSC}
-          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
-            setIFSCCode(value);
+          validationRules={[valueRequired, bankIFSCValidate]}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 10 }}
+          mask={{
+            mask: 'SSSSSSSSSSS',
           }}
-          disabled = {bankDetails ? true : false}
+          autoCapitalize={true}
+          onValidate={(isValid) => {
+            setIsValidIFSC(isValid);
+          }}
+          onUnmaskedText={(value) => {
+            setIFSCCode(value.toLocaleUpperCase());
+          }}
+          disabled={bankDetails ? true : false}
+          maxLength={11}
         />
       </View>
       <View style={styles.buttonContainer}>
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => ( !bankDetails && handleBankAccountClick())}
+          onPress={() =>
+            !bankDetails &&
+            isValidBankNumber &&
+            isValidBankNumberCopy &&
+            isValidIFSC &&
+            handleBankAccountClick()
+          }
           gradientColors={
-            bankDetails
+            bankDetails ||
+            !(isValidBankNumber && isValidBankNumberCopy && isValidIFSC)
               ? [
                   colors.blackLinearGradient.firstcolor,
                   colors.blackLinearGradient.secondcolor,
@@ -154,6 +210,17 @@ export const BankForm: React.FC<BankFormProps> = ({}) => {
           }
         />
       </View>
+      {
+        <ToastComponent
+          variant={errorType}
+          dismiss={() => {
+            setOpenToast(false);
+          }}
+          bodyText={errorMsg}
+          headerText={'Error'}
+          trigger={openToast}
+        />
+      }
     </>
   );
 };
@@ -168,7 +235,7 @@ const styles = StyleSheet.create({
   },
   inputContainer: { marginTop: hp('1%') },
   buttonContainer: {
-    marginTop: hp('12%'),
+    marginTop: hp('10%'),
     marginBottom: hp('1%'),
   },
 });

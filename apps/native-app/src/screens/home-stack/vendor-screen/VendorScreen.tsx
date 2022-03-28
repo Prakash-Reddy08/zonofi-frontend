@@ -3,7 +3,7 @@ import {
   HomeStackParamList,
   VendorStackNavProps,
 } from '../../../navigation/stack-param-list';
-
+import ShimmerPlaceHolder from 'react-native-shimmer-placeholder';
 import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
@@ -17,8 +17,9 @@ import {
 } from 'react-native';
 import {
   VendorInfoCard,
-  InvoiceList,
   OutstandingPaymentCard,
+  InvoiceListCard,
+  InvoiceListVariants,
 } from '@zonofi/vendor-stack';
 import {
   heightPercentageToDP as hp,
@@ -26,15 +27,16 @@ import {
 } from 'react-native-responsive-screen';
 
 import { Invoice, persistor, store } from '@zonofi/store';
-import { colors } from '@zonofi/design-system';
+import { colors, Shimmer_PlaceHolder } from '@zonofi/design-system';
 import {
   useGetInvoiceQuery,
   userApi,
   useGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { workspaceDetails } from '@zonofi/store';
 import LinearGradient from 'react-native-linear-gradient';
-
+import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 export const GetWorkspaceDetails = () => {
   const { data } = useGetWorkSpaceDetailsByIdQuery(
     '48d7b446-6f6d-4ee0-86de-a373fae52321'
@@ -47,23 +49,17 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-
+  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={styles.container}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard />
-        <InvoiceList />
+        <InvoiceListCard variant={InvoiceListVariants.invoice_details} />
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 

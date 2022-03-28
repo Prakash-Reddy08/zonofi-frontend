@@ -5,6 +5,7 @@
     "design-system": "libs/design-system",
     "design-system-e2e": "apps/design-system-e2e",
     "helpers": "libs/helpers",
+    "home-stack": "libs/home-stack",
     "native-app": "apps/native-app",
     "native-app-e2e": "apps/native-app-e2e",
     "payment-stack": "libs/payment-stack",

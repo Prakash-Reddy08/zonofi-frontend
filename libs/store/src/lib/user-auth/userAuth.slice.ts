@@ -23,6 +23,7 @@ export interface UserauthState {
   token: string;
   refreshToken: string;
   otp?: string;
+  lastViewedNewInvoiceDate?: string;
 }
 
 export const userauthAdapter = createEntityAdapter<UserAuthResponse>({
@@ -93,9 +94,13 @@ export const userAuthSlice = createSlice({
         (state.userData = initialUserauthState.userData),
         (state.token = '');
       state.refreshToken = '';
+      state.lastViewedNewInvoiceDate = undefined;
     },
     saveOtp(state, action: PayloadAction<SendOtpResponse>) {
       state.otp = action.payload.otp.toString();
+    },
+    updatelastViewedNewInvoiceDate(state, action: PayloadAction<string>) {
+      state.lastViewedNewInvoiceDate = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -116,7 +121,7 @@ export const userAuthSlice = createSlice({
 
 export const userauthReducer = userAuthSlice.reducer;
 
-export const { onAuthSuccess, onRefreshToken, logOut } = userAuthSlice.actions;
+export const { onAuthSuccess, onRefreshToken, logOut, updatelastViewedNewInvoiceDate } = userAuthSlice.actions;
 
 export const getUserauthState = (rootState: RootState): UserauthState =>
   rootState[USERAUTH_FEATURE_KEY];
@@ -140,10 +145,9 @@ export const getIsAuthenticated = createSelector(
   getUserauthState,
   (state) => state.isAuthenticated
 );
-
-export const getBuyerWorkspaceId = createSelector(
+export const getLastViewedNewInvoiceDate = createSelector(
   getUserauthState,
-  (state) => state.userData.workspace.id
-)
+  (state) => state.lastViewedNewInvoiceDate
+);
 
 export const getOtp = createSelector(getUserauthState, (state) => state.otp);

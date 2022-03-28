@@ -7,13 +7,14 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
-import { IconButton, ToggleButton } from 'react-native-paper';
+import { ToggleButton } from 'react-native-paper';
 import {
-  widthPercentageToDP as wp,
   heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface OptionsButtonProps {
@@ -25,8 +26,8 @@ export interface OptionsButtonProps {
   prefix?: string;
   optionWidth?: string | number;
   optionHeight: string | number;
-  value: string;
-  setValue: (value: string) => void;
+  value: any;
+  setValue: (value: any) => void;
   optionTextStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   optionStyle?: StyleProp<ViewStyle>;
@@ -40,57 +41,58 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   optionWidth,
   value,
   setValue,
-  style,
   optionStyle,
   optionTextStyle,
 }) => {
   return (
-    <ToggleButton.Row
-      onValueChange={(value) => setValue(value)}
-      value={value}
-      style={[styles.viewStyle, style, { height: 'fit-content' }]}
-    >
+    <ToggleButton.Row onValueChange={(value) => setValue(value)} value={value}>
       {data.map((item, index) => {
         return (
           <ToggleButton
+            key={index}
+            value={item.dataValue.toString()}
             icon={() => (
-              <View style={styles.totViewStyle}>
-                <View style={styles.subViewStyle}>
-                  {item.icon}
+              <View style={[styles.buttonStyle]}>
+                <View style={styles.infoStyle}>
+                  {item.icon && (
+                    <View style={styles.iconStyle}>{item.icon}</View>
+                  )}
                   <Text style={styles.headerTextStyle}>{item.headerText}</Text>
                   <Text
                     style={[
                       styles.optionText,
                       item.dataValue.toString() === value
-                        ? styles.selectedTextStyle
-                        : styles.unselectedTextStyle,
+                        ? { color: colors.zonoWhite.color }
+                        : { color: colors.zonoGrey.color },
                       optionTextStyle,
                     ]}
                   >
                     {prefix} {item.dataValue.toString()}
                   </Text>
                 </View>
-                {item.dataValue.toString() === value ? (
-                  <IconButton
-                    icon="check-circle"
-                    color={colors.tickColor.green}
-                  />
-                ) : (
-                  //@ts-ignore
-                  <IconButton icon={undefined} />
-                )}
+                <View style={styles.tickStyle}>
+                  {item.dataValue.toString() === value && (
+                    <Icon
+                      size={24}
+                      color={colors.tickColor.green}
+                      name="check-circle"
+                    />
+                  )}
+                </View>
               </View>
             )}
-            value={item.dataValue.toString()}
             style={[
               {
                 width: optionWidth,
                 height: optionHeight,
+                borderColor: colors.containerColor.color,
+                borderRadius: 10,
+              },
+              item.dataValue.toString() === value && {
+                backgroundColor: colors.cardBackgrounds.blue,
               },
               optionStyle,
-              // styles.optionButton,
             ]}
-            key={index}
           />
         );
       })}
@@ -99,48 +101,29 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  optionButton: {
-    padding: 10,
-    borderWidth: 1,
-    borderRadius: 10,
-    borderColor: colors.containerColor.color,
+  buttonStyle: {
+    flexDirection: 'row',
   },
-  unselectedButton: {
-    backgroundColor: 'transparent',
-  },
-  selectedButton: {
-    backgroundColor: colors.cardBackgrounds.blue,
+  infoStyle: { flexDirection: 'column', justifyContent: 'center' },
+  iconStyle: {
+    alignItems: 'center',
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(1),
   },
   headerTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 12,
     color: colors.zonoWhite.color,
-    paddingTop: hp('1%'),
+    textAlign: 'left',
   },
   optionText: {
     fontSize: 16,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-  },
-  unselectedTextStyle: {
-    color: colors.zonoGrey.color,
     paddingTop: hp('0.5%'),
   },
-  selectedTextStyle: {
-    color: colors.zonoWhite.color,
-    paddingTop: hp('0.5%'),
-  },
-  viewStyle: {
-    justifyContent: 'flex-start',
-    width: wp('100%'),
-  },
-  totViewStyle: {
-    flexDirection: 'row',
-  },
-  subViewStyle: {
-    flexDirection: 'column',
-  },
+  tickStyle: { justifyContent: 'center' },
 });
 
 export default OptionsButton;

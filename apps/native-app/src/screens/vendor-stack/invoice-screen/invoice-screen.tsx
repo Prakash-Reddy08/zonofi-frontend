@@ -1,21 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import {
-  SafeAreaView,
   ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
   useWindowDimensions,
   StyleSheet,
   View,
 } from 'react-native';
-import { getCustomerInvite, persistor, store } from '@zonofi/store';
-import {
-  Button,
-  ButtonVariants,
-  colors,
-  ZonoLogo,
-} from '@zonofi/design-system';
+import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
@@ -26,10 +16,9 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { VendorStackNavProps } from '../../../navigation/stack-param-list';
+import { VendorStackNavProps } from '../../../navigation/';
 import { Strings } from '@zonofi/helpers';
 
-interface InvoiceScreenProps {}
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,
 }) => {
@@ -47,11 +36,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <InvoiceCard />
-        <OutstandingPaymentCard
-          buyerWorkspaceId={customerInviteData.buyer.workspaceId}
-          sellerWorkspaceId={customerInviteData.seller.workspaceId}
-          variant={CardVariant.without_button}
-        />
+        <OutstandingPaymentCard variant={CardVariant.without_overdue} />
         <View style={styles.buttonStyle}>
           <Button
             variant={ButtonVariants.gradient_filled_action}

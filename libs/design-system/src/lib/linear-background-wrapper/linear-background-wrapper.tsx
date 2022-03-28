@@ -2,16 +2,21 @@ import React from 'react';
 
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import BackButton from '../back-button/back-button';
+import Header from '../header/header';
 import { colors } from '../colors/colors';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {
-  children: React.ReactChild | React.ReactChild[]
+  children: React.ReactChild | React.ReactChild[];
+  headerShown?: boolean;
+  allowBack?: boolean;
 }
 
 export const LinearBackgroundWrapper: React.FC<
   LinearBackgroundWrapperProps
-> = ({ children }) => {
+> = ({ children, headerShown = true, allowBack = true }) => {
   return (
     <LinearGradient
       colors={[
@@ -20,6 +25,13 @@ export const LinearBackgroundWrapper: React.FC<
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
+      {!_.isUndefined(headerShown) &&
+        headerShown &&
+        (!_.isUndefined(allowBack) && allowBack ? (
+          <Header headerLeft={<BackButton />} />
+        ) : (
+          <Header />
+        ))}
       {children}
     </LinearGradient>
   );

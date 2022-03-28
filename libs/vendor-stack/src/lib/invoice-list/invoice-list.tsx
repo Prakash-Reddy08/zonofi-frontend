@@ -5,137 +5,159 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React, { useEffect, useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { Strings, formatDate } from '@zonofi/helpers';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  getCustomerInvite,
-  store,
-  useLazyGetInvoiceDetailsBySellerQuery,
-  Invoice,
-} from '@zonofi/store';
+  View,
+  StyleSheet,
+  Animated,
+  FlatList,
+  VirtualizedList,
+} from 'react-native';
+import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
+import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
-  navigateToInvoiceScreen: (invoiceId: string) => void;
-  buyerWorkspaceId: string | undefined;
-  sellerWorkspaceId: string | undefined;
-}
-
-const getStatusByType = (Type: string) => {
-  let status = '';
-  switch (Type) {
-    case 'unpaid': {
-      status = 'UD';
-      break;
-    }
-    case 'paid': {
-      status = 'PD';
-      break;
-    }
-    default: {
-      status = 'N';
-      break;
-    }
-  }
-  return status;
-};
-
-export interface HeadingTabsProps {
-  tabName: string;
-  selected: boolean;
-  badge: boolean;
+  navigateToListItem: (id: string) => void;
+  canView: boolean;
+  headings: {
+    tabName: string;
+    selected: boolean;
+    badge: boolean;
+  }[];
+  changeTabs: (selectedValue: string) => void;
+  info:
+    | {
+        variant: InvoiceListVariants.invoice_details;
+        data: Invoice[] | undefined;
+      }
+    | {
+        variant: InvoiceListVariants.by_seller;
+        data: SellerInvoice[] | undefined;
+      }
+    | { variant: string; data: never[] };
+  pageNo?: number;
+  type?: string;
+  canViewNewNotifyTag?: boolean;
+  extraLoading: boolean;
+  viewHeadingTabs: boolean
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
-  navigateToInvoiceScreen,
-  buyerWorkspaceId,
-  sellerWorkspaceId,
+  navigateToListItem,
+  headings,
+  changeTabs,
+  info,
+  canView,
+  type,
+  canViewNewNotifyTag,
+  extraLoading,
+  viewHeadingTabs
 }) => {
-  const [headings, setHeadings] = useState<HeadingTabsProps[]>([
-    {
-      tabName: 'unpaid',
-      selected: true,
-      badge: false,
-    },
-    {
-      tabName: 'paid',
-      selected: false,
-      badge: false,
-    },
-    {
-      tabName: 'new',
-      selected: false,
-      badge: true,
-    },
-  ]);
+  //@ts-ignore
+  const renderInvoiceItem = ({ item }) => (
+    <ListItem
+      canView={canView}
+      mainInfo={formatDate(item?.invoiceDate)}
+      amount={Strings.RUPEE_SIGN + getAmountByType(item, type)}
+      amountStyle={{
+        color: item?.invoiceAmount
+          ? colors.zonoRed.color2
+          : colors.zonoWhite.opacity80,
+      }}
+      due={formatDueDays(item?.dueDate)}
+      extra={getAmountByType(item, type)}
+      id={item?.id}
+      navigateToListItem={(id) => navigateToListItem(id)}
+    />
+  );
 
-  const tabs = [...headings];
-  const [type, setType] = useState('unpaid');
-  const [invoiceData, setInvoiceData] = useState<Invoice[]>();
+  //@ts-ignore
+  const renderSellerItem = ({ item }) => (
+    <ListItem
+      canView={canView}
+      mainInfo={item?.sellerWorksapce.spaceName}
+      amount={Strings.RUPEE_SIGN + Number(item?.outstandingAmount).toFixed(2)}
+      due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
+      extra={formatDueDays(item?.latestDueDate)}
+      id={item?.sellerWorksapce.id}
+      navigateToListItem={(id) => navigateToListItem(id)}
+    />
+  );
 
-  const [getInvoiceRequest, getInvoiceResponse] =
-    useLazyGetInvoiceDetailsBySellerQuery();
-
-  useEffect(() => {
-    if (!getInvoiceResponse.isUninitialized && getInvoiceResponse.isSuccess) {
-      setInvoiceData(getInvoiceResponse?.data?.invoices);
+  const getAmountByType = (item: Invoice, Type?: string) => {
+    let amountToDisplay = 0;
+    switch (Type) {
+      case InvoiceStatus.unpaid: {
+        amountToDisplay = item.invoiceAmount - item.paidAmount;
+        break;
+      }
+      case InvoiceStatus.paid: {
+        amountToDisplay = item.paidAmount;
+        break;
+      }
+      case InvoiceStatus.new: {
+        amountToDisplay = item.invoiceAmount - item.paidAmount;
+        break;
+      }
+      default: {
+        break;
+      }
     }
-  }, [getInvoiceResponse]);
-
-  useEffect(() => {
-    if (type && buyerWorkspaceId && sellerWorkspaceId) {
-      getInvoiceRequest({
-        pageNo: 1,
-        pageSize: 20,
-        invoiceStatus: getStatusByType(type),
-        buyerWorkspaceId: buyerWorkspaceId,
-        sellerWorkspaceId: sellerWorkspaceId,
-      });
-    }
-  }, [type, buyerWorkspaceId, sellerWorkspaceId]);
-
-  const changeTabs = (selectedValue: string) => {
-    setType(selectedValue);
-    tabs?.map((value, index) => {
-      value.tabName === selectedValue
-        ? (value.selected = true)
-        : (value.selected = false);
-    });
-    setHeadings(tabs);
+    return amountToDisplay;
   };
 
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} />
-      {invoiceData &&
-        invoiceData.map((value, index) => {
-          return (
+      <HeadingTabs
+        headings={headings}
+        switchTabs={changeTabs}
+        canViewTab={viewHeadingTabs}
+        canViewNewNotifyTag={canViewNewNotifyTag}
+      />
+      {info.variant === InvoiceListVariants.invoice_details &&
+      !_.isUndefined(info.data) ? (
+        <React.Fragment>
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderInvoiceItem}
+            keyExtractor={(item) => item.id}
+            initialNumToRender={20}
+            maxToRenderPerBatch={20}
+            keyboardShouldPersistTaps="always"
+            numColumns={1}
+          />
+          {extraLoading && (
             <ListItem
-              key={index}
-              date={formatDate(value?.invoiceDate)}
-              amount={
-                Strings.RUPEE_SIGN + Number(value?.invoiceAmount).toFixed(2)
-              }
-              due={value?.dueDate ? `Due ${formatDate(value?.dueDate)}` : ''}
-              zcoins={Number(value.invoiceAmount.toString()).toFixed(0)}
-              amountStyle={{
-                color: value.invoiceAmount
-                  ? colors.zonoRed.color2
-                  : colors.zonoWhite.opacity80,
-              }}
-              navigateToInvoiceScreen={(invoiceId) => {
-                navigateToInvoiceScreen(invoiceId);
-              }}
-              invoiceId={value?.id}
+              canView={false}
+              amount={'1'}
+              due={''}
+              extra={''}
+              id={''}
+              mainInfo={''}
+              navigateToListItem={() => {}}
             />
-          );
-        })}
+          )}
+        </React.Fragment>
+      ) : info.variant === InvoiceListVariants.by_seller ? (
+        <FlatList
+          showsVerticalScrollIndicator={false}
+          scrollEnabled={true}
+          data={info.data}
+          renderItem={renderSellerItem}
+          keyExtractor={(item) => item.sellerWorksapce.id}
+        />
+      ) : (
+        <View />
+      )}
     </ZCard>
   );
 };
@@ -144,12 +166,14 @@ const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
     marginHorizontal: wp('2%'),
-    marginVertical: hp('3%'),
+    marginTop: hp('3%'),
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
+    marginBottom: hp('15%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
+    // height:hp(40)
   },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },

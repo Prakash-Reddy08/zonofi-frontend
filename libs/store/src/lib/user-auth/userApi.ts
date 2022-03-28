@@ -7,8 +7,9 @@ interface sendOtpParams {
 }
 
 interface verifyOtpParams {
-  mobileNumber: string;
+  mobile: string;
   otp: string;
+  inviteId?:string
 }
 
 interface UserAuthMutationResponse extends UserAuthResponse {
@@ -38,11 +39,10 @@ export const userApi = zonoApi.injectEndpoints({
       },
     }),
     createUser: build.mutation<UserAuthMutationResponse, verifyOtpParams>({
-      query: (args) => {
-        const { mobileNumber, otp } = args;
+      query: (verifyOtpParams) => {
         return {
           url: 'buyer/verifyotp',
-          body: { mobile: mobileNumber, otp: otp },
+          body: verifyOtpParams,
           method: 'POST',
         };
       },

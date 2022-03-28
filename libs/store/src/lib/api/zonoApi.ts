@@ -15,6 +15,8 @@ import {
   onRefreshToken,
   logOut,
 } from '@zonofi/store';
+
+import { getConfigValue } from '@zonofi/helpers';
 export const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 interface RefreshTokenResponse {
@@ -23,7 +25,7 @@ interface RefreshTokenResponse {
 }
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: 'https://stage.zonocloud.zonoapp.com/',
+  baseUrl: getConfigValue('REQUEST_BASE_URL'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     if (accessToken) {
@@ -82,6 +84,7 @@ export const zonoApi = createApi({
     'WorkSpaceDetails',
     'CustomerInvite',
     'Payment',
-    'BankAccount'
+    'BankAccount',
+    'UPIAccount'
   ],
 });

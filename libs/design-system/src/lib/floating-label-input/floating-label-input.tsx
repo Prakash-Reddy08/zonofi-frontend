@@ -49,6 +49,8 @@ export interface FloatingLabelInputProps {
   style?: StyleProp<ViewStyle>;
   labelStyle?: StyleProp<TextStyle>;
   disabled?: boolean;
+  autoCapitalize?: boolean;
+  pasteDisabled?: boolean;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -73,6 +75,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   selectionColor,
   style,
   disabled,
+  autoCapitalize,
+  pasteDisabled,
 }) => {
   const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');
@@ -113,17 +117,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             justifyContent: 'space-between',
           }}
         >
-          {!_.isUndefined(prefixText) && prefixText?.length > 0 && (
-            <Text
-              style={[
-                styles.inputFontStyle,
-                prefixTextStyle,
-                styles.labelPrefixStyle,
-              ]}
-            >
-              {prefixText}
-            </Text>
-          )}
           <TextInput
             label={<Text style={styles.inputFontStyle}>{label}</Text>}
             theme={{
@@ -138,6 +131,25 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 regular: styles.inputFontStyle,
               },
             }}
+            caretHidden={true}
+            onKeyPress={(event) => {
+              console.log(event);
+              if (pasteDisabled) {
+                if (
+                  //@ts-ignore
+                  event.key === 'Control' ||
+                  //@ts-ignore
+                  event.key === 'V' ||
+                  //@ts-ignore
+                  event.key === 'v' ||
+                  //@ts-ignore
+                  event.key === 'Meta'
+                ) {
+                  setValue('');
+                }
+              }
+            }}
+            contextMenuHidden={true}
             placeholder={placeholder}
             value={value}
             maxLength={maxLength}
@@ -148,7 +160,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 onChangeText(text);
               }
               checkValue(
-                text,
+                !_.isUndefined(autoCapitalize) && autoCapitalize
+                  ? text.toLocaleUpperCase()
+                  : text,
                 mask,
                 maskType,
                 setValue,
@@ -161,13 +175,27 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             }}
             autoCapitalize="none"
             disabled={!_.isUndefined(disabled) ? disabled : false}
+            left={
+              !_.isUndefined(prefixText) &&
+              prefixText?.length > 0 && (
+                <TextInput.Affix
+                  text={prefixText}
+                  textStyle={{
+                    fontSize: 18,
+                    color: colors.zonoWhite.color,
+                    paddingHorizontal: wp(1),
+                  }}
+                />
+              )
+            }
           />
         </View>
       </View>
       {errors.length > 0 && (
         <Text
           style={[
-            styles.textFontStyle,{paddingTop:hp('3%')},
+            styles.textFontStyle,
+            { paddingTop: hp('3%') },
             { color: colors.zono50OpacityWhite.color },
           ]}
         >
