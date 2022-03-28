@@ -5,7 +5,7 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate } from '@zonofi/helpers';
 import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
@@ -35,8 +35,7 @@ export interface InvoiceListProps {
         data: SellerInvoice[] | undefined;
       }
     | { variant: string; data: never[] };
-  pageNo: number;
-  setPageNo: (page: number) => void;
+  pageNo?: number;
   type?: string;
 }
 
@@ -45,13 +44,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   headings,
   changeTabs,
   info,
-  pageNo,
-  setPageNo,
+
   type,
 }) => {
-
-
-  
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -99,7 +94,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
     return amountToDisplay;
   };
-  
+
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs headings={headings} switchTabs={changeTabs} />
@@ -111,9 +106,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
           initialNumToRender={20}
-          onEndReached={() => {
-            setPageNo(pageNo + 1);
-          }}
           maxToRenderPerBatch={20}
           keyboardShouldPersistTaps="always"
           numColumns={1}

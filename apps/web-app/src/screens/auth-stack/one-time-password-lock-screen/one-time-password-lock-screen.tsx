@@ -14,7 +14,7 @@ export const OneTimePasswordLockScreen: React.FC<
     navigation(WEBROUTES.LOGIN_SCREEN);
   };
   return (
-    <LinearBackgroundWrapper>
+    <LinearBackgroundWrapper headerShown={false}>
       <ZonoLogo align="column" />
       <OneTimePasswordLock goBack={goBack} />
     </LinearBackgroundWrapper>

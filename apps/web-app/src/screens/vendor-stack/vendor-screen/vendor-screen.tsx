@@ -1,9 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   ScrollView,
   useWindowDimensions,
   StyleSheet,
   View,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
 } from 'react-native';
 
 import { colors } from '@zonofi/design-system';
@@ -23,7 +25,6 @@ import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
 
 export const VendorScreen: React.FC = () => {
-  const { width } = useWindowDimensions();
   const navigate = useNavigate();
 
   const navigateToInvoiceScreen = (invoiceId: string) => {
@@ -32,21 +33,43 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  function handleInfinityScroll(
+    event: NativeSyntheticEvent<NativeScrollEvent>
+  ) {
+    let mHeight = event.nativeEvent.layoutMeasurement.height;
+    let cSize = event.nativeEvent.contentSize.height;
+    let Y = event.nativeEvent.contentOffset.y;
+    if (Math.ceil(mHeight + Y) >= cSize) return true;
+    return false;
+  }
 
   return (
     <LinearBackgroundWrapper>
-       <View style={{ height: hp(100), alignItems: 'center', flex: 1 }}>
-        <Header headerLeft={<BackButton />} />
-        <VendorInfoCard />
-        <OutstandingPaymentCard
-          navigateToOutstandingPaymentScreen={() => {
-            navigateToOutstandingPaymentScreen();
+      <View style={{ height: hp(90) }}>
+        <ScrollView
+          contentContainerStyle={{ alignItems: 'center' }}
+          scrollEventThrottle={16}
+          onScroll={(event) => {
+            setIsScrolled(handleInfinityScroll(event));
           }}
-          canUpdatePayment  ={true}
-        />
-        <InvoiceListCard
-          variant={InvoiceListVariants.invoice_details}
-          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}  />
+        >
+          <VendorInfoCard />
+          <OutstandingPaymentCard
+            navigateToOutstandingPaymentScreen={() => {
+              navigateToOutstandingPaymentScreen();
+            }}
+            canUpdatePayment={true}
+          />
+          <InvoiceListCard
+            variant={InvoiceListVariants.invoice_details}
+            isScrolled={isScrolled}
+            navigateToListItem={(invoiceId) =>
+              navigateToInvoiceScreen(invoiceId)
+            }
+          />
+        </ScrollView>
       </View>
     </LinearBackgroundWrapper>
   );
