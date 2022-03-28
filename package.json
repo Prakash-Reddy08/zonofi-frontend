@@ -5,7 +5,9 @@
   "scripts": {
     "start": "nx serve",
     "build": "nx build",
-    "test": "nx test"
+    "test": "nx test",
+    "start-web:dev": "npx env-cmd -f .env.development nx serve web-app",
+    "start-web:prod": "npx env-cmd -f .env.production nx serve web-app"
   },
   "private": true,
   "dependencies": {
@@ -28,6 +30,7 @@
     "react-gradient-text": "^0.1.0",
     "react-localization": "^1.0.17",
     "react-native": "0.66.2",
+    "react-native-config": "^1.4.5",
     "react-native-confirmation-code-field": "^7.3.0",
     "react-native-countdown-component": "^2.7.1",
     "react-native-gesture-handler": "^2.2.0",
