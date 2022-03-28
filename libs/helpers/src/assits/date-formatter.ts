@@ -12,11 +12,12 @@ export const formatDueDays = (inputDate: string) => {
       const diff = _.ceil(difference / divisors.days);
       if (diff === 1) return 'Due Today';
       if (diff === 2) return 'Due Tomorrow';
-      return `Due in ${diff} days`;
+      return `Due in ${diff - 1} days`;
     } else {
       difference = currentDate.getTime() - new Date(inputDate).getTime();
       const diff = _.ceil(difference / divisors.days);
-      return `Due from ${diff} days`;
+      if (diff === 1) return 'Due from 1 day';
+      return `Due from ${diff -1} days`;
     }
   }
   return;

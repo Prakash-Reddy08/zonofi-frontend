@@ -25,7 +25,7 @@ import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToListItem: (id: string) => void;
-  canView:boolean;
+  canView: boolean;
   headings: {
     tabName: string;
     selected: boolean;
@@ -33,17 +33,17 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-    | {
-        variant: InvoiceListVariants.invoice_details;
-        data: Invoice[] | undefined;
-      }
-    | {
-        variant: InvoiceListVariants.by_seller;
-        data: SellerInvoice[] | undefined;
-      }
-    | { variant: string; data: never[] };
+  | {
+    variant: InvoiceListVariants.invoice_details;
+    data: Invoice[] | undefined;
+  }
+  | {
+    variant: InvoiceListVariants.by_seller;
+    data: SellerInvoice[] | undefined;
+  }
+  | { variant: string; data: never[] };
   type?: string;
-  canViewNewNotifyTag?:boolean
+  canViewNewNotifyTag?: boolean
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -53,6 +53,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   info,
   canView,
   type,
+  canViewNewNotifyTag
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
@@ -108,15 +109,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   };
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} />
+      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} canViewNewNotifyTag={canViewNewNotifyTag} />
       {info.variant === InvoiceListVariants.invoice_details ? (
-      <FlatList
+        <FlatList
           showsVerticalScrollIndicator={false}
           scrollEnabled={true}
           data={info.data}
           renderItem={renderInvoiceItem}
           keyExtractor={(item) => item.id}
-         
+
         />
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList

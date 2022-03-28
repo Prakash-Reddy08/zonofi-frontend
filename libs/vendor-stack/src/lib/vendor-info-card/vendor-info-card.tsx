@@ -45,7 +45,9 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
             {workSpaceDetails.data?.businessDetails.mobile}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            {`${[workSpaceDetails.data?.businessDetails?.physicalAddress?.apartment, workSpaceDetails.data?.businessDetails?.physicalAddress?.neighborhood, workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb, workSpaceDetails.data?.businessDetails?.physicalAddress?.city].filter(Boolean).join(", ")},`}
+            
+            { [workSpaceDetails.data?.businessDetails?.physicalAddress?.apartment, workSpaceDetails.data?.businessDetails?.physicalAddress?.neighborhood, workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb, workSpaceDetails.data?.businessDetails?.physicalAddress?.city].filter(Boolean).length > 0  && 
+            `${[workSpaceDetails.data?.businessDetails?.physicalAddress?.apartment, workSpaceDetails.data?.businessDetails?.physicalAddress?.neighborhood, workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb, workSpaceDetails.data?.businessDetails?.physicalAddress?.city].filter(Boolean).join(", ")},`}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
             {[workSpaceDetails.data?.businessDetails?.physicalAddress?.state,workSpaceDetails.data?.businessDetails?.physicalAddress?.postcode].filter(Boolean).join(", ")}
