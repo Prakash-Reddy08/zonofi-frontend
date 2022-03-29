@@ -1,6 +1,19 @@
-import React from 'react';
-import { ScrollView, useWindowDimensions } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import React, { useState } from 'react';
+import {
+  ScrollView,
+  useWindowDimensions,
+  StyleSheet,
+  View,
+  NativeSyntheticEvent,
+  NativeScrollEvent,
+} from 'react-native';
+
+import { colors } from '@zonofi/design-system';
+import {
+  BackButton,
+  Header,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
 import {
   InvoiceListCard,
   InvoiceListVariants,
@@ -13,7 +26,6 @@ import { WEBROUTES } from '@zonofi/helpers';
 import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
-  const { width } = useWindowDimensions();
   const navigate = useNavigate();
 
   const navigateToInvoiceScreen = (invoiceId: string) => {
@@ -22,12 +34,47 @@ export const VendorScreen: React.FC = () => {
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  function handleInfinityScroll(
+    event: NativeSyntheticEvent<NativeScrollEvent>
+  ) {
+    let mHeight = event.nativeEvent.layoutMeasurement.height;
+    let cSize = event.nativeEvent.contentSize.height;
+    let Y = event.nativeEvent.contentOffset.y;
+    if (Math.ceil(mHeight + Y) >= cSize) return true;
+    return false;
+  }
 
   const custInviteData = getCustomerInvite(store.getState());
 
   return (
     <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ""}>
-      <ScrollView
+      <View style={{ height: hp(90) }}>
+        <ScrollView
+          contentContainerStyle={{ alignItems: 'center' }}
+          scrollEventThrottle={16}
+          onScroll={(event) => {
+            setIsScrolled(handleInfinityScroll(event));
+          }}
+        >
+          <VendorInfoCard />
+          <OutstandingPaymentCard
+            navigateToOutstandingPaymentScreen={() => {
+              navigateToOutstandingPaymentScreen();
+            }}
+            canUpdatePayment={true}
+          />
+          <InvoiceListCard
+            variant={InvoiceListVariants.invoice_details}
+            isScrolled={isScrolled}
+            navigateToListItem={(invoiceId) =>
+              navigateToInvoiceScreen(invoiceId)
+            }
+          />
+        </ScrollView>
+      </View>
+      {/* <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
       >
@@ -42,7 +89,7 @@ export const VendorScreen: React.FC = () => {
           variant={InvoiceListVariants.invoice_details}
           navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
         />
-      </ScrollView>
+      </ScrollView> */}
     </LinearBackgroundWrapper>
   );
 };

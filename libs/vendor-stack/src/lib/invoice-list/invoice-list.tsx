@@ -13,7 +13,7 @@ import {
   FlatList,
   VirtualizedList,
 } from 'react-native';
-import { Strings, formatDate } from '@zonofi/helpers';
+import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
 import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -25,7 +25,7 @@ import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
   navigateToListItem: (id: string) => void;
-  canView:boolean;
+  canView: boolean;
   headings: {
     tabName: string;
     selected: boolean;
@@ -42,7 +42,11 @@ export interface InvoiceListProps {
         data: SellerInvoice[] | undefined;
       }
     | { variant: string; data: never[] };
+  pageNo?: number;
   type?: string;
+  canViewNewNotifyTag?: boolean;
+  extraLoading: boolean;
+  viewHeadingTabs: boolean
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -52,6 +56,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   info,
   canView,
   type,
+  canViewNewNotifyTag,
+  extraLoading,
+  viewHeadingTabs
 }) => {
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
@@ -64,7 +71,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? colors.zonoRed.color2
           : colors.zonoWhite.opacity80,
       }}
-      due={item?.dueDate ? `Due ${formatDate(item?.dueDate)}` : ''}
+      due={formatDueDays(item?.dueDate)}
       extra={getAmountByType(item, type)}
       id={item?.id}
       navigateToListItem={(id) => navigateToListItem(id)}
@@ -78,9 +85,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       mainInfo={item?.sellerWorksapce.spaceName}
       amount={Strings.RUPEE_SIGN + Number(item?.outstandingAmount).toFixed(2)}
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
-      extra={
-        item?.latestDueDate ? `Due ${formatDate(item?.latestDueDate)}` : ''
-      }
+      extra={formatDueDays(item?.latestDueDate)}
       id={item?.sellerWorksapce.id}
       navigateToListItem={(id) => navigateToListItem(id)}
     />
@@ -107,17 +112,41 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
     return amountToDisplay;
   };
+
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs headings={headings} switchTabs={changeTabs} canViewTab={canView} />
-      {info.variant === InvoiceListVariants.invoice_details ? (
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          scrollEnabled={true}
-          data={info.data}
-          renderItem={renderInvoiceItem}
-          keyExtractor={(item) => item.id}
-        />
+      <HeadingTabs
+        headings={headings}
+        switchTabs={changeTabs}
+        canViewTab={viewHeadingTabs}
+        canViewNewNotifyTag={canViewNewNotifyTag}
+      />
+      {info.variant === InvoiceListVariants.invoice_details &&
+      !_.isUndefined(info.data) ? (
+        <React.Fragment>
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderInvoiceItem}
+            keyExtractor={(item) => item.id}
+            initialNumToRender={20}
+            maxToRenderPerBatch={20}
+            keyboardShouldPersistTaps="always"
+            numColumns={1}
+          />
+          {extraLoading && (
+            <ListItem
+              canView={false}
+              amount={'1'}
+              due={''}
+              extra={''}
+              id={''}
+              mainInfo={''}
+              navigateToListItem={() => {}}
+            />
+          )}
+        </React.Fragment>
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
@@ -144,6 +173,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
+    // height:hp(40)
   },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },

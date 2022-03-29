@@ -37,16 +37,16 @@ export interface BusinessDetails {
   gstPortalPassword?: any;
   legalName?: any;
   workspaceId: string;
-  createdDate: Date;
-  updatedDate: Date;
+  createdDate: string;
+  updatedDate: string;
   isSandBox: boolean;
   communicationHierarchy: string;
 }
 
 export interface IsoCode {
   isoCountryCode: string;
-  startFY: Date;
-  endFY: Date;
+  startFY: string;
+  endFY: string;
   createdDate?: any;
   updatedDate?: any;
 }
@@ -62,8 +62,8 @@ export interface workspaceDetails {
   location: number[];
   address?: Address;
   userId: string;
-  createdDate: Date;
-  updatedDate: Date;
+  createdDate: string;
+  updatedDate: string;
   updatedBy?: any;
   profilePic?: any;
   timeZone?: any;
@@ -91,17 +91,17 @@ export interface InvoiceBysellerRequest {
   sortDirection?: string;
   startDate?: string;
   endDate?: string;
-  invoiceStatus: string;
+  invoiceStatus?: string;
 }
 
 export interface Invoice {
   id: string;
-  createdDate: Date;
-  updatedDate: Date;
+  createdDate: string;
+  updatedDate: string;
   referenceInvoiceNumber: string;
   supTyp: string;
-  invoiceDate: Date;
-  dueDate: Date;
+  invoiceDate: string;
+  dueDate: string;
   invoiceAmount: number;
   paidAmount: number;
   irn: string;
@@ -112,6 +112,7 @@ export interface Invoice {
   workspaceId: string;
   inviteId: string;
   linkedWorkspacesId: string;
+  invoiceStatus: string;
 }
 
 export interface ListInvoices {
@@ -127,12 +128,12 @@ export interface PartyAccountBookRequest {
 }
 export interface InvoiceResponse {
   id: string;
-  createdDate: Date;
-  updatedDate: Date;
+  createdDate: string;
+  updatedDate: string;
   referenceInvoiceNumber: string;
   supTyp: string;
-  invoiceDate: Date;
-  dueDate: Date;
+  invoiceDate: string;
+  dueDate: string;
   invoiceAmount: number;
   paidAmount: number;
   irn: string;
@@ -150,13 +151,13 @@ export interface InvoiceResponse {
 }
 
 export interface SellerInvoiceRequest {
-  buyerWorkspaceId: string;
+  buyerWorkspaceId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
   sortDirection?: string;
-  startDate?: Date;
-  endDate?: Date;
+  startDate?: string;
+  endDate?: string;
   invoiceStatus?: string;
 }
 
@@ -171,10 +172,10 @@ export interface SellerInvoiceResponse {
 
 export interface SellerInvoice {
   outstandingAmount: string;
-  oldestInvoiceDate: Date;
-  latestInvoiceDate: Date;
-  oldestDueDate: Date;
-  latestDueDate: Date;
+  oldestInvoiceDate: string;
+  latestInvoiceDate: string;
+  oldestDueDate: string;
+  latestDueDate: string;
   sellerWorksapce: SellerWorksapce;
 }
 
