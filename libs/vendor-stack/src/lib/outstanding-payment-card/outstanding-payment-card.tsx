@@ -97,7 +97,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               >
                 <GradientText
                   text={
-                    Strings.RUPEE_SIGN +
                     currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance.toString()))
                   }
                 />
@@ -177,7 +176,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   shimmerStyle={styles.cashShimmerStyle}
                 >
                   <Text style={styles.outstandingBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
                     {currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance))}
                   </Text>
                 </ShimmerPlaceHolder>

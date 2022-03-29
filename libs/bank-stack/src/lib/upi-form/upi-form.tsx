@@ -78,7 +78,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   useEffect(() => {
     if (createUPIAccountResponse.isError && createUPIAccountResponse.error) {
       setOpenToast(true);
-      // setErrorMsg(createUPIAccountResponse?.error?.data?.message);
+      setErrorMsg(createUPIAccountResponse?.error?.data?.message);
       //@ts-ignore
     } else if (
       createUPIAccountResponse?.isSuccess &&

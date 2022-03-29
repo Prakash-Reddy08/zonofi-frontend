@@ -109,7 +109,6 @@ export const PaymentForm: React.FC = () => {
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={paymentFormData}
-            prefix={Strings.RUPEE_SIGN}
             optionWidth={wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
@@ -123,7 +122,6 @@ export const PaymentForm: React.FC = () => {
           initialValue={currencyFormat.format(Number(selectedAmount.toString()))}
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
-          prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
             setSelectedAmount(Number(event));

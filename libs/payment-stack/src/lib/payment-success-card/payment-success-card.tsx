@@ -76,9 +76,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                 shimmerStyle={styles.cashShimmerStyle}
               >
                 <GradientText
-                  text={`${Strings.RUPEE_SIGN} ${currencyFormat.format(Number(paymentResponse?.amountPaid))}`}
+                  text={`${currencyFormat.format(Number(paymentResponse?.amountPaid))}`}
                 >
-                  {Strings.RUPEE_SIGN}
                   {currencyFormat.format(Number(paymentResponse?.amountPaid))}
                 </GradientText>
               </ShimmerPlaceHolder> 
