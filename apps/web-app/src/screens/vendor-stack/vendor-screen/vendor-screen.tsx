@@ -39,9 +39,9 @@ export const VendorScreen: React.FC = () => {
   function handleInfinityScroll(
     event: NativeSyntheticEvent<NativeScrollEvent>
   ) {
-    let mHeight = event.nativeEvent.layoutMeasurement.height;
-    let cSize = event.nativeEvent.contentSize.height;
-    let Y = event.nativeEvent.contentOffset.y;
+    const mHeight = event.nativeEvent.layoutMeasurement.height;
+    const cSize = event.nativeEvent.contentSize.height;
+    const Y = event.nativeEvent.contentOffset.y;
     if (Math.ceil(mHeight + Y) >= cSize) return true;
     return false;
   }
@@ -57,6 +57,7 @@ export const VendorScreen: React.FC = () => {
           onScroll={(event) => {
             setIsScrolled(handleInfinityScroll(event));
           }}
+          showsVerticalScrollIndicator ={false}
         >
           <VendorInfoCard />
           <OutstandingPaymentCard
