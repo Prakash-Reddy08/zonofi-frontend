@@ -52,7 +52,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
           CreatePaymentRequest: {
             sellerWorkspaceId: customerInvite?.seller?.workspaceId,
             inviteId: customerInvite?.inviteId,
-            amountPaid: data?.amountToPay,
+            amountPaid: Number(data?.amountToPay),
             currencyCode: 'INR',
           },
           env: 'QA',
