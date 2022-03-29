@@ -17,6 +17,7 @@ export const AddBankUPISuccessScreen: React.FC<
   return (
     <LinearBackgroundWrapper>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddBankUPISuccessCard />

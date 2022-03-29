@@ -62,7 +62,7 @@ export const PaymentForm: React.FC = () => {
         canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);
+  }, [custInviteData]);    
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();

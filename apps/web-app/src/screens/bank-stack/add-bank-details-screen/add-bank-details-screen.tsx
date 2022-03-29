@@ -22,6 +22,7 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
     <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        showsVerticalScrollIndicator={false}
       >
         <AccountOptionForm
           selectedOption={selectedOption}
