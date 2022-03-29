@@ -33,6 +33,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   return (
     <LinearBackgroundWrapper allowBack={false}>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <PaymentSuccessCard

@@ -25,12 +25,14 @@ export interface HeadingTabsProps {
   }[];
   switchTabs: (selectedValue: string) => void;
   canViewTab?: boolean;
+  canViewNewNotifyTag?:boolean;
 }
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
   canViewTab,
+  canViewNewNotifyTag
 }) => {
   const { width } = useWindowDimensions();
   return (
@@ -83,7 +85,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                   >
                     {value.tabName.toLocaleUpperCase()}
                   </Text>
-                  <View style={styles.circle} />
+                 {canViewNewNotifyTag && <View style={styles.circle} />} 
                 </View>
               ) : (
                 <Text
