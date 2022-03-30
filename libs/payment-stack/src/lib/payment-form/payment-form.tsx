@@ -77,7 +77,7 @@ export const PaymentForm: React.FC = () => {
     if (!_.isUndefined(selectedAmount)) {
       dispatch(
         updatePayableAmount({
-          amountToPay: selectedAmount,
+          amountToPay: Number(selectedAmount),
           canPay: true,
         })
       );

@@ -1,8 +1,4 @@
-import {
-  Button,
-  ButtonVariants,
-  colors,
-} from '@zonofi/design-system';
+import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import { ErrorVariants, Strings } from '@zonofi/helpers';
 import { StyleProp, TextStyle, View, StyleSheet } from 'react-native';
 import {
@@ -57,7 +53,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
           CreatePaymentRequest: {
             sellerWorkspaceId: customerInvite?.seller?.workspaceId,
             inviteId: customerInvite?.inviteId,
-            amountPaid: Number(data?.amountToPay),
+            amountPaid: data?.amountToPay,
             currencyCode: 'INR',
           },
           env: 'QA',
@@ -114,13 +110,13 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
           gradientColors={
             paymentData?.canPay
               ? [
-                colors.teritiaryButtonBackgroundColor.firstcolor,
-                colors.teritiaryButtonBackgroundColor.secondcolor,
-              ]
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
               : [
-                colors.blackLinearGradient.firstcolor,
-                colors.blackLinearGradient.secondcolor,
-              ]
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
           }
         />
       </ShimmerPlaceHolder>
@@ -133,5 +129,5 @@ const styles = StyleSheet.create({
     height: hp('7%'),
     alignSelf: 'center',
     width: wp('90%'),
-  }
+  },
 });
