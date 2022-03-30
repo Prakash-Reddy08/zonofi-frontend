@@ -49,6 +49,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   useEffect(() => {
     if (paymentId) {
       getPayment(paymentId);
+    } else {
+      setIsProcessing(false);
     }
   }, [paymentId]);
 
@@ -64,16 +66,17 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) {
         navigateToPaymentScreen();
       }
-      else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS){
+      else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
         setPaymentResponse(getPaymentResponse?.data);
         setCanViewPayment(true);
       }
-      else{
+      else {
         //some Error
+        navigateToPaymentScreen();
       }
-     
+
     }
-   
+
   }, [getPaymentResponse]);
 
   return (
