@@ -2,10 +2,13 @@ import {
   Button,
   ButtonVariants,
   colors,
-  ToastComponent,
 } from '@zonofi/design-system';
 import { ErrorVariants, Strings } from '@zonofi/helpers';
-import { StyleProp, TextStyle, View } from 'react-native';
+import { StyleProp, TextStyle, View, StyleSheet } from 'react-native';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
   getPaymentState,
@@ -14,7 +17,7 @@ import {
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
 import { useEffect, useState } from 'react';
-
+import { ShimmerPlaceHolder } from '@zonofi/design-system';
 export interface PayNowButtonProps {
   textStyle?: StyleProp<TextStyle>;
   amountToPay?: number;
@@ -37,11 +40,13 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
     useCreatePaymentWithOutTokenMutation();
   const customerInvite = getCustomerInvite(store.getState());
   const [paymentData, SetPaymentData] = useState<PaymentDetails>();
+  const [canViewPayNow, setCanViewPayNow] = useState(false);
 
   useEffect(() => {
     setTimeout(() => {
       SetPaymentData(getPaymentState(store.getState())?.paymentDetails);
-    }, 400);
+      setCanViewPayNow(true);
+    }, 1000);
   }, []);
 
   const InitiatePayment = () => {
@@ -76,7 +81,6 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
     setOpenToast && setOpenToast(true);
     setResponseStatus && setResponseStatus(responseStatus);
   };
-
   useEffect(() => {
     if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {
       window.location.href = createPaymentResponse.data.paymentLink;
@@ -90,32 +94,44 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
       );
     }
   }, [createPaymentResponse]);
-
   return (
     <View>
-      <Button
-        variant={ButtonVariants.gradient_filled_action}
-        text={Strings.PAY_NOW.toLocaleUpperCase()}
-        onPress={() =>
-          navigateToPaymentScreen
-            ? paymentData?.canPay
-              ? navigateToPaymentScreen()
-              : undefined
-            : InitiatePayment()
-        }
-        textStyle={textStyle}
-        gradientColors={
-          paymentData?.canPay
-            ? [
+      <ShimmerPlaceHolder
+        visible={canViewPayNow}
+        shimmerStyle={styles.buttonShimmerStyle}
+      >
+        <Button
+          variant={ButtonVariants.gradient_filled_action}
+          text={Strings.PAY_NOW.toLocaleUpperCase()}
+          onPress={() =>
+            navigateToPaymentScreen
+              ? paymentData?.canPay
+                ? navigateToPaymentScreen()
+                : undefined
+              : InitiatePayment()
+          }
+          textStyle={textStyle}
+          gradientColors={
+            paymentData?.canPay
+              ? [
                 colors.teritiaryButtonBackgroundColor.firstcolor,
                 colors.teritiaryButtonBackgroundColor.secondcolor,
               ]
-            : [
+              : [
                 colors.blackLinearGradient.firstcolor,
                 colors.blackLinearGradient.secondcolor,
               ]
-        }
-      />
+          }
+        />
+      </ShimmerPlaceHolder>
     </View>
   );
 };
+const styles = StyleSheet.create({
+  buttonShimmerStyle: {
+    borderRadius: 10,
+    height: hp('7%'),
+    alignSelf: 'center',
+    width: wp('90%'),
+  }
+});
