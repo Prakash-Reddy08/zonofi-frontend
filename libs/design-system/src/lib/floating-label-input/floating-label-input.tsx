@@ -14,7 +14,6 @@ import {
   InputKeyboardType,
   ValidationRule,
   useInput,
-  Strings,
   isNative,
 } from '@zonofi/helpers';
 import { fontConfig } from '../fonts/fonts';

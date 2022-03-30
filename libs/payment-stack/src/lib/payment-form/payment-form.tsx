@@ -36,6 +36,7 @@ interface PaymentFormData {
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
+  const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
@@ -98,6 +99,7 @@ export const PaymentForm: React.FC = () => {
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
+
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -121,24 +123,15 @@ export const PaymentForm: React.FC = () => {
             !_.isNull(selectedAmount) ? selectedAmount.toString() : ''
           }
           outlineColor={''}
-          validationRules={[valueRequired]}
-          // prefixText={Strings.RUPEE_SIGN}
+          validationRules={[valueRequired, amountValidate]}
+          prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(Number(event));
-            console.log(event, selectedAmount);
+            setSelectedAmount(isNaN(Number(event)) ? 0 : Number(event));
           }}
-          maskType={'only-numbers'}
-          // mask={{
-          //   precision: 2,
-          //   separator: '.',
-          //   delimiter: ',',
-          //   unit: Strings.RUPEE_SIGN,
-          // }}
-          // onUnmaskedText={(text) => {
-          //   setSelectedAmount(Number(text));
-          //   console.log(text, selectedAmount);
-          // }}
+          mask={{
+            mask: MASK_PATTERN,
+          }}
         />
       </View>
     </View>
