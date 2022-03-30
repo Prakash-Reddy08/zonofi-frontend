@@ -147,14 +147,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
               {Strings.DESCRIPTION}
             </Text>
           </ShimmerPlaceHolder>
-          <ShimmerPlaceHolder
+          {/* <ShimmerPlaceHolder
             visible={canViewVendorInvoiceData}
             shimmerStyle={styles.descriptioninputShimmerStyle}
           >
             <Text style={[styles.valueFontStyle, styles.valueColors]}>
               You have purchased electrical items for John’s house
             </Text>
-          </ShimmerPlaceHolder>
+          </ShimmerPlaceHolder> */}
         </View>
       </View>
     </View>
