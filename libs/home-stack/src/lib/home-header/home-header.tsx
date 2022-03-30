@@ -16,19 +16,20 @@ import { Strings } from '@zonofi/helpers';
 /* eslint-disable-next-line */
 export interface HomeHeaderProps {}
 
+// eslint-disable-next-line no-empty-pattern
 export const HomeHeader: React.FC<HomeHeaderProps> = ({}) => {
   return (
     <Header
       title={Strings.ZONOFI}
-      headerLeft={
-        <>
-          <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
-          <Text style={[styles.fontStyle, styles.leftStyle]}>Jenny</Text>
-        </>
-      }
-      headerRight={
-        <Text style={[styles.fontStyle, styles.rightStyle]}>5000</Text>
-      }
+      // headerLeft={
+      //   <>
+      //     <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
+      //     <Text style={[styles.fontStyle, styles.leftStyle]}>Jenny</Text>
+      //   </>
+      // }
+      // headerRight={
+      //   <Text style={[styles.fontStyle, styles.rightStyle]}>5000</Text>
+      // }
     />
   );
 };

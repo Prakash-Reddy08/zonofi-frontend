@@ -37,7 +37,7 @@ export const PaymentScreen: React.FC = () => {
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <PaymentForm />
-        <PaymentInfoCards info={info} />
+        {/* <PaymentInfoCards info={info} /> */}
         <View style={styles.buttonStyle}>
           <PayNowButton
             textStyle={styles.buttonTextStyle}
