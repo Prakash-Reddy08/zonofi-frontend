@@ -133,7 +133,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             }}
             caretHidden={true}
             onKeyPress={(event) => {
-              console.log(event);
+              // console.log(event);
               if (pasteDisabled) {
                 if (
                   //@ts-ignore

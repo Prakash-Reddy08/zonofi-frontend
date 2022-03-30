@@ -61,7 +61,7 @@ export const PaymentForm: React.FC = () => {
         canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);    
+  }, [custInviteData]);
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
@@ -117,14 +117,28 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={selectedAmount.toString()}
+          initialValue={
+            !_.isNull(selectedAmount) ? selectedAmount.toString() : ''
+          }
           outlineColor={''}
-          validationRules={[valueRequired, amountValidate]}
-          prefixText={Strings.RUPEE_SIGN}
+          validationRules={[valueRequired]}
+          // prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
             setSelectedAmount(Number(event));
+            console.log(event, selectedAmount);
           }}
+          maskType={'only-numbers'}
+          // mask={{
+          //   precision: 2,
+          //   separator: '.',
+          //   delimiter: ',',
+          //   unit: Strings.RUPEE_SIGN,
+          // }}
+          // onUnmaskedText={(text) => {
+          //   setSelectedAmount(Number(text));
+          //   console.log(text, selectedAmount);
+          // }}
         />
       </View>
     </View>
