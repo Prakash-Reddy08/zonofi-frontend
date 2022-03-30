@@ -22,9 +22,7 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
     <Modal visible={isVisible} animationType={'none'} transparent={true}>
       <Blur>
         <View style={styles.container}>
-          <View style={styles.msgContainer}>
             <Text style={styles.msg}>{text}</Text>
-          </View>
         </View>
       </Blur>
     </Modal>
@@ -38,11 +36,9 @@ const styles = StyleSheet.create({
     height: hp(98),
     justifyContent: 'flex-end',
   },
-  msgContainer: {
-    backgroundColor: '#193040',
-    paddingHorizontal: wp(2),
-  },
   msg: {
+    backgroundColor: '#193040',
+    paddingHorizontal: wp(5),
     lineHeight: hp(7),
     fontSize: 24,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
