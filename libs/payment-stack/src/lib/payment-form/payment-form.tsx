@@ -36,6 +36,7 @@ interface PaymentFormData {
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
+  const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
@@ -61,7 +62,7 @@ export const PaymentForm: React.FC = () => {
         canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);    
+  }, [custInviteData]);
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
@@ -76,7 +77,7 @@ export const PaymentForm: React.FC = () => {
     if (!_.isUndefined(selectedAmount)) {
       dispatch(
         updatePayableAmount({
-          amountToPay: selectedAmount,
+          amountToPay: Number(selectedAmount),
           canPay: true,
         })
       );
@@ -98,6 +99,7 @@ export const PaymentForm: React.FC = () => {
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
+
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -117,13 +119,18 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={selectedAmount.toString()}
+          initialValue={
+            !_.isNull(selectedAmount) ? selectedAmount.toString() : ''
+          }
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(Number(event));
+            setSelectedAmount(isNaN(Number(event)) ? 0 : Number(event));
+          }}
+          mask={{
+            mask: MASK_PATTERN,
           }}
         />
       </View>
