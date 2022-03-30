@@ -39,14 +39,12 @@ interface PaymentFormData {
 export const PaymentForm: React.FC = () => {
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
-
   const custInviteData = getCustomerInvite(store.getState());
   const paymentData = useSelector((state) => getPaymentState(store.getState()));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
 
   const dispatch = useDispatch();
-
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
@@ -94,18 +92,28 @@ export const PaymentForm: React.FC = () => {
 
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
-      const paymentData: PaymentFormData[] = [
-        {
-          headerText: Strings.OVERDUE_AMOUNT,
-          dataValue: partyAccountData?.data?.overDueAmount.toString(),
-          id: Math.random().toString()
-        },
-        {
-          headerText: Strings.TOTAL_DUE,
-          dataValue: partyAccountData?.data?.outStandingBalance.toString(),
-          id: Math.random().toString()
-        },
-      ];
+      const paymentData: PaymentFormData[] =
+        partyAccountData?.data?.overDueAmount === 0
+          ? [
+            {
+              headerText: Strings.TOTAL_DUE,
+              dataValue: partyAccountData?.data?.outStandingBalance.toString(),
+              id: Math.random().toString()
+            },
+          ]
+          :
+          [
+            {
+              headerText: Strings.OVERDUE_AMOUNT,
+              dataValue: partyAccountData?.data?.overDueAmount.toString(),
+              id: Math.random().toString()
+            },
+            {
+              headerText: Strings.TOTAL_DUE,
+              dataValue: partyAccountData?.data?.outStandingBalance.toString(),
+              id: Math.random().toString()
+            },
+          ];
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
@@ -114,10 +122,10 @@ export const PaymentForm: React.FC = () => {
     if (paymentData) {
       const selectedValue = paymentFormData.find((x) =>
         x.dataValue === paymentData.paymentDetails?.amountToPay.toString());
-      if(selectedValue && selectedValue.id)
+      if (selectedValue && selectedValue.id)
         setValue(selectedValue.id);
       else
-       setValue('');
+        setValue('');
     }
   }, [paymentData, paymentFormData])
 
@@ -130,7 +138,7 @@ export const PaymentForm: React.FC = () => {
           <OptionsButton
             data={paymentFormData}
             prefix={Strings.RUPEE_SIGN}
-            optionWidth={wp('45%')}
+            optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
             value={value}
             setValue={setValue}
             optionStyle={[styles.optionStyle]}
