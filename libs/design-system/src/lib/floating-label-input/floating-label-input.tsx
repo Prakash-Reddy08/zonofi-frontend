@@ -14,7 +14,6 @@ import {
   InputKeyboardType,
   ValidationRule,
   useInput,
-  Strings,
   isNative,
 } from '@zonofi/helpers';
 import { fontConfig } from '../fonts/fonts';
@@ -133,7 +132,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             }}
             caretHidden={true}
             onKeyPress={(event) => {
-              console.log(event);
+              // console.log(event);
               if (pasteDisabled) {
                 if (
                   //@ts-ignore

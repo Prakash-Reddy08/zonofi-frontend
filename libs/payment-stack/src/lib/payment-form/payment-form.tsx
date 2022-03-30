@@ -11,7 +11,7 @@ import {
   Strings,
   valueRequired,
   amountValidate,
-  currencyFormat
+  currencyFormat,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -37,6 +37,7 @@ interface PaymentFormData {
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
+  const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
 
   const custInviteData = getCustomerInvite(store.getState());
@@ -62,7 +63,7 @@ export const PaymentForm: React.FC = () => {
         canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);    
+  }, [custInviteData]);
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
@@ -77,7 +78,7 @@ export const PaymentForm: React.FC = () => {
     if (!_.isUndefined(selectedAmount)) {
       dispatch(
         updatePayableAmount({
-          amountToPay: selectedAmount,
+          amountToPay: Number(selectedAmount),
           canPay: true,
         })
       );
@@ -100,7 +101,6 @@ export const PaymentForm: React.FC = () => {
     }
   }, [partyAccountData]);
 
-  
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -119,12 +119,19 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={currencyFormat.format(Number(selectedAmount.toString()))}
+          initialValue={
+            !_.isNull(currencyFormat.format(selectedAmount))
+              ? currencyFormat.format(Number(selectedAmount.toString()))
+              : ''
+          }
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(Number(event));
+            setSelectedAmount(isNaN(Number(event)) ? 0 : Number(event));
+          }}
+          mask={{
+            mask: MASK_PATTERN,
           }}
         />
       </View>
