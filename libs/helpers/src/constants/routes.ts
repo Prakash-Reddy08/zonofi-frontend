@@ -16,6 +16,7 @@ export const ROUTES = {
   INVOICE_SCREEN: 'InvoiceScreen',
   ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen',
   OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen',
+  CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen'
 };
 
 export const WEBROUTES = {

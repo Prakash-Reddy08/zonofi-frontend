@@ -306,7 +306,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   useEffect(() => {
     setTimeout(() => {
       setViewHeadingTabs(true);
-    }, 1500);
+    }, 1000);
   }, []);
 
   const getPageNo = (type: string) => {

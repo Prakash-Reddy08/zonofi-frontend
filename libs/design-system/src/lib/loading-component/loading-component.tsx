@@ -7,24 +7,32 @@ import {
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { Blur } from '../blur/blur';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LoadingComponentProps {
   isVisible: boolean;
   text: string;
+  transitionTriggeredFunctions?: () => void;
 }
 
 export const LoadingComponent: React.FC<LoadingComponentProps> = ({
   isVisible,
   text,
+  transitionTriggeredFunctions,
 }) => {
+  React.useEffect(() => {
+    if (!_.isUndefined(transitionTriggeredFunctions)) {
+      transitionTriggeredFunctions();
+    }
+  }, [isVisible]);
+
   return (
     <Modal visible={isVisible} animationType={'none'} transparent={true}>
-      <Blur>
-        <View style={styles.container}>
-            <Text style={styles.msg}>{text}</Text>
-        </View>
-      </Blur>
+      <View style={styles.container}>
+        <Blur />
+        <Text style={styles.msg}>{text}</Text>
+      </View>
     </Modal>
   );
 };
@@ -32,8 +40,6 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    margin: 0,
-    height: hp(98),
     justifyContent: 'flex-end',
   },
   msg: {

@@ -1,16 +1,18 @@
 import { HomeStackNavProps } from "../../../navigation/stack-param-list";
 import React from "react";
 import { Text, TouchableOpacity, View } from "react-native";
-import { logOut } from "@zonofi/store";
+import { logOut, updateBuyerWorkSpaceId } from "@zonofi/store";
 import { useDispatch } from "react-redux";
+import { LinearBackgroundWrapper } from "@zonofi/design-system";
 
 export const RewardScreen:React.FC<HomeStackNavProps<'RewardScreen'>> = ({navigation}) => {
     const dispatch = useDispatch()
     return (
-        <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
+        <LinearBackgroundWrapper>
       <TouchableOpacity onPress={() => {
          dispatch(logOut());
-     }}><Text>RewardScreen</Text></TouchableOpacity> 
-    </View>
+         dispatch(updateBuyerWorkSpaceId(''))
+     }}><Text style={{color: 'white'}}>RewardScreen</Text></TouchableOpacity> 
+    </LinearBackgroundWrapper>
     )
 }

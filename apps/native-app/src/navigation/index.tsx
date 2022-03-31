@@ -7,6 +7,7 @@ import { AuthStack } from './auth-stack';
 import { getIsAuthenticated } from '@zonofi/store';
 import { HomeStack } from './home-stack';
 import { useSelector } from 'react-redux';
+import { ConnectingAccountScreen } from '../screens';
 
 const Stack = createNativeStackNavigator();
 
@@ -37,11 +38,18 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
+     <Stack.Screen
+      name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
+      component={ConnectingAccountScreen}
+      options={{ headerShown: false }}
+
+      />
       <Stack.Screen
         name={ROUTES.HOMESTACK}
         component={HomeStack}
         options={{ headerShown: false }}
       />
+     
     </>
   );
 };

@@ -5,16 +5,13 @@ import {
   Button,
   ToastComponent,
 } from '@zonofi/design-system';
-import { ErrorVariants, OtpStatus, Strings, WEBROUTES } from '@zonofi/helpers';
+import { ErrorVariants, OtpStatus, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   useCreateUserMutation,
-  cacheKeys,
   useLazySendOtpQuery,
   getCustomerInvite,
   store,
-  getUserData,
-  updateBuyerWorkSpaceId,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -33,12 +30,8 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  Platform,
 } from 'react-native';
 import _ from 'lodash';
-import OtpInput from 'react-otp-input';
-import OTPInputView from '@twotalltotems/react-native-otp-input';
-import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
@@ -72,8 +65,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [otpAttempts, setOtpAttempts] = useState(0);
 
   const custInviteData = getCustomerInvite(store.getState());
-  const user = getUserData(store.getState());
-  const dispatch = useDispatch();
+  
+
 
   useEffect(() => {
     if (otpCode) {
@@ -104,8 +97,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             setOpenToast(true);
           }
         } else {
-          if(user.workspace)
-          dispatch(updateBuyerWorkSpaceId(user.workspace.id));
           navigateToVendorInvoiceListOrHomeScreen &&
             navigateToVendorInvoiceListOrHomeScreen();
         }
@@ -323,7 +314,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           trigger={openToast}
           variant={error}
         />
-      }
+      } 
     </View>
   );
 };

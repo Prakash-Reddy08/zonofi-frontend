@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeStackParamList } from './stack-param-list';
 import { HomeScreen, RewardScreen, VendorScreen } from '../screens';
-import { ROUTES, Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import HomeIconUnFocused from '../assets/svgs/home_icon_unfocused.svg';
 import HomeIconFocused from '../assets/svgs/home_icon_focused.svg';
 import BillsIconFocused from '../assets/svgs/bills_icon_focused.svg';
@@ -43,6 +43,7 @@ export const HomeStack: React.FC = () => {
         options={{
           tabBarLabel: Strings.VENDORS,
           tabBarIcon: ({ focused }) => focused ? <BillsIconFocused/> : <BillsIconUnFocused/>,
+          headerShown: false
         }}
       />
       <Tab.Screen

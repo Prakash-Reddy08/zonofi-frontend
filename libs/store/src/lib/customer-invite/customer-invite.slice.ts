@@ -65,7 +65,17 @@ export const customerInviteSlice = createSlice({
     },
     updateSellerWorkSpaceId(state, action: PayloadAction<string>) {
       if (state.customerData && state.customerData.seller) {
-        state.customerData.seller.workspaceId = action.payload;
+        if (state.customerData ) {
+          if(state.customerData.seller){
+            state.customerData.seller.workspaceId = action.payload
+          }else{
+            state.customerData.seller = {
+              name: '',
+              phone:'',
+              workspaceId: action.payload
+            }
+          }
+        }
       }
     },
   },
@@ -81,7 +91,7 @@ export const customerInviteSlice = createSlice({
 
 export const customerInviteReducer = customerInviteSlice.reducer;
 
-export const { onSuccess, updateLastlinkClicked, updateBuyerWorkSpaceId } =
+export const { onSuccess, updateLastlinkClicked, updateBuyerWorkSpaceId,updateSellerWorkSpaceId } =
   customerInviteSlice.actions;
 
 export const getCustomerInviteState = (
