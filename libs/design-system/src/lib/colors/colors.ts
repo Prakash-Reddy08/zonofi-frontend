@@ -153,6 +153,9 @@ export const colors = {
     color: '#A2A3A5',
     opacity80: 'rgba(162, 163, 165, 0.8)',
   },
+  darkTintedGreyishBlackTabColor: {
+    color: '#111319CC'
+  },
   cardBackgrounds: {
     black: '#000000',
     grey: '#232630',

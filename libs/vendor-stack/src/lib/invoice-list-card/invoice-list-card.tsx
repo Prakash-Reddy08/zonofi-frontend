@@ -230,11 +230,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         }, [getSellerResponse]);
 
         useEffect(() => {
-          if (
-            type &&
-            custInviteData.buyer?.workspaceId &&
-            custInviteData.seller?.workspaceId
-          ) {
+          if (type && custInviteData.buyer?.workspaceId) {
             getSellerRequest({
               pageNo: 1,
               pageSize: 20,
@@ -310,7 +306,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   useEffect(() => {
     setTimeout(() => {
       setViewHeadingTabs(true);
-    }, 1500);
+    }, 1000);
   }, []);
 
   const getPageNo = (type: string) => {

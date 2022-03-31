@@ -44,6 +44,7 @@ export const AppNavigator = () => {
         >
           <Route path=":inviteId" element={<CustomerInviteLoadingScreen />} />
         </Route>
+        <Route path={'/'} element={<LoginScreen/>}/>
         <Route element={<RequireAuth />}>
           <Route path={WEBROUTES.HOME_SCREEN} element={<HomeScreen />} />
           <Route path={WEBROUTES.VENDOR_SCREEN} element={<VendorScreen />} />

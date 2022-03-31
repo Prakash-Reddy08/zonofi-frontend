@@ -63,10 +63,10 @@ export const userAuthSlice = createSlice({
   initialState: initialUserauthState,
   reducers: {
     onAuthSuccess(state, action: PayloadAction<UserAuthResponse>) {
+      state.isAuthenticated = true;
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
-      state.isAuthenticated = true;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -74,11 +74,12 @@ export const userAuthSlice = createSlice({
     },
     logOut(state, action: PayloadAction<void>) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      (state.isAuthenticated = false),
-        (state.userData = initialUserauthState.userData),
-        (state.token = '');
+
+      state.userData = initialUserauthState.userData;
+      state.token = '';
       state.refreshToken = '';
       state.lastViewedNewInvoiceDate = undefined;
+      state.isAuthenticated = false;
     },
     saveOtp(state, action: PayloadAction<SendOtpResponse>) {
       state.otp = action.payload.otp.toString();
@@ -105,7 +106,12 @@ export const userAuthSlice = createSlice({
 
 export const userauthReducer = userAuthSlice.reducer;
 
-export const { onAuthSuccess, onRefreshToken, logOut, updatelastViewedNewInvoiceDate } = userAuthSlice.actions;
+export const {
+  onAuthSuccess,
+  onRefreshToken,
+  logOut,
+  updatelastViewedNewInvoiceDate,
+} = userAuthSlice.actions;
 
 export const getUserauthState = (rootState: RootState): UserauthState =>
   rootState[USERAUTH_FEATURE_KEY];

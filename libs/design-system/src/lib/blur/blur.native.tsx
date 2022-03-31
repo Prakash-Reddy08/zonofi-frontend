@@ -3,7 +3,7 @@ import { StyleSheet, Text } from 'react-native';
 import { BlurView } from '@react-native-community/blur';
 /* eslint-disable-next-line */
 export interface BlurProps {
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export const Blur: React.FC<BlurProps> = ({ children }) => {

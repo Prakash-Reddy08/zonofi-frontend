@@ -29,7 +29,7 @@ export interface ListItemProps {
   amountStyle?: StyleProp<TextStyle>;
   extraStyle?: StyleProp<TextStyle>;
   id: string;
-  navigateToListItem: (id: string) => void;
+  triggerFunction: (id: string) => void;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -43,12 +43,14 @@ export const ListItem: React.FC<ListItemProps> = ({
   dueStyle,
   extraStyle,
   id,
-  navigateToListItem,
+  triggerFunction,
 }) => {
   return (
     <>
       <TouchableOpacity
-        onPress={() => navigateToListItem(id)}
+        onPress={() => {
+          triggerFunction(id);
+        }}
         style={styles.itemStyle}
       >
         <View>
@@ -61,7 +63,9 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('15%'),
             }}
           >
-            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>{mainInfo}</Text>
+            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
+              {mainInfo}
+            </Text>
           </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
             visible={canView}
@@ -94,7 +98,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               height: hp('1%'),
               marginBottom: hp(1),
               width: wp('10%'),
-              alignSelf:'flex-end'
+              alignSelf: 'flex-end',
             }}
           >
             <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>

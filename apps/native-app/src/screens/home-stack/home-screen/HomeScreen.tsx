@@ -10,29 +10,33 @@ import {
   InvoiceListCard,
   InvoiceListVariants,
 } from '@zonofi/vendor-stack';
-import { HomeHeader } from '@zonofi/home-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { ROUTES } from '@zonofi/helpers';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
 }) => {
-  const dispatch = useDispatch();
-  const user = getUserData(store.getState());
-  const token = getToken(store.getState());
-  const rtoken = getRefreshToken(store.getState());
-  console.log(user, token, rtoken, 'VERIFYYOTP');
-
   const { width } = useWindowDimensions();
+
+  const navigateToVendorScreen = () => {
+    navigation.navigate(ROUTES.HOMESTACK, {
+      screen: ROUTES.VENDOR_SCREEN,
+    });
+  };
 
   return (
     <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <OutstandingPaymentCard variant={CardVariant.without_button} />
+        <OutstandingPaymentCard
+          variant={CardVariant.without_button_homescreen}
+        />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
-          navigateToListItem={() => void {}}
+          navigateToListItem={() => {
+            navigateToVendorScreen();
+          }}
         />
       </ScrollView>
     </LinearBackgroundWrapper>
