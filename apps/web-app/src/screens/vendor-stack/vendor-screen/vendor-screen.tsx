@@ -27,7 +27,6 @@ import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
   const navigate = useNavigate();
-  const customerInviteData = getCustomerInvite(store.getState());
 
   const navigateToInvoiceScreen = (invoiceId: string) => {
     navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
@@ -80,9 +79,7 @@ export const VendorScreen: React.FC = () => {
         contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
       >
-        <VendorInfoCard 
-        sellerWorkspaceId={customerInviteData.seller?.workspaceId}
-        />
+        <VendorInfoCard />
         <OutstandingPaymentCard
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();

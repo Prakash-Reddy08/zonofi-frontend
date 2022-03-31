@@ -1,5 +1,4 @@
 import {
-  HomeStackNavProps,
   HomeStackParamList,
   VendorStackNavProps,
 } from '../../../navigation/stack-param-list';
@@ -45,7 +44,7 @@ export const GetWorkspaceDetails = () => {
   return data;
 };
 
-export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
+export const VendorScreen: React.FC<HomeStackParamList<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
