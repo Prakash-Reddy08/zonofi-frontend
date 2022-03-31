@@ -44,7 +44,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] =
+    useLazyGetPatyBookAccountQuery();
 
   useEffect(() => {
     if (
@@ -59,15 +60,13 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         canUpdatePayment: canUpdatePayment,
       });
     }
-  }, [custInviteData]);
+  }, [custInviteData.buyer?.workspaceId, custInviteData.seller?.workspaceId]);
 
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-      if (partyAccountData?.data?.overDueAmount)
-        setCanViewOverDueSection(true);
-      else
-        setCanViewOverDueSection(false);
+      if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
+      else setCanViewOverDueSection(false);
     }
   }, [partyAccountData]);
 
@@ -306,6 +305,7 @@ const styles = StyleSheet.create({
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),
+    marginTop: hp('10%'),
   },
   sectionStyle: {
     flexDirection: 'row',

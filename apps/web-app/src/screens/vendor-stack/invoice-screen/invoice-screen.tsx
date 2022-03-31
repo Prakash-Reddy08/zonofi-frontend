@@ -20,6 +20,7 @@ export const InvoiceScreen: React.FC = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
   const params = useParams();
+  const customerInviteData = getCustomerInvite(store.getState());
   const { invoiceId } = params;
 
   return (
