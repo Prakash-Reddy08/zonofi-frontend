@@ -1,20 +1,24 @@
 import { store } from '../root/ReduxStore.store';
 
 export interface UserAuthResponse {
-  mobile: string;
-  firstName: string;
-  lastName: string;
-  email?: string;
-  id: string;
-  role?: string;
-  profilePic: string;
+  address: string;
+  city: string;
   contentType: string;
+  email: string;
+  firstName: string;
+  id: string;
+  integrationToken: string;
+  isVerified: boolean;
+  lastName: string;
+  mobile: string;
+  profilePic: string;
+  refreshToken: string;
+  registeredOn: string;
+  role: string;
+  subtitle: string;
   systemFirstName: string;
   systemLastName: string;
-  city?: string;
-  subtitle?: string;
-  registeredOn: string;
-  address?: string;
+  token: string;
   userType: string;
   workspace?: Workspace;
 }

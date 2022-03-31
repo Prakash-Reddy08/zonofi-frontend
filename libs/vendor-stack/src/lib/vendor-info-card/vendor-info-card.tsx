@@ -22,20 +22,19 @@ import {
 import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
-export interface VendorInfoCardProps {
-  sellerWorkspaceId: string | undefined
-}
+export interface VendorInfoCardProps {}
 
 // eslint-disable-next-line no-empty-pattern
-export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({sellerWorkspaceId}) => {
+export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
+  const custInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
-    if (sellerWorkspaceId) {
-      getWorkSpaceData(sellerWorkspaceId);
+    if (custInviteData.seller?.workspaceId) {
+      getWorkSpaceData(custInviteData.seller.workspaceId);
     }
-  }, [sellerWorkspaceId]);
+  }, [custInviteData.seller?.workspaceId]);
 
   return (
     <View style={styles.cardStyle}>

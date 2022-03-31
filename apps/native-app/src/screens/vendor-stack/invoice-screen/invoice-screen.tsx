@@ -23,7 +23,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-  const customerInviteData = getCustomerInvite(store.getState());
+
   return (
     <LinearGradient
       colors={[
