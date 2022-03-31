@@ -14,13 +14,19 @@ import {
   VirtualizedList,
 } from 'react-native';
 import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
-import { Invoice, InvoiceStatus, SellerInvoice } from '@zonofi/store';
+import {
+  Invoice,
+  InvoiceStatus,
+  SellerInvoice,
+  updateSellerWorkSpaceId,
+} from '@zonofi/store';
 import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
+import { useDispatch } from 'react-redux';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
@@ -46,7 +52,7 @@ export interface InvoiceListProps {
   type?: string;
   canViewNewNotifyTag?: boolean;
   extraLoading: boolean;
-  viewHeadingTabs: boolean
+  viewHeadingTabs: boolean;
 }
 
 export const InvoiceList: React.FC<InvoiceListProps> = ({
@@ -58,8 +64,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   type,
   canViewNewNotifyTag,
   extraLoading,
-  viewHeadingTabs
+  viewHeadingTabs,
 }) => {
+  const dispatch = useDispatch();
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -74,7 +81,10 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={formatDueDays(item?.dueDate)}
       extra={getAmountByType(item, type)}
       id={item?.id}
-      navigateToListItem={(id) => navigateToListItem(id)}
+      triggerFunction={(id) => {
+        dispatch(updateSellerWorkSpaceId(id));
+        navigateToListItem(id);
+      }}
     />
   );
 
@@ -87,7 +97,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
       extra={formatDueDays(item?.latestDueDate)}
       id={item?.sellerWorksapce.id}
-      navigateToListItem={(id) => navigateToListItem(id)}
+      triggerFunction={(id) => navigateToListItem(id)}
     />
   );
 
@@ -143,7 +153,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               extra={''}
               id={''}
               mainInfo={''}
-              navigateToListItem={() => {}}
+             triggerFunction={() => {}}
             />
           )}
         </React.Fragment>

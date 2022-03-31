@@ -21,7 +21,7 @@ import {
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import { Linking } from 'react-native';
-import { getOtp, store, useLazySendOtpQuery } from '@zonofi/store';
+import { getOtp, getUserData, store, useLazySendOtpQuery } from '@zonofi/store';
 import { useSelector, useStore } from 'react-redux';
 import _ from 'lodash';
 
@@ -44,7 +44,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [sendOtp, response] = useLazySendOtpQuery();
 
   useEffect(() => {
-    console.log(response)
     if (response) {
       if(!response.isLoading){
         if (response.isSuccess && response.data) {

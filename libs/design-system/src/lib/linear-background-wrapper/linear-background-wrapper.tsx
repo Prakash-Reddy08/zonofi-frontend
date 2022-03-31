@@ -6,6 +6,7 @@ import BackButton from '../back-button/back-button';
 import Header from '../header/header';
 import { colors } from '../colors/colors';
 import _ from 'lodash';
+import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {
@@ -25,13 +26,13 @@ export const LinearBackgroundWrapper: React.FC<
       ]}
       style={{ alignItems: 'center', height: hp(100) }}
     >
-      {!_.isUndefined(headerShown) &&
+      {isWeb() && (!_.isUndefined(headerShown) &&
         headerShown &&
         (!_.isUndefined(allowBack) && allowBack ? (
           <Header headerLeft={<BackButton />} />
         ) : (
           <Header />
-        ))}
+        )))}
       {children}
     </LinearGradient>
   );

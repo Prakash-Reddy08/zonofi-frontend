@@ -23,6 +23,7 @@ export interface OptionsButtonProps {
     headerText?: string;
     dataValue: string | number;
     icon?: any;
+    id?:string
   }[];
   prefix?: string;
   optionWidth?: string | number;
@@ -51,7 +52,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
         return (
           <ToggleButton
             key={index}
-            value={item.dataValue.toString()}
+            value={item.id}
             icon={() => (
               <View style={[styles.buttonStyle]}>
                 <View style={styles.infoStyle}>
@@ -72,7 +73,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                   </Text>
                 </View>
                 <View style={styles.tickStyle}>
-                  {item.dataValue.toString() === value && (
+                  {item.id === value && (
                     <Icon
                       size={24}
                       color={colors.tickColor.green}
@@ -89,7 +90,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                 borderColor: colors.containerColor.color,
                 borderRadius: 10,
               },
-              item.dataValue.toString() === value && {
+              item.id === value && {
                 backgroundColor: colors.cardBackgrounds.blue,
               },
               optionStyle,

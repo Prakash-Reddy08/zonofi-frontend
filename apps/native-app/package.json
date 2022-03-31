@@ -36,6 +36,8 @@
     "react-native-pg-react-native-sdk": "*",
     "react-native-shimmer-placeholder": "*",
     "react-native-vector-icons": "*",
+    "react-router-dom": "*",
+    "react-native-config": "*",
     "@react-native-community/blur": "*"
   }
 }

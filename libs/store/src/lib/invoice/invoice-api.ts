@@ -8,6 +8,8 @@ import {
   InvoiceResponse,
   SellerInvoiceRequest,
   SellerInvoiceResponse,
+  BuyerPartyBookAccountResponse,
+  BuyerPartyBookAccountRequest,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -52,6 +54,16 @@ export const invoiceApi = zonoApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getPartyAccountBookDataByBuyerId: builder.query<
+      BuyerPartyBookAccountResponse,
+      BuyerPartyBookAccountRequest
+    >({
+      query: (BuyerPartyBookAccountRequest: BuyerPartyBookAccountRequest) => ({
+        url: `invoiceservice/partyAccountBook/balance`,
+        params: BuyerPartyBookAccountRequest,
+        method: 'GET',
+      }),
+    }),
   }),
   overrideExisting: true,
 });
@@ -64,4 +76,5 @@ export const {
   useLazyGetInvoiceDetailsBySellerQuery,
   useLazyGetInvoiceByIdQuery,
   useLazyGetInvoiceBySellerQuery,
+  useLazyGetPartyAccountBookDataByBuyerIdQuery
 } = invoiceApi;

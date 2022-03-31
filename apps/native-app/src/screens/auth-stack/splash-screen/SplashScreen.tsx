@@ -1,18 +1,33 @@
-import { AuthStackNavProps } from "../../../navigation/stack-param-list";
-import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
-import { ROUTES } from "@zonofi/helpers";
+import { AuthStackNavProps } from '../../../navigation/stack-param-list';
+import React, { useEffect } from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { ROUTES } from '@zonofi/helpers';
+import { getCustomerInvite, getUserData, store } from '@zonofi/store';
+import {
+  FadeInView,
+  LinearBackgroundWrapper,
+  ZonoLogo,
+} from '@zonofi/design-system';
 
-interface SplashScreen {
+interface SplashScreen {}
 
-}
+const FADE_IN_DURATION = 3000;
 
-export const SplashScreen:React.FC<AuthStackNavProps<'SplashScreen'>> = ({navigation}) => {
-    return (
-        <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
-     <TouchableOpacity onPress={() => {
-         navigation.navigate(ROUTES.LOGIN_SCREEN)
-     }}><Text>Home Screen</Text></TouchableOpacity> 
-    </View>
-    )
-}
+export const SplashScreen: React.FC<AuthStackNavProps<'SplashScreen'>> = ({
+  navigation,
+}) => {
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      navigation.navigate('LoginScreen');
+    }, FADE_IN_DURATION + 200);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <LinearBackgroundWrapper>
+      <FadeInView duration={3000}>
+        <ZonoLogo align="column" />
+      </FadeInView>
+    </LinearBackgroundWrapper>
+  );
+};

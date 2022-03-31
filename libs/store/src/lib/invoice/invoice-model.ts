@@ -161,6 +161,17 @@ export interface SellerInvoiceRequest {
   invoiceStatus?: string;
 }
 
+export interface BuyerPartyBookAccountRequest {
+  buyerWorkspaceId: string;
+}
+
+export interface BuyerPartyBookAccountResponse {
+  outStandingBalance: number;
+  overDueAmount?: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
 export interface SellerInvoiceResponse {
   invoices: SellerInvoice[];
   totalInvoices: number;

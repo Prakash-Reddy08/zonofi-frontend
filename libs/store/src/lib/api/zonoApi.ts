@@ -16,7 +16,7 @@ import {
   logOut,
 } from '@zonofi/store';
 
-import { getConfigValue } from '@zonofi/helpers';
+import { getConfigValue, isWeb } from '@zonofi/helpers';
 export const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 interface RefreshTokenResponse {
@@ -25,7 +25,7 @@ interface RefreshTokenResponse {
 }
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('REQUEST_BASE_URL'),
+  baseUrl: isWeb()  ? getConfigValue('REQUEST_BASE_URL') : 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     if (accessToken) {

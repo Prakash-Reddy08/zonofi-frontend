@@ -32,10 +32,12 @@ const options = [
         color={colors.zonoWhite.color}
       />
     ),
+    id : Math.random().toString()
   },
   {
     dataValue: Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase(),
     icon: <SvgAsset SVGComponent={SVGS.UpiIcon} height={50} width={50} />,
+    id : Math.random().toString()
   },
 ];
 // eslint-disable-next-line no-empty-pattern
@@ -46,13 +48,18 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
   const [userOption, setUserOption] = useState(
     Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase()
   );
+  const [value, setValue] = useState(options[0].id);
 
   useEffect(() => {
-    if (selectedOption) {
-      if (selectedOption === Strings.SELECTED_OPTION_UPI.toLocaleUpperCase())
+    if (value) {
+       const selectedItem = options.find((x) => x.id === value);
+      if (selectedItem?.dataValue === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase())
+        setUserOption(Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase());
+      else
         setUserOption(Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase());
     }
-  }, [selectedOption]);
+  }, [value]);
+
   return (
     <View>
       <Text style={styles.headingStyle}>
@@ -60,8 +67,8 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
       </Text>
       <OptionsButton
         data={options}
-        value={userOption}
-        setValue={setUserOption}
+        value={value}
+        setValue={setValue}
         optionWidth={wp('45%')}
         optionHeight={hp('15%')}
         optionTextStyle={{
