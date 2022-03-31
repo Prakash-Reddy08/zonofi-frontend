@@ -10,12 +10,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  View,
-  Text,
-  StyleSheet,
-  Image,
-} from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { Button } from '@zonofi/design-system';
 import {
   BankAccount,
@@ -28,16 +23,18 @@ import {
 /* eslint-disable-next-line */
 
 export interface AddBankAccountCardProps {
-  navigateToAddBankAccount: (option : string) => void;
+  navigateToAddBankAccount: (option: string) => void;
 }
 
 export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
-  navigateToAddBankAccount
+  navigateToAddBankAccount,
 }) => {
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const custInviteData = getCustomerInvite(store.getState());
-  const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] = useState(true);
+  const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] =
+    useState(true);
   //Yet to be implemented - DOnt have API
   const [upiDetails, setUpidetails] = useState<UPIAccount>();
 
@@ -70,59 +67,64 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
 
   // Display this section only if there are no bankdetails assosciated
   return canShowAddBankAccountCard ? (
-    <View style={styles.container}>
-      <ZCard style={styles.cardStyle}>
-        <View style={styles.totView}>
-          <View style={styles.columnLeft}>
-            <View style={styles.spacingStyle}>
-              <Text style={styles.cashBackStyle}>
-                {Strings.CLAIM} 50 {Strings.CLAIMCASH_BACK}
-              </Text>
-            </View>
-            <View style={styles.spacingStyle}>
-              <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
-            </View>
-            <View style={[styles.spacingStyle, styles.addspacingStyle]}>
-              <Button
-                variant={ButtonVariants.color_filled_action}
-                text={ bankDetails ? Strings.ADD_UPI_ACCOUNT.toLocaleUpperCase() : Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
-                onPress={() => {navigateToAddBankAccount(bankDetails ? Strings.SELECTED_OPTION_UPI.toLocaleUpperCase() : Strings.SELECTED_OPTION_BANK.toLocaleUpperCase())}}
-                style={styles.addbankaccountButtonStyle}
-                textStyle={styles.addbankaccountButtonTextStyle}
-              />
-            </View>
+    <ZCard style={styles.cardStyle}>
+      <View style={styles.totView}>
+        <View style={styles.columnLeft}>
+          {/* <View style={styles.spacingStyle}>
+            <Text style={styles.cashBackStyle}>
+              {Strings.CLAIM} 50 {Strings.CLAIMCASH_BACK}
+            </Text>
           </View>
-          <View style={[styles.columnRight, styles.totImgStyle]}>
-            {isWeb() ? (
-              <Image
-                source={{
-                  uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
-                }}
-                style={styles.webBackgroundImage}
-              />
-            ) : (
-              //@ts-ignore
-
-              <Image
-                source={{
-                  uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
-                }}
-                style={styles.backgroundImage}
-              />
-            )}
+          <View style={styles.spacingStyle}>
+            <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+          </View> */}
+          <View style={[styles.spacingStyle, styles.addspacingStyle]}>
+            <Button
+              variant={ButtonVariants.color_filled_action}
+              text={
+                bankDetails
+                  ? Strings.ADD_UPI_ACCOUNT.toLocaleUpperCase()
+                  : Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()
+              }
+              onPress={() => {
+                navigateToAddBankAccount(
+                  bankDetails
+                    ? Strings.SELECTED_OPTION_UPI.toLocaleUpperCase()
+                    : Strings.SELECTED_OPTION_BANK.toLocaleUpperCase()
+                );
+              }}
+              style={styles.addbankaccountButtonStyle}
+              textStyle={styles.addbankaccountButtonTextStyle}
+            />
           </View>
         </View>
-      </ZCard>
-    </View>
+        <View style={[styles.columnRight, styles.totImgStyle]}>
+          {isWeb() ? (
+            <Image
+              source={{
+                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+              }}
+              style={styles.webBackgroundImage}
+            />
+          ) : (
+            //@ts-ignore
+            <Image
+              source={{
+                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+              }}
+              style={styles.backgroundImage}
+            />
+          )}
+        </View>
+      </View>
+    </ZCard>
   ) : null;
 };
 
 const styles = StyleSheet.create({
-  container: {
+  cardStyle: {
     width: wp('90%'),
     marginTop: wp('3%'),
-  },
-  cardStyle: {
     backgroundColor: colors.addbankaccountCard.color,
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
@@ -147,7 +149,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     paddingTop: hp('5%'),
   },
-
   messageTextStyle: {
     color: colors.zonoWhite.color,
     fontSize: 14,

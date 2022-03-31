@@ -25,26 +25,26 @@ import {
   useLazyGetPatyBookAccountQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
 interface PaymentFormData {
   headerText?: string;
-  dataValue: string | number;
+  dataValue: string;
+  id?: string
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
+  const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
-
   const custInviteData = getCustomerInvite(store.getState());
-  const paymentData = getPaymentState(store.getState());
-  const [selectedAmount, setSelectedAmount] = useState(
-    paymentData.paymentDetails?.amountToPay
-  );
-  const dispatch = useDispatch();
+  const paymentData = useSelector((state) => getPaymentState(store.getState()));
+  const [selectedAmount, setSelectedAmount] = useState('');
+  const [value, setValue] = useState('');
 
+  const dispatch = useDispatch();
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
@@ -61,7 +61,7 @@ export const PaymentForm: React.FC = () => {
         canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);    
+  }, [custInviteData]);
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
@@ -73,10 +73,17 @@ export const PaymentForm: React.FC = () => {
   }, [custInviteData.seller?.workspaceId]);
 
   useEffect(() => {
-    if (!_.isUndefined(selectedAmount)) {
+    if (value) {
+      const selectedData = paymentFormData.find((x) => x.id == value);
+      selectedData && setSelectedAmount(selectedData.dataValue)
+    }
+  }, [value])
+
+  useEffect(() => {
+    if (!_.isEmpty(selectedAmount)) {
       dispatch(
         updatePayableAmount({
-          amountToPay: selectedAmount,
+          amountToPay: Number(selectedAmount),
           canPay: true,
         })
       );
@@ -85,19 +92,43 @@ export const PaymentForm: React.FC = () => {
 
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
-      const paymentData: PaymentFormData[] = [
-        {
-          headerText: Strings.OVERDUE_AMOUNT,
-          dataValue: partyAccountData?.data?.overDueAmount,
-        },
-        {
-          headerText: Strings.TOTAL_DUE,
-          dataValue: partyAccountData?.data?.outStandingBalance,
-        },
-      ];
+      const paymentData: PaymentFormData[] =
+        partyAccountData?.data?.overDueAmount === 0
+          ? [
+            {
+              headerText: Strings.TOTAL_DUE,
+              dataValue: partyAccountData?.data?.outStandingBalance.toString(),
+              id: Math.random().toString()
+            },
+          ]
+          :
+          [
+            {
+              headerText: Strings.OVERDUE_AMOUNT,
+              dataValue: partyAccountData?.data?.overDueAmount.toString(),
+              id: Math.random().toString()
+            },
+            {
+              headerText: Strings.TOTAL_DUE,
+              dataValue: partyAccountData?.data?.outStandingBalance.toString(),
+              id: Math.random().toString()
+            },
+          ];
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
+
+  useEffect(() => {
+    if (paymentData) {
+      const selectedValue = paymentFormData.find((x) =>
+        x.dataValue === paymentData.paymentDetails?.amountToPay.toString());
+      if (selectedValue && selectedValue.id)
+        setValue(selectedValue.id);
+      else
+        setValue('');
+    }
+  }, [paymentData, paymentFormData])
+
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -107,9 +138,9 @@ export const PaymentForm: React.FC = () => {
           <OptionsButton
             data={paymentFormData}
             prefix={Strings.RUPEE_SIGN}
-            optionWidth={wp('45%')}
-            value={selectedAmount}
-            setValue={setSelectedAmount}
+            optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
+            value={value}
+            setValue={setValue}
             optionStyle={[styles.optionStyle]}
             optionHeight={hp('8%')}
           />
@@ -117,13 +148,18 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={selectedAmount.toString()}
+          initialValue={
+            paymentData.paymentDetails?.amountToPay.toString()
+          }
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(Number(event));
+            setSelectedAmount(event);
+          }}
+          mask={{
+            mask: MASK_PATTERN,
           }}
         />
       </View>

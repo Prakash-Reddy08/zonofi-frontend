@@ -6,6 +6,7 @@ import {
   GradientText,
   SVGS,
   ShimmerPlaceHolder,
+  LoadingComponent,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -43,26 +44,44 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
   const [canViewPayment, setCanViewPayment] = useState(false);
   const custInviteData = getCustomerInvite(store.getState());
+  const [isProcessing, setIsProcessing] = useState(true);
 
   useEffect(() => {
     if (paymentId) {
       getPayment(paymentId);
+    } else {
+      setIsProcessing(false);
     }
   }, [paymentId]);
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED)
+      setIsProcessing(false);
+      if (getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING && paymentId) {
+        setIsProcessing(true);
+        // need to restrict this after certain time
+        getPayment(paymentId);
+      } else if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) {
         navigateToPaymentScreen();
-        
+      }
+      else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+        setPaymentResponse(getPaymentResponse?.data);
+        setCanViewPayment(true);
+      }
+      else {
+        //some Error
+        navigateToPaymentScreen();
+      }
+
     }
-    setPaymentResponse(getPaymentResponse?.data);
-    setCanViewPayment(true);
-   
+
   }, [getPaymentResponse]);
 
   return (
     <View style={styles.container}>
+      <LoadingComponent isVisible={isProcessing} text={'Validating the payment...'} />
       <Text style={styles.textStyle}>{Strings.MAKE_PAYMENT}</Text>
       <ZCard style={styles.cardStyle}>
         <Text style={styles.paidTextStyle}>
@@ -81,7 +100,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                   {Strings.RUPEE_SIGN}
                   {paymentResponse?.amountPaid}
                 </GradientText>
-              </ShimmerPlaceHolder> 
+              </ShimmerPlaceHolder>
               {/* )} */}
             </View>
             <View style={styles.columnRight}>
@@ -102,9 +121,9 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             visible={canViewPayment}
             shimmerStyle={styles.customerShimmerStyle}
           >
-          <GradientText text={custInviteData?.seller?.name}>
-            {custInviteData?.seller?.name}
-          </GradientText>
+            <GradientText text={custInviteData?.seller?.name}>
+              {custInviteData?.seller?.name}
+            </GradientText>
           </ShimmerPlaceHolder>
         </View>
       </ZCard>
