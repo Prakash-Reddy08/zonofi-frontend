@@ -4,13 +4,14 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { ROUTES } from '@zonofi/helpers';
 import { AuthStack } from './auth-stack';
-import { getIsAuthenticated, store } from '@zonofi/store';
+import { getIsAuthenticated } from '@zonofi/store';
 import { HomeStack } from './home-stack';
+import { useSelector } from 'react-redux';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  const isAuthenticated = getIsAuthenticated(store.getState());
+  const isAuthenticated = useSelector((state) => getIsAuthenticated(state));
 
   return (
     <NavigationContainer fallback={<Text>Loading ...</Text>}>

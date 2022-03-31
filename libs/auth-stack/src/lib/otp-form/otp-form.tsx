@@ -14,7 +14,7 @@ import {
   getCustomerInvite,
   store,
   getUserData,
-  updateBuyerWorkSpaceId
+  updateBuyerWorkSpaceId,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -104,14 +104,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             setOpenToast(true);
           }
         } else {
-          if (
-            custInviteData &&
-            custInviteData.buyer &&
-            !custInviteData.buyer.workspaceId &&
-            user.workspace
-          ) {
-            dispatch(updateBuyerWorkSpaceId(user.workspace.id));
-          }
+          if(user.workspace)
+          dispatch(updateBuyerWorkSpaceId(user.workspace.id));
           navigateToVendorInvoiceListOrHomeScreen &&
             navigateToVendorInvoiceListOrHomeScreen();
         }

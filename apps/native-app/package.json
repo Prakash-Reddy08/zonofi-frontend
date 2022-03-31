@@ -35,6 +35,8 @@
     "react-native-confirmation-code-field": "*",
     "react-native-pg-react-native-sdk": "*",
     "react-native-shimmer-placeholder": "*",
-    "react-native-vector-icons": "*"
+    "react-native-vector-icons": "*",
+    "react-router-dom": "*",
+    "react-native-config": "*"
   }
 }

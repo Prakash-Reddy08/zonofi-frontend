@@ -230,11 +230,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         }, [getSellerResponse]);
 
         useEffect(() => {
-          if (
-            type &&
-            custInviteData.buyer?.workspaceId &&
-            custInviteData.seller?.workspaceId
-          ) {
+          if (type && custInviteData.buyer?.workspaceId) {
             getSellerRequest({
               pageNo: 1,
               pageSize: 20,

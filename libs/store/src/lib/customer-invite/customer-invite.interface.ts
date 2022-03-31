@@ -10,14 +10,14 @@ export interface CustomerInviteResponse {
   export interface Seller {
     workspaceId: string
     name: string
-    address: Address
+    // address: Address
     phone: string
   }
   
   export interface Buyer {
     workspaceId: string
     name: string
-    address: Address
+    // address: Address
     phone: string
   }
   

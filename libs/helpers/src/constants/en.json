@@ -74,5 +74,8 @@
   "TRANSFER_CASHBACK": "Transfered",
   "CASHBACK_CREDIT": "Cashback credited to",
   "PAYMENT_WARNING": "Amount Should be greater than zero",
-  "WARNING_TEXT": "Warning"
+  "WARNING_TEXT": "Warning",
+  "HOME": "Home",
+  "VENDORS": "Vendors",
+  "REWARDS": "Rewards"
 }

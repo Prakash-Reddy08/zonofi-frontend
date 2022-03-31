@@ -11,8 +11,8 @@ export const SplashScreen:React.FC<AuthStackNavProps<'SplashScreen'>> = ({naviga
     return (
         <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
      <TouchableOpacity onPress={() => {
-         navigation.navigate(ROUTES.LOGIN_SCREEN)
-     }}><Text>Home Screen</Text></TouchableOpacity> 
+         navigation.navigate('LoginScreen')
+     }}><Text>Splash Screen</Text></TouchableOpacity> 
     </View>
     )
 }

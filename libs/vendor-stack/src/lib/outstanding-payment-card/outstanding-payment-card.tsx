@@ -16,6 +16,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
+  useLazyGetPartyAccountBookDataByBuyerIdQuery,
   useLazyGetPatyBookAccountQuery,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
@@ -26,11 +27,12 @@ import LinearGradient from 'react-native-linear-gradient';
 export enum CardVariant {
   without_overdue = 'without_overdue',
   without_button = 'without_button',
+  without_button_homescreen = 'without_button_homescreen',
 }
 
 /* eslint-disable-next-line */
 export interface OutstandingPaymentCardProps {
-  variant?: 'without_overdue' | 'without_button';
+  variant?: 'without_overdue' | 'without_button' | 'without_button_homescreen';
   navigateToOutstandingPaymentScreen?: () => void;
   canUpdatePayment?: boolean;
 }
@@ -44,7 +46,10 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] =
+    useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
+    useLazyGetPartyAccountBookDataByBuyerIdQuery();
 
   useEffect(() => {
     if (
@@ -59,17 +64,70 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         canUpdatePayment: canUpdatePayment,
       });
     }
+
+    if (
+      custInviteData.buyer?.workspaceId &&
+      variant === CardVariant.without_button_homescreen
+    ) {
+      getPartyAccountDataByBuyerId({
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+      });
+    }
   }, [custInviteData]);
 
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-      if (partyAccountData?.data?.overDueAmount)
-        setCanViewOverDueSection(true);
-      else
-        setCanViewOverDueSection(false);
+      if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
+      else setCanViewOverDueSection(false);
     }
   }, [partyAccountData]);
+
+  useEffect(() => {
+  }, [partyAccountDataByBuyerId])
+  
+
+  const renderWithoutButton = (
+    outStandingBalance: number | undefined,
+    overDueAmount: number | undefined
+  ) => {
+
+    return (
+      <View style={styles.container}>
+        <ZCard style={styles.cardStyle}>
+          <View style={styles.sectionStyle}>
+            <View style={styles.columnLeft}>
+              <View>
+                <Text style={styles.outstandingTextStyle}>
+                  {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                </Text>
+                <Text style={styles.outstandingBalanceStyle}>
+                  {Strings.RUPEE_SIGN}
+                  {outStandingBalance}
+                </Text>
+              </View>
+            </View>
+            {canViewOverDueSection && (
+              <View style={styles.columnRight}>
+                <View style={styles.overdueSectionStyle}>
+                  <Text style={styles.overDueTextStyle}>
+                    {Strings.OVERDUE.toLocaleUpperCase()}
+                  </Text>
+                  <Text style={styles.overDueBalanceStyle}>
+                    {Strings.RUPEE_SIGN}
+                    {Number(overDueAmount).toFixed(2)}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+          <Text style={styles.messageStyle}>
+            Unlock {Number(outStandingBalance)} coins with above payment.
+          </Text>
+        </ZCard>
+      </View>
+    );
+  };
 
   switch (variant) {
     case CardVariant.without_overdue:
@@ -116,41 +174,14 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         </View>
       );
     case CardVariant.without_button:
-      return (
-        <View style={styles.container}>
-          <ZCard style={styles.cardStyle}>
-            <View style={styles.sectionStyle}>
-              <View style={styles.columnLeft}>
-                <View>
-                  <Text style={styles.outstandingTextStyle}>
-                    {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-                  </Text>
-                  <Text style={styles.outstandingBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {partyAccountData?.data?.outStandingBalance}
-                  </Text>
-                </View>
-              </View>
-              {canViewOverDueSection && (
-                <View style={styles.columnRight}>
-                  <View style={styles.overdueSectionStyle}>
-                    <Text style={styles.overDueTextStyle}>
-                      {Strings.OVERDUE.toLocaleUpperCase()}
-                    </Text>
-                    <Text style={styles.overDueBalanceStyle}>
-                      {Strings.RUPEE_SIGN}
-                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
-                    </Text>
-                  </View>
-                </View>
-              )}
-            </View>
-            <Text style={styles.messageStyle}>
-              Unlock {Number(partyAccountData?.data?.outStandingBalance)} coins
-              with above payment.
-            </Text>
-          </ZCard>
-        </View>
+      return renderWithoutButton(
+        partyAccountData?.data?.outStandingBalance,
+        partyAccountData?.data?.overDueAmount
+      );
+    case CardVariant.without_button_homescreen:
+      return renderWithoutButton(
+        partyAccountDataByBuyerId?.data?.outStandingBalance,
+        partyAccountDataByBuyerId?.data?.overDueAmount
       );
     default:
       return (
@@ -297,7 +328,7 @@ const styles = StyleSheet.create({
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),
-    marginTop:hp('10%')
+    marginTop: hp('10%'),
   },
   sectionStyle: {
     flexDirection: 'row',

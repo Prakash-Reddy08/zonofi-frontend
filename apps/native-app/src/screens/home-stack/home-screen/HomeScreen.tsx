@@ -29,7 +29,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <OutstandingPaymentCard variant={CardVariant.without_button} />
+        <OutstandingPaymentCard variant={CardVariant.without_button_homescreen} />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
           navigateToListItem={() => void {}}
