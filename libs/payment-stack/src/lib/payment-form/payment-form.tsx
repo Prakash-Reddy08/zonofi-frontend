@@ -36,15 +36,14 @@ interface PaymentFormData {
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC = () => {
+  const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
-
   const custInviteData = getCustomerInvite(store.getState());
   const paymentData = getPaymentState(store.getState());
   const [selectedAmount, setSelectedAmount] = useState(
     paymentData.paymentDetails?.amountToPay
   );
   const dispatch = useDispatch();
-
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
@@ -61,7 +60,7 @@ export const PaymentForm: React.FC = () => {
         canUpdatePayment: false,
       });
     }
-  }, [custInviteData]);    
+  }, [custInviteData]);
 
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
@@ -76,7 +75,7 @@ export const PaymentForm: React.FC = () => {
     if (!_.isUndefined(selectedAmount)) {
       dispatch(
         updatePayableAmount({
-          amountToPay: selectedAmount,
+          amountToPay: Number(selectedAmount),
           canPay: true,
         })
       );
@@ -85,19 +84,28 @@ export const PaymentForm: React.FC = () => {
 
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
-      const paymentData: PaymentFormData[] = [
-        {
-          headerText: Strings.OVERDUE_AMOUNT,
-          dataValue: partyAccountData?.data?.overDueAmount,
-        },
-        {
-          headerText: Strings.TOTAL_DUE,
-          dataValue: partyAccountData?.data?.outStandingBalance,
-        },
-      ];
+      const paymentData: PaymentFormData[] =
+        partyAccountData?.data?.overDueAmount === 0
+          ? [
+              {
+                headerText: Strings.TOTAL_DUE,
+                dataValue: partyAccountData?.data?.outStandingBalance,
+              },
+            ]
+          : [
+              {
+                headerText: Strings.OVERDUE_AMOUNT,
+                dataValue: partyAccountData?.data?.overDueAmount,
+              },
+              {
+                headerText: Strings.TOTAL_DUE,
+                dataValue: partyAccountData?.data?.outStandingBalance,
+              },
+            ];
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
+
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
@@ -107,7 +115,7 @@ export const PaymentForm: React.FC = () => {
           <OptionsButton
             data={paymentFormData}
             prefix={Strings.RUPEE_SIGN}
-            optionWidth={wp('45%')}
+            optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
             optionStyle={[styles.optionStyle]}
@@ -117,13 +125,18 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={selectedAmount.toString()}
+          initialValue={
+            !_.isNull(selectedAmount) ? selectedAmount.toString() : ''
+          }
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
-            setSelectedAmount(Number(event));
+            setSelectedAmount(isNaN(Number(event)) ? 0 : Number(event));
+          }}
+          mask={{
+            mask: MASK_PATTERN,
           }}
         />
       </View>

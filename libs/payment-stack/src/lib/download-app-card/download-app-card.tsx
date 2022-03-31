@@ -16,37 +16,33 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
-
 export interface DownloadCardProps {}
 
+// eslint-disable-next-line no-empty-pattern
 export const DownloadCard: React.FC<DownloadCardProps> = ({}) => {
   return (
-    <View style={styles.container}>
-      <ZCard style={styles.cardStyle}>
-        <View style={styles.outspacingStyle}>
+    <ZCard style={styles.cardStyle}>
+      {/* <View style={styles.outspacingStyle}>
           <Text style={styles.cashStyle}>500</Text>
           <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
-        </View>
-        <View style={styles.spacingStyle}>
-          <Button
-            variant={ButtonVariants.color_filled_action}
-            text={Strings.DOWNLOAD_APP.toLocaleUpperCase()}
-            onPress={() => console.log('Download App')}
-            style={styles.downloadButtonStyle}
-            textStyle={styles.downloadButtonTextStyle}
-          />
-        </View>
-      </ZCard>
-    </View>
+        </View> */}
+      <View style={styles.spacingStyle}>
+        <Button
+          variant={ButtonVariants.color_filled_action}
+          text={Strings.DOWNLOAD_APP.toLocaleUpperCase()}
+          onPress={() => console.log('Download App')}
+          style={styles.downloadButtonStyle}
+          textStyle={styles.downloadButtonTextStyle}
+        />
+      </View>
+    </ZCard>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  cardStyle: {
     width: wp('90%'),
     marginTop: wp('3%'),
-  },
-  cardStyle: {
     backgroundColor: colors.downloadCardColor.color,
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('1.5%'),
