@@ -39,14 +39,12 @@ interface PaymentFormData {
 export const PaymentForm: React.FC = () => {
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
-
   const custInviteData = getCustomerInvite(store.getState());
   const paymentData = getPaymentState(store.getState());
   const [selectedAmount, setSelectedAmount] = useState(
     paymentData.paymentDetails?.amountToPay
   );
   const dispatch = useDispatch();
-
   const [getPartyAccountData, partyAccountData] =
     useLazyGetPatyBookAccountQuery();
 
@@ -87,16 +85,24 @@ export const PaymentForm: React.FC = () => {
 
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
-      const paymentData: PaymentFormData[] = [
-        {
-          headerText: Strings.OVERDUE_AMOUNT,
-          dataValue: partyAccountData?.data?.overDueAmount,
-        },
-        {
-          headerText: Strings.TOTAL_DUE,
-          dataValue: partyAccountData?.data?.outStandingBalance,
-        },
-      ];
+      const paymentData: PaymentFormData[] =
+        partyAccountData?.data?.overDueAmount === 0
+          ? [
+              {
+                headerText: Strings.TOTAL_DUE,
+                dataValue: partyAccountData?.data?.outStandingBalance,
+              },
+            ]
+          : [
+              {
+                headerText: Strings.OVERDUE_AMOUNT,
+                dataValue: partyAccountData?.data?.overDueAmount,
+              },
+              {
+                headerText: Strings.TOTAL_DUE,
+                dataValue: partyAccountData?.data?.outStandingBalance,
+              },
+            ];
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
@@ -109,7 +115,8 @@ export const PaymentForm: React.FC = () => {
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={paymentFormData}
-            optionWidth={wp('45%')}
+            prefix={Strings.RUPEE_SIGN}
+            optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
             value={selectedAmount}
             setValue={setSelectedAmount}
             optionStyle={[styles.optionStyle]}

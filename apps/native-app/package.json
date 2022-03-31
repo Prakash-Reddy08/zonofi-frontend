@@ -35,6 +35,7 @@
     "react-native-confirmation-code-field": "*",
     "react-native-pg-react-native-sdk": "*",
     "react-native-shimmer-placeholder": "*",
-    "react-native-vector-icons": "*"
+    "react-native-vector-icons": "*",
+    "@react-native-community/blur": "*"
   }
 }
