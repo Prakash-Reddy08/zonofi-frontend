@@ -139,7 +139,6 @@ export const PaymentForm: React.FC = () => {
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={paymentFormData}
-            prefix={Strings.RUPEE_SIGN}
             optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
             value={value}
             setValue={setValue}
@@ -150,6 +149,7 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
+          prefixText={Strings.RUPEE_SIGN}
           initialValue={paymentData.paymentDetails?.amountToPay.toString()}
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
