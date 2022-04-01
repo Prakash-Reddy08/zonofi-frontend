@@ -16,8 +16,8 @@ export const HomeScreen: React.FC = () => {
   const { width } = useWindowDimensions();
   const navigate = useNavigate();
 
-  const navigateToInvoiceScreen = (sellerId: string) => {
-    navigate(`${WEBROUTES.VENDOR_SCREEN}/${sellerId}`);
+  const navigateToVendorScreen = () => {
+    navigate(`${WEBROUTES.VENDOR_SCREEN}`);
   };
   const navigateToOutstandingPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
@@ -29,15 +29,14 @@ export const HomeScreen: React.FC = () => {
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
         <OutstandingPaymentCard
-          variant={CardVariant.without_button}
+          variant={CardVariant.without_button_homescreen}
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
-          navigateToListItem={() => void {}} 
-          // onPagination={() => void {}} 
+          triggerNavigation={() =>navigateToVendorScreen()} 
           />
       </ScrollView>
     </LinearBackgroundWrapper>

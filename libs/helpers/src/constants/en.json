@@ -78,5 +78,10 @@
   "HOME": "Home",
   "VENDORS": "Vendors",
   "REWARDS": "Rewards",
-  "FETCHING_YOUR_ACCOUNT": "Fetching your account..."
+  "FETCHING_YOUR_ACCOUNT": "Fetching your account...",
+  "REQUEST_FOR_NUMBER_CHANGE" :"Request For Mobile Number Change",
+  "NAME_OF_THE_RETAILER": "Name of the Retailer",
+  "NEW_MOBILE_NUMBER" : "New Mobile Number",
+  "CONFIRM": "Confirm",
+  "REGISTERTED_MOBILE" :"Registered Mobile Number"
 }

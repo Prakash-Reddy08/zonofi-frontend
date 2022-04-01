@@ -32,4 +32,5 @@ export const WEBROUTES = {
   PAYMENT_RESPONE_SCREEN: '/payment-response',
   HOME_SCREEN: '/home',
   ADD_BANK_DETAILS_RESPONSE_SCREEN: '/bank-upi-response',
+  MOBILE_NUMBER_CHNAGE:'/mobile-number-change'
 };

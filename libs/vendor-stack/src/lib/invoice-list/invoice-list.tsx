@@ -82,7 +82,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       extra={getAmountByType(item, type)}
       id={item?.id}
       triggerFunction={(id) => {
-        dispatch(updateSellerWorkSpaceId(id));
         navigateToListItem(id);
       }}
     />
@@ -97,7 +96,10 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
       extra={formatDueDays(item?.latestDueDate)}
       id={item?.sellerWorksapce.id}
-      triggerFunction={(id) => navigateToListItem(id)}
+      triggerFunction={(id) => {
+        dispatch(updateSellerWorkSpaceId(id));
+        navigateToListItem(id);
+      }}
     />
   );
 
