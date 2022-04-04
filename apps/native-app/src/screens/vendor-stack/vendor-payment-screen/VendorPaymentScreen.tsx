@@ -1,31 +1,20 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
-import React from 'react';
+import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { Strings } from '@zonofi/helpers';
-import { ButtonVariants, colors, Button } from '@zonofi/design-system';
+import { ErrorVariants, Strings } from '@zonofi/helpers';
+import { ButtonVariants, colors, Button, ToastComponent } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-import { PaymentForm, PaymentInfoCards } from '@zonofi/payment-stack';
+import { PaymentForm, PaymentInfoCards, PayNowButton } from '@zonofi/payment-stack';
 import { ScrollView } from 'react-native-gesture-handler';
 import { LinearGradient } from 'react-native-linear-gradient';
 
 export const VendorPaymentScreen: React.FC<
   VendorStackNavProps<'VendorPaymentScreen'>
 > = ({ navigation }) => {
-  const distubutor = 'Maxima Electrical Distributors';
-  const data = [
-    {
-      headerText: Strings.OVERDUE_AMOUNT,
-      dataValue: 200,
-    },
-    {
-      headerText: Strings.TOTAL_DUE,
-      dataValue: 1000,
-    },
-  ];
   const info = [
     {
       message:
@@ -39,23 +28,36 @@ export const VendorPaymentScreen: React.FC<
       progressBar: false,
     },
   ];
+  const [errorMsg, setErrorMsg] = useState('');
+  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
+  const [openToast, setOpenToast] = useState(false);
+  const [responseStatus, setResponseStatus] = useState('');
+
   return (
     <ScrollView style={styles.parentScrollViewContainer}>
       <View style={styles.container}>
-        <PaymentForm data={data} distributorName={distubutor} />
+        <PaymentForm/>
         <PaymentInfoCards info={info} style={styles.infoCardsStyle}/>
         <View style={styles.buttonStyle}>
-          <Button
-            variant={ButtonVariants.gradient_filled_action}
-            text={Strings.PAY_NOW.toLocaleUpperCase()}
-            onPress={() => console.log('pay')}
+          <PayNowButton
             textStyle={styles.buttonTextStyle}
-            gradientColors={[
-              colors.teritiaryButtonBackgroundColor.firstcolor,
-              colors.teritiaryButtonBackgroundColor.secondcolor,
-            ]}
+            setErrorMsg={setErrorMsg}
+            setErrorType={setErrorType}
+            setOpenToast={setOpenToast}
+            setResponseStatus={setResponseStatus}
           />
         </View>
+        {
+          <ToastComponent
+            bodyText={errorMsg}
+            headerText={responseStatus}
+            dismiss={() => {
+              setOpenToast(false);
+            }}
+            trigger={openToast}
+            variant={errorType}
+          />
+        }
       </View>
     </ScrollView>
   );

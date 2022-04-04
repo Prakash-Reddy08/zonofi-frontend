@@ -81,9 +81,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={formatDueDays(item?.dueDate)}
       extra={getAmountByType(item, type)}
       id={item?.id}
-      triggerFunction={(id) => {
-        navigateToListItem(id);
-      }}
+      triggerFunction={navigateToListItem}
     />
   );
 

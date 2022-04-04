@@ -1,6 +1,7 @@
 export const ROUTES = {
   AUTHSTACK: 'AuthStack',
   HOMESTACK: 'HomeStack',
+  VENDORSTACK:"VendorStack",
   SPLASH_SCREEN: 'SplashScreen',
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',

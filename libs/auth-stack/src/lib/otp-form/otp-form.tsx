@@ -208,7 +208,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               {`+91 ${mobileNumber}`}
             </Text>
             {
-              custInviteData && custInviteData.inviteId &&
+              custInviteData && custInviteData.inviteId ?
               <Button
                 variant="color_filled_action"
                 text="EDIT"
@@ -217,7 +217,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                 }}
                 style={styles.editButton}
               />
-            }
+            : null}
           </View>
         </View>
         <View style={styles.otpContainer}>
