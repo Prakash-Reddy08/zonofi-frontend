@@ -15,9 +15,6 @@ import LinearGradient from 'react-native-linear-gradient';
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
-  // const [createUser, result] = useCreateUserMutation({
-  //   fixedCacheKey: cacheKeys.USER_AUTH,
-  // });
 
   const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
     navigation.navigate('OtpScreen', {
