@@ -34,8 +34,8 @@ export interface CreatePaymentResponseWeb {
   }
 
 export interface CreatePaymentRequest {
-    sellerWorkspaceId: string;
-    inviteId: string;
+    sellerWorkspaceId?: string;
+    inviteId?: string;
     amountPaid: number;
     currencyCode: string;
     env?: string

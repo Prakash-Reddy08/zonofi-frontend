@@ -188,6 +188,7 @@ export interface SellerInvoice {
   oldestDueDate: string;
   latestDueDate: string;
   sellerWorksapce: SellerWorksapce;
+  inviteId: string;
 }
 
 export interface SellerWorksapce {

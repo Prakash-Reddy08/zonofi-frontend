@@ -8,6 +8,8 @@ import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import {
   useCreatePaymentMutation,
   useLazyGetPaymentQuery,
+  getCustomerInvite,
+  store,
 } from '@zonofi/store';
 import {
   GradientText,
@@ -40,10 +42,12 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   const [createPayment, createPaymentesponse] = useCreatePaymentMutation();
   const [orderId, setOrderId] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const custInviteData = getCustomerInvite(store.getState());
 
   const responseHandler = (result: any) => {
     if (result) getPayment(orderId);
   };
+
   useEffect(() => {
     if (
       createPaymentesponse.isSuccess &&
@@ -95,12 +99,14 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
     setappId(upiId!);
     setmode(mode);
     console.log(mode);
+    if (custInviteData && custInviteData?.buyer) {
     createPayment({
-      sellerWorkspaceId: 'abc7a258-8f11-4d21-9e04-029bb985145e',
-      inviteId: '75a6da1c-696c-4fa3-b14d-e86bfc66bf6f',
+      sellerWorkspaceId: custInviteData?.seller?.workspaceId,
+      inviteId: custInviteData?.inviteId,
       amountPaid: 1000,
       currencyCode: 'INR',
     });
+  }
   };
   useEffect(() => {
     RNPgReactNativeSdk.getUPIApps()
@@ -136,7 +142,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   ];
   return (
     <View style={styles.container}>
-      <GradientText
+      {/* <GradientText
         colors={[
           designColors.textLinearGradientColor.firstColor,
           designColors.textLinearGradientColor.secondColor,
@@ -145,7 +151,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
         size={24}
       >
         {distributor}
-      </GradientText>
+      </GradientText> */}
       <View>
         <Text style={styles.headingStyle}>
           {Strings.PAYMENT.toLocaleUpperCase()}
