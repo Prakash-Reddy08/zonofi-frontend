@@ -78,5 +78,12 @@
   "HOME": "Home",
   "VENDORS": "Vendors",
   "REWARDS": "Rewards",
-  "FETCHING_YOUR_ACCOUNT": "Fetching your account..."
+  "FETCHING_YOUR_ACCOUNT": "Fetching your account...",
+  "ENTER_YOUR_DISTRIBUTOR_DETAILS": "Enter Your Distributor Details",
+  "DISTRIBUTOR_NAME": "Name",
+  "DISTRIBUTOR_MOBILE_NUMBER": "Mobile Number",
+  "DISTRIBUTOR_GSTIN": "GSTIN",
+  "DISTRIBUTOR_BANK_ACCOUNT_NUMBER":"Bank Account Number",
+  "DISTRIBUTOR_REENTER_ACCOUNT_NUMBER":"Re Enter Bank Account Number",
+  "DISTRIBUTOR_IFSC_CODE": "IFSC Code"
 }

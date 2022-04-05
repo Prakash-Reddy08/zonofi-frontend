@@ -83,3 +83,27 @@ export const amountValidate: ValidationRule = (
     return { success: true };
   }
 };
+
+export const distributorName: ValidationRule = (
+  value: string,
+  error = 'Please enter distributor name with 30 characters'
+): ValidationResult => {
+  const reg = /^[a-zA-Z0-9]{20}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};
+
+export const validateGSTIN: ValidationRule = (
+  value: string,
+  error = 'Please enter valid GSTIN with 16 characters'
+): ValidationResult => {
+  const reg = /^[A-Z0-9]{16}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};

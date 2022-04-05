@@ -6,12 +6,15 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { RootNavigator } from '../navigation';
 import { store, persistor } from '@zonofi/store';
+import { UpiOptions } from '@zonofi/payment-stack';
+import { DistributorDetailsScreen, VendorPaymentScreen } from '../screens';
 
 const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <RootNavigator />
+        {/* <DistributorDetailsScreen /> */}
       </PersistGate>
     </Provider>
   );

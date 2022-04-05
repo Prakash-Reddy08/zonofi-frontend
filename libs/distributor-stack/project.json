@@ -1,0 +1,23 @@
+{
+  "root": "libs/distributor-stack",
+  "sourceRoot": "libs/distributor-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/distributor-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/distributor-stack"],
+      "options": {
+        "jestConfig": "libs/distributor-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

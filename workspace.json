@@ -4,6 +4,7 @@
     "auth-stack": "libs/auth-stack",
     "design-system": "libs/design-system",
     "design-system-e2e": "apps/design-system-e2e",
+    "distributor-stack": "libs/distributor-stack",
     "helpers": "libs/helpers",
     "home-stack": "libs/home-stack",
     "native-app": "apps/native-app",
