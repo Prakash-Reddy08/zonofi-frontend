@@ -17,7 +17,8 @@ export const ROUTES = {
   INVOICE_SCREEN: 'InvoiceScreen',
   ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen',
   OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen',
-  CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen'
+  CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen',
+  MOBILE_NUMBER_CHANGE_SCREEN : 'MobileNumberChangeScreen'
 };
 
 export const WEBROUTES = {
@@ -33,5 +34,5 @@ export const WEBROUTES = {
   PAYMENT_RESPONE_SCREEN: '/payment-response',
   HOME_SCREEN: '/home',
   ADD_BANK_DETAILS_RESPONSE_SCREEN: '/bank-upi-response',
-  MOBILE_NUMBER_CHNAGE:'/mobile-number-change'
+  MOBILE_NUMBER_CHANGE:'/mobile-number-change'
 };

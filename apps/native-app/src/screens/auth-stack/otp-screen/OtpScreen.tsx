@@ -25,8 +25,11 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 }) => {
 
 
+  const navigateToMobileNumberChangeScreen = () => {
+    navigation.navigate(ROUTES.MOBILE_NUMBER_CHANGE_SCREEN);
+  };
   const navigateToOtpLockScreen = () => {
-    navigation.navigate('OneTimePasswordLockScreen');
+    navigation.navigate(ROUTES.OTP_LOCK_SCREEN);
   };
   return (
     <LinearBackgroundWrapper headerShown={false}>
@@ -34,12 +37,9 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       <OtpCardForm
         mobileNumber={route.params.mobileNumber}
         otpCode={route.params.otp}
-        navigateToMobileNumberChangeScreen={navigateToOtpLockScreen}
-        navigateToOtpLockScreen={() => {
-          navigateToOtpLockScreen();
-        }}
+        navigateToMobileNumberChangeScreen={navigateToMobileNumberChangeScreen}
+        navigateToOtpLockScreen={navigateToOtpLockScreen}
         isInvited={''}
-        
       />
     </LinearBackgroundWrapper>
   );
