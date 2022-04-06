@@ -17,12 +17,20 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { VendorStackNavProps } from '../../../navigation/';
-import { Strings } from '@zonofi/helpers';
+import { ROUTES, Strings } from '@zonofi/helpers';
+import { PayNowButton } from '@zonofi/payment-stack';
 
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,
+  route
 }) => {
   const { width } = useWindowDimensions();
+
+  const navigateToPaymentScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN
+    });
+  };
 
   return (
     <LinearGradient
@@ -35,18 +43,14 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <InvoiceCard />
+        <InvoiceCard invoiceId={route.params.invoiceId} />
         <OutstandingPaymentCard variant={CardVariant.without_overdue} />
         <View style={styles.buttonStyle}>
-          <Button
-            variant={ButtonVariants.gradient_filled_action}
-            text={Strings.PAY_NOW.toLocaleUpperCase()}
-            onPress={() => console.log('pay')}
+          <PayNowButton
             textStyle={styles.buttonTextStyle}
-            gradientColors={[
-              colors.teritiaryButtonBackgroundColor.firstcolor,
-              colors.teritiaryButtonBackgroundColor.secondcolor,
-            ]}
+            navigateToPaymentScreen={() => {
+              navigateToPaymentScreen();
+            }}
           />
         </View>
       </ScrollView>

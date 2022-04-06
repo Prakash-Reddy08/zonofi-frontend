@@ -7,6 +7,7 @@ import {
   SplashScreen,
   OneTimePasswordLockScreen,
 } from '../screens';
+import { MobileNumberChangeScreen } from '../screens/auth-stack/mobile-number-change-screen/mobile-number-change-screen';
 import { AuthStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<AuthStackParamList>();
@@ -30,10 +31,14 @@ export const AuthStack: React.FC<AuthStackProps> = () => {
         component={OtpScreen}
         options={{ headerShown: false }}
       />
-
       <Stack.Screen
         name={'OneTimePasswordLockScreen'}
         component={OneTimePasswordLockScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={'MobileNumberChangeScreen'}
+        component={MobileNumberChangeScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

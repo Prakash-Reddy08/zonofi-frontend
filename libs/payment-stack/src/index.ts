@@ -6,3 +6,4 @@ export * from './lib/download-app-card/download-app-card';
 export * from './lib/add-bank-account-card/add-bank-account-card';
 export * from './lib/trip-card/trip-card';
 export * from './lib/paynow-button/paynow-button';
+export * from './lib/upi-options/upi-options'

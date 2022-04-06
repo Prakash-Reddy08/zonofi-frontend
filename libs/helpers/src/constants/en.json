@@ -84,5 +84,14 @@
   "GET_COINS_ON_TASK_COMPLETION": "Get zcoins on completing tasks",
   "BALANCE_TO_PAY_INVOICES": "Use the balance to pay for your further invoices",
   "MANAGE_DUES_AND_PAYMENTS": "Manage your dues and payments",
-  "GET_STARTED": "Get Started"
+  "GET_STARTED": "Get Started",
+  "REQUEST_FOR_NUMBER_CHANGE" :"Request For Mobile Number Change",
+  "NAME_OF_THE_RETAILER": "Name of the Retailer",
+  "NEW_MOBILE_NUMBER" : "New Mobile Number",
+  "CONFIRM": "Confirm",
+  "REGISTERTED_MOBILE" :"Registered Mobile Number",
+  "PAYMENT" : "Payment",
+  "UPI": "UPI",
+  "OTHERS" : "Others"
+
 }
