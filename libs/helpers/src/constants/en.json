@@ -79,11 +79,19 @@
   "VENDORS": "Vendors",
   "REWARDS": "Rewards",
   "FETCHING_YOUR_ACCOUNT": "Fetching your account...",
-  "ENTER_YOUR_DISTRIBUTOR_DETAILS": "Enter Your Distributor Details",
+  "ENTER_YOUR_DISTRIBUTOR_DETAILS": "Enter Distributor Details",
   "DISTRIBUTOR_NAME": "Name",
   "DISTRIBUTOR_MOBILE_NUMBER": "Mobile Number",
   "DISTRIBUTOR_GSTIN": "GSTIN",
   "DISTRIBUTOR_BANK_ACCOUNT_NUMBER":"Bank Account Number",
   "DISTRIBUTOR_REENTER_ACCOUNT_NUMBER":"Re Enter Bank Account Number",
-  "DISTRIBUTOR_IFSC_CODE": "IFSC Code"
+  "DISTRIBUTOR_IFSC_CODE": "IFSC Code",
+  "REQUEST_FOR_NUMBER_CHANGE" :"Request For Mobile Number Change",
+  "NAME_OF_THE_RETAILER": "Name of the Retailer",
+  "NEW_MOBILE_NUMBER" : "New Mobile Number",
+  "CONFIRM": "Confirm",
+  "REGISTERTED_MOBILE" :"Registered Mobile Number",
+  "PAYMENT" : "Payment",
+  "UPI": "UPI",
+  "OTHERS" : "Others"
 }

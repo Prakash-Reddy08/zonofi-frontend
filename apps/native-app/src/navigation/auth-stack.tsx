@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from "@react-navigation/native-stack"
 import { ROUTES } from "@zonofi/helpers"
 import React from "react"
 import { OtpScreen,LoginScreen,SplashScreen, OneTimePasswordLockScreen } from "../screens"
+import { MobileNumberChangeScreen } from "../screens/auth-stack/mobile-number-change-screen/mobile-number-change-screen"
 import { AuthStackParamList } from "./stack-param-list"
 
 
@@ -29,6 +30,11 @@ export const AuthStack:React.FC<AuthStackProps> = () => {
             <Stack.Screen 
             name={'OneTimePasswordLockScreen'}
             component={OneTimePasswordLockScreen}
+            options={{headerShown:false}}
+            />
+            <Stack.Screen 
+            name={'MobileNumberChangeScreen'}
+            component={MobileNumberChangeScreen}
             options={{headerShown:false}}
             />
         </Stack.Navigator>
