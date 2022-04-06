@@ -1,16 +1,15 @@
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { DistributorForm } from '@zonofi/distributor-stack';
+import { AddVendorScreenForm } from '@zonofi/vendor-stack';
 import React from 'react';
 import { ScrollView } from 'react-native';
-import { VendorStackParamList } from '../../navigation/stack-param-list';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
-interface DistributorDetailsScreenProps {}
-export const DistributorDetailsScreen: React.FC = () => {
+interface AddVendorScreenProps {}
+export const AddVendorScreen: React.FC = () => {
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <ScrollView>
-        <DistributorForm />
+        <AddVendorScreenForm />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

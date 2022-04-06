@@ -86,9 +86,9 @@ export const amountValidate: ValidationRule = (
 
 export const distributorName: ValidationRule = (
   value: string,
-  error = 'Please enter distributor name with 30 characters'
+  error = 'Please enter distributor name with 20 characters'
 ): ValidationResult => {
-  const reg = /^[a-zA-Z0-9]{20}$/;
+  const reg = /^[a-zA-Z]{20}$/;
   if (reg.test(value) === false) {
     return { success: false, error };
   } else {

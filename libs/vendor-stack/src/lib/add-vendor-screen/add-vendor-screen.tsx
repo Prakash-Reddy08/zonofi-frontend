@@ -1,3 +1,4 @@
+
 import {
   FloatingLabelInput,
   colors,
@@ -24,11 +25,11 @@ import {
   InputKeyboardType,
   bankIFSCValidate,
 } from '@zonofi/helpers';
-/* eslint-disable-next-line */
-export interface DistributorFormProps {}
 
-// eslint-disable-next-line no-empty-pattern
-export const DistributorForm: React.FC<DistributorFormProps> = ({}) => {
+/* eslint-disable-next-line */
+export interface AddVendorScreenFormProps {}
+
+export function AddVendorScreenForm(props: AddVendorScreenFormProps) {
   // eslint-disable-next-line @typescript-eslint/no-empty-function
   const handleBankAccountClick = () => {};
   return (
@@ -150,8 +151,7 @@ export const DistributorForm: React.FC<DistributorFormProps> = ({}) => {
         } */}
     </>
   );
-};
-
+}
 const styles = StyleSheet.create({
   headingStyle: {
     fontSize: 20,
@@ -171,4 +171,5 @@ const styles = StyleSheet.create({
     width: wp(90),
   },
 });
-export default DistributorForm;
+
+export default AddVendorScreenForm;
