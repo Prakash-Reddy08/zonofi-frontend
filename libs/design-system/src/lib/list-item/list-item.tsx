@@ -10,7 +10,6 @@ import {
   TouchableOpacity,
   StyleProp,
   TextStyle,
-  ColorValue,
 } from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
