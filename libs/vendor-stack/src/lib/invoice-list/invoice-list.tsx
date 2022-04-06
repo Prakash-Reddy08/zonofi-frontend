@@ -5,18 +5,13 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  View,
-  StyleSheet,
-  Animated,
-  FlatList,
-  VirtualizedList,
-} from 'react-native';
+import React from 'react';
+import { View, StyleSheet, FlatList } from 'react-native';
 import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
 import {
   Invoice,
   InvoiceStatus,
+  InvoiceStatusCode,
   SellerInvoice,
   updateSellerWorkSpaceId,
 } from '@zonofi/store';
@@ -67,6 +62,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   viewHeadingTabs,
 }) => {
   const dispatch = useDispatch();
+
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -78,10 +74,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? colors.zonoRed.color2
           : colors.zonoWhite.opacity80,
       }}
-      due={formatDueDays(item?.dueDate)}
+      due={
+        type === InvoiceStatus.paid
+          ? `Due ${formatDate(item?.dueDate)}`
+          : formatDueDays(item?.dueDate)
+      }
       extra={getAmountByType(item, type)}
       id={item?.id}
       triggerFunction={navigateToListItem}
+      tag={type === InvoiceStatus.paid ? addTag(item) : undefined}
     />
   );
 
@@ -100,6 +101,19 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }}
     />
   );
+
+  const addTag = (item: Invoice) => {
+    let tag = { color: '', text: '' };
+    if (item.invoiceStatus === InvoiceStatusCode.partiallyPaid) {
+      tag = {
+        color: colors.tagColor.partiallyPaid,
+        text: Strings.PARTIALLY_PAID,
+      };
+    } else if (item.invoiceStatus === InvoiceStatusCode.paid) {
+      tag = { color: colors.tagColor.paid, text: Strings.PAID };
+    }
+    return tag;
+  };
 
   const getAmountByType = (item: Invoice, Type?: string) => {
     let amountToDisplay = 0;
@@ -153,7 +167,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               extra={''}
               id={''}
               mainInfo={''}
-             triggerFunction={() => {}}
+              triggerFunction={() => void{}}
             />
           )}
         </React.Fragment>
@@ -183,7 +197,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
-    // height:hp(40)
   },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },

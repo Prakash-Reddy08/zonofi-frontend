@@ -10,11 +10,13 @@ import {
   TouchableOpacity,
   StyleProp,
   TextStyle,
+  ColorValue,
 } from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
 import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
+import Tag from '../tag/tag';
 
 /* eslint-disable-next-line */
 
@@ -30,6 +32,10 @@ export interface ListItemProps {
   extraStyle?: StyleProp<TextStyle>;
   id: string;
   triggerFunction: (id: string) => void;
+  tag?: {
+    color: string;
+    text: string;
+  };
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -44,6 +50,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   extraStyle,
   id,
   triggerFunction,
+  tag,
 }) => {
   return (
     <>
@@ -76,7 +83,10 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+            </View>
           </ShimmerPlaceHolder>
         </View>
         <View>
