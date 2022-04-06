@@ -44,7 +44,7 @@ const OnboardingSlideList=[
     headerText: Strings.MANAGE_DUES_AND_PAYMENTS,
     bodyText: Strings.BALANCE_TO_PAY_INVOICES,
     svgComponent: (
-      <View style={{ marginTop: hp('8.5%') }}>
+      <View style={{ marginTop: hp('7.5%') }}>
         <SVGS.GetStarted height={hp(47)} width={wp(85)} />
       </View>
     ),
