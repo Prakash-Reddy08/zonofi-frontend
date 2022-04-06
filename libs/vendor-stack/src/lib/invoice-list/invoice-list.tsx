@@ -34,15 +34,15 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-    | {
-        variant: InvoiceListVariants.invoice_details;
-        data: Invoice[] | undefined;
-      }
-    | {
-        variant: InvoiceListVariants.by_seller;
-        data: SellerInvoice[] | undefined;
-      }
-    | { variant: string; data: never[] };
+  | {
+    variant: InvoiceListVariants.invoice_details;
+    data: Invoice[] | undefined;
+  }
+  | {
+    variant: InvoiceListVariants.by_seller;
+    data: SellerInvoice[] | undefined;
+  }
+  | { variant: string; data: never[] };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -76,7 +76,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }}
       due={
         type === InvoiceStatus.paid
-          ? `Due ${formatDate(item?.dueDate)}`
+          //TODO: should replace with invoicepaidDate
+          ? item.invoiceStatus === InvoiceStatusCode.partiallyPaid ? `Due ${formatDate(item?.dueDate)}` : '                          '
           : formatDueDays(item?.dueDate)
       }
       extra={getAmountByType(item, type)}
@@ -146,7 +147,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         canViewNewNotifyTag={canViewNewNotifyTag}
       />
       {info.variant === InvoiceListVariants.invoice_details &&
-      !_.isUndefined(info.data) ? (
+        !_.isUndefined(info.data) ? (
         <React.Fragment>
           <FlatList
             showsVerticalScrollIndicator={false}
@@ -167,7 +168,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               extra={''}
               id={''}
               mainInfo={''}
-              triggerFunction={() => void{}}
+              triggerFunction={() => void {}}
             />
           )}
         </React.Fragment>
