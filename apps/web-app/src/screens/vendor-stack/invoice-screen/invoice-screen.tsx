@@ -51,9 +51,10 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     flex: 1,
-    marginBottom: hp('1%'),
-    marginTop: hp('15%'),
-    width: wp('95%'),
+    justifyContent: 'flex-end',
+    marginBottom: hp('2%'),
+    marginTop: hp('18%'),
+    width: wp('90%'),
     alignSelf: 'center',
   },
   buttonTextStyle: {

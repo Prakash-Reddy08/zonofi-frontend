@@ -26,7 +26,7 @@ export enum InvoiceListVariants {
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListCardProps {
   variant: 'invoice_details' | 'by_seller';
-  navigateToListItem: (id: string) => void;
+  triggerNavigation: (id: string) => void;
 
   isScrolled?: boolean;
 }
@@ -63,7 +63,7 @@ const InvoiceInitialState: InvoiceDataState[] = [
 
 export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   variant,
-  navigateToListItem,
+  triggerNavigation,
   isScrolled,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
@@ -444,7 +444,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
       viewHeadingTabs={viewHeadingTabs}
       headings={headings}
       changeTabs={changeTabs}
-      navigateToListItem={(id) => navigateToListItem(id)}
+      navigateToListItem={(id) => triggerNavigation(id)}
       info={getData(variant)}
       type={type}
       extraLoading={extraLoading}

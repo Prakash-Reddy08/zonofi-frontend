@@ -85,5 +85,13 @@
   "DISTRIBUTOR_GSTIN": "GSTIN",
   "DISTRIBUTOR_BANK_ACCOUNT_NUMBER":"Bank Account Number",
   "DISTRIBUTOR_REENTER_ACCOUNT_NUMBER":"Re Enter Bank Account Number",
-  "DISTRIBUTOR_IFSC_CODE": "IFSC Code"
+  "DISTRIBUTOR_IFSC_CODE": "IFSC Code",
+  "REQUEST_FOR_NUMBER_CHANGE" :"Request For Mobile Number Change",
+  "NAME_OF_THE_RETAILER": "Name of the Retailer",
+  "NEW_MOBILE_NUMBER" : "New Mobile Number",
+  "CONFIRM": "Confirm",
+  "REGISTERTED_MOBILE" :"Registered Mobile Number",
+  "PAYMENT" : "Payment",
+  "UPI": "UPI",
+  "OTHERS" : "Others"
 }

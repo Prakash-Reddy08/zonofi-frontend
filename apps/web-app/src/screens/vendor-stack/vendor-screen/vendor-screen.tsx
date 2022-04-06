@@ -69,7 +69,7 @@ export const VendorScreen: React.FC = () => {
           <InvoiceListCard
             variant={InvoiceListVariants.invoice_details}
             isScrolled={isScrolled}
-            navigateToListItem={(invoiceId) =>
+            triggerNavigation={(invoiceId) =>
               navigateToInvoiceScreen(invoiceId)
             }
           />

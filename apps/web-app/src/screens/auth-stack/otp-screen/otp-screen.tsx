@@ -16,8 +16,8 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const otp = getOtp(store.getState());
   const lastLinkedClicked = getLastLinkClicked(store.getState());
   const isInvited = searchParams.get(sp.INVITED_CHECK);
-  const navigateToLoginScreen = () => {
-    navigate(WEBROUTES.LOGIN_SCREEN);
+  const navigateToMobileNumberChangeScreen = () => {
+    navigate(WEBROUTES.MOBILE_NUMBER_CHANGE);
   };
   const navigateToOtpLockScreen = () => {
     navigate(`${WEBROUTES.OTP_LOCK_SCREEN}`);
@@ -30,6 +30,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
       navigate(WEBROUTES.VENDOR_SCREEN);
     } else {
       //HOMESCREEN
+      navigate(WEBROUTES.HOME_SCREEN);
     }
   };
 
@@ -44,14 +45,10 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
       <ZonoLogo align="row" />
       <OtpCardForm
         mobileNumber={mobileNumber ? mobileNumber : ''}
-        navigateToLoginScreen={() => {
-          navigateToLoginScreen();
-        }}
+        navigateToMobileNumberChangeScreen={navigateToMobileNumberChangeScreen}
         otpCode={otpCode}
         isInvited={isInvited}
-        navigateToVendorInvoiceListOrHomeScreen={() => {
-          navigateToVendorInvoiceListOrHomeScreen();
-        }}
+        navigateToVendorInvoiceListOrHomeScreen={navigateToVendorInvoiceListOrHomeScreen}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
     </LinearBackgroundWrapper>
