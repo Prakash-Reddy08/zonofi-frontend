@@ -1,29 +1,19 @@
-import {
-  Button,
-  ButtonVariants,
-  colors,
-  GradientText,
-  SVGS,
-  SwiperComponent,
-} from '@zonofi/design-system';
-import { useFocusEffect } from '@react-navigation/native';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
 import React from 'react';
-import { View, Text, StyleSheet, Platform } from 'react-native';
+import { View } from 'react-native';
 import { OnboardingSlideView } from '../onboarding-slide-view/onboarding-slide-view';
+import Swiper from 'react-native-swiper';
 
 /* eslint-disable-next-line */
 export interface OnboardingSlide {
   headerText: string;
   bodyText: string;
   svgComponent: JSX.Element;
-  buttonComponent?: JSX.Element;
+  showButton: boolean;
 }
-const renderSlides = (slides: OnboardingSlide[],navigateToLoginScreen:()=>void) => {
+const renderSlides = (
+  slides: OnboardingSlide[],
+  navigateToLoginScreen: () => void
+) => {
   const array: JSX.Element[] = [];
   if (slides.length > 0) {
     slides.map((slide: OnboardingSlide, index: number) =>
@@ -33,7 +23,8 @@ const renderSlides = (slides: OnboardingSlide[],navigateToLoginScreen:()=>void) 
             headerText={slide.headerText}
             bodyText={slide.bodyText}
             svgComponent={slide.svgComponent}
-            buttonComponent={slide.buttonComponent}
+            showButton={slide.showButton}
+            navigateToLoginScreen={navigateToLoginScreen}
           />
         </View>
       )
@@ -43,19 +34,19 @@ const renderSlides = (slides: OnboardingSlide[],navigateToLoginScreen:()=>void) 
 };
 type Props = {
   slides: OnboardingSlide[];
-  navigateToLoginScreen:()=>void;
+  navigateToLoginScreen: () => void;
 };
 
-export const OnboardingSwiper = ({ slides , navigateToLoginScreen}: Props) => {
+export const OnboardingSwiper = ({ slides, navigateToLoginScreen }: Props) => {
   return (
-    <SwiperComponent
+    <Swiper
       horizontal={true}
       loop={false}
       index={0}
       showsButtons={false}
       autoplay={false}
     >
-      {renderSlides(slides)}
-    </SwiperComponent>
+      {renderSlides(slides, navigateToLoginScreen)}
+    </Swiper>
   );
 };

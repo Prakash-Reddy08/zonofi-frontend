@@ -5,25 +5,16 @@ import {
   Button,
   SVGS,
   GradientText,
-  SwiperComponent,
 } from '@zonofi/design-system';
 import {
-  InputKeyboardType,
-  mobileNumberValidate,
   Strings,
-  valueRequired,
 } from '@zonofi/helpers';
-import React, { useEffect, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
+import React from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
-import { View, Text, StyleSheet, Platform } from 'react-native';
-import { Checkbox } from 'react-native-paper';
-import { Linking } from 'react-native';
-import { useSelector, useStore } from 'react-redux';
+import { View, Text, StyleSheet, } from 'react-native';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -31,31 +22,40 @@ export interface OnboardingSlideViewProps {
   svgComponent: JSX.Element;
   headerText: string;
   bodyText: string;
-  buttonComponent?: JSX.Element;
-  navigateToLoginScreen: ()=>void;
+  showButton: boolean;
+  navigateToLoginScreen: () => void;
 }
 
 export const OnboardingSlideView: React.FC<OnboardingSlideViewProps> = ({
   svgComponent,
   headerText,
   bodyText,
-  buttonComponent,
+  showButton,
+  navigateToLoginScreen,
 }) => {
   return (
     <View style={styles.container}>
       <View>{svgComponent}</View>
       <View style={styles.alignmentstyle}>
         <View style={styles.headerTextViewStyle}>
-          <GradientText
-            text={headerText}
-            size={32}
-          />
+          <GradientText text={headerText} size={32} />
           <View style={styles.bodyViewStyle}>
             <Text style={styles.bodyTextStyle}>{bodyText}</Text>
           </View>
         </View>
-        {buttonComponent && (
-          <View style={styles.buttonTextViewStyle}>{buttonComponent}</View>
+        {showButton && (
+          <View style={styles.buttonTextViewStyle}>
+            <Button
+              text={Strings.GET_STARTED}
+              variant={ButtonVariants.gradient_filled_action}
+              gradientColors={[
+                colors.teritiaryButtonBackgroundColor.firstcolor,
+                colors.teritiaryButtonBackgroundColor.secondcolor,
+              ]}
+              onPress={navigateToLoginScreen}
+              style={styles.buttonStyle}
+            />
+          </View>
         )}
       </View>
     </View>
@@ -88,4 +88,10 @@ const styles = StyleSheet.create({
   bodyViewStyle: {
     width: wp('60%'),
   },
+  buttonStyle:{
+    width: wp('85%'),
+    height: hp('6%'),
+    alignItems: 'center',
+    marginTop: wp('6.5%'),
+  }
 });
