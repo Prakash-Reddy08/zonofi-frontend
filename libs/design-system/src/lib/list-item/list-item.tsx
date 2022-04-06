@@ -15,7 +15,6 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
 import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
-import Tag from '../tag/tag';
 
 /* eslint-disable-next-line */
 
@@ -84,7 +83,19 @@ export const ListItem: React.FC<ListItemProps> = ({
           >
             <View style={{ flexDirection: 'row' }}>
               <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+              {!_.isUndefined(tag) && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: tag.color,
+                      paddingHorizontal: wp(3),
+                    },
+                    styles.tagStyle,
+                  ]}
+                >
+                  <Text style={styles.tagTextStyle}>{tag.text}</Text>
+                </View>
+              )}
             </View>
           </ShimmerPlaceHolder>
         </View>
@@ -182,6 +193,18 @@ const styles = StyleSheet.create({
     height: hp('1%'),
     marginBottom: 5,
     width: wp('10%'),
+  },
+  tagStyle: {
+    borderRadius: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tagTextStyle: {
+    color: colors.zonoWhite.color,
+    fontSize: 11,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    lineHeight: 14,
   },
 });
 
