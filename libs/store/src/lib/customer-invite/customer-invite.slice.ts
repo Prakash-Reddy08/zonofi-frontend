@@ -67,8 +67,19 @@ export const customerInviteSlice = createSlice({
       state,
       action: PayloadAction<{ sellerWorkSpaceId: string; inviteId: string }>
     ) {
-      state.customerData.seller.workspaceId = action.payload.sellerWorkSpaceId;
-      state.customerData.inviteId = action.payload.inviteId;
+      if (state.customerData) {
+        state.customerData.inviteId = action.payload.inviteId;
+        if (state.customerData.seller) {
+          state.customerData.seller.workspaceId =
+            action.payload.sellerWorkSpaceId;
+        } else {
+          state.customerData.seller = {
+            name: '',
+            phone: '',
+            workspaceId: action.payload.sellerWorkSpaceId,
+          };
+        }
+      }
     },
   },
   extraReducers: (builder) => {

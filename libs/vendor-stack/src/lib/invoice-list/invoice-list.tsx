@@ -19,7 +19,7 @@ import {
   SellerInvoice,
   updateSellerWorkSpaceIdAndInviteId,
 } from '@zonofi/store';
-import _ from 'lodash';
+import _, { invert } from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -95,8 +95,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       id={item?.sellerWorksapce.id}
       triggerFunction={
         (id) => {
-          console.log(item.sellerWorksapce.id)
-        dispatch(updateSellerWorkSpaceIdAndInviteId({sellerWorkSpaceId: item.sellerWorksapce.id, inviteId: item.inviteId}));
+        dispatch(updateSellerWorkSpaceIdAndInviteId({sellerWorkSpaceId:item?.sellerWorksapce.id, inviteId:item?.inviteId}));
         navigateToListItem(id)
       }
     }

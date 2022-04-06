@@ -4,12 +4,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import {
   useCreatePaymentMutation,
   useLazyGetPaymentQuery,
   getCustomerInvite,
   store,
+  getPaymentState,
+  PaymentDetails,
 } from '@zonofi/store';
 import {
   GradientText,
@@ -22,7 +25,10 @@ import {
 import { Strings, isWeb } from '@zonofi/helpers';
 
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
-import { CreatePaymentResponse } from '@zonofi/store';
+import {
+  CreatePaymentResponse,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+} from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {}
@@ -33,9 +39,10 @@ export interface UPI {
   id: string;
 }
 
-export const UpiOptions: React.FC<UpiOptionsProps> = () => {
-  const distributor = 'Maxima Electronics Distributor';
-  const payableAmount = 500;
+export const UpiOptions: React.FC<VendorStackNavProps<'UpiOptions'>> = ({
+  navigation,
+  navigateToPaymentScreen,
+}) => {
   const [upiData, setupiData] = useState<UPI[]>([]);
   const [appId, setappId] = useState('');
   const [mode, setmode] = useState('');
@@ -43,16 +50,28 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   const [orderId, setOrderId] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const custInviteData = getCustomerInvite(store.getState());
+  const [paymentData, SetPaymentData] = useState<PaymentDetails>();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+
+  useEffect(() => {
+    if (custInviteData.seller?.workspaceId) {
+      getWorkSpaceData(custInviteData.seller.workspaceId);
+    }
+  }, [custInviteData.seller?.workspaceId]);
+
+  useEffect(() => {
+    setTimeout(() => {
+      SetPaymentData(getPaymentState(store.getState())?.paymentDetails);
+    }, 1000);
+  }, []);
 
   const responseHandler = (result: any) => {
     if (result) getPayment(orderId);
   };
 
   useEffect(() => {
-    if (
-      createPaymentesponse.isSuccess &&
-      createPaymentesponse?.data
-    ) {
+    if (createPaymentesponse.isSuccess && createPaymentesponse?.data) {
       setOrderId(createPaymentesponse!.data!.order!.id);
       _startPayment(
         createPaymentesponse?.data!,
@@ -61,6 +80,8 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
         'Test',
         responseHandler
       );
+    } else {
+      navigateToPaymentScreen;
     }
   }, [createPaymentesponse]);
 
@@ -85,7 +106,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
     checkout.set('hideOrderId', 'true');
     checkout.set('color1', '#6002EE');
     checkout.set('color2', '#ffff1f');
-
     if (mode === 'UPI') {
       if (appId != null) {
         checkout.set('appName', appId);
@@ -98,15 +118,15 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   const _startCheckOut = (mode: string, upiId?: string) => {
     setappId(upiId!);
     setmode(mode);
-    console.log(mode);
+    const data = getPaymentState(store.getState())?.paymentDetails;
     if (custInviteData && custInviteData?.buyer) {
-    createPayment({
-      sellerWorkspaceId: custInviteData?.seller?.workspaceId,
-      inviteId: custInviteData?.inviteId,
-      amountPaid: 1000,
-      currencyCode: 'INR',
-    });
-  }
+      createPayment({
+        sellerWorkspaceId: custInviteData?.seller?.workspaceId,
+        inviteId: custInviteData?.inviteId,
+        amountPaid: data?.amountToPay,
+        currencyCode: 'INR',
+      });
+    }
   };
   useEffect(() => {
     RNPgReactNativeSdk.getUPIApps()
@@ -121,11 +141,8 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
           });
         });
         setupiData(upiArray);
-        console.log(upiData, 'upiData');
       })
-      .catch((error) => {
-        console.error(error);
-      });
+      .catch((error) => {});
   }, []);
 
   const others = [
@@ -142,15 +159,16 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   ];
   return (
     <View style={styles.container}>
-      {/* <GradientText
-        colors={[
-          designColors.textLinearGradientColor.firstColor,
-          designColors.textLinearGradientColor.secondColor,
+      <GradientText text={workSpaceDetails?.data?.spaceName} />
+      {/* As of now the code is Commented, colors={} getting issue
+      <GradientText
+        colors={[ 
+           designColors.textLinearGradientColor.firstColor, 
+           designColors.textLinearGradientColor.secondColor,
           designColors.textLinearGradientColor.thirdColor,
-        ]}
+         ]}
         size={24}
       >
-        {distributor}
       </GradientText> */}
       <View>
         <Text style={styles.headingStyle}>
@@ -158,7 +176,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
         </Text>
         <Text style={styles.amountStyle}>
           {Strings.RUPEE_SIGN}
-          {payableAmount}
+          {paymentData?.amountToPay}
         </Text>
       </View>
       <ZCard style={styles.outerCardStyle}>
@@ -184,7 +202,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
                 >
                   <Image
                     source={{ uri: item?.icon }}
-                    style={{ height: 50, width: 50 }}
+                    style={{ height: 40, width: 40 }}
                   />
 
                   <Text style={styles.upiOptionTextStyle}>

@@ -12,6 +12,7 @@ import {
   VendorPaymentScreen,
 } from '../screens';
 import { OtpScreen, LoginScreen } from '../screens';
+import { UpiOptionsScreen } from '../screens/vendor-stack/upi-options-screen/upi-options-screen';
 import { VendorStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<VendorStackParamList>();
@@ -47,6 +48,10 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       <Stack.Screen
         name={'InvoiceScreen'}
         component={InvoiceScreen}
+      />
+      <Stack.Screen
+        name={'UpiOptionsScreen'}
+        component={UpiOptionsScreen}
       />
     </Stack.Navigator>
   );
