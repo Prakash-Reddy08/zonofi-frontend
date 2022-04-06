@@ -1,6 +1,7 @@
 export const ROUTES = {
   AUTHSTACK: 'AuthStack',
   HOMESTACK: 'HomeStack',
+  ONBOARDINGSTACK: 'OnBoardingStack',
   SPLASH_SCREEN: 'SplashScreen',
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',
@@ -16,7 +17,8 @@ export const ROUTES = {
   INVOICE_SCREEN: 'InvoiceScreen',
   ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen',
   OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen',
-  CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen'
+  CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen',
+  ONBOARDING_SWIPER_SCREEN: 'OnboardingSwiperScreen'
 };
 
 export const WEBROUTES = {

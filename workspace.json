@@ -8,6 +8,7 @@
     "home-stack": "libs/home-stack",
     "native-app": "apps/native-app",
     "native-app-e2e": "apps/native-app-e2e",
+    "onboarding-stack": "libs/onboarding-stack",
     "payment-stack": "libs/payment-stack",
     "store": "libs/store",
     "web-app": "apps/web-app",

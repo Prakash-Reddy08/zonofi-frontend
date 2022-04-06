@@ -9,6 +9,11 @@ import Internet from './svgs/internet.svg';
 import OTPLock from './svgs/otp_lock.svg';
 import UpiIcon from './svgs/upi-icon.svg';
 import UserIcon from './svgs/user.svg';
+import Group96 from './svgs/Group96.svg';
+import GetStarted from './svgs/getStarted.svg';
+import SplashScreenImage from './svgs/SplashscreenImage.svg';
+import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
+// import Group55 from './pngs/Group55.png';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -20,9 +25,14 @@ export const SVGS = {
   OTPLock: OTPLock,
   UpiIcon: UpiIcon,
   UserIcon: UserIcon,
+  Group96: Group96,
+  GetStarted: GetStarted,
+  SplashScreenImage: SplashScreenImage,
+  SplashScreenNewImage: SplashScreenNewImage,
 };
 
 export const PNGS = {
   GoaTrip: GoaTrip,
   BackGround: BackGround,
+  // Group55: Group55,
 };

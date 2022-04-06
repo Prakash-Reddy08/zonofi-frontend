@@ -77,6 +77,7 @@ export const colors = {
     opacity60: 'rgba(255, 255, 255, 0.6)',
     opacity70: 'rgba(255, 255, 255, 0.7)',
     opacity80: 'rgba(255, 255, 255, 0.8)',
+    opacity90: 'rgba(255, 255, 255, 0.9)',
     opacity10: 'rgba(255, 255, 255, 0.1)',
   },
   zono50OpacityWhite: {

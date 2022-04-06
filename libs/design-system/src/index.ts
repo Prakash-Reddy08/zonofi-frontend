@@ -25,4 +25,5 @@ export * from './lib/list-item/list-item';
 export * from './lib/options-button/options-button';
 export * from './lib/progress-bar/progress-bar';
 export * from './lib/shimmer-place-holder/shimmer-place-holder';
+export * from './lib/swiper-component/swiper-component';
 // export * from './lib/zbutton/zbutton';
