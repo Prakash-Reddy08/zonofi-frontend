@@ -28,14 +28,13 @@ export interface GiftCardProps {
 }
 
 export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
+
   const getMedia = (item: Item) => {
     const media = item.media.find((x) => x?.isDefault === true);
     return media;
   };
 
   const media = getMedia(item);
-
-  console.log(getMedia(item));
 
   switch (variant) {
     case GiftCardVarients.simple:
@@ -50,7 +49,7 @@ export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
           </View>
           <View style={{ alignItems: 'center' }}>
             <Image
-              source={{ uri: media?.url }}
+              source={{ uri: getMedia(item)?.url }}
               style={{ height: hp(25), width: wp(80) }}
               resizeMode={'contain'}
             />

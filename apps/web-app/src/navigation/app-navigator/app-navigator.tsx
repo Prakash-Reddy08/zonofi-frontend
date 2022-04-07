@@ -1,5 +1,4 @@
 import { WEBROUTES } from '@zonofi/helpers';
-import React from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -20,8 +19,7 @@ import {
   AddBankDetailsScreen,
   AddBankUPISuccessScreen,
   HomeScreen,
-  MobileNumberChangeScreen,
-  DummyScreen,
+  MobileNumberChangeScreen
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 
@@ -29,7 +27,6 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/dummy" element={<DummyScreen />} />
         <Route path="/" element={<HomeScreen />} />
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}

@@ -18,7 +18,7 @@ export interface Item {
   eligibilityPercentage: number;
   eligibilityCoins: number;
   buttonText: string;
-  template: number;
+  variant: number;
   media: Media[];
 }
 
