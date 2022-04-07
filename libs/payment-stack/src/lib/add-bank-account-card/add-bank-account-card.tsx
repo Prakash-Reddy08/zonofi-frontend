@@ -3,6 +3,7 @@ import {
   colors,
   ZCard,
   fontConfig,
+  ShimmerPlaceHolder,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useState, useEffect } from 'react';
@@ -20,6 +21,7 @@ import {
   useLazyGetBankAccountsQuery,
 } from '@zonofi/store';
 
+
 /* eslint-disable-next-line */
 
 export interface AddBankAccountCardProps {
@@ -35,6 +37,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] =
     useState(true);
+    const [canViewCard, setCanViewCard] = useState(false);
   //Yet to be implemented - DOnt have API
   const [upiDetails, setUpidetails] = useState<UPIAccount>();
 
@@ -67,17 +70,19 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
 
   // Display this section only if there are no bankdetails assosciated
   return canShowAddBankAccountCard ? (
+    // <ShimmerPlaceHolder visible={canViewCard}
+    // shimmerStyle={styles.shimmerCardStyle}>
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
-          {/* <View style={styles.spacingStyle}>
+          <View style={styles.spacingStyle}>
             <Text style={styles.cashBackStyle}>
               {Strings.CLAIM} 50 {Strings.CLAIMCASH_BACK}
             </Text>
           </View>
           <View style={styles.spacingStyle}>
             <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
-          </View> */}
+          </View>
           <View style={[styles.spacingStyle, styles.addspacingStyle]}>
             <Button
               variant={ButtonVariants.color_filled_action}
@@ -94,7 +99,10 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
                 );
               }}
               style={styles.addbankaccountButtonStyle}
-              textStyle={styles.addbankaccountButtonTextStyle}
+              textStyle={{    fontSize: 14,
+                fontFamily: fontConfig.default.mulishBold.fontFamily,
+                fontWeight: fontConfig.default.mulishBold.fontWeight,
+                textAlign: 'left'}}
             />
           </View>
         </View>
@@ -118,6 +126,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
         </View>
       </View>
     </ZCard>
+    // {/* </ShimmerPlaceHolder> */}
   ) : null;
 };
 
@@ -214,8 +223,8 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
   },
   addbankaccountButtonStyle: {
-    color: colors.downloadCardColor.buttonColor,
-    width: wp('45%'),
+    backgroundColor: colors.downloadCardColor.buttonColor,
+    width: wp('45'),
     justifyContent: 'flex-start',
     paddingVertical: hp('2%'),
     paddingHorizontal: wp('2%'),
@@ -225,9 +234,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: fontConfig.default.mulishBold.fontFamily,
     fontWeight: fontConfig.default.mulishBold.fontWeight,
-    textAlign: 'center',
+    textAlign: 'left',
   },
-  totImgStyle: { alignContent: 'flex-end', justifyContent: 'flex-end' },
+  totImgStyle: { justifyContent: 'flex-end' },
   backgroundImage: {
     width: wp('38%'),
     height: hp('23%'),
@@ -242,5 +251,14 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignSelf: 'flex-end',
     opacity: 0.3,
+  },
+  shimmerCardStyle: {
+    width: wp('90%'),
+    height:hp('20%'),
+    marginTop: wp('3%'),
+    // backgroundColor: colors.addbankaccountCard.color,
+    // paddingHorizontal: wp('1.5%'),
+    borderRadius: 10,
+    // paddingTop: hp('2%'),
   },
 });

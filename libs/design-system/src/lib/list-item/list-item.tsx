@@ -15,6 +15,8 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
 import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
+import { isWeb } from '@zonofi/helpers';
+import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 
@@ -121,7 +123,17 @@ export const ListItem: React.FC<ListItemProps> = ({
               alignSelf: 'flex-end',
             }}
           >
-            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+            <Text style={[styles.extraStyle, extraStyle]}>
+              {' '}
+              <View style={styles.coinAlignmentStyle}>
+                {isWeb() ? (
+                  <img src={SVGS.ZonoCoin} height={18} style={{marginRight:wp('0.2')}} />
+                ) : (
+                  <SVGS.ZonoCoin />
+                )}{' '}
+                {extra}
+              </View>
+            </Text>
           </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>
@@ -205,6 +217,10 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     lineHeight: 14,
+  },
+  coinAlignmentStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
 });
 
