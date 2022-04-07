@@ -144,6 +144,7 @@ export const PaymentForm: React.FC = () => {
             setValue={setValue}
             optionStyle={[styles.optionStyle]}
             optionHeight={hp('8%')}
+            isCurrencyFormat={true}
           />
         </View>
         <View style={styles.inputViewStyle}>
