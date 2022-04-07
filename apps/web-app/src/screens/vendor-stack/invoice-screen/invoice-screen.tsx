@@ -26,7 +26,7 @@ export const InvoiceScreen: React.FC = () => {
     <LinearBackgroundWrapper>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        // contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <View>
           <InvoiceCard invoiceId={invoiceId} />
@@ -53,7 +53,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
-    marginTop: hp('18%'),
+    marginTop: hp('25%'),
     width: wp('90%'),
     alignSelf: 'center',
   },

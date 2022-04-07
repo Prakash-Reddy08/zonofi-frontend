@@ -7,7 +7,7 @@ import {
   ShimmerPlaceHolder,
   SVGS,
 } from '@zonofi/design-system';
-import { currencyFormat, isWeb, Strings, zCoinValue } from '@zonofi/helpers';
+import { currencyFormat, isWeb, Strings} from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -209,7 +209,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   ) : (
                     <SVGS.ZonoCoin />
                   )}
-                  {zCoinValue(partyAccountData?.data?.outStandingBalance)}{' '}
+                  {(partyAccountData?.data?.outStandingBalance)}{' '}
                   coins with above payment.
                 </View>
               ) : null}
@@ -269,7 +269,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                         ) : (
                           <SVGS.ZonoCoin />
                         )}
-                        {' '}{zCoinValue(
+                        {' '}{(
                           partyAccountData?.data?.outStandingBalance
                         )}
                         {' '}{Strings.COINS}
