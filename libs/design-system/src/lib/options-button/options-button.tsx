@@ -23,7 +23,7 @@ export interface OptionsButtonProps {
     headerText?: string;
     dataValue: string | number;
     icon?: any;
-    id?:string
+    id?: string;
   }[];
   prefix?: string;
   optionWidth?: string | number;
@@ -65,7 +65,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                   <Text
                     style={[
                       styles.optionText,
-                      item.dataValue.toString() === value
+                      item.id === value
                         ? { color: colors.zonoWhite.color }
                         : { color: colors.zonoGrey.color },
                       optionTextStyle,
@@ -90,7 +90,12 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                 width: optionWidth,
                 height: optionHeight,
                 borderColor: colors.containerColor.color,
-                borderRadius: 10,
+                borderWidth: 1.5,
+                borderBottomLeftRadius: 10,
+                borderBottomRightRadius: 10,
+                borderTopLeftRadius: 10,
+                borderTopRightRadius: 10,
+                marginHorizontal: wp(1),
               },
               item.id === value && {
                 backgroundColor: colors.cardBackgrounds.blue,

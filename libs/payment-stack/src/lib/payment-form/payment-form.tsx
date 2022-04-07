@@ -144,23 +144,26 @@ export const PaymentForm: React.FC = () => {
             setValue={setValue}
             optionStyle={[styles.optionStyle]}
             optionHeight={hp('8%')}
+            isCurrencyFormat={true}
           />
         </View>
-        <FloatingLabelInput
-          mode={'flat'}
-          label={'Enter Payable Amount'}
-          prefixText={Strings.RUPEE_SIGN}
-          initialValue={paymentData.paymentDetails?.amountToPay.toString()}
-          outlineColor={''}
-          validationRules={[valueRequired, amountValidate]}
-          keyboardType={InputKeyboardType.PHONE}
-          onChangeText={(event) => {
-            setSelectedAmount(event);
-          }}
-          mask={{
-            mask: MASK_PATTERN,
-          }}
-        />
+        <View style={styles.inputViewStyle}>
+          <FloatingLabelInput
+            mode={'flat'}
+            label={'Enter Payable Amount'}
+            prefixText={Strings.RUPEE_SIGN}
+            initialValue={paymentData.paymentDetails?.amountToPay.toString()}
+            outlineColor={''}
+            validationRules={[valueRequired, amountValidate]}
+            keyboardType={InputKeyboardType.PHONE}
+            onChangeText={(event) => {
+              setSelectedAmount(event);
+            }}
+            mask={{
+              mask: MASK_PATTERN,
+            }}
+          />
+        </View>
       </View>
     </View>
   );
@@ -190,8 +193,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   subViewStyle: {
-    flexDirection: 'row',
-    alignSelf: 'center',
     paddingBottom: hp('1%'),
   },
   optionButtonStyle: {
@@ -215,6 +216,7 @@ const styles = StyleSheet.create({
   buttonTextStyle: {
     fontSize: 18,
   },
+  inputViewStyle: { marginHorizontal: wp(1) },
 });
 
 export default PaymentForm;
