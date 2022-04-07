@@ -136,16 +136,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   ];
   return (
     <View style={styles.container}>
-      <GradientText
-        colors={[
-          designColors.textLinearGradientColor.firstColor,
-          designColors.textLinearGradientColor.secondColor,
-          designColors.textLinearGradientColor.thirdColor,
-        ]}
-        size={24}
-      >
-        {distributor}
-      </GradientText>
+       <GradientText text={distributor} />
       <View>
         <Text style={styles.headingStyle}>
           {Strings.PAYMENT.toLocaleUpperCase()}

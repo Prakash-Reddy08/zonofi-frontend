@@ -8,12 +8,10 @@ import {
   useLazyGetInvoiceBySellerQuery,
   InvoiceStatus,
   InvoiceStatusCode,
-  ListInvoices,
-  getUserauthState,
   updatelastViewedNewInvoiceDate,
   getLastViewedNewInvoiceDate,
 } from '@zonofi/store';
-import _, { debounce, isEmpty } from 'lodash';
+import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
 import { useDispatch } from 'react-redux';
 import { getDaysDifference } from '@zonofi/helpers';
@@ -27,11 +25,10 @@ export enum InvoiceListVariants {
 export interface InvoiceListCardProps {
   variant: 'invoice_details' | 'by_seller';
   triggerNavigation: (id: string) => void;
-
   isScrolled?: boolean;
 }
 
-export interface HeadingTabsProps {
+interface HeadingTabsProps {
   tabName: string;
   selected: boolean;
   badge: boolean;

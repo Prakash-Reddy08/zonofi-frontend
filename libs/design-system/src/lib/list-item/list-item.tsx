@@ -30,6 +30,10 @@ export interface ListItemProps {
   extraStyle?: StyleProp<TextStyle>;
   id: string;
   triggerFunction: (id: string) => void;
+  tag?: {
+    color: string;
+    text: string;
+  };
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -44,6 +48,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   extraStyle,
   id,
   triggerFunction,
+  tag,
 }) => {
   return (
     <>
@@ -76,7 +81,22 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+            <View style={{ flexDirection: 'row' }}>
+              <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+              {!_.isUndefined(tag) && (
+                <View
+                  style={[
+                    {
+                      backgroundColor: tag.color,
+                      paddingHorizontal: wp(3),
+                    },
+                    styles.tagStyle,
+                  ]}
+                >
+                  <Text style={styles.tagTextStyle}>{tag.text}</Text>
+                </View>
+              )}
+            </View>
           </ShimmerPlaceHolder>
         </View>
         <View>
@@ -173,6 +193,18 @@ const styles = StyleSheet.create({
     height: hp('1%'),
     marginBottom: 5,
     width: wp('10%'),
+  },
+  tagStyle: {
+    borderRadius: 3,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tagTextStyle: {
+    color: colors.zonoWhite.color,
+    fontSize: 11,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    lineHeight: 14,
   },
 });
 

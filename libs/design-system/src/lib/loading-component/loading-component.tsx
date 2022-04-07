@@ -30,8 +30,9 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
   return (
     <Modal visible={isVisible} animationType={'none'} transparent={true}>
       <View style={styles.container}>
-        <Blur />
-        <Text style={styles.msg}>{text}</Text>
+        <Blur>
+          <Text style={styles.msg}>{text}</Text>
+        </Blur>
       </View>
     </Modal>
   );

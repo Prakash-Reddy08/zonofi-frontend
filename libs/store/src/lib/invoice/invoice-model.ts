@@ -1,4 +1,4 @@
-import { store } from "../root/ReduxStore.store";
+import { store } from '../root/ReduxStore.store';
 
 export interface PartyAccountBookResponse {
   outStandingBalance: number;
@@ -24,6 +24,7 @@ export enum InvoiceStatusCode {
   unpaid = 'UD',
   paid = 'PD',
   new = 'N',
+  partiallyPaid = 'PP',
 }
 
 export interface BusinessDetails {
@@ -51,9 +52,9 @@ export interface IsoCode {
   updatedDate?: any;
 }
 
-export interface PaymentDetails{
-  amountToPay : number,
-  canPay?:boolean
+export interface PaymentDetails {
+  amountToPay: number;
+  canPay?: boolean;
 }
 
 export interface workspaceDetails {
