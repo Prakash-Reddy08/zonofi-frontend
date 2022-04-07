@@ -123,17 +123,22 @@ export const ListItem: React.FC<ListItemProps> = ({
               alignSelf: 'flex-end',
             }}
           >
-            <Text style={[styles.extraStyle, extraStyle]}>
-              {' '}
+            <View style={styles.coinAlignmentStyle}>
+              <Text style={[styles.extraStyle, extraStyle]}>
               <View style={styles.coinAlignmentStyle}>
                 {isWeb() ? (
-                  <img src={SVGS.ZonoCoin} height={18} style={{marginRight:wp('0.2')}} />
+                  <img
+                    src={SVGS.ZonoCoin}
+                    height={16}
+                    style={{ marginRight: wp('0.5') }}
+                  />
                 ) : (
                   <SVGS.ZonoCoin />
-                )}{' '}
+                )}
                 {extra}
-              </View>
-            </Text>
+                </View>
+              </Text>
+            </View>
           </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>

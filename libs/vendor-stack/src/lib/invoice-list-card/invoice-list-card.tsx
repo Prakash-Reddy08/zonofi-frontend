@@ -265,7 +265,9 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const checkIfArraysAreEqual = (a: Invoice[], b: Invoice[]) => {
     const aSorted = a.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
     const bSorted = b.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
-    return _.isEqual(aSorted, bSorted);
+    const aIDs = aSorted.map((val) => val.id)
+    const bIDs = bSorted.map((val) => val.id)
+    return _.isEqual(aIDs, bIDs);
   };
 
   const appendNewDataInvoiceArray = (

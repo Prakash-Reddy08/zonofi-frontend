@@ -114,6 +114,7 @@ export interface Invoice {
   inviteId: string;
   linkedWorkspacesId: string;
   invoiceStatus: string;
+  paymentDate?: string;
 }
 
 export interface ListInvoices {

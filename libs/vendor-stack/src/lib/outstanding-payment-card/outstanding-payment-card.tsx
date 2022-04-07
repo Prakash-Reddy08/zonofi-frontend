@@ -7,7 +7,7 @@ import {
   ShimmerPlaceHolder,
   SVGS,
 } from '@zonofi/design-system';
-import { isWeb, Strings, zCoinValue } from '@zonofi/helpers';
+import { currencyFormat, isWeb, Strings, zCoinValue } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -165,34 +165,33 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   switch (variant) {
     case CardVariant.without_overdue:
       return (
-        <ZCard style={styles.cardStyle}>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.cardShimmerStyle}
-          >
-            <Text style={styles.outstandingTextStyle}>
-              {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-            </Text>
-          </ShimmerPlaceHolder>
-          <View style={styles.spacingStyle}>
+          <ZCard style={styles.cardStyle}>
             <ShimmerPlaceHolder
               visible={canViewVendorData}
-              shimmerStyle={styles.cashShimmerStyle}
+              shimmerStyle={styles.cardShimmerStyle}
             >
-              <GradientText
-                text={
-                  Strings.RUPEE_SIGN +
-                  partyAccountData?.data?.outStandingBalance
-                }
-              />
+              <Text style={styles.outstandingTextStyle}>
+                {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+              </Text>
             </ShimmerPlaceHolder>
-          </View>
-          {/* <ShimmerPlaceHolder
+            <View style={styles.spacingStyle}>
+              <ShimmerPlaceHolder
+                visible={canViewVendorData}
+                shimmerStyle={styles.cashShimmerStyle}
+              >
+                <GradientText
+                  text={
+                    currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance.toString()))
+                  }
+                />
+              </ShimmerPlaceHolder>
+            </View>
+          <ShimmerPlaceHolder
             visible={canViewVendorData}
             shimmerStyle={styles.daysTextShimmerStyle}
           >
             <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
-          </ShimmerPlaceHolder> */}
+          </ShimmerPlaceHolder> 
           <ShimmerPlaceHolder
             visible={canViewVendorData}
             shimmerStyle={styles.textlineShimmerStyle}
@@ -205,12 +204,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     <img
                       src={SVGS.ZonoCoin}
                       height={18}
-                      style={{ marginRight: wp('0.3'), marginLeft: wp('0.3') }}
+                      style={{ marginRight: wp('0.5'), marginLeft: wp('0.5') }}
                     />
                   ) : (
                     <SVGS.ZonoCoin />
                   )}
-                  {zCoinValue(partyAccountData?.data?.outStandingBalance!)}
+                  {zCoinValue(partyAccountData?.data?.outStandingBalance)}{' '}
                   coins with above payment.
                 </View>
               ) : null}
@@ -247,8 +246,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   shimmerStyle={styles.cashShimmerStyle}
                 >
                   <Text style={styles.outstandingBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {partyAccountData?.data?.outStandingBalance}
+                    {currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance))}
                   </Text>
                 </ShimmerPlaceHolder>
               </View>
@@ -257,26 +255,28 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   visible={canViewVendorData}
                   shimmerStyle={styles.textShimmerStyle}
                 >
-                  <Text style={styles.messageStyle}>
+                  
                     {partyAccountData?.data?.outStandingBalance ? (
+                      <Text style={styles.messageStyle}>
                       <View style={styles.coinAlignmentStyle}>
-                        Unlock{' '}
+                        <Text style={styles.messageStyle}>
+                        {Strings.UNLOCK}{' '}
                         {isWeb() ? (
                           <img
                             src={SVGS.ZonoCoin}
-                            height={18}
-                            // style={{ marginRight: wp('0.5') }}
+                            height={16}
                           />
                         ) : (
                           <SVGS.ZonoCoin />
                         )}
-                        {zCoinValue(
+                        {' '}{zCoinValue(
                           partyAccountData?.data?.outStandingBalance
                         )}
-                        {' '}coins with above payment.
+                        {' '}{Strings.COINS}
+                        </Text>
                       </View>
+                      </Text>
                     ) : null}
-                  </Text>
                 </ShimmerPlaceHolder>
               </View>
             </View>
@@ -353,11 +353,14 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     fontSize: 25,
+    marginTop:hp('1%')
   },
   messageStyle: {
     color: colors.zonoWhite.color,
     fontSize: 16,
     textAlign:'left'
+    // lineHeight:20,
+  
   },
   overDueTextStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
@@ -378,6 +381,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     paddingRight: wp('2%'),
     paddingTop: hp('2%'),
+    paddingBottom: hp('2%'),
   },
   buttonStyle: {
     borderRadius: 8,
@@ -453,6 +457,7 @@ const styles = StyleSheet.create({
   },
   coinAlignmentStyle: {
     flexDirection: 'row',
-    ustifyContent: 'center',
+    justifyContent: 'center',
+    lineHeight:25
   },
 });
