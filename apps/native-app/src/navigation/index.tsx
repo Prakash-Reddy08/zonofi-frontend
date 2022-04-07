@@ -9,6 +9,7 @@ import { HomeStack } from './home-stack';
 import { useSelector } from 'react-redux';
 import { ConnectingAccountScreen, InvoiceScreen } from '../screens';
 import { VendorStack } from './vendor-stack';
+import { ProfileStack } from './profile-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -39,15 +40,20 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-     <Stack.Screen
+     {/* <Stack.Screen
       name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
       component={ConnectingAccountScreen}
       options={{ headerShown: false }}
 
-      />
-      <Stack.Screen
+      /> */}
+      {/* <Stack.Screen
         name={ROUTES.HOMESTACK}
         component={HomeStack}
+        options={{ headerShown: false }}
+      /> */}
+      <Stack.Screen
+        name={ROUTES.PROFILESTACK}
+        component={ProfileStack}
         options={{ headerShown: false }}
       />
      <Stack.Screen

@@ -73,3 +73,18 @@ export type BankAccountLinkageStackNavProps<
   navigation: NativeStackNavigationProp<BankAccountLinkageStackParamList, T>;
   route: RouteProp<BankAccountLinkageStackParamList, T>;
 };
+
+export type ProfileStackParamList = {
+  HomeScreen: undefined
+  CashbackLedgerScreen:undefined
+  ChangeBankAccountScreen:undefined
+  UserProfileScreen:undefined
+  ZCoinLedgerScreen:undefined
+};
+
+export type ProfileStackNavProps<
+  T extends keyof ProfileStackParamList
+> = {
+  navigation: NativeStackNavigationProp<ProfileStackParamList, T>;
+  route: RouteProp<ProfileStackParamList, T>;
+};

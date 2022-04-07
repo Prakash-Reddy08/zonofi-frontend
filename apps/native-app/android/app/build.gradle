@@ -78,8 +78,9 @@ import com.android.build.OutputFile
  */
 
 project.ext.react = [
-    entryFile: "apps/native-app/src/main.tsx",
-    enableHermes: false,  // clean and rebuild if changing
+    entryFile: "src/main.tsx",
+    root: "../../",
+    enableHermes: true,  // clean and rebuild if changing
 ]
 
 apply from: "../../node_modules/react-native/react.gradle"
