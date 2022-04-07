@@ -93,7 +93,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       id={item?.id}
       triggerFunction={navigateToListItem}
       tag={
-        type === InvoiceStatus.new &&
+        type === InvoiceStatus.paid &&
         item.invoiceStatus === InvoiceStatusCode.partiallyPaid
           ? addTag(item)
           : undefined

@@ -256,9 +256,6 @@ const styles = StyleSheet.create({
     width: wp('90%'),
     height:hp('20%'),
     marginTop: wp('3%'),
-    // backgroundColor: colors.addbankaccountCard.color,
-    // paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
-    // paddingTop: hp('2%'),
   },
 });
