@@ -7,6 +7,7 @@ import {
   import { logOut, updateBuyerWorkSpaceId } from '@zonofi/store';
   import { useDispatch } from 'react-redux';
   import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { SafeAreaView } from 'react-native-safe-area-context';
   
   export const UserProfileScreen: React.FC<
     ProfileStackNavProps<'UserProfileScreen'>

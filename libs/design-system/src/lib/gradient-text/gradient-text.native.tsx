@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, StyleProp, TextStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import MaskedView from '@react-native-masked-view/masked-view';
 import _ from 'lodash';
@@ -9,11 +9,15 @@ import { fontConfig } from '../fonts/fonts';
 /* eslint-disable-next-line */
 export interface GradientTextProps {
   text: string | undefined;
+  textStyle?: StyleProp<TextStyle>;
 }
 
-export const GradientText: React.FC<GradientTextProps> = ({ text }) => {
+export const GradientText: React.FC<GradientTextProps> = ({
+  text,
+  textStyle,
+}) => {
   return (
-    <MaskedView maskElement={<Text style={styles.maskStyle}>{text}</Text>}>
+    <MaskedView maskElement={<Text style={[styles.maskStyle, textStyle]}>{text}</Text>}>
       <LinearGradient
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -24,7 +28,7 @@ export const GradientText: React.FC<GradientTextProps> = ({ text }) => {
         end={{ x: 1, y: 1 }}
         style={styles.gradientStyle}
       >
-        <Text style={styles.textStyle}>{text}</Text>
+        <Text style={[styles.textStyle, textStyle]}>{text}</Text>
       </LinearGradient>
     </MaskedView>
   );
