@@ -11,8 +11,7 @@ import {
   VendorPaymentDetailsScreen,
   VendorPaymentScreen,
 } from '../screens';
-import { OtpScreen, LoginScreen } from '../screens';
-import { UpiOptionsScreen } from '../screens/vendor-stack/upi-options-screen/upi-options-screen';
+import { OtpScreen, LoginScreen, UpiOptionsScreen } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<VendorStackParamList>();

@@ -80,8 +80,6 @@ export const UpiOptions: React.FC<VendorStackNavProps<'UpiOptions'>> = ({
         'Test',
         responseHandler
       );
-    } else {
-      navigateToPaymentScreen;
     }
   }, [createPaymentesponse]);
 
