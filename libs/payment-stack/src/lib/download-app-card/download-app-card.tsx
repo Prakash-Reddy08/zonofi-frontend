@@ -22,17 +22,34 @@ export interface DownloadCardProps {}
 export const DownloadCard: React.FC<DownloadCardProps> = ({}) => {
   return (
     <ZCard style={styles.cardStyle}>
-      {/* <View style={styles.outspacingStyle}>
-          <Text style={styles.cashStyle}>500</Text>
-          <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
-        </View> */}
+      <View style={styles.outspacingStyle}>
+        <Text style={styles.cashStyle}>
+          {/* <View style={styles.coinAlignmentStyle}> */}
+          {isWeb() ? (
+            <img
+              src={SVGS.ZonoCoin}
+              height={30}
+              style={{ marginRight: hp('0.3') }}
+            />
+          ) : (
+            <SVGS.ZonoCoin />
+          )}
+          500
+          {/* </View> */}
+        </Text>
+        <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
+      </View>
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
           text={Strings.DOWNLOAD_APP.toLocaleUpperCase()}
           onPress={() => console.log('Download App')}
           style={styles.downloadButtonStyle}
-          textStyle={styles.downloadButtonTextStyle}
+          textStyle={{
+            fontSize: 14,
+            fontFamily: fontConfig.default.mulishBold.fontFamily,
+            fontWeight: fontConfig.default.mulishBold.fontWeight,
+          }}
         />
       </View>
     </ZCard>
@@ -44,13 +61,13 @@ const styles = StyleSheet.create({
     width: wp('90%'),
     marginTop: wp('3%'),
     backgroundColor: colors.downloadCardColor.color,
-    paddingVertical: hp('3%'),
+    paddingVertical: hp('2%'),
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
   },
   outspacingStyle: { paddingTop: hp('0%') },
   spacingStyle: {
-    paddingTop: hp('4%'),
+    paddingTop: hp('2%'),
   },
   cashStyle: {
     fontSize: 36,
@@ -67,7 +84,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
   },
   downloadButtonStyle: {
-    color: colors.downloadCardColor.buttonColor,
+    backgroundColor: colors.downloadCardColor.buttonColor,
     width: wp('45%'),
     alignSelf: 'center',
     paddingVertical: hp('2%'),
@@ -78,5 +95,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: fontConfig.default.mulishBold.fontFamily,
     fontWeight: fontConfig.default.mulishBold.fontWeight,
+  },
+  coinAlignmentStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
   },
 });

@@ -104,7 +104,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
-                <img src={SVGS.Tick} height={45} />
+                <img src={SVGS.Tick} height={40} />
               ) : (
                 //@ts-ignore
                 <SVGS.Tick />
@@ -116,14 +116,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          <ShimmerPlaceHolder
+          {/* <ShimmerPlaceHolder
             visible={canViewPayment}
             shimmerStyle={styles.customerShimmerStyle}
-          >
+          > */}
             <GradientText text={custInviteData?.seller?.name}>
               {custInviteData?.seller?.name}
             </GradientText>
-          </ShimmerPlaceHolder>
+          {/* </ShimmerPlaceHolder> */}
         </View>
       </ZCard>
     </View>
