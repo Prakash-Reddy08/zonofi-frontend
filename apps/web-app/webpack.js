@@ -28,7 +28,7 @@ function getCustomWebpackConfig(webpackConfig) {
       // },
       
       {
-        test: /\.(js|jsx)$/,
+        test: /\.(js|jsx|ts)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
@@ -37,7 +37,11 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-otp-input\//.test(content) && 
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content)
+            !/\/react-native-shimmer-placeholder\//.test(content)&&
+            !/\/react-native-pg-react-native-sdk\//.test(content)&&
+            !/\/react-native-swiper\//.test(content)
+            
+           
           );
         },
         use: {

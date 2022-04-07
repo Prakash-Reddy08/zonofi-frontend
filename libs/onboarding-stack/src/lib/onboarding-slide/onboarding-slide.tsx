@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { OnboardingSlideView } from '../onboarding-slide-view/onboarding-slide-view';
+import { OnboardingSlideView } from '@zonofi/onboarding-stack';
 import Swiper from 'react-native-swiper';
 
 /* eslint-disable-next-line */
