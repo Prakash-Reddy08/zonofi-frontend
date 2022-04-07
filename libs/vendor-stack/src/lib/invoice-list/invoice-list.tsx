@@ -7,7 +7,12 @@ import {
 } from '@zonofi/design-system';
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
-import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
+import {
+  Strings,
+  formatDate,
+  formatDueDays,
+  currencyFormat,
+} from '@zonofi/helpers';
 import {
   Invoice,
   InvoiceStatus,
@@ -34,15 +39,15 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-  | {
-    variant: InvoiceListVariants.invoice_details;
-    data: Invoice[] | undefined;
-  }
-  | {
-    variant: InvoiceListVariants.by_seller;
-    data: SellerInvoice[] | undefined;
-  }
-  | { variant: string; data: never[] };
+    | {
+        variant: InvoiceListVariants.invoice_details;
+        data: Invoice[] | undefined;
+      }
+    | {
+        variant: InvoiceListVariants.by_seller;
+        data: SellerInvoice[] | undefined;
+      }
+    | { variant: string; data: never[] };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -68,7 +73,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     <ListItem
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
-      amount={Strings.RUPEE_SIGN + getAmountByType(item, type)}
+      amount={currencyFormat.format(getAmountByType(item, type))}
       amountStyle={{
         color: item?.invoiceAmount
           ? colors.zonoRed.color2
@@ -76,8 +81,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }}
       due={
         type === InvoiceStatus.paid
-          //TODO: should replace with invoicepaidDate
-          ? item.invoiceStatus === InvoiceStatusCode.partiallyPaid ? `Due ${formatDate(item?.dueDate)}` : '                          '
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? `Due ${formatDate(item?.dueDate)}`
+            : item?.paymentDate
+            ? `Paid on ${formatDate(item?.paymentDate)}`
+            : '                          '
           : formatDueDays(item?.dueDate)
       }
       extra={getAmountByType(item, type)}
@@ -147,7 +156,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         canViewNewNotifyTag={canViewNewNotifyTag}
       />
       {info.variant === InvoiceListVariants.invoice_details &&
-        !_.isUndefined(info.data) ? (
+      !_.isUndefined(info.data) ? (
         <React.Fragment>
           <FlatList
             showsVerticalScrollIndicator={false}

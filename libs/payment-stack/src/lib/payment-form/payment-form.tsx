@@ -11,6 +11,7 @@ import {
   Strings,
   valueRequired,
   amountValidate,
+  currencyFormat,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -32,7 +33,7 @@ import _ from 'lodash';
 interface PaymentFormData {
   headerText?: string;
   dataValue: string;
-  id?: string
+  id?: string;
 }
 
 // eslint-disable-next-line no-empty-pattern
@@ -75,9 +76,9 @@ export const PaymentForm: React.FC = () => {
   useEffect(() => {
     if (value) {
       const selectedData = paymentFormData.find((x) => x.id == value);
-      selectedData && setSelectedAmount(selectedData.dataValue)
+      selectedData && setSelectedAmount(selectedData.dataValue);
     }
-  }, [value])
+  }, [value]);
 
   useEffect(() => {
     if (!_.isEmpty(selectedAmount)) {
@@ -95,39 +96,40 @@ export const PaymentForm: React.FC = () => {
       const paymentData: PaymentFormData[] =
         partyAccountData?.data?.overDueAmount === 0
           ? [
-            {
-              headerText: Strings.TOTAL_DUE,
-              dataValue: partyAccountData?.data?.outStandingBalance.toString(),
-              id: Math.random().toString()
-            },
-          ]
-          :
-          [
-            {
-              headerText: Strings.OVERDUE_AMOUNT,
-              dataValue: partyAccountData?.data?.overDueAmount.toString(),
-              id: Math.random().toString()
-            },
-            {
-              headerText: Strings.TOTAL_DUE,
-              dataValue: partyAccountData?.data?.outStandingBalance.toString(),
-              id: Math.random().toString()
-            },
-          ];
+              {
+                headerText: Strings.TOTAL_DUE,
+                dataValue:
+                  partyAccountData?.data?.outStandingBalance.toString(),
+                id: Math.random().toString(),
+              },
+            ]
+          : [
+              {
+                headerText: Strings.OVERDUE_AMOUNT,
+                dataValue: partyAccountData?.data?.overDueAmount.toString(),
+                id: Math.random().toString(),
+              },
+              {
+                headerText: Strings.TOTAL_DUE,
+                dataValue:
+                  partyAccountData?.data?.outStandingBalance.toString(),
+                id: Math.random().toString(),
+              },
+            ];
       setpaymentFormData(paymentData);
     }
   }, [partyAccountData]);
 
   useEffect(() => {
     if (paymentData) {
-      const selectedValue = paymentFormData.find((x) =>
-        x.dataValue === paymentData.paymentDetails?.amountToPay.toString());
-      if (selectedValue && selectedValue.id)
-        setValue(selectedValue.id);
-      else
-        setValue('');
+      const selectedValue = paymentFormData.find(
+        (x) =>
+          x.dataValue === paymentData.paymentDetails?.amountToPay.toString()
+      );
+      if (selectedValue && selectedValue.id) setValue(selectedValue.id);
+      else setValue('');
     }
-  }, [paymentData, paymentFormData])
+  }, [paymentData, paymentFormData]);
 
   return (
     <View style={styles.container}>
@@ -137,7 +139,6 @@ export const PaymentForm: React.FC = () => {
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={paymentFormData}
-            prefix={Strings.RUPEE_SIGN}
             optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
             value={value}
             setValue={setValue}
@@ -148,12 +149,10 @@ export const PaymentForm: React.FC = () => {
         <FloatingLabelInput
           mode={'flat'}
           label={'Enter Payable Amount'}
-          initialValue={
-            paymentData.paymentDetails?.amountToPay.toString()
-          }
+          prefixText={Strings.RUPEE_SIGN}
+          initialValue={paymentData.paymentDetails?.amountToPay.toString()}
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
-          prefixText={Strings.RUPEE_SIGN}
           keyboardType={InputKeyboardType.PHONE}
           onChangeText={(event) => {
             setSelectedAmount(event);

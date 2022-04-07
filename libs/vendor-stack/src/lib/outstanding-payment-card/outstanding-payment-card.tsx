@@ -6,7 +6,7 @@ import {
   GradientText,
   ShimmerPlaceHolder,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { Strings, currencyFormat } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -152,28 +152,27 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   switch (variant) {
     case CardVariant.without_overdue:
       return (
-        <ZCard style={styles.cardStyle}>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.cardShimmerStyle}
-          >
-            <Text style={styles.outstandingTextStyle}>
-              {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-            </Text>
-          </ShimmerPlaceHolder>
-          <View style={styles.spacingStyle}>
+          <ZCard style={styles.cardStyle}>
             <ShimmerPlaceHolder
               visible={canViewVendorData}
-              shimmerStyle={styles.cashShimmerStyle}
+              shimmerStyle={styles.cardShimmerStyle}
             >
-              <GradientText
-                text={
-                  Strings.RUPEE_SIGN +
-                  partyAccountData?.data?.outStandingBalance
-                }
-              />
+              <Text style={styles.outstandingTextStyle}>
+                {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+              </Text>
             </ShimmerPlaceHolder>
-          </View>
+            <View style={styles.spacingStyle}>
+              <ShimmerPlaceHolder
+                visible={canViewVendorData}
+                shimmerStyle={styles.cashShimmerStyle}
+              >
+                <GradientText
+                  text={
+                    currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance.toString()))
+                  }
+                />
+              </ShimmerPlaceHolder>
+            </View>
           <ShimmerPlaceHolder
             visible={canViewVendorData}
             shimmerStyle={styles.daysTextShimmerStyle}
@@ -220,8 +219,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   shimmerStyle={styles.cashShimmerStyle}
                 >
                   <Text style={styles.outstandingBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {partyAccountData?.data?.outStandingBalance}
+                    {currencyFormat.format(Number(partyAccountData?.data?.outStandingBalance))}
                   </Text>
                 </ShimmerPlaceHolder>
               </View>
