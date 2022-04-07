@@ -45,10 +45,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
     if (result) getPayment(orderId);
   };
   useEffect(() => {
-    if (
-      createPaymentesponse.isSuccess &&
-      createPaymentesponse?.data
-    ) {
+    if (createPaymentesponse.isSuccess && createPaymentesponse?.data) {
       setOrderId(createPaymentesponse!.data!.order!.id);
       _startPayment(
         createPaymentesponse?.data!,
@@ -136,16 +133,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = () => {
   ];
   return (
     <View style={styles.container}>
-      <GradientText
-        colors={[
-          designColors.textLinearGradientColor.firstColor,
-          designColors.textLinearGradientColor.secondColor,
-          designColors.textLinearGradientColor.thirdColor,
-        ]}
-        size={24}
-      >
-        {distributor}
-      </GradientText>
+      <GradientText text={distributor} />
       <View>
         <Text style={styles.headingStyle}>
           {Strings.PAYMENT.toLocaleUpperCase()}

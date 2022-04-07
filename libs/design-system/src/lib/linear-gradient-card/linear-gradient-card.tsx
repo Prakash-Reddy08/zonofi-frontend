@@ -1,5 +1,4 @@
 import React from 'react';
-
 import { View, Text, StyleProp, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors as designColors } from '@zonofi/design-system';

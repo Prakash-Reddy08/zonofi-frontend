@@ -1,5 +1,11 @@
 import React from 'react';
-import { ZCard, colors, fontConfig, ProgressBar } from '@zonofi/design-system';
+import {
+  ZCard,
+  colors,
+  fontConfig,
+  ProgressBar,
+  ProgressBarVariant,
+} from '@zonofi/design-system';
 import { Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -35,12 +41,13 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
             <Text style={styles.textStyle}>{item.message}</Text>
             {item.progressBar && (
               <ProgressBar
-                colors={[
+                gradientColors={[
                   colors.textLinearGradientColor.firstColor,
                   colors.textLinearGradientColor.secondColor,
                   colors.textLinearGradientColor.thirdColor,
                 ]}
                 progress={'50%'}
+                variant={ProgressBarVariant.gradient_filled}
               />
             )}
           </ZCard>

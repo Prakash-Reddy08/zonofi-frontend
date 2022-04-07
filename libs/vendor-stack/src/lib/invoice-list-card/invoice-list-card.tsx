@@ -27,11 +27,10 @@ export enum InvoiceListVariants {
 export interface InvoiceListCardProps {
   variant: 'invoice_details' | 'by_seller';
   triggerNavigation: (id: string) => void;
-
   isScrolled?: boolean;
 }
 
-export interface HeadingTabsProps {
+interface HeadingTabsProps {
   tabName: string;
   selected: boolean;
   badge: boolean;

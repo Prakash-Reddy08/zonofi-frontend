@@ -9,6 +9,9 @@ import Internet from './svgs/internet.svg';
 import OTPLock from './svgs/otp_lock.svg';
 import UpiIcon from './svgs/upi-icon.svg';
 import UserIcon from './svgs/user.svg';
+import Headphones from './pngs/headphones.png';
+import ActivityImage1 from './pngs/activity1.png';
+import ActivityImage2 from './pngs/activity2.png';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -25,4 +28,7 @@ export const SVGS = {
 export const PNGS = {
   GoaTrip: GoaTrip,
   BackGround: BackGround,
+  Headphones: Headphones,
+  ActivityImage1: ActivityImage1,
+  ActivityImage2: ActivityImage2,
 };

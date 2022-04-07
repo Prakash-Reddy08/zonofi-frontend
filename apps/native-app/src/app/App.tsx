@@ -6,12 +6,14 @@ import { PersistGate } from 'redux-persist/integration/react';
 
 import { RootNavigator } from '../navigation';
 import { store, persistor } from '@zonofi/store';
+import { Rewards } from '@zonofi/reward-stack';
 
 const App = () => {
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
-        <RootNavigator />
+        {/* <RootNavigator /> */}
+        <Rewards />
       </PersistGate>
     </Provider>
   );

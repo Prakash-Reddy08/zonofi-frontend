@@ -1,12 +1,4 @@
-import {
-  colors,
-  ZCard,
-  GradientText,
-  fontConfig,
-  ButtonVariants,
-  Button,
-} from '@zonofi/design-system';
-
+import { colors, GradientText, fontConfig } from '@zonofi/design-system';
 import React, { useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -16,10 +8,8 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useGetWorkSpaceDetailsByIdQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface VendorInfoCardProps {}
@@ -45,12 +35,32 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
             {workSpaceDetails.data?.businessDetails.mobile}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            
-            { [workSpaceDetails.data?.businessDetails?.physicalAddress?.apartment, workSpaceDetails.data?.businessDetails?.physicalAddress?.neighborhood, workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb, workSpaceDetails.data?.businessDetails?.physicalAddress?.city].filter(Boolean).length > 0  && 
-            `${[workSpaceDetails.data?.businessDetails?.physicalAddress?.apartment, workSpaceDetails.data?.businessDetails?.physicalAddress?.neighborhood, workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb, workSpaceDetails.data?.businessDetails?.physicalAddress?.city].filter(Boolean).join(", ")},`}
+            {[
+              workSpaceDetails.data?.businessDetails?.physicalAddress
+                ?.apartment,
+              workSpaceDetails.data?.businessDetails?.physicalAddress
+                ?.neighborhood,
+              workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb,
+              workSpaceDetails.data?.businessDetails?.physicalAddress?.city,
+            ].filter(Boolean).length > 0 &&
+              `${[
+                workSpaceDetails.data?.businessDetails?.physicalAddress
+                  ?.apartment,
+                workSpaceDetails.data?.businessDetails?.physicalAddress
+                  ?.neighborhood,
+                workSpaceDetails.data?.businessDetails?.physicalAddress?.suburb,
+                workSpaceDetails.data?.businessDetails?.physicalAddress?.city,
+              ]
+                .filter(Boolean)
+                .join(', ')},`}
           </Text>
           <Text style={[styles.fontStyle, styles.businessDetails]}>
-            {[workSpaceDetails.data?.businessDetails?.physicalAddress?.state,workSpaceDetails.data?.businessDetails?.physicalAddress?.postcode].filter(Boolean).join(", ")}
+            {[
+              workSpaceDetails.data?.businessDetails?.physicalAddress?.state,
+              workSpaceDetails.data?.businessDetails?.physicalAddress?.postcode,
+            ]
+              .filter(Boolean)
+              .join(', ')}
           </Text>
         </View>
         <View style={styles.buttonViewStyle}>
