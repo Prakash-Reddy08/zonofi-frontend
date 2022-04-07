@@ -92,7 +92,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       extra={getAmountByType(item, type)}
       id={item?.id}
       triggerFunction={navigateToListItem}
-      tag={item.invoiceStatus === InvoiceStatusCode.partiallyPaid ? addTag(item) : undefined}
+      tag={
+        type === InvoiceStatus.new &&
+        item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+          ? addTag(item)
+          : undefined
+      }
     />
   );
 

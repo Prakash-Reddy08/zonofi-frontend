@@ -33,6 +33,7 @@ export interface OptionsButtonProps {
   optionTextStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   optionStyle?: StyleProp<ViewStyle>;
+  isCurrencyFormat?: boolean
 }
 
 // eslint-disable-next-line no-empty-pattern
@@ -45,6 +46,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   setValue,
   optionStyle,
   optionTextStyle,
+  isCurrencyFormat
 }) => {
   return (
     <ToggleButton.Row onValueChange={(value) => setValue(value)} value={value}>
@@ -69,7 +71,7 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                       optionTextStyle,
                     ]}
                   >
-                    {prefix} {item.dataValue.toString()}
+                  { isCurrencyFormat ? currencyFormat.format(Number(item.dataValue)) :  item.dataValue}
                   </Text>
                 </View>
                 <View style={styles.tickStyle}>
