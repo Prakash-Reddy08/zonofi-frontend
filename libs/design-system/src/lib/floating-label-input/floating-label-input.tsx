@@ -104,7 +104,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           borderStyle: 'solid',
           borderColor: colors.containerColor.color,
           borderWidth: 1,
-          marginTop: 3,
           alignSelf: 'center',
         }}
       >
@@ -117,7 +116,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           }}
         >
           <TextInput
-            label={<Text style={styles.inputFontStyle}>{label}</Text>}
+            label={
+              <Text style={[styles.inputFontStyle, labelStyle]}>{label}</Text>
+            }
             theme={{
               colors: {
                 primary: 'transparent',
@@ -226,7 +227,7 @@ const styles = StyleSheet.create({
   },
   inputFontStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-    fontSize: 18,
+    fontSize: 16,
     lineHeight: 22,
     textAlign: 'left',
     color: colors.zonoWhite.color,

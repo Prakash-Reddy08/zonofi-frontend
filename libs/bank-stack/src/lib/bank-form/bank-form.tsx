@@ -57,10 +57,8 @@ export const BankForm: React.FC<BankFormProps> = ({
 
   useEffect(() => {
     if (accountNumberCopy) {
-      if (accountNumberCopy === accountNumber)
-        setAreAccountNumbersEqual(true);
-      else
-        setAreAccountNumbersEqual(false);
+      if (accountNumberCopy === accountNumber) setAreAccountNumbersEqual(true);
+      else setAreAccountNumbersEqual(false);
     }
   }, [accountNumberCopy]);
 
@@ -170,7 +168,7 @@ export const BankForm: React.FC<BankFormProps> = ({
           initialValue={bankDetails ? bankDetails.IFSCCode : ''}
           outlineColor={colors.darkGreyBorderColor.color}
           validationRules={[valueRequired, bankIFSCValidate]}
-          labelStyle={{ color: colors.labelColor.grey, fontSize: 10 }}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
           mask={{
             mask: 'SSSSSSSSSSS',
           }}
@@ -231,12 +229,12 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
-    paddingVertical: hp('2%'),
+    paddingVertical: hp('1%'),
   },
-  inputContainer: { marginTop: hp('1%') },
+  inputContainer: { marginTop: hp('1%'), marginHorizontal: wp(1) },
   buttonContainer: {
-    marginTop: hp('10%'),
-    marginBottom: hp('1%'),
+    marginTop: hp('8%'),
+    marginBottom: hp('3%'),
   },
 });
 export default BankForm;
