@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import { ErrorVariants, Strings } from '@zonofi/helpers';
 import { StyleProp, TextStyle, View, StyleSheet } from 'react-native';
@@ -12,7 +13,7 @@ import {
   store,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
-import { useEffect, useState } from 'react';
+
 import { ShimmerPlaceHolder } from '@zonofi/design-system';
 export interface PayNowButtonProps {
   textStyle?: StyleProp<TextStyle>;
@@ -38,6 +39,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   const [paymentData, SetPaymentData] = useState<PaymentDetails>();
   const [canViewPayNow, setCanViewPayNow] = useState(false);
 
+  //TODO: should use selector
   useEffect(() => {
     setTimeout(() => {
       SetPaymentData(getPaymentState(store.getState())?.paymentDetails);

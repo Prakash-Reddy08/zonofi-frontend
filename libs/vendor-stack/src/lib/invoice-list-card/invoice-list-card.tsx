@@ -8,12 +8,10 @@ import {
   useLazyGetInvoiceBySellerQuery,
   InvoiceStatus,
   InvoiceStatusCode,
-  ListInvoices,
-  getUserauthState,
   updatelastViewedNewInvoiceDate,
   getLastViewedNewInvoiceDate,
 } from '@zonofi/store';
-import _, { debounce, isEmpty } from 'lodash';
+import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
 import { useDispatch } from 'react-redux';
 import { getDaysDifference } from '@zonofi/helpers';
@@ -26,12 +24,11 @@ export enum InvoiceListVariants {
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListCardProps {
   variant: 'invoice_details' | 'by_seller';
-  navigateToListItem: (id: string) => void;
-
+  triggerNavigation: (id: string) => void;
   isScrolled?: boolean;
 }
 
-export interface HeadingTabsProps {
+interface HeadingTabsProps {
   tabName: string;
   selected: boolean;
   badge: boolean;
@@ -63,7 +60,7 @@ const InvoiceInitialState: InvoiceDataState[] = [
 
 export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   variant,
-  navigateToListItem,
+  triggerNavigation,
   isScrolled,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
@@ -268,7 +265,9 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const checkIfArraysAreEqual = (a: Invoice[], b: Invoice[]) => {
     const aSorted = a.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
     const bSorted = b.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
-    return _.isEqual(aSorted, bSorted);
+    const aIDs = aSorted.map((val) => val.id)
+    const bIDs = bSorted.map((val) => val.id)
+    return _.isEqual(aIDs, bIDs);
   };
 
   const appendNewDataInvoiceArray = (
@@ -444,7 +443,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
       viewHeadingTabs={viewHeadingTabs}
       headings={headings}
       changeTabs={changeTabs}
-      navigateToListItem={(id) => navigateToListItem(id)}
+      navigateToListItem={(id) => triggerNavigation(id)}
       info={getData(variant)}
       type={type}
       extraLoading={extraLoading}

@@ -34,7 +34,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
         />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
-          navigateToListItem={() => {
+          triggerNavigation={() => {
             navigateToVendorScreen();
           }}
         />

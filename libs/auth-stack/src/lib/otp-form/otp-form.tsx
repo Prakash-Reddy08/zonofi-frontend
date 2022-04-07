@@ -12,6 +12,7 @@ import {
   useLazySendOtpQuery,
   getCustomerInvite,
   store,
+  updateBuyerWorkSpaceId,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -32,13 +33,15 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
+import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
   otpCode: string;
   isInvited: string | null;
-  navigateToLoginScreen: () => void;
+  navigateToMobileNumberChangeScreen: () => void;
   navigateToVendorInvoiceListOrHomeScreen?: () => void;
   navigateToOtpLockScreen: () => void;
 }
@@ -49,7 +52,7 @@ const CELL_COUNT = 4;
 export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   mobileNumber,
   otpCode,
-  navigateToLoginScreen,
+  navigateToMobileNumberChangeScreen,
   navigateToVendorInvoiceListOrHomeScreen,
   navigateToOtpLockScreen,
   isInvited,
@@ -63,9 +66,9 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
   const [otpAttempts, setOtpAttempts] = useState(0);
-
+  const dispatch = useDispatch();
   const custInviteData = getCustomerInvite(store.getState());
-  
+
 
 
   useEffect(() => {
@@ -97,8 +100,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             setOpenToast(true);
           }
         } else {
-          navigateToVendorInvoiceListOrHomeScreen &&
-            navigateToVendorInvoiceListOrHomeScreen();
+          isWeb()
+            && userData.data.workspace
+            && dispatch(updateBuyerWorkSpaceId(userData.data.workspace?.id));
+          navigateToVendorInvoiceListOrHomeScreen && navigateToVendorInvoiceListOrHomeScreen();
         }
       } else if (userData.isError) {
         //@ts-ignore
@@ -202,15 +207,17 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             <Text style={styles.mobileNumberTextStyle}>
               {`+91 ${mobileNumber}`}
             </Text>
-
-            <Button
-              variant="color_filled_action"
-              text="EDIT"
-              onPress={() => {
-                navigateToLoginScreen();
-              }}
-              style={styles.editButton}
-            />
+            {
+              custInviteData && custInviteData.inviteId ?
+              <Button
+                variant="color_filled_action"
+                text="EDIT"
+                onPress={() => {
+                  navigateToMobileNumberChangeScreen();
+                }}
+                style={styles.editButton}
+              />
+            : null}
           </View>
         </View>
         <View style={styles.otpContainer}>
@@ -284,13 +291,13 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           gradientColors={
             !isOTPInputEmpty && isValid
               ? [
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]
+                colors.teritiaryButtonBackgroundColor.firstcolor,
+                colors.teritiaryButtonBackgroundColor.secondcolor,
+              ]
               : [
-                  colors.blackLinearGradient.firstcolor,
-                  colors.blackLinearGradient.secondcolor,
-                ]
+                colors.blackLinearGradient.firstcolor,
+                colors.blackLinearGradient.secondcolor,
+              ]
           }
           onPress={() => {
             if (mobileNumber)
@@ -314,7 +321,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           trigger={openToast}
           variant={error}
         />
-      } 
+      }
     </View>
   );
 };

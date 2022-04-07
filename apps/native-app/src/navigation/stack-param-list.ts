@@ -25,6 +25,7 @@ export type AuthStackParamList = {
   };
   LoginScreen: undefined;
   OneTimePasswordLockScreen: undefined
+  MobileNumberChangeScreen : undefined
 };
 
 export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
@@ -51,7 +52,9 @@ export type VendorStackParamList = {
   PaymentSuccessScreen: undefined;
   PaymentLoadingScreen: undefined;
   VendorInvoiceScreen: undefined;
-  InvoiceScreen: undefined;
+  InvoiceScreen: {
+    invoiceId : string
+  };
 };
 
 export type VendorStackNavProps<T extends keyof VendorStackParamList> = {

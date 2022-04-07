@@ -1,11 +1,13 @@
+import React from 'react';
 import {
-  HomeStackNavProps,
+  HomeStackNavProps, VendorStackNavProps,
 } from '../../../navigation/stack-param-list';
-import React, {  } from 'react';
+
 import {
   ScrollView,
   useWindowDimensions,
   StyleSheet,
+  View,
 } from 'react-native';
 import {
   VendorInfoCard,
@@ -14,36 +16,44 @@ import {
   InvoiceListVariants,
 } from '@zonofi/vendor-stack';
 import {
-  heightPercentageToDP as hp,
+  heightPercentageToDP as hp
 } from 'react-native-responsive-screen';
-
-import {
-  useGetWorkSpaceDetailsByIdQuery,
-} from '@zonofi/store';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { LinearBackgroundWrapper, ToastComponent } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-export const GetWorkspaceDetails = () => {
-  const { data } = useGetWorkSpaceDetailsByIdQuery(
-    '48d7b446-6f6d-4ee0-86de-a373fae52321'
-  );
+import { ErrorVariants, ROUTES } from '@zonofi/helpers';
 
-  return data;
-};
 
-export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
+export const VendorScreen: React.FC<VendorStackNavProps<'VendorHomeScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
   const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
+  
+  const navigateToInvoiceScreen = (invoiceId: string) => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.INVOICE_SCREEN, params: {
+        invoiceId: invoiceId
+      }
+    });
+  };
+  const navigateToOutstandingPaymentScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN
+    });
+  };
+
   return (
     <LinearBackgroundWrapper >
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <VendorInfoCard />
-        <OutstandingPaymentCard />
-        <InvoiceListCard variant={InvoiceListVariants.invoice_details} navigateToListItem={() => {}} />
+        <OutstandingPaymentCard
+         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen} />
+        <InvoiceListCard 
+        variant={InvoiceListVariants.invoice_details}
+         triggerNavigation={navigateToInvoiceScreen} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
@@ -56,5 +66,5 @@ const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
     minHeight: hp('100%'),
-  },
+  }
 });
