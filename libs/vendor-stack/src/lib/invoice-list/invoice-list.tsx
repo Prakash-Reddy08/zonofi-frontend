@@ -7,7 +7,7 @@ import {
 } from '@zonofi/design-system';
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
-import { Strings, formatDate, formatDueDays } from '@zonofi/helpers';
+import { Strings, formatDate, formatDueDays, currencyFormat } from '@zonofi/helpers';
 import {
   Invoice,
   InvoiceStatus,
@@ -68,7 +68,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     <ListItem
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
-      amount={Strings.RUPEE_SIGN + getAmountByType(item, type)}
+      amount={currencyFormat.format(getAmountByType(item, type))}
       amountStyle={{
         color: item?.invoiceAmount
           ? colors.zonoRed.color2
