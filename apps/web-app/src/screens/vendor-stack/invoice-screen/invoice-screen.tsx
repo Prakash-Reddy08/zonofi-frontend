@@ -26,7 +26,6 @@ export const InvoiceScreen: React.FC = () => {
     <LinearBackgroundWrapper>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        // contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
       >
         <View>
           <InvoiceCard invoiceId={invoiceId} />
