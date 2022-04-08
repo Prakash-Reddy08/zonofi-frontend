@@ -98,6 +98,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? addTag(item)
           : undefined
       }
+      extraIsZcoin={true}
     />
   );
 

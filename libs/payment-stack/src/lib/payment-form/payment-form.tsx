@@ -133,17 +133,17 @@ export const PaymentForm: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <GradientText text={workSpaceDetails?.data?.spaceName} />
+      <View style={styles.distributorNameStyle}><GradientText text={workSpaceDetails?.data?.spaceName} /></View>
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={paymentFormData}
-            optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
+            optionWidth={paymentFormData.length === 1 ? 90 : 45}
             value={value}
             setValue={setValue}
             optionStyle={[styles.optionStyle]}
-            optionHeight={hp('8%')}
+            optionHeight={8}
             isCurrencyFormat={true}
           />
         </View>
@@ -179,6 +179,7 @@ const styles = StyleSheet.create({
     color: colors.labelColor.grey,
     paddingVertical: hp('1%'),
     letterSpacing: 2,
+    paddingLeft:wp('1%')
   },
   talignStyle: {
     justifyContent: 'flex-start',
@@ -217,6 +218,9 @@ const styles = StyleSheet.create({
     fontSize: 18,
   },
   inputViewStyle: { marginHorizontal: wp(1) },
+  distributorNameStyle:{
+    paddingLeft:wp('1%')
+  }
 });
 
 export default PaymentForm;

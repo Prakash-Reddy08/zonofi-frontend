@@ -36,6 +36,7 @@ export interface ListItemProps {
     color: string;
     text: string;
   };
+  extraIsZcoin?: boolean;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -51,6 +52,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
+  extraIsZcoin = false,
 }) => {
   return (
     <>
@@ -123,10 +125,10 @@ export const ListItem: React.FC<ListItemProps> = ({
               alignSelf: 'flex-end',
             }}
           >
-            <View style={styles.coinAlignmentStyle}>
-              <Text style={[styles.extraStyle, extraStyle]}>
+            {extraIsZcoin ? (
               <View style={styles.coinAlignmentStyle}>
                 {isWeb() ? (
+                  // eslint-disable-next-line jsx-a11y/alt-text
                   <img
                     src={SVGS.ZonoCoin}
                     height={16}
@@ -135,10 +137,11 @@ export const ListItem: React.FC<ListItemProps> = ({
                 ) : (
                   <SVGS.ZonoCoin />
                 )}
-                {extra}
-                </View>
-              </Text>
-            </View>
+                <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+              </View>
+            ) : (
+              <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+            )}
           </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>
@@ -225,7 +228,7 @@ const styles = StyleSheet.create({
   },
   coinAlignmentStyle: {
     flexDirection: 'row',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
   },
 });
 
