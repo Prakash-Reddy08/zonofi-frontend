@@ -31,7 +31,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const goBack = () => navigate(-1);
 
   return (
-    // <LinearBackgroundWrapper allowBack={false}>
     <LinearGradient
     colors={[
       colors.blackLinearGradient.firstcolor,
@@ -57,7 +56,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       </ScrollView>
       </LinearGradient>
 
-    // </LinearBackgroundWrapper>
   );
 };
 
