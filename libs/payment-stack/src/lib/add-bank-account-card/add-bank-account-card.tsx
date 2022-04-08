@@ -21,7 +21,6 @@ import {
   useLazyGetBankAccountsQuery,
 } from '@zonofi/store';
 
-
 /* eslint-disable-next-line */
 
 export interface AddBankAccountCardProps {
@@ -37,7 +36,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] =
     useState(true);
-    const [canViewCard, setCanViewCard] = useState(false);
+  const [canViewCard, setCanViewCard] = useState(false);
   //Yet to be implemented - DOnt have API
   const [upiDetails, setUpidetails] = useState<UPIAccount>();
 
@@ -76,14 +75,38 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
+            {/* <ShimmerPlaceHolder visible={canViewCard}
+              shimmerStyle={styles.cashBackShimmerStyle}> */}
             <Text style={styles.cashBackStyle}>
-            {Strings.CLAIM} {Strings.RUPEE_SIGN}50 {Strings.CLAIMCASH_BACK}
+              {Strings.CLAIM} {Strings.RUPEE_SIGN}50 {Strings.CLAIMCASH_BACK}
             </Text>
+             {/* </ShimmerPlaceHolder> 
+             <ShimmerPlaceHolder visible={canViewCard}
+              shimmerStyle={styles.cashSubBackShimmerStyle}>
+            <Text style={styles.cashBackStyle}>
+            </Text>
+            </ShimmerPlaceHolder>  */}
           </View>
+
           <View style={styles.spacingStyle}>
-            <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+            {/* <ShimmerPlaceHolder
+              visible={canViewCard}
+              shimmerStyle={styles.creditShimmerStyle}
+            > */}
+              <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+            {/* </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
+              visible={canViewCard}
+              shimmerStyle={styles.creditSubShimmerStyle}
+            >
+              <Text style={styles.creditInfoStyle}></Text>
+            </ShimmerPlaceHolder> */}
           </View>
           <View style={[styles.spacingStyle, styles.addspacingStyle]}>
+          {/* <ShimmerPlaceHolder
+              visible={canViewCard}
+              shimmerStyle={styles.buttonShimmerStyle}
+            >  */}
             <Button
               variant={ButtonVariants.color_filled_action}
               text={
@@ -99,11 +122,14 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
                 );
               }}
               style={styles.addbankaccountButtonStyle}
-              textStyle={{    fontSize: 14,
+              textStyle={{
+                fontSize: 14,
                 fontFamily: fontConfig.default.mulishBold.fontFamily,
                 fontWeight: fontConfig.default.mulishBold.fontWeight,
-                textAlign: 'left'}}
+                textAlign: 'left',
+              }}
             />
+            {/* </ShimmerPlaceHolder> */}
           </View>
         </View>
         <View style={[styles.columnRight, styles.totImgStyle]}>
@@ -126,8 +152,8 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
         </View>
       </View>
     </ZCard>
-    // {/* </ShimmerPlaceHolder> */}
-  ) : null;
+  ) : // {/* </ShimmerPlaceHolder> */}
+  null;
 };
 
 const styles = StyleSheet.create({
@@ -253,8 +279,35 @@ const styles = StyleSheet.create({
   },
   shimmerCardStyle: {
     width: wp('90%'),
-    height:hp('20%'),
+    height: hp('20%'),
     marginTop: wp('3%'),
+    borderRadius: 10,
+  },
+  cashBackShimmerStyle: {
+    width: wp('42%'),
+    height: hp('3%'),
+    borderRadius: 20,
+  },
+  cashSubBackShimmerStyle: {
+    width: wp('30%'),
+    height: hp('3%'),
+    marginTop: wp('2%'),
+    borderRadius: 20,
+  },
+  creditShimmerStyle: {
+    width: wp('42%'),
+    height: hp('2%'),
+    borderRadius: 20,
+  },
+  creditSubShimmerStyle: {
+    width: wp('28%'),
+    height: hp('2%'),
+    marginTop: wp('2%'),
+    borderRadius: 20,
+  },
+  buttonShimmerStyle: {
+    width: wp('47%'),
+    height: hp('5%'),
     borderRadius: 10,
   },
 });
