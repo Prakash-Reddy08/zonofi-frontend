@@ -39,6 +39,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   const [paymentData, SetPaymentData] = useState<PaymentDetails>();
   const [canViewPayNow, setCanViewPayNow] = useState(false);
 
+  //TODO: should use selector
   useEffect(() => {
     setTimeout(() => {
       SetPaymentData(getPaymentState(store.getState())?.paymentDetails);

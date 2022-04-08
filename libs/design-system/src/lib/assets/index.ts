@@ -14,6 +14,7 @@ import BankAccountIcon from './svgs/bank-account.svg';
 import UserProfileIcon from './svgs/user-profile-icon.svg';
 import LogOutIcon from './svgs/power-off-logout-icon.svg'
 import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg'
+import ZonoCoin from './svgs/ZonoCoin.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -29,7 +30,8 @@ export const SVGS = {
   BankAccountIcon: BankAccountIcon,
   UserProfileIcon: UserProfileIcon,
   LogOutIcon: LogOutIcon,
-  UserReceivingZCoins:UserReceivingZCoins
+  UserReceivingZCoins:UserReceivingZCoins,
+  ZonoCoin: ZonoCoin,
 };
 
 export const PNGS = {

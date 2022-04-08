@@ -79,12 +79,12 @@
   "VENDORS": "Vendors",
   "REWARDS": "Rewards",
   "FETCHING_YOUR_ACCOUNT": "Fetching your account...",
-  "REQUEST_FOR_NUMBER_CHANGE" :"Request For Mobile Number Change",
+  "REQUEST_FOR_NUMBER_CHANGE": "Request For Mobile Number Change",
   "NAME_OF_THE_RETAILER": "Name of the Retailer",
-  "NEW_MOBILE_NUMBER" : "New Mobile Number",
+  "NEW_MOBILE_NUMBER": "New Mobile Number",
   "CONFIRM": "Confirm",
-  "REGISTERTED_MOBILE" :"Registered Mobile Number",
-  "PAYMENT" : "Payment",
+  "REGISTERTED_MOBILE": "Registered Mobile Number",
+  "PAYMENT": "Payment",
   "UPI": "UPI",
   "OTHERS" : "Others",
   "ZCOIN_BALANCE": "ZCOIN BALANCE",
@@ -92,5 +92,6 @@
   "ZCOIN_LEDGER": "Zcoin Ledger",
   "CHANGE_BANK_ACCOUNT": "Change bank account",
   "PROFILE": "Profile",
-  "CASHBACK_LEDGER": "Cashback Ledger"
+  "CASHBACK_LEDGER": "Cashback Ledger",
+  "PARTIALLY_PAID": "Partially Paid"
 }
