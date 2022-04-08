@@ -15,6 +15,7 @@ import {
   SVGS,
 } from '@zonofi/design-system';
 import { ROUTES, Strings } from '@zonofi/helpers';
+import { ProfileDrawer, ProfileHeader } from '@zonofi/profile-stack';
 import { logOut } from '@zonofi/store';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -39,19 +40,19 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
     let name;
     switch (routes) {
       case ROUTES.HOME_SCREEN:
-        name = 'Home';
+        name = Strings.HOME;
         break;
       case ROUTES.ZCOIN_LEDGER_SCREEN:
-        name = 'Zcoin Ledger';
+        name = Strings.ZCOIN_LEDGER;
         break;
       case ROUTES.CASHBACK_LEDGER_SCREEN:
-        name = 'Cashback Ledger';
+        name = Strings.CASHBACK_LEDGER;
         break;
       case ROUTES.CHANGE_BANK_ACCOUNT_SCREEN:
-        name = 'Change bank account';
+        name = Strings.CHANGE_BANK_ACCOUNT;
         break;
       case ROUTES.USER_PROFILE_SCREEN:
-        name = 'Profile';
+        name = Strings.PROFILE;
         break;
       default:
         break;
@@ -61,47 +62,9 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
   return (
     <Stack.Navigator
       screenOptions={{
-       
-        
-        header: ({navigation}) => (
-          <LinearGradient
-          colors={['#000000','#21222B']}
-        
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              paddingHorizontal: 20,
-              paddingVertical: 10,
-              
-            }}
-          >
-            <TouchableOpacity onPress={()=> {navigation.openDrawer()}} style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
-              <Text style={[styles.fontStyle]}>Jenny</Text>
-            </TouchableOpacity >
-            <Text
-              style={{
-                fontFamily: fontConfig.default.circularStdBold.fontFamily,
-                fontWeight: fontConfig.default.circularStdBold.fontWeight,
-                fontSize: 13,
-                color: colors.zonoWhite.color
-              }}
-            >
-              {Strings.ZONOFI.toLocaleUpperCase()}
-            </Text>
-            {/*To be changed to zcoin logo*/}
-            <TouchableOpacity style={{flexDirection: 'row',padding: 8,backgroundColor: colors.zCoinsBackground.color, borderRadius:8}}>
-              
-              <SVGS.WalletIcon height={15} width={15} />
-              <Text style={styles.fontStyle}>
-                {5000}
-              </Text>
-            </TouchableOpacity>
-          </LinearGradient>
-        ),
+        header: ({ navigation }) => <ProfileHeader navigation={navigation} />,
       }}
-      drawerContent={(props) => <CustomDrawer {...props} />}
+      drawerContent={(props) => <ProfileDrawer {...props} />}
     >
       <Stack.Screen
         name={ROUTES.HOME_SCREEN}
@@ -112,7 +75,7 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
           },
           drawerLabel: routesToLabelNames(ROUTES.HOME_SCREEN),
           drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: { marginVertical: 10 },
+          drawerItemStyle: styles.drawerItemStyle,
           drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
@@ -125,7 +88,7 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
           },
           drawerLabel: routesToLabelNames(ROUTES.ZCOIN_LEDGER_SCREEN),
           drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: { marginVertical: 10 },
+          drawerItemStyle: styles.drawerItemStyle,
           drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
@@ -138,7 +101,7 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
           },
           drawerLabel: routesToLabelNames(ROUTES.CASHBACK_LEDGER_SCREEN),
           drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: { marginVertical: 10 },
+          drawerItemStyle: styles.drawerItemStyle,
           drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
@@ -151,7 +114,7 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
           },
           drawerLabel: routesToLabelNames(ROUTES.CHANGE_BANK_ACCOUNT_SCREEN),
           drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: { marginVertical: 10 },
+          drawerItemStyle: styles.drawerItemStyle,
           drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
@@ -164,51 +127,11 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
           },
           drawerLabel: routesToLabelNames(ROUTES.USER_PROFILE_SCREEN),
           drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: { marginVertical: 10 },
+          drawerItemStyle: styles.drawerItemStyle,
           drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
     </Stack.Navigator>
-  );
-};
-
-const CustomDrawer: React.FC<DrawerContentComponentProps> = (props) => {
-  const dispatch = useDispatch()
-  return (
-    <LinearBackgroundWrapper style={{ flex: 1 }}>
-      <View style={{ paddingHorizontal: 20, paddingVertical: 30 }}>
-        <Text
-          style={{
-            fontFamily: fontConfig.default.circularStdBold.fontFamily,
-            fontWeight: fontConfig.default.circularStdBold.fontWeight,
-            color: '#A6A4A4',
-            fontSize: 13,
-          }}
-        >
-          {'ZCOIN BALANCE'}
-        </Text>
-        <GradientText text="12,000" textStyle={{ fontSize: 30 }} />
-      </View>
-      <DrawerContentScrollView {...props}>
-        <DrawerItemList {...props} />
-        <DrawerItem
-          onPress={() => {
-          console.log('Lol')
-          dispatch(logOut())
-          }}
-          // focused={true}
-          activeBackgroundColor={'#21222B'}
-          pressColor={colors.zonoWhite.opacity60}
-          label={({}) => <Text style={{color: 'white'}}>Logout</Text>}
-          icon={() => <SVGS.LogOutIcon />}
-          labelStyle={styles.drawerLabelStyle}
-          // {...props}
-        />
-      </DrawerContentScrollView>
-      <View style={{ alignSelf: 'center' }}>
-        <SVGS.UserReceivingZCoins height={heightPercentageToDP(27)} />
-      </View>
-    </LinearBackgroundWrapper>
   );
 };
 
@@ -219,12 +142,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 16,
   },
-  fontStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: colors.zonoWhite.color,
-    alignSelf: 'center',
-    paddingLeft: 10
-  },
+  drawerItemStyle: {
+    marginVertical: 10
+  }
 });

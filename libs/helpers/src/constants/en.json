@@ -86,6 +86,11 @@
   "REGISTERTED_MOBILE" :"Registered Mobile Number",
   "PAYMENT" : "Payment",
   "UPI": "UPI",
-  "OTHERS" : "Others"
-
+  "OTHERS" : "Others",
+  "ZCOIN_BALANCE": "ZCOIN BALANCE",
+  "LOG_OUT": "Logout",
+  "ZCOIN_LEDGER": "Zcoin Ledger",
+  "CHANGE_BANK_ACCOUNT": "Change bank account",
+  "PROFILE": "Profile",
+  "CASHBACK_LEDGER": "Cashback Ledger"
 }
