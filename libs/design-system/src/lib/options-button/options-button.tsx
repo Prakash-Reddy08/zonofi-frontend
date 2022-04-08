@@ -59,12 +59,12 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             value={item.id}
             icon={() => (
               <View
-                style={[styles.buttonStyle, { width: wp(optionWidth - 5) }]}
+                style={[styles.buttonStyle, { width: wp(optionWidth - 8) }]}
               >
                 <View
                   style={[
                     styles.infoStyle,
-                    iconCenter && { paddingHorizontal: wp(5) },
+                    iconCenter && { paddingHorizontal: wp(3) },
                   ]}
                 >
                   {item.icon && (
@@ -124,6 +124,7 @@ const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginLeft: wp(2.5),
   },
   infoStyle: {
     flexDirection: 'column',
@@ -147,7 +148,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     paddingTop: hp('0.5%'),
   },
-  tickStyle: { justifyContent: 'flex-start',  },
+  tickStyle: { justifyContent: 'flex-start' },
 });
 
 export default OptionsButton;
