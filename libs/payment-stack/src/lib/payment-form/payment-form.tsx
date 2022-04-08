@@ -139,11 +139,11 @@ export const PaymentForm: React.FC = () => {
         <View style={styles.subViewStyle}>
           <OptionsButton
             data={paymentFormData}
-            optionWidth={paymentFormData.length === 1 ? wp('90%') : wp('45%')}
+            optionWidth={paymentFormData.length === 1 ? 90 : 45}
             value={value}
             setValue={setValue}
             optionStyle={[styles.optionStyle]}
-            optionHeight={hp('8%')}
+            optionHeight={8}
             isCurrencyFormat={true}
           />
         </View>

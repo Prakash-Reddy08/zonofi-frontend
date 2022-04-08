@@ -26,14 +26,15 @@ export interface OptionsButtonProps {
     id?: string;
   }[];
   prefix?: string;
-  optionWidth?: string | number;
-  optionHeight: string | number;
+  optionWidth: number;
+  optionHeight: number;
   value: any;
   setValue: (value: any) => void;
   optionTextStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   optionStyle?: StyleProp<ViewStyle>;
-  isCurrencyFormat?: boolean
+  isCurrencyFormat?: boolean;
+  iconCenter?: boolean;
 }
 
 // eslint-disable-next-line no-empty-pattern
@@ -46,7 +47,8 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   setValue,
   optionStyle,
   optionTextStyle,
-  isCurrencyFormat
+  isCurrencyFormat,
+  iconCenter = false,
 }) => {
   return (
     <ToggleButton.Row onValueChange={(value) => setValue(value)} value={value}>
@@ -56,8 +58,15 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             key={index}
             value={item.id}
             icon={() => (
-              <View style={[styles.buttonStyle]}>
-                <View style={styles.infoStyle}>
+              <View
+                style={[styles.buttonStyle, { width: wp(optionWidth - 5) }]}
+              >
+                <View
+                  style={[
+                    styles.infoStyle,
+                    iconCenter && { paddingHorizontal: wp(5) },
+                  ]}
+                >
                   {item.icon && (
                     <View style={styles.iconStyle}>{item.icon}</View>
                   )}
@@ -71,7 +80,9 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                       optionTextStyle,
                     ]}
                   >
-                  { isCurrencyFormat ? currencyFormat.format(Number(item.dataValue)) :  item.dataValue}
+                    {isCurrencyFormat
+                      ? currencyFormat.format(Number(item.dataValue))
+                      : item.dataValue}
                   </Text>
                 </View>
                 <View style={styles.tickStyle}>
@@ -87,8 +98,8 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             )}
             style={[
               {
-                width: optionWidth,
-                height: optionHeight,
+                width: wp(optionWidth),
+                height: hp(optionHeight),
                 borderColor: colors.containerColor.color,
                 borderWidth: 1.5,
                 borderBottomLeftRadius: 10,
@@ -112,8 +123,12 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
   },
-  infoStyle: { flexDirection: 'column', justifyContent: 'center' },
+  infoStyle: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
   iconStyle: {
     alignItems: 'center',
     paddingVertical: hp(1),
@@ -132,7 +147,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     paddingTop: hp('0.5%'),
   },
-  tickStyle: { justifyContent: 'center' },
+  tickStyle: { justifyContent: 'flex-start',  },
 });
 
 export default OptionsButton;
