@@ -32,9 +32,8 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ navigation }) => {
         <Text style={[styles.fontStyle]}>{userName}</Text>
       </TouchableOpacity>
       <Text style={styles.zonofi}>{Strings.ZONOFI.toLocaleUpperCase()}</Text>
-      {/*To be changed to zcoin logo*/}
       <TouchableOpacity style={styles.walletAmount}>
-        <SVGS.WalletIcon height={15} width={15} />
+        <SVGS.ZonoCoin height={15} width={15} />
         <Text style={styles.fontStyle}>{DUMMY_AMMOUNT}</Text>
       </TouchableOpacity>
     </LinearGradient>
