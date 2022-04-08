@@ -15,7 +15,9 @@ export const ConnectingAccountScreen: React.FC = () => {
   const user = useSelector((state) => getUserData(state));
   const [isVisible, setIsVisible] = React.useState(true);
   const navigateToHomeScreen = () => {
-    navigation.navigate(ROUTES.HOMESTACK);
+    navigation.navigate(ROUTES.PROFILESTACK, {
+      screen: ROUTES.HOME_SCREEN
+    });
   };
 
   React.useEffect(() => {
