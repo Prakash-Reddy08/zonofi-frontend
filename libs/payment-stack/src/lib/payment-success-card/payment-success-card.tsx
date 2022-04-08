@@ -116,14 +116,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          {/* <ShimmerPlaceHolder
+          <ShimmerPlaceHolder
             visible={canViewPayment}
             shimmerStyle={styles.customerShimmerStyle}
-          > */}
+          >
             <GradientText text={custInviteData?.seller?.name}>
               {custInviteData?.seller?.name}
             </GradientText>
-          {/* </ShimmerPlaceHolder> */}
+          </ShimmerPlaceHolder>
         </View>
       </ZCard>
     </View>
@@ -158,7 +158,8 @@ const styles = StyleSheet.create({
   columnRight: {
     flexDirection: 'column',
     alignContent: 'flex-end',
-    paddingLeft: wp('6%'),
+    paddingLeft: wp('4%'),
+    paddingRight:wp('2%')
   },
   textStyle: {
     marginTop: wp('3%'),

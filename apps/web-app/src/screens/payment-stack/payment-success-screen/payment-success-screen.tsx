@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { WEBROUTES } from '@zonofi/helpers';
 import {
@@ -10,7 +10,7 @@ import {
   TripCard,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-
+import LinearGradient from 'react-native-linear-gradient';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
 
@@ -31,7 +31,14 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const goBack = () => navigate(-1);
 
   return (
-    <LinearBackgroundWrapper allowBack={false}>
+    // <LinearBackgroundWrapper allowBack={false}>
+    <LinearGradient
+    colors={[
+      colors.blackLinearGradient.firstcolor,
+      colors.blackLinearGradient.secondcolor,
+    ]}
+    style={{ alignItems: 'center', height: hp('100%'), width: width }}
+  >
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
@@ -46,9 +53,11 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
         <DownloadCard />
-        {/* <TripCard /> */}
+        <TripCard />
       </ScrollView>
-    </LinearBackgroundWrapper>
+      </LinearGradient>
+
+    // </LinearBackgroundWrapper>
   );
 };
 

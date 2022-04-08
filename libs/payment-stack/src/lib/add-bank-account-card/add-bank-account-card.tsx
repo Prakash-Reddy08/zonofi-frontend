@@ -77,7 +77,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
             <Text style={styles.cashBackStyle}>
-              {Strings.CLAIM} 50 {Strings.CLAIMCASH_BACK}
+            {Strings.CLAIM} {Strings.RUPEE_SIGN}50 {Strings.CLAIMCASH_BACK}
             </Text>
           </View>
           <View style={styles.spacingStyle}>
@@ -137,7 +137,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.addbankaccountCard.color,
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
-    paddingTop: hp('2%'),
   },
   paidTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
