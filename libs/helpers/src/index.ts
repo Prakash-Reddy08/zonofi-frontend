@@ -10,3 +10,4 @@ export * from './utils/local-storage'
 export * from './assits/date-formatter'
 export * from './constants/searchParams'
 export * from './utils/get-config'
+export * from './assits/currency-formatter';

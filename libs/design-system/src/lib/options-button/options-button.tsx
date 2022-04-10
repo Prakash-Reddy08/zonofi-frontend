@@ -8,6 +8,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { ToggleButton } from 'react-native-paper';
+import { Strings, currencyFormat } from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -22,16 +23,18 @@ export interface OptionsButtonProps {
     headerText?: string;
     dataValue: string | number;
     icon?: any;
-    id?:string
+    id?: string;
   }[];
   prefix?: string;
-  optionWidth?: string | number;
-  optionHeight: string | number;
+  optionWidth: number;
+  optionHeight: number;
   value: any;
   setValue: (value: any) => void;
   optionTextStyle?: StyleProp<TextStyle>;
   style?: StyleProp<ViewStyle>;
   optionStyle?: StyleProp<ViewStyle>;
+  isCurrencyFormat?: boolean;
+  iconCenter?: boolean;
 }
 
 // eslint-disable-next-line no-empty-pattern
@@ -44,6 +47,8 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   setValue,
   optionStyle,
   optionTextStyle,
+  isCurrencyFormat,
+  iconCenter = false,
 }) => {
   return (
     <ToggleButton.Row onValueChange={(value) => setValue(value)} value={value}>
@@ -53,8 +58,15 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             key={index}
             value={item.id}
             icon={() => (
-              <View style={[styles.buttonStyle]}>
-                <View style={styles.infoStyle}>
+              <View
+                style={[styles.buttonStyle, { width: wp(optionWidth - 8) }]}
+              >
+                <View
+                  style={[
+                    styles.infoStyle,
+                    iconCenter && { paddingHorizontal: wp(3) },
+                  ]}
+                >
                   {item.icon && (
                     <View style={styles.iconStyle}>{item.icon}</View>
                   )}
@@ -62,13 +74,15 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
                   <Text
                     style={[
                       styles.optionText,
-                      item.dataValue.toString() === value
+                      item.id === value
                         ? { color: colors.zonoWhite.color }
                         : { color: colors.zonoGrey.color },
                       optionTextStyle,
                     ]}
                   >
-                    {prefix} {item.dataValue.toString()}
+                    {isCurrencyFormat
+                      ? currencyFormat.format(Number(item.dataValue))
+                      : item.dataValue}
                   </Text>
                 </View>
                 <View style={styles.tickStyle}>
@@ -84,10 +98,15 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             )}
             style={[
               {
-                width: optionWidth,
-                height: optionHeight,
+                width: wp(optionWidth),
+                height: hp(optionHeight),
                 borderColor: colors.containerColor.color,
-                borderRadius: 10,
+                borderWidth: 1.5,
+                borderBottomLeftRadius: 10,
+                borderBottomRightRadius: 10,
+                borderTopLeftRadius: 10,
+                borderTopRightRadius: 10,
+                marginHorizontal: wp(1),
               },
               item.id === value && {
                 backgroundColor: colors.cardBackgrounds.blue,
@@ -104,8 +123,13 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
 const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginLeft: wp(2.5),
   },
-  infoStyle: { flexDirection: 'column', justifyContent: 'center' },
+  infoStyle: {
+    flexDirection: 'column',
+    justifyContent: 'center',
+  },
   iconStyle: {
     alignItems: 'center',
     paddingVertical: hp(1),
@@ -124,7 +148,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     paddingTop: hp('0.5%'),
   },
-  tickStyle: { justifyContent: 'center' },
+  tickStyle: { justifyContent: 'flex-start' },
 });
 
 export default OptionsButton;

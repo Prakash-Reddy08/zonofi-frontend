@@ -12,6 +12,7 @@ import UserIcon from './svgs/user.svg';
 import Headphones from './pngs/headphones.png';
 import ActivityImage1 from './pngs/activity1.png';
 import ActivityImage2 from './pngs/activity2.png';
+import ZonoCoin from './svgs/ZonoCoin.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -23,6 +24,7 @@ export const SVGS = {
   OTPLock: OTPLock,
   UpiIcon: UpiIcon,
   UserIcon: UserIcon,
+  ZonoCoin: ZonoCoin,
 };
 
 export const PNGS = {
