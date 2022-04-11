@@ -4,7 +4,6 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
 import {
   useCreatePaymentMutation,
@@ -39,9 +38,7 @@ export interface UPI {
   id: string;
 }
 
-export const UpiOptions: React.FC<VendorStackNavProps<'UpiOptions'>> = ({
-  navigation,
-  navigateToPaymentScreen,
+export const UpiOptions: React.FC = ({
 }) => {
   const [upiData, setupiData] = useState<UPI[]>([]);
   const [appId, setappId] = useState('');

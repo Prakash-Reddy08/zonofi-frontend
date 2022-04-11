@@ -217,4 +217,8 @@ export const colors = {
   backButtonBorder: {
     color: '#535353',
   },
+  tagColor: {
+    partiallyPaid: '#8F43C4',
+    paid: '#E6BE03'
+  }
 };
