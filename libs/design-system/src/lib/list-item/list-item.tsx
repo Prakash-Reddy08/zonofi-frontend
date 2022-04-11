@@ -15,6 +15,8 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import _ from 'lodash';
 import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
+import { isWeb } from '@zonofi/helpers';
+import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 
@@ -34,6 +36,7 @@ export interface ListItemProps {
     color: string;
     text: string;
   };
+  extraIsZcoin?: boolean;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -49,6 +52,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
+  extraIsZcoin = false,
 }) => {
   return (
     <>
@@ -121,7 +125,23 @@ export const ListItem: React.FC<ListItemProps> = ({
               alignSelf: 'flex-end',
             }}
           >
-            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+            {extraIsZcoin ? (
+              <View style={styles.coinAlignmentStyle}>
+                {isWeb() ? (
+                  // eslint-disable-next-line jsx-a11y/alt-text
+                  <img
+                    src={SVGS.ZonoCoin}
+                    height={16}
+                    style={{ marginRight: wp('0.5') }}
+                  />
+                ) : (
+                  <SVGS.ZonoCoin />
+                )}
+                <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+              </View>
+            ) : (
+              <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+            )}
           </ShimmerPlaceHolder>
         </View>
       </TouchableOpacity>
@@ -205,6 +225,10 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     lineHeight: 14,
+  },
+  coinAlignmentStyle: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
   },
 });
 

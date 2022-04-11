@@ -78,6 +78,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   useEffect(() => {
     if (createUPIAccountResponse.isError && createUPIAccountResponse.error) {
       setOpenToast(true);
+      // setErrorMsg(createUPIAccountResponse?.error?.data?.message);
       //@ts-ignore
     } else if (
       createUPIAccountResponse?.isSuccess &&
@@ -96,6 +97,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
     } else {
       //wil display in Toast
       setErrorType(ErrorVariants.WARNING);
+      setErrorMsg('UPI Account Number Must Be Valid');
       setOpenToast(true);
     }
   };

@@ -21,7 +21,7 @@ export const AddBankDetailsScreen: React.FC<AddBankDetailsProps> = () => {
   return (
     <LinearBackgroundWrapper>
       <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        contentContainerStyle={{ alignItems: 'center' }}
         showsVerticalScrollIndicator={false}
       >
         <AccountOptionForm

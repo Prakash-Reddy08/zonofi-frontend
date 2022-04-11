@@ -32,12 +32,12 @@ const options = [
         color={colors.zonoWhite.color}
       />
     ),
-    id : Math.random().toString()
+    id: Math.random().toString(),
   },
   {
     dataValue: Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase(),
     icon: <SvgAsset SVGComponent={SVGS.UpiIcon} height={50} width={50} />,
-    id : Math.random().toString()
+    id: Math.random().toString(),
   },
 ];
 // eslint-disable-next-line no-empty-pattern
@@ -52,11 +52,13 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
 
   useEffect(() => {
     if (value) {
-       const selectedItem = options.find((x) => x.id === value);
-      if (selectedItem?.dataValue === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase())
+      const selectedItem = options.find((x) => x.id === value);
+      if (
+        selectedItem?.dataValue ===
+        Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase()
+      )
         setUserOption(Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase());
-      else
-        setUserOption(Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase());
+      else setUserOption(Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase());
     }
   }, [value]);
 
@@ -69,13 +71,14 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
         data={options}
         value={value}
         setValue={setValue}
-        optionWidth={wp('45%')}
-        optionHeight={hp('15%')}
+        optionWidth={45}
+        optionHeight={15}
         optionTextStyle={{
           fontSize: 12,
           fontFamily: fontConfig.default.circularStdBold.fontFamily,
           fontWeight: fontConfig.default.circularStdBold.fontWeight,
         }}
+        iconCenter={true}
       />
       <View style={styles.HDivider} />
       {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
@@ -83,7 +86,9 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
         />
       ) : (
-        <UpiForm navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen} />
+        <UpiForm
+          navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
+        />
       )}
     </View>
   );
@@ -97,13 +102,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    paddingVertical: 30,
+    paddingVertical: hp(3),
   },
   HDivider: {
     backgroundColor: colors.darkGreyBorderColor.color,
     height: 1,
-    marginTop: 30,
-    marginBottom: 20,
+    marginTop: hp(3),
+    marginBottom: hp(2),
   },
   optionTextStyle: {
     fontSize: 12,

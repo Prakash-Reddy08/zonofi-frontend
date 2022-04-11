@@ -13,7 +13,7 @@ import Group96 from './svgs/Group96.svg';
 import GetStarted from './svgs/getStarted.svg';
 import SplashScreenImage from './svgs/SplashscreenImage.svg';
 import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
-// import Group55 from './pngs/Group55.png';
+import ZonoCoin from './svgs/ZonoCoin.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -29,6 +29,7 @@ export const SVGS = {
   GetStarted: GetStarted,
   SplashScreenImage: SplashScreenImage,
   SplashScreenNewImage: SplashScreenNewImage,
+  ZonoCoin: ZonoCoin,
 };
 
 export const PNGS = {
