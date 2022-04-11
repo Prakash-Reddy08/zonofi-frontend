@@ -18,9 +18,9 @@ import {
   InvoiceStatus,
   InvoiceStatusCode,
   SellerInvoice,
-  updateSellerWorkSpaceId,
+  updateSellerWorkSpaceIdAndInviteId,
 } from '@zonofi/store';
-import _ from 'lodash';
+import _, { invert } from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -111,10 +111,12 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
       extra={formatDueDays(item?.latestDueDate)}
       id={item?.sellerWorksapce.id}
-      triggerFunction={(id) => {
-        dispatch(updateSellerWorkSpaceId(id));
-        navigateToListItem(id);
-      }}
+      triggerFunction={
+        (id) => {
+        dispatch(updateSellerWorkSpaceIdAndInviteId({sellerWorkSpaceId:item?.sellerWorksapce.id, inviteId:item?.inviteId}));
+        navigateToListItem(id)
+      }
+    }
     />
   );
 

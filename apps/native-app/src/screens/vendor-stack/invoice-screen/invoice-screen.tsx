@@ -16,19 +16,19 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { VendorStackNavProps } from '../../../navigation/';
+import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import { ROUTES, Strings } from '@zonofi/helpers';
 import { PayNowButton } from '@zonofi/payment-stack';
 
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,
-  route
+  route,
 }) => {
   const { width } = useWindowDimensions();
 
   const navigateToPaymentScreen = () => {
     navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.VENDOR_PAYMENT_SCREEN
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN,
     });
   };
 
@@ -48,7 +48,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         <View style={styles.buttonStyle}>
           <PayNowButton
             textStyle={styles.buttonTextStyle}
-            navigateToPaymentScreen={() => {
+            triggerNavigatation={() => {
               navigateToPaymentScreen();
             }}
           />
