@@ -1,7 +1,8 @@
-import React from 'react';
+import React ,{ Component }from 'react';
 import { View } from 'react-native';
 import { OnboardingSlideView } from '@zonofi/onboarding-stack';
-import Swiper from 'react-native-swiper';
+//@ts-ignore
+import Swiper from 'react-native-swiper/src';
 
 /* eslint-disable-next-line */
 export interface OnboardingSlide {

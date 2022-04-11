@@ -26,7 +26,7 @@ function getCustomWebpackConfig(webpackConfig) {
       //   test: /\.svg$/,
       //   use: ['@svgr/webpack'],
       // },
-      
+
       {
         test: /\.(js|jsx|ts)$/,
         exclude: function (content) {
@@ -34,14 +34,11 @@ function getCustomWebpackConfig(webpackConfig) {
             /node_modules/.test(content) &&
             !/\/react-native-paper\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-otp-input\//.test(content) && 
+            !/\/react-native-otp-input\//.test(content) &&
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content)&&
-            !/\/react-native-pg-react-native-sdk\//.test(content)&&
-            !/\/react-native-swiper\//.test(content)
-            
-           
+            !/\/react-native-shimmer-placeholder\//.test(content) &&
+            !/\/react-native-pg-react-native-sdk\//.test(content)
           );
         },
         use: {
@@ -57,18 +54,21 @@ function getCustomWebpackConfig(webpackConfig) {
               ],
             ],
             plugins: [
-                ["module-resolver", {
-                    "alias": {
-                      "^react-native$": "react-native-web",
-                      "react-native-linear-gradient": "react-native-web-linear-gradient",
-                      "react-native-localization": "react-localization",
-                    }
-                  }]
+              [
+                'module-resolver',
+                {
+                  alias: {
+                    '^react-native$': 'react-native-web',
+                    'react-native-linear-gradient':
+                      'react-native-web-linear-gradient',
+                    'react-native-localization': 'react-localization',
+                  },
+                },
+              ],
             ],
           },
         },
-      },
-      
+      }
     );
   }
 

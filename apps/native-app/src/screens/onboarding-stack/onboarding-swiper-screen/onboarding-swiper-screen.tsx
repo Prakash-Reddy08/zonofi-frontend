@@ -12,7 +12,7 @@ import {
   ButtonVariants,
   colors,
 } from '@zonofi/design-system';
-import { OnboardingSwiper } from '@zonofi/auth-stack';
+import { OnboardingSwiper } from '@zonofi/onboarding-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
