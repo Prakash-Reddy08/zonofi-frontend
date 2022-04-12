@@ -18,7 +18,8 @@ export const ROUTES = {
   ADD_BANK_DETAILS_SCREEN: 'AddBankDetailsScreen',
   OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen',
   CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen',
-  MOBILE_NUMBER_CHANGE_SCREEN : 'MobileNumberChangeScreen'
+  MOBILE_NUMBER_CHANGE_SCREEN : 'MobileNumberChangeScreen',
+  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen'
 };
 
 export const WEBROUTES = {

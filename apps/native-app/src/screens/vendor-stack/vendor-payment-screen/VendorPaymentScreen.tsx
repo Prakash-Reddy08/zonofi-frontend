@@ -1,7 +1,7 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
-import { ErrorVariants, Strings } from '@zonofi/helpers';
+import { ErrorVariants, ROUTES, Strings } from '@zonofi/helpers';
 import { ButtonVariants, colors, Button, ToastComponent } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
@@ -15,6 +15,9 @@ import { LinearGradient } from 'react-native-linear-gradient';
 export const VendorPaymentScreen: React.FC<
   VendorStackNavProps<'VendorPaymentScreen'>
 > = ({ navigation }) => {
+  const navigateToUPIScreen = () => {
+    navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
+  }
   const info = [
     {
       message:
@@ -45,6 +48,7 @@ export const VendorPaymentScreen: React.FC<
             setErrorType={setErrorType}
             setOpenToast={setOpenToast}
             setResponseStatus={setResponseStatus}
+            triggerNavigatation={navigateToUPIScreen}
           />
         </View>
         {

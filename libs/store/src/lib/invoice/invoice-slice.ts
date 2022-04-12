@@ -41,15 +41,18 @@ export const invoiceSlice = createSlice({
         if (
           !_.isUndefined(action.meta.arg.originalArgs.canUpdatePayment) &&
           action.meta.arg.originalArgs.canUpdatePayment
-        )
+        ) {
+          let amountToUpdate = action?.payload?.overDueAmount;
+          if (amountToUpdate === 0) {
+            amountToUpdate = action.payload.outStandingBalance;
+          }
           state.paymentDetails = {
             amountToPay: Number(
-              (Math.round(action?.payload?.overDueAmount * 100) / 100).toFixed(
-                2
-              )
+              (Math.round(amountToUpdate * 100) / 100).toFixed(2)
             ),
             canPay: true,
           };
+        }
       }
     );
   },
