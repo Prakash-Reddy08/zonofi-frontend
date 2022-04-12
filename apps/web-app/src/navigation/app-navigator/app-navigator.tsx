@@ -1,3 +1,4 @@
+import React from 'react';
 import { WEBROUTES } from '@zonofi/helpers';
 import {
   BrowserRouter,
@@ -19,7 +20,7 @@ import {
   AddBankDetailsScreen,
   AddBankUPISuccessScreen,
   HomeScreen,
-  MobileNumberChangeScreen
+  MobileNumberChangeScreen,
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 

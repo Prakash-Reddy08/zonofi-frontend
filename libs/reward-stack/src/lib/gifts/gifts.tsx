@@ -1,7 +1,5 @@
 import { GradientText, LoadingComponent } from '@zonofi/design-system';
-import {
-  useGetRewardCatalogueQuery,
-} from '@zonofi/store';
+import { Item, useGetRewardCatalogueQuery } from '@zonofi/store';
 import React from 'react';
 import { View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -26,11 +24,11 @@ export const Gifts: React.FC<GiftsProps> = ({}) => {
   return (
     <View style={{ marginBottom: hp(15) }}>
       <GradientText text={'Unlock Special Gifts'} />
-      {data?.items.map((item, index) => {
+      {data?.items.map((item: Item, index) => {
         return (
           <GiftCard
-            item={item}
             key={index}
+            item={item}
             variant={getVariant(item.variant)}
           />
         );

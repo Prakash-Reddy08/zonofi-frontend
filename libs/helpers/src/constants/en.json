@@ -87,5 +87,9 @@
   "PAYMENT": "Payment",
   "UPI": "UPI",
   "OTHERS": "Others",
-  "PARTIALLY_PAID": "Partially Paid"
+  "PARTIALLY_PAID": "Partially Paid",
+  "MRP": "MRP Rs.",
+  "BUY_WITH": "Buy with",
+  "NEED": "Need",
+  "GET_REWARD": "to get this reward"
 }
