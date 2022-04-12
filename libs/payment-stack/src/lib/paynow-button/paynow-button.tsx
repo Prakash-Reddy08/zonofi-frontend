@@ -19,7 +19,7 @@ export interface PayNowButtonProps {
   textStyle?: StyleProp<TextStyle>;
   amountToPay?: number;
   sellerName?: string;
-  triggerNavigatation?: () => void;
+  triggerNavigation?: () => void;
   setErrorMsg?: (msg: string) => void;
   setErrorType?: (type: ErrorVariants) => void;
   setOpenToast?: (canDisplay: boolean) => void;
@@ -27,7 +27,7 @@ export interface PayNowButtonProps {
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
   textStyle,
-  triggerNavigatation,
+  triggerNavigation,
   setErrorMsg,
   setErrorType,
   setOpenToast,
@@ -102,9 +102,9 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.PAY_NOW.toLocaleUpperCase()}
           onPress={() =>
-            triggerNavigatation
+            triggerNavigation
               ? paymentData?.canPay
-                ? triggerNavigatation()
+                ? triggerNavigation()
                 : undefined
               : InitiatePayment()
           }

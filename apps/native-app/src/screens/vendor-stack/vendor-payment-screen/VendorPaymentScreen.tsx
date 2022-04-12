@@ -48,7 +48,7 @@ export const VendorPaymentScreen: React.FC<
             setErrorType={setErrorType}
             setOpenToast={setOpenToast}
             setResponseStatus={setResponseStatus}
-            triggerNavigatation={navigateToUPIScreen}
+            triggerNavigation={navigateToUPIScreen}
           />
         </View>
         {
