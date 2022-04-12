@@ -21,6 +21,7 @@ export const ROUTES = {
   CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen',
   ONBOARDING_SWIPER_SCREEN: 'OnboardingSwiperScreen',
   MOBILE_NUMBER_CHANGE_SCREEN : 'MobileNumberChangeScreen',
+  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen'
 };
 
 export const WEBROUTES = {

@@ -3,8 +3,8 @@ import { store } from "../root/ReduxStore.store";
 
 export interface CustomerInviteResponse {
     inviteId: string
-    seller?: Seller
-    buyer?: Buyer
+    seller: Seller
+    buyer: Buyer
   }
   
   export interface Seller {
