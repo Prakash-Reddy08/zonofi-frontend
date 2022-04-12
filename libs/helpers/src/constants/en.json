@@ -92,9 +92,12 @@
   "ZCOIN_LEDGER": "Zcoin Ledger",
   "CHANGE_BANK_ACCOUNT": "Change bank account",
   "PROFILE": "Profile",
-  "PARTIALLY_PAID": "Partially Paid"
+  "PARTIALLY_PAID": "Partially Paid",
   "MRP": "MRP Rs.",
   "BUY_WITH": "Buy with",
   "NEED": "Need",
-  "GET_REWARD": "to get this reward"
+  "GET_REWARD": "to get this reward",
+  "CASHBACK_LEDGER": "Cashback Ledger",
+  "TOTAL_CASHBACK_EARNED": "TOTAL CASHBACK EARNED",
+  "CASHBACK_ON_PAYMENT": "Cashback on payment"
 }
