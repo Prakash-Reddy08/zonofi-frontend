@@ -48,7 +48,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         <View style={styles.buttonStyle}>
           <PayNowButton
             textStyle={styles.buttonTextStyle}
-            triggerNavigatation={() => {
+            triggerNavigation={() => {
               navigateToPaymentScreen();
             }}
           />

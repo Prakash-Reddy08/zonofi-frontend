@@ -34,9 +34,7 @@ export const InvoiceScreen: React.FC = () => {
         <View style={styles.buttonStyle}>
           <PayNowButton
             textStyle={styles.buttonTextStyle}
-            navigateToPaymentScreen={() => {
-              navigateToPaymentScreen();
-            }}
+            triggerNavigation={navigateToPaymentScreen}
           />
         </View>
       </ScrollView>
