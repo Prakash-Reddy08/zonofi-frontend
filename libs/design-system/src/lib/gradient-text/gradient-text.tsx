@@ -6,10 +6,10 @@ import './gradient-text.css';
 export interface GradientTextProps {
   text: string | undefined;
   size?:number;
-  style?:StyleProp<TextStyle>;
+  textStyle?:StyleProp<TextStyle>
 }
 
-export const GradientText: React.FC<GradientTextProps> = ({ text,size,style }) => {
+export const GradientText: React.FC<GradientTextProps> = ({ text,size}) => {
   return <div className="gradient-text">{text}</div>;
 };
 

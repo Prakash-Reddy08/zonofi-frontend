@@ -13,6 +13,11 @@ import Group96 from './svgs/Group96.svg';
 import GetStarted from './svgs/getStarted.svg';
 import SplashScreenImage from './svgs/SplashscreenImage.svg';
 import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
+import WalletIcon from './svgs/wallet-icon.svg';
+import BankAccountIcon from './svgs/bank-account.svg';
+import UserProfileIcon from './svgs/user-profile-icon.svg';
+import LogOutIcon from './svgs/power-off-logout-icon.svg'
+import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg'
 import Headphones from './pngs/headphones.png';
 import ActivityImage1 from './pngs/activity1.png';
 import ActivityImage2 from './pngs/activity2.png';
@@ -32,6 +37,11 @@ export const SVGS = {
   GetStarted: GetStarted,
   SplashScreenImage: SplashScreenImage,
   SplashScreenNewImage: SplashScreenNewImage,
+  WalletIcon: WalletIcon,
+  BankAccountIcon: BankAccountIcon,
+  UserProfileIcon: UserProfileIcon,
+  LogOutIcon: LogOutIcon,
+  UserReceivingZCoins:UserReceivingZCoins,
   ZonoCoin: ZonoCoin,
 };
 
