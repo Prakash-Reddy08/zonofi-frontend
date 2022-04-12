@@ -1,11 +1,9 @@
 import {
-  ButtonVariants,
   colors,
   ZCard,
   fontConfig,
-  GradientText,
-  SVGS,
   ProgressBar,
+  ProgressBarVariant,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React from 'react';
@@ -13,8 +11,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import { Button } from '@zonofi/design-system';
+import { View, Text, StyleSheet, Image } from 'react-native';
 
 /* eslint-disable-next-line */
 
@@ -48,12 +45,13 @@ export const TripCard: React.FC<TripCardProps> = ({}) => {
             {Strings.YOU_ARE} {Strings.TRIP}
           </Text>
           <ProgressBar
-            colors={[
+            gradientColors={[
               colors.textLinearGradientColor.firstColor,
               colors.textLinearGradientColor.secondColor,
               colors.textLinearGradientColor.thirdColor,
             ]}
             progress={'50%'}
+            variant={ProgressBarVariant.gradient_filled}
           />
         </View>
       </ZCard>

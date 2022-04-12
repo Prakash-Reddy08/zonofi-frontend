@@ -23,7 +23,8 @@ export const ROUTES = {
   CASHBACK_LEDGER_SCREEN:'CashbackLedgerScreen',
   CHANGE_BANK_ACCOUNT_SCREEN:'ChangeBankAccountScreen',
   USER_PROFILE_SCREEN:'UserProfileScreen',
-  ZCOIN_LEDGER_SCREEN: 'ZCoinLedgerScreen'
+  ZCOIN_LEDGER_SCREEN: 'ZCoinLedgerScreen',
+  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen'
 };
 
 export const WEBROUTES = {

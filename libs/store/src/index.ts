@@ -4,6 +4,7 @@ export * from './lib/root/AppReducer';
 export * from './lib/api/zonoApi';
 export * from './lib/user-auth';
 export * from './lib/cache-keys/cache-keys';
-export * from './lib/invoice'
-export * from './lib/payment'
+export * from './lib/invoice';
+export * from './lib/payment';
 export * from './lib/bank-account';
+export * from './lib/reward';

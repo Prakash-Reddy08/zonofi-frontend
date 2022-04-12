@@ -27,13 +27,11 @@ export const RootNavigator = () => {
 
 const AuthNavigator = () => {
   return (
-    <>
-      <Stack.Screen
-        name={ROUTES.AUTHSTACK}
-        component={AuthStack}
-        options={{ headerShown: false }}
-      />
-    </>
+    <Stack.Screen
+      name={ROUTES.AUTHSTACK}
+      component={AuthStack}
+      options={{ headerShown: false }}
+    />
   );
 };
 

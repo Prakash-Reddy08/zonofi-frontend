@@ -37,9 +37,8 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-otp-input\//.test(content) && 
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content)&&
+            !/\/react-native-shimmer-placeholder\//.test(content) &&
             !/\/react-native-pg-react-native-sdk\//.test(content)
-           
           );
         },
         use: {
