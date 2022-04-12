@@ -85,6 +85,7 @@ export const zonoApi = createApi({
     'CustomerInvite',
     'Payment',
     'BankAccount',
-    'UPIAccount'
+    'UPIAccount',
+    'Rewards'
   ],
 });

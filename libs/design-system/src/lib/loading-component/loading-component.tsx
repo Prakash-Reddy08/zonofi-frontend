@@ -8,6 +8,7 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { Blur } from '../blur/blur';
 import _ from 'lodash';
+import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface LoadingComponentProps {

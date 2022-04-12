@@ -26,24 +26,21 @@ export const RootNavigator = () => {
 
 const AuthNavigator = () => {
   return (
-    <>
-      <Stack.Screen
-        name={ROUTES.AUTHSTACK}
-        component={AuthStack}
-        options={{ headerShown: false }}
-      />
-    </>
+    <Stack.Screen
+      name={ROUTES.AUTHSTACK}
+      component={AuthStack}
+      options={{ headerShown: false }}
+    />
   );
 };
 
 const AppNavigator = () => {
   return (
     <>
-     <Stack.Screen
-      name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
-      component={ConnectingAccountScreen}
-      options={{ headerShown: false }}
-
+      <Stack.Screen
+        name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
+        component={ConnectingAccountScreen}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name={ROUTES.HOMESTACK}

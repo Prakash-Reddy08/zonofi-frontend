@@ -155,16 +155,6 @@ export const UpiOptions: React.FC = ({
   return (
     <View style={styles.container}>
       <GradientText text={workSpaceDetails?.data?.spaceName} />
-      {/* As of now the code is Commented, colors={} getting issue
-      <GradientText
-        colors={[ 
-           designColors.textLinearGradientColor.firstColor, 
-           designColors.textLinearGradientColor.secondColor,
-          designColors.textLinearGradientColor.thirdColor,
-         ]}
-        size={24}
-      >
-      </GradientText> */}
       <View>
         <Text style={styles.headingStyle}>
           {Strings.PAYMENT.toLocaleUpperCase()}

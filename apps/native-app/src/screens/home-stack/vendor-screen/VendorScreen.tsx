@@ -1,13 +1,12 @@
 import React from 'react';
 import {
-  HomeStackNavProps, VendorStackNavProps,
+  VendorStackNavProps,
 } from '../../../navigation/stack-param-list';
 
 import {
   ScrollView,
   useWindowDimensions,
   StyleSheet,
-  View,
 } from 'react-native';
 import {
   VendorInfoCard,
@@ -18,10 +17,10 @@ import {
 import {
   heightPercentageToDP as hp
 } from 'react-native-responsive-screen';
-import { LinearBackgroundWrapper, ToastComponent } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { ErrorVariants, ROUTES } from '@zonofi/helpers';
+import { ROUTES } from '@zonofi/helpers';
 
 
 export const VendorScreen: React.FC<VendorStackNavProps<'VendorHomeScreen'>> = ({

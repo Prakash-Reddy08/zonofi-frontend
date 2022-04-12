@@ -1,5 +1,5 @@
-import { WEBROUTES } from '@zonofi/helpers';
 import React from 'react';
+import { WEBROUTES } from '@zonofi/helpers';
 import {
   BrowserRouter,
   Routes,
@@ -29,8 +29,10 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<HomeScreen />} />
-        <Route path={WEBROUTES.MOBILE_NUMBER_CHANGE} element={<MobileNumberChangeScreen />} />
-
+        <Route
+          path={WEBROUTES.MOBILE_NUMBER_CHANGE}
+          element={<MobileNumberChangeScreen />}
+        />
         <Route path={WEBROUTES.LOGIN_SCREEN} element={<LoginScreen />}>
           <Route path=":mobileNumber" element={<LoginScreen />} />
         </Route>
