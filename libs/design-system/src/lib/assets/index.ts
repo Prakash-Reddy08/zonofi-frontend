@@ -9,6 +9,11 @@ import Internet from './svgs/internet.svg';
 import OTPLock from './svgs/otp_lock.svg';
 import UpiIcon from './svgs/upi-icon.svg';
 import UserIcon from './svgs/user.svg';
+import WalletIcon from './svgs/wallet-icon.svg';
+import BankAccountIcon from './svgs/bank-account.svg';
+import UserProfileIcon from './svgs/user-profile-icon.svg';
+import LogOutIcon from './svgs/power-off-logout-icon.svg'
+import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg'
 import Headphones from './pngs/headphones.png';
 import ActivityImage1 from './pngs/activity1.png';
 import ActivityImage2 from './pngs/activity2.png';
@@ -24,6 +29,11 @@ export const SVGS = {
   OTPLock: OTPLock,
   UpiIcon: UpiIcon,
   UserIcon: UserIcon,
+  WalletIcon: WalletIcon,
+  BankAccountIcon: BankAccountIcon,
+  UserProfileIcon: UserProfileIcon,
+  LogOutIcon: LogOutIcon,
+  UserReceivingZCoins:UserReceivingZCoins,
   ZonoCoin: ZonoCoin,
 };
 

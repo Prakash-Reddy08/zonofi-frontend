@@ -9,6 +9,7 @@
     "native-app": "apps/native-app",
     "native-app-e2e": "apps/native-app-e2e",
     "payment-stack": "libs/payment-stack",
+    "profile-stack": "libs/profile-stack",
     "reward-stack": "libs/reward-stack",
     "store": "libs/store",
     "web-app": "apps/web-app",

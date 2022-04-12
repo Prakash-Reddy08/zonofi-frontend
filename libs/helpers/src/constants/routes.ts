@@ -1,6 +1,7 @@
 export const ROUTES = {
   AUTHSTACK: 'AuthStack',
   HOMESTACK: 'HomeStack',
+  PROFILESTACK: 'ProfileStack',
   VENDORSTACK:"VendorStack",
   SPLASH_SCREEN: 'SplashScreen',
   OTP_SCREEN: 'OtpScreen',
@@ -19,6 +20,10 @@ export const ROUTES = {
   OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen',
   CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen',
   MOBILE_NUMBER_CHANGE_SCREEN : 'MobileNumberChangeScreen',
+  CASHBACK_LEDGER_SCREEN:'CashbackLedgerScreen',
+  CHANGE_BANK_ACCOUNT_SCREEN:'ChangeBankAccountScreen',
+  USER_PROFILE_SCREEN:'UserProfileScreen',
+  ZCOIN_LEDGER_SCREEN: 'ZCoinLedgerScreen',
   UPI_OPTIONS_SCREEN: 'UpiOptionsScreen'
 };
 

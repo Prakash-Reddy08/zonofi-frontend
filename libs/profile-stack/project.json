@@ -1,0 +1,23 @@
+{
+  "root": "libs/profile-stack",
+  "sourceRoot": "libs/profile-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/profile-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/profile-stack"],
+      "options": {
+        "jestConfig": "libs/profile-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
