@@ -22,6 +22,7 @@
       "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],
       "@zonofi/onboarding-stack": ["libs/onboarding-stack/src/index.ts"],
       "@zonofi/payment-stack": ["libs/payment-stack/src/index.ts"],
+      "@zonofi/reward-stack": ["libs/reward-stack/src/index.ts"],
       "@zonofi/store": ["libs/store/src/index.ts"],
       "@zonofi/vendor-stack": ["libs/vendor-stack/src/index.ts"]
     }

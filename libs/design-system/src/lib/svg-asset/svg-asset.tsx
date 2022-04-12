@@ -1,6 +1,6 @@
 import { isWeb } from '@zonofi/helpers';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleProp, View, ViewStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface SvgAssetProps {
@@ -14,13 +14,11 @@ export const SvgAsset: React.FC<SvgAssetProps> = ({
   height,
   width,
 }) => {
-  return isWeb() ? (
+  return  isWeb() ? (
     // eslint-disable-next-line jsx-a11y/alt-text
     <img src={SVGComponent} height={height} width={width} />
   ) : (
     //@ts-ignore
-    <View style={{ height: height, width: width }}>
-      <SVGComponent />
-    </View>
+    <SVGComponent height={height} width={width} />
   );
 };

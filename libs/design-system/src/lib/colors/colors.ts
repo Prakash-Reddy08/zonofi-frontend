@@ -155,7 +155,7 @@ export const colors = {
     opacity80: 'rgba(162, 163, 165, 0.8)',
   },
   darkTintedGreyishBlackTabColor: {
-    color: '#111319CC'
+    color: '#111319CC',
   },
   cardBackgrounds: {
     black: '#000000',
@@ -166,6 +166,7 @@ export const colors = {
     darkerGrey: '#0000004F',
     grey40Opacity: 'rgba(58, 62, 75,0.4)',
     darkgrey70opacity: 'rgba(24, 26, 33, 0.7)',
+    lightBlue: '#A7E0FF'
   },
   zonoBlack: {
     color: '#000000',
@@ -220,6 +221,12 @@ export const colors = {
   },
   tagColor: {
     partiallyPaid: '#8F43C4',
-    paid: '#E6BE03'
-  }
+    paid: '#E6BE03',
+  },
+  rewardDarkBlue: {
+    color: '#1D204A',
+  },
+  rewardLightGrey: {
+    color: '#D5CCCC',
+  },
 };

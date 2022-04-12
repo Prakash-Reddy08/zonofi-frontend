@@ -52,6 +52,7 @@ export const HomeStack: React.FC = () => {
         options={{
           tabBarLabel: Strings.REWARDS,
           tabBarIcon: ({ focused }) => focused ? <RewardsIconFocused/> : <RewardsIconUnFocused/>,
+          headerShown: false
         }}
       />
       

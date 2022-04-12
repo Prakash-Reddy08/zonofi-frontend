@@ -13,6 +13,9 @@ import Group96 from './svgs/Group96.svg';
 import GetStarted from './svgs/getStarted.svg';
 import SplashScreenImage from './svgs/SplashscreenImage.svg';
 import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
+import Headphones from './pngs/headphones.png';
+import ActivityImage1 from './pngs/activity1.png';
+import ActivityImage2 from './pngs/activity2.png';
 import ZonoCoin from './svgs/ZonoCoin.svg';
 
 export const SVGS = {
@@ -35,5 +38,7 @@ export const SVGS = {
 export const PNGS = {
   GoaTrip: GoaTrip,
   BackGround: BackGround,
-  // Group55: Group55,
+  Headphones: Headphones,
+  ActivityImage1: ActivityImage1,
+  ActivityImage2: ActivityImage2,
 };
