@@ -93,7 +93,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     setIsValid(isValid);
   };
   return (
-    <View>
+    <View style={{marginVertical: hp(0.5)}}>
       <View
         style={{
           flexDirection: 'row',

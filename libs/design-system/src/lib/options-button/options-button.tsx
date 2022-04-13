@@ -8,7 +8,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { ToggleButton } from 'react-native-paper';
-import { Strings, currencyFormat } from '@zonofi/helpers';
+import { Strings, currencyFormat, isWeb } from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -51,7 +51,11 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
   iconCenter = false,
 }) => {
   return (
-    <ToggleButton.Row onValueChange={(value) => setValue(value)} value={value}>
+    <ToggleButton.Row
+      onValueChange={(value) => setValue(value)}
+      value={value}
+      style={{ justifyContent: 'space-between' }}
+    >
       {data.map((item, index) => {
         return (
           <ToggleButton
@@ -59,18 +63,22 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
             value={item.id}
             icon={() => (
               <View
-                style={[styles.buttonStyle, { width: wp(optionWidth - 8) }]}
+                style={[styles.buttonStyle, { width: wp(optionWidth - 5) }]}
               >
                 <View
                   style={[
                     styles.infoStyle,
-                    iconCenter && { paddingHorizontal: wp(3) },
+                    iconCenter && { paddingLeft: wp(7) },
                   ]}
                 >
                   {item.icon && (
                     <View style={styles.iconStyle}>{item.icon}</View>
                   )}
-                  <Text style={styles.headerTextStyle}>{item.headerText}</Text>
+                  {item.headerText && (
+                    <Text style={styles.headerTextStyle}>
+                      {item.headerText}
+                    </Text>
+                  )}
                   <Text
                     style={[
                       styles.optionText,
@@ -97,16 +105,19 @@ export const OptionsButton: React.FC<OptionsButtonProps> = ({
               </View>
             )}
             style={[
+              isWeb()
+                ? {
+                    width: wp(optionWidth - 2),
+                    borderBottomLeftRadius: 10,
+                    borderBottomRightRadius: 10,
+                    borderTopLeftRadius: 10,
+                    borderTopRightRadius: 10,
+                  }
+                : { width: wp(optionWidth), borderRadius: 10 },
               {
-                width: wp(optionWidth),
                 height: hp(optionHeight),
-                borderColor: colors.containerColor.color,
                 borderWidth: 1.5,
-                borderBottomLeftRadius: 10,
-                borderBottomRightRadius: 10,
-                borderTopLeftRadius: 10,
-                borderTopRightRadius: 10,
-                marginHorizontal: wp(1),
+                borderColor: colors.containerColor.color,
               },
               item.id === value && {
                 backgroundColor: colors.cardBackgrounds.blue,
@@ -124,7 +135,6 @@ const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginLeft: wp(2.5),
   },
   infoStyle: {
     flexDirection: 'column',
@@ -146,7 +156,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    paddingTop: hp('0.5%'),
   },
   tickStyle: { justifyContent: 'flex-start' },
 });

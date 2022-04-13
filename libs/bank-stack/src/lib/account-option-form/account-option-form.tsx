@@ -28,7 +28,7 @@ const options = [
     icon: (
       <Icon
         name="credit-card-outline"
-        size={64}
+        size={50}
         color={colors.zonoWhite.color}
       />
     ),
@@ -36,7 +36,7 @@ const options = [
   },
   {
     dataValue: Strings.ADD_UPI_PAYMENT_HEADER.toLocaleUpperCase(),
-    icon: <SvgAsset SVGComponent={SVGS.UpiIcon} height={64} width={64} />,
+    icon: <SvgAsset SVGComponent={SVGS.UpiIcon} height={50} width={50} />,
     id: Math.random().toString(),
   },
 ];
@@ -72,7 +72,7 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
         value={value}
         setValue={setValue}
         optionWidth={45}
-        optionHeight={18}
+        optionHeight={13}
         optionTextStyle={{
           fontSize: 12,
           fontFamily: fontConfig.default.circularStdBold.fontFamily,
