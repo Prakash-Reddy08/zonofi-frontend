@@ -30,7 +30,7 @@ export const HomeStack: React.FC = () => {
     >
       <Tab.Screen
         name="HomeScreen"
-        component={HomeScreen}
+        component={RewardScreen}
         options={{
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => focused ? <HomeIconFocused/> : <HomeIconUnFocused/>,
@@ -39,7 +39,7 @@ export const HomeStack: React.FC = () => {
       />
       <Tab.Screen
         name="VendorScreen"
-        component={VendorScreen}
+        component={HomeScreen}
         options={{
           tabBarLabel: Strings.VENDORS,
           tabBarIcon: ({ focused }) => focused ? <BillsIconFocused/> : <BillsIconUnFocused/>,

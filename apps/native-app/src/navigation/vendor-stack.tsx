@@ -10,6 +10,7 @@ import {
   InvoiceScreen,
   VendorPaymentDetailsScreen,
   VendorPaymentScreen,
+  VendorScreen,
 } from '../screens';
 import { OtpScreen, LoginScreen, UpiOptionsScreen } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
@@ -20,6 +21,11 @@ type VendorStackProps = {};
 export const VendorStack: React.FC<VendorStackProps> = () => {
   return (
     <Stack.Navigator>
+
+      <Stack.Screen
+        name={'VendorHomeScreen'}
+        component={VendorScreen}
+      />
       <Stack.Screen
         name={'VendorPaymentScreen'}
         component={VendorPaymentScreen}
@@ -28,10 +34,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         name={'VendorPaymentDetailsScreen'}
         component={VendorPaymentDetailsScreen}
       />
-      <Stack.Screen
-        name={'VendorHomeScreen'}
-        component={VendorHomeScreen}
-      />
+    
       <Stack.Screen
         name={'VendorDetailScreen'}
         component={VendorDetailScreen}
