@@ -9,8 +9,6 @@ import {
 import { ErrorVariants, Strings } from '@zonofi/helpers';
 import {
   BankAccount,
-  CreateBankAccountResponse,
-  GetBankAccountResponse,
   getCustomerInvite,
   store,
   useCreateBankAccountMutation,
@@ -27,7 +25,6 @@ import {
   valueRequired,
   InputKeyboardType,
   bankIFSCValidate,
-  UPIValidate,
 } from '@zonofi/helpers';
 /* eslint-disable-next-line */
 export interface BankFormProps {
@@ -205,7 +202,6 @@ export const BankForm: React.FC<BankFormProps> = ({
                     colors.teritiaryButtonBackgroundColor.secondcolor,
                   ]
             }
-            style={styles.buttonStyle}
           />
         </View>
       </View>
@@ -236,9 +232,6 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     paddingVertical: hp('1%'),
-  },
-  buttonStyle: {
-    paddingVertical: hp(1),
   },
 });
 export default BankForm;

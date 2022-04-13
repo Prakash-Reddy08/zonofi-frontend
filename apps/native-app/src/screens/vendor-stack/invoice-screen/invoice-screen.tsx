@@ -47,7 +47,6 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         <OutstandingPaymentCard variant={CardVariant.without_overdue} />
         <View style={styles.buttonStyle}>
           <PayNowButton
-            textStyle={styles.buttonTextStyle}
             triggerNavigation={() => {
               navigateToPaymentScreen();
             }}
@@ -73,8 +72,5 @@ const styles = StyleSheet.create({
     marginTop: hp('18%'),
     width: wp('90%'),
     alignSelf: 'center',
-  },
-  buttonTextStyle: {
-    fontSize: 18,
   },
 });
