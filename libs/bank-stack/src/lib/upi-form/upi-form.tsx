@@ -153,7 +153,6 @@ export const UpiForm: React.FC<UpiFormProps> = ({
                     colors.teritiaryButtonBackgroundColor.secondcolor,
                   ]
             }
-            style={styles.buttonStyle}
           />
         </View>
       </View>
@@ -184,9 +183,6 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     paddingVertical: hp('1%'),
-  },
-  buttonStyle: {
-    paddingVertical: hp(1),
   },
 });
 

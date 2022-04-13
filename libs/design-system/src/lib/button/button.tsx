@@ -123,7 +123,10 @@ export const Button: React.FC<ButtonProps> = ({
                 ? gradientColors
                 : ['black', 'white']
             }
-            style={[{ width: '100%', borderRadius: 10 }, style]}
+            style={[
+              { width: '100%', borderRadius: 10, paddingVertical: hp(1) },
+              style,
+            ]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 1 }}
           >

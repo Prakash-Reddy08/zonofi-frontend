@@ -135,6 +135,7 @@ const styles = StyleSheet.create({
   buttonStyle: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    marginLeft: wp(2)
   },
   infoStyle: {
     flexDirection: 'column',
