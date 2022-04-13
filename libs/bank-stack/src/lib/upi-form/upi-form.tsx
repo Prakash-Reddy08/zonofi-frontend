@@ -7,7 +7,12 @@ import {
   ButtonVariants,
   ToastComponent,
 } from '@zonofi/design-system';
-import { ErrorVariants, Strings, valueRequired, UPIValidate } from '@zonofi/helpers';
+import {
+  ErrorVariants,
+  Strings,
+  valueRequired,
+  UPIValidate,
+} from '@zonofi/helpers';
 import {
   BankAccount,
   CreateBankAccountResponse,
@@ -50,7 +55,11 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
 
   useEffect(() => {
-    if (custInviteData && custInviteData?.buyer && custInviteData?.buyer.workspaceId) {
+    if (
+      custInviteData &&
+      custInviteData?.buyer &&
+      custInviteData?.buyer.workspaceId
+    ) {
       getUPIAccount({
         id: custInviteData?.buyer?.workspaceId,
       });
@@ -89,7 +98,11 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   }, [createUPIAccountResponse]);
 
   const handleUPIAccountClick = () => {
-    if (custInviteData && custInviteData?.buyer  && custInviteData?.buyer.workspaceId) {
+    if (
+      custInviteData &&
+      custInviteData?.buyer &&
+      custInviteData?.buyer.workspaceId
+    ) {
       createUPIAccount({
         workspaceId: custInviteData?.buyer?.workspaceId,
         upiId: upiId,
@@ -103,43 +116,45 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   };
 
   return (
-    <View>
-      <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
-      <View style={styles.inputContainer}>
-        <FloatingLabelInput
-          mode={'flat'}
-          label={Strings.ENTER_YOUR_UPI}
-          initialValue={upiDetails ? upiDetails.upiId : ''}
-          outlineColor={colors.darkGreyBorderColor.color}
-          validationRules={[valueRequired, UPIValidate]}
-          placeholder={Strings.UPI_PLACE_HOLDER}
-          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-          onChangeText={(value) => {
-            setUPIAccount(value);
-          }}
-          onValidate={(isValid) => {
-            setIsValidUpiID(isValid);
-          }}
-          disabled={upiDetails ? true : false}
-        />
-      </View>
-      <View style={styles.buttonContainer}>
-        <Button
-          variant={ButtonVariants.gradient_filled_action}
-          text={Strings.PROCEED_ADD_BANK_BUTOON}
-          onPress={() => handleUPIAccountClick()}
-          gradientColors={
-            !isValidUpiID
-              ? [
-                  colors.blackLinearGradient.firstcolor,
-                  colors.blackLinearGradient.secondcolor,
-                ]
-              : [
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]
-          }
-        />
+    <>
+      <View style={styles.formContainer}>
+        <View>
+          <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
+          <FloatingLabelInput
+            mode={'flat'}
+            label={Strings.ENTER_YOUR_UPI}
+            initialValue={upiDetails ? upiDetails.upiId : ''}
+            outlineColor={colors.darkGreyBorderColor.color}
+            validationRules={[valueRequired, UPIValidate]}
+            placeholder={Strings.UPI_PLACE_HOLDER}
+            labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+            onChangeText={(value) => {
+              setUPIAccount(value);
+            }}
+            onValidate={(isValid) => {
+              setIsValidUpiID(isValid);
+            }}
+            disabled={upiDetails ? true : false}
+          />
+        </View>
+        <View>
+          <Button
+            variant={ButtonVariants.gradient_filled_action}
+            text={Strings.PROCEED_ADD_BANK_BUTOON}
+            onPress={() => handleUPIAccountClick()}
+            gradientColors={
+              !isValidUpiID
+                ? [
+                    colors.blackLinearGradient.firstcolor,
+                    colors.blackLinearGradient.secondcolor,
+                  ]
+                : [
+                    colors.teritiaryButtonBackgroundColor.firstcolor,
+                    colors.teritiaryButtonBackgroundColor.secondcolor,
+                  ]
+            }
+          />
+        </View>
       </View>
       {
         <ToastComponent
@@ -152,24 +167,22 @@ export const UpiForm: React.FC<UpiFormProps> = ({
           trigger={openToast}
         />
       }
-    </View>
+    </>
   );
 };
 
 const styles = StyleSheet.create({
+  formContainer: {
+    height: hp(60),
+    width: wp(90),
+    justifyContent: 'space-between',
+  },
   headingStyle: {
     fontSize: 20,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
-    paddingVertical: hp('2%'),
-  },
-  inputContainer: {
-    marginVertical: hp('1%'),
-  },
-  buttonContainer: {
-    marginTop: hp('28%'),
-    marginBottom: hp('1%'),
+    paddingVertical: hp('1%'),
   },
 });
 

@@ -349,7 +349,6 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 16,
     textAlign: 'left',
-    // lineHeight:20,
   },
   overDueTextStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
@@ -374,6 +373,7 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
+    paddingVertical: hp(0.5)
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),

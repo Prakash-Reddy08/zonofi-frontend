@@ -16,7 +16,6 @@ import {
 
 import { ShimmerPlaceHolder } from '@zonofi/design-system';
 export interface PayNowButtonProps {
-  textStyle?: StyleProp<TextStyle>;
   amountToPay?: number;
   sellerName?: string;
   triggerNavigation?: () => void;
@@ -26,7 +25,6 @@ export interface PayNowButtonProps {
   setResponseStatus?: (status: string) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
-  textStyle,
   triggerNavigation,
   setErrorMsg,
   setErrorType,
@@ -108,7 +106,6 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
                 : undefined
               : InitiatePayment()
           }
-          textStyle={textStyle}
           gradientColors={
             paymentData?.canPay
               ? [
@@ -120,6 +117,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
                   colors.blackLinearGradient.secondcolor,
                 ]
           }
+          fontSize={18}
         />
       </ShimmerPlaceHolder>
     </View>

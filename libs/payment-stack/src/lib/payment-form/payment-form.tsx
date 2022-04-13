@@ -133,7 +133,9 @@ export const PaymentForm: React.FC = () => {
 
   return (
     <View style={styles.container}>
-      <View style={styles.distributorNameStyle}><GradientText text={workSpaceDetails?.data?.spaceName} /></View>
+      <View style={styles.distributorNameStyle}>
+        <GradientText text={workSpaceDetails?.data?.spaceName} />
+      </View>
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>
         <View style={styles.subViewStyle}>
@@ -147,23 +149,21 @@ export const PaymentForm: React.FC = () => {
             isCurrencyFormat={true}
           />
         </View>
-        <View style={styles.inputViewStyle}>
-          <FloatingLabelInput
-            mode={'flat'}
-            label={'Enter Payable Amount'}
-            prefixText={Strings.RUPEE_SIGN}
-            initialValue={paymentData.paymentDetails?.amountToPay.toString()}
-            outlineColor={''}
-            validationRules={[valueRequired, amountValidate]}
-            keyboardType={InputKeyboardType.PHONE}
-            onChangeText={(event) => {
-              setSelectedAmount(event);
-            }}
-            mask={{
-              mask: MASK_PATTERN,
-            }}
-          />
-        </View>
+        <FloatingLabelInput
+          mode={'flat'}
+          label={'Enter Payable Amount'}
+          prefixText={Strings.RUPEE_SIGN}
+          initialValue={paymentData.paymentDetails?.amountToPay.toString()}
+          outlineColor={''}
+          validationRules={[valueRequired, amountValidate]}
+          keyboardType={InputKeyboardType.PHONE}
+          onChangeText={(event) => {
+            setSelectedAmount(event);
+          }}
+          mask={{
+            mask: MASK_PATTERN,
+          }}
+        />
       </View>
     </View>
   );
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     color: colors.labelColor.grey,
     paddingVertical: hp('1%'),
     letterSpacing: 2,
-    paddingLeft:wp('1%')
+    paddingLeft: wp('1%'),
   },
   talignStyle: {
     justifyContent: 'flex-start',
@@ -217,10 +217,9 @@ const styles = StyleSheet.create({
   buttonTextStyle: {
     fontSize: 18,
   },
-  inputViewStyle: { marginHorizontal: wp(1) },
-  distributorNameStyle:{
-    paddingLeft:wp('1%')
-  }
+  distributorNameStyle: {
+    paddingLeft: wp('1%'),
+  },
 });
 
 export default PaymentForm;
