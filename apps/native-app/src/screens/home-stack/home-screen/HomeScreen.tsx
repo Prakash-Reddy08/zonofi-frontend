@@ -19,7 +19,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   const { width } = useWindowDimensions();
 
   const navigateToVendorScreen = () => {
-    navigation.navigate(ROUTES.HOMESTACK, {
+    navigation.navigate(ROUTES.VENDORSTACK, {
       screen: ROUTES.VENDOR_SCREEN,
     });
   };

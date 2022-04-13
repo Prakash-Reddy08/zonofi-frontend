@@ -16,7 +16,7 @@ export const ConnectingAccountScreen: React.FC = () => {
   const [isVisible, setIsVisible] = React.useState(true);
   const navigateToHomeScreen = () => {
     navigation.navigate(ROUTES.PROFILESTACK, {
-      screen: ROUTES.HOME_SCREEN
+      screen: ROUTES.REWARD_SCREEN
     });
   };
 

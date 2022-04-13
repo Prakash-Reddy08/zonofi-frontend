@@ -44,6 +44,7 @@
     "react-native-swiper": "*",
     "prop-types": "*",
     "redux-persist": "*",
-    "@react-navigation/drawer": "*"
+    "@react-navigation/drawer": "*",
+    "moment": "*"
   }
 }

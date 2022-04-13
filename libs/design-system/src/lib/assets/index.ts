@@ -22,6 +22,8 @@ import Headphones from './pngs/headphones.png';
 import ActivityImage1 from './pngs/activity1.png';
 import ActivityImage2 from './pngs/activity2.png';
 import ZonoCoin from './svgs/ZonoCoin.svg';
+import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg'
+import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg'
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -43,6 +45,8 @@ export const SVGS = {
   LogOutIcon: LogOutIcon,
   UserReceivingZCoins:UserReceivingZCoins,
   ZonoCoin: ZonoCoin,
+  CreditedArrowTransaction: CreditedArrowTransaction,
+  DebitedArrowTransaction: DebitedArrowTransaction
 };
 
 export const PNGS = {

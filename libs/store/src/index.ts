@@ -8,3 +8,4 @@ export * from './lib/invoice';
 export * from './lib/payment';
 export * from './lib/bank-account';
 export * from './lib/reward';
+export * from './lib/profile'

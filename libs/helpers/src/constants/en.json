@@ -102,5 +102,8 @@
   "MRP": "MRP Rs.",
   "BUY_WITH": "Buy with",
   "NEED": "Need",
-  "GET_REWARD": "to get this reward"
+  "GET_REWARD": "to get this reward",
+  "CASHBACK_LEDGER": "Cashback Ledger",
+  "TOTAL_CASHBACK_EARNED": "TOTAL CASHBACK EARNED",
+  "CASHBACK_ON_PAYMENT": "Cashback on payment"
 }
