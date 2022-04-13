@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="51" height="51" viewBox="0 0 51 51">
+  <g id="Group_105" data-name="Group 105" transform="translate(-24 -238)">
+    <ellipse id="Ellipse_2" data-name="Ellipse 2" cx="25.5" cy="25.5" rx="25.5" ry="25.5" transform="translate(75 289) rotate(-180)" fill="#d0d1d2"/>
+    <ellipse id="Ellipse_4" data-name="Ellipse 4" cx="11.5" cy="12" rx="11.5" ry="12" transform="translate(59 279) rotate(-180)" fill="#353535"/>
+    <ellipse id="Ellipse_5" data-name="Ellipse 5" cx="11.5" cy="11.5" rx="11.5" ry="11.5" transform="translate(64 272) rotate(-180)" fill="#353535" opacity="0.4"/>
+    <g id="icons8-down_left_1" data-name="icons8-down_left 1" transform="translate(53 275) rotate(-180)">
+      <path id="Vector" d="M9.367,0,1.513,7.854,0,6.341v3.792H3.792L2.279,8.62,10.133.766Z" transform="translate(1.625 1.242)" fill="#fff"/>
+    </g>
+  </g>
+</svg>
