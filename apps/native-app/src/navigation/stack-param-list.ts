@@ -2,13 +2,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type OnboardingStackParamList = {
-  SplashScreen: undefined;
-  Onboarding: undefined;
-  ChooseUsernameScreen: undefined;
-  DifficultyLevelScreen: undefined;
-  ReferralScreen: undefined;
-  ACLOnboardingScreen: undefined;
-  AnimatedSplashScreen: undefined;
+  OnboardingSwiperScreen: undefined;
 };
 
 export type OnboardingStackNavProps<T extends keyof OnboardingStackParamList> =
@@ -24,8 +18,8 @@ export type AuthStackParamList = {
     mobileNumber: string;
   };
   LoginScreen: undefined;
-  OneTimePasswordLockScreen: undefined
-  MobileNumberChangeScreen : undefined
+  OneTimePasswordLockScreen: undefined;
+  MobileNumberChangeScreen : undefined;
 };
 
 export type AuthStackNavProps<T extends keyof AuthStackParamList> = {

@@ -9,15 +9,14 @@ import { fontConfig } from '../fonts/fonts';
 /* eslint-disable-next-line */
 export interface GradientTextProps {
   text: string | undefined;
-  textStyle?: StyleProp<TextStyle>;
+  textStyle?:StyleProp<TextStyle>;
+  size?:number;
+  // fontformat?:string;
 }
 
-export const GradientText: React.FC<GradientTextProps> = ({
-  text,
-  textStyle,
-}) => {
+export const GradientText: React.FC<GradientTextProps> = ({ text,size,textStyle }) => {
   return (
-    <MaskedView maskElement={<Text style={[styles.maskStyle, textStyle]}>{text}</Text>}>
+    <MaskedView maskElement={<Text style={[styles.maskStyle, {fontSize:size},textStyle]}>{text}</Text>}>
       <LinearGradient
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -28,7 +27,7 @@ export const GradientText: React.FC<GradientTextProps> = ({
         end={{ x: 1, y: 1 }}
         style={styles.gradientStyle}
       >
-        <Text style={[styles.textStyle, textStyle]}>{text}</Text>
+        <Text style={[styles.textStyle,{fontSize:size},textStyle]}>{text}</Text>
       </LinearGradient>
     </MaskedView>
   );

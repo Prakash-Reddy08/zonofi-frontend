@@ -7,6 +7,7 @@ import { AuthStack } from './auth-stack';
 import { getIsAuthenticated } from '@zonofi/store';
 import { HomeStack } from './home-stack';
 import { useSelector } from 'react-redux';
+import { OnboardingStack } from './onboarding-stack';
 import { ConnectingAccountScreen, InvoiceScreen } from '../screens';
 import { VendorStack } from './vendor-stack';
 import { ProfileStack } from './profile-stack';
@@ -27,11 +28,18 @@ export const RootNavigator = () => {
 
 const AuthNavigator = () => {
   return (
-    <Stack.Screen
-      name={ROUTES.AUTHSTACK}
-      component={AuthStack}
-      options={{ headerShown: false }}
-    />
+    <>
+      <Stack.Screen
+        name={ROUTES.ONBOARDINGSTACK}
+        component={OnboardingStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={ROUTES.AUTHSTACK}
+        component={AuthStack}
+        options={{ headerShown: false }}
+      />
+    </>
   );
 };
 

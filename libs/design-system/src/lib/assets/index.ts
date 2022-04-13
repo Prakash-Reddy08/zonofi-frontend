@@ -9,6 +9,10 @@ import Internet from './svgs/internet.svg';
 import OTPLock from './svgs/otp_lock.svg';
 import UpiIcon from './svgs/upi-icon.svg';
 import UserIcon from './svgs/user.svg';
+import Group96 from './svgs/Group96.svg';
+import GetStarted from './svgs/getStarted.svg';
+import SplashScreenImage from './svgs/SplashscreenImage.svg';
+import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
 import WalletIcon from './svgs/wallet-icon.svg';
 import BankAccountIcon from './svgs/bank-account.svg';
 import UserProfileIcon from './svgs/user-profile-icon.svg';
@@ -31,6 +35,10 @@ export const SVGS = {
   OTPLock: OTPLock,
   UpiIcon: UpiIcon,
   UserIcon: UserIcon,
+  Group96: Group96,
+  GetStarted: GetStarted,
+  SplashScreenImage: SplashScreenImage,
+  SplashScreenNewImage: SplashScreenNewImage,
   WalletIcon: WalletIcon,
   BankAccountIcon: BankAccountIcon,
   UserProfileIcon: UserProfileIcon,
