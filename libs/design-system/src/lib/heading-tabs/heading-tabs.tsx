@@ -47,10 +47,10 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
               width: wp('12%'),
             }}
             visible={canViewTab}
+            key={index}
           >
             <TouchableOpacity
               onPress={() => switchTabs(value.tabName)}
-              key={index}
             >
               {value.selected ? (
                 <Text
