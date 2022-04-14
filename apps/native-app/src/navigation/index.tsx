@@ -59,11 +59,6 @@ const AppNavigator = () => {
       />
 
       <Stack.Screen
-        name={ROUTES.HOMESTACK}
-        component={HomeStack}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
         name={ROUTES.VENDORSTACK}
         component={VendorStack}
         options={{ headerShown: false }}
