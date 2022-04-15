@@ -39,12 +39,11 @@
     "react-otp-input": "*",
     "react-redux": "*",
     "react-router-dom": "*",
-    "react-native-config": "*",
-    "@react-native-community/blur": "*",
     "react-native-swiper": "*",
     "prop-types": "*",
     "redux-persist": "*",
     "@react-navigation/drawer": "*",
-    "moment": "*"
+    "moment": "*",
+    "@gorhom/bottom-sheet": "*"
   }
 }

@@ -48,10 +48,10 @@ export const Button: React.FC<ButtonProps> = ({
           onPress={onPress}
           style={[
             {
-              paddingVertical: 17,
-              width: '100%',
+              paddingVertical: hp('1.5%'),
+              paddingHorizontal: wp('2%'),
               borderColor: colors.primaryButtonBorderColor.color,
-              borderRadius: 16,
+              borderRadius: 10,
               borderWidth: 1,
             },
             style,
@@ -65,6 +65,7 @@ export const Button: React.FC<ButtonProps> = ({
                 color: 'white',
               },
               fontConfig.default.mulishBold,
+              textStyle
             ]}
           >
             {text}
@@ -83,7 +84,7 @@ export const Button: React.FC<ButtonProps> = ({
                 paddingVertical: hp('1.5%'),
                 paddingHorizontal: wp('2%'),
                 backgroundColor: colors.secondaryButtonBackgroundColor.color,
-                borderRadius: 16,
+                borderRadius: 10,
               },
               style,
             ]}

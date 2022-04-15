@@ -32,7 +32,7 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
       drawerContent={(props) => <ProfileDrawer {...props} />}
     >
       <Stack.Screen
-        name={ROUTES.HOME_SCREEN}
+        name={ROUTES.HOMESTACK}
         component={HomeStack}
         options={{
           drawerIcon: () => {
