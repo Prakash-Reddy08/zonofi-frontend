@@ -11,6 +11,7 @@
   },
   "private": true,
   "dependencies": {
+    "@gorhom/bottom-sheet": "^4",
     "@react-native-async-storage/async-storage": "^1.15.17",
     "@react-native-clipboard/clipboard": "^1.8.5",
     "@react-native-community/blur": "^3.6.0",
@@ -27,8 +28,8 @@
     "core-js": "^3.6.5",
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
-    "prop-types": "^15.8.1",
     "moment": "^2.29.2",
+    "prop-types": "^15.8.1",
     "react": "17.0.2",
     "react-dom": "17.0.2",
     "react-gradient-text": "^0.1.0",
