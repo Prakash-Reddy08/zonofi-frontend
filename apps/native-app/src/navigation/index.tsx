@@ -57,7 +57,7 @@ const AppNavigator = () => {
         component={ProfileStack}
         options={{ headerShown: false }}
       />
-
+      
       <Stack.Screen
         name={ROUTES.VENDORSTACK}
         component={VendorStack}
