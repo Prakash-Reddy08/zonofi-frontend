@@ -9,75 +9,46 @@ import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import BackButton from '../back-button/back-button';
 
-export enum HeaderVariants {
-  web = 'web',
-  native = 'native',
-}
-
 /* eslint-disable-next-line */
 export interface HeaderProps {
-  variant?: 'web' | 'native';
   title?: string;
   headerLeft?: React.ReactNode;
-  headerRight?: React.ReactNode;
+  headerRight?: React.ReactNode | string;
   navigation?: any;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  variant = 'native',
   title,
   headerLeft,
   headerRight,
   navigation,
 }) => {
-  switch (variant) {
-    case HeaderVariants.web:
-      return (
-        <LinearGradient
-          colors={[
-            colors.headerGradient.firstColor,
-            colors.headerGradient.secondColor,
-          ]}
-          style={{
-            flex: 1,
-            width: wp('100%'),
-            height: hp('12%'),
-            justifyContent: 'space-between',
-            marginBottom: hp('3%'),
-            paddingTop: hp('5%'),
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          <TouchableOpacity style={styles.side}>{headerLeft}</TouchableOpacity>
-          <View style={styles.titleContainer}>
-            <Text style={styles.titleText}>
-              {title && title.toLocaleUpperCase()}
-            </Text>
-          </View>
-          <TouchableOpacity style={styles.side}>{headerRight}</TouchableOpacity>
-        </LinearGradient>
-      );
-    case HeaderVariants.native:
-      return (
-        <LinearGradient
-          colors={[
-            colors.blackLinearGradient.secondcolor,
-            colors.blackLinearGradient.firstcolor,
-          ]}
-          style={styles.container}
-        >
-          {headerLeft ? (
-            <TouchableOpacity>{headerLeft}</TouchableOpacity>
-          ) : (
-            <BackButton navigation={navigation} />
-          )}
-          <TouchableOpacity>{headerRight}</TouchableOpacity>
-        </LinearGradient>
-      );
-    default:
-      return null;
-  }
+  return (
+    <LinearGradient
+      colors={[
+        colors.headerGradient.firstColor,
+        colors.headerGradient.secondColor,
+      ]}
+      style={{
+        flex: 1,
+        width: wp('100%'),
+        height: hp('12%'),
+        justifyContent: 'space-between',
+        marginBottom: hp('3%'),
+        paddingTop: hp('5%'),
+        flexDirection: 'row',
+        alignItems: 'center',
+      }}
+    >
+      <TouchableOpacity style={styles.side}>{headerLeft}</TouchableOpacity>
+      <View style={styles.titleContainer}>
+        <Text style={styles.titleText}>
+          {title && title.toLocaleUpperCase()}
+        </Text>
+      </View>
+      <TouchableOpacity style={styles.side}>{headerRight}</TouchableOpacity>
+    </LinearGradient>
+  );
 };
 
 export default Header;

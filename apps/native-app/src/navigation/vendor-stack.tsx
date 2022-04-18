@@ -32,11 +32,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
           header: ({ navigation }) => (
             <Header
               navigation={navigation}
-              headerRight={
-                <Text style={styles.fontStyle}>
-                  {Strings.ADD_INVOICE.toLocaleUpperCase()}
-                </Text>
-              }
+              headerRight={Strings.ADD_INVOICE.toLocaleUpperCase()}
             />
           ),
         }}
@@ -67,14 +63,3 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
     </Stack.Navigator>
   );
 };
-
-const styles = StyleSheet.create({
-  fontStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    color: colors.zonoWhite.color,
-    alignSelf: 'center',
-    paddingLeft: 10,
-  },
-});
