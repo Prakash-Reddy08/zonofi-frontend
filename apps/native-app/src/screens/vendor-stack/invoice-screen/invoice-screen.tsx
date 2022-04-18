@@ -5,19 +5,18 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { Button, ButtonVariants, colors } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   CardVariant,
   OutstandingPaymentCard,
   InvoiceCard,
 } from '@zonofi/vendor-stack';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
-import { ROUTES, Strings } from '@zonofi/helpers';
+import { ROUTES } from '@zonofi/helpers';
 import { PayNowButton } from '@zonofi/payment-stack';
 
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
@@ -33,13 +32,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   };
 
   return (
-    <LinearGradient
-      colors={[
-        colors.blackLinearGradient.firstcolor,
-        colors.blackLinearGradient.secondcolor,
-      ]}
-      style={[styles.container, { width: width }]}
-    >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
@@ -53,15 +46,11 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
           />
         </View>
       </ScrollView>
-    </LinearGradient>
+    </LinearBackgroundWrapper>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    height: hp('100%'),
-  },
   scrollContainer: {
     alignItems: 'center',
   },
