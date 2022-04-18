@@ -1,5 +1,5 @@
 import { zonoApi } from '../api';
-import { Reward } from './reward-model';
+import { Coins, Reward } from './reward-model';
 
 export const rewardApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -9,8 +9,14 @@ export const rewardApi = zonoApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getZonoCoins: builder.query<Coins, void>({
+      query: () => ({
+        url: 'rewards/coins',
+        method: 'GET',
+      }),
+    }),
   }),
   overrideExisting: true,
 });
 
-export const { useGetRewardCatalogueQuery, useLazyGetRewardCatalogueQuery } = rewardApi;
+export const { useGetRewardCatalogueQuery, useGetZonoCoinsQuery } = rewardApi;
