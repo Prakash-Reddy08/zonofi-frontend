@@ -1,18 +1,18 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { ROUTES } from '@zonofi/helpers';
+import { colors, fontConfig, Header } from '@zonofi/design-system';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
+import { Text, StyleSheet } from 'react-native';
 import {
   PaymentLoadingScreen,
   PaymentSuccessScreen,
-  SplashScreen,
   VendorDetailScreen,
-  VendorHomeScreen,
   InvoiceScreen,
   VendorPaymentDetailsScreen,
   VendorPaymentScreen,
   VendorScreen,
+  UpiOptionsScreen,
 } from '../screens';
-import { OtpScreen, LoginScreen, UpiOptionsScreen } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<VendorStackParamList>();
@@ -20,11 +20,26 @@ type VendorStackProps = {};
 
 export const VendorStack: React.FC<VendorStackProps> = () => {
   return (
-    <Stack.Navigator>
-
+    <Stack.Navigator
+      screenOptions={{
+        header: ({ navigation }) => <Header navigation={navigation} />,
+      }}
+    >
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorScreen}
+        options={{
+          header: ({ navigation }) => (
+            <Header
+              navigation={navigation}
+              headerRight={
+                <Text style={styles.fontStyle}>
+                  {Strings.ADD_INVOICE.toLocaleUpperCase()}
+                </Text>
+              }
+            />
+          ),
+        }}
       />
       <Stack.Screen
         name={'VendorPaymentScreen'}
@@ -34,7 +49,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         name={'VendorPaymentDetailsScreen'}
         component={VendorPaymentDetailsScreen}
       />
-    
+
       <Stack.Screen
         name={'VendorDetailScreen'}
         component={VendorDetailScreen}
@@ -47,14 +62,19 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         name={'PaymentLoadingScreen'}
         component={PaymentLoadingScreen}
       />
-      <Stack.Screen
-        name={'InvoiceScreen'}
-        component={InvoiceScreen}
-      />
-      <Stack.Screen
-        name={'UpiOptionsScreen'}
-        component={UpiOptionsScreen}
-      />
+      <Stack.Screen name={'InvoiceScreen'} component={InvoiceScreen} />
+      <Stack.Screen name={'UpiOptionsScreen'} component={UpiOptionsScreen} />
     </Stack.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  fontStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
+    color: colors.zonoWhite.color,
+    alignSelf: 'center',
+    paddingLeft: 10,
+  },
+});
