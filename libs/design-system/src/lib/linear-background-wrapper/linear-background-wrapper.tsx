@@ -1,9 +1,8 @@
 import React from 'react';
-
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import BackButton from '../back-button/back-button';
-import Header from '../header/header';
+import Header, { HeaderVariants } from '../header/header';
 import { colors } from '../colors/colors';
 import _ from 'lodash';
 import { isWeb } from '@zonofi/helpers';
@@ -32,9 +31,9 @@ export const LinearBackgroundWrapper: React.FC<
         !_.isUndefined(headerShown) &&
         headerShown &&
         (!_.isUndefined(allowBack) && allowBack ? (
-          <Header headerLeft={<BackButton />} />
+          <Header headerLeft={<BackButton />} variant={HeaderVariants.web} />
         ) : (
-          <Header />
+          <Header variant={HeaderVariants.web} />
         ))}
       {children}
     </LinearGradient>

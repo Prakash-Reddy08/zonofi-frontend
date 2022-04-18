@@ -6,8 +6,9 @@ import {
   GradientText,
   ShimmerPlaceHolder,
   SVGS,
+  SvgAsset,
 } from '@zonofi/design-system';
-import { currencyFormat, isWeb, Strings } from '@zonofi/helpers';
+import { currencyFormat, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -113,8 +114,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               shimmerStyle={styles.textlineShimmerStyle}
             >
               <Text style={styles.outstandingBalanceStyle}>
-                {Strings.RUPEE_SIGN}
-                {outStandingBalance}
+                {currencyFormat.format(
+                  Number(partyAccountData?.data?.outStandingBalance)
+                )}
               </Text>
             </ShimmerPlaceHolder>
           </View>
@@ -134,8 +136,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   shimmerStyle={styles.textlineShimmerStyle}
                 >
                   <Text style={styles.overDueBalanceStyle}>
-                    {Strings.RUPEE_SIGN}
-                    {Number(overDueAmount).toFixed(2)}
+                    {currencyFormat.format(
+                      Number(partyAccountData?.data?.overDueAmount)
+                    )}
                   </Text>
                 </ShimmerPlaceHolder>
               </View>
@@ -145,18 +148,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         <Text style={styles.messageStyle}>
           Unlock{' '}
           <View style={styles.coinAlignmentStyle}>
-            {isWeb() ? (
-              <img
-                src={SVGS.ZonoCoin}
-                height={18}
-                style={{ marginRight: wp('0.5') }}
-              />
-            ) : (
-              <SVGS.ZonoCoin />
-            )}
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
           </View>{' '}
-          {Number(partyAccountData?.data?.outStandingBalance)} coins with above
-          payment.
+          {outStandingBalance} coins with above payment.
         </Text>
       </ZCard>
     );
@@ -200,11 +194,11 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               <Text style={styles.messageStyle}>
                 Unlock{' '}
                 <View style={styles.coinAlignmentStyle}>
-                  {isWeb() ? (
-                    <img src={SVGS.ZonoCoin} height={16} />
-                  ) : (
-                    <SVGS.ZonoCoin />
-                  )}
+                  <SvgAsset
+                    SVGComponent={SVGS.ZonoCoin}
+                    height={16}
+                    width={16}
+                  />
                 </View>{' '}
                 {partyAccountData?.data?.outStandingBalance} coins with above
                 payment.
@@ -257,11 +251,11 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     <Text style={styles.messageStyle}>
                       {Strings.UNLOCK}{' '}
                       <View style={styles.coinAlignmentStyle}>
-                        {isWeb() ? (
-                          <img src={SVGS.ZonoCoin} height={16} />
-                        ) : (
-                          <SVGS.ZonoCoin />
-                        )}
+                        <SvgAsset
+                          SVGComponent={SVGS.ZonoCoin}
+                          height={16}
+                          width={16}
+                        />
                       </View>{' '}
                       {partyAccountData?.data?.outStandingBalance}{' '}
                       {Strings.COINS}
@@ -286,8 +280,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     shimmerStyle={styles.subOverDueTextShimmerStyle}
                   >
                     <Text style={styles.overDueBalanceStyle}>
-                      {Strings.RUPEE_SIGN}
-                      {Number(partyAccountData?.data?.overDueAmount).toFixed(2)}
+                      {currencyFormat.format(
+                        Number(partyAccountData?.data?.overDueAmount)
+                      )}
                     </Text>
                   </ShimmerPlaceHolder>
                 </View>
@@ -373,7 +368,7 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
-    paddingVertical: hp(0.5)
+    paddingVertical: hp(0.5),
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),
