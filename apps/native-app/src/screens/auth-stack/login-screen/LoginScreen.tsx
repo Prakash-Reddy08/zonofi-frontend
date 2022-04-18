@@ -1,5 +1,5 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
-import React from 'react';
+import React, {  } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Strings } from '@zonofi/helpers';
 import { LoginForm } from '@zonofi/auth-stack';
@@ -9,13 +9,11 @@ import {
   LinearBackgroundWrapper,
   SVGS,
 } from '@zonofi/design-system';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import LinearGradient from 'react-native-linear-gradient';
+import { heightPercentageToDP as hp} from 'react-native-responsive-screen';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
-
   const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
     navigation.navigate('OtpScreen', {
       otp: otp,
@@ -26,6 +24,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   const navigateToOtpLockScreen = () => {
     navigation.navigate('OneTimePasswordLockScreen');
   };
+
   return (
     <LinearBackgroundWrapper>
       <ScrollView style={styles.container}>

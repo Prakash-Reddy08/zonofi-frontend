@@ -8,3 +8,7 @@ export interface ValidationResult {
     result: ValidationResult[]
     value: string
   }
+  
+  export interface PaymentErrorBottomSheetModalRef {
+    showBottomSheetModal: () => void
+  }
