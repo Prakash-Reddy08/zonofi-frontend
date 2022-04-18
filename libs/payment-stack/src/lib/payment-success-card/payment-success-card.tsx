@@ -26,7 +26,7 @@ import {
 
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
-  navigateToPaymentScreen: () => void;
+  navigateToPaymentScreen?: () => void;
 }
 
 export enum PaymentRequestStatusEnum {
@@ -64,7 +64,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       } else if (
         getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
         getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) {
-        navigateToPaymentScreen();
+          navigateToPaymentScreen && navigateToPaymentScreen();
       }
       else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
         setPaymentResponse(getPaymentResponse?.data);
@@ -72,7 +72,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       }
       else {
         //some Error
-        navigateToPaymentScreen();
+        navigateToPaymentScreen && navigateToPaymentScreen();
       }
 
     }

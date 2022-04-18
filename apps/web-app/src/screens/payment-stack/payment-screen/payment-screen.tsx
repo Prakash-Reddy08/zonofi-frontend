@@ -40,7 +40,6 @@ export const PaymentScreen: React.FC = () => {
         {/* <PaymentInfoCards info={info} /> */}
         <View style={styles.buttonStyle}>
           <PayNowButton
-            textStyle={styles.buttonTextStyle}
             setErrorMsg={setErrorMsg}
             setErrorType={setErrorType}
             setOpenToast={setOpenToast}
