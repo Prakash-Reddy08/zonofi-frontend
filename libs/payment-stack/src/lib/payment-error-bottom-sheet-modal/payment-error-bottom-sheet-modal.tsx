@@ -1,7 +1,13 @@
-import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
+import React, {
+  forwardRef,
+  useCallback,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+} from 'react';
 
 import { View, Text, StyleSheet } from 'react-native';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { BottomSheetBackdrop, BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Button, colors, fontConfig, SVGS } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
@@ -31,8 +37,28 @@ export const PaymentErrorBottomSheetModal = forwardRef(
     const bottomSheetModalRef = useRef<BottomSheetModal>(null);
     const snapMemoPoints = useMemo(() => snapPoints, []);
 
+    const renderBackdrop = useCallback(
+      (props) => (
+        <BottomSheetBackdrop
+          {...props}
+          // disappearsOnIndex={1}
+          appearsOnIndex={0}
+          enableTouchThrough={false}
+          pressBehavior={'none'}
+          // style={{ backgroundColor: 'red' }}
+        />
+      ),
+      []
+    );
+
     return (
-      <BottomSheetModal ref={bottomSheetModalRef} snapPoints={snapMemoPoints}>
+      <BottomSheetModal
+        ref={bottomSheetModalRef}
+        index={0}
+        snapPoints={snapMemoPoints}
+        backdropComponent={renderBackdrop}
+        
+      >
         <View style={styles.container}>
           <SVGS.ErrorSVG height={70} width={70} />
           <Text style={styles.transactionInterrupted}>

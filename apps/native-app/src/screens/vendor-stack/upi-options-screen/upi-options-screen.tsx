@@ -26,7 +26,7 @@ export const UpiOptionsScreen: React.FC<
         ref={bottomSheetModalRef}
         onChangeMethodPress={() => {}}
         onTryAgainPress={() => {}}
-        snapPoints={['50%']}
+        snapPoints={['1%','50%']}
       />
     </LinearBackgroundWrapper>
   );
