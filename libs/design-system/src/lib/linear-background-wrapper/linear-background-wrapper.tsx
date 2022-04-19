@@ -1,5 +1,4 @@
 import React from 'react';
-
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import BackButton from '../back-button/back-button';

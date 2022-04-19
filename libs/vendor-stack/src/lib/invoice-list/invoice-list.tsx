@@ -86,7 +86,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             ? `Due ${formatDate(item?.dueDate)}`
             : item?.paymentDate
             ? `Paid on ${formatDate(item?.paymentDate)}`
-            : '                          '
+            : ''
           : formatDueDays(item?.dueDate)
       }
       extra={getAmountByType(item, type)}
@@ -107,16 +107,19 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     <ListItem
       canView={canView}
       mainInfo={item?.sellerWorksapce.spaceName}
-      amount={Strings.RUPEE_SIGN + Number(item?.outstandingAmount).toFixed(2)}
+      amount={currencyFormat.format(item?.outstandingAmount)}
       due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
       extra={formatDueDays(item?.latestDueDate)}
       id={item?.sellerWorksapce.id}
-      triggerFunction={
-        (id) => {
-        dispatch(updateSellerWorkSpaceIdAndInviteId({sellerWorkSpaceId:item?.sellerWorksapce.id, inviteId:item?.inviteId}));
-        navigateToListItem(id)
-      }
-    }
+      triggerFunction={(id) => {
+        dispatch(
+          updateSellerWorkSpaceIdAndInviteId({
+            sellerWorkSpaceId: item?.sellerWorksapce.id,
+            inviteId: item?.inviteId,
+          })
+        );
+        navigateToListItem(id);
+      }}
     />
   );
 

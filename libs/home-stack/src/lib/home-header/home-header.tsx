@@ -3,33 +3,41 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 import {
   colors,
   fontConfig,
   Header,
+  HeaderVariants,
   SvgAsset,
   SVGS,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
+import { getUserData, store, useGetZonoCoinsQuery } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface HomeHeaderProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const HomeHeader: React.FC<HomeHeaderProps> = ({}) => {
+  const userName = getUserData(store.getState()).firstName;
+  const { data } = useGetZonoCoinsQuery();
   return (
     <Header
+      variant={HeaderVariants.web}
       title={Strings.ZONOFI}
-      // headerLeft={
-      //   <>
-      //     <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
-      //     <Text style={[styles.fontStyle, styles.leftStyle]}>Jenny</Text>
-      //   </>
-      // }
-      // headerRight={
-      //   <Text style={[styles.fontStyle, styles.rightStyle]}>5000</Text>
-      // }
+      headerLeft={
+        <>
+          <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
+          <Text style={[styles.fontStyle, styles.leftStyle]}>{userName}</Text>
+        </>
+      }
+      headerRight={
+        <View style={styles.rightStyle}>
+          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={15} width={15} />
+          <Text style={styles.fontStyle}>{data?.coins}</Text>
+        </View>
+      }
     />
   );
 };
@@ -50,7 +58,8 @@ const styles = StyleSheet.create({
   rightStyle: {
     paddingHorizontal: wp('5%'),
     backgroundColor: colors.zCoinsBackground.color,
-    lineHeight: hp('4%'),
+    paddingVertical: hp('1%'),
     borderRadius: 6,
+    flexDirection: 'row',
   },
 });

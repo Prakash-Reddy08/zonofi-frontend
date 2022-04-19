@@ -9,14 +9,23 @@ import { fontConfig } from '../fonts/fonts';
 /* eslint-disable-next-line */
 export interface GradientTextProps {
   text: string | undefined;
-  textStyle?:StyleProp<TextStyle>;
-  size?:number;
-  // fontformat?:string;
+  textStyle?: StyleProp<TextStyle>;
+  size?: number;
 }
 
-export const GradientText: React.FC<GradientTextProps> = ({ text,size,textStyle }) => {
+export const GradientText: React.FC<GradientTextProps> = ({
+  text,
+  size = 24,
+  textStyle,
+}) => {
   return (
-    <MaskedView maskElement={<Text style={[styles.maskStyle, {fontSize:size},textStyle]}>{text}</Text>}>
+    <MaskedView
+      maskElement={
+        <Text style={[styles.maskStyle, { fontSize: size }, textStyle]}>
+          {text}
+        </Text>
+      }
+    >
       <LinearGradient
         colors={[
           colors.textLinearGradientColor.firstColor,
@@ -27,7 +36,9 @@ export const GradientText: React.FC<GradientTextProps> = ({ text,size,textStyle 
         end={{ x: 1, y: 1 }}
         style={styles.gradientStyle}
       >
-        <Text style={[styles.textStyle,{fontSize:size},textStyle]}>{text}</Text>
+        <Text style={[styles.textStyle, { fontSize: size }, textStyle]}>
+          {text}
+        </Text>
       </LinearGradient>
     </MaskedView>
   );
@@ -35,14 +46,12 @@ export const GradientText: React.FC<GradientTextProps> = ({ text,size,textStyle 
 
 const styles = StyleSheet.create({
   maskStyle: {
-    fontSize: 22,
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
   },
   gradientStyle: { alignItems: 'center' },
   textStyle: {
-    fontSize: 22,
     opacity: 0,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
