@@ -92,7 +92,7 @@
   "REGISTERTED_MOBILE": "Registered Mobile Number",
   "PAYMENT": "Payment",
   "UPI": "UPI",
-  "OTHERS" : "Others",
+  "OTHERS": "Others",
   "ZCOIN_BALANCE": "ZCOIN BALANCE",
   "LOG_OUT": "Logout",
   "ZCOIN_LEDGER": "Zcoin Ledger",
@@ -108,6 +108,9 @@
   "TOTAL_CASHBACK_EARNED": "TOTAL CASHBACK EARNED",
   "TRY_AGAIN": "Try Again",
   "CHANGE_METHOD": "Change Method",
-  "TRANSACTION_INTERUPPTED_DESCRP":"It seems like we've lost touch. Your payment was dropped during the journey and couldn't be completed",
-  "CASHBACK_ON_PAYMENT": "Cashback on payment"
+  "TRANSACTION_INTERUPPTED_DESCRP": "It seems like we've lost touch. Your payment was dropped during the journey and couldn't be completed",
+  "CASHBACK_ON_PAYMENT": "Cashback on payment",
+  "CONFIRM_OTP": "Confirm OTP",
+  "CLICK_HERE": "Click here",
+  "CHANGE_NUMBER": "To change number, "
 }
