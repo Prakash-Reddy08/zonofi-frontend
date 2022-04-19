@@ -30,7 +30,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 import { isWeb } from '@zonofi/helpers';
-
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
@@ -253,7 +253,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                 resendOTPInput();
               }}
             >
-              <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
+              <View style={styles.resendCodeAlignment}>
+                <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
+                <Icon
+                  name="reload"
+                  color={colors.christmasBrightGreen.color}
+                  size={18}
+                />
+              </View>
             </TouchableOpacity>
           ) : (
             <View>
@@ -374,6 +381,7 @@ const styles = StyleSheet.create({
   resendCodeText: {
     fontFamily: fontConfig.default.circularStdLight.fontFamily,
     color: colors.christmasBrightGreen.color,
+    paddingRight: hp('0.4'),
   },
   digitBackgroundStyle: {
     backgroundColor: 'transparent',
@@ -398,7 +406,7 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     paddingHorizontal: wp('20%'),
   },
-  continueButton: { width: wp('90%') },
+  continueButton: { width: wp('90%'), alignItems: 'center' },
   buttonContainer: {
     marginVertical: hp(1),
     width: wp('90%'),
@@ -422,5 +430,8 @@ const styles = StyleSheet.create({
   },
   focusCell: {
     borderColor: colors.zonoWhite.color,
+  },
+  resendCodeAlignment: {
+    flexDirection: 'row',
   },
 });
