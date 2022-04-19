@@ -34,10 +34,16 @@ export const PaymentScreen: React.FC = () => {
     <LinearBackgroundWrapper>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
+        contentContainerStyle={{
+          height: hp(90),
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
       >
-        <PaymentForm />
-        {/* <PaymentInfoCards info={info} /> */}
+        <View style={styles.viewStyle}>
+          <PaymentForm />
+          {/* <PaymentInfoCards info={info} /> */}
+        </View>
         <View style={styles.buttonStyle}>
           <PayNowButton
             setErrorMsg={setErrorMsg}
@@ -64,13 +70,10 @@ export const PaymentScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   buttonStyle: {
-    flex: 1,
-    marginBottom: hp('1%'),
-    marginTop: hp('15%'),
     width: wp('95%'),
-    alignSelf: 'center',
+    marginBottom: hp(3),
   },
-  buttonTextStyle: {
-    fontSize: 18,
+  viewStyle: {
+    width: wp(90),
   },
 });

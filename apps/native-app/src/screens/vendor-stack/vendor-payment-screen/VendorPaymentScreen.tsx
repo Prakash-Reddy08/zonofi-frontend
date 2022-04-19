@@ -2,32 +2,33 @@ import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ErrorVariants, ROUTES, Strings } from '@zonofi/helpers';
-import { ButtonVariants, colors, Button, ToastComponent } from '@zonofi/design-system';
+import { colors, ToastComponent } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-import { PaymentForm, PaymentInfoCards, PayNowButton } from '@zonofi/payment-stack';
+import {
+  PaymentForm,
+  PaymentInfoCards,
+  PayNowButton,
+} from '@zonofi/payment-stack';
 import { ScrollView } from 'react-native-gesture-handler';
-import { LinearGradient } from 'react-native-linear-gradient';
 
 export const VendorPaymentScreen: React.FC<
   VendorStackNavProps<'VendorPaymentScreen'>
 > = ({ navigation }) => {
   const navigateToUPIScreen = () => {
     navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
-  }
+  };
   const info = [
     {
       message:
-        Strings.WITH+' 500 '+ Strings.COINS_NEAR+ ' 10% '+ Strings.TRIP,
+        Strings.WITH + ' 500 ' + Strings.COINS_NEAR + ' 10% ' + Strings.TRIP,
       progressBar: true,
     },
     {
-      message:
-        Strings.RUPEE_SIGN +
-        '50 '+ Strings.CASH_BACK,
+      message: Strings.RUPEE_SIGN + '50 ' + Strings.CASH_BACK,
       progressBar: false,
     },
   ];
@@ -39,11 +40,10 @@ export const VendorPaymentScreen: React.FC<
   return (
     <ScrollView style={styles.parentScrollViewContainer}>
       <View style={styles.container}>
-        <PaymentForm/>
-        <PaymentInfoCards info={info} style={styles.infoCardsStyle}/>
+        <PaymentForm />
+        <PaymentInfoCards info={info} style={styles.infoCardsStyle} />
         <View style={styles.buttonStyle}>
           <PayNowButton
-            textStyle={styles.buttonTextStyle}
             setErrorMsg={setErrorMsg}
             setErrorType={setErrorType}
             setOpenToast={setOpenToast}
@@ -86,8 +86,5 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginBottom: hp('2%'),
     marginTop: hp('18%'),
-  },
-  buttonTextStyle: {
-    fontSize: 18,
   },
 });

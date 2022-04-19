@@ -11,7 +11,6 @@ import {
   Strings,
   valueRequired,
   amountValidate,
-  currencyFormat,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -144,7 +143,6 @@ export const PaymentForm: React.FC = () => {
             optionWidth={paymentFormData.length === 1 ? 90 : 45}
             value={value}
             setValue={setValue}
-            optionStyle={[styles.optionStyle]}
             optionHeight={8}
             isCurrencyFormat={true}
           />
@@ -181,13 +179,6 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     paddingLeft: wp('1%'),
   },
-  talignStyle: {
-    justifyContent: 'flex-start',
-  },
-  labelStyle: {
-    fontSize: 12,
-    color: colors.labelColor.grey,
-  },
   viewStyle: {
     flex: 1,
     flexDirection: 'column',
@@ -195,27 +186,6 @@ const styles = StyleSheet.create({
   },
   subViewStyle: {
     paddingBottom: hp('1%'),
-  },
-  optionButtonStyle: {
-    paddingVertical: hp('1%'),
-    justifyContent: 'center',
-    alignContent: 'flex-start',
-    alignItems: 'center',
-  },
-  optionStyle: {
-    alignItems: 'flex-start',
-    paddingHorizontal: wp('2%'),
-  },
-  buttonStyle: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    marginBottom: hp('2%'),
-    marginTop: hp('18%'),
-    width: wp('95%'),
-    alignSelf: 'center',
-  },
-  buttonTextStyle: {
-    fontSize: 18,
   },
   distributorNameStyle: {
     paddingLeft: wp('1%'),

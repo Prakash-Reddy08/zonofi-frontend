@@ -31,3 +31,9 @@ export interface Media {
   description: string;
   isDefault?: boolean;
 }
+
+export interface Coins {
+  coins:          number;
+  statusCode:     number;
+  responseStatus: string;
+}
