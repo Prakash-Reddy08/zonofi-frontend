@@ -1,5 +1,4 @@
-import * as React from 'react';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   StyleProp,
   TextStyle,
@@ -77,7 +76,6 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   autoCapitalize,
   pasteDisabled,
 }) => {
-  const [labelInput, setLabelInput] = useState('+91');
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
   const [isValid, setIsValid] = useState(false);
@@ -93,7 +91,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     setIsValid(isValid);
   };
   return (
-    <View style={{marginVertical: hp(0.5)}}>
+    <View style={{ marginVertical: hp(0.5) }}>
       <View
         style={{
           flexDirection: 'row',
@@ -116,9 +114,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           }}
         >
           <TextInput
-            label={
-              <Text style={[styles.inputFontStyle, labelStyle]}>{label}</Text>
-            }
+            label={<Text style={[styles.labelStyle, labelStyle]}>{label}</Text>}
             theme={{
               colors: {
                 primary: 'transparent',
@@ -180,11 +176,12 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
               prefixText?.length > 0 && (
                 <TextInput.Affix
                   text={prefixText}
-                  textStyle={{
-                    fontSize: 18,
-                    color: colors.zonoWhite.color,
-                    paddingHorizontal: wp(1),
-                  }}
+                  textStyle={[
+                    styles.inputFontStyle,
+                    {
+                      paddingRight: wp(1),
+                    },
+                  ]}
                 />
               )
             }
@@ -244,4 +241,5 @@ const styles = StyleSheet.create({
   boxStyle: {
     borderColor: colors.containerColor.color,
   },
+  labelStyle: { color: colors.labelColor.grey, fontSize: 14 },
 });
