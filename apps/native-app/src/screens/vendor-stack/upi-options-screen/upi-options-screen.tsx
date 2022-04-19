@@ -1,33 +1,34 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
-import React, { useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { ScrollView } from 'react-native-gesture-handler';
 import {
   PaymentErrorBottomSheetModal,
   UpiOptions,
 } from '@zonofi/payment-stack';
-import { PaymentErrorBottomSheetModalRef } from '@zonofi/helpers';
+import { PaymentErrorBottomSheetModalRef, ROUTES } from '@zonofi/helpers';
+import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const UpiOptionsScreen: React.FC<
   VendorStackNavProps<'UpiOptionsScreen'>
 > = ({ navigation }) => {
-  const bottomSheetModalRef = useRef<PaymentErrorBottomSheetModalRef>(null);
 
-  React.useEffect(() => {
-    bottomSheetModalRef.current?.showBottomSheetModal();
-  }, []);
-
+  const navigateToPaymentSuccessScreen = (orderId: string) => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.PAYMENT_SUCCESS_SCREEN,
+      params: {
+        orderId: orderId,
+      },
+    });
+  };
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <ScrollView>
-        <UpiOptions />
+        <UpiOptions navigateToPaymentSuccessScreen={(orderId) =>
+            navigateToPaymentSuccessScreen(orderId)
+          }/>
       </ScrollView>
-      <PaymentErrorBottomSheetModal
-        ref={bottomSheetModalRef}
-        onChangeMethodPress={() => {}}
-        onTryAgainPress={() => {}}
-        snapPoints={['50%']}
-      />
+     
     </LinearBackgroundWrapper>
   );
 };

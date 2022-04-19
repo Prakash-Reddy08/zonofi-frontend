@@ -4,6 +4,7 @@ export const ROUTES = {
   ONBOARDINGSTACK: 'OnBoardingStack',
   PROFILESTACK: 'ProfileStack',
   VENDORSTACK:"VendorStack",
+  BANKLINKAGESTACK : "BankAccountLinkageStack",
   SPLASH_SCREEN: 'SplashScreen',
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',

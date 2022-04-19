@@ -33,7 +33,9 @@ export const InvoiceScreen: React.FC = () => {
           canUpdatePayment={false}
         />
         <View style={styles.buttonStyle}>
-          <PayNowButton triggerNavigation={navigateToPaymentScreen} />
+          <PayNowButton
+            triggerNavigation={navigateToPaymentScreen}
+          />
         </View>
       </ScrollView>
     </LinearBackgroundWrapper>
