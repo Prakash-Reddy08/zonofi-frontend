@@ -21,6 +21,7 @@ import {
   store,
   useLazyGetPaymentQuery,
 } from '@zonofi/store';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 
@@ -62,17 +63,18 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         // need to restrict this after certain time
         getPayment(paymentId);
       } else if (
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) {
-          navigateToPaymentScreen && navigateToPaymentScreen();
+       (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) 
+        && !_.isUndefined(navigateToPaymentScreen)) {
+          navigateToPaymentScreen();
       }
       else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
         setPaymentResponse(getPaymentResponse?.data);
         setCanViewPayment(true);
       }
       else {
-        //some Error
-        navigateToPaymentScreen && navigateToPaymentScreen();
+        if(!_.isUndefined(navigateToPaymentScreen))
+          navigateToPaymentScreen && navigateToPaymentScreen();
       }
 
     }

@@ -67,7 +67,7 @@ const AppNavigator = () => {
       />
 
       <Stack.Screen
-        name={ROUTES.BANKSTACK}
+        name={ROUTES.BANKLINKAGESTACK}
         component={BankAccountLinkageStack}
         options={{ headerShown: false }}
       />

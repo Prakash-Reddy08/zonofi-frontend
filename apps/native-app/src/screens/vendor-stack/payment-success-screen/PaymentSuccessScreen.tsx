@@ -53,8 +53,8 @@ export const PaymentSuccessScreen: React.FC<
   VendorStackNavProps<'PaymentSuccessScreen'>
 > = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
-  const NavigateToAddBankUPIScreen = () => {
-    navigation.navigate(ROUTES.BANKSTACK ,{
+  const navigateToAddBankUPIScreen = () => {
+    navigation.navigate(ROUTES.BANKLINKAGESTACK ,{
       screen: ROUTES.ADD_BANK_DETAILS_SCREEN,
     });
   };
@@ -71,7 +71,7 @@ export const PaymentSuccessScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <PaymentSuccessCard paymentId={route.params.orderId} />
-        <AddBankAccountCard navigateToAddBankAccount={NavigateToAddBankUPIScreen} />
+        <AddBankAccountCard navigateToAddBankAccount={navigateToAddBankUPIScreen} />
         <DownloadCard />
         <TripCard />
       </ScrollView>

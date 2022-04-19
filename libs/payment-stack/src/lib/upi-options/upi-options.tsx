@@ -50,19 +50,19 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   navigateToPaymentSuccessScreen
 }) => {
   const [upiData, setUpiData] = useState<UPI[]>([]);
-  const [appId, setAppId] = useState('');
-  const [mode, setMode] = useState('');
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
-  const [orderId, setOrderId] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const customerInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] = useLazyGetWorkSpaceDetailsByIdQuery();
   const [retry, setRetry] = useState(false);
   const bottomSheetModalRef = useRef<PaymentErrorBottomSheetModalRef>(null);
   const [isVisible, setIsVisible] = useState(false);
-  const [paymentMode, setPaymentMode] = useState('');
-
-
+  const [appPaymentState, setAppPaymentState] = useState({
+    appId: '',
+    mode: '',
+    orderId: '',
+    paymentMode: ''
+  })
   interface PaymentResponse {
     paymentMode: string;
     orderId: string;
@@ -105,11 +105,12 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
 
   useEffect(() => {
     if (createPaymentResponse.isSuccess && !_.isUndefined(createPaymentResponse?.data)) {
-      setOrderId(createPaymentResponse.data.order.id);
+      setAppPaymentState(appPaymentState => ({...appPaymentState, orderId : createPaymentResponse.data.order.id}));
+
       _startPayment(
         createPaymentResponse?.data,
-        mode,
-        appId,
+        appPaymentState.mode,
+        appPaymentState.appId,
         'Test',
         responseHandler
       );
@@ -135,23 +136,21 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     checkout.set('customerEmail', paymentResponse.customer.email);
     checkout.set('notifyUrl', paymentResponse.notifyUrl);
     checkout.set('hideOrderId', 'true');
-    checkout.set('color1', '#6002EE');
-    checkout.set('color2', '#ffff1f');
 
     if (mode === 'UPI') {
-      if (appId != null) {
-        checkout.set('appName', appId);
+      if (appPaymentState.appId != null) {
+        checkout.set('appName', appPaymentState.appId);
       }
       RNPgReactNativeSdk.startPaymentUPI(checkout, env, responseHandler);
     } else {
-      checkout.set('paymentModes', paymentMode);
+      checkout.set('paymentModes', appPaymentState.paymentMode);
       RNPgReactNativeSdk.startPaymentWEB(checkout, env, responseHandler);
     }
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
     setIsVisible(true);
-    upiId && setAppId(upiId);
-    setMode(mode);
+    upiId && setAppPaymentState(appPaymentState => ({...appPaymentState, appId : upiId}));
+    setAppPaymentState(appPaymentState => ({...appPaymentState,mode : mode}))
     if (customerInviteData && customerInviteData?.buyer) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
@@ -252,9 +251,8 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
               <TouchableOpacity
                 key={index}
                 onPress={() => {
-                  setPaymentMode(item.paymentMode)
+                  setAppPaymentState(appPaymentState => ({...appPaymentState, paymentMode : item.paymentMode}))
                   _startCheckOut('WEB', undefined)
-
                 }
                 }
                 style={{
@@ -273,7 +271,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       <PaymentErrorBottomSheetModal
         ref={bottomSheetModalRef}
         onChangeMethodPress={() => { }}
-        onTryAgainPress={() => { _startCheckOut(mode, appId) }}
+        onTryAgainPress={() => { _startCheckOut(appPaymentState.mode, appPaymentState.appId) }}
         snapPoints={['50%']}
       />
       <LoadingComponent isVisible={isVisible} text={Strings.PROCESSING_PAYMENT} />
