@@ -38,9 +38,8 @@ export interface UPI {
   id: string;
 }
 
-export const UpiOptions: React.FC = ({
-}) => {
-  const [upiData, setupiData] = useState<UPI[]>([]);
+export const UpiOptions: React.FC = ({}) => {
+  const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [appId, setappId] = useState('');
   const [mode, setmode] = useState('');
   const [createPayment, createPaymentesponse] = useCreatePaymentMutation();
@@ -127,15 +126,21 @@ export const UpiOptions: React.FC = ({
     RNPgReactNativeSdk.getUPIApps()
       .then((result) => {
         const upiAppsData = JSON.parse(result);
-        const upiArray: UPI[] = [];
+        const upi: [UPI[]] = [[]];
+        let upiArray: UPI[] = [];
         upiAppsData?.map((item: UPI) => {
           upiArray.push({
             id: item.id,
             displayName: item.displayName,
             icon: RNPgReactNativeSdk.getIconString(item.icon),
           });
+          if (upiArray.length === 4) {
+            upi.push(upiArray);
+            upiArray = [];
+          }
         });
-        setupiData(upiArray);
+        upi.push(upiArray);
+        setupiData(upi);
       })
       .catch((error) => {});
   }, []);
@@ -169,34 +174,43 @@ export const UpiOptions: React.FC = ({
           {Strings.UPI.toLocaleUpperCase()}
         </Text>
         <ZCard style={styles.upiCardStyle}>
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-          >
-            {upiData?.map((item, index) => {
-              return (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => {
-                    _startCheckOut('UPI', item.id);
-                  }}
-                  style={{
-                    flexDirection: 'column',
-                    alignContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Image
-                    source={{ uri: item?.icon }}
-                    style={{ height: 40, width: 40 }}
-                  />
-
-                  <Text style={styles.upiOptionTextStyle}>
-                    {item.displayName}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          {upiData?.map((upi, index) => {
+            return (
+              <View
+                key={index}
+                style={{
+                  flexDirection: 'row',
+                }}
+              >
+                {upi?.map((item, index) => {
+                  return (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => {
+                        _startCheckOut('UPI', item.id);
+                      }}
+                      style={{
+                        flexDirection: 'column',
+                        alignContent: 'space-between',
+                        paddingBottom: wp('2%'),
+                        paddingHorizontal: wp('2%'),
+                      }}
+                    >
+                      <View style={styles.iconsView}>
+                        <Image
+                          source={{ uri: item?.icon }}
+                          style={{ height: 40, width: 40 }}
+                        />
+                        <Text style={styles.upiOptionTextStyle}>
+                          {item.displayName}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            );
+          })}
         </ZCard>
         <Text style={styles.sectionStyle}>
           {Strings.OTHERS.toLocaleUpperCase()}
@@ -287,4 +301,5 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingLeft: wp('6%'),
   },
+  iconsView: { alignItems: 'center', width: wp('15%') },
 });
