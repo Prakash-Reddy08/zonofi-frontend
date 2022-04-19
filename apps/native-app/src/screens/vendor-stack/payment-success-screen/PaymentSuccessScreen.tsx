@@ -1,47 +1,9 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
-// import React from "react";
-// import { Text, TouchableOpacity, View } from "react-native";
-
-// export const PaymentSuccessScreen:React.FC<VendorStackNavProps<'PaymentSuccessScreen'>> = ({navigation}) => {
-//     return (
-//         <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
-//       <TouchableOpacity onPress={() => {
-
-//      }}><Text>PaymentSuccessScreen</Text></TouchableOpacity>
-//     </View>
-//     )
-// }
-
-import React, { useEffect, useState } from 'react';
-import {
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  useWindowDimensions,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { persistor, store } from '@zonofi/store';
-import {
-  Button,
-  ButtonVariants,
-  colors,
-  fontConfig,
-  ZonoLogo,
-} from '@zonofi/design-system';
-import {
-  CardVariant,
-  OutstandingPaymentCard,
-  InvoiceCard,
-} from '@zonofi/vendor-stack';
+import React from 'react';
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
+import { colors } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   AddBankAccountCard,
   DownloadCard,
@@ -64,8 +26,13 @@ export const PaymentSuccessScreen: React.FC<
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <PaymentSuccessCard />
-        <AddBankAccountCard />
+        <PaymentSuccessCard
+          paymentId={''}
+          navigateToPaymentScreen={() => void {}}
+        />
+        <AddBankAccountCard
+          navigateToAddBankAccount={(option: string) => void {}}
+        />
         <DownloadCard />
         <TripCard />
       </ScrollView>
@@ -76,6 +43,6 @@ export const PaymentSuccessScreen: React.FC<
 const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
-    marginBottom:hp('12%')
+    marginBottom: hp('12%'),
   },
 });

@@ -50,12 +50,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
-        <ShimmerPlaceHolder
+        {/* <ShimmerPlaceHolder
           visible={canViewVendorInvoiceData}
           shimmerStyle={styles.companyShimmerStyle}
-        >
-          <GradientText text={custInviteData?.seller?.name} />
-        </ShimmerPlaceHolder>
+        > */}
+        <GradientText text={custInviteData?.seller?.name} />
+        {/* </ShimmerPlaceHolder> */}
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
@@ -93,6 +93,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
                 shimmerStyle={styles.amountinputShimmerStyle}
               >
                 <Text style={[styles.valueFontStyle, styles.valueColors]}>
+                  {Strings.RUPEE_SIGN}
                   {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
                 </Text>
               </ShimmerPlaceHolder>

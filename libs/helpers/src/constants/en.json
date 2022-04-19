@@ -113,5 +113,6 @@
   "CONFIRM_OTP": "Confirm OTP",
   "CLICK_HERE": "Click here",
   "CHANGE_NUMBER": "To change number, ",
-  "ADD_VENDOR": "+ Add Vendor"
+  "ADD_VENDOR": "+ Add Vendor",
+  "VIEW_RECEIPT": "click the below link to view receipt"
 }
