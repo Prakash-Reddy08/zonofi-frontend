@@ -26,12 +26,7 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 import { isWeb } from '@zonofi/helpers';
@@ -69,8 +64,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const dispatch = useDispatch();
   const custInviteData = getCustomerInvite(store.getState());
 
-
-
   useEffect(() => {
     if (otpCode) {
       setCode(otpCode);
@@ -100,10 +93,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             setOpenToast(true);
           }
         } else {
-          isWeb()
-            && userData.data.workspace
-            && dispatch(updateBuyerWorkSpaceId(userData.data.workspace?.id));
-          navigateToVendorInvoiceListOrHomeScreen && navigateToVendorInvoiceListOrHomeScreen();
+          isWeb() &&
+            userData.data.workspace &&
+            dispatch(updateBuyerWorkSpaceId(userData.data.workspace?.id));
+          navigateToVendorInvoiceListOrHomeScreen &&
+            navigateToVendorInvoiceListOrHomeScreen();
         }
       } else if (userData.isError) {
         //@ts-ignore
@@ -203,21 +197,23 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.codeSentTextStyle}>
             {Strings.WE_SENT_CODE_ON}
           </Text>
+          <Text style={styles.mobileNumberTextStyle}>
+            {`+91 ${mobileNumber}`}
+          </Text>
           <View style={styles.mobileNumberContainer}>
-            <Text style={styles.mobileNumberTextStyle}>
-              {`+91 ${mobileNumber}`}
+            <Text style={styles.changeNumberStyle}>
+              {Strings.CHANGE_NUMBER}
             </Text>
-            {
-              custInviteData && custInviteData.inviteId ?
-              <Button
-                variant="color_filled_action"
-                text="EDIT"
+            {custInviteData && custInviteData.inviteId ? (
+              <Text
                 onPress={() => {
                   navigateToMobileNumberChangeScreen();
                 }}
-                style={styles.editButton}
-              />
-            : null}
+                style={styles.clickHereStyle}
+              >
+                {Strings.CLICK_HERE}
+              </Text>
+            ) : null}
           </View>
         </View>
         <View style={styles.otpContainer}>
@@ -282,22 +278,19 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
       </View>
       <View style={styles.buttonContainer}>
         <Button
-          text={
-            Strings.CONTINUE[0].toLocaleUpperCase() +
-            Strings.CONTINUE.slice(1).toLocaleLowerCase()
-          }
+          text={Strings.CONFIRM_OTP}
           style={styles.continueButton}
           variant={ButtonVariants.gradient_filled_action}
           gradientColors={
             !isOTPInputEmpty && isValid
               ? [
-                colors.teritiaryButtonBackgroundColor.firstcolor,
-                colors.teritiaryButtonBackgroundColor.secondcolor,
-              ]
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
               : [
-                colors.blackLinearGradient.firstcolor,
-                colors.blackLinearGradient.secondcolor,
-              ]
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
           }
           onPress={() => {
             if (mobileNumber)
@@ -334,23 +327,29 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontSize: 14,
-    marginBottom: 6,
+    marginBottom: hp('1%'),
   },
-  mobileNumberContainer: { flexDirection: 'row', alignSelf: 'flex-start' },
+  mobileNumberContainer: {
+    flexDirection: 'row',
+    alignSelf: 'flex-start',
+    marginTop: hp('1%'),
+  },
   mobileNumberTextStyle: {
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontSize: 20,
-    marginRight: 6,
   },
-  editButton: {
-    lineHeight: hp('1'),
-    paddingVertical: 5,
-    paddingHorizontal: 9,
-    backgroundColor: colors.buttoncolor.green,
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
+  changeNumberStyle: {
+    fontSize: 12,
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+  },
+  clickHereStyle: {
+    color: colors.buttoncolor.green,
+    fontSize: 12,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
   },
   otpContainer: {
     flexDirection: 'column',
@@ -362,10 +361,6 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontSize: 14,
-  },
-  otpInputContainer: {
-    height: hp('10%'),
-    paddingHorizontal: wp('10%'),
   },
   otpInputBoxes: {
     borderRadius: 10,
@@ -408,6 +403,7 @@ const styles = StyleSheet.create({
     marginVertical: hp(1),
     width: wp('90%'),
     alignItems: 'center',
+    marginBottom: hp('10%'),
   },
   root: { flex: 1, padding: 20 },
   title: { textAlign: 'center', fontSize: 30 },
