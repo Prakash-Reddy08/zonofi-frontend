@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/alt-text */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -12,7 +12,9 @@ import {
   store,
   getPaymentState,
   PaymentDetails,
+  getPayentDetails,
 } from '@zonofi/store';
+import _ from 'lodash';
 import {
   GradientText,
   colors as designColors,
@@ -20,17 +22,23 @@ import {
   colors,
   ZCard,
   SVGS,
+  Blur,
+  LoadingComponent,
 } from '@zonofi/design-system';
-import { Strings, isWeb } from '@zonofi/helpers';
+import { Strings, isWeb, PaymentErrorBottomSheetModalRef } from '@zonofi/helpers';
 
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
+import { PaymentErrorBottomSheetModal } from '@zonofi/payment-stack';
+import { useSelector } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface UpiOptionsProps {}
+export interface UpiOptionsProps {
+  navigateToPaymentSuccessScreen: (orderId: string) => void
+}
 
 export interface UPI {
   displayName: string;
@@ -38,47 +46,76 @@ export interface UPI {
   id: string;
 }
 
-export const UpiOptions: React.FC = ({
+export const UpiOptions: React.FC<UpiOptionsProps> = ({
+  navigateToPaymentSuccessScreen
 }) => {
-  const [upiData, setupiData] = useState<UPI[]>([]);
-  const [appId, setappId] = useState('');
-  const [mode, setmode] = useState('');
-  const [createPayment, createPaymentesponse] = useCreatePaymentMutation();
-  const [orderId, setOrderId] = useState('');
+  const [upiData, setUpiData] = useState<UPI[]>([]);
+  const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const custInviteData = getCustomerInvite(store.getState());
-  const [paymentData, SetPaymentData] = useState<PaymentDetails>();
-  const [getWorkSpaceData, workSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
-
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [retry, setRetry] = useState(false);
+  const bottomSheetModalRef = useRef<PaymentErrorBottomSheetModalRef>(null);
+  const [isVisible, setIsVisible] = useState(false);
+  const [appPaymentState, setAppPaymentState] = useState({
+    appId: '',
+    mode: '',
+    orderId: '',
+    paymentMode: ''
+  })
+  interface PaymentResponse {
+    paymentMode: string;
+    orderId: string;
+    txTime: string;
+    referenceId: string;
+    type: string;
+    txMsg: string;
+    signature: string;
+    orderAmount: string;
+    txStatus: string;
+  }
+  enum TxnStatus {
+    CANCELLED = 'CANCELLED',
+    SUCCESS = 'SUCCESS',
+    FAILED = 'FAILED'
+  }
+  enum OtherOptions {
+    NET_BANKING = 'nb',
+    CREDIT_DEBIT = 'cc,dc'
+  }
   useEffect(() => {
-    if (custInviteData.seller?.workspaceId) {
-      getWorkSpaceData(custInviteData.seller.workspaceId);
+    if (customerInviteData.seller?.workspaceId) {
+      getWorkSpaceData(customerInviteData.seller.workspaceId);
     }
-  }, [custInviteData.seller?.workspaceId]);
+  }, [customerInviteData.seller?.workspaceId]);
 
-  useEffect(() => {
-    setTimeout(() => {
-      SetPaymentData(getPaymentState(store.getState())?.paymentDetails);
-    }, 1000);
-  }, []);
+  //@ts-ignore
+  const paymentData = useSelector((state) => getPayentDetails(state));
 
   const responseHandler = (result: any) => {
-    if (result) getPayment(orderId);
+    const paymentResponse: PaymentResponse = JSON.parse(result);
+    if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
+      setIsVisible(false);
+      bottomSheetModalRef.current?.showBottomSheetModal();
+    }
+    else {
+      navigateToPaymentSuccessScreen(paymentResponse.orderId);
+    }
   };
 
   useEffect(() => {
-    if (createPaymentesponse.isSuccess && createPaymentesponse?.data) {
-      setOrderId(createPaymentesponse!.data!.order!.id);
+    if (createPaymentResponse.isSuccess && !_.isUndefined(createPaymentResponse?.data)) {
+      setAppPaymentState(appPaymentState => ({...appPaymentState, orderId : createPaymentResponse.data.order.id}));
+
       _startPayment(
-        createPaymentesponse?.data!,
-        mode,
-        appId,
+        createPaymentResponse?.data,
+        appPaymentState.mode,
+        appPaymentState.appId,
         'Test',
         responseHandler
       );
     }
-  }, [createPaymentesponse]);
+  }, [createPaymentResponse]);
 
   const _startPayment = (
     paymentResponse: CreatePaymentResponse,
@@ -99,26 +136,26 @@ export const UpiOptions: React.FC = ({
     checkout.set('customerEmail', paymentResponse.customer.email);
     checkout.set('notifyUrl', paymentResponse.notifyUrl);
     checkout.set('hideOrderId', 'true');
-    checkout.set('color1', '#6002EE');
-    checkout.set('color2', '#ffff1f');
+
     if (mode === 'UPI') {
-      if (appId != null) {
-        checkout.set('appName', appId);
+      if (appPaymentState.appId != null) {
+        checkout.set('appName', appPaymentState.appId);
       }
       RNPgReactNativeSdk.startPaymentUPI(checkout, env, responseHandler);
     } else {
+      checkout.set('paymentModes', appPaymentState.paymentMode);
       RNPgReactNativeSdk.startPaymentWEB(checkout, env, responseHandler);
     }
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
-    setappId(upiId!);
-    setmode(mode);
-    const data = getPaymentState(store.getState())?.paymentDetails;
-    if (custInviteData && custInviteData?.buyer) {
+    setIsVisible(true);
+    upiId && setAppPaymentState(appPaymentState => ({...appPaymentState, appId : upiId}));
+    setAppPaymentState(appPaymentState => ({...appPaymentState,mode : mode}))
+    if (customerInviteData && customerInviteData?.buyer) {
       createPayment({
-        sellerWorkspaceId: custInviteData?.seller?.workspaceId,
-        inviteId: custInviteData?.inviteId,
-        amountPaid: data?.amountToPay,
+        sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+        inviteId: customerInviteData?.inviteId,
+        amountPaid: 1,
         currencyCode: 'INR',
       });
     }
@@ -135,9 +172,9 @@ export const UpiOptions: React.FC = ({
             icon: RNPgReactNativeSdk.getIconString(item.icon),
           });
         });
-        setupiData(upiArray);
+        setUpiData(upiArray);
       })
-      .catch((error) => {});
+      .catch((error) => { });
   }, []);
 
   const others = [
@@ -145,11 +182,13 @@ export const UpiOptions: React.FC = ({
       icon: isWeb() ? <img src={SVGS.CreditCard} /> : <SVGS.CreditCard />,
       title: 'CREDIT AND DEBIT CARDS',
       onPress: () => console.log('CREDIT AND DEBIT CARDS'),
+      paymentMode: OtherOptions.CREDIT_DEBIT
     },
     {
       icon: isWeb() ? <img src={SVGS.Internet} /> : <SVGS.Internet />,
       title: 'NET BANKING',
       onPress: () => console.log('NET BANKING'),
+      paymentMode: OtherOptions.NET_BANKING
     },
   ];
   return (
@@ -164,49 +203,58 @@ export const UpiOptions: React.FC = ({
           {paymentData?.amountToPay}
         </Text>
       </View>
-      <ZCard style={styles.outerCardStyle}>
-        <Text style={styles.sectionStyle}>
-          {Strings.UPI.toLocaleUpperCase()}
-        </Text>
-        <ZCard style={styles.upiCardStyle}>
-          <View
-            style={{ flexDirection: 'row', justifyContent: 'space-between' }}
-          >
-            {upiData?.map((item, index) => {
-              return (
-                <TouchableOpacity
-                  key={index}
-                  onPress={() => {
-                    _startCheckOut('UPI', item.id);
-                  }}
-                  style={{
-                    flexDirection: 'column',
-                    alignContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Image
-                    source={{ uri: item?.icon }}
-                    style={{ height: 40, width: 40 }}
-                  />
 
-                  <Text style={styles.upiOptionTextStyle}>
-                    {item.displayName}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </ZCard>
+      <ZCard style={styles.outerCardStyle}>
+        {upiData.length > 0 &&
+          <Text style={styles.sectionStyle}>
+            {Strings.UPI.toLocaleUpperCase()}
+          </Text>
+        }
+        {upiData.length > 0 &&
+          <ZCard style={styles.upiCardStyle}>
+            <View
+              style={{ flexDirection: 'row', justifyContent: 'space-between' }}
+            >
+              {upiData?.map((item, index) => {
+                return (
+                  <TouchableOpacity
+                    key={index}
+                    onPress={() => {
+                      _startCheckOut('UPI', item.id);
+                    }}
+                    style={{
+                      flexDirection: 'column',
+                      alignContent: 'space-between',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Image
+                      source={{ uri: item?.icon }}
+                      style={{ height: 40, width: 40 }}
+                    />
+
+                    <Text style={styles.upiOptionTextStyle}>
+                      {item.displayName}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </ZCard>
+        }
         <Text style={styles.sectionStyle}>
-          {Strings.OTHERS.toLocaleUpperCase()}
+          {upiData?.length > 0 ? Strings.OTHERS.toLocaleUpperCase() : Strings.PAYMENT_OPTIONS.toLocaleUpperCase()}
         </Text>
         <ZCard style={styles.optionCardStyle}>
           {others.map((item, index) => {
             return (
               <TouchableOpacity
                 key={index}
-                onPress={() => _startCheckOut('WEB', undefined)}
+                onPress={() => {
+                  setAppPaymentState(appPaymentState => ({...appPaymentState, paymentMode : item.paymentMode}))
+                  _startCheckOut('WEB', undefined)
+                }
+                }
                 style={{
                   flexDirection: 'row',
                   alignContent: 'center',
@@ -220,7 +268,15 @@ export const UpiOptions: React.FC = ({
           })}
         </ZCard>
       </ZCard>
+      <PaymentErrorBottomSheetModal
+        ref={bottomSheetModalRef}
+        onChangeMethodPress={() => { }}
+        onTryAgainPress={() => { _startCheckOut(appPaymentState.mode, appPaymentState.appId) }}
+        snapPoints={['50%']}
+      />
+      <LoadingComponent isVisible={isVisible} text={Strings.PROCESSING_PAYMENT} />
     </View>
+
   );
 };
 
@@ -288,3 +344,5 @@ const styles = StyleSheet.create({
     paddingLeft: wp('6%'),
   },
 });
+
+

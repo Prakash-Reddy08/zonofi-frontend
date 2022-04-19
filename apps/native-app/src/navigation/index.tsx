@@ -11,6 +11,7 @@ import { OnboardingStack } from './onboarding-stack';
 import { ConnectingAccountScreen, InvoiceScreen } from '../screens';
 import { VendorStack } from './vendor-stack';
 import { ProfileStack } from './profile-stack';
+import { BankAccountLinkageStack } from './back-account-linkage-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -57,10 +58,16 @@ const AppNavigator = () => {
         component={ProfileStack}
         options={{ headerShown: false }}
       />
-      
+
       <Stack.Screen
         name={ROUTES.VENDORSTACK}
         component={VendorStack}
+        options={{ headerShown: false }}
+      />
+
+      <Stack.Screen
+        name={ROUTES.BANKLINKAGESTACK}
+        component={BankAccountLinkageStack}
         options={{ headerShown: false }}
       />
     </>

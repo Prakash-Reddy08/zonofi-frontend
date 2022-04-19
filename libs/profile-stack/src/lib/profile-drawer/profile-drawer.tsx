@@ -5,7 +5,6 @@ import {
   DrawerItem,
   DrawerItemList,
 } from '@react-navigation/drawer';
-
 import { View, Text, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
 import {
@@ -15,7 +14,7 @@ import {
   LinearBackgroundWrapper,
   SVGS,
 } from '@zonofi/design-system';
-import { logOut } from '@zonofi/store';
+import { logOut, useGetZonoCoinsQuery } from '@zonofi/store';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
 
@@ -24,12 +23,12 @@ export interface ProfileDrawerProps {}
 
 export const ProfileDrawer: React.FC<DrawerContentComponentProps> = (props) => {
   const dispatch = useDispatch();
-  const DUMMY_AMOUNT = '12,000';
+  const { data } = useGetZonoCoinsQuery();
   return (
     <LinearBackgroundWrapper style={styles.flex}>
       <View style={styles.container}>
         <Text style={styles.headerText}>{Strings.ZCOIN_BALANCE}</Text>
-        <GradientText text={DUMMY_AMOUNT} textStyle={styles.amount} />
+        <GradientText text={data?.coins.toString()} textStyle={styles.amount} />
       </View>
       <DrawerContentScrollView {...props}>
         <DrawerItemList {...props} />

@@ -1,9 +1,9 @@
 import { colors, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import { getUserData, store } from '@zonofi/store';
+import { getUserData, store, useGetZonoCoinsQuery } from '@zonofi/store';
 import React from 'react';
 
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
@@ -13,7 +13,7 @@ export interface ProfileHeaderProps {
 
 export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ navigation }) => {
   const userName = getUserData(store.getState()).firstName;
-  const DUMMY_AMMOUNT = 5000;
+  const { data } = useGetZonoCoinsQuery();
   return (
     <LinearGradient
       colors={[
@@ -34,7 +34,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ navigation }) => {
       <Text style={styles.zonofi}>{Strings.ZONOFI.toLocaleUpperCase()}</Text>
       <TouchableOpacity style={styles.walletAmount}>
         <SVGS.ZonoCoin height={15} width={15} />
-        <Text style={styles.fontStyle}>{DUMMY_AMMOUNT}</Text>
+        <Text style={styles.fontStyle}>{data?.coins}</Text>
       </TouchableOpacity>
     </LinearGradient>
   );
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     alignSelf: 'center',
-    paddingLeft: 10,
+    paddingLeft: 5,
   },
   container: {
     flexDirection: 'row',

@@ -24,16 +24,16 @@ export const InvoiceScreen: React.FC = () => {
 
   return (
     <LinearBackgroundWrapper>
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-      >
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View>
           <InvoiceCard invoiceId={invoiceId} />
         </View>
-        <OutstandingPaymentCard variant={CardVariant.without_overdue} canUpdatePayment ={false} />
+        <OutstandingPaymentCard
+          variant={CardVariant.without_overdue}
+          canUpdatePayment={false}
+        />
         <View style={styles.buttonStyle}>
           <PayNowButton
-            textStyle={styles.buttonTextStyle}
             triggerNavigation={navigateToPaymentScreen}
           />
         </View>
@@ -53,8 +53,5 @@ const styles = StyleSheet.create({
     marginTop: hp('25%'),
     width: wp('90%'),
     alignSelf: 'center',
-  },
-  buttonTextStyle: {
-    fontSize: 18,
   },
 });

@@ -78,7 +78,7 @@
   "HOME": "Home",
   "VENDORS": "Vendors",
   "REWARDS": "Rewards",
-  "FETCHING_YOUR_ACCOUNT": "Fetching your account...",
+  "FETCHING_YOUR_ACCOUNT": "Verifying your account...",
   "DISTRIBUTOR_PAYMENTS": "Simple and fast distributor payments",
   "ADD_DISTRIBUTORS": "Start by adding distributors to your list",
   "GET_COINS_ON_TASK_COMPLETION": "Get zcoins on completing tasks",
@@ -93,6 +93,7 @@
   "PAYMENT": "Payment",
   "UPI": "UPI",
   "OTHERS" : "Others",
+  "PAYMENT_OPTIONS" : "Payment Options",
   "ZCOIN_BALANCE": "ZCOIN BALANCE",
   "LOG_OUT": "Logout",
   "ZCOIN_LEDGER": "Zcoin Ledger",
@@ -109,5 +110,6 @@
   "TRY_AGAIN": "Try Again",
   "CHANGE_METHOD": "Change Method",
   "TRANSACTION_INTERUPPTED_DESCRP":"It seems like we've lost touch. Your payment was dropped during the journey and couldn't be completed",
-  "CASHBACK_ON_PAYMENT": "Cashback on payment"
+  "CASHBACK_ON_PAYMENT": "Cashback on payment",
+  "PROCESSING_PAYMENT" : "Processing Payment..."
 }
