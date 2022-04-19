@@ -1,3 +1,4 @@
+export * from './lib/add-vendor-button/add-vendor-button';
 export * from './lib/vendor-info-card/vendor-info-card';
 export * from './lib/invoice-list/invoice-list';
 export * from './lib/invoice-list-card/invoice-list-card';

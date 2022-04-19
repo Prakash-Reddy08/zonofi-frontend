@@ -112,5 +112,6 @@
   "CASHBACK_ON_PAYMENT": "Cashback on payment",
   "CONFIRM_OTP": "Confirm OTP",
   "CLICK_HERE": "Click here",
-  "CHANGE_NUMBER": "To change number, "
+  "CHANGE_NUMBER": "To change number, ",
+  "ADD_VENDOR": "+ Add Vendor"
 }

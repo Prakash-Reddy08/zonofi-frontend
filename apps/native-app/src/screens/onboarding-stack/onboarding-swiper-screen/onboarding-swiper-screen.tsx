@@ -1,21 +1,13 @@
 import { OnboardingStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { View } from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { ROUTES, Strings } from '@zonofi/helpers';
-import {
-  LinearBackgroundWrapper,
-  PNGS,
-  SVGS,
-  Button,
-  ButtonVariants,
-  colors,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper, SVGS } from '@zonofi/design-system';
 import { OnboardingSwiper } from '@zonofi/onboarding-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { ScrollView } from 'react-native-gesture-handler';
 
 const OnboardingSlideList = [
   {

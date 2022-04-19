@@ -1,15 +1,17 @@
 import { GradientText, LoadingComponent } from '@zonofi/design-system';
 import { Item, useGetRewardCatalogueQuery } from '@zonofi/store';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import GiftCard, { GiftCardVarients } from '../gift-card/gift-card';
 
 /* eslint-disable-next-line */
-export interface GiftsProps {}
+export interface GiftsProps {
+  homeScreen?: boolean;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const Gifts: React.FC<GiftsProps> = ({}) => {
+export const Gifts: React.FC<GiftsProps> = ({ homeScreen = false }) => {
   const { data, isLoading } = useGetRewardCatalogueQuery();
   const getVariant = (variant: number) => {
     switch (variant) {
@@ -22,8 +24,8 @@ export const Gifts: React.FC<GiftsProps> = ({}) => {
     }
   };
   return (
-    <View style={{ marginBottom: hp(15) }}>
-      <GradientText text={'Unlock Special Gifts'} />
+    <View style={styles.container}>
+      {!homeScreen && <GradientText text={'Unlock Special Gifts'} />}
       {data?.items.map((item: Item, index) => {
         return (
           <GiftCard
@@ -39,3 +41,7 @@ export const Gifts: React.FC<GiftsProps> = ({}) => {
 };
 
 export default Gifts;
+
+const styles = StyleSheet.create({
+  container: { marginBottom: hp(20) },
+});

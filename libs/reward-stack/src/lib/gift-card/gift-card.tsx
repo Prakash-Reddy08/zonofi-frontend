@@ -43,8 +43,8 @@ export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
           <View style={styles.logoStyle}>
             <SvgAsset
               SVGComponent={SVGS.ZonoFiSmallLogo}
-              height={32}
-              width={64}
+              height={50}
+              width={100}
             />
           </View>
           <View style={styles.containerSimple}>
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp(1),
     marginTop: hp(2),
   },
-  logoStyle: { alignItems: 'flex-end', marginHorizontal: wp(3) },
+  logoStyle: { alignItems: 'flex-end' },
   containerSimple: { alignItems: 'center' },
   imageStyle: { height: hp(25), width: wp(50) },
   nameStyleSimple: {
