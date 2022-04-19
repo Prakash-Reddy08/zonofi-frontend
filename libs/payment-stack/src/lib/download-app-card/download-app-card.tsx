@@ -23,20 +23,22 @@ export const DownloadCard: React.FC<DownloadCardProps> = ({}) => {
   return (
     <ZCard style={styles.cardStyle}>
       <View style={styles.outspacingStyle}>
-        <Text style={styles.cashStyle}>
-          {/* <View style={styles.coinAlignmentStyle}> */}
-          {isWeb() ? (
-            <img
-              src={SVGS.ZonoCoin}
-              height={30}
-              style={{ marginRight: hp('0.3') }}
-            />
-          ) : (
-            <SVGS.ZonoCoin />
-          )}
-          500
-          {/* </View> */}
-        </Text>
+        <View style={styles.coinAlignmentStyle}>
+          <Text style={styles.cashStyle}>
+            {isWeb() ? (
+              <img
+                src={SVGS.ZonoCoin}
+                height={30}
+                style={{ marginRight: wp('0.3') }}
+              />
+            ) : (
+              <View style={styles.coinStyle}>
+                <SVGS.ZonoCoin height={30} width={30} />
+              </View>
+            )}
+            500
+          </Text>
+        </View>
         <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
       </View>
       <View style={styles.spacingStyle}>
@@ -75,6 +77,7 @@ const styles = StyleSheet.create({
     color: colors.downloadCardColor.cashColor,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    lineHeight: 36,
   },
   coinsAddedStyle: {
     fontSize: 18,
@@ -100,4 +103,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
   },
+  coinStyle: { paddingRight: wp('1%'), lineHeight: 36, paddingTop: hp('1%') },
 });

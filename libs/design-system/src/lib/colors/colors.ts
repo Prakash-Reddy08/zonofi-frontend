@@ -166,7 +166,7 @@ export const colors = {
     darkerGrey: '#0000004F',
     grey40Opacity: 'rgba(58, 62, 75,0.4)',
     darkgrey70opacity: 'rgba(24, 26, 33, 0.7)',
-    lightBlue: '#A7E0FF'
+    lightBlue: '#A7E0FF',
   },
   zonoBlack: {
     color: '#000000',
@@ -228,5 +228,8 @@ export const colors = {
   },
   rewardLightGrey: {
     color: '#D5CCCC',
+  },
+  linkColor: {
+    color: '#4A7EDA',
   },
 };
