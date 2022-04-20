@@ -168,7 +168,7 @@ export const PaymentForm: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { marginVertical: hp('2%') },
+  container: { marginVertical: hp(2), height: hp(22), width: wp(90) },
   textStyle: {
     fontSize: 13,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,

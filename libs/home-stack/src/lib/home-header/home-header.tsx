@@ -8,7 +8,6 @@ import {
   colors,
   fontConfig,
   Header,
-  HeaderVariants,
   SvgAsset,
   SVGS,
 } from '@zonofi/design-system';
@@ -24,7 +23,6 @@ export const HomeHeader: React.FC<HomeHeaderProps> = ({}) => {
   const { data } = useGetZonoCoinsQuery();
   return (
     <Header
-      variant={HeaderVariants.web}
       title={Strings.ZONOFI}
       headerLeft={
         <>

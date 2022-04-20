@@ -1,20 +1,17 @@
 import {
-  ButtonVariants,
   colors,
   ZCard,
   fontConfig,
-  GradientText,
   SVGS,
-  ShimmerPlaceHolder,
   LoadingComponent,
 } from '@zonofi/design-system';
-import { isWeb, Strings, currencyFormat } from '@zonofi/helpers';
+import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Linking } from 'react-native';
 import {
   getCustomerInvite,
   GetPaymentResponse,
@@ -58,32 +55,39 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
       setIsProcessing(false);
-      if (getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING && paymentId) {
+      if (
+        getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING &&
+        paymentId
+      ) {
         setIsProcessing(true);
         // need to restrict this after certain time
         getPayment(paymentId);
       } else if (
-       (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) 
-        && !_.isUndefined(navigateToPaymentScreen)) {
-          navigateToPaymentScreen();
-      }
-      else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+        (getPaymentResponse.data?.status ===
+          PaymentRequestStatusEnum.CANCELLED ||
+          getPaymentResponse.data?.status ===
+            PaymentRequestStatusEnum.FAILED) &&
+        !_.isUndefined(navigateToPaymentScreen)
+      ) {
+        navigateToPaymentScreen();
+      } else if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
+      ) {
         setPaymentResponse(getPaymentResponse?.data);
         setCanViewPayment(true);
-      }
-      else {
-        if(!_.isUndefined(navigateToPaymentScreen))
+      } else {
+        if (!_.isUndefined(navigateToPaymentScreen))
           navigateToPaymentScreen && navigateToPaymentScreen();
       }
-
     }
-
   }, [getPaymentResponse]);
 
   return (
     <View style={styles.container}>
-      <LoadingComponent isVisible={isProcessing} text={'Validating the payment...'} />
+      <LoadingComponent
+        isVisible={isProcessing}
+        text={'Validating the payment...'}
+      />
       <Text style={styles.textStyle}>{Strings.MAKE_PAYMENT}</Text>
       <ZCard style={styles.cardStyle}>
         <Text style={styles.paidTextStyle}>
@@ -92,17 +96,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <ShimmerPlaceHolder
-                visible={canViewPayment}
-                shimmerStyle={styles.cashShimmerStyle}
-              >
-                <GradientText
-                  text={`${currencyFormat.format(Number(paymentResponse?.amountPaid))}`}
-                >
-                  {currencyFormat.format(Number(paymentResponse?.amountPaid))}
-                </GradientText>
-              </ShimmerPlaceHolder>
-              {/* )} */}
+              <Text style={styles.cashbackstyle}>
+                Cashback {Strings.RUPEE_SIGN} 50 credited to your account
+                xxxx4456.
+              </Text>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -118,14 +115,17 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          <ShimmerPlaceHolder
-            visible={canViewPayment}
-            shimmerStyle={styles.customerShimmerStyle}
+          <Text style={styles.receiptStyle}>{Strings.VIEW_RECEIPT}</Text>
+          <Text
+            onPress={() =>
+              Linking.openURL(
+                'yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj'
+              )
+            }
+            style={styles.linkStyle}
           >
-            <GradientText text={custInviteData?.seller?.name}>
-              {custInviteData?.seller?.name}
-            </GradientText>
-          </ShimmerPlaceHolder>
+            yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj
+          </Text>
         </View>
       </ZCard>
     </View>
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignContent: 'flex-end',
     paddingLeft: wp('4%'),
-    paddingRight:wp('2%')
+    paddingRight: wp('2%'),
   },
   textStyle: {
     marginTop: wp('3%'),
@@ -199,5 +199,24 @@ const styles = StyleSheet.create({
     height: hp('5%'),
     marginBottom: hp(3),
     width: wp('60%'),
+  },
+  cashbackstyle: {
+    fontSize: 14,
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+  },
+  receiptStyle: {
+    fontSize: 14,
+    color: colors.zonoWhite.color,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+  },
+  linkStyle: {
+    fontSize: 12,
+    color: colors.linkColor.color,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    width: wp('73'),
   },
 });

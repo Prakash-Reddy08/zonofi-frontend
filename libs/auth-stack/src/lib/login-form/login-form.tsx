@@ -17,12 +17,10 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
 import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import { Linking } from 'react-native';
-import { getOtp, getUserData, store, useLazySendOtpQuery } from '@zonofi/store';
-import { useSelector, useStore } from 'react-redux';
+import { getOtp, store, useLazySendOtpQuery } from '@zonofi/store';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -45,11 +43,11 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   useEffect(() => {
     if (response) {
-      if(!response.isLoading){
+      if (!response.isLoading) {
         if (response.isSuccess && response.data) {
-          if(response.data.attemptsLeft === 0){
+          if (response.data.attemptsLeft === 0) {
             navigateToOtpLockScreen();
-          }else{
+          } else {
             if (!_.isUndefined(response.data.otp)) {
               if (otp === response.data.otp.toString()) {
                 navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
@@ -58,7 +56,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
               navigateToOtpLockScreen();
             }
           }
-          
         }
       }
     }
@@ -83,23 +80,21 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   return (
     <View style={styles.container}>
-      <View style={styles.buttonContainer}>
+      <View>
         <Text style={styles.primaryTextStyle}>
           {Strings.ENTER_REGISTERTED_MOBILE}
         </Text>
-
         <View style={styles.labelContentStyle}>
           <FloatingLabelInput
             mode="flat"
             label={Strings.MOBILE_NUMBER}
-            prefixText=""
+            prefixText="+91"
             initialValue=""
             outlineColor={colors.zonoWhite.color}
             validationRules={[valueRequired, mobileNumberValidate]}
             mask={{
               mask: MASK_PATTERN,
             }}
-            prefixTextStyle={styles.prefixTextStlye}
             inputStyle={styles.inputTextStyle}
             keyboardType={InputKeyboardType.PHONE}
             maxLength={10}
@@ -123,8 +118,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             />
             <Text style={styles.checkBoxStyling}>
               <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
-              <Text  onPress={() => Linking.openURL('https://www.zonoapp.com/terms-of-use.html')} style={styles.secondaryTextStyle}>
-               
+              <Text
+                onPress={() =>
+                  Linking.openURL('https://www.zonoapp.com/terms-of-use.html')
+                }
+                style={styles.secondaryTextStyle}
+              >
                 {' ' + Strings.TERMS_CONDITION + ' '}
               </Text>
               <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
@@ -132,53 +131,43 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </View>
         </View>
       </View>
-  
-      <Button
-        text={
-          Strings.CONTINUE[0].toLocaleUpperCase() +
-          Strings.CONTINUE.slice(1).toLocaleLowerCase()
-        }
-        variant={ButtonVariants.gradient_filled_action}
-        gradientColors={
-          isValid && checked
-            ? [
-                colors.teritiaryButtonBackgroundColor.firstcolor,
-                colors.teritiaryButtonBackgroundColor.secondcolor,
-              ]
-            : [
-                colors.blackLinearGradient.firstcolor,
-                colors.blackLinearGradient.secondcolor,
-              ]
-        }
-        onPress={() =>
-          isValid &&
-          sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false })
-        }
-        style={{width:wp('90%'),
-        alignItems:'center',
-        alignContent:'center',
-      // marginTop:hp('6%')
-    }}
-      />
+      <View>
+        <Button
+          text={
+            Strings.CONTINUE[0].toLocaleUpperCase() +
+            Strings.CONTINUE.slice(1).toLocaleLowerCase()
+          }
+          variant={ButtonVariants.gradient_filled_action}
+          gradientColors={
+            isValid && checked
+              ? [
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
+              : [
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
+          }
+          onPress={() =>
+            isValid &&
+            sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false })
+          }
+          style={{
+            width: wp('90%'),
+            alignItems: 'center',
+            alignContent: 'center',
+          }}
+        />
+      </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  cardStyle: {
-    margin: wp('1%'),
-    paddingHorizontal: wp('7%'),
-    paddingBottom: hp('7%'),
-    color: colors.containerColor.color,
-  },
   termsConditionContainer: {
     flexDirection: 'row',
   },
-  buttonContainer: {
-    marginBottom: hp('0%'),
-    color: colors.containerColor.color,
-  },
-  prefixTextStlye: { color: colors.zonoWhite.color },
   inputTextStyle: {
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -195,23 +184,15 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontSize: 14,
   },
-  placeholderTextStlye: { color: colors.zonoWhite.color },
   secondaryTextStyle: {
     color: colors.termscolor.green,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontSize: 14,
   },
-  termsTextStyle: { color: colors.zonoWhite.color },
   container: {
-    margin: wp('1%'),
+    justifyContent: 'space-between',
     paddingHorizontal: wp('5%'),
-  },
-  logoContainer: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    flex: 1,
-    marginTop: hp('3%'),
-    color: colors.blackLinearGradient.secondcolor,
+    height: hp(60),
   },
   labelContentStyle: { paddingBottom: 20 },
   checkBoxStyling: {
@@ -223,9 +204,4 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     paddingBottom: 140,
   },
-  buttonStyle:{
-    width:wp('90%'),
-    alignItems:'center',
-    alignContent:'center'
-  }
 });

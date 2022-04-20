@@ -25,7 +25,11 @@ export const OneTimePasswordLock: React.FC<OneTimePasswordLockProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
-        <SvgAsset SVGComponent={SVGS.OTPLock} height={100} width={133} />
+        <SvgAsset
+          SVGComponent={SVGS.GetStarted}
+          height={hp(30)}
+          width={wp(48)}
+        />
         <Text style={styles.headerText}>{Strings.OTP_ATTEMPTS}</Text>
         <Text style={styles.bodyText}>{Strings.ACCOUNT_HAS_LOCKED_20MINS}</Text>
       </View>
@@ -60,7 +64,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
     lineHeight: 36,
     color: colors.zonoWhite.color,
-    marginTop: hp(4),
+    // marginTop: hp(4),
   },
   bodyText: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -72,7 +76,7 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     alignItems: 'center',
-    marginTop: hp(5),
+    // marginTop: hp(5),
   },
   button: {
     marginBottom: hp(2),

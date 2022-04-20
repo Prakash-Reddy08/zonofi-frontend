@@ -124,7 +124,6 @@ export const BankForm: React.FC<BankFormProps> = ({
             outlineColor={colors.darkGreyBorderColor.color}
             validationRules={[valueRequired, bankAccountNumberValidate]}
             keyboardType={InputKeyboardType.NUMBER}
-            labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
             mask={{
               mask: '999999999999999999',
             }}
@@ -142,7 +141,6 @@ export const BankForm: React.FC<BankFormProps> = ({
             label={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
             initialValue={bankDetails ? bankDetails.accountNumber : ''}
             outlineColor={colors.darkGreyBorderColor.color}
-            labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
             validationRules={[valueRequired, bankAccountNumberValidate]}
             keyboardType={InputKeyboardType.NUMBER}
             mask={{
@@ -164,7 +162,6 @@ export const BankForm: React.FC<BankFormProps> = ({
             initialValue={bankDetails ? bankDetails.IFSCCode : ''}
             outlineColor={colors.darkGreyBorderColor.color}
             validationRules={[valueRequired, bankIFSCValidate]}
-            labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
             mask={{
               mask: 'SSSSSSSSSSS',
             }}

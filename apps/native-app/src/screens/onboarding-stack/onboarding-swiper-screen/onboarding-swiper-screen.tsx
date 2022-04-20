@@ -1,25 +1,15 @@
-import {
-  OnboardingStackNavProps,
-} from '../../../navigation/stack-param-list';
+import { OnboardingStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import {View} from 'react-native';
+import { View, ScrollView } from 'react-native';
 import { ROUTES, Strings } from '@zonofi/helpers';
-import {
-  LinearBackgroundWrapper,
-  PNGS,
-  SVGS,
-  Button,
-  ButtonVariants,
-  colors,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper, SVGS } from '@zonofi/design-system';
 import { OnboardingSwiper } from '@zonofi/onboarding-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { ScrollView } from 'react-native-gesture-handler';
 
-const OnboardingSlideList=[
+const OnboardingSlideList = [
   {
     headerText: Strings.DISTRIBUTOR_PAYMENTS,
     bodyText: Strings.ADD_DISTRIBUTORS,
@@ -34,7 +24,7 @@ const OnboardingSlideList=[
     headerText: Strings.GET_COINS_ON_TASK_COMPLETION,
     bodyText: Strings.BALANCE_TO_PAY_INVOICES,
     svgComponent: (
-      <View> 
+      <View>
         <SVGS.SplashScreenImage height={hp(45)} width={wp(85)} />
       </View>
     ),
@@ -44,7 +34,7 @@ const OnboardingSlideList=[
     headerText: Strings.MANAGE_DUES_AND_PAYMENTS,
     bodyText: Strings.BALANCE_TO_PAY_INVOICES,
     svgComponent: (
-      <View style={{ marginTop: hp('7.5%') }}>
+      <View style={{ marginTop: hp('11%') }}>
         <SVGS.GetStarted height={hp(47)} width={wp(85)} />
       </View>
     ),
@@ -60,14 +50,15 @@ export const OnboardingSwiperScreen: React.FC<
       screen: ROUTES.LOGIN_SCREEN,
     });
   };
-  
+
   return (
     <LinearBackgroundWrapper>
       <ScrollView>
-      <OnboardingSwiper navigateToLoginScreen={navigateToLoginScreen} slides={OnboardingSlideList} />
+        <OnboardingSwiper
+          navigateToLoginScreen={navigateToLoginScreen}
+          slides={OnboardingSlideList}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
 };
-
-

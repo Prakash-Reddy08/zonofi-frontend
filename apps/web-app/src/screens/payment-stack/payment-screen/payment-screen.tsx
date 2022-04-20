@@ -18,18 +18,6 @@ export const PaymentScreen: React.FC = () => {
   const [openToast, setOpenToast] = useState(false);
   const [responseStatus, setResponseStatus] = useState('');
 
-  const info = [
-    {
-      message:
-        Strings.WITH + ' 500 ' + Strings.COINS_NEAR + ' 10% ' + Strings.TRIP,
-      progressBar: true,
-    },
-    {
-      message: Strings.RUPEE_SIGN + '50 ' + Strings.CASH_BACK,
-      progressBar: false,
-    },
-  ];
-
   return (
     <LinearBackgroundWrapper>
       <ScrollView
@@ -42,7 +30,7 @@ export const PaymentScreen: React.FC = () => {
       >
         <View style={styles.viewStyle}>
           <PaymentForm />
-          {/* <PaymentInfoCards info={info} /> */}
+          {/* <PaymentInfoCards/> */}
         </View>
         <View style={styles.buttonStyle}>
           <PayNowButton

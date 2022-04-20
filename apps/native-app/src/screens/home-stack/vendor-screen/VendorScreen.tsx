@@ -1,49 +1,30 @@
 import React from 'react';
+import { HomeStackNavProps } from '../../../navigation/stack-param-list';
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import {
-  VendorStackNavProps,
-} from '../../../navigation/stack-param-list';
-
-import {
-  ScrollView,
-  useWindowDimensions,
-  StyleSheet,
-} from 'react-native';
-import {
-  VendorInfoCard,
   OutstandingPaymentCard,
   InvoiceListCard,
   InvoiceListVariants,
+  CardVariant,
+  AddVendorButton,
 } from '@zonofi/vendor-stack';
-import {
-  heightPercentageToDP as hp
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ROUTES } from '@zonofi/helpers';
 
-
-export const VendorScreen: React.FC<VendorStackNavProps<'VendorHomeScreen'>> = ({
+export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
-  
-  const navigateToInvoiceScreen = (invoiceId: string) => {
+
+  const navigateToVendorScreen = () => {
     navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.INVOICE_SCREEN, params: {
-        invoiceId: invoiceId
-      }
-    });
-  };
-  const navigateToOutstandingPaymentScreen = () => {
-    navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.VENDOR_PAYMENT_SCREEN
+      screen: ROUTES.VENDOR_SCREEN,
     });
   };
 
   return (
-    <LinearBackgroundWrapper >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
@@ -66,5 +47,5 @@ const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
     minHeight: hp('100%'),
-  }
+  },
 });

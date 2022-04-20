@@ -27,12 +27,11 @@ import { Button } from '@zonofi/design-system';
 export enum CardVariant {
   without_overdue = 'without_overdue',
   without_button = 'without_button',
-  without_button_homescreen = 'without_button_homescreen',
 }
 
 /* eslint-disable-next-line */
 export interface OutstandingPaymentCardProps {
-  variant?: 'without_overdue' | 'without_button' | 'without_button_homescreen';
+  variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
   canUpdatePayment?: boolean;
 }
@@ -67,7 +66,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 
     if (
       custInviteData.buyer?.workspaceId &&
-      variant === CardVariant.without_button_homescreen
+      variant === CardVariant.without_button
     ) {
       getPartyAccountDataByBuyerId({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
@@ -114,15 +113,13 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               shimmerStyle={styles.textlineShimmerStyle}
             >
               <Text style={styles.outstandingBalanceStyle}>
-                {currencyFormat.format(
-                  Number(partyAccountData?.data?.outStandingBalance)
-                )}
+                {currencyFormat.format(Number(outStandingBalance))}
               </Text>
             </ShimmerPlaceHolder>
           </View>
-          {canViewOverDueSection && (
-            <View style={styles.columnRight}>
-              <View style={styles.overdueSectionStyle}>
+          <View style={styles.columnRight}>
+            {canViewOverDueSection && (
+              <>
                 <ShimmerPlaceHolder
                   visible={canViewVendorData}
                   shimmerStyle={styles.textlineShimmerStyle}
@@ -136,21 +133,19 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   shimmerStyle={styles.textlineShimmerStyle}
                 >
                   <Text style={styles.overDueBalanceStyle}>
-                    {currencyFormat.format(
-                      Number(partyAccountData?.data?.overDueAmount)
-                    )}
+                    {currencyFormat.format(Number(overDueAmount))}
                   </Text>
                 </ShimmerPlaceHolder>
-              </View>
-            </View>
-          )}
+              </>
+            )}
+          </View>
         </View>
         <Text style={styles.messageStyle}>
-          Unlock{' '}
+          {Strings.UNLOCK}{' '}
           <View style={styles.coinAlignmentStyle}>
-            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={16} width={16} />
           </View>{' '}
-          {outStandingBalance} coins with above payment.
+          {partyAccountData?.data?.outStandingBalance} {Strings.COINS}
         </Text>
       </ZCard>
     );
@@ -190,9 +185,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             visible={canViewVendorData}
             shimmerStyle={styles.textlineShimmerStyle}
           >
-            {partyAccountData?.data?.outStandingBalance ? (
+            {partyAccountData?.data?.outStandingBalance && (
               <Text style={styles.messageStyle}>
-                Unlock{' '}
+                {Strings.UNLOCK}{' '}
                 <View style={styles.coinAlignmentStyle}>
                   <SvgAsset
                     SVGComponent={SVGS.ZonoCoin}
@@ -200,10 +195,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     width={16}
                   />
                 </View>{' '}
-                {partyAccountData?.data?.outStandingBalance} coins with above
-                payment.
+                {partyAccountData?.data?.outStandingBalance} {Strings.COINS}
               </Text>
-            ) : null}
+            )}
           </ShimmerPlaceHolder>
         </ZCard>
       );
@@ -211,11 +205,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       return renderWithoutButton(
         partyAccountData?.data?.outStandingBalance,
         partyAccountData?.data?.overDueAmount
-      );
-    case CardVariant.without_button_homescreen:
-      return renderWithoutButton(
-        partyAccountDataByBuyerId?.data?.outStandingBalance,
-        partyAccountDataByBuyerId?.data?.overDueAmount
       );
     default:
       return (
@@ -266,7 +255,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             </View>
             <View style={styles.columnRight}>
               {canViewOverDueSection && (
-                <View style={[styles.overdueSectionStyle, { display: 'flex' }]}>
+                <View>
                   <ShimmerPlaceHolder
                     visible={canViewVendorData}
                     shimmerStyle={styles.subTextShimmerStyle}
@@ -331,19 +320,21 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   spacingStyle: {
-    paddingTop: hp('2%'),
+    paddingTop: hp(0.5),
   },
   outstandingBalanceStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
     fontSize: 25,
-    marginTop: hp('1%'),
   },
   messageStyle: {
     color: colors.zonoWhite.color,
     fontSize: 16,
     textAlign: 'left',
+    paddingTop: hp(2),
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
   },
   overDueTextStyle: {
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
@@ -357,18 +348,16 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoRed.color1,
     textAlign: 'right',
-    paddingTop: hp('1%'),
   },
   messageTextStyle: {
     color: colors.zonoWhite.color,
     fontSize: 14,
     paddingRight: wp('2%'),
-    paddingTop: hp('2%'),
-    paddingBottom: hp('2%'),
+    paddingTop: hp(0.5),
   },
   buttonStyle: {
     borderRadius: 8,
-    paddingVertical: hp(0.5),
+    paddingVertical: hp(0.2),
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),
@@ -387,8 +376,9 @@ const styles = StyleSheet.create({
     alignContent: 'flex-end',
     width: wp('32%'),
     justifyContent: 'space-between',
+    paddingTop: hp(2),
   },
-  overdueSectionStyle: { paddingVertical: hp('2%') },
+  // overdueSectionStyle: { paddingVertical: hp('2%') },
   cardShimmerStyle: {
     borderRadius: 10,
     height: hp('1.5%'),
