@@ -6,15 +6,13 @@ import {
   SVGS,
   GradientText,
 } from '@zonofi/design-system';
-import {
-  Strings,
-} from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -35,12 +33,14 @@ export const OnboardingSlideView: React.FC<OnboardingSlideViewProps> = ({
 }) => {
   return (
     <View style={styles.container}>
-      <View>{svgComponent}</View>
-      <View style={styles.alignmentstyle}>
-        <View style={styles.headerTextViewStyle}>
-          <GradientText text={headerText} size={32} />
-          <View style={styles.bodyViewStyle}>
-            <Text style={styles.bodyTextStyle}>{bodyText}</Text>
+      <View>
+        {svgComponent}
+        <View style={styles.alignmentstyle}>
+          <View style={styles.headerTextViewStyle}>
+            <GradientText text={headerText} size={32} />
+            <View style={styles.bodyViewStyle}>
+              <Text style={styles.bodyTextStyle}>{bodyText}</Text>
+            </View>
           </View>
         </View>
         {showButton && (
@@ -64,7 +64,6 @@ export const OnboardingSlideView: React.FC<OnboardingSlideViewProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
     height: hp('100'),
@@ -88,10 +87,9 @@ const styles = StyleSheet.create({
   bodyViewStyle: {
     width: wp('60%'),
   },
-  buttonStyle:{
+  buttonStyle: {
     width: wp('85%'),
-    height: hp('6%'),
     alignItems: 'center',
-    marginTop: wp('6.5%'),
-  }
+    marginTop: hp('2%'),
+  },
 });

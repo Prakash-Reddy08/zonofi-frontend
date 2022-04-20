@@ -1,8 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { colors, fontConfig, Header } from '@zonofi/design-system';
+import { Header } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
 import {
   PaymentLoadingScreen,
   PaymentSuccessScreen,
@@ -10,8 +9,8 @@ import {
   InvoiceScreen,
   VendorPaymentDetailsScreen,
   VendorPaymentScreen,
-  VendorScreen,
   UpiOptionsScreen,
+  VendorHomeScreen,
 } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 
@@ -27,7 +26,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
     >
       <Stack.Screen
         name={'VendorHomeScreen'}
-        component={VendorScreen}
+        component={VendorHomeScreen}
         options={{
           header: ({ navigation }) => (
             <Header

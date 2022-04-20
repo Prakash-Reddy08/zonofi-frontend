@@ -23,7 +23,7 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
         <View style={styles.logoRowContainer}>
           <View style={styles.rectangleRow}>
             {isWeb() ? (
-              <img src={SVGS.ZonoFiLogo} height={47} width={45}  />
+              <img src={SVGS.ZonoFiLogo} height={47} width={45} />
             ) : (
               //@ts-ignore
               <SVGS.ZonoFiLogo height={47} width={45} />
@@ -40,12 +40,15 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
           <View style={styles.rectangle}>
             {isWeb() ? <img src={SVGS.ZonoFiLogo} /> : <SVGS.ZonoFiLogo />}
           </View>
-          {isWeb()?
-          <Text style={[styles.logoText,{marginTop:hp('2%')}]}>
-            {Strings.ZONOFI.toLocaleUpperCase()}
-          </Text>:<Text style={styles.logoText}>
-            {Strings.ZONOFI.toLocaleUpperCase()}
-          </Text>}
+          {isWeb() ? (
+            <Text style={[styles.logoText, { marginTop: hp('2%') }]}>
+              {Strings.ZONOFI.toLocaleUpperCase()}
+            </Text>
+          ) : (
+            <Text style={styles.logoText}>
+              {Strings.ZONOFI.toLocaleUpperCase()}
+            </Text>
+          )}
         </View>
       );
 
@@ -70,7 +73,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: hp('15%'),
+    marginTop: hp('10%'),
     marginBottom: hp('4%'),
     color: colors.blackLinearGradient.secondcolor,
   },
@@ -81,15 +84,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     justifyContent: 'center',
     letterSpacing: 3,
+    marginTop: hp(2),
   },
-
   rectangle: {
     height: 103,
     width: 103,
     backgroundColor: colors.blackLinearGradient.secondcolor,
     borderRadius: 33,
   },
-
   logoRowContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -107,7 +109,6 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
     marginLeft: wp(2),
   },
-
   rectangleRow: {
     height: 44,
     width: 44,

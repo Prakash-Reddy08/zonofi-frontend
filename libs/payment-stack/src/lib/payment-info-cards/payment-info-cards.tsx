@@ -5,36 +5,51 @@ import {
   fontConfig,
   ProgressBar,
   ProgressBarVariant,
+  SvgAsset,
+  SVGS,
 } from '@zonofi/design-system';
-import { Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
-export interface PaymentInfoCardsProps {
-  info: {
-    message: string;
-    progressBar?: boolean;
-  }[];
-  style?: StyleProp<ViewStyle>;
-}
+export interface PaymentInfoCardsProps {}
 
-export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
-  info,
-  style,
-}) => {
+export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
+  const info = [
+    {
+      message: (
+        <Text>
+          {Strings.WITH}{' '}
+          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} /> 500{' '}
+          {Strings.COINS_NEAR} 10% {Strings.TRIP}
+        </Text>
+      ),
+      progressBar: true,
+    },
+    {
+      message: (
+        <Text>
+          {Strings.RUPEE_SIGN} 50 {Strings.CASH_BACK}
+        </Text>
+      ),
+      progressBar: false,
+    },
+  ];
+
   return (
-    <ZCard style={[styles.outerContainer, style]}>
+    <ZCard style={styles.outerContainer}>
       {info.map((item, index) => {
         return (
           <ZCard
             style={[
               styles.innerContainer,
               item.progressBar
-                ? { backgroundColor: colors.cardBackgrounds.grey40Opacity }
-                : { backgroundColor: colors.cardBackgrounds.darkerGrey },
+                ? { backgroundColor: colors.cardBackgrounds.darkerGrey }
+                : { backgroundColor: colors.cardBackgrounds.grey40Opacity },
             ]}
             key={index}
           >
@@ -73,6 +88,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     width: wp('90%'),
     borderRadius: 10,
+    marginVertical: hp(5),
   },
   innerContainer: {
     marginHorizontal: wp('2%'),

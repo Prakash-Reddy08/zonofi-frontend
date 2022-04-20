@@ -29,15 +29,15 @@ export const HomeScreen: React.FC = () => {
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
         <OutstandingPaymentCard
-          variant={CardVariant.without_button_homescreen}
+          variant={CardVariant.without_button}
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
-          triggerNavigation={() =>navigateToVendorScreen()} 
-          />
+          triggerNavigation={() => navigateToVendorScreen()}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

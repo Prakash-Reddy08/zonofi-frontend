@@ -1,34 +1,22 @@
 import React from 'react';
+import { HomeStackNavProps } from '../../../navigation/stack-param-list';
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import {
-  VendorStackNavProps,
-} from '../../../navigation/stack-param-list';
-
-import {
-  ScrollView,
-  useWindowDimensions,
-  StyleSheet,
-} from 'react-native';
-import {
-  VendorInfoCard,
   OutstandingPaymentCard,
   InvoiceListCard,
   InvoiceListVariants,
+  CardVariant,
+  AddVendorButton,
+  VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import {
-  heightPercentageToDP as hp
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import LinearGradient from 'react-native-linear-gradient';
-import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
 import { ROUTES } from '@zonofi/helpers';
 
-
-export const VendorScreen: React.FC<VendorStackNavProps<'VendorHomeScreen'>> = ({
+export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-  const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
-  
   const navigateToInvoiceScreen = (invoiceId: string) => {
     navigation.navigate(ROUTES.VENDORSTACK, {
       screen: ROUTES.INVOICE_SCREEN, params: {
@@ -43,13 +31,14 @@ export const VendorScreen: React.FC<VendorStackNavProps<'VendorHomeScreen'>> = (
   };
 
   return (
-    <LinearBackgroundWrapper >
+    <LinearBackgroundWrapper>
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <VendorInfoCard />
         <OutstandingPaymentCard
-         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen} />
+         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen}
+         canUpdatePayment={true} />
         <InvoiceListCard 
         variant={InvoiceListVariants.invoice_details}
          triggerNavigation={navigateToInvoiceScreen} />
@@ -65,5 +54,5 @@ const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
     minHeight: hp('100%'),
-  }
+  },
 });

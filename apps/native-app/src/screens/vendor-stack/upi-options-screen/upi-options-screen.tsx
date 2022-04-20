@@ -1,18 +1,13 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { ScrollView } from 'react-native-gesture-handler';
-import {
-  PaymentErrorBottomSheetModal,
-  UpiOptions,
-} from '@zonofi/payment-stack';
-import { PaymentErrorBottomSheetModalRef, ROUTES } from '@zonofi/helpers';
-import { useBottomSheetModal } from '@gorhom/bottom-sheet';
+import { ScrollView } from 'react-native';
+import { UpiOptions } from '@zonofi/payment-stack';
+import { ROUTES } from '@zonofi/helpers';
 
 export const UpiOptionsScreen: React.FC<
   VendorStackNavProps<'UpiOptionsScreen'>
 > = ({ navigation }) => {
-
   const navigateToPaymentSuccessScreen = (orderId: string) => {
     navigation.navigate(ROUTES.VENDORSTACK, {
       screen: ROUTES.PAYMENT_SUCCESS_SCREEN,
@@ -24,11 +19,12 @@ export const UpiOptionsScreen: React.FC<
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <ScrollView>
-        <UpiOptions navigateToPaymentSuccessScreen={(orderId) =>
+        <UpiOptions
+          navigateToPaymentSuccessScreen={(orderId) =>
             navigateToPaymentSuccessScreen(orderId)
-          }/>
+          }
+        />
       </ScrollView>
-     
     </LinearBackgroundWrapper>
   );
 };

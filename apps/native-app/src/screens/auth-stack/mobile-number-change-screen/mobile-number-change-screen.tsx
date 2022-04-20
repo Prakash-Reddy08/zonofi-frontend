@@ -4,10 +4,9 @@ import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { ROUTES } from '@zonofi/helpers';
 
-export const MobileNumberChangeScreen: React.FC<AuthStackNavProps<'MobileNumberChangeScreen'>> = ({
-  navigation
-}
-) => {
+export const MobileNumberChangeScreen: React.FC<
+  AuthStackNavProps<'MobileNumberChangeScreen'>
+> = ({ navigation }) => {
   const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
     navigation.navigate(ROUTES.OTP_SCREEN, {
       otp: otp,
@@ -20,7 +19,7 @@ export const MobileNumberChangeScreen: React.FC<AuthStackNavProps<'MobileNumberC
   };
 
   return (
-    <LinearBackgroundWrapper headerShown={false}>
+    <LinearBackgroundWrapper>
       <ZonoLogo align="column" />
       <MobileNumberChange
         navigateToOtpScreen={(otp, mobileNumber) => {
@@ -28,7 +27,6 @@ export const MobileNumberChangeScreen: React.FC<AuthStackNavProps<'MobileNumberC
         }}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
-
     </LinearBackgroundWrapper>
   );
 };

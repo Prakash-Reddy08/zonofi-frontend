@@ -1,13 +1,61 @@
-import { VendorStackNavProps } from "../../../navigation/stack-param-list";
-import React from "react";
-import { Text, TouchableOpacity, View } from "react-native";
+import { VendorStackNavProps } from '../../../navigation/stack-param-list';
+import React from 'react';
+import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { ROUTES } from '@zonofi/helpers';
+import {
+  VendorInfoCard,
+  OutstandingPaymentCard,
+  InvoiceListCard,
+  InvoiceListVariants,
+} from '@zonofi/vendor-stack';
 
-export const VendorHomeScreen:React.FC<VendorStackNavProps<'VendorHomeScreen'>> = ({navigation}) => {
-    return (
-        <View style={{ flex: 1, height: 100,  alignItems: 'center', justifyContent: 'center' }}>
-      <TouchableOpacity onPress={() => {
-         
-     }}><Text>VendorHomeScreen</Text></TouchableOpacity> 
-    </View>
-    )
-}
+export const VendorHomeScreen: React.FC<
+  VendorStackNavProps<'VendorHomeScreen'>
+> = ({ navigation }) => {
+  const { width } = useWindowDimensions();
+
+  const navigateToInvoiceScreen = (invoiceId: string) => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.INVOICE_SCREEN,
+      params: {
+        invoiceId: invoiceId,
+      },
+    });
+  };
+  const navigateToOutstandingPaymentScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN,
+    });
+  };
+
+  return (
+    <LinearBackgroundWrapper>
+      <ScrollView
+        contentContainerStyle={[styles.scrollContainer, { width: width }]}
+      >
+        <VendorInfoCard />
+        <OutstandingPaymentCard
+          navigateToOutstandingPaymentScreen={
+            navigateToOutstandingPaymentScreen
+          }
+        />
+        <InvoiceListCard
+          variant={InvoiceListVariants.invoice_details}
+          triggerNavigation={navigateToInvoiceScreen}
+        />
+      </ScrollView>
+    </LinearBackgroundWrapper>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: 'center',
+  },
+  scrollContainer: {
+    alignItems: 'center',
+    minHeight: hp('100%'),
+  },
+});
