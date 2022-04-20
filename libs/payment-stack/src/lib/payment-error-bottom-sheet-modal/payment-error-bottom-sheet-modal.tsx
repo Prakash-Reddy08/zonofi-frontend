@@ -1,7 +1,13 @@
 import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { Button, colors, fontConfig, SVGS } from '@zonofi/design-system';
+import {
+  Button,
+  colors,
+  fontConfig,
+  SvgAsset,
+  SVGS,
+} from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -33,7 +39,7 @@ export const PaymentErrorBottomSheetModal = forwardRef(
     return (
       <BottomSheetModal ref={bottomSheetModalRef} snapPoints={snapMemoPoints}>
         <View style={styles.container}>
-        <SVGS.ErrorSVG height={70} width={70} />
+          <SvgAsset SVGComponent={SVGS.ErrorSVG} height={70} width={70} />
           <Text style={styles.transactionInterrupted}>
             {Strings.TRANSACTION_INTERRUPTED}
           </Text>

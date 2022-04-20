@@ -25,8 +25,11 @@ export const OneTimePasswordLock: React.FC<OneTimePasswordLockProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.textContainer}>
-        {/* <SvgAsset SVGComponent={SVGS.OTPLock} height={100} width={133} /> */}
-        <SVGS.GetStarted height={hp(30)} width={wp(48)} />
+        <SvgAsset
+          SVGComponent={SVGS.GetStarted}
+          height={hp(30)}
+          width={wp(48)}
+        />
         <Text style={styles.headerText}>{Strings.OTP_ATTEMPTS}</Text>
         <Text style={styles.bodyText}>{Strings.ACCOUNT_HAS_LOCKED_20MINS}</Text>
       </View>

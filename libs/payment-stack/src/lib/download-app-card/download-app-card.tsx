@@ -5,6 +5,7 @@ import {
   fontConfig,
   GradientText,
   SVGS,
+  SvgAsset,
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React from 'react';
@@ -25,17 +26,7 @@ export const DownloadCard: React.FC<DownloadCardProps> = ({}) => {
       <View style={styles.outspacingStyle}>
         <View style={styles.coinAlignmentStyle}>
           <Text style={styles.cashStyle}>
-            {isWeb() ? (
-              <img
-                src={SVGS.ZonoCoin}
-                height={30}
-                style={{ marginRight: wp('0.3') }}
-              />
-            ) : (
-              <View style={styles.coinStyle}>
-                <SVGS.ZonoCoin height={30} width={30} />
-              </View>
-            )}
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={30} width={30} />
             500
           </Text>
         </View>
