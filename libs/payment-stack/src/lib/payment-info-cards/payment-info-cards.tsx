@@ -18,15 +18,11 @@ export interface PaymentInfoCardsProps {
     message: string;
     progressBar?: boolean;
   }[];
-  style?: StyleProp<ViewStyle>;
 }
 
-export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
-  info,
-  style,
-}) => {
+export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({ info }) => {
   return (
-    <ZCard style={[styles.outerContainer, style]}>
+    <ZCard style={styles.outerContainer}>
       {info.map((item, index) => {
         return (
           <ZCard
@@ -73,6 +69,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     width: wp('90%'),
     borderRadius: 10,
+    marginVertical: hp(5),
   },
   innerContainer: {
     marginHorizontal: wp('2%'),

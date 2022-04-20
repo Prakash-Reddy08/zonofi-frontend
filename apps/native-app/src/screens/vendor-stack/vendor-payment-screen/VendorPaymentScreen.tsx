@@ -2,7 +2,11 @@ import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { ErrorVariants, ROUTES, Strings } from '@zonofi/helpers';
-import { colors, ToastComponent } from '@zonofi/design-system';
+import {
+  colors,
+  LinearBackgroundWrapper,
+  ToastComponent,
+} from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -38,11 +42,18 @@ export const VendorPaymentScreen: React.FC<
   const [responseStatus, setResponseStatus] = useState('');
 
   return (
-    <ScrollView style={styles.parentScrollViewContainer}>
-      <View style={styles.container}>
-        <PaymentForm />
-        <PaymentInfoCards info={info} style={styles.infoCardsStyle} />
-        <View style={styles.buttonStyle}>
+    <LinearBackgroundWrapper>
+      <ScrollView
+        contentContainerStyle={{
+          justifyContent: 'space-between',
+          height: hp(90),
+        }}
+      >
+        <View>
+          <PaymentForm />
+          <PaymentInfoCards info={info} />
+        </View>
+        <View>
           <PayNowButton
             setErrorMsg={setErrorMsg}
             setErrorType={setErrorType}
@@ -50,20 +61,20 @@ export const VendorPaymentScreen: React.FC<
             setResponseStatus={setResponseStatus}
             triggerNavigation={navigateToUPIScreen}
           />
+          {
+            <ToastComponent
+              bodyText={errorMsg}
+              headerText={responseStatus}
+              dismiss={() => {
+                setOpenToast(false);
+              }}
+              trigger={openToast}
+              variant={errorType}
+            />
+          }
         </View>
-        {
-          <ToastComponent
-            bodyText={errorMsg}
-            headerText={responseStatus}
-            dismiss={() => {
-              setOpenToast(false);
-            }}
-            trigger={openToast}
-            variant={errorType}
-          />
-        }
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </LinearBackgroundWrapper>
   );
 };
 

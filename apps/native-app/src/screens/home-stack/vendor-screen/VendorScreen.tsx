@@ -29,9 +29,7 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddVendorButton />
-        <OutstandingPaymentCard
-          variant={CardVariant.without_button_homescreen}
-        />
+        <OutstandingPaymentCard variant={CardVariant.without_button} />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
           triggerNavigation={() => {
