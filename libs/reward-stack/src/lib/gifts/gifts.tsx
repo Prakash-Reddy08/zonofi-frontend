@@ -24,14 +24,15 @@ export const Gifts: React.FC<GiftsProps> = ({ homeScreen = false }) => {
     }
   };
   return (
+
     <View style={styles.container}>
       {!homeScreen && <GradientText text={'Unlock Special Gifts'} />}
-      {data?.items.map((item: Item, index) => {
+        { data && data?.items?.items?.map((item: Item, index) => {
         return (
           <GiftCard
             key={index}
             item={item}
-            variant={getVariant(item.variant)}
+            variant={getVariant(item.templateVariant)}
           />
         );
       })}

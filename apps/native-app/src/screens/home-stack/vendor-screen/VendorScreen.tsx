@@ -28,14 +28,13 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <AddVendorButton />
-        <OutstandingPaymentCard variant={CardVariant.without_button} />
-        <InvoiceListCard
-          variant={InvoiceListVariants.by_seller}
-          triggerNavigation={() => {
-            navigateToVendorScreen();
-          }}
-        />
+        <VendorInfoCard />
+        <OutstandingPaymentCard
+         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen}
+         canUpdatePayment={true} />
+        <InvoiceListCard 
+        variant={InvoiceListVariants.invoice_details}
+         triggerNavigation={navigateToInvoiceScreen} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

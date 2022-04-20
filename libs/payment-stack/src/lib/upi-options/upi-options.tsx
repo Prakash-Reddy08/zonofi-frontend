@@ -92,6 +92,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const paymentData = useSelector((state) => getPayentDetails(state));
 
   const responseHandler = (result: any) => {
+    console.warn(result, 'result');
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
@@ -102,20 +103,13 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   };
 
   useEffect(() => {
-    if (
-      createPaymentResponse.isSuccess &&
-      !_.isUndefined(createPaymentResponse?.data)
-    ) {
-      setAppPaymentState((appPaymentState) => ({
-        ...appPaymentState,
-        orderId: createPaymentResponse.data.order.id,
-      }));
-
+    if (createPaymentResponse.isSuccess && !_.isUndefined(createPaymentResponse?.data)) {
+      setAppPaymentState(appPaymentState => ({...appPaymentState, orderId : createPaymentResponse.data.order.id}))
       _startPayment(
         createPaymentResponse?.data,
         appPaymentState.mode,
         appPaymentState.appId,
-        'Test',
+        'PROD',
         responseHandler
       );
     }
@@ -152,6 +146,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     }
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
+    console.warn(customerInviteData)
     setIsVisible(true);
     upiId &&
       setAppPaymentState((appPaymentState) => ({

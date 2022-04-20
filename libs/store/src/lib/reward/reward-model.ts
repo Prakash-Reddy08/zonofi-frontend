@@ -1,39 +1,46 @@
-export interface Reward {
-  userId: string;
-  workspaceId: string;
-  mobile: string;
-  items: Item[];
-  statusCode: number;
-  responseStatus: string;
-}
+  export interface Asset {
+      id: string;
+      source: string;
+      preview: string;
+      contentType: string;
+      sequence: number;
+      width: number;
+      height: number;
+      name: string;
+      type: string;
+  }
 
-export interface Item {
-  id: number;
-  name: string;
-  shortDescription: string;
-  description: string;
-  price: number;
-  offerPrice: number;
-  pointValue: number;
-  eligibilityPercentage: number;
-  eligibilityCoins: number;
-  buttonText: string;
-  variant: number;
-  media: Media[];
+  export interface Reward {
+    userId: string;
+    phoneNumber: string;
+    items: Items;
+    statusCode: number;
+    responseStatus: string;
 }
+  export interface Item {
+      id: number;
+      sku: string;
+      shortDescription?: any;
+      description: string;
+      name: string;
+      price: number;
+      offerPrice: number;
+      pointValue: number;
+      eligibilityPercentage: number;
+      eligibilityCoins: number;
+      templateVariant: number;
+      asset: Asset[];
+      buttonText? : string
+  }
 
-export interface Media {
-  url: string;
-  contentType: string;
-  sequence: number;
-  sizeW: number;
-  sizeH: number;
-  description: string;
-  isDefault?: boolean;
-}
+  export interface Items {
+      userId: string;
+      mobile: string;
+      coins: number;
+      items: Item[];
+  }
 
-export interface Coins {
-  coins:          number;
-  statusCode:     number;
-  responseStatus: string;
-}
+
+
+
+

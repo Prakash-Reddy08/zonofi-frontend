@@ -5,7 +5,7 @@ export const rewardApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
     getRewardCatalogue: builder.query<Reward, void>({
       query: () => ({
-        url: 'rewards/catalogue',
+        url: 'rewards/catalogue/new',
         method: 'GET',
       }),
     }),
