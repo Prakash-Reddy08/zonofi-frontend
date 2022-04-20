@@ -49,7 +49,8 @@ export const VendorScreen: React.FC<VendorStackNavProps<'VendorHomeScreen'>> = (
       >
         <VendorInfoCard />
         <OutstandingPaymentCard
-         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen} />
+         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen}
+         canUpdatePayment={true} />
         <InvoiceListCard 
         variant={InvoiceListVariants.invoice_details}
          triggerNavigation={navigateToInvoiceScreen} />

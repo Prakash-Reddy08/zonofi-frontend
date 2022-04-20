@@ -30,7 +30,7 @@ export interface GiftCardProps {
 
 export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
   const getMedia = (item: Item) => {
-    const media = item.media.find((x) => x?.isDefault === true);
+    const media = item.asset.find((x) => x?.id === "1");
     return media;
   };
 
@@ -49,7 +49,7 @@ export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
           </View>
           <View style={styles.containerSimple}>
             <Image
-              source={{ uri: media?.url }}
+              source={{ uri: media?.source }}
               style={styles.imageStyle}
               resizeMode={'contain'}
             />
@@ -61,7 +61,7 @@ export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
             </Text>
             <Button
               variant={ButtonVariants.color_filled_action}
-              text={item.buttonText.toLocaleUpperCase()}
+              text={item.buttonText || 'KNOW MORE'}
               onPress={() => void {}}
               fontSize={14}
               style={styles.buttonStyleSimple}
@@ -83,7 +83,7 @@ export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
       return (
         <ZCard style={styles.cardStyleImage}>
           <ImageBackground
-            source={{ uri: media?.url }}
+            source={{ uri: media?.source }}
             style={styles.imageBackgroundStyle}
             resizeMode={'stretch'}
           >
@@ -91,7 +91,7 @@ export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
             <Text style={styles.offerStyleImage}>{item.shortDescription}</Text>
             <Button
               variant={ButtonVariants.color_filled_action}
-              text={item.buttonText.toLocaleUpperCase()}
+              text={ item.buttonText || 'VIEW DETAILS'}
               onPress={() => void {}}
               fontSize={10}
               style={styles.buttonStyleImage}
