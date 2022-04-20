@@ -78,7 +78,7 @@
   "HOME": "Home",
   "VENDORS": "Vendors",
   "REWARDS": "Rewards",
-  "FETCHING_YOUR_ACCOUNT": "Fetching your account...",
+  "FETCHING_YOUR_ACCOUNT": "Verifying your account...",
   "DISTRIBUTOR_PAYMENTS": "Simple and fast distributor payments",
   "ADD_DISTRIBUTORS": "Start by adding distributors to your list",
   "GET_COINS_ON_TASK_COMPLETION": "Get zcoins on completing tasks",
@@ -93,6 +93,7 @@
   "PAYMENT": "Payment",
   "UPI": "UPI",
   "OTHERS": "Others",
+  "PAYMENT_OPTIONS": "Payment Options",
   "ZCOIN_BALANCE": "ZCOIN BALANCE",
   "LOG_OUT": "Logout",
   "ZCOIN_LEDGER": "Zcoin Ledger",
@@ -114,5 +115,6 @@
   "CLICK_HERE": "Click here",
   "CHANGE_NUMBER": "To change number, ",
   "ADD_VENDOR": "+ Add Vendor",
-  "VIEW_RECEIPT": "click the below link to view receipt"
+  "VIEW_RECEIPT": "click the below link to view receipt",
+  "PROCESSING_PAYMENT": "Processing Payment..."
 }

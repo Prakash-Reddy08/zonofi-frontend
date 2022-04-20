@@ -1,5 +1,4 @@
 import React, { forwardRef, useImperativeHandle, useMemo, useRef } from 'react';
-
 import { View, Text, StyleSheet } from 'react-native';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { Button, colors, fontConfig, SVGS } from '@zonofi/design-system';
@@ -34,7 +33,7 @@ export const PaymentErrorBottomSheetModal = forwardRef(
     return (
       <BottomSheetModal ref={bottomSheetModalRef} snapPoints={snapMemoPoints}>
         <View style={styles.container}>
-          <SVGS.ErrorSVG height={70} width={70} />
+        <SVGS.ErrorSVG height={70} width={70} />
           <Text style={styles.transactionInterrupted}>
             {Strings.TRANSACTION_INTERRUPTED}
           </Text>
@@ -44,7 +43,10 @@ export const PaymentErrorBottomSheetModal = forwardRef(
         </View>
         <Button
           variant="gradient_filled_action"
-          onPress={onTryAgainPress}
+          onPress={() => {
+            bottomSheetModalRef?.current?.close();
+            onTryAgainPress();
+          }}
           text={Strings.TRY_AGAIN}
           gradientColors={[
             colors.blackLinearGradient.firstcolor,
@@ -53,7 +55,10 @@ export const PaymentErrorBottomSheetModal = forwardRef(
         />
         <Button
           variant="outlined_action"
-          onPress={onChangeMethodPress}
+          onPress={() => {
+            bottomSheetModalRef?.current?.close();
+            onChangeMethodPress();
+          }}
           text={Strings.CHANGE_METHOD}
           style={styles.changeButton}
           textStyle={styles.changeButtonText}

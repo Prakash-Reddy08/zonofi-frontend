@@ -1,38 +1,30 @@
 import {
-  ButtonVariants,
   colors,
   ZCard,
   fontConfig,
-  GradientText,
   SVGS,
-  ShimmerPlaceHolder,
   LoadingComponent,
 } from '@zonofi/design-system';
-import { isWeb, Strings, currencyFormat } from '@zonofi/helpers';
+import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Linking,
-} from 'react-native';
+import { View, Text, StyleSheet, Linking } from 'react-native';
 import {
   getCustomerInvite,
   GetPaymentResponse,
   store,
   useLazyGetPaymentQuery,
 } from '@zonofi/store';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
-  navigateToPaymentScreen: () => void;
+  navigateToPaymentScreen?: () => void;
 }
 
 export enum PaymentRequestStatusEnum {
@@ -71,9 +63,11 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         // need to restrict this after certain time
         getPayment(paymentId);
       } else if (
-        getPaymentResponse.data?.status ===
+        (getPaymentResponse.data?.status ===
           PaymentRequestStatusEnum.CANCELLED ||
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED
+          getPaymentResponse.data?.status ===
+            PaymentRequestStatusEnum.FAILED) &&
+        !_.isUndefined(navigateToPaymentScreen)
       ) {
         navigateToPaymentScreen();
       } else if (
@@ -82,8 +76,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         setPaymentResponse(getPaymentResponse?.data);
         setCanViewPayment(true);
       } else {
-        //some Error
-        navigateToPaymentScreen();
+        if (!_.isUndefined(navigateToPaymentScreen))
+          navigateToPaymentScreen && navigateToPaymentScreen();
       }
     }
   }, [getPaymentResponse]);

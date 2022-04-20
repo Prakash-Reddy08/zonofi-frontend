@@ -6,7 +6,7 @@ import {
   ProgressBar,
   ProgressBarVariant,
 } from '@zonofi/design-system';
-import { Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { Text, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,

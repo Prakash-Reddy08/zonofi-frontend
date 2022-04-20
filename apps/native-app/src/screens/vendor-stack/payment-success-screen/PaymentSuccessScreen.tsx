@@ -4,6 +4,7 @@ import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { colors } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { ROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
   DownloadCard,
@@ -13,8 +14,14 @@ import {
 
 export const PaymentSuccessScreen: React.FC<
   VendorStackNavProps<'PaymentSuccessScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
+  const navigateToAddBankUPIScreen = () => {
+    navigation.navigate(ROUTES.BANKLINKAGESTACK, {
+      screen: ROUTES.ADD_BANK_DETAILS_SCREEN,
+    });
+  };
+
   return (
     <LinearGradient
       colors={[
@@ -26,12 +33,9 @@ export const PaymentSuccessScreen: React.FC<
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <PaymentSuccessCard
-          paymentId={''}
-          navigateToPaymentScreen={() => void {}}
-        />
+        <PaymentSuccessCard paymentId={route.params.orderId} />
         <AddBankAccountCard
-          navigateToAddBankAccount={(option: string) => void {}}
+          navigateToAddBankAccount={navigateToAddBankUPIScreen}
         />
         <DownloadCard />
         <TripCard />
