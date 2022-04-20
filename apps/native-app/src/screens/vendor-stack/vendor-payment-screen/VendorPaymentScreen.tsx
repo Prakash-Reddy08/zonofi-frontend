@@ -25,17 +25,6 @@ export const VendorPaymentScreen: React.FC<
   const navigateToUPIScreen = () => {
     navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
   };
-  const info = [
-    {
-      message:
-        Strings.WITH + ' 500 ' + Strings.COINS_NEAR + ' 10% ' + Strings.TRIP,
-      progressBar: true,
-    },
-    {
-      message: Strings.RUPEE_SIGN + '50 ' + Strings.CASH_BACK,
-      progressBar: false,
-    },
-  ];
   const [errorMsg, setErrorMsg] = useState('');
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
   const [openToast, setOpenToast] = useState(false);
@@ -51,7 +40,7 @@ export const VendorPaymentScreen: React.FC<
       >
         <View>
           <PaymentForm />
-          <PaymentInfoCards info={info} />
+          <PaymentInfoCards />
         </View>
         <View>
           <PayNowButton
