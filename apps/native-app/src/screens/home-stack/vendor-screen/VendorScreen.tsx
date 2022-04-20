@@ -7,6 +7,7 @@ import {
   InvoiceListVariants,
   CardVariant,
   AddVendorButton,
+  VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
@@ -16,10 +17,16 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-
-  const navigateToVendorScreen = () => {
+  const navigateToInvoiceScreen = (invoiceId: string) => {
     navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.VENDOR_SCREEN,
+      screen: ROUTES.INVOICE_SCREEN, params: {
+        invoiceId: invoiceId
+      }
+    });
+  };
+  const navigateToOutstandingPaymentScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN
     });
   };
 

@@ -104,7 +104,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
 
   useEffect(() => {
     if (createPaymentResponse.isSuccess && !_.isUndefined(createPaymentResponse?.data)) {
-      setAppPaymentState(appPaymentState => ({...appPaymentState, orderId : createPaymentResponse.data.order.id}))
+      setAppPaymentState(appPaymentState => ({ ...appPaymentState, orderId: createPaymentResponse.data.order.id }))
       _startPayment(
         createPaymentResponse?.data,
         appPaymentState.mode,
@@ -217,50 +217,55 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       </View>
 
       <ZCard style={styles.outerCardStyle}>
+        {upiData.length > 1 &&
+          <Text style={styles.sectionStyle}>
+            {Strings.UPI.toLocaleUpperCase()}
+          </Text>
+        }
+        {upiData.length > 1 &&
+          <ZCard style={styles.upiCardStyle}>
+            {upiData?.map((upi, index) => {
+              return (
+                <View
+                  key={index}
+                  style={{
+                    flexDirection: 'row',
+                  }}
+                >
+                  {upi?.map((item, index) => {
+                    return (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => {
+                         
+                          _startCheckOut('UPI', item.id);
+                        }}
+                        style={{
+                          flexDirection: 'column',
+                          alignContent: 'space-between',
+                          paddingBottom: wp('2%'),
+                          paddingHorizontal: wp('2%'),
+                        }}
+                      >
+                        <View style={styles.iconsView}>
+                          <Image
+                            source={{ uri: item?.icon }}
+                            style={{ height: 40, width: 40 }}
+                          />
+                          <Text style={styles.upiOptionTextStyle}>
+                            {item.displayName}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              );
+            })}
+          </ZCard>
+        }
         <Text style={styles.sectionStyle}>
-          {Strings.UPI.toLocaleUpperCase()}
-        </Text>
-        <ZCard style={styles.upiCardStyle}>
-          {upiData?.map((upi, index) => {
-            return (
-              <View
-                key={index}
-                style={{
-                  flexDirection: 'row',
-                }}
-              >
-                {upi?.map((item, index) => {
-                  return (
-                    <TouchableOpacity
-                      key={index}
-                      onPress={() => {
-                        _startCheckOut('UPI', item.id);
-                      }}
-                      style={{
-                        flexDirection: 'column',
-                        alignContent: 'space-between',
-                        paddingBottom: wp('2%'),
-                        paddingHorizontal: wp('2%'),
-                      }}
-                    >
-                      <View style={styles.iconsView}>
-                        <Image
-                          source={{ uri: item?.icon }}
-                          style={{ height: 40, width: 40 }}
-                        />
-                        <Text style={styles.upiOptionTextStyle}>
-                          {item.displayName}
-                        </Text>
-                      </View>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            );
-          })}
-        </ZCard>
-        <Text style={styles.sectionStyle}>
-          {upiData?.length > 0
+          {upiData?.length > 1
             ? Strings.OTHERS.toLocaleUpperCase()
             : Strings.PAYMENT_OPTIONS.toLocaleUpperCase()}
         </Text>
@@ -291,7 +296,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       </ZCard>
       <PaymentErrorBottomSheetModal
         ref={bottomSheetModalRef}
-        onChangeMethodPress={() => {}}
+        onChangeMethodPress={() => { }}
         onTryAgainPress={() => {
           _startCheckOut(appPaymentState.mode, appPaymentState.appId);
         }}

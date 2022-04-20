@@ -150,7 +150,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 ]
           }
           onPress={() =>
-            isValid &&
+            isValid && checked &&
             sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false })
           }
           style={{
