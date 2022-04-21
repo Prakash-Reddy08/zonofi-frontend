@@ -13,9 +13,11 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import {
+  BankAccount,
   getCustomerInvite,
   GetPaymentResponse,
   store,
+  useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -25,6 +27,7 @@ import _ from 'lodash';
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
   navigateToPaymentScreen?: () => void;
+  cashBackReceived?: number
 }
 
 export enum PaymentRequestStatusEnum {
@@ -37,12 +40,35 @@ export enum PaymentRequestStatusEnum {
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
   navigateToPaymentScreen,
+  cashBackReceived
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
   const [canViewPayment, setCanViewPayment] = useState(false);
-  const custInviteData = getCustomerInvite(store.getState());
   const [isProcessing, setIsProcessing] = useState(true);
+  const [bankDetails, setBankDetails] = useState<BankAccount>();
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+
+  useEffect(() => {
+    if (customerInviteData && customerInviteData?.buyer) {
+      getBankAccount({
+        id: customerInviteData?.buyer?.workspaceId,
+        isUsedForCashBack: true,
+      });
+    }
+  }, [customerInviteData]);
+
+  useEffect(() => {
+    if (getBankAccountResponse.isSuccess
+      && getBankAccountResponse.data
+      && getBankAccountResponse.data?.statusCode == 200
+      && getBankAccountResponse.data?.bankAccounts?.length > 0) {
+      //considering buyer can have only one account
+      setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
+    }
+  }, [getBankAccountResponse]);
+
+
 
   useEffect(() => {
     if (paymentId) {
@@ -54,26 +80,17 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      setIsProcessing(false);
-      if (
-        getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING &&
-        paymentId
-      ) {
+        setIsProcessing(false);
+      if (getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING && paymentId) {
         setIsProcessing(true);
         // need to restrict this after certain time
         getPayment(paymentId);
       } else if (
-        (getPaymentResponse.data?.status ===
-          PaymentRequestStatusEnum.CANCELLED ||
-          getPaymentResponse.data?.status ===
-            PaymentRequestStatusEnum.FAILED) &&
-        !_.isUndefined(navigateToPaymentScreen)
-      ) {
-        navigateToPaymentScreen();
-      } else if (
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
-      ) {
-        setPaymentResponse(getPaymentResponse?.data);
+        (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
+          getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) &&
+        !_.isUndefined(navigateToPaymentScreen)) {
+              navigateToPaymentScreen();
+      } else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
         setCanViewPayment(true);
       } else {
         if (!_.isUndefined(navigateToPaymentScreen))
@@ -88,17 +105,16 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         isVisible={isProcessing}
         text={'Validating the payment...'}
       />
-      <Text style={styles.textStyle}>{Strings.MAKE_PAYMENT}</Text>
       <ZCard style={styles.cardStyle}>
         <Text style={styles.paidTextStyle}>
           {Strings.PAID.toLocaleUpperCase()}
         </Text>
-        <View style={styles.spacingStyle}>
+
+        {bankDetails && cashBackReceived ? <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
               <Text style={styles.cashbackstyle}>
-                Cashback {Strings.RUPEE_SIGN} 50 credited to your account
-                xxxx4456.
+                {`Cashback ${Strings.RUPEE_SIGN} ${cashBackReceived} credited to your account xxxx${bankDetails?.accountNumber.slice(-4)}.`}
               </Text>
             </View>
             <View style={styles.columnRight}>
@@ -110,7 +126,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
               )}
             </View>
           </View>
-        </View>
+        </View> : null}
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
