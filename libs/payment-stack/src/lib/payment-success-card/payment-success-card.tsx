@@ -4,8 +4,9 @@ import {
   fontConfig,
   SVGS,
   LoadingComponent,
+  GradientText,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import { currencyFormat, isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -80,7 +81,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-        setIsProcessing(false);
+      setIsProcessing(false);
       if (getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING && paymentId) {
         setIsProcessing(true);
         // need to restrict this after certain time
@@ -89,7 +90,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
           getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) &&
         !_.isUndefined(navigateToPaymentScreen)) {
-              navigateToPaymentScreen();
+        navigateToPaymentScreen();
       } else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
         setCanViewPayment(true);
       } else {
@@ -107,8 +108,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       />
       <ZCard style={styles.cardStyle}>
         <Text style={styles.paidTextStyle}>
-          {Strings.PAID.toLocaleUpperCase()}
+          {Strings.TRANSFERRED.toLocaleUpperCase()}
         </Text>
+        <GradientText
+          text={ getPaymentResponse.data && `${currencyFormat.format(getPaymentResponse.data?.amountPaid)}`}
+          size={38}
+        >
+          {getPaymentResponse.data && currencyFormat.format(getPaymentResponse.data?.amountPaid)}
+        </GradientText>
 
         {bankDetails && cashBackReceived ? <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
@@ -140,7 +147,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             }
             style={styles.linkStyle}
           >
-            yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj
+            {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}
           </Text>
         </View>
       </ZCard>
@@ -230,9 +237,9 @@ const styles = StyleSheet.create({
   },
   linkStyle: {
     fontSize: 12,
-    color: colors.linkColor.color,
+    color: colors.christmasBrightGreen.color,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    width: wp('73'),
+    marginTop: hp('2'),
   },
 });

@@ -70,7 +70,7 @@ export interface GetPaymentResponse {
     createdDate: Date;
     updatedDate: Date;
     transactionDate?: Date;
-    amountPaid: string;
+    amountPaid: number;
     status: string;
     currencyCode: string;
     paymentProvider: string;
