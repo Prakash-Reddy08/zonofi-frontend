@@ -18,10 +18,12 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
+  updatePayableAmount,
   useLazyGetPartyAccountBookDataByBuyerIdQuery,
   useLazyGetPatyBookAccountQuery,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export enum CardVariant {
@@ -33,14 +35,12 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
-  canUpdatePayment?: boolean;
   fromHomeScreen? : boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
-  canUpdatePayment,
   fromHomeScreen
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
@@ -51,6 +51,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     useLazyGetPatyBookAccountQuery();
   const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
     useLazyGetPartyAccountBookDataByBuyerIdQuery();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (
@@ -61,8 +62,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         PartyAccountBookRequest: {
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        },
-        canUpdatePayment: canUpdatePayment,
+        }
       });
     }
     
@@ -300,6 +300,18 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       colors.teritiaryButtonBackgroundColor.secondcolor,
                     ]}
                     onPress={() => {
+                      let amountToPay = partyAccountData?.data?.overDueAmount;
+                      if(amountToPay == 0 && partyAccountData?.data?.outStandingBalance){
+                        amountToPay = partyAccountData?.data?.outStandingBalance
+                      } 
+                       if(amountToPay){
+                        dispatch(
+                          updatePayableAmount({
+                            amountToPay: amountToPay,
+                            canPay: true,
+                          })
+                        );
+                       }
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}
