@@ -50,13 +50,16 @@ export const PaymentSuccessScreen: React.FC<
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
+        
         <PaymentSuccessCard 
         paymentId={route.params.orderId} 
         cashBackReceived={rewards?.cashback}/>
+
         <AddBankAccountCard
-          cahBackReceived={rewards?.cashback}
+          cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankUPIScreen}
         />
+
         {rewards?.coins > 0 && <DownloadCard coinsReceived={rewards?.coins} />}
         <TripCard />
       </ScrollView>

@@ -21,24 +21,21 @@ import {
   useLazyGetBankAccountsQuery,
 } from '@zonofi/store';
 
-
-/* eslint-disable-next-line */
-
 export interface AddBankAccountCardProps {
   navigateToAddBankAccount: () => void;
-  cahBackReceived?: number;
+  cashBackReceived?: number;
 }
 
 export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
   navigateToAddBankAccount,
-  cahBackReceived
+  cashBackReceived,
 }) => {
   const [getBankAccount, getBankAccountResponse] =
     useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
   const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(true);
-  const [canViewCard, setCanViewCard] = useState(false);
+  const [canViewRewardMessage, setCanViewRewardMessage] = useState(false);
   //Yet to be implemented - DOnt have API
   const [upiDetails, setUPIdetails] = useState<UPIAccount>();
 
@@ -47,6 +44,12 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
       setCanShowAddBankAccountCard(false);
     }
   }, [bankDetails, upiDetails]);
+
+  useEffect(() => {
+    if(cashBackReceived && cashBackReceived > 0){
+      setCanViewRewardMessage(true);
+    }
+  },[cashBackReceived])
 
   useEffect(() => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -58,10 +61,12 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
   }, [customerInviteData]);
 
   useEffect(() => {
-    if (getBankAccountResponse.isSuccess
-      && getBankAccountResponse.data
-      && getBankAccountResponse.data?.statusCode == 200
-      && getBankAccountResponse.data?.bankAccounts?.length > 0) {
+    if (
+      getBankAccountResponse.isSuccess &&
+      getBankAccountResponse.data &&
+      getBankAccountResponse.data?.statusCode == 200 &&
+      getBankAccountResponse.data?.bankAccounts?.length > 0
+    ) {
       //considering buyer can have only one account
       setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
     }
@@ -69,33 +74,51 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
 
   // Display this section only if there are no bankDetails associated
   return (
-    // <ShimmerPlaceHolder visible={false}
-    //   shimmerStyle={styles.shimmerCardStyle}>
-    !canShowAddBankAccountCard && cahBackReceived > 0 ? <ZCard style={styles.cardStyle}>
+    <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
-            <Text style={styles.cashBackStyle}>
-              {Strings.CLAIM} {Strings.RUPEE_SIGN}{cahBackReceived} {Strings.CLAIMCASH_BACK}
-            </Text>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.cashBackShimmerStyle}
+            >
+              <Text style={styles.cashBackStyle}>
+                {Strings.CLAIM} {Strings.RUPEE_SIGN}
+                {cashBackReceived} {Strings.CLAIMCASH_BACK}
+              </Text>
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.cashBackSubShimmerStyle}
+            ></ShimmerPlaceHolder>
           </View>
           <View style={styles.spacingStyle}>
-            <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.creditShimmerStyle}
+            >
+              <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.creditSubShimmerStyle}
+            ></ShimmerPlaceHolder>
           </View>
           <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
-
-            {canShowAddBankAccountCard && <Button
-              variant={ButtonVariants.color_filled_action}
-              text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
-              onPress={navigateToAddBankAccount}
-              style={styles.addBankAccountButtonStyle}
-              textStyle={{
-                fontSize: 14,
-                fontFamily: fontConfig.default.mulishBold.fontFamily,
-                fontWeight: fontConfig.default.mulishBold.fontWeight,
-                textAlign: 'left'
-              }}
-            />}
+            {canShowAddBankAccountCard && (
+              <Button
+                variant={ButtonVariants.color_filled_action}
+                text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+                onPress={navigateToAddBankAccount}
+                style={styles.addBankAccountButtonStyle}
+                textStyle={{
+                  fontSize: 14,
+                  fontFamily: fontConfig.default.mulishBold.fontFamily,
+                  fontWeight: fontConfig.default.mulishBold.fontWeight,
+                  textAlign: 'left',
+                }}
+              />
+            )}
           </View>
         </View>
         <View style={[styles.columnRight, styles.totImgStyle]}>
@@ -117,8 +140,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
           )}
         </View>
       </View>
-    </ZCard> : null
-    // </ShimmerPlaceHolder>
+    </ZCard>
   );
 };
 
@@ -248,5 +270,27 @@ const styles = StyleSheet.create({
     height: hp('20%'),
     marginTop: wp('3%'),
     borderRadius: 10,
+  },
+  cashBackShimmerStyle: {
+    borderRadius: 15,
+    height: hp('3.5%'),
+    marginBottom: hp(1),
+    width: wp('45%'),
+  },
+  cashBackSubShimmerStyle: {
+    borderRadius: 15,
+    height: hp('3.5%'),
+    width: wp('30%'),
+  },
+  creditShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2%'),
+    marginBottom: hp(1),
+    width: wp('45%'),
+  },
+  creditSubShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2%'),
+    width: wp('28%'),
   },
 });
