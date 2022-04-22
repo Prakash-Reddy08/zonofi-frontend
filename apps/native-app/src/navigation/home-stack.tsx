@@ -9,9 +9,13 @@ import BillsIconFocused from '../assets/svgs/bills_icon_focused.svg';
 import BillsIconUnFocused from '../assets/svgs/bills_icon_unfocused.svg';
 import RewardsIconFocused from '../assets/svgs/rewards_focused.svg';
 import RewardsIconUnFocused from '../assets/svgs/rewards_unfocused.svg';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { StyleSheet } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { StyleSheet, View } from 'react-native';
 import { colors } from '@zonofi/design-system';
+import { ProfileHeader } from '@zonofi/profile-stack';
 
 const Tab = createBottomTabNavigator<HomeStackParamList>();
 
@@ -24,28 +28,46 @@ export const HomeStack: React.FC = () => {
         tabBarInactiveTintColor: '#898a8d',
         tabBarLabelStyle: {
           fontSize: 13,
-          lineHeight: 16,
+          paddingTop: 3.5,
         },
+        header: ({ navigation }) => <ProfileHeader navigation={navigation} />,
       }}
     >
       <Tab.Screen
         name="HomeScreen"
-        component={RewardScreen}
+        component={HomeScreen}
         options={{
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) =>
-            focused ? <HomeIconFocused /> : <HomeIconUnFocused />,
-          headerShown: false,
+            focused ? (
+              <React.Fragment>
+                <View style={styles.focusBar} />
+                <HomeIconFocused />
+              </React.Fragment>
+            ) : (
+              <HomeIconUnFocused />
+            ),
+          header: ({ navigation }) => (
+            <ProfileHeader navigation={navigation} homeScreen={true} />
+          ),
         }}
       />
       <Tab.Screen
         name="VendorScreen"
-        component={HomeScreen}
+        component={VendorScreen}
         options={{
           tabBarLabel: Strings.VENDORS,
           tabBarIcon: ({ focused }) =>
-            focused ? <BillsIconFocused /> : <BillsIconUnFocused />,
-          headerShown: false,
+            focused ? (
+              <React.Fragment>
+                <View style={styles.focusBar} />
+                <BillsIconFocused />
+              </React.Fragment>
+            ) : (
+              <BillsIconUnFocused />
+            ),
+          tabBarBadge: '',
+          tabBarBadgeStyle: styles.badgeStyle,
         }}
       />
       <Tab.Screen
@@ -54,8 +76,16 @@ export const HomeStack: React.FC = () => {
         options={{
           tabBarLabel: Strings.REWARDS,
           tabBarIcon: ({ focused }) =>
-            focused ? <RewardsIconFocused /> : <RewardsIconUnFocused />,
-          headerShown: false,
+            focused ? (
+              <React.Fragment>
+                <View style={styles.focusBar} />
+                <RewardsIconFocused />
+              </React.Fragment>
+            ) : (
+              <RewardsIconUnFocused />
+            ),
+          tabBarBadge: '',
+          tabBarBadgeStyle: styles.badgeStyle,
         }}
       />
     </Tab.Navigator>
@@ -73,5 +103,18 @@ const styles = StyleSheet.create({
     paddingBottom: hp(2),
     borderTopWidth: 0,
     height: hp(8),
+  },
+  badgeStyle: {
+    top: -8,
+    left: 8,
+    backgroundColor: colors.zonoRed.color3,
+    height: 8,
+    minWidth: 5,
+  },
+  focusBar: {
+    backgroundColor: '#3FFF97',
+    height: 2,
+    width: 35,
+    top: -10,
   },
 });

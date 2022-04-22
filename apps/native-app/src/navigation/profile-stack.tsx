@@ -1,11 +1,5 @@
-import {
-  createDrawerNavigator,
-} from '@react-navigation/drawer';
-import {
-  colors,
-  fontConfig,
-  SVGS,
-} from '@zonofi/design-system';
+import { createDrawerNavigator } from '@react-navigation/drawer';
+import { colors, fontConfig, Header, SVGS } from '@zonofi/design-system';
 import { ROUTES, Strings } from '@zonofi/helpers';
 import { ProfileDrawer, ProfileHeader } from '@zonofi/profile-stack';
 import React from 'react';
@@ -27,7 +21,10 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
   return (
     <Stack.Navigator
       screenOptions={{
-        header: ({ navigation }) => <ProfileHeader navigation={navigation} />,
+        header: ({ navigation }) => <Header navigation={navigation} />,
+        drawerLabelStyle: styles.drawerLabelStyle,
+        drawerItemStyle: styles.drawerItemStyle,
+        drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
       }}
       drawerContent={(props) => <ProfileDrawer {...props} />}
     >
@@ -39,9 +36,7 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
             return <SVGS.WalletIcon />;
           },
           drawerLabel: Strings.HOME,
-          drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: styles.drawerItemStyle,
-          drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
+          headerShown: false,
         }}
       />
       <Stack.Screen
@@ -52,9 +47,6 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
             return <SVGS.WalletIcon />;
           },
           drawerLabel: Strings.ZCOIN_LEDGER,
-          drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: styles.drawerItemStyle,
-          drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
       <Stack.Screen
@@ -65,9 +57,6 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
             return <SVGS.WalletIcon />;
           },
           drawerLabel: Strings.CASHBACK_LEDGER,
-          drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: styles.drawerItemStyle,
-          drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
       <Stack.Screen
@@ -78,9 +67,6 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
             return <SVGS.BankAccountIcon />;
           },
           drawerLabel: Strings.CHANGE_BANK_ACCOUNT,
-          drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: styles.drawerItemStyle,
-          drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
       <Stack.Screen
@@ -91,9 +77,6 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
             return <SVGS.UserProfileIcon />;
           },
           drawerLabel: Strings.PROFILE,
-          drawerLabelStyle: styles.drawerLabelStyle,
-          drawerItemStyle: styles.drawerItemStyle,
-          drawerActiveBackgroundColor: colors.zonoWhite.opacity10,
         }}
       />
     </Stack.Navigator>
