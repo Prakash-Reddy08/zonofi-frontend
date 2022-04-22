@@ -34,12 +34,14 @@ export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
   canUpdatePayment?: boolean;
+  fromHomeScreen? : boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
   canUpdatePayment,
+  fromHomeScreen
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
@@ -63,11 +65,13 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         canUpdatePayment: canUpdatePayment,
       });
     }
-
+    
     if (
-      custInviteData.buyer?.workspaceId &&
-      variant === CardVariant.without_button
+      custInviteData.buyer?.workspaceId 
+      && variant === CardVariant.without_button 
+      && fromHomeScreen
     ) {
+      
       getPartyAccountDataByBuyerId({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
       });
@@ -90,6 +94,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
+    console.warn(partyAccountDataByBuyerId?.data)
   }, [partyAccountDataByBuyerId]);
 
   const renderWithoutButton = (
@@ -202,10 +207,16 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         </ZCard>
       );
     case CardVariant.without_button:
-      return renderWithoutButton(
-        partyAccountData?.data?.outStandingBalance,
-        partyAccountData?.data?.overDueAmount
-      );
+      if(fromHomeScreen)
+        return renderWithoutButton(
+          partyAccountDataByBuyerId?.data?.outStandingBalance,
+          partyAccountDataByBuyerId?.data?.overDueAmount
+        );
+      else
+        return renderWithoutButton(
+          partyAccountData?.data?.outStandingBalance,
+          partyAccountData?.data?.overDueAmount
+        );
     default:
       return (
         <ZCard style={styles.cardStyle}>

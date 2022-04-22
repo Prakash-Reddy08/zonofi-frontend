@@ -4,6 +4,7 @@ import {
   fontConfig,
   SVGS,
   LoadingComponent,
+  ShimmerPlaceHolder,
   GradientText,
 } from '@zonofi/design-system';
 import { currencyFormat, isWeb, Strings } from '@zonofi/helpers';
@@ -22,29 +23,24 @@ import {
   useLazyGetPaymentQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
-
 /* eslint-disable-next-line */
-
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
   navigateToPaymentScreen?: () => void;
-  cashBackReceived?: number
+  cashBackReceived?: number;
 }
-
 export enum PaymentRequestStatusEnum {
   PENDING = 'P',
   FAILED = 'F',
   SUCCESS = 'S',
   CANCELLED = 'C',
 }
-
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
   navigateToPaymentScreen,
-  cashBackReceived
+  cashBackReceived,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [canViewPayment, setCanViewPayment] = useState(false);
   const [isProcessing, setIsProcessing] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
@@ -59,17 +55,22 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     }
   }, [customerInviteData]);
 
+  const [canViewCards, setCanViewCards]= useState({
+    amountPaid : false,
+    cashBackReceived  : false
+  })
+
   useEffect(() => {
-    if (getBankAccountResponse.isSuccess
-      && getBankAccountResponse.data
-      && getBankAccountResponse.data?.statusCode == 200
-      && getBankAccountResponse.data?.bankAccounts?.length > 0) {
+    if (
+      getBankAccountResponse.isSuccess &&
+      getBankAccountResponse.data &&
+      getBankAccountResponse.data?.statusCode == 200 &&
+      getBankAccountResponse.data?.bankAccounts?.length > 0
+    ) {
       //considering buyer can have only one account
       setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
     }
   }, [getBankAccountResponse]);
-
-
 
   useEffect(() => {
     if (paymentId) {
@@ -80,26 +81,45 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [paymentId]);
 
   useEffect(() => {
+    if(cashBackReceived){
+      setCanViewCards((canViewCards) => ({
+        ...canViewCards,
+        cashBackReceived: true,
+      }));
+    }
+  }, 
+  [cashBackReceived])
+
+  useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
       setIsProcessing(false);
-      if (getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING && paymentId) {
+      if (
+        getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING &&
+        paymentId
+      ) {
         setIsProcessing(true);
         // need to restrict this after certain time
         getPayment(paymentId);
+
       } else if (
         (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
           getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) &&
         !_.isUndefined(navigateToPaymentScreen)) {
-        navigateToPaymentScreen();
-      } else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
-        setCanViewPayment(true);
+          navigateToPaymentScreen();
+
+      } else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS ) {
+        setCanViewCards((canViewCards) => ({
+          ...canViewCards,
+          amountPaid: true,
+        }));
+
       } else {
         if (!_.isUndefined(navigateToPaymentScreen))
           navigateToPaymentScreen && navigateToPaymentScreen();
       }
     }
   }, [getPaymentResponse]);
-
+  
   return (
     <View style={styles.container}>
       <LoadingComponent
@@ -110,19 +130,26 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <Text style={styles.paidTextStyle}>
           {Strings.TRANSFERRED.toLocaleUpperCase()}
         </Text>
-        <GradientText
-          text={ getPaymentResponse.data && `${currencyFormat.format(getPaymentResponse.data?.amountPaid)}`}
-          size={38}
-        >
-          {getPaymentResponse.data && currencyFormat.format(getPaymentResponse.data?.amountPaid)}
-        </GradientText>
-
-        {bankDetails && cashBackReceived ? <View style={styles.spacingStyle}>
+        <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <Text style={styles.cashbackstyle}>
-                {`Cashback ${Strings.RUPEE_SIGN} ${cashBackReceived} credited to your account xxxx${bankDetails?.accountNumber.slice(-4)}.`}
-              </Text>
+              <ShimmerPlaceHolder
+                visible={canViewCards.amountPaid}
+                shimmerStyle={styles.cashShimmerStyle}
+              >
+              <GradientText
+                text={
+                  getPaymentResponse.data &&
+                  `${currencyFormat.format(
+                    getPaymentResponse.data?.amountPaid
+                  )}`
+                }
+                size={38}
+              >
+                {getPaymentResponse.data &&
+                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
+              </GradientText>
+              </ShimmerPlaceHolder>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -133,12 +160,30 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
               )}
             </View>
           </View>
-        </View> : null}
+        </View>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          <Text style={styles.receiptStyle}>{Strings.VIEW_RECEIPT}</Text>
+          
+          <ShimmerPlaceHolder
+            visible={canViewCards.cashBackReceived}
+            shimmerStyle={styles.cashbackShimmerStyle}
+          >
+            {bankDetails && cashBackReceived ? (
+            <Text style={styles.cashbackstyle}>
+              {`Cashback ${
+                Strings.RUPEE_SIGN
+              } ${cashBackReceived} credited to your account xxxx${bankDetails?.accountNumber.slice(
+                -4
+              )}.`}
+            </Text> ): null}
+          </ShimmerPlaceHolder>
+         
+          <ShimmerPlaceHolder
+           visible={canViewCards.cashBackReceived}
+            shimmerStyle={styles.cashbackSubShimmerStyle}
+          ></ShimmerPlaceHolder>
           <Text
             onPress={() =>
               Linking.openURL(
@@ -154,7 +199,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: {
     width: wp('90%'),
@@ -164,7 +208,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
-    paddingBottom: hp('4%'),
+    paddingBottom: hp('3%'),
   },
   paidTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -175,7 +219,7 @@ const styles = StyleSheet.create({
     paddingLeft: wp('3%'),
   },
   spacingStyle: {
-    paddingTop: hp('2%'),
+    paddingTop: hp('1%'),
   },
   upperStyle: { flexDirection: 'row', paddingLeft: wp('3%') },
   distributorTextStyle: { paddingLeft: wp('3%') },
@@ -228,6 +272,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    width: wp(50),
   },
   receiptStyle: {
     fontSize: 14,
@@ -241,5 +286,16 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     marginTop: hp('2'),
+  },
+  cashbackShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1.5%'),
+    marginBottom: hp(1),
+    width: wp('60%'),
+  },
+  cashbackSubShimmerStyle: {
+    borderRadius: 10,
+    height: hp('1.5%'),
+    width: wp('50%'),
   },
 });
