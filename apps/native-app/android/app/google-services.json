@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "717352109432",
+    "project_id": "zononative",
+    "storage_bucket": "zononative.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:717352109432:android:4284638a63c0a01c4eb48d",
+        "android_client_info": {
+          "package_name": "com.nativeapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "717352109432-4c6m2pkobt3kgvmc0mcpppdibsrehnq8.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBut0jeCH-jgZ1KoGA2wevfq8uEf2n_PRw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "717352109432-4c6m2pkobt3kgvmc0mcpppdibsrehnq8.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -57,4 +57,6 @@ export const PNGS = {
   Headphones: Headphones,
   ActivityImage1: ActivityImage1,
   ActivityImage2: ActivityImage2,
+  ActivityRequire: require('./pngs/activity1.png'),
+  ZCoin: require('./pngs/zonofi_logo.png')
 };
