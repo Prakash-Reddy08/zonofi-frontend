@@ -3,15 +3,20 @@ import { Strings } from '@zonofi/helpers';
 import { getUserData, store, useGetZonoCoinsQuery } from '@zonofi/store';
 import React from 'react';
 
-import { Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, TouchableOpacity, StyleSheet, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface ProfileHeaderProps {
   navigation: any;
+  homeScreen?: boolean;
 }
 
-export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ navigation }) => {
+export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
+  navigation,
+  homeScreen = false,
+}) => {
   const userName = getUserData(store.getState()).firstName;
   const { data } = useGetZonoCoinsQuery();
   return (
@@ -32,10 +37,14 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({ navigation }) => {
         <Text style={[styles.fontStyle]}>{userName}</Text>
       </TouchableOpacity>
       <Text style={styles.zonofi}>{Strings.ZONOFI.toLocaleUpperCase()}</Text>
-      <TouchableOpacity style={styles.walletAmount}>
-        <SVGS.ZonoCoin height={15} width={15} />
-        <Text style={styles.fontStyle}>{data?.coins}</Text>
-      </TouchableOpacity>
+      {!homeScreen ? (
+        <TouchableOpacity style={styles.walletAmount}>
+          <SVGS.ZonoCoin height={15} width={15} />
+          <Text style={styles.fontStyle}>{data?.coins}</Text>
+        </TouchableOpacity>
+      ) : (
+        <View style={{ width: wp(20), height: 35 }} />
+      )}
     </LinearGradient>
   );
 };
@@ -68,5 +77,7 @@ const styles = StyleSheet.create({
     padding: 8,
     backgroundColor: colors.zCoinsBackground.color,
     borderRadius: 8,
+    minWidth: wp(20),
+    justifyContent: 'center',
   },
 });

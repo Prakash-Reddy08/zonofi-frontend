@@ -7,7 +7,6 @@ import {
   InvoiceListVariants,
   CardVariant,
   AddVendorButton,
-  VendorInfoCard,
 } from '@zonofi/vendor-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
@@ -17,16 +16,10 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
 }) => {
   const { width } = useWindowDimensions();
-  const navigateToInvoiceScreen = (invoiceId: string) => {
+
+  const navigateToVendorScreen = () => {
     navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.INVOICE_SCREEN, params: {
-        invoiceId: invoiceId
-      }
-    });
-  };
-  const navigateToOutstandingPaymentScreen = () => {
-    navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.VENDOR_PAYMENT_SCREEN
+      screen: ROUTES.VENDOR_SCREEN,
     });
   };
 
@@ -35,13 +28,14 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
-        <VendorInfoCard />
-        <OutstandingPaymentCard
-         navigateToOutstandingPaymentScreen={navigateToOutstandingPaymentScreen}
-         canUpdatePayment={true} />
-        <InvoiceListCard 
-        variant={InvoiceListVariants.invoice_details}
-         triggerNavigation={navigateToInvoiceScreen} />
+        <AddVendorButton />
+        <OutstandingPaymentCard variant={CardVariant.without_button} />
+        <InvoiceListCard
+          variant={InvoiceListVariants.by_seller}
+          triggerNavigation={() => {
+            navigateToVendorScreen();
+          }}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

@@ -16,15 +16,15 @@ import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
 import WalletIcon from './svgs/wallet-icon.svg';
 import BankAccountIcon from './svgs/bank-account.svg';
 import UserProfileIcon from './svgs/user-profile-icon.svg';
-import LogOutIcon from './svgs/power-off-logout-icon.svg'
-import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg'
+import LogOutIcon from './svgs/power-off-logout-icon.svg';
+import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg';
 import Headphones from './pngs/headphones.png';
 import ActivityImage1 from './pngs/activity1.png';
 import ActivityImage2 from './pngs/activity2.png';
 import ZonoCoin from './svgs/ZonoCoin.svg';
-import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg'
-import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg'
-import ErrorSVG from './svgs/error.svg'
+import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg';
+import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg';
+import ErrorSVG from './svgs/error.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -44,11 +44,11 @@ export const SVGS = {
   BankAccountIcon: BankAccountIcon,
   UserProfileIcon: UserProfileIcon,
   LogOutIcon: LogOutIcon,
-  UserReceivingZCoins:UserReceivingZCoins,
+  UserReceivingZCoins: UserReceivingZCoins,
   ZonoCoin: ZonoCoin,
   CreditedArrowTransaction: CreditedArrowTransaction,
   DebitedArrowTransaction: DebitedArrowTransaction,
-  ErrorSVG: ErrorSVG
+  ErrorSVG: ErrorSVG,
 };
 
 export const PNGS = {
