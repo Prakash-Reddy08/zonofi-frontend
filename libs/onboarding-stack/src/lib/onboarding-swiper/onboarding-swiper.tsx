@@ -1,8 +1,9 @@
-import React ,{ Component }from 'react';
-import { View } from 'react-native';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
 import { OnboardingSlideView } from '@zonofi/onboarding-stack';
 //@ts-ignore
 import Swiper from 'react-native-swiper/src';
+import { colors } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
 export interface OnboardingSlide {
@@ -41,13 +42,28 @@ type Props = {
 export const OnboardingSwiper = ({ slides, navigateToLoginScreen }: Props) => {
   return (
     <Swiper
+      dot={<View style={styles.dot} />}
       horizontal={true}
       loop={false}
       index={0}
       showsButtons={false}
       autoplay={false}
+      activeDotColor="#FFFFFF"
     >
       {renderSlides(slides, navigateToLoginScreen)}
     </Swiper>
   );
 };
+
+const styles = StyleSheet.create({
+  dot: {
+    backgroundColor: colors.zonoWhite.opacity50,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    marginLeft: 3,
+    marginRight: 3,
+    marginTop: 3,
+    marginBottom: 3,
+  },
+});

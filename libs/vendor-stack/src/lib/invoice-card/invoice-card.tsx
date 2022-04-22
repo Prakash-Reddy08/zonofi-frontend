@@ -18,6 +18,7 @@ import {
   PaymentDetails,
   store,
   useLazyGetInvoiceByIdQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
 
@@ -31,8 +32,15 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const [invoiceData, setInvoiceData] = useState<Invoice>();
   const custInviteData = getCustomerInvite(store.getState());
   const [paymentData, SetPaymentData] = useState<PaymentDetails>();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
 
-  const dispatch = useDispatch();
+  useEffect(() => {
+    if (custInviteData.seller?.workspaceId) {
+      getWorkSpaceData(custInviteData.seller.workspaceId);
+    }
+  }, [custInviteData.seller?.workspaceId]);
+
   const [canViewVendorInvoiceData, setCanViewVendorInvoiceData] =
     useState(false);
   useEffect(() => {
@@ -47,15 +55,16 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
       setCanViewVendorInvoiceData(true);
     }
   }, [getInvoiceResponse]);
+
   return (
     <View style={styles.container}>
       <View style={styles.cardStyle}>
-        {/* <ShimmerPlaceHolder
+        <ShimmerPlaceHolder
           visible={canViewVendorInvoiceData}
           shimmerStyle={styles.companyShimmerStyle}
-        > */}
-        <GradientText text={custInviteData?.seller?.name} />
-        {/* </ShimmerPlaceHolder> */}
+        >
+        <GradientText text={workSpaceDetails.data?.spaceName} />
+        </ShimmerPlaceHolder>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
