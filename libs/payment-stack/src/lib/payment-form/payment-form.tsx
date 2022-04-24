@@ -55,10 +55,8 @@ export const PaymentForm: React.FC = () => {
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        PartyAccountBookRequest: {
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        },
+          sellerWorkspaceId: custInviteData.seller?.workspaceId
       });
     }
   }, [custInviteData]);

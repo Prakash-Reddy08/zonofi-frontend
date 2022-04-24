@@ -35,43 +35,32 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
-  fromHomeScreen? : boolean;
+  fromHomeScreen?: boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
-  fromHomeScreen
+  fromHomeScreen,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
-  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
-    useLazyGetPartyAccountBookDataByBuyerIdQuery();
+  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useLazyGetPartyAccountBookDataByBuyerIdQuery();
   const dispatch = useDispatch();
 
+
   useEffect(() => {
-    if (
-      custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
-    ) {
+    if (custInviteData.buyer?.workspaceId && custInviteData.seller?.workspaceId) {
       getPartyAccountData({
-        PartyAccountBookRequest: {
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        }
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
-    
-    if (
-      custInviteData.buyer?.workspaceId 
-      && variant === CardVariant.without_button 
-      && fromHomeScreen
-    ) {
-      
+
+    if (custInviteData.buyer?.workspaceId && variant === CardVariant.without_button && fromHomeScreen) {
       getPartyAccountDataByBuyerId({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
       });
@@ -79,9 +68,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   }, [custInviteData]);
 
   useEffect(() => {
+    console.error(partyAccountData);
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
@@ -94,7 +83,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
-    console.warn(partyAccountDataByBuyerId?.data)
   }, [partyAccountDataByBuyerId]);
 
   const renderWithoutButton = (
@@ -207,7 +195,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         </ZCard>
       );
     case CardVariant.without_button:
-      if(fromHomeScreen)
+      if (fromHomeScreen)
         return renderWithoutButton(
           partyAccountDataByBuyerId?.data?.outStandingBalance,
           partyAccountDataByBuyerId?.data?.overDueAmount
@@ -301,17 +289,21 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     ]}
                     onPress={() => {
                       let amountToPay = partyAccountData?.data?.overDueAmount;
-                      if(amountToPay == 0 && partyAccountData?.data?.outStandingBalance){
-                        amountToPay = partyAccountData?.data?.outStandingBalance
-                      } 
-                       if(amountToPay){
+                      if (
+                        amountToPay == 0 &&
+                        partyAccountData?.data?.outStandingBalance
+                      ) {
+                        amountToPay =
+                          partyAccountData?.data?.outStandingBalance;
+                      }
+                      if (amountToPay) {
                         dispatch(
                           updatePayableAmount({
                             amountToPay: amountToPay,
                             canPay: true,
                           })
                         );
-                       }
+                      }
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}

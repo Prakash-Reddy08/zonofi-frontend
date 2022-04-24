@@ -161,7 +161,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
-        amountPaid: 1,
+        amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
       });
     }
