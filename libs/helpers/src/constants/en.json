@@ -116,5 +116,7 @@
   "CHANGE_NUMBER": "To change number, ",
   "ADD_VENDOR": "+ Add Vendor",
   "VIEW_RECEIPT": "click the below link to view receipt",
-  "PROCESSING_PAYMENT": "Processing Payment..."
+  "PROCESSING_PAYMENT": "Processing Payment...",
+  "TRANSFERRED" : "Transferred",
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
 }

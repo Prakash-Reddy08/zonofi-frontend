@@ -45,7 +45,7 @@ export interface UPI {
 }
 
 export const UpiOptions: React.FC<UpiOptionsProps> = ({
-  navigateToPaymentSuccessScreen,
+  navigateToPaymentSuccessScreen
 }) => {
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
@@ -109,7 +109,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         createPaymentResponse?.data,
         appPaymentState.mode,
         appPaymentState.appId,
-        'PROD',
+        'TEST',
         responseHandler
       );
     }
@@ -161,7 +161,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
-        amountPaid: 1,
+        amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
       });
     }

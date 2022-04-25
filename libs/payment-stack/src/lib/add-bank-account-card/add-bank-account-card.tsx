@@ -21,89 +21,104 @@ import {
   useLazyGetBankAccountsQuery,
 } from '@zonofi/store';
 
-
-/* eslint-disable-next-line */
-
 export interface AddBankAccountCardProps {
-  navigateToAddBankAccount: (option: string) => void;
+  navigateToAddBankAccount: () => void;
+  cashBackReceived?: number;
 }
 
 export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
   navigateToAddBankAccount,
+  cashBackReceived,
 }) => {
   const [getBankAccount, getBankAccountResponse] =
     useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const custInviteData = getCustomerInvite(store.getState());
-  const [canShowAddBankAccountCard, setCanshowAddBankAccountCard] =
-    useState(true);
-    const [canViewCard, setCanViewCard] = useState(false);
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(true);
+  const [canViewRewardMessage, setCanViewRewardMessage] = useState(false);
   //Yet to be implemented - DOnt have API
-  const [upiDetails, setUpidetails] = useState<UPIAccount>();
+  const [upiDetails, setUPIdetails] = useState<UPIAccount>();
 
   useEffect(() => {
-    if (bankDetails && upiDetails) {
-      setCanshowAddBankAccountCard(false);
+    if (bankDetails || upiDetails) {
+      setCanShowAddBankAccountCard(false);
     }
   }, [bankDetails, upiDetails]);
 
   useEffect(() => {
-    if (custInviteData && custInviteData?.buyer) {
+    if(cashBackReceived && cashBackReceived > 0){
+      setCanViewRewardMessage(true);
+    }
+  },[cashBackReceived])
+
+  useEffect(() => {
+    if (customerInviteData && customerInviteData?.buyer) {
       getBankAccount({
-        id: custInviteData?.buyer?.workspaceId,
+        id: customerInviteData?.buyer?.workspaceId,
         isUsedForCashBack: true,
       });
     }
-  }, [custInviteData]);
+  }, [customerInviteData]);
 
   useEffect(() => {
-    if (getBankAccountResponse.isSuccess && getBankAccountResponse.data) {
-      if (
-        getBankAccountResponse.data?.statusCode == 200 &&
-        getBankAccountResponse.data?.bankAccounts?.length > 0
-      ) {
-        //considering buyer can have only one account
-        setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
-      }
+    if (
+      getBankAccountResponse.isSuccess &&
+      getBankAccountResponse.data &&
+      getBankAccountResponse.data?.statusCode == 200 &&
+      getBankAccountResponse.data?.bankAccounts?.length > 0
+    ) {
+      //considering buyer can have only one account
+      setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
     }
   }, [getBankAccountResponse]);
 
-  // Display this section only if there are no bankdetails assosciated
-  return canShowAddBankAccountCard ? (
-    // <ShimmerPlaceHolder visible={canViewCard}
-    // shimmerStyle={styles.shimmerCardStyle}>
+  // Display this section only if there are no bankDetails associated
+  return (
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
-            <Text style={styles.cashBackStyle}>
-            {Strings.CLAIM} {Strings.RUPEE_SIGN}50 {Strings.CLAIMCASH_BACK}
-            </Text>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.cashBackShimmerStyle}
+            >
+              <Text style={styles.cashBackStyle}>
+                {Strings.CLAIM} {Strings.RUPEE_SIGN}
+                {cashBackReceived} {Strings.CLAIMCASH_BACK}
+              </Text>
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.cashBackSubShimmerStyle}
+            ></ShimmerPlaceHolder>
           </View>
           <View style={styles.spacingStyle}>
-            <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.creditShimmerStyle}
+            >
+              <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
+              visible={canViewRewardMessage}
+              shimmerStyle={styles.creditSubShimmerStyle}
+            ></ShimmerPlaceHolder>
           </View>
-          <View style={[styles.spacingStyle, styles.addspacingStyle]}>
-            <Button
-              variant={ButtonVariants.color_filled_action}
-              text={
-                bankDetails
-                  ? Strings.ADD_UPI_ACCOUNT.toLocaleUpperCase()
-                  : Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()
-              }
-              onPress={() => {
-                navigateToAddBankAccount(
-                  bankDetails
-                    ? Strings.SELECTED_OPTION_UPI.toLocaleUpperCase()
-                    : Strings.SELECTED_OPTION_BANK.toLocaleUpperCase()
-                );
-              }}
-              style={styles.addbankaccountButtonStyle}
-              textStyle={{    fontSize: 14,
-                fontFamily: fontConfig.default.mulishBold.fontFamily,
-                fontWeight: fontConfig.default.mulishBold.fontWeight,
-                textAlign: 'left'}}
-            />
+          <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
+            {canShowAddBankAccountCard && (
+              <Button
+                variant={ButtonVariants.color_filled_action}
+                text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+                onPress={navigateToAddBankAccount}
+                style={styles.addBankAccountButtonStyle}
+                textStyle={{
+                  fontSize: 14,
+                  fontFamily: fontConfig.default.mulishBold.fontFamily,
+                  fontWeight: fontConfig.default.mulishBold.fontWeight,
+                  textAlign: 'left',
+                }}
+              />
+            )}
           </View>
         </View>
         <View style={[styles.columnRight, styles.totImgStyle]}>
@@ -126,8 +141,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
         </View>
       </View>
     </ZCard>
-    // {/* </ShimmerPlaceHolder> */}
-  ) : null;
+  );
 };
 
 const styles = StyleSheet.create({
@@ -148,7 +162,7 @@ const styles = StyleSheet.create({
   spacingStyle: {
     paddingTop: hp('2%'),
   },
-  addspacingStyle: {
+  addSpacingStyle: {
     paddingTop: hp('4%'),
   },
 
@@ -221,7 +235,7 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
   },
-  addbankaccountButtonStyle: {
+  addBankAccountButtonStyle: {
     backgroundColor: colors.downloadCardColor.buttonColor,
     width: wp('45'),
     justifyContent: 'flex-start',
@@ -253,8 +267,30 @@ const styles = StyleSheet.create({
   },
   shimmerCardStyle: {
     width: wp('90%'),
-    height:hp('20%'),
+    height: hp('20%'),
     marginTop: wp('3%'),
     borderRadius: 10,
+  },
+  cashBackShimmerStyle: {
+    borderRadius: 15,
+    height: hp('3.5%'),
+    marginBottom: hp(1),
+    width: wp('45%'),
+  },
+  cashBackSubShimmerStyle: {
+    borderRadius: 15,
+    height: hp('3.5%'),
+    width: wp('30%'),
+  },
+  creditShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2%'),
+    marginBottom: hp(1),
+    width: wp('45%'),
+  },
+  creditSubShimmerStyle: {
+    borderRadius: 10,
+    height: hp('2%'),
+    width: wp('28%'),
   },
 });
