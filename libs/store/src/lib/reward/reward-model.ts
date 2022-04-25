@@ -33,15 +33,14 @@ export interface Item {
   buttonText?: string;
 }
 
+export interface Coins {
+  coins: number;
+  statusCode: number;
+  responseStatus: string;
+}
 export interface Items {
   userId: string;
   mobile: string;
   coins: number;
   items: Item[];
-}
-
-export interface Coins {
-  coins: number;
-  statusCode: number;
-  responseStatus: string;
 }

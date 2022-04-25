@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   getCustomerInvite,
   store,
-  useLazyGetInvoiceDetailsBySellerQuery,
   Invoice,
   SellerInvoice,
-  useLazyGetInvoiceBySellerQuery,
+  useGetInvoiceBySellerMutation,
   InvoiceStatus,
   InvoiceStatusCode,
   updatelastViewedNewInvoiceDate,
   getLastViewedNewInvoiceDate,
+  useGetInvoiceDetailsBySellerMutation
 } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
@@ -64,8 +64,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   isScrolled,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const [getNewInvoiceRequest, getNewInvoiceResponse] =
-    useLazyGetInvoiceDetailsBySellerQuery();
+  const [getNewInvoiceRequest, getNewInvoiceResponse] = useGetInvoiceDetailsBySellerMutation();
   const [latestInvoiceDate, setLatestInvoiceDate] = useState<string>('');
   const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(store.getState());
   const [canViewNewNotifyTag, setCanViewNewNotifyTag] = useState(true);
@@ -73,10 +72,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const dispatch = useDispatch();
   const [canViewData, setCanViewData] = useState(false);
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
-  const [getInvoiceRequest, getInvoiceResponse] =
-    useLazyGetInvoiceDetailsBySellerQuery();
-  const [invoiceData, setInvoiceData] =
-    useState<InvoiceDataState[]>(InvoiceInitialState);
+  const [getInvoiceRequest, getInvoiceResponse] = useGetInvoiceDetailsBySellerMutation();
+  const [invoiceData, setInvoiceData] = useState<InvoiceDataState[]>(InvoiceInitialState);
 
   const [unpaidPageNumber, setUnpaidPageNumber] = useState(1);
   const [paidPageNumber, setPaidPageNumber] = useState(1);
@@ -215,7 +212,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
           return status;
         };
         const [getSellerRequest, getSellerResponse] =
-          useLazyGetInvoiceBySellerQuery();
+        useGetInvoiceBySellerMutation();
 
         useEffect(() => {
           if (
@@ -298,6 +295,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
               )),
           true)
       );
+      console.warn(invoiceGroup, 'invoiceGroup')
+      console.warn(getInvoiceResponse.data.invoices, 'getInvoiceResponse.data.invoices')
       setInvoiceData(invoiceGroup);
     }
   };
@@ -407,7 +406,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   useEffect(() => {
     if (getPageNo(type) > 1) {
-      if (getInvoiceResponse.isFetching) {
+      if (getInvoiceResponse.isLoading) {
         setExtraLoading(true);
       } else {
         setExtraLoading(false);
