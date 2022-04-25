@@ -27,7 +27,8 @@ export const ROUTES = {
   CHANGE_BANK_ACCOUNT_SCREEN:'ChangeBankAccountScreen',
   USER_PROFILE_SCREEN:'UserProfileScreen',
   ZCOIN_LEDGER_SCREEN: 'ZCoinLedgerScreen',
-  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen'
+  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen',
+  PAYMENT_HISTORY_SCREEN: 'PaymentHistoryScreen'
 };
 
 export const WEBROUTES = {

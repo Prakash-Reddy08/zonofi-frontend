@@ -8,6 +8,7 @@ import { StyleSheet } from 'react-native';
 import {
   CashbackLedgerScreen,
   ChangeBankAccountScreen,
+  PaymentHistoryScreen,
   UserProfileScreen,
   ZCoinLedgerScreen,
 } from '../screens';
@@ -77,6 +78,16 @@ export const ProfileStack: React.FC<ProfileStackProps> = () => {
             return <SVGS.UserProfileIcon />;
           },
           drawerLabel: Strings.PROFILE,
+        }}
+      />
+      <Stack.Screen
+        name={ROUTES.PAYMENT_HISTORY_SCREEN}
+        component={PaymentHistoryScreen}
+        options={{
+          drawerIcon: () => {
+            return <SVGS.UserProfileIcon />;
+          },
+          drawerLabel: Strings.PAYMENT_HISTORY,
         }}
       />
     </Stack.Navigator>
