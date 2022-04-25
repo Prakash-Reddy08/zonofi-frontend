@@ -232,4 +232,8 @@ export const colors = {
   linkColor: {
     color: '#4A7EDA',
   },
+  transactionHistory:{
+    color: '#D1D1D3',
+    failureColor:'#C53544'
+  }
 };

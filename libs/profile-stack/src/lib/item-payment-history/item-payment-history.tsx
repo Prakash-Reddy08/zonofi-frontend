@@ -24,17 +24,27 @@ export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.flexRowCenter}>
-        <SVGS.UserProfileIcon />
+        <SVGS.ProfileIcon />
         <View style={styles.paymentHistoryContainer}>
           <Text style={styles.distributorName}>{distributor}</Text>
           <Text style={styles.transactionDate}>
-            {date},{time}
+            {date} , {time}
           </Text>
         </View>
       </View>
+      <View style={styles.paymentStatusView}>
+        <Text style={styles.amount}>- {Strings.RUPEE_SIGN}{amount.toFixed(2)}</Text>
 
-      <Text style={styles.amount}>{amount.toFixed(2)}</Text>
-      <Text style={styles.successpaymentStatus}>{paymentStatus}</Text>
+        <Text
+          style={
+            paymentStatus === 'Successful'
+              ? styles.successpaymentStatus
+              : styles.failurepaymentStatus
+          }
+        >
+          {paymentStatus}
+        </Text>
+      </View>
     </View>
   );
 };
@@ -49,21 +59,21 @@ const styles = StyleSheet.create({
   flexRowCenter: { flexDirection: 'row', alignItems: 'center' },
   paymentHistoryContainer: { paddingLeft: hp(2) },
   distributorName: {
-    color: colors.zonoWhite.color,
+    color: colors.zonoWhite.opacity80,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 18,
   },
-  transactionDate: { color: colors.zonoWhite.color },
+  transactionDate: { color: colors.zonoWhite.opacity50 },
   amount: {
-    color: colors.zonoWhite.color,
-    paddingTop: hp(1),
+    color: colors.transactionHistory.color,
+    paddingTop: hp(0.5),
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    fontSize: 15,
+    fontSize: 18,
   },
   successpaymentStatus: {
-    color: colors.christmasBrightGreen.color,
+    color: colors.buttoncolor.green,
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
@@ -72,5 +82,7 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
+    color: colors.transactionHistory.failureColor,
   },
+  paymentStatusView: { marginTop:hp(0),flexDirection: 'column', alignItems: 'flex-end' },
 });

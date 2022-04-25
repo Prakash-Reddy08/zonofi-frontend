@@ -22,29 +22,29 @@ export const PaymentHistoryScreen: React.FC<
     {
       distributor: 'Maxima Electricals',
       date: '12.04.22',
-      time: '05:31 AM',
-      amount: -200,
+      time: ' 05:31 AM',
+      amount: 200,
       paymentStatus: 'Successful',
     },
     {
       distributor: 'Pruthvi Raj V',
-      date: '14.03.22, ',
-      time: '05:31 AM',
-      amount: -200,
+      date: '14.03.22',
+      time: ' 05:31 AM',
+      amount: 200,
       paymentStatus: 'Successful',
     },
     {
       distributor: 'Santhosh Traders',
       date: '08.02.22',
-      time: '05:31 AM',
-      amount: -10000.50,
+      time: ' 05:31 AM',
+      amount: 10000.50,
       paymentStatus: 'Successful',
     },
     {
       distributor: 'Amaresh Interiors',
       date: '28.10.22',
-      time: '05:31 AM',
-      amount: - 800.50,
+      time: ' 05:31 AM',
+      amount: 800.50,
       paymentStatus: 'Failed',
     },
   ];
@@ -55,7 +55,7 @@ export const PaymentHistoryScreen: React.FC<
           <Text style={styles.headerText}>{Strings.PAYMENT_HISTORY}</Text>
         </View>
         <FlatList
-          data={data.items}
+          data={data}
           renderItem={({ item }) => {
             return (
               <ItemPaymentHistory
