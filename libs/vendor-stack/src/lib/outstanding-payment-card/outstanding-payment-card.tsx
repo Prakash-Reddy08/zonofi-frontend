@@ -19,8 +19,8 @@ import {
   getCustomerInvite,
   store,
   updatePayableAmount,
-  useLazyGetPartyAccountBookDataByBuyerIdQuery,
-  useLazyGetPatyBookAccountQuery,
+  useGetPartyAccountBookDataByBuyerIdMutation,
+  useGetPatyBookAccountMutation,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 import { useDispatch } from 'react-redux';
@@ -47,8 +47,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
-  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useLazyGetPartyAccountBookDataByBuyerIdQuery();
+  const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
+  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
 
@@ -68,7 +68,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   }, [custInviteData]);
 
   useEffect(() => {
-    console.error(partyAccountData);
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
