@@ -67,9 +67,8 @@ const styles = StyleSheet.create({
   transactionDate: { color: colors.zonoWhite.opacity50 },
   amount: {
     color: colors.transactionHistory.color,
-    paddingTop: hp(0.5),
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontFamily: fontConfig.default.RupeeForadianRegular.fontFamily,
+    fontWeight: fontConfig.default.RupeeForadianRegular.fontWeight,
     fontSize: 18,
   },
   successpaymentStatus: {
