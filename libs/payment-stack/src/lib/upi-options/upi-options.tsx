@@ -23,14 +23,14 @@ import {
 import {
   Strings,
   isWeb,
-  PaymentErrorBottomSheetModalRef,
+  // PaymentErrorBottomSheetModalRef,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { PaymentErrorBottomSheetModal } from '@zonofi/payment-stack';
+// import { PaymentErrorBottomSheetModal } from '@zonofi/payment-stack';
 import { useSelector } from 'react-redux';
 
 /* eslint-disable-next-line */
@@ -54,7 +54,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [retry, setRetry] = useState(false);
-  const bottomSheetModalRef = useRef<PaymentErrorBottomSheetModalRef>(null);
+  // const bottomSheetModalRef = useRef<PaymentErrorBottomSheetModalRef>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
     appId: '',
@@ -96,7 +96,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
-      bottomSheetModalRef.current?.showBottomSheetModal();
+      // bottomSheetModalRef.current?.showBottomSheetModal();
     } else {
       navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
@@ -294,14 +294,14 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           })}
         </ZCard>
       </ZCard>
-      <PaymentErrorBottomSheetModal
+      {/* <PaymentErrorBottomSheetModal
         ref={bottomSheetModalRef}
         onChangeMethodPress={() => { }}
         onTryAgainPress={() => {
           _startCheckOut(appPaymentState.mode, appPaymentState.appId);
         }}
         snapPoints={['50%']}
-      />
+      /> */}
       <LoadingComponent
         isVisible={isVisible}
         text={Strings.PROCESSING_PAYMENT}
