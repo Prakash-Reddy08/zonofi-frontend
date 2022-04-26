@@ -19,6 +19,7 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
+  getPayentDetails,
   getPaymentState,
   store,
   updatePayableAmount,
@@ -40,13 +41,13 @@ export const PaymentForm: React.FC = () => {
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPaymentState(store.getState()));
+  //@ts-ignore
+  const paymentData = useSelector((state) => getPayentDetails(state));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
 
   const dispatch = useDispatch();
-  const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
 
   useEffect(() => {
     if (
@@ -54,17 +55,13 @@ export const PaymentForm: React.FC = () => {
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        PartyAccountBookRequest: {
           buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        },
-        canUpdatePayment: false,
+          sellerWorkspaceId: custInviteData.seller?.workspaceId
       });
     }
   }, [custInviteData]);
 
-  const [getWorkSpaceData, workSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getWorkSpaceData, workSpaceDetails] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (custInviteData.seller?.workspaceId) {
@@ -123,7 +120,7 @@ export const PaymentForm: React.FC = () => {
     if (paymentData) {
       const selectedValue = paymentFormData.find(
         (x) =>
-          x.dataValue === paymentData.paymentDetails?.amountToPay.toString()
+          x.dataValue === paymentData?.amountToPay.toString()
       );
       if (selectedValue && selectedValue.id) setValue(selectedValue.id);
       else setValue('');
@@ -151,7 +148,7 @@ export const PaymentForm: React.FC = () => {
           mode={'flat'}
           label={'Enter Payable Amount'}
           prefixText={Strings.RUPEE_SIGN}
-          initialValue={paymentData.paymentDetails?.amountToPay.toString()}
+          initialValue={paymentData?.amountToPay.toString()}
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           keyboardType={InputKeyboardType.PHONE}

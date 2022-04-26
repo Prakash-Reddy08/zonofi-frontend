@@ -53,4 +53,19 @@ export interface UserTokens {
   refreshToken:string;
 }
 
+
+export interface RewardNotification {
+  userId: string;
+  workspaceId: string;
+  transaction_id: string;
+  mobile: string;
+  entity: string;
+  action: string;
+  data: amountData;
+}
+export interface amountData {
+  amount: number;
+  payoutStatus: string;
+}
+
 export type RootState = ReturnType<typeof store.getState>;

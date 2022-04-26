@@ -30,7 +30,8 @@ export interface GiftCardProps {
 
 export const GiftCard: React.FC<GiftCardProps> = ({ item, variant }) => {
   const getMedia = (item: Item) => {
-    const media = item.asset.find((x) => x?.id === "1");
+    // dont have slider right now and so considering first by default
+    const media = item.asset[0];
     return media;
   };
 

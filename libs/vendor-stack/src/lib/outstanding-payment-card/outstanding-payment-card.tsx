@@ -18,10 +18,12 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useLazyGetPartyAccountBookDataByBuyerIdQuery,
-  useLazyGetPatyBookAccountQuery,
+  updatePayableAmount,
+  useGetPartyAccountBookDataByBuyerIdMutation,
+  useGetPatyBookAccountMutation,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export enum CardVariant {
@@ -33,41 +35,32 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
-  canUpdatePayment?: boolean;
+  fromHomeScreen?: boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
-  canUpdatePayment,
+  fromHomeScreen,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
-  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
-    useLazyGetPartyAccountBookDataByBuyerIdQuery();
+  const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
+  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useGetPartyAccountBookDataByBuyerIdMutation();
+  const dispatch = useDispatch();
+
 
   useEffect(() => {
-    if (
-      custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
-    ) {
+    if (custInviteData.buyer?.workspaceId && custInviteData.seller?.workspaceId) {
       getPartyAccountData({
-        PartyAccountBookRequest: {
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        },
-        canUpdatePayment: canUpdatePayment,
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
 
-    if (
-      custInviteData.buyer?.workspaceId &&
-      variant === CardVariant.without_button
-    ) {
+    if (custInviteData.buyer?.workspaceId && variant === CardVariant.without_button && fromHomeScreen) {
       getPartyAccountDataByBuyerId({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
       });
@@ -77,7 +70,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
@@ -202,10 +194,16 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         </ZCard>
       );
     case CardVariant.without_button:
-      return renderWithoutButton(
-        partyAccountData?.data?.outStandingBalance,
-        partyAccountData?.data?.overDueAmount
-      );
+      if (fromHomeScreen)
+        return renderWithoutButton(
+          partyAccountDataByBuyerId?.data?.outStandingBalance,
+          partyAccountDataByBuyerId?.data?.overDueAmount
+        );
+      else
+        return renderWithoutButton(
+          partyAccountData?.data?.outStandingBalance,
+          partyAccountData?.data?.overDueAmount
+        );
     default:
       return (
         <ZCard style={styles.cardStyle}>
@@ -289,6 +287,22 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       colors.teritiaryButtonBackgroundColor.secondcolor,
                     ]}
                     onPress={() => {
+                      let amountToPay = partyAccountData?.data?.overDueAmount;
+                      if (
+                        amountToPay == 0 &&
+                        partyAccountData?.data?.outStandingBalance
+                      ) {
+                        amountToPay =
+                          partyAccountData?.data?.outStandingBalance;
+                      }
+                      if (amountToPay) {
+                        dispatch(
+                          updatePayableAmount({
+                            amountToPay: amountToPay,
+                            canPay: true,
+                          })
+                        );
+                      }
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}

@@ -14,67 +14,60 @@ import {
 
 export const invoiceApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getPatyBookAccount: builder.query<
-      PartyAccountBookResponse,
-      {PartyAccountBookRequest : PartyAccountBookRequest, canUpdatePayment?: boolean}
-    >({
-      query: (arg) => ({
-        url: `invoiceservice/partyAccountBook/balanceBySeller`,
-        params: arg.PartyAccountBookRequest,
-        method: 'GET',
-      }),
-      providesTags: ['PartyAccountBook'],
+    getPatyBookAccount: builder.mutation<PartyAccountBookResponse, PartyAccountBookRequest>({
+      query(PartyAccountBookRequest : PartyAccountBookRequest) {
+        return {
+          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          method: 'GET',
+          params: PartyAccountBookRequest,
+        }
+      }
     }),
-    getInvoiceDetailsBySeller: builder.query<
-      ListInvoices,
-      InvoiceBysellerRequest
-    >({
-      query: (InvoiceBysellerRequest: InvoiceBysellerRequest) => ({
-        url: `invoiceservice/invoiceBySeller`,
-        params: InvoiceBysellerRequest,
-        method: 'GET',
-      }),
-      providesTags: ['Invoices'],
+    getInvoiceDetailsBySeller: builder.mutation<ListInvoices, InvoiceBysellerRequest>({
+      query(InvoiceBysellerRequest: InvoiceBysellerRequest) {
+        return {
+          url: `invoiceservice/invoiceBySeller`,
+          method: 'GET',
+          params: InvoiceBysellerRequest,
+        }
+      }
     }),
     getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
     }),
     getInvoiceById: builder.query<InvoiceResponse, string>({
-      query: (invoiceId) => `invoiceservice/invoice/${invoiceId}`,
+      query: (invoiceId) => `invoiceservice/invoice/${invoiceId}`,  
       providesTags: ['Invoice'],
     }),
-    getInvoiceBySeller: builder.query<
-      SellerInvoiceResponse,
-      SellerInvoiceRequest
-    >({
-      query: (SellerInvoiceRequest: SellerInvoiceRequest) => ({
-        url: `invoiceservice/invoice/balanceSellerwise`,
-        params: SellerInvoiceRequest,
-        method: 'GET',
-      }),
+    getInvoiceBySeller: builder.mutation<SellerInvoiceResponse, SellerInvoiceRequest>({
+      query(SellerInvoiceRequest: SellerInvoiceRequest) {
+        return {
+          url: `invoiceservice/invoice/balanceSellerwise`,
+          method: 'GET',
+          params: SellerInvoiceRequest,
+        }
+      }
     }),
-    getPartyAccountBookDataByBuyerId: builder.query<
-      BuyerPartyBookAccountResponse,
-      BuyerPartyBookAccountRequest
-    >({
-      query: (BuyerPartyBookAccountRequest: BuyerPartyBookAccountRequest) => ({
-        url: `invoiceservice/partyAccountBook/balance`,
-        params: BuyerPartyBookAccountRequest,
-        method: 'GET',
-      }),
+    getPartyAccountBookDataByBuyerId: builder.mutation<BuyerPartyBookAccountResponse, BuyerPartyBookAccountRequest>({
+      query(BuyerPartyBookAccountRequest: BuyerPartyBookAccountRequest) {
+        return {
+          url: `invoiceservice/partyAccountBook/balance`,
+          method: 'GET',
+          params: BuyerPartyBookAccountRequest,
+        }
+      }
     }),
   }),
   overrideExisting: true,
 });
 
 export const {
-  useLazyGetPatyBookAccountQuery,
+  useGetPatyBookAccountMutation,
   useGetWorkSpaceDetailsByIdQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
-  useGetInvoiceDetailsBySellerQuery,
-  useLazyGetInvoiceDetailsBySellerQuery,
   useLazyGetInvoiceByIdQuery,
-  useLazyGetInvoiceBySellerQuery,
-  useLazyGetPartyAccountBookDataByBuyerIdQuery
+  useGetInvoiceBySellerMutation,
+  useGetPartyAccountBookDataByBuyerIdMutation,
+  useGetInvoiceDetailsBySellerMutation
 } = invoiceApi;

@@ -117,5 +117,7 @@
   "ADD_VENDOR": "+ Add Vendor",
   "VIEW_RECEIPT": "click the below link to view receipt",
   "PROCESSING_PAYMENT": "Processing Payment...",
-  "PAYMENT_HISTORY": "Payments History"
+  "PAYMENT_HISTORY": "Payments History",
+  "TRANSFERRED" : "Transferred",
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
 }

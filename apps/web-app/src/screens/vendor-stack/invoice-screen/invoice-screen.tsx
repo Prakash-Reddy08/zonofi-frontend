@@ -30,7 +30,6 @@ export const InvoiceScreen: React.FC = () => {
         </View>
         <OutstandingPaymentCard
           variant={CardVariant.without_overdue}
-          canUpdatePayment={false}
         />
         <View style={styles.buttonStyle}>
           <PayNowButton

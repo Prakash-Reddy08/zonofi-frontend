@@ -23,10 +23,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const navigateToPaymentScreen = () => {
     navigate(WEBROUTES.PAYMENT_SCREEN);
   };
-  const navigateToAddBankAccountScreen = (selectedOption: string) => {
-    navigate(
-      `${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`
-    );
+  const navigateToAddBankAccountScreen = () => {
+    navigate(WEBROUTES.ADD_BANK_DETAILS_SCREEN);
   };
   const goBack = () => navigate(-1);
 

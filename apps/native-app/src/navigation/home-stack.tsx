@@ -57,6 +57,7 @@ export const HomeStack: React.FC = () => {
         component={VendorScreen}
         options={{
           tabBarLabel: Strings.VENDORS,
+          unmountOnBlur : true,
           tabBarIcon: ({ focused }) =>
             focused ? (
               <React.Fragment>
