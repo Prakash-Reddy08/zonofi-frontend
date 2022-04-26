@@ -1,9 +1,11 @@
-import { CreatePaymentResponseWeb } from '.';
+import { CreatePaymentResponseWeb, PaymentHistory } from '.';
 import { zonoApi } from '../api';
 import {
   CreatePaymentRequest,
   CreatePaymentResponse,
   GetPaymentResponse,
+  Payment,
+  Invoice,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -43,6 +45,13 @@ export const paymentApi = zonoApi.injectEndpoints({
       }),
       providesTags: ['Payment'],
     }),
+    getPaymentHistoryResponse: builder.query<PaymentHistory, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments?sellerWorkspaceId=${id}`,
+        method: 'GET',
+      }),
+      providesTags: ['Payment'],
+    }),
   }),
   overrideExisting: false,
 });
@@ -51,4 +60,5 @@ export const {
   useCreatePaymentMutation,
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
+  useGetPaymentHistoryResponseQuery,
 } = paymentApi;

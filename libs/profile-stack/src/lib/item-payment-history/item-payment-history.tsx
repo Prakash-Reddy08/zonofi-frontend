@@ -9,15 +9,15 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 export interface ItemPaymentHistoryProps {
   distributor: string;
   date: string;
-  time: string;
   amount: number;
-  paymentStatus: 'Successful' | 'Failed';
+  paymentStatus: string;
+  // paymentStatus: 'Successful' | 'Failed';
 }
 
 export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
   distributor,
   date,
-  time,
+  // time,
   amount,
   paymentStatus,
 }) => {
@@ -27,17 +27,19 @@ export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
         <SVGS.ProfileIcon />
         <View style={styles.paymentHistoryContainer}>
           <Text style={styles.distributorName}>{distributor}</Text>
-          <Text style={styles.transactionDate}>
-            {date} , {time}
-          </Text>
+          <Text style={styles.transactionDate}>{date}</Text>
         </View>
       </View>
       <View style={styles.paymentStatusView}>
-        <Text style={styles.amount}>- {Strings.RUPEE_SIGN}{amount.toFixed(2)}</Text>
+        <Text style={styles.amount}>
+          - {Strings.RUPEE_SIGN}
+          {amount.toFixed(2)}
+        </Text>
 
         <Text
           style={
-            paymentStatus === 'Successful'
+            // paymentStatus === 'Successful'
+            paymentStatus === 'P'
               ? styles.successpaymentStatus
               : styles.failurepaymentStatus
           }
@@ -83,5 +85,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.transactionHistory.failureColor,
   },
-  paymentStatusView: { marginTop:hp(0),flexDirection: 'column', alignItems: 'flex-end' },
+  paymentStatusView: {
+    marginTop: hp(0),
+    flexDirection: 'column',
+    alignItems: 'flex-end',
+  },
 });
