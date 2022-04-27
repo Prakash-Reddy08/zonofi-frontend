@@ -39,6 +39,7 @@ export interface OtpCardFormProps {
   navigateToMobileNumberChangeScreen: () => void;
   navigateToVendorInvoiceListOrHomeScreen?: () => void;
   navigateToOtpLockScreen: () => void;
+  navigateToLoginScreen?:() => void;
 }
 
 const THREE_MINUTES = 180;
@@ -50,6 +51,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   navigateToMobileNumberChangeScreen,
   navigateToVendorInvoiceListOrHomeScreen,
   navigateToOtpLockScreen,
+  navigateToLoginScreen,
   isInvited,
 }) => {
   const [code, setCode] = useState('');
@@ -200,21 +202,20 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.mobileNumberTextStyle}>
             {`+91 ${mobileNumber}`}
           </Text>
-          {custInviteData && custInviteData.inviteId ? (
+         
             <View style={styles.mobileNumberContainer}>
               <Text style={styles.changeNumberStyle}>
                 {Strings.CHANGE_NUMBER}
               </Text>
               <Text
                 onPress={() => {
-                  navigateToMobileNumberChangeScreen();
+                  custInviteData && custInviteData.inviteId ? navigateToMobileNumberChangeScreen() : navigateToLoginScreen && navigateToLoginScreen();
                 }}
                 style={styles.clickHereStyle}
               >
                 {Strings.CLICK_HERE}
               </Text>
             </View>
-          ) : null}
         </View>
         <View style={styles.otpContainer}>
           <Text style={styles.fourDigitTextStyle}>
