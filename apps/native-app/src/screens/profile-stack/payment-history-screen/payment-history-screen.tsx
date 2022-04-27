@@ -46,7 +46,9 @@ export const PaymentHistoryScreen: React.FC<
                     distributor={item.customerName}
                     date={formatDateTime(item.paymentDate)}
                     amount={item.amountPaid}
-                    paymentStatus={item.status}
+                    paymentStatus={
+                      item.status === 'P' ? 'Successful' : 'Failed'
+                    }
                   />
                 );
               }}

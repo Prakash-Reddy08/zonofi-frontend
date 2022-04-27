@@ -10,14 +10,12 @@ export interface ItemPaymentHistoryProps {
   distributor: string;
   date: string;
   amount: number;
-  paymentStatus: string;
-  // paymentStatus: 'Successful' | 'Failed';
+  paymentStatus: 'Successful' | 'Failed';
 }
 
 export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
   distributor,
   date,
-  // time,
   amount,
   paymentStatus,
 }) => {
@@ -38,8 +36,7 @@ export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
 
         <Text
           style={
-            // paymentStatus === 'Successful'
-            paymentStatus === 'P'
+            paymentStatus === 'Successful'
               ? styles.successpaymentStatus
               : styles.failurepaymentStatus
           }
