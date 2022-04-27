@@ -200,11 +200,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.mobileNumberTextStyle}>
             {`+91 ${mobileNumber}`}
           </Text>
-          <View style={styles.mobileNumberContainer}>
-            <Text style={styles.changeNumberStyle}>
-              {Strings.CHANGE_NUMBER}
-            </Text>
-            {custInviteData && custInviteData.inviteId ? (
+          {custInviteData && custInviteData.inviteId ? (
+            <View style={styles.mobileNumberContainer}>
+              <Text style={styles.changeNumberStyle}>
+                {Strings.CHANGE_NUMBER}
+              </Text>
               <Text
                 onPress={() => {
                   navigateToMobileNumberChangeScreen();
@@ -213,8 +213,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               >
                 {Strings.CLICK_HERE}
               </Text>
-            ) : null}
-          </View>
+            </View>
+          ) : null}
         </View>
         <View style={styles.otpContainer}>
           <Text style={styles.fourDigitTextStyle}>

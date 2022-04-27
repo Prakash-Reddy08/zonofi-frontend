@@ -23,7 +23,7 @@ import {
   getPaymentState,
   store,
   updatePayableAmount,
-  useLazyGetPatyBookAccountQuery,
+  useGetPatyBookAccountMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch, useSelector } from 'react-redux';
@@ -47,7 +47,7 @@ export const PaymentForm: React.FC = () => {
   const [value, setValue] = useState('');
 
   const dispatch = useDispatch();
-  const [getPartyAccountData, partyAccountData] = useLazyGetPatyBookAccountQuery();
+  const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
 
   useEffect(() => {
     if (
