@@ -137,7 +137,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           <View style={styles.coinAlignmentStyle}>
             <SvgAsset SVGComponent={SVGS.ZonoCoin} height={16} width={16} />
           </View>{' '}
-          {partyAccountData?.data?.outStandingBalance} {Strings.COINS}
+           {outStandingBalance && `${getZcoins(outStandingBalance)} ${ Strings.COINS}`} 
         </Text>
       </ZCard>
     );
