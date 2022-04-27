@@ -8,7 +8,7 @@ import {
   SVGS,
   SvgAsset,
 } from '@zonofi/design-system';
-import { currencyFormat, Strings } from '@zonofi/helpers';
+import { currencyFormat, getZcoins, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -244,7 +244,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                           width={16}
                         />
                       </View>{' '}
-                      {partyAccountData?.data?.outStandingBalance}{' '}
+                      {getZcoins(partyAccountData?.data?.outStandingBalance)}{' '}
                       {Strings.COINS}
                     </Text>
                   ) : null}
