@@ -37,7 +37,6 @@ const onDisplayNotification = async (title: string, body: string) => {
 
 const onAppLoad = async () => {
   const token = await messaging().getToken();
-  console.log(token, 'TOKEN');
   if (token) {
     pubnub.push.addChannels({
       channels: ['Channel-ajtr8ywxg'],
@@ -52,21 +51,10 @@ const onAppLoad = async () => {
 
     pubnub.addListener({
       status: (status) => {
-        console.log(status.subscribedChannels, status);
       },
       message: (message) => {
-        console.log(message, 'MESS');
-        // export interface Alert {
-        //   userId: string;
-        //   workspaceId: string;
-        //   transaction_id: string;
-        //   mobile: string;
-        //   entity: string;
-        //   action: string;
-        //   data: amountData;
-        // }
+        
         if (message.message) {
-          console.log(message.message, 'WEOEFIWOIN');
 
           onDisplayNotification(
             message.message.userId,
@@ -78,19 +66,21 @@ const onAppLoad = async () => {
   }
 };
 
+const requestPermission = async () => {
+  const authState = await messaging().requestPermission()
+  await messaging().registerDeviceForRemoteMessages()
+  console.log(authState, 'AUTHHH', messaging.AuthorizationStatus.AUTHORIZED)
+}
+
 const App = () => {
   React.useEffect(() => {
+    requestPermission()
     const alert = messaging().onMessage(async (remoteMessage) => {
-      console.log(remoteMessage, 'REMOOOOOOO');
-      Alert.alert('A new FCM message arrived!', JSON.stringify(remoteMessage));
+      onDisplayNotification(remoteMessage.notification.title,remoteMessage.notification.body)
     });
-
-    return alert;
-  }, []);
-
-  React.useEffect(() => {
+    
     onAppLoad();
-    console.log('HEWLLO');
+    return alert;
   }, []);
   return (
     <Provider store={store}>

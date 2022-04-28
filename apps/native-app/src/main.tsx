@@ -22,8 +22,10 @@ const onDisplayNotification = async (title: string, body: string) => {
   });
 };
 
-messaging().setBackgroundMessageHandler((ev) =>
-  onDisplayNotification(ev.from, ev.messageId)
+messaging().setBackgroundMessageHandler(async () => {
+      onDisplayNotification(remoteMessage.notification.title, remoteMessage.notification.body)
+
+}
 );
 
 
