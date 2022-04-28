@@ -12,3 +12,4 @@ export * from './constants/searchParams'
 export * from './utils/get-config'
 export * from './assits/currency-formatter';
 export * from './utils/pubnub-service'
+export * from './assits/functions'
