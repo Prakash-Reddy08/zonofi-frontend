@@ -295,8 +295,6 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
               )),
           true)
       );
-      console.warn(invoiceGroup, 'invoiceGroup')
-      console.warn(getInvoiceResponse.data.invoices, 'getInvoiceResponse.data.invoices')
       setInvoiceData(invoiceGroup);
     }
   };
