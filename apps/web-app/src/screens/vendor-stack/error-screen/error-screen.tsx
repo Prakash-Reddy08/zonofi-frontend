@@ -16,29 +16,31 @@ import {
 // import { WEBROUTES } from '@zonofi/helpers';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Strings } from '@zonofi/helpers';
-import  LinearGradient  from 'react-native-linear-gradient';
+import LinearGradient from 'react-native-linear-gradient';
 
 export const ErrorScreen: React.FC = () => {
   const navigate = useNavigate();
 
   return (
     <LinearGradient
-    colors={[
-      colors.blackLinearGradient.firstcolor,
-      colors.blackLinearGradient.secondcolor,
-    ]}
-    style={{ alignItems: 'center', height: hp('100%'),marginBottom:hp(2)}}
-  >
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+      style={{ alignItems: 'center', height: hp('100%'), marginBottom: hp(2) }}
+    >
       <View style={styles.imgStyle}>
-      <SvgAsset
-        SVGComponent={SVGS.ErrorScreenImage}
-        height={hp(28)}
-        width={wp(55)}
-      />
+        <SvgAsset
+          SVGComponent={SVGS.ErrorScreenImage}
+          height={hp(28)}
+          width={wp(55)}
+        />
       </View>
       <Text style={styles.errorStyle}>{Strings.ERRORSCREEN}</Text>
       <Text style={styles.errorTextStyle}>{Strings.ERRORSCREEN_TEXT}</Text>
-      <Text style={styles.errorTextNextStyle}>{Strings.ERRORSCREEN_TEXT_NEXT}</Text>
+      <Text style={styles.errorTextNextStyle}>
+        {Strings.ERRORSCREEN_TEXT_NEXT}
+      </Text>
       <Text style={styles.errorTextLastStyle}>{Strings.ERRORSCREEN_LAST}</Text>
       <Button
         text={Strings.GO_BACK}
@@ -64,30 +66,30 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 20,
     color: colors.zonoWhite.color,
-    marginBottom:hp(2)
+    marginBottom: hp(2),
   },
   errorTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoWhite.color,
-    paddingLeft:wp(2.7),
+    paddingLeft: wp(2.7),
   },
-  errorTextNextStyle:{
+  errorTextNextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoWhite.color,
   },
-  errorTextLastStyle:{
+  errorTextLastStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoWhite.color,
-    marginBottom:hp(20),
-    paddingLeft:wp(1)
+    marginBottom: hp(20),
+    paddingLeft: wp(1),
   },
-  imgStyle:{
-    marginTop:hp(20)
-  }
+  imgStyle: {
+    marginTop: hp(20),
+  },
 });
