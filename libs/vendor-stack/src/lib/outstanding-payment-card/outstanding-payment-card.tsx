@@ -81,6 +81,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       setCanViewVendorData(true);
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
+      if (partyAccountData?.data?.outStandingBalance)
+        setCanViewOutstandingBalance(true);
+      else setCanViewOutstandingBalance(false);
     }
   }, [partyAccountData]);
 
