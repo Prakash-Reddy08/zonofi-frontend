@@ -27,6 +27,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
+import { UnpaidInvoiceListCard } from '@zonofi/vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
@@ -168,6 +169,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       />
       {info.variant === InvoiceListVariants.invoice_details &&
       !_.isUndefined(info.data) ? (
+        info.data.length !==0 ?
         <React.Fragment>
           <FlatList
             showsVerticalScrollIndicator={false}
@@ -190,8 +192,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               mainInfo={''}
               triggerFunction={() => void {}}
             />
-          )}
-        </React.Fragment>
+          )} 
+        </React.Fragment>  : <UnpaidInvoiceListCard/>
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
