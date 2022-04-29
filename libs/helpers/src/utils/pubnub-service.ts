@@ -12,7 +12,7 @@ export function usePubNubService() {
   useEffect(() => {
     const listener = {
       message: (event: any) => {
-        setRewardNotification(event.message);
+        setRewardNotification(event.message.pn_gcm.android.data);
       }
     };
     // Add the listener to pubNub instance and subscribe to `chat` channel.
