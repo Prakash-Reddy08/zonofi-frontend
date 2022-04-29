@@ -118,5 +118,9 @@
   "VIEW_RECEIPT": "click the below link to view receipt",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
-  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
+  "ERRORSCREEN" : "404 Error",
+  "ERRORSCREEN_TEXT" : "Lorem ipsum dolor sit amet, consetetur ",
+  "ERRORSCREEN_TEXT_NEXT": "sadipscing elitr, sed diam nonumy eirmod tempor",
+  "ERRORSCREEN_LAST": "invidunt ut labore et dolore magna aliquyam erat"
 }
