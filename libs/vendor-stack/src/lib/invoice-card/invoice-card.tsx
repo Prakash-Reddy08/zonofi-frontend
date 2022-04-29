@@ -4,8 +4,9 @@ import {
   colors,
   fontConfig,
   ShimmerPlaceHolder,
+  SvgAsset,
 } from '@zonofi/design-system';
-import { Strings, formatDate } from '@zonofi/helpers';
+import { Strings, formatDate, currencyFormat } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -15,12 +16,14 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   Invoice,
+  InvoiceStatusCode,
   PaymentDetails,
   store,
   useLazyGetInvoiceByIdQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface InvoiceCardProps {
@@ -31,7 +34,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const [getInvoiceRequest, getInvoiceResponse] = useLazyGetInvoiceByIdQuery();
   const [invoiceData, setInvoiceData] = useState<Invoice>();
   const custInviteData = getCustomerInvite(store.getState());
-  const [paymentData, SetPaymentData] = useState<PaymentDetails>();
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
 
@@ -56,240 +58,230 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     }
   }, [getInvoiceResponse]);
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.cardStyle}>
+  const addTag = (status?: string) => {
+    let tag = { color: '', text: '' };
+    if (status === InvoiceStatusCode.partiallyPaid) {
+      tag = {
+        color: colors.tagColor.purple,
+        text: Strings.PARTIALLY_PAID,
+      };
+    } else if (status === InvoiceStatusCode.paid) {
+      tag = { color: colors.tagColor.purple, text: Strings.PAID };
+    }
+    return tag;
+  };
+
+  const invoiceElement = (
+    heading: string,
+    shimmerWidthHeading: number,
+    data?: string,
+    shimmerWidthData?: number,
+    tag?: {
+      color: string;
+      text: string;
+    }
+  ) => {
+    return (
+      <View style={styles.elementStyle}>
         <ShimmerPlaceHolder
           visible={canViewVendorInvoiceData}
-          shimmerStyle={styles.companyShimmerStyle}
+          shimmerStyle={[
+            styles.headingShimmerStyle,
+            {
+              width: shimmerWidthHeading,
+            },
+          ]}
         >
-        <GradientText text={workSpaceDetails.data?.spaceName} />
+          <Text style={styles.headingFontStyle}>{heading}</Text>
         </ShimmerPlaceHolder>
-        <View style={styles.DividerPadding}>
-          <View style={styles.HDivider} />
-        </View>
-        <View style={styles.infoContainer}>
-          <View style={styles.columnOne}>
-            <View style={styles.alignment}>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.invoiceShimmerStyle}
+        <ShimmerPlaceHolder
+          visible={canViewVendorInvoiceData}
+          shimmerStyle={[
+            styles.dataShimmerStyle,
+            {
+              width: shimmerWidthData,
+            },
+          ]}
+        >
+          <View style={styles.row}>
+            <Text style={styles.dataFontStyle}>{data} </Text>
+            {!_.isUndefined(tag) && (
+              <View
+                style={[
+                  {
+                    backgroundColor: tag.color,
+                    paddingHorizontal: wp(3),
+                  },
+                  styles.tagStyle,
+                ]}
               >
-                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                  {Strings.INVOICE_NUMBER}
-                </Text>
-              </ShimmerPlaceHolder>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.invoiceinputShimmerStyle}
-              >
-                <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                  {invoiceData?.docNumber}
-                </Text>
-              </ShimmerPlaceHolder>
-            </View>
-            <View style={styles.alignment}>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.amountShimmerStyle}
-              >
-                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                  {Strings.AMOUNT}
-                </Text>
-              </ShimmerPlaceHolder>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.amountinputShimmerStyle}
-              >
-                <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                  {Strings.RUPEE_SIGN}
-                  {Number(Number(invoiceData?.invoiceAmount).toFixed(2))}
-                </Text>
-              </ShimmerPlaceHolder>
-            </View>
+                <Text style={styles.tagTextStyle}>{tag.text}</Text>
+              </View>
+            )}
           </View>
+        </ShimmerPlaceHolder>
+      </View>
+    );
+  };
 
-          <View style={styles.columnTwo}>
-            <View style={styles.alignment}>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.dateShimmerStyle}
-              >
-                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                  {Strings.DATE}
-                </Text>
-              </ShimmerPlaceHolder>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.dateinputShimmerStyle}
-              >
-                <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                  {formatDate(invoiceData?.invoiceDate!)}
-                </Text>
-              </ShimmerPlaceHolder>
-            </View>
-            <View style={styles.alignment}>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.dueShimmerStyle}
-              >
-                <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-                  {Strings.DUE_DATE}
-                </Text>
-              </ShimmerPlaceHolder>
-              <ShimmerPlaceHolder
-                visible={canViewVendorInvoiceData}
-                shimmerStyle={styles.dueinputShimmerStyle}
-              >
-                <Text style={[styles.valueFontStyle, styles.valueColors]}>
-                  {formatDate(invoiceData?.dueDate!)}
-                </Text>
-              </ShimmerPlaceHolder>
-            </View>
+  const invoiceDetails = () => {
+    return (
+      <View>
+        <View style={styles.row}>
+          <View style={styles.elementContainer}>
+            {invoiceElement(
+              Strings.INVOICE_NUMBER,
+              20,
+              invoiceData?.docNumber,
+              48,
+              addTag(invoiceData?.invoiceStatus)
+            )}
+            {invoiceElement(
+              Strings.AMOUNT,
+              15,
+              currencyFormat.format(invoiceData?.invoiceAmount!),
+              15
+            )}
+          </View>
+          <View>
+            {invoiceElement(
+              Strings.DATE,
+              12,
+              formatDate(invoiceData?.invoiceDate!),
+              23
+            )}
+            {invoiceElement(
+              Strings.DUE_DATE,
+              15,
+              formatDate(invoiceData?.dueDate!),
+              20
+            )}
           </View>
         </View>
-        <View style={styles.alignment}>
+        {!InvoiceStatusCode.paid ||
+          (!InvoiceStatusCode.partiallyPaid &&
+            invoiceElement(
+              Strings.DESCRIPTION,
+              18,
+              'You have purchased electrical items for John’s house',
+              78
+            ))}
+      </View>
+    );
+  };
+
+  switch (invoiceData?.invoiceStatus) {
+    case InvoiceStatusCode.paid:
+    case InvoiceStatusCode.partiallyPaid:
+      return (
+        <ZCard style={styles.cardStyle}>
+          <View style={styles.companyContainer}>
+            <ShimmerPlaceHolder
+              visible={canViewVendorInvoiceData}
+              shimmerStyle={styles.companyShimmerStyle}
+            >
+              <GradientText text={workSpaceDetails.data?.spaceName} />
+            </ShimmerPlaceHolder>
+            {/* <SvgAsset SVGComponent={''} height={0} width={0}/> */}
+          </View>
+          <View style={styles.HDividerCard} />
+          {invoiceDetails()}
+          <View style={styles.HDividerCard} />
+          <View style={styles.historyHeadingContainer}>
+            <Text style={styles.historyHeading}>{Strings.PAYMENT_HISTORY}</Text>
+          </View>
+        </ZCard>
+      );
+    default:
+      return (
+        <View style={styles.defaultContainer}>
           <ShimmerPlaceHolder
             visible={canViewVendorInvoiceData}
-            shimmerStyle={styles.descriptionShimmerStyle}
+            shimmerStyle={styles.companyShimmerStyle}
           >
-            <Text style={[styles.fontStyle, styles.invoiceNumber]}>
-              {Strings.DESCRIPTION}
-            </Text>
+            <GradientText text={workSpaceDetails.data?.spaceName} />
           </ShimmerPlaceHolder>
-          {/* <ShimmerPlaceHolder
-            visible={canViewVendorInvoiceData}
-            shimmerStyle={styles.descriptioninputShimmerStyle}
-          >
-            <Text style={[styles.valueFontStyle, styles.valueColors]}>
-              You have purchased electrical items for John’s house
-            </Text>
-          </ShimmerPlaceHolder> */}
+          <View style={styles.HDivider} />
+          {invoiceDetails()}
         </View>
-      </View>
-    </View>
-  );
+      );
+  }
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-    marginVertical: hp('1%'),
-  },
+  defaultContainer: { width: wp(90) },
   cardStyle: {
-    width: wp('90%'),
-    borderWidth: 0,
+    width: wp(95),
+    backgroundColor: colors.cardBackgrounds.grey,
+    borderRadius: 10,
+    paddingHorizontal: wp(5),
+    paddingVertical: hp(3),
   },
-  fontStyle: {
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    fontSize: 14,
+  companyContainer: {
+    flexDirection: 'row',
+    width: wp(80),
+    justifyContent: 'space-between',
   },
-  valueFontStyle: {
-    fontFamily: fontConfig.default.RupeeForadianRegular.fontFamily,
-    fontWeight: fontConfig.default.RupeeForadianRegular.fontWeight,
-    fontSize: 16,
-  },
-  alignment: {
-    flexDirection: 'column',
-    paddingBottom: hp('3%'),
-  },
-  alignmentInDate: {
-    flexDirection: 'column',
-    paddingBottom: hp('3%'),
-  },
-  alignmentInDueDate: {
-    flexDirection: 'column',
-    paddingBottom: hp('3%'),
-  },
-  HDivider: {
-    backgroundColor: colors.darkGreyBorderColor.color,
-    borderColor: colors.darkGreyBorderColor.color,
-    width: wp('90%'),
-    marginVertical: hp('0.5%'),
-    height: 1,
-    borderWidth: 0.5,
-    alignSelf: 'center',
-    justifyContent: 'center',
-  },
-  DividerPadding: {
-    paddingTop: hp('1.5%'),
-    paddingBottom: hp('1.5%'),
-  },
-  invoiceNumber: { color: colors.invoiceColors.invNumber },
-  valueColors: { color: colors.text.dark },
-  businessDetails: { color: colors.zonoWhite.color },
-  infoContainer: { flexDirection: 'row', width: '100%' },
-  columnOne: { flex: 2 },
-  columnTwo: { flex: 1 },
   companyShimmerStyle: {
     borderRadius: 10,
     height: hp('3%'),
     marginBottom: hp(2),
     width: wp('50%'),
   },
-  invoiceShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: hp(1),
-    width: wp('20%'),
+  HDivider: {
+    backgroundColor: colors.darkGreyBorderColor.color,
+    width: wp('90%'),
+    marginTop: hp(2),
+    marginBottom: hp(3),
+    height: 1,
   },
-  invoiceinputShimmerStyle: {
-    borderRadius: 10,
-    height: hp('2.5%'),
-    marginBottom: hp(2),
-    width: wp('48%'),
+  HDividerCard: {
+    backgroundColor: colors.darkGreyBorderColor.color,
+    width: wp(85),
+    marginTop: hp(2),
+    marginBottom: hp(3),
+    height: 1,
   },
-  amountShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: hp(1),
-    width: wp('15%'),
+  row: { flexDirection: 'row' },
+  elementContainer: { width: wp(50) },
+  elementStyle: { paddingBottom: hp(3) },
+  headingShimmerStyle: { borderRadius: 10, height: hp(1), marginBottom: hp(1) },
+  headingFontStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    color: colors.headingColor.color,
   },
-  descriptionShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: hp(1),
-    width: wp('18%'),
+  dataShimmerStyle: { borderRadius: 10, height: hp(2.5), marginBottom: hp(2) },
+  dataFontStyle: {
+    fontSize: 16,
+    fontFamily: fontConfig.default.RupeeForadianRegular.fontFamily,
+    fontWeight: fontConfig.default.RupeeForadianRegular.fontWeight,
+    color: colors.zonoWhite.color,
   },
-  dateShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: hp(1),
-    width: wp('12%'),
+  tagStyle: {
+    borderRadius: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  dueShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: hp(1),
-    width: wp('15%'),
+  tagTextStyle: {
+    color: colors.zonoWhite.color,
+    fontSize: 10,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    lineHeight: 13,
   },
-  amountinputShimmerStyle: {
-    borderRadius: 10,
-    height: hp('2.5%'),
-    marginBottom: hp(2),
-    width: wp('15%'),
+  historyHeadingContainer: {
+    backgroundColor: colors.cardBackgrounds.darkgrey,
+    borderRadius: 6,
+    justifyContent: 'center',
+    height: hp(5),
   },
-  dueinputShimmerStyle: {
-    borderRadius: 10,
-    height: hp('2.5%'),
-    marginBottom: hp(2),
-    width: wp('20%'),
-  },
-  dateinputShimmerStyle: {
-    borderRadius: 10,
-    height: hp('2.5%'),
-    marginBottom: hp(2),
-    width: wp('23%'),
-  },
-  descriptioninputShimmerStyle: {
-    borderRadius: 10,
-    height: hp('2.5%'),
-    marginBottom: hp(2),
-    width: wp('78%'),
+  historyHeading: {
+    fontSize: 16,
+    fontFamily: fontConfig.default.RupeeForadianRegular.fontFamily,
+    fontWeight: fontConfig.default.RupeeForadianRegular.fontWeight,
+    color: colors.zonoWhite.color,
+    textAlign: 'center',
   },
 });

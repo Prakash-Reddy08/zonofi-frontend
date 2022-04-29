@@ -220,8 +220,8 @@ export const colors = {
     color: '#535353',
   },
   tagColor: {
-    partiallyPaid: '#8F43C4',
-    paid: '#E6BE03',
+    purple: '#8F43C4',
+    yellow: '#E6BE03',
   },
   rewardDarkBlue: {
     color: '#1D204A',

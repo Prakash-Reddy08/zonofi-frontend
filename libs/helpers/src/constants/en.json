@@ -118,5 +118,6 @@
   "VIEW_RECEIPT": "click the below link to view receipt",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
-  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
+  "PAYMENT_HISTORY": "Payment History"
 }

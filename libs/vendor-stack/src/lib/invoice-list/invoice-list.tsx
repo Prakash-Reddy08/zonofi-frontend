@@ -129,11 +129,11 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     let tag = { color: '', text: '' };
     if (item.invoiceStatus === InvoiceStatusCode.partiallyPaid) {
       tag = {
-        color: colors.tagColor.partiallyPaid,
+        color: colors.tagColor.purple,
         text: Strings.PARTIALLY_PAID,
       };
     } else if (item.invoiceStatus === InvoiceStatusCode.paid) {
-      tag = { color: colors.tagColor.paid, text: Strings.PAID };
+      tag = { color: colors.tagColor.yellow, text: Strings.PAID };
     }
     return tag;
   };
