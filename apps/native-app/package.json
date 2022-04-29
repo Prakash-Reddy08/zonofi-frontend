@@ -44,6 +44,8 @@
     "redux-persist": "*",
     "@react-navigation/drawer": "*",
     "moment": "*",
-    "@gorhom/bottom-sheet": "*"
+    "@gorhom/bottom-sheet": "*",
+    "pubnub-react": "*",
+    "pubnub": "*"
   }
 }
