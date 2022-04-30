@@ -13,7 +13,6 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-// import { WEBROUTES } from '@zonofi/helpers';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Strings } from '@zonofi/helpers';
 import LinearGradient from 'react-native-linear-gradient';
