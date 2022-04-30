@@ -69,5 +69,5 @@ export const {
   useLazyGetInvoiceByIdQuery,
   useGetInvoiceBySellerMutation,
   useGetPartyAccountBookDataByBuyerIdMutation,
-  useGetInvoiceDetailsBySellerMutation
+  useGetInvoiceDetailsBySellerMutation,
 } = invoiceApi;

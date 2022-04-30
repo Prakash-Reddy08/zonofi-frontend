@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { WEBROUTES } from '@zonofi/helpers';
+import { usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
   DownloadCard,
@@ -28,6 +28,23 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   };
   const goBack = () => navigate(-1);
 
+  enum RewardEntity {
+    COINS = "COINS",
+    CASHBACK = "CASHBACK"
+  }
+  const pubNubResponse = usePubNubService();
+  const [rewards, setRewards] = useState({coins: 0, cashback: 0 })
+
+  useEffect(() => {
+    if (pubNubResponse && pubNubResponse.data) {
+      console.error(pubNubResponse.entity)
+      if (pubNubResponse.entity === RewardEntity.COINS)
+        setRewards(rewards => ({ ...rewards, coins: pubNubResponse.data.amount }))
+      else
+        setRewards(rewards => ({ ...rewards, cashback: pubNubResponse.data.amount }))
+    }
+  }, [pubNubResponse])
+
   return (
     <LinearGradient
     colors={[
@@ -45,11 +62,13 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           navigateToPaymentScreen={() => {
             navigateToPaymentScreen();
           }}
+          cashBackReceived ={rewards?.cashback}
         />
         <AddBankAccountCard
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
+          cashBackReceived ={rewards?.cashback}
         />
-        <DownloadCard />
+        {rewards?.coins > 0 && <DownloadCard coinsReceived={rewards?.coins} />}
         <TripCard />
       </ScrollView>
       </LinearGradient>

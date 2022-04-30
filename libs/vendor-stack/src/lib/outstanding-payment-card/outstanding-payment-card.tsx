@@ -254,7 +254,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             </View>
             <View style={styles.columnRight}>
               {canViewOverDueSection && (
-                <View>
+                <View >
                   <ShimmerPlaceHolder
                     visible={canViewVendorData}
                     shimmerStyle={styles.subTextShimmerStyle}
@@ -307,7 +307,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}
-                    style={styles.buttonStyle}
+                    style={[styles.buttonStyle,]}
                     fontSize={12}
                   />
                 </ShimmerPlaceHolder>
@@ -372,7 +372,9 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
-    paddingVertical: hp(0.2),
+    // paddingVertical: hp(0.2),
+    width:wp(30),
+    
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),

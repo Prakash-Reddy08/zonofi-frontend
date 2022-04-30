@@ -1,4 +1,4 @@
-export * from './lib/payment-error-bottom-sheet-modal/payment-error-bottom-sheet-modal';
+// export * from './lib/payment-error-bottom-sheet-modal/payment-error-bottom-sheet-modal';
 export * from './lib/payment-info-cards/payment-info-cards';
 export * from './lib/payment-form/payment-form';
 export * from './lib/payment-stack';

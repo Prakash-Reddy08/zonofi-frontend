@@ -12,11 +12,10 @@ export interface BackButtonProps {
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
+  const navigate = useNavigate();
   const GoBack = () => {
-    const navigate = useNavigate();
     navigate(-1);
   };
-
   return (
     <TouchableOpacity
       style={styles.buttonStyle}
