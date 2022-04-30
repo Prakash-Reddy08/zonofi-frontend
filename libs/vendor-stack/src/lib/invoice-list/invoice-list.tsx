@@ -12,6 +12,7 @@ import {
   formatDate,
   formatDueDays,
   currencyFormat,
+  getZcoins,
 } from '@zonofi/helpers';
 import {
   Invoice,
@@ -90,7 +91,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             : ''
           : formatDueDays(item?.dueDate)
       }
-      extra={getAmountByType(item, type)}
+      extra={getZcoins(getAmountByType(item, type))}
       id={item?.id}
       triggerFunction={navigateToListItem}
       tag={
