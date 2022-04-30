@@ -171,7 +171,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       />
       {info.variant === InvoiceListVariants.invoice_details &&
       !_.isUndefined(info.data) ? (
-        // info.data.length!==0 ? (
+        info.data.length!==0 ? 
           <React.Fragment>
           <FlatList
             showsVerticalScrollIndicator={false}
@@ -195,8 +195,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
               triggerFunction={() => void {}}
             />
           )}
-        </React.Fragment>
-        // ):(<React.Fragment><UnpaidInvoiceListCard/></React.Fragment>)
+        </React.Fragment> : <UnpaidInvoiceListCard/>
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
