@@ -5,24 +5,25 @@ import {
   fontConfig,
   ShimmerPlaceHolder,
   SvgAsset,
+  SVGS,
+  Tag,
+  ListItem,
 } from '@zonofi/design-system';
-import { Strings, formatDate, currencyFormat } from '@zonofi/helpers';
+import { Strings, formatDate, currencyFormat, getTag } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import {
   getCustomerInvite,
   Invoice,
   InvoiceStatusCode,
-  PaymentDetails,
   store,
   useLazyGetInvoiceByIdQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -58,19 +59,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     }
   }, [getInvoiceResponse]);
 
-  const addTag = (status?: string) => {
-    let tag = { color: '', text: '' };
-    if (status === InvoiceStatusCode.partiallyPaid) {
-      tag = {
-        color: colors.tagColor.purple,
-        text: Strings.PARTIALLY_PAID,
-      };
-    } else if (status === InvoiceStatusCode.paid) {
-      tag = { color: colors.tagColor.purple, text: Strings.PAID };
-    }
-    return tag;
-  };
-
   const invoiceElement = (
     heading: string,
     shimmerWidthHeading: number,
@@ -105,19 +93,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
         >
           <View style={styles.row}>
             <Text style={styles.dataFontStyle}>{data} </Text>
-            {!_.isUndefined(tag) && (
-              <View
-                style={[
-                  {
-                    backgroundColor: tag.color,
-                    paddingHorizontal: wp(3),
-                  },
-                  styles.tagStyle,
-                ]}
-              >
-                <Text style={styles.tagTextStyle}>{tag.text}</Text>
-              </View>
-            )}
+            {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
           </View>
         </ShimmerPlaceHolder>
       </View>
@@ -134,7 +110,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
               20,
               invoiceData?.docNumber,
               48,
-              addTag(invoiceData?.invoiceStatus)
+              getTag(invoiceData?.invoiceStatus)
             )}
             {invoiceElement(
               Strings.AMOUNT,
@@ -170,6 +146,29 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     );
   };
 
+  const data = [
+    {
+      txnID: 'Transaction ID: 12345678907',
+      amt: '`200.00',
+      payed: 'Payed Date : 28 Nov 21',
+      coins: '200',
+      id: '1',
+    },
+  ];
+  const invoiceHistory = (item: any) => {
+    return (
+      <ListItem
+        mainInfo={item.txnID}
+        amount={item.amt}
+        due={item.due}
+        extra={item.coins}
+        id={item.id}
+        triggerFunction={() => void {}}
+        canView={true}
+      />
+    );
+  };
+
   switch (invoiceData?.invoiceStatus) {
     case InvoiceStatusCode.paid:
     case InvoiceStatusCode.partiallyPaid:
@@ -182,7 +181,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             >
               <GradientText text={workSpaceDetails.data?.spaceName} />
             </ShimmerPlaceHolder>
-            {/* <SvgAsset SVGComponent={''} height={0} width={0}/> */}
+            <SvgAsset SVGComponent={SVGS.Share} height={25} width={25} />
           </View>
           <View style={styles.HDividerCard} />
           {invoiceDetails()}
@@ -190,6 +189,31 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           <View style={styles.historyHeadingContainer}>
             <Text style={styles.historyHeading}>{Strings.PAYMENT_HISTORY}</Text>
           </View>
+          <ListItem
+            mainInfo={'Transaction ID: 12345678907'}
+            amount={'200.00'}
+            due={'Payed Date : 28 Nov 21'}
+            extra={'200'}
+            id={'1'}
+            triggerFunction={() => void {}}
+            canView={true}
+          />
+          <ListItem
+            mainInfo={'Transaction ID: 12345678907'}
+            amount={'200.00'}
+            due={'Payed Date : 28 Nov 21'}
+            extra={'200'}
+            id={'1'}
+            triggerFunction={() => void {}}
+            canView={true}
+          />
+          {/* <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={data}
+            renderItem={invoiceHistory}
+            keyExtractor={(item) => item.id}
+          /> */}
         </ZCard>
       );
     default:
@@ -259,23 +283,12 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.RupeeForadianRegular.fontWeight,
     color: colors.zonoWhite.color,
   },
-  tagStyle: {
-    borderRadius: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tagTextStyle: {
-    color: colors.zonoWhite.color,
-    fontSize: 10,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    lineHeight: 13,
-  },
   historyHeadingContainer: {
     backgroundColor: colors.cardBackgrounds.darkgrey,
     borderRadius: 6,
     justifyContent: 'center',
     height: hp(5),
+    marginBottom: hp(2),
   },
   historyHeading: {
     fontSize: 16,

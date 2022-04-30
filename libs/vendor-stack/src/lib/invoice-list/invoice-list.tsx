@@ -13,6 +13,7 @@ import {
   formatDueDays,
   currencyFormat,
   getZcoins,
+  getTag,
 } from '@zonofi/helpers';
 import {
   Invoice,
@@ -97,7 +98,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       tag={
         type === InvoiceStatus.paid &&
         item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-          ? addTag(item)
+          ? getTag(item.invoiceStatus)
           : undefined
       }
       extraIsZcoin={true}
@@ -124,19 +125,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }}
     />
   );
-
-  const addTag = (item: Invoice) => {
-    let tag = { color: '', text: '' };
-    if (item.invoiceStatus === InvoiceStatusCode.partiallyPaid) {
-      tag = {
-        color: colors.tagColor.purple,
-        text: Strings.PARTIALLY_PAID,
-      };
-    } else if (item.invoiceStatus === InvoiceStatusCode.paid) {
-      tag = { color: colors.tagColor.yellow, text: Strings.PAID };
-    }
-    return tag;
-  };
 
   const getAmountByType = (item: Invoice, Type?: string) => {
     let amountToDisplay = 0;

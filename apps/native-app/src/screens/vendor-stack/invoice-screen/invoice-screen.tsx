@@ -10,6 +10,7 @@ import {
   CardVariant,
   OutstandingPaymentCard,
   InvoiceCard,
+  OutstandingBottomSheet,
 } from '@zonofi/vendor-stack';
 import {
   widthPercentageToDP as wp,
@@ -37,14 +38,9 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <InvoiceCard invoiceId={route.params.invoiceId} />
-        <OutstandingPaymentCard variant={CardVariant.without_overdue} />
-        <View style={styles.buttonStyle}>
-          <PayNowButton
-            triggerNavigation={() => {
-              navigateToPaymentScreen();
-            }}
-          />
-        </View>
+        <OutstandingBottomSheet
+          navigateToOutstandingPaymentScreen={navigateToPaymentScreen}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
@@ -53,6 +49,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
 const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
+    height: hp(95),
   },
   buttonStyle: {
     flex: 1,
