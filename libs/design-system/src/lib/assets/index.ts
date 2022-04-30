@@ -25,7 +25,6 @@ import ZonoCoin from './svgs/ZonoCoin.svg';
 import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg';
 import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg';
 import ErrorSVG from './svgs/error.svg';
-import ErrorScreenImage from './svgs/error-image.svg'
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -50,7 +49,6 @@ export const SVGS = {
   CreditedArrowTransaction: CreditedArrowTransaction,
   DebitedArrowTransaction: DebitedArrowTransaction,
   ErrorSVG: ErrorSVG,
-  ErrorScreenImage: ErrorScreenImage,
 };
 
 export const PNGS = {
