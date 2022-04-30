@@ -25,7 +25,9 @@ export const InvoiceScreen: React.FC = () => {
 
   return (
     <LinearBackgroundWrapper>
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ScrollView showsVerticalScrollIndicator={false}
+        style={{ height: hp(60) }}
+        >
         <InvoiceCard invoiceId={invoiceId} />
       </ScrollView>
       <OutstandingBottomSheet

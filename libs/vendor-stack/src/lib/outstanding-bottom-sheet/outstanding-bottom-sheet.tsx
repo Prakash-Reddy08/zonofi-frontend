@@ -177,6 +177,8 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.cardBackgrounds.blue,
     borderRadius: 10,
+    height: hp(30),
+    width: wp(95),
   },
   contentContainer: {
     paddingVertical: hp(3),
