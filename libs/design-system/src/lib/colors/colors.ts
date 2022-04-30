@@ -153,6 +153,7 @@ export const colors = {
   zonoGrey: {
     color: '#A2A3A5',
     opacity80: 'rgba(162, 163, 165, 0.8)',
+    color2: '#B6B9BE',
   },
   darkTintedGreyishBlackTabColor: {
     color: '#111319',
