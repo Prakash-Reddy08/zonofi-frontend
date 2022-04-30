@@ -38,9 +38,6 @@ export interface OutstandingBottomSheetProps {
 export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   navigateToOutstandingPaymentScreen,
 }) => {
-  const bottomSheetRef = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(() => ['30%', '40%'], []);
-
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
@@ -70,14 +67,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   }, [partyAccountData]);
 
   return (
-    // <View style={styles.container}>
-    <BottomSheet
-      ref={bottomSheetRef}
-      snapPoints={snapPoints}
-      backgroundStyle={{
-        backgroundColor: colors.cardBackgrounds.blue,
-      }}
-    >
+    <View style={styles.container}>
       <View style={styles.contentContainer}>
         <View style={styles.leftContainer}>
           <ShimmerPlaceHolder
@@ -179,12 +169,15 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
           />
         </ShimmerPlaceHolder>
       </View>
-    </BottomSheet>
-    // </View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.cardBackgrounds.blue,
+    borderRadius: 10,
+  },
   contentContainer: {
     paddingVertical: hp(3),
     paddingHorizontal: wp(6),
