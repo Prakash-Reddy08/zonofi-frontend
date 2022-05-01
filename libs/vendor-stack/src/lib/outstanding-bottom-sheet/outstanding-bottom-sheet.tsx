@@ -32,11 +32,11 @@ import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface OutstandingBottomSheetProps {
-  navigateToOutstandingPaymentScreen: () => void;
+  triggerNavigation: () => void;
 }
 
 export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
-  navigateToOutstandingPaymentScreen,
+  triggerNavigation,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
@@ -163,8 +163,8 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
                   })
                 );
               }
-              navigateToOutstandingPaymentScreen &&
-                navigateToOutstandingPaymentScreen();
+              triggerNavigation &&
+              triggerNavigation();
             }}
           />
         </ShimmerPlaceHolder>

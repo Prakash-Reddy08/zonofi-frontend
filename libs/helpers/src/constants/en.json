@@ -119,5 +119,6 @@
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
   "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
-  "PAYMENT_HISTORY": "Payment History"
+  "PAYMENT_HISTORY": "Payment History",
+  "MOBILE_PREFIX":"+91"
 }

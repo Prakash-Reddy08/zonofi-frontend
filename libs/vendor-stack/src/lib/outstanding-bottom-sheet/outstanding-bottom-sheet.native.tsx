@@ -26,11 +26,11 @@ import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface OutstandingBottomSheetProps {
-  navigateToOutstandingPaymentScreen: () => void;
+  triggerNavigation: () => void;
 }
 
 export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
-  navigateToOutstandingPaymentScreen,
+  triggerNavigation,
 }) => {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['5%', '30%', '40%'], []);
@@ -102,7 +102,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
             {partyAccountData?.data?.outStandingBalance && (
               <View style={styles.messageContainer}>
                 <Text style={styles.messageStyle}>
-                  {Strings.UNLOCK}{' '}
+                  `${Strings.UNLOCK} `
                   <SvgAsset
                     SVGComponent={SVGS.ZonoCoin}
                     height={16}
@@ -167,8 +167,8 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
                   })
                 );
               }
-              navigateToOutstandingPaymentScreen &&
-                navigateToOutstandingPaymentScreen();
+              triggerNavigation &&
+              triggerNavigation();
             }}
           />
         </ShimmerPlaceHolder>

@@ -86,7 +86,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <View style={{ flexDirection: 'row' }}>
+            <View style={styles.row}>
               <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
               {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
             </View>
@@ -207,6 +207,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
+  row: { flexDirection: 'row' }
 });
 
 export default ListItem;

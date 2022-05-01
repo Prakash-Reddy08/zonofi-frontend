@@ -31,7 +31,7 @@ export const InvoiceScreen: React.FC = () => {
         <InvoiceCard invoiceId={invoiceId} />
       </ScrollView>
       <OutstandingBottomSheet
-        navigateToOutstandingPaymentScreen={navigateToPaymentScreen}
+        triggerNavigation={navigateToPaymentScreen}
       />
     </LinearBackgroundWrapper>
   );

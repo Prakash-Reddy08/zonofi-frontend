@@ -16,7 +16,6 @@ export const Tag: React.FC<TagProps> = ({ color, text }) => {
       style={[
         {
           backgroundColor: color,
-          paddingHorizontal: wp(3),
         },
         styles.tagStyle,
       ]}
@@ -31,6 +30,7 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingHorizontal: wp(3),
   },
   tagTextStyle: {
     color: colors.zonoWhite.color,

@@ -39,7 +39,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
       >
         <InvoiceCard invoiceId={route.params.invoiceId} />
         <OutstandingBottomSheet
-          navigateToOutstandingPaymentScreen={navigateToPaymentScreen}
+          triggerNavigation={navigateToPaymentScreen}
         />
       </ScrollView>
     </LinearBackgroundWrapper>

@@ -88,7 +88,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           <FloatingLabelInput
             mode="flat"
             label={Strings.MOBILE_NUMBER}
-            prefixText="+91"
+            prefixText={Strings.MOBILE_PREFIX}
             initialValue= {mobileNumber}
             outlineColor={colors.zonoWhite.color}
             validationRules={[valueRequired, mobileNumberValidate]}
