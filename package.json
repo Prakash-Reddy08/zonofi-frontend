@@ -6,8 +6,15 @@
     "start": "nx serve",
     "build": "nx build",
     "test": "nx test",
+    "clean:android": "./gradlew clean",
     "start-web:dev": "npx env-cmd -f .env.development nx serve web-app",
-    "start-web:prod": "npx env-cmd -f .env.production nx serve web-app"
+    "start-web:prod": "npx env-cmd -f .env.production nx serve web-app",
+    "android:staging": "nx run-android native-app --variant=stagingdebug",
+    "android:staging-release": "nx run-android native-app --variant=stagingrelease",
+    "android:dev": "nx run-android native-app --variant=developmentdebug",
+    "android:dev-release": "nx run-android native-app --variant=developmentrelease",
+    "android:prod": "nx run-android native-app --variant=productiondebug",
+    "android:prod-release": "nx run-android native-app --variant=productionrelease"
   },
   "private": true,
   "dependencies": {
