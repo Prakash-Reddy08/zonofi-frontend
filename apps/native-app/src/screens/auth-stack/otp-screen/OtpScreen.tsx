@@ -12,10 +12,6 @@ import {
   ZonoLogo,
 } from '@zonofi/design-system';
 import { OtpCardForm } from '@zonofi/auth-stack';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 
 interface OtpScreen {}
 
@@ -31,6 +27,9 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   const navigateToOtpLockScreen = () => {
     navigation.navigate(ROUTES.OTP_LOCK_SCREEN);
   };
+  const navigateToLoginScreen = () => {
+    navigation.navigate(ROUTES.LOGIN_SCREEN);
+  };
   return (
     <LinearBackgroundWrapper headerShown={false}>
       <ZonoLogo align="row" />
@@ -39,6 +38,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         otpCode={route.params.otp}
         navigateToMobileNumberChangeScreen={navigateToMobileNumberChangeScreen}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
+        navigateToLoginScreen ={navigateToLoginScreen}
         isInvited={''}
       />
     </LinearBackgroundWrapper>

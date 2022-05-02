@@ -40,7 +40,7 @@
   "UNLOCK": "Unlock",
   "COINS": "coins with above payment.",
   "ADD_YOUR_BANK_ACCOUNT_DETAILS": "add your bank account details",
-  "PAID": "paid",
+  "PAID": "Paid",
   "MAKE_PAYMENT": "Make Payment",
   "COINS_ADDED": "zcoins added to your account.",
   "DOWNLOAD_APP": "Download app",
@@ -122,5 +122,8 @@
   "ERRORSCREEN" : "404 Error",
   "ERRORSCREEN_TEXT" : "Lorem ipsum dolor sit amet, consetetur ",
   "ERRORSCREEN_TEXT_NEXT": "sadipscing elitr, sed diam nonumy eirmod tempor",
-  "ERRORSCREEN_LAST": "invidunt ut labore et dolore magna aliquyam erat"
+  "ERRORSCREEN_LAST": "invidunt ut labore et dolore magna aliquyam erat",
+  "NO_INVOICES_MSG" : "There are no x invoices at the moment",
+  "PAYMENT_HISTORY": "Payment History",
+  "MOBILE_PREFIX":"+91"
 }
