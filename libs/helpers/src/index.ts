@@ -13,3 +13,4 @@ export * from './utils/get-config'
 export * from './assits/currency-formatter';
 export * from  './assits/date-time-formatter'
 export * from './utils/pubnub-service'
+export * from './assits/zcoins-provider'

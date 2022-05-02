@@ -14,7 +14,7 @@ import {
   LinearBackgroundWrapper,
   SVGS,
 } from '@zonofi/design-system';
-import { logOut, useGetZonoCoinsQuery } from '@zonofi/store';
+import { logOut, resetCustomerInviteData, useGetZonoCoinsQuery } from '@zonofi/store';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
 
@@ -34,6 +34,7 @@ export const ProfileDrawer: React.FC<DrawerContentComponentProps> = (props) => {
         <DrawerItemList {...props} />
         <DrawerItem
           onPress={() => {
+            dispatch(resetCustomerInviteData());
             dispatch(logOut());
           }}
           activeBackgroundColor={colors.background.color}
