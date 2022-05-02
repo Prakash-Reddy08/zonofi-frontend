@@ -40,7 +40,7 @@
   "UNLOCK": "Unlock",
   "COINS": "coins with above payment.",
   "ADD_YOUR_BANK_ACCOUNT_DETAILS": "add your bank account details",
-  "PAID": "paid",
+  "PAID": "Paid",
   "MAKE_PAYMENT": "Make Payment",
   "COINS_ADDED": "zcoins added to your account.",
   "DOWNLOAD_APP": "Download app",
@@ -118,5 +118,7 @@
   "VIEW_RECEIPT": "click the below link to view receipt",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
-  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
+  "PAYMENT_HISTORY": "Payment History",
+  "MOBILE_PREFIX":"+91"
 }

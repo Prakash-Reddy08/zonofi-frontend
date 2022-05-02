@@ -6,6 +6,7 @@ import {
 } from '@reduxjs/toolkit';
 import { SendOtpResponse, userApi, UserTokens } from '.';
 import { RootState, UserAuthResponse } from './userAuth.interface';
+import _ from 'lodash';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -63,7 +64,8 @@ export const userAuthSlice = createSlice({
   initialState: initialUserauthState,
   reducers: {
     onAuthSuccess(state, action: PayloadAction<UserAuthResponse>) {
-      state.isAuthenticated = true;
+      //@ts-ignore
+      state.isAuthenticated = _.isUndefined(action.payload.alertMessage) ?  true : false;
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
@@ -74,7 +76,6 @@ export const userAuthSlice = createSlice({
     },
     logOut(state, action: PayloadAction<void>) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-
       state.userData = initialUserauthState.userData;
       state.token = '';
       state.refreshToken = '';
