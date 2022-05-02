@@ -26,33 +26,42 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const navigateToAddBankAccountScreen = () => {
     navigate(WEBROUTES.ADD_BANK_DETAILS_SCREEN);
   };
-  const goBack = () => navigate(-1);
+
+  const navigateToDownloadReceipt = (paymentId?: string | null) => {
+    navigate(`${WEBROUTES.DOWNLOAD_RECEIPT}/${paymentId}`);
+  };
 
   enum RewardEntity {
-    COINS = "COINS",
-    CASHBACK = "CASHBACK"
+    COINS = 'COINS',
+    CASHBACK = 'CASHBACK',
   }
   const pubNubResponse = usePubNubService();
-  const [rewards, setRewards] = useState({coins: 0, cashback: 0 })
+  const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
 
   useEffect(() => {
     if (pubNubResponse && pubNubResponse.data) {
-      console.error(pubNubResponse.entity)
+      console.error(pubNubResponse.entity);
       if (pubNubResponse.entity === RewardEntity.COINS)
-        setRewards(rewards => ({ ...rewards, coins: pubNubResponse.data.amount }))
+        setRewards((rewards) => ({
+          ...rewards,
+          coins: pubNubResponse.data.amount,
+        }));
       else
-        setRewards(rewards => ({ ...rewards, cashback: pubNubResponse.data.amount }))
+        setRewards((rewards) => ({
+          ...rewards,
+          cashback: pubNubResponse.data.amount,
+        }));
     }
-  }, [pubNubResponse])
+  }, [pubNubResponse]);
 
   return (
     <LinearGradient
-    colors={[
-      colors.blackLinearGradient.firstcolor,
-      colors.blackLinearGradient.secondcolor,
-    ]}
-    style={{ alignItems: 'center', height: hp('100%'), width: width }}
-  >
+      colors={[
+        colors.blackLinearGradient.firstcolor,
+        colors.blackLinearGradient.secondcolor,
+      ]}
+      style={{ alignItems: 'center', height: hp('100%'), width: width }}
+    >
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
@@ -62,17 +71,19 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           navigateToPaymentScreen={() => {
             navigateToPaymentScreen();
           }}
-          cashBackReceived ={rewards?.cashback}
+          cashBackReceived={rewards?.cashback}
+          navigateToDownloadReceipt={(paymentId?: string | null) =>
+            navigateToDownloadReceipt(paymentId)
+          }
         />
         <AddBankAccountCard
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
-          cashBackReceived ={rewards?.cashback}
+          cashBackReceived={rewards?.cashback}
         />
         {rewards?.coins > 0 && <DownloadCard coinsReceived={rewards?.coins} />}
         <TripCard />
       </ScrollView>
-      </LinearGradient>
-
+    </LinearGradient>
   );
 };
 

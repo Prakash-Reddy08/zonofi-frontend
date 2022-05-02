@@ -13,11 +13,10 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Linking } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   BankAccount,
   getCustomerInvite,
-  GetPaymentResponse,
   store,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
@@ -28,6 +27,7 @@ export interface PaymentSuccessCardProps {
   paymentId: string | null;
   navigateToPaymentScreen?: () => void;
   cashBackReceived?: number;
+  navigateToDownloadReceipt: (paymentId?: string | null) => void;
 }
 export enum PaymentRequestStatusEnum {
   PENDING = 'P',
@@ -39,12 +39,14 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
   navigateToPaymentScreen,
   cashBackReceived,
+  navigateToDownloadReceipt,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [isProcessing, setIsProcessing] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
 
   useEffect(() => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -55,10 +57,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     }
   }, [customerInviteData]);
 
-  const [canViewCards, setCanViewCards]= useState({
-    amountPaid : false,
-    cashBackReceived  : false
-  })
+  const [canViewCards, setCanViewCards] = useState({
+    amountPaid: false,
+    cashBackReceived: false,
+  });
 
   useEffect(() => {
     if (
@@ -81,14 +83,13 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [paymentId]);
 
   useEffect(() => {
-    if(cashBackReceived){
+    if (cashBackReceived) {
       setCanViewCards((canViewCards) => ({
         ...canViewCards,
         cashBackReceived: true,
       }));
     }
-  }, 
-  [cashBackReceived])
+  }, [cashBackReceived]);
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
@@ -100,26 +101,28 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         setIsProcessing(true);
         // need to restrict this after certain time
         getPayment(paymentId);
-
       } else if (
-        (getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED ||
-          getPaymentResponse.data?.status === PaymentRequestStatusEnum.FAILED) &&
-        !_.isUndefined(navigateToPaymentScreen)) {
-          navigateToPaymentScreen();
-
-      } else if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS ) {
+        (getPaymentResponse.data?.status ===
+          PaymentRequestStatusEnum.CANCELLED ||
+          getPaymentResponse.data?.status ===
+            PaymentRequestStatusEnum.FAILED) &&
+        !_.isUndefined(navigateToPaymentScreen)
+      ) {
+        navigateToPaymentScreen();
+      } else if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
+      ) {
         setCanViewCards((canViewCards) => ({
           ...canViewCards,
           amountPaid: true,
         }));
-
       } else {
         if (!_.isUndefined(navigateToPaymentScreen))
           navigateToPaymentScreen && navigateToPaymentScreen();
       }
     }
   }, [getPaymentResponse]);
-  
+
   return (
     <View style={styles.container}>
       <LoadingComponent
@@ -137,18 +140,18 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                 visible={canViewCards.amountPaid}
                 shimmerStyle={styles.cashShimmerStyle}
               >
-              <GradientText
-                text={
-                  getPaymentResponse.data &&
-                  `${currencyFormat.format(
-                    getPaymentResponse.data?.amountPaid
-                  )}`
-                }
-                size={38}
-              >
-                {getPaymentResponse.data &&
-                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
-              </GradientText>
+                <GradientText
+                  text={
+                    getPaymentResponse.data &&
+                    `${currencyFormat.format(
+                      getPaymentResponse.data?.amountPaid
+                    )}`
+                  }
+                  size={38}
+                >
+                  {getPaymentResponse.data &&
+                    currencyFormat.format(getPaymentResponse.data?.amountPaid)}
+                </GradientText>
               </ShimmerPlaceHolder>
             </View>
             <View style={styles.columnRight}>
@@ -165,31 +168,26 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           <View style={styles.HDivider} />
         </View>
         <View style={styles.distributorTextStyle}>
-          
           <ShimmerPlaceHolder
             visible={canViewCards.cashBackReceived}
             shimmerStyle={styles.cashbackShimmerStyle}
           >
             {bankDetails && cashBackReceived ? (
-            <Text style={styles.cashbackstyle}>
-              {`Cashback ${
-                Strings.RUPEE_SIGN
-              } ${cashBackReceived} credited to your account xxxx${bankDetails?.accountNumber.slice(
-                -4
-              )}.`}
-            </Text> ): null}
+              <Text style={styles.cashbackstyle}>
+                {`Cashback ${
+                  Strings.RUPEE_SIGN
+                } ${cashBackReceived} credited to your account xxxx${bankDetails?.accountNumber.slice(
+                  -4
+                )}.`}
+              </Text>
+            ) : null}
           </ShimmerPlaceHolder>
-         
           <ShimmerPlaceHolder
-           visible={canViewCards.cashBackReceived}
+            visible={canViewCards.cashBackReceived}
             shimmerStyle={styles.cashbackSubShimmerStyle}
           ></ShimmerPlaceHolder>
           <Text
-            onPress={() =>
-              Linking.openURL(
-                'yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj'
-              )
-            }
+            onPress={() => navigateToDownloadReceipt(paymentId)}
             style={styles.linkStyle}
           >
             {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}

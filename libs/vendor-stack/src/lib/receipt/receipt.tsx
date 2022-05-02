@@ -5,9 +5,21 @@ import {
   fontConfig,
   ZCard,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
-import { useLazyDownloadReceiptQuery } from '@zonofi/store';
-import React, { useEffect } from 'react';
+import {
+  currencyFormat,
+  formatDate,
+  formatTime,
+  Strings,
+} from '@zonofi/helpers';
+import {
+  BankAccount,
+  getCustomerInvite,
+  store,
+  useLazyDownloadReceiptQuery,
+  useLazyGetBankAccountsQuery,
+  useLazyGetPaymentQuery,
+} from '@zonofi/store';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -17,16 +29,51 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface ReceiptProps {
-  paymentId: string;
+  paymentId?: string;
 }
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const [downloadReceipt, downloadReceiptResponse] =
     useLazyDownloadReceiptQuery();
+
+  const [bankDetails, setBankDetails] = useState<BankAccount>();
 
   useEffect(() => {
     console.log(downloadReceiptResponse);
   }, [downloadReceiptResponse]);
+
+  useEffect(() => {
+    if (paymentId) {
+      getPayment(paymentId);
+    }
+  }, [paymentId]);
+
+  useEffect(() => {
+    if (customerInviteData && customerInviteData?.buyer) {
+      getBankAccount({
+        id: customerInviteData?.buyer?.workspaceId,
+        isUsedForCashBack: true,
+      });
+    }
+  }, [customerInviteData]);
+
+  useEffect(() => {
+    if (
+      getBankAccountResponse.isSuccess &&
+      getBankAccountResponse.data &&
+      getBankAccountResponse.data?.statusCode == 200 &&
+      getBankAccountResponse.data?.bankAccounts?.length > 0
+    ) {
+      //considering buyer can have only one account
+      setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
+    }
+  }, [getBankAccountResponse]);
+
+  console.log(getPaymentResponse);
 
   return (
     <View style={styles.container}>
@@ -49,21 +96,36 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             />
             {Strings.PAID.toLocaleUpperCase()}
           </Text>
-          <Text style={styles.amtStyle}>{Strings.RUPEE_SIGN}500</Text>
-          <Text style={styles.dateStyle}>April 11, 2022 at 9:37 AM</Text>
+          <Text style={styles.amtStyle}>
+            {currencyFormat.format(getPaymentResponse.data?.amountPaid!)}
+          </Text>
+          <Text style={styles.dateStyle}>
+            {getPaymentResponse.data?.createdDate &&
+              `${formatDate(
+                getPaymentResponse.data?.createdDate.toString()
+              )} at ${formatTime(
+                getPaymentResponse.data?.createdDate.toString()
+              )}`}
+          </Text>
         </View>
         <ZCard style={styles.detailsContainer}>
           <Text style={styles.cardHeading}>
-            {Strings.FROM}: Maxima Electricals
+            {`${Strings.FROM}: ${bankDetails?.accountHolderName}`}
           </Text>
-          <Text style={styles.cardInfo}>State Bank of India - 8889</Text>
+          <Text style={styles.cardInfo}>{`${
+            bankDetails?.bankName
+          } - ${bankDetails?.accountNumber.slice(-4)}`}</Text>
           <View style={styles.HDivider} />
-          <Text style={styles.cardHeading}>{Strings.TO}: Suresh Verma</Text>
+          <Text
+            style={styles.cardHeading}
+          >{`${Strings.TO}: Suresh Verma`}</Text>
           <Text style={styles.cardInfo}>sureshkumar223456@oksb</Text>
           <View style={styles.HDivider} />
           <Text style={styles.cardHeading}>{Strings.TRANSACTION_ID}</Text>
           <View style={styles.transactionDetails}>
-            <Text style={styles.cardInfo}>12345678907865478</Text>
+            <Text style={styles.cardInfo}>
+              {getPaymentResponse.data?.paymentTransaction.paymentRefCode}
+            </Text>
             <Text style={styles.copyStyle}>
               {Strings.COPY.toLocaleUpperCase()}
             </Text>
@@ -74,7 +136,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={'Download Receipt'}
-          onPress={() => downloadReceipt(paymentId)}
+          onPress={() => downloadReceipt(paymentId ? paymentId : '')}
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,
             colors.teritiaryButtonBackgroundColor.secondcolor,

@@ -73,7 +73,9 @@ export const AppNavigator = () => {
           <Route
             path={WEBROUTES.DOWNLOAD_RECEIPT}
             element={<DownloadReceiptScreen />}
-          />
+          >
+            <Route path=":paymentId" element={<DownloadReceiptScreen />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>
