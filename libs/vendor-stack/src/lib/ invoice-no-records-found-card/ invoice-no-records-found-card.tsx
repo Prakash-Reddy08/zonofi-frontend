@@ -7,27 +7,35 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export interface UnpaidInvoiceListCardProps {}
-export const UnpaidInvoiceListCard: React.FC<
-  UnpaidInvoiceListCardProps
+export interface InvoiceNoRecordsFoundCardProps {}
+export const InvoiceNoRecordsFoundCard: React.FC<
+  InvoiceNoRecordsFoundCardProps
 > = () => {
   return (
     <View style={styles.container}>
       <SvgAsset SVGComponent={SVGS.GetStarted} height={hp(30)} width={wp(45)} />
 
-      <Text style={styles.noPaidInvoicesStyle}>{Strings.NO_UNPAID_INVOICES}</Text>
+      <Text style={styles.invoiceNoRecordsFoundStyle}>
+        {Strings.NO_UNPAID_INVOICES}
+      </Text>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container:{flex:1,alignItems:'center',justifyContent:'center',height:hp(100),marginBottom:hp(8)},
-  noPaidInvoicesStyle: {
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: hp(100),
+    marginBottom: hp(8),
+  },
+  invoiceNoRecordsFoundStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontSize: 16,
     color: colors.zonoWhite.color,
-    textAlign:'center',
-    width:wp(60)
+    textAlign: 'center',
+    width: wp(60),
   },
 });
