@@ -14,7 +14,6 @@ export const UnpaidInvoiceListCard: React.FC<
   return (
     <View style={styles.container}>
       <SvgAsset SVGComponent={SVGS.GetStarted} height={hp(30)} width={wp(45)} />
-
       <Text style={styles.noPaidInvoicesStyle}>
         {Strings.NO_UNPAID_INVOICES}
       </Text>
