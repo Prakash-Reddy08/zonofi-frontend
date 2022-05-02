@@ -7,16 +7,20 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export interface InvoiceNoRecordsFoundCardProps {}
+export interface InvoiceNoRecordsFoundCardProps {
+  type?: string;
+}
 export const InvoiceNoRecordsFoundCard: React.FC<
   InvoiceNoRecordsFoundCardProps
-> = () => {
+> = ({ type }) => {
   return (
     <View style={styles.container}>
       <SvgAsset SVGComponent={SVGS.GetStarted} height={hp(30)} width={wp(45)} />
 
       <Text style={styles.invoiceNoRecordsFoundStyle}>
-        {Strings.NO_UNPAID_INVOICES}
+        {Strings.NO_INVOICES}
+        {type}
+        {Strings.INVOICES_MOMENT}
       </Text>
     </View>
   );

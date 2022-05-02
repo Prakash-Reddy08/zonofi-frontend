@@ -119,7 +119,8 @@
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
   "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
-  "NO_UNPAID_INVOICES" : "There are no unpaid invoices at the moment",
+  "NO_INVOICES" : "There are no ",
+  "INVOICES_MOMENT":" invoices at the moment",
   "PAYMENT_HISTORY": "Payment History",
   "MOBILE_PREFIX":"+91"
 }

@@ -28,7 +28,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
-import { InvoiceNoRecordsFoundCard} from '@zonofi/vendor-stack';
+import { InvoiceNoRecordsFoundCard } from '@zonofi/vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
@@ -167,31 +167,34 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       />
       {info.variant === InvoiceListVariants.invoice_details &&
       !_.isUndefined(info.data) ? (
-        info.data.length !==0 ?
-        <React.Fragment>
-          <FlatList
-            showsVerticalScrollIndicator={false}
-            scrollEnabled={true}
-            data={info.data}
-            renderItem={renderInvoiceItem}
-            keyExtractor={(item) => item.id}
-            initialNumToRender={20}
-            maxToRenderPerBatch={20}
-            keyboardShouldPersistTaps="always"
-            numColumns={1}
-          />
-          {extraLoading && (
-            <ListItem
-              canView={false}
-              amount={'1'}
-              due={''}
-              extra={''}
-              id={''}
-              mainInfo={''}
-              triggerFunction={() => void {}}
+        info.data.length !== 0 ? (
+          <React.Fragment>
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              scrollEnabled={true}
+              data={info.data}
+              renderItem={renderInvoiceItem}
+              keyExtractor={(item) => item.id}
+              initialNumToRender={20}
+              maxToRenderPerBatch={20}
+              keyboardShouldPersistTaps="always"
+              numColumns={1}
             />
-          )} 
-        </React.Fragment>  : <InvoiceNoRecordsFoundCard/>
+            {extraLoading && (
+              <ListItem
+                canView={false}
+                amount={'1'}
+                due={''}
+                extra={''}
+                id={''}
+                mainInfo={''}
+                triggerFunction={() => void {}}
+              />
+            )}
+          </React.Fragment>
+        ) : (
+          <InvoiceNoRecordsFoundCard type={type} />
+        )
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}
