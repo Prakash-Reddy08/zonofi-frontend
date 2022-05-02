@@ -63,6 +63,21 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
     }
   }, [partyAccountData]);
 
+  const getAmountToPay = () => {
+    let amountToPay = partyAccountData?.data?.overDueAmount;
+    if (amountToPay == 0 && partyAccountData?.data?.outStandingBalance) {
+      amountToPay = partyAccountData?.data?.outStandingBalance;
+    }
+    if (amountToPay) {
+      dispatch(
+        updatePayableAmount({
+          amountToPay: amountToPay,
+          canPay: true,
+        })
+      );
+    }
+  };
+
   return (
     <BottomSheet
       ref={bottomSheetRef}
@@ -99,10 +114,10 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
             visible={canViewVendorData}
             shimmerStyle={styles.textShimmerStyle}
           >
-            {partyAccountData?.data?.outStandingBalance && (
+            {partyAccountData?.data?.outStandingBalance ? (
               <View style={styles.messageContainer}>
                 <Text style={styles.messageStyle}>
-                  `${Strings.UNLOCK} `
+                  {`${Strings.UNLOCK} `}
                   <SvgAsset
                     SVGComponent={SVGS.ZonoCoin}
                     height={16}
@@ -113,7 +128,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
                   }`}
                 </Text>
               </View>
-            )}
+            ) : null}
           </ShimmerPlaceHolder>
         </View>
         {canViewOverDueSection && (
@@ -152,23 +167,8 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
               colors.teritiaryButtonBackgroundColor.secondcolor,
             ]}
             onPress={() => {
-              let amountToPay = partyAccountData?.data?.overDueAmount;
-              if (
-                amountToPay == 0 &&
-                partyAccountData?.data?.outStandingBalance
-              ) {
-                amountToPay = partyAccountData?.data?.outStandingBalance;
-              }
-              if (amountToPay) {
-                dispatch(
-                  updatePayableAmount({
-                    amountToPay: amountToPay,
-                    canPay: true,
-                  })
-                );
-              }
-              triggerNavigation &&
-              triggerNavigation();
+              getAmountToPay();
+              triggerNavigation && triggerNavigation();
             }}
           />
         </ShimmerPlaceHolder>

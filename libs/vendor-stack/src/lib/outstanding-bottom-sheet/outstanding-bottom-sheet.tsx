@@ -66,6 +66,21 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
     }
   }, [partyAccountData]);
 
+  const getAmountToPay = () => {
+    let amountToPay = partyAccountData?.data?.overDueAmount;
+    if (amountToPay == 0 && partyAccountData?.data?.outStandingBalance) {
+      amountToPay = partyAccountData?.data?.outStandingBalance;
+    }
+    if (amountToPay) {
+      dispatch(
+        updatePayableAmount({
+          amountToPay: amountToPay,
+          canPay: true,
+        })
+      );
+    }
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.contentContainer}>
@@ -95,10 +110,10 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
             visible={canViewVendorData}
             shimmerStyle={styles.textShimmerStyle}
           >
-            {partyAccountData?.data?.outStandingBalance && (
+            {partyAccountData?.data?.outStandingBalance ? (
               <View style={styles.messageContainer}>
                 <Text style={styles.messageStyle}>
-                  {Strings.UNLOCK}{' '}
+                  {`${Strings.UNLOCK} `}
                   <SvgAsset
                     SVGComponent={SVGS.ZonoCoin}
                     height={16}
@@ -109,7 +124,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
                   }`}
                 </Text>
               </View>
-            )}
+            ) : null}
           </ShimmerPlaceHolder>
         </View>
         {canViewOverDueSection && (
@@ -148,23 +163,8 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
               colors.teritiaryButtonBackgroundColor.secondcolor,
             ]}
             onPress={() => {
-              let amountToPay = partyAccountData?.data?.overDueAmount;
-              if (
-                amountToPay == 0 &&
-                partyAccountData?.data?.outStandingBalance
-              ) {
-                amountToPay = partyAccountData?.data?.outStandingBalance;
-              }
-              if (amountToPay) {
-                dispatch(
-                  updatePayableAmount({
-                    amountToPay: amountToPay,
-                    canPay: true,
-                  })
-                );
-              }
-              triggerNavigation &&
-              triggerNavigation();
+              getAmountToPay();
+              triggerNavigation && triggerNavigation();
             }}
           />
         </ShimmerPlaceHolder>
@@ -177,8 +177,9 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.cardBackgrounds.blue,
     borderRadius: 10,
-    height: hp(30),
+    height: hp(32),
     width: wp(95),
+    marginBottom: hp(2),
   },
   contentContainer: {
     paddingVertical: hp(3),
@@ -254,7 +255,7 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     width: wp('30%'),
   },
-  buttonContainer: { paddingHorizontal: wp(3) },
+  buttonContainer: { paddingHorizontal: wp(3), paddingBottom: hp(3) },
 });
 
 export default OutstandingBottomSheet;

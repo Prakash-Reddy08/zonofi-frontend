@@ -39,15 +39,17 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
-        url: `invoiceservice/payments/paymentrequest?paymentRequestId=${id}`,
+        url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
+        params: { paymentRequestId: id },
       }),
       providesTags: ['Payment'],
     }),
     getPaymentHistory: builder.query<PaymentHistory, string>({
       query: (id) => ({
-        url: `invoiceservice/payments?sellerWorkspaceId=${id}`,
+        url: `invoiceservice/payments`,
         method: 'GET',
+        params: { sellerWorkspaceId: id },
       }),
     }),
   }),

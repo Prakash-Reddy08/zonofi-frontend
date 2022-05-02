@@ -13,7 +13,6 @@ import {
   Strings,
   formatDate,
   currencyFormat,
-  getTag,
   getZcoins,
 } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
@@ -87,6 +86,14 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     }
   });
 
+  const getTagPaid = (status?: string) => {
+    let tag = { color: '', text: '' };
+    if (status === InvoiceStatusCode.paid) {
+      tag = { color: colors.tagColor.purple, text: Strings.PAID };
+    }
+    return tag;
+  };
+
   const invoiceElement = (
     heading: string,
     shimmerWidthHeading: number,
@@ -138,7 +145,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
               20,
               invoiceData?.docNumber,
               48,
-              getTag(invoiceData?.invoiceStatus)
+              getTagPaid(invoiceData?.invoiceStatus)
             )}
             {invoiceElement(
               Strings.AMOUNT,
