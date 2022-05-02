@@ -18,9 +18,7 @@ export const InvoiceNoRecordsFoundCard: React.FC<
       <SvgAsset SVGComponent={SVGS.GetStarted} height={hp(30)} width={wp(45)} />
 
       <Text style={styles.invoiceNoRecordsFoundStyle}>
-        {Strings.NO_INVOICES}
-        {type}
-        {Strings.INVOICES_MOMENT}
+        {type && Strings.NO_INVOICES_MSG.replace('x', type)}
       </Text>
     </View>
   );
