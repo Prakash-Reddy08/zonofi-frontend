@@ -21,7 +21,7 @@ import {
   SellerInvoice,
   updateSellerWorkSpaceIdAndInviteId,
 } from '@zonofi/store';
-import _, { invert } from 'lodash';
+import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -95,9 +95,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       id={item?.id}
       triggerFunction={navigateToListItem}
       tag={
-        (type === InvoiceStatus.paid || type === InvoiceStatus.unpaid) &&
-        item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-          ? addTag(item)
+        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
+          ? getTagPartiallyPaid(item.invoiceStatus)
           : undefined
       }
       extraIsZcoin={true}
@@ -125,19 +124,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     />
   );
 
-  const addTag = (item: Invoice) => {
-    let tag = { color: '', text: '' };
-    if (item.invoiceStatus === InvoiceStatusCode.partiallyPaid) {
-      tag = {
-        color: colors.tagColor.partiallyPaid,
-        text: Strings.PARTIALLY_PAID,
-      };
-    } else if (item.invoiceStatus === InvoiceStatusCode.paid) {
-      tag = { color: colors.tagColor.paid, text: Strings.PAID };
-    }
-    return tag;
-  };
-
   const getAmountByType = (item: Invoice, Type?: string) => {
     let amountToDisplay = 0;
     switch (Type) {
@@ -158,6 +144,17 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }
     }
     return amountToDisplay;
+  };
+
+  const getTagPartiallyPaid = (status?: string) => {
+    let tag = { color: '', text: '' };
+    if (status === InvoiceStatusCode.partiallyPaid) {
+      tag = {
+        color: colors.tagColor.purple,
+        text: Strings.PARTIALLY_PAID,
+      };
+    }
+    return tag;
   };
 
   return (

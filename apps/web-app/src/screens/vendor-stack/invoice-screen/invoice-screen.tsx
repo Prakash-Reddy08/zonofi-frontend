@@ -5,6 +5,7 @@ import {
   CardVariant,
   OutstandingPaymentCard,
   InvoiceCard,
+  OutstandingBottomSheet,
 } from '@zonofi/vendor-stack';
 import { PayNowButton } from '@zonofi/payment-stack';
 import {
@@ -24,33 +25,14 @@ export const InvoiceScreen: React.FC = () => {
 
   return (
     <LinearBackgroundWrapper>
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View>
-          <InvoiceCard invoiceId={invoiceId} />
-        </View>
-        <OutstandingPaymentCard
-          variant={CardVariant.without_overdue}
-        />
-        <View style={styles.buttonStyle}>
-          <PayNowButton
-            triggerNavigation={navigateToPaymentScreen}
-          />
-        </View>
+      <ScrollView showsVerticalScrollIndicator={false}
+        style={{ height: hp(60) }}
+        >
+        <InvoiceCard invoiceId={invoiceId} />
       </ScrollView>
+      <OutstandingBottomSheet
+        triggerNavigation={navigateToPaymentScreen}
+      />
     </LinearBackgroundWrapper>
   );
 };
-
-const styles = StyleSheet.create({
-  scrollContainer: {
-    alignItems: 'center',
-  },
-  buttonStyle: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    marginBottom: hp('2%'),
-    marginTop: hp('25%'),
-    width: wp('90%'),
-    alignSelf: 'center',
-  },
-});

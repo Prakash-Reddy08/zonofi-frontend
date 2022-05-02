@@ -8,7 +8,7 @@ import {
   SVGS,
   SvgAsset,
 } from '@zonofi/design-system';
-import { currencyFormat, getZcoins, isWeb, Strings } from '@zonofi/helpers';
+import { currencyFormat, getZcoins, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -54,6 +54,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
+  
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&

@@ -9,7 +9,7 @@ import {
   InvoiceStatusCode,
   updatelastViewedNewInvoiceDate,
   getLastViewedNewInvoiceDate,
-  useGetInvoiceDetailsBySellerMutation
+  useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
@@ -64,7 +64,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   isScrolled,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const [getNewInvoiceRequest, getNewInvoiceResponse] = useGetInvoiceDetailsBySellerMutation();
+  const [getNewInvoiceRequest, getNewInvoiceResponse] =
+    useGetInvoiceDetailsBySellerMutation();
   const [latestInvoiceDate, setLatestInvoiceDate] = useState<string>('');
   const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(store.getState());
   const [canViewNewNotifyTag, setCanViewNewNotifyTag] = useState(true);
@@ -72,8 +73,10 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const dispatch = useDispatch();
   const [canViewData, setCanViewData] = useState(false);
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
-  const [getInvoiceRequest, getInvoiceResponse] = useGetInvoiceDetailsBySellerMutation();
-  const [invoiceData, setInvoiceData] = useState<InvoiceDataState[]>(InvoiceInitialState);
+  const [getInvoiceRequest, getInvoiceResponse] =
+    useGetInvoiceDetailsBySellerMutation();
+  const [invoiceData, setInvoiceData] =
+    useState<InvoiceDataState[]>(InvoiceInitialState);
 
   const [unpaidPageNumber, setUnpaidPageNumber] = useState(1);
   const [paidPageNumber, setPaidPageNumber] = useState(1);
@@ -212,7 +215,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
           return status;
         };
         const [getSellerRequest, getSellerResponse] =
-        useGetInvoiceBySellerMutation();
+          useGetInvoiceBySellerMutation();
 
         useEffect(() => {
           if (
@@ -262,8 +265,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const checkIfArraysAreEqual = (a: Invoice[], b: Invoice[]) => {
     const aSorted = a.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
     const bSorted = b.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
-    const aIDs = aSorted.map((val) => val.id)
-    const bIDs = bSorted.map((val) => val.id)
+    const aIDs = aSorted.map((val) => val.id);
+    const bIDs = bSorted.map((val) => val.id);
     return _.isEqual(aIDs, bIDs);
   };
 
