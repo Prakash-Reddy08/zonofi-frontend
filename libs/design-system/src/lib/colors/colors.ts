@@ -232,4 +232,8 @@ export const colors = {
   linkColor: {
     color: '#4A7EDA',
   },
+  redeemcardColors:{
+    firstColor:'#FF8787',
+    secondColor:'#9A71C3'
+  }
 };

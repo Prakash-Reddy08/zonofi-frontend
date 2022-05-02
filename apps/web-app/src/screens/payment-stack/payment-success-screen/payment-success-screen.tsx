@@ -7,6 +7,7 @@ import {
   AddBankAccountCard,
   DownloadCard,
   PaymentSuccessCard,
+  RedeemNowCard,
   TripCard,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -68,7 +69,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
           cashBackReceived ={rewards?.cashback}
         />
-        {rewards?.coins > 0 && <DownloadCard coinsReceived={rewards?.coins} />}
+        {/* {rewards?.coins > 0 && <DownloadCard coinsReceived={rewards?.coins} />} */}
+         <RedeemNowCard />
         <TripCard />
       </ScrollView>
       </LinearGradient>

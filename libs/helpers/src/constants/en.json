@@ -118,5 +118,7 @@
   "VIEW_RECEIPT": "click the below link to view receipt",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
-  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
+  "REDEEM_NOW" : "Redeem Now",
+  "REDEEM_NOW_OFFERS" : "Redeem now to avail of exciting offers!"
 }

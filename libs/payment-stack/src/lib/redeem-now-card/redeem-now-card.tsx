@@ -1,0 +1,118 @@
+import {
+  ButtonVariants,
+  colors,
+  ZCard,
+  fontConfig,
+  GradientText,
+  SVGS,
+  SvgAsset,
+} from '@zonofi/design-system';
+import { isWeb, Strings } from '@zonofi/helpers';
+import React from 'react';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import { View, Text, StyleSheet } from 'react-native';
+import { Button } from '@zonofi/design-system';
+import LinearGradient from 'react-native-linear-gradient';
+
+/* eslint-disable-next-line */
+export interface RedeemNowCardProps {
+  // coinsReceived? : number
+}
+
+// eslint-disable-next-line no-empty-pattern
+export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
+  {
+    // coinsReceived
+  }
+) => {
+  return (
+    <LinearGradient
+      colors={[
+        colors.redeemcardColors.secondColor,
+        colors.redeemcardColors.firstColor,
+      ]}
+      start={{ x: 0, y: 1 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.cardStyle}
+    >
+        <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
+        <View style={styles.coinAlignmentStyle}>
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={hp(7.5)} width={wp(10)} />
+          <Text style={styles.cashStyle}>
+            {/* {coinsReceived} */} 500
+          </Text>
+        </View>
+        <Text style={styles.redeemNowAddedStyle}>
+          {Strings.REDEEM_NOW_OFFERS}
+        </Text>
+      <View style={styles.spacingStyle}>
+        <Button
+          variant={ButtonVariants.color_filled_action}
+          text={Strings.REDEEM_NOW}
+          onPress={() => console.log('Redeem Now')}
+          style={styles.redeemNowButtonStyle}
+          textStyle={{
+            fontSize: 14,
+            fontFamily: fontConfig.default.mulishBold.fontFamily,
+            fontWeight: fontConfig.default.mulishBold.fontWeight,
+          }}
+        />
+      </View>
+    </LinearGradient>
+  );
+};
+
+const styles = StyleSheet.create({
+  cardStyle: {
+    alignItems: 'center',
+    width: wp('90%'),
+    marginTop: wp('3%'),
+    paddingVertical: hp('1.5%'),
+    paddingHorizontal: wp('2%'),
+    borderRadius: 10,
+  },
+  spacingStyle: {
+    paddingTop: hp('2%'),
+  },
+  cashStyle: {
+    fontSize: 36,
+    alignSelf: 'center',
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+  },
+  coinsAddedStyle: {
+    fontSize: 18,
+    alignSelf: 'center',
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+  },
+  redeemNowButtonStyle: {
+    backgroundColor: colors.downloadCardColor.buttonColor,
+    width: wp('80%'),
+    alignSelf: 'center',
+    paddingVertical: hp('2%'),
+    paddingHorizontal: wp('2%'),
+    borderRadius: 10,
+  },
+  redeemNowButtonTextStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.mulishBold.fontFamily,
+    fontWeight: fontConfig.default.mulishBold.fontWeight,
+  },
+  coinAlignmentStyle: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  redeemNowAddedStyle: {
+    fontSize: 18,
+    alignSelf: 'center',
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+  },
+});
