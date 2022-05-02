@@ -19,13 +19,15 @@ import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface RedeemNowCardProps {
-  // coinsReceived? : number
+  coinsReceived? : number;
+  navigateToHomeScreen: () => void ;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
   {
-    // coinsReceived
+    navigateToHomeScreen,
+    coinsReceived
   }
 ) => {
   return (
@@ -38,21 +40,23 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       end={{ x: 1, y: 1 }}
       style={styles.cardStyle}
     >
-        <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
-        <View style={styles.coinAlignmentStyle}>
-            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={hp(7.5)} width={wp(10)} />
-          <Text style={styles.cashStyle}>
-            {/* {coinsReceived} */} 500
-          </Text>
-        </View>
-        <Text style={styles.redeemNowAddedStyle}>
-          {Strings.REDEEM_NOW_OFFERS}
-        </Text>
+      <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
+      <View style={styles.coinAlignmentStyle}>
+        <SvgAsset
+          SVGComponent={SVGS.ZonoCoin}
+          height={hp(7.5)}
+          width={wp(10)}
+        />
+        <Text style={styles.cashStyle}>{coinsReceived}</Text>
+      </View>
+      <Text style={styles.redeemNowAddedStyle}>
+        {Strings.REDEEM_NOW_OFFERS}
+      </Text>
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
           text={Strings.REDEEM_NOW}
-          onPress={() => console.log('Redeem Now')}
+          onPress={navigateToHomeScreen}
           style={styles.redeemNowButtonStyle}
           textStyle={{
             fontSize: 14,
