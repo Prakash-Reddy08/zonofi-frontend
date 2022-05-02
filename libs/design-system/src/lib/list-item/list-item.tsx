@@ -17,6 +17,7 @@ import _ from 'lodash';
 import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 import { isWeb } from '@zonofi/helpers';
 import { SVGS } from '../assets';
+import Tag from '../tag/tag';
 
 /* eslint-disable-next-line */
 
@@ -85,21 +86,9 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <View style={{ flexDirection: 'row' }}>
+            <View style={styles.row}>
               <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-              {!_.isUndefined(tag) && (
-                <View
-                  style={[
-                    {
-                      backgroundColor: tag.color,
-                      paddingHorizontal: wp(3),
-                    },
-                    styles.tagStyle,
-                  ]}
-                >
-                  <Text style={styles.tagTextStyle}>{tag.text}</Text>
-                </View>
-              )}
+              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
             </View>
           </ShimmerPlaceHolder>
         </View>
@@ -214,22 +203,11 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     width: wp('10%'),
   },
-  tagStyle: {
-    borderRadius: 3,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  tagTextStyle: {
-    color: colors.zonoWhite.color,
-    fontSize: 11,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    lineHeight: 14,
-  },
   coinAlignmentStyle: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
+  row: { flexDirection: 'row' }
 });
 
 export default ListItem;

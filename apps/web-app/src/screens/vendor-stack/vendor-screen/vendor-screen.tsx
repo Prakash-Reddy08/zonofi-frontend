@@ -27,7 +27,6 @@ import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
   const navigate = useNavigate();
-
   const navigateToInvoiceScreen = (invoiceId: string) => {
     navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
   };
