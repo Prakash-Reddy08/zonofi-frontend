@@ -275,7 +275,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
     oldData: Invoice[]
   ) => {
     if (!checkIfArraysAreEqual(oldData, newData)) {
-      return [...oldData, ...newData];
+      //TODO : Need to give valid fix
+      return _.uniqBy([...oldData, ...newData], 'id');
     } else {
       return oldData;
     }
