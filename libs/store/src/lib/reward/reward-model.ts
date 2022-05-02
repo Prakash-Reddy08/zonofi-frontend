@@ -38,6 +38,7 @@ export interface Coins {
   statusCode: number;
   responseStatus: string;
 }
+
 export interface Items {
   userId: string;
   mobile: string;

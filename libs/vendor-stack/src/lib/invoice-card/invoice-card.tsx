@@ -111,7 +111,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           shimmerStyle={[
             styles.headingShimmerStyle,
             {
-              width: shimmerWidthHeading,
+              width: wp(shimmerWidthHeading),
             },
           ]}
         >
@@ -122,7 +122,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           shimmerStyle={[
             styles.dataShimmerStyle,
             {
-              width: shimmerWidthData,
+              width: wp(shimmerWidthData ? shimmerWidthData : 0),
             },
           ]}
         >

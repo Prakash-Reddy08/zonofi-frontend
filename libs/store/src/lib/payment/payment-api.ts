@@ -52,6 +52,13 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId: id },
       }),
     }),
+    downloadReceipt: builder.query<File, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/download-receipt`,
+        method: 'GET',
+        params: {paymentId: id}
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -61,4 +68,5 @@ export const {
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
+  useLazyDownloadReceiptQuery,
 } = paymentApi;
