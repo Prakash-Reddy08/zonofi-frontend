@@ -65,7 +65,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     if (
       getBankAccountResponse.isSuccess &&
       getBankAccountResponse.data &&
-      getBankAccountResponse.data?.statusCode == 200 &&
+      getBankAccountResponse.data?.statusCode === 200 &&
       getBankAccountResponse.data?.bankAccounts?.length > 0
     ) {
       //considering buyer can have only one account
