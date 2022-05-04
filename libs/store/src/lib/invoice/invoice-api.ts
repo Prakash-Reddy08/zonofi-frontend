@@ -1,3 +1,4 @@
+import { argv } from 'process';
 import { ListInvoices } from '.';
 import { zonoApi } from '../api';
 import {
@@ -36,9 +37,13 @@ export const invoiceApi = zonoApi.injectEndpoints({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
     }),
-    getInvoiceById: builder.query<InvoiceResponse, string>({
-      query: (invoiceId) => `invoiceservice/invoice/${invoiceId}`,  
-      providesTags: ['Invoice'],
+    getInvoiceById: builder.query<InvoiceResponse, {invoiceId : string, includePayment : boolean}>({
+      query: (arg) => ({
+        url: `invoiceservice/invoice/${arg.invoiceId}`,
+        method: 'GET',
+        params: { includePayment: arg.includePayment },
+      }),
+      providesTags: ['Payment'],
     }),
     getInvoiceBySeller: builder.mutation<SellerInvoiceResponse, SellerInvoiceRequest>({
       query(SellerInvoiceRequest: SellerInvoiceRequest) {
