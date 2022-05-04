@@ -6,14 +6,14 @@ import { View, Text, StyleSheet } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface ItemPaymentHistoryProps {
+export interface PaymentHistoryProps {
   distributor: string;
   date: string;
   amount: number;
-  paymentStatus: 'Successful' | 'Failed';
+  paymentStatus: string;
 }
 
-export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
+export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
   distributor,
   date,
   amount,
@@ -36,9 +36,9 @@ export const ItemPaymentHistory: React.FC<ItemPaymentHistoryProps> = ({
 
         <Text
           style={
-            paymentStatus === 'Successful'
-              ? styles.successpaymentStatus
-              : styles.failurepaymentStatus
+            paymentStatus === 'P'
+              ? [styles.paymentStatus,{color: colors.buttoncolor.green,}]
+              : [styles.paymentStatus,{color: colors.transactionHistory.failureColor}]
           }
         >
           {paymentStatus}
@@ -70,17 +70,10 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.RupeeForadianRegular.fontWeight,
     fontSize: 18,
   },
-  successpaymentStatus: {
-    color: colors.buttoncolor.green,
+  paymentStatus: {
     fontSize: 14,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-  },
-  failurepaymentStatus: {
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    fontSize: 14,
-    color: colors.transactionHistory.failureColor,
   },
   paymentStatusView: {
     marginTop: hp(0),

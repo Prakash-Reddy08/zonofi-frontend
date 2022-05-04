@@ -50,7 +50,7 @@ export const paymentApi = zonoApi.injectEndpoints({
         url: `invoiceservice/payments?sellerWorkspaceId=${id}`,
         method: 'GET',
       }),
-      providesTags: ['Payment'],
+      providesTags: ['PaymentHistory'],
     }),
   }),
   overrideExisting: false,

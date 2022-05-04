@@ -77,6 +77,7 @@ export type ProfileStackParamList = {
   ChangeBankAccountScreen:undefined
   UserProfileScreen:undefined
   ZCoinLedgerScreen:undefined
+  PaymentHistoryScreen:undefined
 };
 
 export type ProfileStackNavProps<

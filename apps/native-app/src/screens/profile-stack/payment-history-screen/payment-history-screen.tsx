@@ -15,24 +15,27 @@ import {
 } from '@zonofi/design-system';
 import { formatDate, formatDateTime, Strings } from '@zonofi/helpers';
 import _ from 'lodash';
-import { ItemPaymentHistory } from '@zonofi/profile-stack';
+import { PaymentHistory } from '@zonofi/profile-stack';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
 export const PaymentHistoryScreen: React.FC<
-  ProfileStackNavProps<'CashbackLedgerScreen'>
+  ProfileStackNavProps<'PaymentHistoryScreen'>
 > = ({ navigation }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const { data, isLoading, isSuccess } = useGetPaymentHistoryResponseQuery(
+  const { data,isLoading, isSuccess } = useGetPaymentHistoryResponseQuery(
     custInviteData.seller.workspaceId
   );
+  console.log(custInviteData);
+  console.log(data);
+  console.log(custInviteData);
   return (
     <LinearBackgroundWrapper style={styles.container}>
-      {isLoading ? (
+      {/* {isLoading ? (
         <LoadingSpinner />
-      ) : (
+      ) : ( */}
         <View>
           <View style={styles.cashback}>
             <Text style={styles.headerText}>{Strings.PAYMENT_HISTORY}</Text>
@@ -42,7 +45,7 @@ export const PaymentHistoryScreen: React.FC<
               data={data.payments}
               renderItem={({ item }) => {
                 return (
-                  <ItemPaymentHistory
+                  <PaymentHistory
                     distributor={item.customerName}
                     date={formatDateTime(item.paymentDate)}
                     amount={item.amountPaid}
@@ -55,7 +58,7 @@ export const PaymentHistoryScreen: React.FC<
             />
           )}
         </View>
-      )}
+      {/* )} */}
     </LinearBackgroundWrapper>
   );
 };
