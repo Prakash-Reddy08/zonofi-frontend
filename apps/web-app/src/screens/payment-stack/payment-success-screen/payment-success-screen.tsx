@@ -1,8 +1,16 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { usePubNubService, WEBROUTES } from '@zonofi/helpers';
+import {
+  Button,
+  ButtonVariants,
+  colors,
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { Strings, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
   DownloadCard,
@@ -27,8 +35,11 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const navigateToAddBankAccountScreen = () => {
     navigate(WEBROUTES.ADD_BANK_DETAILS_SCREEN);
   };
-  const navigateToHomeScreen =() => {
-    navigate(WEBROUTES.HOME_SCREEN)
+  const navigateToHomeScreen = () => {
+    navigate(WEBROUTES.HOME_SCREEN);
+  };
+  const navigateToVendorScreen = () => {
+    navigate(WEBROUTES.VENDOR_SCREEN);
   };
   const goBack = () => navigate(-1);
 
@@ -78,12 +89,30 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
           cashBackReceived={rewards?.cashback}
         />
-        {rewards?.coins > 0 &&<RedeemNowCard
-          navigateToHomeScreen={() => {
-            navigateToHomeScreen();
+        {rewards?.coins > 0 && (
+          <RedeemNowCard
+            buttonText={true}
+            navigateToHomeScreen={() => {
+              navigateToHomeScreen();
+            }}
+            coinsReceived={rewards?.coins}
+          />
+        )}
+        <Button
+          text={Strings.EXPLORE_OFFERS}
+          variant={ButtonVariants.gradient_filled_action}
+          gradientColors={[
+            colors.teritiaryButtonBackgroundColor.firstcolor,
+            colors.teritiaryButtonBackgroundColor.secondcolor,
+          ]}
+          onPress={navigateToVendorScreen}
+          style={{
+            width: wp('85%'),
+            alignItems: 'center',
+            alignContent: 'center',
+            marginTop: hp(1),
           }}
-          coinsReceived={rewards?.coins}
-        />}
+        />
         <TripCard />
       </ScrollView>
     </LinearGradient>

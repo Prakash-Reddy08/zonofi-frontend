@@ -27,6 +27,7 @@ export const AddBankUPISuccessScreen: React.FC<
         <AddBankUPISuccessCard />
         {/* <DownloadCard /> */}
         <RedeemNowCard
+          buttonText={false}
           navigateToHomeScreen={() => {
             navigateToHomeScreen();
           }}

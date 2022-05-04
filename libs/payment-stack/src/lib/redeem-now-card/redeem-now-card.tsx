@@ -21,13 +21,15 @@ import LinearGradient from 'react-native-linear-gradient';
 export interface RedeemNowCardProps {
   coinsReceived? : number;
   navigateToHomeScreen: () => void ;
+  buttonText? : boolean;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
   {
     navigateToHomeScreen,
-    coinsReceived
+    coinsReceived,
+    buttonText
   }
 ) => {
   return (
@@ -55,7 +57,7 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
-          text={Strings.REDEEM_NOW}
+          text={isWeb()&&buttonText ? Strings.DOWNLOAD_APP:Strings.REDEEM_NOW}
           onPress={navigateToHomeScreen}
           style={styles.redeemNowButtonStyle}
           textStyle={{
