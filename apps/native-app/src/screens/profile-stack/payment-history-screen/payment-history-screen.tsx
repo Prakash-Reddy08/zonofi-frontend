@@ -25,23 +25,29 @@ export const PaymentHistoryScreen: React.FC<
   ProfileStackNavProps<'PaymentHistoryScreen'>
 > = ({ navigation }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const { data,isLoading, isSuccess } = useGetPaymentHistoryResponseQuery(
+  const { data, isLoading, isSuccess } = useGetPaymentHistoryResponseQuery(
     custInviteData.seller.workspaceId
   );
-  console.log(custInviteData);
-  console.log(data);
-  console.log(custInviteData);
+
+  const getStatus = (status: string) => {
+    if (status === 'P') {
+      return Strings.SUCCESSFUL;
+    }
+    return Strings.FAILED;
+  };
+
   return (
     <LinearBackgroundWrapper style={styles.container}>
-      {/* {isLoading ? (
+      {isLoading ? (
         <LoadingSpinner />
-      ) : ( */}
+      ) : (
         <View>
           <View style={styles.cashback}>
             <Text style={styles.headerText}>{Strings.PAYMENT_HISTORY}</Text>
           </View>
           {isSuccess && !_.isEmpty(data.payments) && (
             <FlatList
+              showsVerticalScrollIndicator={false}
               data={data.payments}
               renderItem={({ item }) => {
                 return (
@@ -49,16 +55,14 @@ export const PaymentHistoryScreen: React.FC<
                     distributor={item.customerName}
                     date={formatDateTime(item.paymentDate)}
                     amount={item.amountPaid}
-                    paymentStatus={
-                      item.status === 'P' ? 'Successful' : 'Failed'
-                    }
+                    paymentStatus={getStatus(item.status)}
                   />
                 );
               }}
             />
           )}
         </View>
-      {/* )} */}
+      )}
     </LinearBackgroundWrapper>
   );
 };
