@@ -46,12 +46,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [canViewOutstandingBalance, setCanViewOutstandingBalance] =
-    useState(false);
-  const [getPartyAccountData, partyAccountData] =
-    useGetPatyBookAccountMutation();
-  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
-    useGetPartyAccountBookDataByBuyerIdMutation();
+  const [canViewOutstandingBalance, setCanViewOutstandingBalance] = useState(false);
+  const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
+  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
   
@@ -94,7 +91,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       if (partyAccountDataByBuyerId?.data?.overDueAmount)
         setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
-      if (partyAccountData?.data?.outStandingBalance)
+      if (partyAccountDataByBuyerId?.data?.outStandingBalance)
         setCanViewOutstandingBalance(true);
       else setCanViewOutstandingBalance(false);
     }
