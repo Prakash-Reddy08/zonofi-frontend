@@ -64,24 +64,28 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     hideCashBackSummary: false,
   });
 
-  // repeat with the interval of 3 seconds
-  const paymentTimer = setInterval(() => {
-    if (isProcessing && paymentId) {
-      getPayment(paymentId);
-    }
-  }, 5000);
+  useEffect(() => {
+    // repeat with the interval of 3 seconds
+    const paymentTimer = setInterval(() => {
+      if (isProcessing && paymentId) {
+        getPayment(paymentId);
+      }
+    }, 5000);
+    // after 30 seconds stop polling Payment API if it is not success...
+    setTimeout(() => {
+      clearInterval(paymentTimer);
+      setIsProcessing(false);
+    }, 30000);
 
-  // after 30 seconds stop polling Payment API if it is not success...
-  setTimeout(() => {
-    clearInterval(paymentTimer);
-    setIsProcessing(false);
-  }, 30000);
+  }, []);
 
   useEffect(() => {
-    if (getBankAccountResponse.isSuccess 
-      && getBankAccountResponse.data 
-      && getBankAccountResponse.data?.statusCode === 200 
-      && getBankAccountResponse.data?.bankAccounts?.length > 0) {
+    if (
+      getBankAccountResponse.isSuccess &&
+      getBankAccountResponse.data &&
+      getBankAccountResponse.data?.statusCode === 200 &&
+      getBankAccountResponse.data?.bankAccounts?.length > 0
+    ) {
       //considering buyer can have only one account
       setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
     }
@@ -105,33 +109,31 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [cashBackReceived]);
 
   useEffect(() => {
-    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {     
-     if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS){
-       setIsProcessing(false);
-       setCanViewCards((canViewCards) => ({
-        ...canViewCards,
-        amountPaid: true,
-      }));
-      } 
-      else if (getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS 
-        && !isProcessing 
-        && !_.isUndefined(navigateToPaymentScreen)){
+    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
+      if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
+      ) {
+        setIsProcessing(false);
+        setCanViewCards((canViewCards) => ({
+          ...canViewCards,
+          amountPaid: true,
+        }));
+      } else if (
+        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS &&
+        !isProcessing &&
+        !_.isUndefined(navigateToPaymentScreen)
+      ) {
         navigateToPaymentScreen();
-      }
-      else{
+      } else {
         setIsProcessing(true);
       }
-    }
-    else if (getPaymentResponse.isError){
+    } else if (getPaymentResponse.isError) {
       setIsProcessing(false);
-      if(!_.isUndefined(navigateToPaymentScreen))
-      navigateToPaymentScreen && navigateToPaymentScreen();
-    }
-    else{
+      if (!_.isUndefined(navigateToPaymentScreen))
+        navigateToPaymentScreen && navigateToPaymentScreen();
+    } else {
       setIsProcessing(true);
     }
-     
-    
   }, [getPaymentResponse]);
 
   return (
