@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useGetPaymentHistoryResponseQuery,
+  useGetPaymentHistoryQuery,
   useGetUserCashbackLedgerTransactionsQuery,
 } from '@zonofi/store';
 import {
@@ -25,7 +25,7 @@ export const PaymentHistoryScreen: React.FC<
   ProfileStackNavProps<'PaymentHistoryScreen'>
 > = ({ navigation }) => {
   const custInviteData = getCustomerInvite(store.getState());
-  const { data, isLoading, isSuccess } = useGetPaymentHistoryResponseQuery(
+  const { data, isLoading, isSuccess } = useGetPaymentHistoryQuery(
     custInviteData.seller.workspaceId
   );
 
