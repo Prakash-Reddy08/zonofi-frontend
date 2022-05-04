@@ -13,7 +13,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Linking } from 'react-native';
 import { Button } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -55,8 +55,10 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
-          text={Strings.REDEEM_NOW}
-          onPress={navigateToHomeScreen}
+          text={isWeb() ? Strings.DOWNLOAD_APP:Strings.REDEEM_NOW}
+          onPress={isWeb() ? () =>
+            Linking.openURL('https://install.appcenter.ms/orgs/zono-tradetech/apps/zonofi/distribution_groups/internal')
+          :navigateToHomeScreen}
           style={styles.redeemNowButtonStyle}
           textStyle={{
             fontSize: 14,

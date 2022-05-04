@@ -1,10 +1,10 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { colors } from '@zonofi/design-system';
+import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { ROUTES, usePubNubService } from '@zonofi/helpers';
+import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { ROUTES, Strings, usePubNubService } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
   PaymentSuccessCard,
@@ -67,6 +67,21 @@ export const PaymentSuccessScreen: React.FC<
         <AddBankAccountCard
           cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankUPIScreen}
+        />
+        <Button
+          text={Strings.EXPLORE_OFFERS}
+          variant={ButtonVariants.gradient_filled_action}
+          gradientColors={[
+            colors.teritiaryButtonBackgroundColor.firstcolor,
+            colors.teritiaryButtonBackgroundColor.secondcolor,
+          ]}
+          onPress={() => console.log('Explore More Offers')}
+          style={{
+            width: wp('85%'),
+            alignItems: 'center',
+            alignContent: 'center',
+            marginTop:hp(0.6)
+          }}
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
