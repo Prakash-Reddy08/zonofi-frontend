@@ -10,7 +10,7 @@ export interface PaymentHistoryProps {
   distributor: string;
   date: string;
   amount: number;
-  paymentStatus: string;
+  paymentStatus: 'successful'|'Failed';
 }
 
 export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
