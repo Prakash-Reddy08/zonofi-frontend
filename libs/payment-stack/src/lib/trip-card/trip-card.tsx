@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
   container: {
     width: wp('90%'),
     marginTop: wp('3%'),
-    paddingBottom: hp('2%'),
+    paddingBottom: hp('1%'),
   },
   cardStyle: {
     backgroundColor: colors.lightvioletLineargradient.secondcolor,
