@@ -45,7 +45,7 @@ export interface UPI {
 }
 
 export const UpiOptions: React.FC<UpiOptionsProps> = ({
-  navigateToPaymentSuccessScreen
+  navigateToPaymentSuccessScreen,
 }) => {
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
@@ -92,7 +92,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const paymentData = useSelector((state) => getPayentDetails(state));
 
   const responseHandler = (result: any) => {
-    console.warn(result, 'result');
+    // console.warn(result, 'result');
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
@@ -103,8 +103,14 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   };
 
   useEffect(() => {
-    if (createPaymentResponse.isSuccess && !_.isUndefined(createPaymentResponse?.data)) {
-      setAppPaymentState(appPaymentState => ({ ...appPaymentState, orderId: createPaymentResponse.data.order.id }))
+    if (
+      createPaymentResponse.isSuccess &&
+      !_.isUndefined(createPaymentResponse?.data)
+    ) {
+      setAppPaymentState((appPaymentState) => ({
+        ...appPaymentState,
+        orderId: createPaymentResponse.data.order.id,
+      }));
       _startPayment(
         createPaymentResponse?.data,
         appPaymentState.mode,
@@ -146,7 +152,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     }
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
-    console.warn(customerInviteData)
+    // console.warn(customerInviteData)
     setIsVisible(true);
     upiId &&
       setAppPaymentState((appPaymentState) => ({
@@ -215,14 +221,13 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           {paymentData?.amountToPay}
         </Text>
       </View>
-
       <ZCard style={styles.outerCardStyle}>
-        {upiData.length > 1 &&
+        {upiData.length > 1 && (
           <Text style={styles.sectionStyle}>
             {Strings.UPI.toLocaleUpperCase()}
           </Text>
-        }
-        {upiData.length > 1 &&
+        )}
+        {upiData.length > 1 && (
           <ZCard style={styles.upiCardStyle}>
             {upiData?.map((upi, index) => {
               return (
@@ -237,7 +242,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
                       <TouchableOpacity
                         key={index}
                         onPress={() => {
-                         
                           _startCheckOut('UPI', item.id);
                         }}
                         style={{
@@ -263,7 +267,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
               );
             })}
           </ZCard>
-        }
+        )}
         <Text style={styles.sectionStyle}>
           {upiData?.length > 1
             ? Strings.OTHERS.toLocaleUpperCase()
@@ -296,7 +300,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       </ZCard>
       <PaymentErrorBottomSheetModal
         ref={bottomSheetModalRef}
-        onChangeMethodPress={() => { }}
+        onChangeMethodPress={() => {}}
         onTryAgainPress={() => {
           _startCheckOut(appPaymentState.mode, appPaymentState.appId);
         }}

@@ -1,28 +1,29 @@
-import { createNativeStackNavigator } from "@react-navigation/native-stack"
-import { ROUTES } from "@zonofi/helpers"
-import React from "react"
-import { AddBankDetailsScreen, CashbackSuccessScreen, SplashScreen } from "../screens"
-import { OtpScreen,LoginScreen } from "../screens"
-import { BankAccountLinkageStackParamList } from "./stack-param-list"
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Header } from '@zonofi/design-system';
+import React from 'react';
+import { AddBankDetailsScreen, CashbackSuccessScreen } from '../screens';
+import { BankAccountLinkageStackParamList } from './stack-param-list';
 
+const Stack = createNativeStackNavigator<BankAccountLinkageStackParamList>();
+type BankAccountLinkageStackProps = {};
 
-const Stack = createNativeStackNavigator<BankAccountLinkageStackParamList>()
-type BankAccountLinkageStackProps = {}
-
-export const BankAccountLinkageStack:React.FC<BankAccountLinkageStackProps> = () => {
-    return (
-        <Stack.Navigator>
-            <Stack.Screen 
-            name={'AddBankDetailsScreen'}
-            component={AddBankDetailsScreen}
-            // options={{headerShown:false}}
-            />
-            <Stack.Screen 
-            name={'CashbackSuccessScreen'}
-            component={CashbackSuccessScreen}
-            // options={{headerShown:false}}
-            />
-            
-        </Stack.Navigator>
-    )
-}
+export const BankAccountLinkageStack: React.FC<
+  BankAccountLinkageStackProps
+> = () => {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        header: ({ navigation }) => <Header navigation={navigation} />,
+      }}
+    >
+      <Stack.Screen
+        name={'AddBankDetailsScreen'}
+        component={AddBankDetailsScreen}
+      />
+      <Stack.Screen
+        name={'CashbackSuccessScreen'}
+        component={CashbackSuccessScreen}
+      />
+    </Stack.Navigator>
+  );
+};

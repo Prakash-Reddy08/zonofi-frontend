@@ -14,7 +14,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { isWeb } from '@zonofi/helpers';
+import { isNative, isWeb } from '@zonofi/helpers';
 
 export enum ButtonVariants {
   outlined_action = 'outlined_action',
@@ -125,8 +125,11 @@ export const Button: React.FC<ButtonProps> = ({
                 : ['black', 'white']
             }
             style={[
-              { width: '100%', borderRadius: 10, paddingVertical: hp(1) },
+              { width: '100%', borderRadius: 10, 
+              
+            },
               style,
+              isNative() ? {paddingVertical: hp(1)}: {paddingVertical: hp(0)}
             ]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 1 }}

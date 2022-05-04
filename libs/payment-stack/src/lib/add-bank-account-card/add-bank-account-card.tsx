@@ -64,7 +64,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
     if (
       getBankAccountResponse.isSuccess &&
       getBankAccountResponse.data &&
-      getBankAccountResponse.data?.statusCode == 200 &&
+      getBankAccountResponse.data?.statusCode === 200 &&
       getBankAccountResponse.data?.bankAccounts?.length > 0
     ) {
       //considering buyer can have only one account
@@ -74,6 +74,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
 
   // Display this section only if there are no bankDetails associated
   return (
+    canShowAddBankAccountCard ?
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
@@ -105,20 +106,20 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
             ></ShimmerPlaceHolder>
           </View>
           <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
-            {canShowAddBankAccountCard && (
-              <Button
-                variant={ButtonVariants.color_filled_action}
-                text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
-                onPress={navigateToAddBankAccount}
-                style={styles.addBankAccountButtonStyle}
-                textStyle={{
-                  fontSize: 14,
-                  fontFamily: fontConfig.default.mulishBold.fontFamily,
-                  fontWeight: fontConfig.default.mulishBold.fontWeight,
-                  textAlign: 'left',
-                }}
-              />
-            )}
+
+            <Button
+              variant={ButtonVariants.color_filled_action}
+              text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+              onPress={navigateToAddBankAccount}
+              style={styles.addBankAccountButtonStyle}
+              textStyle={{
+                fontSize: 14,
+                fontFamily: fontConfig.default.mulishBold.fontFamily,
+                fontWeight: fontConfig.default.mulishBold.fontWeight,
+                textAlign: 'left',
+              }}
+            />
+            
           </View>
         </View>
         <View style={[styles.columnRight, styles.totImgStyle]}>
@@ -140,7 +141,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
           )}
         </View>
       </View>
-    </ZCard>
+    </ZCard> : null
   );
 };
 

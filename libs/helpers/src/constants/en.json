@@ -40,7 +40,7 @@
   "UNLOCK": "Unlock",
   "COINS": "coins with above payment.",
   "ADD_YOUR_BANK_ACCOUNT_DETAILS": "add your bank account details",
-  "PAID": "paid",
+  "PAID": "Paid",
   "MAKE_PAYMENT": "Make Payment",
   "COINS_ADDED": "zcoins added to your account.",
   "DOWNLOAD_APP": "Download app",
@@ -72,7 +72,7 @@
   "SELECTED_OPTION_UPI": "upi",
   "SELECTED_OPTION_BANK": "bank",
   "TRANSFER_CASHBACK": "Transfered",
-  "CASHBACK_CREDIT": "Cashback credited to",
+  "CASHBACK_CREDIT": "Cashback 50 credited to your account",
   "PAYMENT_WARNING": "Amount Should be greater than zero",
   "WARNING_TEXT": "Warning",
   "HOME": "Home",
@@ -118,5 +118,12 @@
   "VIEW_RECEIPT": "click the below link to view receipt",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "TRANSFERRED" : "Transferred",
-  "DOWNLOAD_RECEIPT" : "DownLoad Receipt"
+  "DOWNLOAD_RECEIPT" : "DownLoad Receipt",
+  "REDEEM_NOW" : "Redeem Now",
+  "REDEEM_NOW_OFFERS" : "Redeem now to avail of exciting offers!",
+  "EXPLORE_OFFERS": "Explore More offers",
+  "DOWNLOAD_RECEIPT_TEXT":"click below to download receipt",
+  "NO_INVOICES_MSG" : "There are no x invoices at the moment",
+  "PAYMENT_HISTORY": "Payment History",
+  "MOBILE_PREFIX":"+91"
 }
