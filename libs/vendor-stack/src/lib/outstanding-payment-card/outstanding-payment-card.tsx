@@ -46,7 +46,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [canViewOutstandingBalance, setCanViewOutstandingBalance] = useState(false);
   const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
   const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
@@ -79,9 +78,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       setCanViewVendorData(true);
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
-      if (partyAccountData?.data?.outStandingBalance)
-        setCanViewOutstandingBalance(true);
-      else setCanViewOutstandingBalance(false);
     }
   }, [partyAccountData]);
 
@@ -91,9 +87,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       if (partyAccountDataByBuyerId?.data?.overDueAmount)
         setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
-      if (partyAccountDataByBuyerId?.data?.outStandingBalance)
-        setCanViewOutstandingBalance(true);
-      else setCanViewOutstandingBalance(false);
     }
   }, [partyAccountDataByBuyerId]);
 
@@ -103,7 +96,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   ) => {
     return (
       <>
-        {canViewOutstandingBalance && (
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
@@ -157,7 +149,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           </Text>
         )}
           </ZCard>
-        )}
       </>
     );
   };
@@ -166,7 +157,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     case CardVariant.without_overdue:
       return (
         <>
-          {canViewOutstandingBalance && (
             <ZCard style={styles.cardStyle}>
               <ShimmerPlaceHolder
                 visible={canViewVendorData}
@@ -215,7 +205,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 )}
               </ShimmerPlaceHolder>
             </ZCard>
-          )}
         </>
       );
     case CardVariant.without_button:
@@ -232,7 +221,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     default:
       return (
         <>
-          {canViewOutstandingBalance && (
+         (
             <ZCard style={styles.cardStyle}>
               <View style={styles.sectionStyle}>
                 <View style={styles.columnLeft}>
@@ -342,7 +331,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 </View>
               </View>
             </ZCard>
-          )}
         </>
       );
   }
