@@ -91,7 +91,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
-            buttonText={true}
             navigateToHomeScreen={() => {
               navigateToHomeScreen();
             }}
