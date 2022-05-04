@@ -22,7 +22,7 @@ import {
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
 } from '@zonofi/store';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 /* eslint-disable-next-line */
 export interface PaymentSuccessCardProps {
   paymentId: string | null;
@@ -44,8 +44,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [isProcessing, setIsProcessing] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
 
   useEffect(() => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -59,15 +61,27 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [canViewCards, setCanViewCards] = useState({
     amountPaid: false,
     cashBackReceived: false,
+    hideCashBackSummary: false,
   });
 
+  // repeat with the interval of 3 seconds
+  const paymentTimer = setInterval(() => {
+    if (isProcessing && paymentId) {
+      getPayment(paymentId);
+    }
+  }, 5000);
+
+  // after 30 seconds stop polling Payment API if it is not success...
+  setTimeout(() => {
+    clearInterval(paymentTimer);
+    setIsProcessing(false);
+  }, 30000);
+
   useEffect(() => {
-    if (
-      getBankAccountResponse.isSuccess &&
-      getBankAccountResponse.data &&
-      getBankAccountResponse.data?.statusCode === 200 &&
-      getBankAccountResponse.data?.bankAccounts?.length > 0
-    ) {
+    if (getBankAccountResponse.isSuccess 
+      && getBankAccountResponse.data 
+      && getBankAccountResponse.data?.statusCode === 200 
+      && getBankAccountResponse.data?.bankAccounts?.length > 0) {
       //considering buyer can have only one account
       setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
     }
@@ -91,35 +105,33 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [cashBackReceived]);
 
   useEffect(() => {
-    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      setIsProcessing(false);
-      if (
-        getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING &&
-        paymentId
-      ) {
-        setIsProcessing(true);
-        // need to restrict this after certain time
-        getPayment(paymentId);
-      } else if (
-        (getPaymentResponse.data?.status ===
-          PaymentRequestStatusEnum.CANCELLED ||
-          getPaymentResponse.data?.status ===
-            PaymentRequestStatusEnum.FAILED) &&
-        !_.isUndefined(navigateToPaymentScreen)
-      ) {
+    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {     
+     if (getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS){
+       setIsProcessing(false);
+       setCanViewCards((canViewCards) => ({
+        ...canViewCards,
+        amountPaid: true,
+      }));
+      } 
+      else if (getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS 
+        && !isProcessing 
+        && !_.isUndefined(navigateToPaymentScreen)){
         navigateToPaymentScreen();
-      } else if (
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
-      ) {
-        setCanViewCards((canViewCards) => ({
-          ...canViewCards,
-          amountPaid: true,
-        }));
-      } else {
-        if (!_.isUndefined(navigateToPaymentScreen))
-          navigateToPaymentScreen && navigateToPaymentScreen();
+      }
+      else{
+        setIsProcessing(true);
       }
     }
+    else if (getPaymentResponse.isError){
+      setIsProcessing(false);
+      if(!_.isUndefined(navigateToPaymentScreen))
+      navigateToPaymentScreen && navigateToPaymentScreen();
+    }
+    else{
+      setIsProcessing(true);
+    }
+     
+    
   }, [getPaymentResponse]);
 
   return (
