@@ -21,13 +21,14 @@ import {
   SellerInvoice,
   updateSellerWorkSpaceIdAndInviteId,
 } from '@zonofi/store';
-import _, { invert } from 'lodash';
+import _ from 'lodash';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
+import { InvoiceNoRecordsFoundCard } from '@zonofi/vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
@@ -70,8 +71,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   const dispatch = useDispatch();
 
   //@ts-ignore
-  const renderInvoiceItem = ({ item }) => 
-  (
+  const renderInvoiceItem = ({ item }) => (
     <ListItem
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
@@ -95,9 +95,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       id={item?.id}
       triggerFunction={navigateToListItem}
       tag={
-        type === InvoiceStatus.paid &&
-        item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-          ? addTag(item)
+        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
+          ? getTagPartiallyPaid(item.invoiceStatus)
           : undefined
       }
       extraIsZcoin={true}
@@ -125,19 +124,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     />
   );
 
-  const addTag = (item: Invoice) => {
-    let tag = { color: '', text: '' };
-    if (item.invoiceStatus === InvoiceStatusCode.partiallyPaid) {
-      tag = {
-        color: colors.tagColor.partiallyPaid,
-        text: Strings.PARTIALLY_PAID,
-      };
-    } else if (item.invoiceStatus === InvoiceStatusCode.paid) {
-      tag = { color: colors.tagColor.paid, text: Strings.PAID };
-    }
-    return tag;
-  };
-
   const getAmountByType = (item: Invoice, Type?: string) => {
     let amountToDisplay = 0;
     switch (Type) {
@@ -160,6 +146,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     return amountToDisplay;
   };
 
+  const getTagPartiallyPaid = (status?: string) => {
+    let tag = { color: '', text: '' };
+    if (status === InvoiceStatusCode.partiallyPaid) {
+      tag = {
+        color: colors.tagColor.purple,
+        text: Strings.PARTIALLY_PAID,
+      };
+    }
+    return tag;
+  };
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs
@@ -168,32 +164,37 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         canViewTab={viewHeadingTabs}
         canViewNewNotifyTag={canViewNewNotifyTag}
       />
+
       {info.variant === InvoiceListVariants.invoice_details &&
       !_.isUndefined(info.data) ? (
-        <React.Fragment>
-          <FlatList
-            showsVerticalScrollIndicator={false}
-            scrollEnabled={true}
-            data={info.data}
-            renderItem={renderInvoiceItem}
-            keyExtractor={(item) => item.id}
-            initialNumToRender={20}
-            maxToRenderPerBatch={20}
-            keyboardShouldPersistTaps="always"
-            numColumns={1}
-          />
-          {extraLoading && (
-            <ListItem
-              canView={false}
-              amount={'1'}
-              due={''}
-              extra={''}
-              id={''}
-              mainInfo={''}
-              triggerFunction={() => void {}}
+        !_.isEmpty(info.data) ? (
+          <React.Fragment>
+            <FlatList
+              showsVerticalScrollIndicator={false}
+              scrollEnabled={true}
+              data={info.data}
+              renderItem={renderInvoiceItem}
+              keyExtractor={(item) => item.id}
+              initialNumToRender={20}
+              maxToRenderPerBatch={20}
+              keyboardShouldPersistTaps="always"
+              numColumns={1}
             />
-          )}
-        </React.Fragment>
+            {extraLoading && (
+              <ListItem
+                canView={false}
+                amount={'1'}
+                due={''}
+                extra={''}
+                id={''}
+                mainInfo={''}
+                triggerFunction={() => void {}}
+              />
+            )}
+          </React.Fragment>
+        ) : (
+          <InvoiceNoRecordsFoundCard type={type} />
+        )
       ) : info.variant === InvoiceListVariants.by_seller ? (
         <FlatList
           showsVerticalScrollIndicator={false}

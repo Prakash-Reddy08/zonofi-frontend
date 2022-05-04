@@ -8,7 +8,7 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 
-import { colors } from '@zonofi/design-system';
+import { colors, LoadingComponent } from '@zonofi/design-system';
 import {
   BackButton,
   Header,
@@ -27,7 +27,6 @@ import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
   const navigate = useNavigate();
-
   const navigateToInvoiceScreen = (invoiceId: string) => {
     navigate(`${WEBROUTES.INVOICE_SCREEN}/${invoiceId}`);
   };
@@ -49,7 +48,7 @@ export const VendorScreen: React.FC = () => {
   const custInviteData = getCustomerInvite(store.getState());
 
   return (
-    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ""}>
+    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ''}>
       <View style={{ height: hp(90) }}>
         <ScrollView
           contentContainerStyle={{ alignItems: 'center' }}
@@ -57,7 +56,7 @@ export const VendorScreen: React.FC = () => {
           onScroll={(event) => {
             setIsScrolled(handleInfinityScroll(event));
           }}
-          showsVerticalScrollIndicator ={false}
+          showsVerticalScrollIndicator={false}
         >
           <VendorInfoCard />
           <OutstandingPaymentCard
@@ -74,22 +73,6 @@ export const VendorScreen: React.FC = () => {
           />
         </ScrollView>
       </View>
-      {/* <ScrollView
-        contentContainerStyle={{ height: hp(100), alignItems: 'center' }}
-        showsVerticalScrollIndicator={false}
-      >
-        <VendorInfoCard />
-        <OutstandingPaymentCard
-          navigateToOutstandingPaymentScreen={() => {
-            navigateToOutstandingPaymentScreen();
-          }}
-          canUpdatePayment={true}
-        />
-        <InvoiceListCard
-          variant={InvoiceListVariants.invoice_details}
-          navigateToListItem={(invoiceId) => navigateToInvoiceScreen(invoiceId)}
-        />
-      </ScrollView> */}
     </LinearBackgroundWrapper>
   );
 };

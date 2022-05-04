@@ -30,11 +30,11 @@ export const LoadingComponent: React.FC<LoadingComponentProps> = ({
 
   return (
     <Modal visible={isVisible} animationType={'none'} transparent={true}>
-      <View style={styles.container}>
-        <Blur>
+      <Blur>
+        <View style={styles.container}>
           <Text style={styles.msg}>{text}</Text>
-        </Blur>
-      </View>
+        </View>
+      </Blur>
     </Modal>
   );
 };
@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'flex-end',
+    height: hp(100),
   },
   msg: {
     backgroundColor: '#193040',

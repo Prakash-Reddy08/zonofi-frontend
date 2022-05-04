@@ -1,3 +1,4 @@
+import { Invoice } from '../invoice';
 import { store } from '../root/ReduxStore.store';
 
 export interface Order {
@@ -69,7 +70,7 @@ export interface GetPaymentResponse {
   createdDate: Date;
   updatedDate: Date;
   transactionDate?: Date;
-  amountPaid: string;
+  amountPaid: number;
   status: string;
   currencyCode: string;
   paymentProvider: string;
@@ -84,6 +85,7 @@ export interface GetPaymentResponse {
   statusCode: number;
   responseStatus: string;
 }
+
 export interface PaymentHistory {
   payments: Payment[];
   total: number;
@@ -118,24 +120,3 @@ export interface Payment {
   invoices: Invoice[];
 }
 
-export interface Invoice {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  referenceInvoiceNumber: string;
-  supTyp: string;
-  invoiceDate: string;
-  dueDate?: string;
-  invoiceAmount: number;
-  paidAmount: number;
-  irn: string;
-  customerName: string;
-  docType: string;
-  gstin?: string;
-  docNumber: string;
-  status: string;
-  invoiceStatus: string;
-  workspaceId: string;
-  inviteId: string;
-  linkedWorkspacesId: string;
-}
