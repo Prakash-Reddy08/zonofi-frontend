@@ -54,7 +54,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
-  
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
@@ -151,14 +150,18 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               </View>
             </View>
             {outStandingBalance && (
-          <Text style={styles.messageStyle}>
-            {Strings.UNLOCK}{' '}
-            <View style={styles.coinAlignmentStyle}>
-              <SvgAsset SVGComponent={SVGS.ZonoCoin} height={16} width={16} />
-            </View>{' '}
-            {`${getZcoins(outStandingBalance)} ${Strings.COINS}`}
-          </Text>
-        )}
+              <Text style={styles.messageStyle}>
+                {Strings.UNLOCK}{' '}
+                <View style={styles.coinAlignmentStyle}>
+                  <SvgAsset
+                    SVGComponent={SVGS.ZonoCoin}
+                    height={16}
+                    width={16}
+                  />
+                </View>{' '}
+                {`${getZcoins(outStandingBalance)} ${Strings.COINS}`}
+              </Text>
+            )}
           </ZCard>
         )}
       </>
@@ -213,7 +216,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                         width={16}
                       />
                     </View>{' '}
-                    {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${Strings.COINS}`}
+                    {`${getZcoins(
+                      partyAccountData?.data?.outStandingBalance
+                    )} ${Strings.COINS}`}
                   </Text>
                 )}
               </ShimmerPlaceHolder>
@@ -274,8 +279,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                               width={16}
                             />
                           </View>{' '}
-                          {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${Strings.COINS}`}
-                          {Strings.COINS}
+                          {`${getZcoins(
+                            partyAccountData?.data?.outStandingBalance
+                          )} ${Strings.COINS}`}
                         </Text>
                       ) : null}
                     </ShimmerPlaceHolder>
