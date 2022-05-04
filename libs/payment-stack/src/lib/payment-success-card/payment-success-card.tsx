@@ -72,10 +72,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       }
     }, 5000);
     // after 30 seconds stop polling Payment API if it is not success...
-    setTimeout(function() {
-      clearInterval(paymentTimer);
+    setTimeout(() => {
       setIsProcessing(false);
-    }, 30000);
+      clearInterval(paymentTimer);
+    }, 10000);
   }, []);
 
   useEffect(() => {
