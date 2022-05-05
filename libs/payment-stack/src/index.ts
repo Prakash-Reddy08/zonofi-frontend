@@ -1,4 +1,3 @@
-// export * from './lib/payment-error-bottom-sheet-modal/payment-error-bottom-sheet-modal';
 export * from './lib/payment-info-cards/payment-info-cards';
 export * from './lib/payment-form/payment-form';
 export * from './lib/payment-stack';
@@ -8,4 +7,4 @@ export * from './lib/add-bank-account-card/add-bank-account-card';
 export * from './lib/trip-card/trip-card';
 export * from './lib/paynow-button/paynow-button';
 export * from './lib/upi-options/upi-options';
-export * from  './lib/redeem-now-card/redeem-now-card';
+export * from './lib/redeem-now-card/redeem-now-card';

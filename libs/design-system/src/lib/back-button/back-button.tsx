@@ -16,6 +16,7 @@ export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
   const GoBack = () => {
     navigate(-1);
   };
+
   return (
     <TouchableOpacity
       style={styles.buttonStyle}

@@ -26,16 +26,16 @@ import {
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
-  mode: 'flat';
+  mode?: string;
   label: TextInputLabelProp;
   placeholder?: string;
   prefixText?: string;
   prefixTextStyle?: StyleProp<TextStyle>;
   initialValue: string;
-  outlineColor: string;
+  outlineColor?: string;
   inputStyle?: StyleProp<TextStyle>;
   validationRules: ValidationRule[];
-  onValidate?: (isValid: boolean) => void;
+  onValidate?: (isValid: boolean, text: string) => void;
   mask?: TextInputMaskOptionProp;
   maskType?: string;
   keyboardType?: InputKeyboardType;
@@ -53,7 +53,7 @@ export interface FloatingLabelInputProps {
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   labelStyle,
-  mode,
+  mode = 'flat',
   label,
   placeholder,
   prefixText,
@@ -73,8 +73,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   selectionColor,
   style,
   disabled,
-  autoCapitalize,
-  pasteDisabled,
+  autoCapitalize = false,
+  pasteDisabled = false,
 }) => {
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
@@ -84,9 +84,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   useEffect(() => {
     setValue(initialValue);
   }, [initialValue]);
-  const validate = (isValid: boolean) => {
+  const validate = (isValid: boolean, text: string) => {
     if (!_.isUndefined(onValidate)) {
-      onValidate(isValid);
+      onValidate(isValid, text);
     }
     setIsValid(isValid);
   };
@@ -100,7 +100,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           width: '100%',
           borderRadius: 10,
           borderStyle: 'solid',
-          borderColor: colors.containerColor.color,
+          borderColor: errors.length > 0 ? colors.zonoRed.color1 : colors.containerColor.color,
           borderWidth: 1,
           alignSelf: 'center',
         }}
@@ -127,9 +127,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 regular: styles.inputFontStyle,
               },
             }}
-            caretHidden={true}
+          caretHidden={true}
             onKeyPress={(event) => {
-              // console.log(event);
               if (pasteDisabled) {
                 if (
                   //@ts-ignore
@@ -195,15 +194,18 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
         </View>
       </View>
       {errors.length > 0 && (
-        <Text
+        // <View>
+          <Text
           style={[
             styles.textFontStyle,
-            { paddingTop: hp('3%') },
+            { paddingVertical: hp('2%'), fontSize: 12 },
             { color: colors.zono50OpacityWhite.color },
           ]}
         >
           {errors}
         </Text>
+          // </View>
+        
       )}
     </View>
   );
@@ -236,7 +238,6 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
   },
   textFontStyle: {
-    flex: 1,
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontSize: 16,
     lineHeight: 18,

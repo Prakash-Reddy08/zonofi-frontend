@@ -150,7 +150,18 @@ export interface InvoiceResponse {
   outStandingAmount: number;
   statusCode: number;
   responseStatus: string;
+  payments?: paymentHistoryDetails[]
 }
+export interface paymentHistoryDetails {
+  invoiceId: string
+  id: string
+  amountPaid: number
+  paymenDate: string
+  amountCleared: number
+  paymentRefCode: string
+  status: string
+}
+
 
 export interface SellerInvoiceRequest {
   buyerWorkspaceId?: string;

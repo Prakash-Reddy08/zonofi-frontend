@@ -14,6 +14,7 @@ import {
   formatDate,
   currencyFormat,
   getZcoins,
+  isNative,
 } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
@@ -24,12 +25,11 @@ import { View, Text, StyleSheet, FlatList } from 'react-native';
 import {
   getCustomerInvite,
   Invoice,
+  InvoiceResponse,
   InvoiceStatusCode,
-  Payment,
-  PaymentHistory,
+  paymentHistoryDetails,
   store,
   useLazyGetInvoiceByIdQuery,
-  useLazyGetPaymentHistoryQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -44,10 +44,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [getInvoiceRequest, getInvoiceResponse] = useLazyGetInvoiceByIdQuery();
-  const [invoiceData, setInvoiceData] = useState<Invoice>();
-  const [getPaymentHistoryRequest, getPaymentHistoryResponse] =
-    useLazyGetPaymentHistoryQuery();
-  const [paymentHistory, setPaymentHistory] = useState<PaymentHistory>();
+  const [invoiceData, setInvoiceData] = useState<InvoiceResponse>();
 
   useEffect(() => {
     if (custInviteData.seller?.workspaceId) {
@@ -60,31 +57,20 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
 
   useEffect(() => {
     if (invoiceId) {
-      getInvoiceRequest(invoiceId);
+      getInvoiceRequest({invoiceId: invoiceId, includePayment : true});
     }
   }, [invoiceId]);
 
   useEffect(() => {
     if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data);
+      console.warn(invoiceData?.payments);
       setCanViewVendorInvoiceData(true);
+      setCanViewPaymentHistory(true)
     }
   }, [getInvoiceResponse]);
 
   const [canViewPaymentHistory, setCanViewPaymentHistory] = useState(false);
-
-  useEffect(() => {
-    if (custInviteData.seller?.workspaceId) {
-      getPaymentHistoryRequest(custInviteData.seller.workspaceId);
-    }
-  }, [custInviteData.seller?.workspaceId]);
-
-  useEffect(() => {
-    if (getPaymentHistoryResponse.isSuccess && getPaymentHistoryResponse.data) {
-      setPaymentHistory(getPaymentHistoryResponse.data);
-      setCanViewPaymentHistory(true);
-    }
-  });
 
   const getTagPaid = (status?: string) => {
     let tag = { color: '', text: '' };
@@ -111,7 +97,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           shimmerStyle={[
             styles.headingShimmerStyle,
             {
-              width: shimmerWidthHeading,
+              width: wp(shimmerWidthHeading),
             },
           ]}
         >
@@ -122,7 +108,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           shimmerStyle={[
             styles.dataShimmerStyle,
             {
-              width: shimmerWidthData,
+              width: wp(shimmerWidthData ? shimmerWidthData : 0),
             },
           ]}
         >
@@ -147,24 +133,24 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
               48,
               getTagPaid(invoiceData?.invoiceStatus)
             )}
-            {invoiceElement(
+            {invoiceData?.invoiceAmount && invoiceElement(
               Strings.AMOUNT,
               15,
-              currencyFormat.format(invoiceData?.invoiceAmount!),
+              currencyFormat.format(invoiceData?.invoiceAmount),
               15
             )}
           </View>
           <View>
-            {invoiceElement(
+            {invoiceData?.invoiceDate && invoiceElement(
               Strings.DATE,
               12,
-              formatDate(invoiceData?.invoiceDate!),
+              formatDate(invoiceData?.invoiceDate),
               23
             )}
-            {invoiceElement(
+            {invoiceData?.dueDate && invoiceElement(
               Strings.DUE_DATE,
               15,
-              formatDate(invoiceData?.dueDate!),
+              formatDate(invoiceData?.dueDate),
               20
             )}
           </View>
@@ -181,13 +167,13 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     );
   };
 
-  const invoiceHistoryItem = ({ item }: { item: Payment }) => {
+  const invoiceHistoryItem = ({ item }: { item: paymentHistoryDetails }) => {
     return (
       <ListItem
         mainInfo={`Transaction ID: ${item.paymentRefCode}`}
         mainInfoStyle={{ fontSize: 14 }}
         amount={currencyFormat.format(item.amountPaid)}
-        due={`Paid date: ${formatDate(item.createdDate)}`}
+        due={`Paid date: ${formatDate(item.paymenDate)}`}
         dueStyle={{ color: colors.zonoGrey.color2 }}
         extra={getZcoins(item.amountPaid)}
         id={item.id}
@@ -202,7 +188,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     case InvoiceStatusCode.paid:
     case InvoiceStatusCode.partiallyPaid:
       return (
-        <ZCard style={styles.cardStyle}>
+        <ZCard style={[styles.cardStyle, isNative() && { height: hp(85) }]}>
           <View style={styles.companyContainer}>
             <ShimmerPlaceHolder
               visible={canViewVendorInvoiceData}
@@ -222,7 +208,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           <FlatList
             showsVerticalScrollIndicator={false}
             scrollEnabled={true}
-            data={paymentHistory?.payments}
+            data={invoiceData?.payments}
             renderItem={invoiceHistoryItem}
             keyExtractor={(item) => item.id}
           />
