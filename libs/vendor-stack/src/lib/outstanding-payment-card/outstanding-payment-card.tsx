@@ -46,21 +46,27 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-
   const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
   const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] = useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
   
   useEffect(() => {
-    if (custInviteData.buyer?.workspaceId && custInviteData.seller?.workspaceId) {
+    if (
+      custInviteData.buyer?.workspaceId &&
+      custInviteData.seller?.workspaceId
+    ) {
       getPartyAccountData({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
 
-    if (custInviteData.buyer?.workspaceId && variant === CardVariant.without_button && fromHomeScreen) {
+    if (
+      custInviteData.buyer?.workspaceId &&
+      variant === CardVariant.without_button &&
+      fromHomeScreen
+    ) {
       getPartyAccountDataByBuyerId({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
       });
@@ -89,50 +95,51 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     overDueAmount: number | undefined
   ) => {
     return (
-      <ZCard style={styles.cardStyle}>
-        <View style={styles.sectionStyle}>
-          <View style={styles.columnLeft}>
-            <ShimmerPlaceHolder
-              visible={canViewVendorData}
-              shimmerStyle={styles.textlineShimmerStyle}
-            >
-              <Text style={styles.outstandingTextStyle}>
-                {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-              </Text>
-            </ShimmerPlaceHolder>
-            <ShimmerPlaceHolder
-              visible={canViewVendorData}
-              shimmerStyle={styles.textlineShimmerStyle}
-            >
-              <Text style={styles.outstandingBalanceStyle}>
-                {currencyFormat.format(Number(outStandingBalance))}
-              </Text>
-            </ShimmerPlaceHolder>
-          </View>
-          <View style={styles.columnRight}>
-            {canViewOverDueSection && (
-              <>
+      <>
+          <ZCard style={styles.cardStyle}>
+            <View style={styles.sectionStyle}>
+              <View style={styles.columnLeft}>
                 <ShimmerPlaceHolder
                   visible={canViewVendorData}
                   shimmerStyle={styles.textlineShimmerStyle}
                 >
-                  <Text style={styles.overDueTextStyle}>
-                    {Strings.OVERDUE.toLocaleUpperCase()}
+                  <Text style={styles.outstandingTextStyle}>
+                    {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
                   </Text>
                 </ShimmerPlaceHolder>
                 <ShimmerPlaceHolder
                   visible={canViewVendorData}
                   shimmerStyle={styles.textlineShimmerStyle}
                 >
-                  <Text style={styles.overDueBalanceStyle}>
-                    {currencyFormat.format(Number(overDueAmount))}
+                  <Text style={styles.outstandingBalanceStyle}>
+                    {currencyFormat.format(Number(outStandingBalance))}
                   </Text>
                 </ShimmerPlaceHolder>
-              </>
-            )}
-          </View>
-        </View>
-        {outStandingBalance && (
+              </View>
+              <View style={styles.columnRight}>
+                {canViewOverDueSection && (
+                  <>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.textlineShimmerStyle}
+                    >
+                      <Text style={styles.overDueTextStyle}>
+                        {Strings.OVERDUE.toLocaleUpperCase()}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.textlineShimmerStyle}
+                    >
+                      <Text style={styles.overDueBalanceStyle}>
+                        {currencyFormat.format(Number(overDueAmount))}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                  </>
+                )}
+              </View>
+            </View>
+            {outStandingBalance && (
           <Text style={styles.messageStyle}>
             {Strings.UNLOCK}{' '}
             <View style={styles.coinAlignmentStyle}>
@@ -141,59 +148,64 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             {`${getZcoins(outStandingBalance)} ${Strings.COINS}`}
           </Text>
         )}
-      </ZCard>
+          </ZCard>
+      </>
     );
   };
 
   switch (variant) {
     case CardVariant.without_overdue:
       return (
-        <ZCard style={styles.cardStyle}>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.cardShimmerStyle}
-          >
-            <Text style={styles.outstandingTextStyle}>
-              {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-            </Text>
-          </ShimmerPlaceHolder>
-          <View style={styles.spacingStyle}>
-            <ShimmerPlaceHolder
-              visible={canViewVendorData}
-              shimmerStyle={styles.cashShimmerStyle}
-            >
-              <GradientText
-                text={currencyFormat.format(
-                  Number(partyAccountData?.data?.outStandingBalance.toString())
-                )}
-              />
-            </ShimmerPlaceHolder>
-          </View>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.daysTextShimmerStyle}
-          >
-            <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
-          </ShimmerPlaceHolder>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.textlineShimmerStyle}
-          >
-            {partyAccountData?.data?.outStandingBalance && (
-              <Text style={styles.messageStyle}>
-                {Strings.UNLOCK}{' '}
-                <View style={styles.coinAlignmentStyle}>
-                  <SvgAsset
-                    SVGComponent={SVGS.ZonoCoin}
-                    height={16}
-                    width={16}
+        <>
+            <ZCard style={styles.cardStyle}>
+              <ShimmerPlaceHolder
+                visible={canViewVendorData}
+                shimmerStyle={styles.cardShimmerStyle}
+              >
+                <Text style={styles.outstandingTextStyle}>
+                  {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                </Text>
+              </ShimmerPlaceHolder>
+              <View style={styles.spacingStyle}>
+                <ShimmerPlaceHolder
+                  visible={canViewVendorData}
+                  shimmerStyle={styles.cashShimmerStyle}
+                >
+                  <GradientText
+                    text={currencyFormat.format(
+                      Number(
+                        partyAccountData?.data?.outStandingBalance.toString()
+                      )
+                    )}
                   />
-                </View>{' '}
-                {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${Strings.COINS}`}
-              </Text>
-            )}
-          </ShimmerPlaceHolder>
-        </ZCard>
+                </ShimmerPlaceHolder>
+              </View>
+              <ShimmerPlaceHolder
+                visible={canViewVendorData}
+                shimmerStyle={styles.daysTextShimmerStyle}
+              >
+                <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
+              </ShimmerPlaceHolder>
+              <ShimmerPlaceHolder
+                visible={canViewVendorData}
+                shimmerStyle={styles.textlineShimmerStyle}
+              >
+                {partyAccountData?.data?.outStandingBalance && (
+                  <Text style={styles.messageStyle}>
+                    {Strings.UNLOCK}{' '}
+                    <View style={styles.coinAlignmentStyle}>
+                      <SvgAsset
+                        SVGComponent={SVGS.ZonoCoin}
+                        height={16}
+                        width={16}
+                      />
+                    </View>{' '}
+                    {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${Strings.COINS}`}
+                  </Text>
+                )}
+              </ShimmerPlaceHolder>
+            </ZCard>
+        </>
       );
     case CardVariant.without_button:
       if (fromHomeScreen)
@@ -208,113 +220,118 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
         );
     default:
       return (
-        <ZCard style={styles.cardStyle}>
-          <View style={styles.sectionStyle}>
-            <View style={styles.columnLeft}>
-              <View>
-                <ShimmerPlaceHolder
-                  visible={canViewVendorData}
-                  shimmerStyle={styles.cardShimmerStyle}
-                >
-                  <Text style={styles.outstandingTextStyle}>
-                    {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
-                  </Text>
-                </ShimmerPlaceHolder>
-                <ShimmerPlaceHolder
-                  visible={canViewVendorData}
-                  shimmerStyle={styles.cashShimmerStyle}
-                >
-                  <Text style={styles.outstandingBalanceStyle}>
-                    {currencyFormat.format(
-                      Number(partyAccountData?.data?.outStandingBalance)
-                    )}
-                  </Text>
-                </ShimmerPlaceHolder>
-              </View>
-              <View>
-                <ShimmerPlaceHolder
-                  visible={canViewVendorData}
-                  shimmerStyle={styles.textShimmerStyle}
-                >
-                  {partyAccountData?.data?.outStandingBalance ? (
-                    <Text style={styles.messageStyle}>
-                      {Strings.UNLOCK}{' '}
-                      <View style={styles.coinAlignmentStyle}>
-                        <SvgAsset
-                          SVGComponent={SVGS.ZonoCoin}
-                          height={16}
-                          width={16}
-                        />
-                      </View>{' '}
-                      {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${Strings.COINS}`}
-                    </Text>
-                  ) : null}
-                </ShimmerPlaceHolder>
-              </View>
-            </View>
-            <View style={styles.columnRight}>
-              {canViewOverDueSection && (
-                <View>
-                  <ShimmerPlaceHolder
-                    visible={canViewVendorData}
-                    shimmerStyle={styles.subTextShimmerStyle}
-                  >
-                    <Text style={styles.overDueTextStyle}>
-                      {Strings.OVERDUE.toLocaleUpperCase()}
-                    </Text>
-                  </ShimmerPlaceHolder>
-                  <ShimmerPlaceHolder
-                    visible={canViewVendorData}
-                    shimmerStyle={styles.subOverDueTextShimmerStyle}
-                  >
-                    <Text style={styles.overDueBalanceStyle}>
-                      {currencyFormat.format(
-                        Number(partyAccountData?.data?.overDueAmount)
-                      )}
-                    </Text>
-                  </ShimmerPlaceHolder>
+        <>
+         (
+            <ZCard style={styles.cardStyle}>
+              <View style={styles.sectionStyle}>
+                <View style={styles.columnLeft}>
+                  <View>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.cardShimmerStyle}
+                    >
+                      <Text style={styles.outstandingTextStyle}>
+                        {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.cashShimmerStyle}
+                    >
+                      <Text style={styles.outstandingBalanceStyle}>
+                        {currencyFormat.format(
+                          Number(partyAccountData?.data?.outStandingBalance)
+                        )}
+                      </Text>
+                    </ShimmerPlaceHolder>
+                  </View>
+                  <View>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.textShimmerStyle}
+                    >
+                      {partyAccountData?.data?.outStandingBalance ? (
+                        <Text style={styles.messageStyle}>
+                          {Strings.UNLOCK}{' '}
+                          <View style={styles.coinAlignmentStyle}>
+                            <SvgAsset
+                              SVGComponent={SVGS.ZonoCoin}
+                              height={16}
+                              width={16}
+                            />
+                          </View>{' '}
+                          {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${Strings.COINS}`}
+                          {Strings.COINS}
+                        </Text>
+                      ) : null}
+                    </ShimmerPlaceHolder>
+                  </View>
                 </View>
-              )}
-              <View style={styles.buttonViewStyle}>
-                <ShimmerPlaceHolder
-                  visible={canViewVendorData}
-                  shimmerStyle={styles.buttonShimmerStyle}
-                >
-                  <Button
-                    text={Strings.PAY_NOW.toLocaleUpperCase()}
-                    variant={ButtonVariants.gradient_filled_action}
-                    gradientColors={[
-                      colors.teritiaryButtonBackgroundColor.firstcolor,
-                      colors.teritiaryButtonBackgroundColor.secondcolor,
-                    ]}
-                    onPress={() => {
-                      let amountToPay = partyAccountData?.data?.overDueAmount;
-                      if (
-                        amountToPay == 0 &&
-                        partyAccountData?.data?.outStandingBalance
-                      ) {
-                        amountToPay =
-                          partyAccountData?.data?.outStandingBalance;
-                      }
-                      if (amountToPay) {
-                        dispatch(
-                          updatePayableAmount({
-                            amountToPay: amountToPay,
-                            canPay: true,
-                          })
-                        );
-                      }
-                      navigateToOutstandingPaymentScreen &&
-                        navigateToOutstandingPaymentScreen();
-                    }}
-                    style={styles.buttonStyle}
-                    fontSize={12}
-                  />
-                </ShimmerPlaceHolder>
+                <View style={styles.columnRight}>
+                  {canViewOverDueSection && (
+                    <View>
+                      <ShimmerPlaceHolder
+                        visible={canViewVendorData}
+                        shimmerStyle={styles.subTextShimmerStyle}
+                      >
+                        <Text style={styles.overDueTextStyle}>
+                          {Strings.OVERDUE.toLocaleUpperCase()}
+                        </Text>
+                      </ShimmerPlaceHolder>
+                      <ShimmerPlaceHolder
+                        visible={canViewVendorData}
+                        shimmerStyle={styles.subOverDueTextShimmerStyle}
+                      >
+                        <Text style={styles.overDueBalanceStyle}>
+                          {currencyFormat.format(
+                            Number(partyAccountData?.data?.overDueAmount)
+                          )}
+                        </Text>
+                      </ShimmerPlaceHolder>
+                    </View>
+                  )}
+                  <View style={styles.buttonViewStyle}>
+                    <ShimmerPlaceHolder
+                      visible={canViewVendorData}
+                      shimmerStyle={styles.buttonShimmerStyle}
+                    >
+                      <Button
+                        text={Strings.PAY_NOW.toLocaleUpperCase()}
+                        variant={ButtonVariants.gradient_filled_action}
+                        gradientColors={[
+                          colors.teritiaryButtonBackgroundColor.firstcolor,
+                          colors.teritiaryButtonBackgroundColor.secondcolor,
+                        ]}
+                        onPress={() => {
+                          let amountToPay =
+                            partyAccountData?.data?.overDueAmount;
+                          if (
+                            amountToPay == 0 &&
+                            partyAccountData?.data?.outStandingBalance
+                          ) {
+                            amountToPay =
+                              partyAccountData?.data?.outStandingBalance;
+                          }
+                          if (amountToPay) {
+                            dispatch(
+                              updatePayableAmount({
+                                amountToPay: amountToPay,
+                                canPay: true,
+                              })
+                            );
+                          }
+                          navigateToOutstandingPaymentScreen &&
+                            navigateToOutstandingPaymentScreen();
+                        }}
+                        style={[styles.buttonStyle]}
+                        fontSize={12}
+                      />
+                    </ShimmerPlaceHolder>
+                  </View>
+                </View>
               </View>
-            </View>
-          </View>
-        </ZCard>
+            </ZCard>
+        </>
       );
   }
 };
@@ -372,7 +389,8 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
-    paddingVertical: hp(0.2),
+    // paddingVertical: hp(0.2),
+    width: wp(30),
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),

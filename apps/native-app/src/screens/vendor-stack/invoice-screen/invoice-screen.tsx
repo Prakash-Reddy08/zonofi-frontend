@@ -1,23 +1,13 @@
 import React from 'react';
-import {
-  ScrollView,
-  useWindowDimensions,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import {
-  CardVariant,
-  OutstandingPaymentCard,
-  InvoiceCard,
-} from '@zonofi/vendor-stack';
+import { InvoiceCard, OutstandingBottomSheet } from '@zonofi/vendor-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import { ROUTES } from '@zonofi/helpers';
-import { PayNowButton } from '@zonofi/payment-stack';
 
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,
@@ -37,14 +27,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <InvoiceCard invoiceId={route.params.invoiceId} />
-        <OutstandingPaymentCard variant={CardVariant.without_overdue} />
-        <View style={styles.buttonStyle}>
-          <PayNowButton
-            triggerNavigation={() => {
-              navigateToPaymentScreen();
-            }}
-          />
-        </View>
+        <OutstandingBottomSheet triggerNavigation={navigateToPaymentScreen} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
@@ -53,6 +36,7 @@ export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
 const styles = StyleSheet.create({
   scrollContainer: {
     alignItems: 'center',
+    height: hp(95),
   },
   buttonStyle: {
     flex: 1,

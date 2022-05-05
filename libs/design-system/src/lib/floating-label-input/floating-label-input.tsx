@@ -176,8 +176,14 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 <TextInput.Affix
                   text={prefixText}
                   textStyle={[
-                    styles.inputFontStyle,
+                    // styles.inputFontStyle,
+                    
                     {
+                      fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+                      fontSize: 16,
+                      lineHeight: 22,
+                      textAlign: 'left',
+                      color: colors.zonoWhite.color,
                       paddingRight: wp(1),
                     },
                   ]}
