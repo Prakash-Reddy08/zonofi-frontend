@@ -1,14 +1,42 @@
+import { InputKeyboardType } from './enum';
+import { ValidationRule } from './function-types';
+
 export interface ValidationResult {
-    error?: string
-    success: boolean
-  }
-  
-  export interface InputValueResult {
-    isValid: boolean
-    result: ValidationResult[]
-    value: string
-  }
-  
-  export interface PaymentErrorBottomSheetModalRef {
-    showBottomSheetModal: () => void
-  }
+  error?: string;
+  success: boolean;
+}
+
+export interface InputValueResult {
+  isValid: boolean;
+  result: ValidationResult[];
+  value: string;
+}
+
+export interface PaymentErrorBottomSheetModalRef {
+  showBottomSheetModal: () => void;
+}
+
+export interface FormValue {
+  value?: any;
+  key: string;
+  isValid?: boolean;
+}
+
+export interface Inputs {
+  title?: string;
+  validationRules?: ValidationRule[];
+  initialValue?:string
+  mask?: string;
+  label: string;
+  mode?: string;
+  key?: string;
+  placeholder?: string;
+  errorStrings?: string[];
+  inputKeyBoardType?: InputKeyboardType;
+  prefixText?: string;
+  outlineColor?:string
+  maxLength?: number;
+  disabled?:boolean;
+  autoCapitalized?:boolean
+  pasteDisabled?:boolean
+}

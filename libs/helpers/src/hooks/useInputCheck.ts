@@ -10,9 +10,9 @@ export const useInput = () => {
     setValue: (value: React.SetStateAction<string>) => void,
     onUnmaskedText: ((rawText: string) => void) | undefined,
     validationRules: ValidationRule[],
-    errorStrings:string[] | undefined,
+    errorStrings: string[] | undefined,
     setError: React.Dispatch<React.SetStateAction<string>>,
-    onValidate: ((isValid: boolean) => void) | undefined
+    onValidate: ((isValid: boolean, text: string) => void) | undefined
   ) => {
     if (text && mask) {
       if (maskType) {
@@ -40,7 +40,7 @@ export const useInput = () => {
       for (let i = 0; i < validationRules.length; i += 1) {
         if (errorStrings) {
           if (errorStrings?.length >= i)
-          //@ts-ignore
+            //@ts-ignore
             checkResult = validationRules[i](text, errorStrings[i]);
           else checkResult = validationRules[i](text);
         } else checkResult = validationRules[i](text);
@@ -61,9 +61,9 @@ export const useInput = () => {
     setError(errorString.toString());
     if (!_.isUndefined(onValidate)) {
       if (result.length === 0) {
-        onValidate(true);
+        onValidate(true, text);
       } else {
-        onValidate(false);
+        onValidate(false, text);
       }
     }
   };
@@ -72,4 +72,3 @@ export const useInput = () => {
     checkValue,
   };
 };
-

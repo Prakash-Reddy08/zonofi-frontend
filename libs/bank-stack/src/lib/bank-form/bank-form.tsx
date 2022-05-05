@@ -1,12 +1,18 @@
 import {
-  FloatingLabelInput,
   colors,
   fontConfig,
   Button,
   ButtonVariants,
   ToastComponent,
+  InputForm,
 } from '@zonofi/design-system';
-import { ErrorVariants, Strings } from '@zonofi/helpers';
+import {
+  ErrorVariants,
+  FormValue,
+  getValueFromKey,
+  Inputs,
+  Strings,
+} from '@zonofi/helpers';
 import {
   BankAccount,
   getCustomerInvite,
@@ -31,33 +37,33 @@ export interface BankFormProps {
   navigateToBankUPISuccessScreen: () => void;
 }
 
+enum InputFormKeys {
+  BANK_ACCOUNT = 'bank-account',
+  RE_ENTER_BANK_ACCOUNT = 're-enter-bank-account',
+  IFSC = 'ifsc',
+}
+
 // eslint-disable-next-line no-empty-pattern
 export const BankForm: React.FC<BankFormProps> = ({
   navigateToBankUPISuccessScreen,
 }) => {
-  const [accountNumber, setAccountNumber] = useState('');
-  const [IFSCCode, setIFSCCode] = useState('');
-  const [accountNumberCopy, setAccountNumberCopy] = useState('');
-  const [createBankAccount, createBankAccountResponse] =
-    useCreateBankAccountMutation();
-  const [areAccountNumbersEqual, setAreAccountNumbersEqual] = useState(false);
+  const [
+    createBankAccount,
+    createBankAccountResponse,
+  ] = useCreateBankAccountMutation();
   const custInviteData = getCustomerInvite(store.getState());
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorState, setErrorState] = useState({
+    errorMsg: '',
+    errorType: ErrorVariants.DANGER,
+  });
   const [openToast, setOpenToast] = useState(false);
-  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
-  const [isValidBankNumber, setIsValidBankNumber] = useState(false);
-  const [isValidBankNumberCopy, setIsValidBankNumberCopy] = useState(false);
-  const [isValidIFSC, setIsValidIFSC] = useState(false);
-
-  useEffect(() => {
-    if (accountNumberCopy) {
-      if (accountNumberCopy === accountNumber) setAreAccountNumbersEqual(true);
-      else setAreAccountNumbersEqual(false);
-    }
-  }, [accountNumberCopy]);
+  const [formValues, setFormValues] = useState<FormValue[]>([]);
+  const [formValid, setFormValid] = useState(false);
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -84,7 +90,10 @@ export const BankForm: React.FC<BankFormProps> = ({
     if (createBankAccountResponse.isError && createBankAccountResponse.error) {
       setOpenToast(true);
       //@ts-ignore
-      setErrorMsg(createBankAccountResponse?.error?.data?.message);
+      setErrorState({
+        ...errorState,
+        errorMsg: createBankAccountResponse?.error?.data?.message,
+      });
     } else if (
       createBankAccountResponse?.isSuccess &&
       createBankAccountResponse?.data
@@ -94,7 +103,16 @@ export const BankForm: React.FC<BankFormProps> = ({
   }, [createBankAccountResponse]);
 
   const handleBankAccountClick = () => {
-    if (areAccountNumbersEqual) {
+    const accountNumber = getValueFromKey(
+      InputFormKeys.BANK_ACCOUNT,
+      formValues
+    )?.value;
+    const reEnteredAccountNumber = getValueFromKey(
+      InputFormKeys.RE_ENTER_BANK_ACCOUNT,
+      formValues
+    )?.value;
+    const IFSCCode = getValueFromKey(InputFormKeys.IFSC, formValues)?.value;
+    if (accountNumber === reEnteredAccountNumber) {
       if (custInviteData?.buyer) {
         createBankAccount({
           accountNumber: accountNumber,
@@ -104,11 +122,46 @@ export const BankForm: React.FC<BankFormProps> = ({
         });
       }
     } else {
-      setErrorType(ErrorVariants.WARNING);
-      setErrorMsg('Account Number Must Match');
+      setErrorState({
+        errorMsg: 'Account Number Must Match',
+        errorType: ErrorVariants.WARNING,
+      });
       setOpenToast(true);
     }
   };
+
+  const InputFormValues: Inputs[] = [
+    {
+      key: InputFormKeys.BANK_ACCOUNT,
+      label: Strings.BANK_ACCOUNT_NUMBER,
+      initialValue: bankDetails ? bankDetails.accountNumber : '',
+      validationRules: [valueRequired, bankAccountNumberValidate],
+      inputKeyBoardType: InputKeyboardType.NUMBER,
+      mask: '999999999999999999',
+      maxLength: 18,
+      disabled: bankDetails ? true : false,
+    },
+    {
+      key: InputFormKeys.RE_ENTER_BANK_ACCOUNT,
+      label: Strings.RE_ENTER_BANK_ACCOUNT_NUMBER,
+      initialValue: bankDetails ? bankDetails.accountNumber : '',
+      validationRules: [valueRequired, bankAccountNumberValidate],
+      inputKeyBoardType: InputKeyboardType.NUMBER,
+      mask: '999999999999999999',
+      maxLength: 18,
+      disabled: bankDetails ? true : false,
+    },
+    {
+      key: InputFormKeys.IFSC,
+      label: Strings.BANK_IFSC,
+      initialValue: bankDetails ? bankDetails.IFSCCode : '',
+      validationRules: [valueRequired, bankIFSCValidate],
+      inputKeyBoardType: InputKeyboardType.NUMBER,
+      mask: 'SSSSSSSSSSS',
+      maxLength: 11,
+      disabled: bankDetails ? true : false,
+    },
+  ];
 
   return (
     <>
@@ -117,63 +170,16 @@ export const BankForm: React.FC<BankFormProps> = ({
           <Text style={styles.headingStyle}>
             {Strings.ENTER_YOUR_BANK_DETAILS}
           </Text>
-          <FloatingLabelInput
-            mode={'flat'}
-            label={Strings.BANK_ACCOUNT_NUMBER}
-            initialValue={bankDetails ? bankDetails.accountNumber : ''}
-            outlineColor={colors.darkGreyBorderColor.color}
-            validationRules={[valueRequired, bankAccountNumberValidate]}
-            keyboardType={InputKeyboardType.NUMBER}
-            mask={{
-              mask: '999999999999999999',
+          <InputForm
+            inputs={InputFormValues}
+            onValuesChanged={(values) => {
+              setFormValues(values);
+              setFormValid(
+                values.every((element) => {
+                  return element.isValid;
+                })
+              );
             }}
-            onUnmaskedText={(value) => {
-              setAccountNumber(value);
-            }}
-            onValidate={(isValid) => {
-              setIsValidBankNumber(isValid);
-            }}
-            maxLength={18}
-            disabled={bankDetails ? true : false}
-          />
-          <FloatingLabelInput
-            mode={'flat'}
-            label={Strings.RE_ENTER_BANK_ACCOUNT_NUMBER}
-            initialValue={bankDetails ? bankDetails.accountNumber : ''}
-            outlineColor={colors.darkGreyBorderColor.color}
-            validationRules={[valueRequired, bankAccountNumberValidate]}
-            keyboardType={InputKeyboardType.NUMBER}
-            mask={{
-              mask: '999999999999999999',
-            }}
-            onValidate={(isValid) => {
-              setIsValidBankNumberCopy(isValid);
-            }}
-            onUnmaskedText={(value) => {
-              setAccountNumberCopy(value);
-            }}
-            pasteDisabled={true}
-            maxLength={18}
-            disabled={bankDetails ? true : false}
-          />
-          <FloatingLabelInput
-            mode={'flat'}
-            label={Strings.BANK_IFSC}
-            initialValue={bankDetails ? bankDetails.IFSCCode : ''}
-            outlineColor={colors.darkGreyBorderColor.color}
-            validationRules={[valueRequired, bankIFSCValidate]}
-            mask={{
-              mask: 'SSSSSSSSSSS',
-            }}
-            autoCapitalize={true}
-            onValidate={(isValid) => {
-              setIsValidIFSC(isValid);
-            }}
-            onUnmaskedText={(value) => {
-              setIFSCCode(value.toLocaleUpperCase());
-            }}
-            disabled={bankDetails ? true : false}
-            maxLength={11}
           />
         </View>
         <View>
@@ -181,15 +187,10 @@ export const BankForm: React.FC<BankFormProps> = ({
             variant={ButtonVariants.gradient_filled_action}
             text={Strings.PROCEED_ADD_BANK_BUTOON}
             onPress={() =>
-              !bankDetails &&
-              isValidBankNumber &&
-              isValidBankNumberCopy &&
-              isValidIFSC &&
-              handleBankAccountClick()
+              !bankDetails && formValid && handleBankAccountClick()
             }
             gradientColors={
-              bankDetails ||
-              !(isValidBankNumber && isValidBankNumberCopy && isValidIFSC)
+              bankDetails || !formValid
                 ? [
                     colors.blackLinearGradient.firstcolor,
                     colors.blackLinearGradient.secondcolor,
@@ -204,11 +205,11 @@ export const BankForm: React.FC<BankFormProps> = ({
       </View>
       {
         <ToastComponent
-          variant={errorType}
+          variant={errorState.errorType}
           dismiss={() => {
             setOpenToast(false);
           }}
-          bodyText={errorMsg}
+          bodyText={errorState.errorMsg}
           headerText={'Error'}
           trigger={openToast}
         />
