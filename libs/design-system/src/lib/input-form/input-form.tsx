@@ -20,6 +20,7 @@ export const InputForm: React.FC<InputFormProps> = ({
         formValues.push({
           key: value.key,
           value: undefined,
+          //@ts-ignore
           isValid: value.validationRules?.length > 0 ? false : true,
         });
       }
@@ -47,6 +48,7 @@ export const InputForm: React.FC<InputFormProps> = ({
         initialValue={value.initialValue ? value.initialValue : ''}
         outlineColor={value.outlineColor}
         onValidate={(isValid, result) => {
+          //@ts-ignore
           updateValue(isValid, result, value.key);
         }}
         validationRules={value.validationRules ? value.validationRules : []}
