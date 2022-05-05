@@ -1,5 +1,4 @@
 import {
-  FloatingLabelInput,
   colors,
   fontConfig,
   Button,
@@ -48,11 +47,15 @@ enum InputFormKeys {
 export const BankForm: React.FC<BankFormProps> = ({
   navigateToBankUPISuccessScreen,
 }) => {
-  const [createBankAccount, createBankAccountResponse] =
-    useCreateBankAccountMutation();
+  const [
+    createBankAccount,
+    createBankAccountResponse,
+  ] = useCreateBankAccountMutation();
   const custInviteData = getCustomerInvite(store.getState());
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const [errorState, setErrorState] = useState({
     errorMsg: '',
@@ -60,6 +63,7 @@ export const BankForm: React.FC<BankFormProps> = ({
   });
   const [openToast, setOpenToast] = useState(false);
   const [formValues, setFormValues] = useState<FormValue[]>([]);
+  const [formValid, setFormValid] = useState(false);
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -149,7 +153,7 @@ export const BankForm: React.FC<BankFormProps> = ({
     },
     {
       key: InputFormKeys.IFSC,
-      label: Strings.Strings.BANK_IFSC,
+      label: Strings.BANK_IFSC,
       initialValue: bankDetails ? bankDetails.IFSCCode : '',
       validationRules: [valueRequired, bankIFSCValidate],
       inputKeyBoardType: InputKeyboardType.NUMBER,
@@ -170,6 +174,11 @@ export const BankForm: React.FC<BankFormProps> = ({
             inputs={InputFormValues}
             onValuesChanged={(values) => {
               setFormValues(values);
+              setFormValid(
+                values.every((element) => {
+                  return element.isValid;
+                })
+              );
             }}
           />
         </View>
@@ -178,23 +187,10 @@ export const BankForm: React.FC<BankFormProps> = ({
             variant={ButtonVariants.gradient_filled_action}
             text={Strings.PROCEED_ADD_BANK_BUTOON}
             onPress={() =>
-              !bankDetails &&
-              getValueFromKey(InputFormKeys.BANK_ACCOUNT, formValues)
-                ?.isValid &&
-              getValueFromKey(InputFormKeys.RE_ENTER_BANK_ACCOUNT, formValues)
-                ?.isValid &&
-              getValueFromKey(InputFormKeys.IFSC, formValues)?.isValid &&
-              handleBankAccountClick()
+              !bankDetails && formValid && handleBankAccountClick()
             }
             gradientColors={
-              bankDetails ||
-              !(
-                getValueFromKey(InputFormKeys.BANK_ACCOUNT, formValues)
-                  ?.isValid &&
-                getValueFromKey(InputFormKeys.RE_ENTER_BANK_ACCOUNT, formValues)
-                  ?.isValid &&
-                getValueFromKey(InputFormKeys.IFSC, formValues)?.isValid
-              )
+              bankDetails || !formValid
                 ? [
                     colors.blackLinearGradient.firstcolor,
                     colors.blackLinearGradient.secondcolor,
