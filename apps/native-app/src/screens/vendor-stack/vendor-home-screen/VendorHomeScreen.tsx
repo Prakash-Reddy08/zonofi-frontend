@@ -40,7 +40,7 @@ export const VendorHomeScreen: React.FC<
           navigateToOutstandingPaymentScreen={
             navigateToOutstandingPaymentScreen
           }
-          fromHomeScreen={true}
+          fromHomeScreen ={true}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}

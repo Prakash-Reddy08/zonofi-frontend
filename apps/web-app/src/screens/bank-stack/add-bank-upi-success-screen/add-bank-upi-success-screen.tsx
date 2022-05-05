@@ -26,6 +26,9 @@ export const AddBankUPISuccessScreen: React.FC<
   const navigateToHomeScreen = () => {
     navigate(WEBROUTES.HOME_SCREEN);
   };
+  const navigateToVendorScreen = () => {
+    navigate(WEBROUTES.VENDOR_SCREEN);
+  };
   return (
     <LinearBackgroundWrapper>
       <ScrollView
@@ -47,7 +50,7 @@ export const AddBankUPISuccessScreen: React.FC<
             colors.teritiaryButtonBackgroundColor.firstcolor,
             colors.teritiaryButtonBackgroundColor.secondcolor,
           ]}
-          onPress={() => console.log('Explore More Offers')}
+          onPress={navigateToVendorScreen}
           style={{
             width: wp('85%'),
             alignItems: 'center',
