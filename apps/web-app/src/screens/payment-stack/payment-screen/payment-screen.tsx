@@ -30,7 +30,7 @@ export const PaymentScreen: React.FC = () => {
       >
         <View style={styles.viewStyle}>
           <PaymentForm />
-          {/* <PaymentInfoCards/> */}
+          <PaymentInfoCards />
         </View>
         <View style={styles.buttonStyle}>
           <PayNowButton
