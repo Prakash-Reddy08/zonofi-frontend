@@ -38,6 +38,10 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
+  amountTag?: {
+    text:string;
+  },
+  totalAmount?:string;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -53,7 +57,9 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
+  amountTag,
   extraIsZcoin = false,
+  totalAmount
 }) => {
   return (
     <>
@@ -73,9 +79,12 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('15%'),
             }}
           >
+          <View style={styles.row}>
             <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
               {mainInfo}
             </Text>
+          {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+          </View>
           </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
             visible={canView}
@@ -86,10 +95,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <View style={styles.row}>
               <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
-            </View>
           </ShimmerPlaceHolder>
         </View>
         <View>
@@ -116,6 +122,7 @@ export const ListItem: React.FC<ListItemProps> = ({
           >
             {extraIsZcoin ? (
               <View style={styles.coinAlignmentStyle}>
+                {!_.isUndefined(amountTag) && <Text style={[styles.extraStyle, extraStyle,styles.totalAmountStyle]}>{amountTag.text}{totalAmount}</Text>}
                 {isWeb() ? (
                   // eslint-disable-next-line jsx-a11y/alt-text
                   <img
@@ -126,7 +133,9 @@ export const ListItem: React.FC<ListItemProps> = ({
                 ) : (
                   <SVGS.ZonoCoin />
                 )}
+                
                 <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+
               </View>
             ) : (
               <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
@@ -173,6 +182,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.opacity60,
     textAlign: 'right',
   },
+  totalAmountStyle:{fontSize: 13,paddingRight:hp(1)},
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity5,
     width: '100%',

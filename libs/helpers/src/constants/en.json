@@ -125,5 +125,6 @@
   "DOWNLOAD_RECEIPT_TEXT":"click below to download receipt",
   "NO_INVOICES_MSG" : "There are no x invoices at the moment",
   "PAYMENT_HISTORY": "Payment History",
-  "MOBILE_PREFIX":"+91"
+  "MOBILE_PREFIX":"+91",
+  "TOTAL_AMOUNT":"Total Amount: "
 }
