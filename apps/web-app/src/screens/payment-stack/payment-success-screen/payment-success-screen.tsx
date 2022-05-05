@@ -47,11 +47,12 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
     COINS = 'COINS',
     CASHBACK = 'CASHBACK',
   }
-  const pubNubResponse = usePubNubService();
+
+  const [pubNubResponse] = usePubNubService();
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
 
   useEffect(() => {
-    if (pubNubResponse && pubNubResponse.data) {
+    if (pubNubResponse && pubNubResponse?.data) {
       if (pubNubResponse.entity === RewardEntity.COINS)
         setRewards((rewards) => ({
           ...rewards,
@@ -63,6 +64,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashback: pubNubResponse.data.amount,
         }));
     }
+    console.warn(pubNubResponse, 'pubNubResponse')
   }, [pubNubResponse]);
 
   return (

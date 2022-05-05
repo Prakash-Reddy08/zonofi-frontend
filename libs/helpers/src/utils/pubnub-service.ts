@@ -1,19 +1,20 @@
-import { getUserData, store } from '@zonofi/store';
-import { usePubNub } from 'pubnub-react';
-import { useState, useEffect } from 'react';
-import { RewardNotification } from '../../../store/src/lib/user-auth/userAuth.interface';
+import { getUserData, store } from "@zonofi/store";
+import { usePubNub } from "pubnub-react";
+import { useState, useEffect } from "react";
+import { RewardNotification } from "../../../store/src/lib/user-auth/userAuth.interface";
 
 export function usePubNubService() {
-  
   const pubNub = usePubNub();
   const user = getUserData(store.getState());
-  const [rewardNotification, setRewardNotification] = useState<RewardNotification>();
+  const [rewardNotification, setRewardNotification] = useState<
+    RewardNotification
+  >();
 
   useEffect(() => {
     const listener = {
       message: (event: any) => {
         setRewardNotification(event.message.pn_gcm.android.data);
-      }
+      },
     };
     // Add the listener to pubNub instance and subscribe to `chat` channel.
     pubNub.addListener(listener);
@@ -26,5 +27,5 @@ export function usePubNubService() {
     };
   }, []);
 
-  return rewardNotification;
+  return [rewardNotification];
 }
