@@ -24,7 +24,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
       message: (
         <Text>
           {Strings.WITH}{' '}
-          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} /> 500{' '}
+          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={14} width={14} /> 500{' '}
           {Strings.COINS_NEAR} 10% {Strings.TRIP}
         </Text>
       ),
@@ -33,7 +33,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
     {
       message: (
         <Text>
-          {Strings.RUPEE_SIGN} 50 {Strings.CASH_BACK}
+          {Strings.RUPEE_SIGN} 30 {Strings.CASH_BACK}
         </Text>
       ),
       progressBar: false,

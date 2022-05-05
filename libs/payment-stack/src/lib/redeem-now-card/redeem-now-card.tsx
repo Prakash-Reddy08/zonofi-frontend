@@ -27,7 +27,7 @@ export interface RedeemNowCardProps {
 export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
   {
     navigateToHomeScreen,
-    coinsReceived
+    coinsReceived,
   }
 ) => {
   return (
