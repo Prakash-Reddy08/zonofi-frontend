@@ -14,6 +14,7 @@ import {
   formatDate,
   currencyFormat,
   getZcoins,
+  isNative,
 } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
@@ -96,7 +97,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           shimmerStyle={[
             styles.headingShimmerStyle,
             {
-              width: shimmerWidthHeading,
+              width: wp(shimmerWidthHeading),
             },
           ]}
         >
@@ -107,7 +108,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           shimmerStyle={[
             styles.dataShimmerStyle,
             {
-              width: shimmerWidthData,
+              width: wp(shimmerWidthData ? shimmerWidthData : 0),
             },
           ]}
         >
@@ -187,7 +188,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     case InvoiceStatusCode.paid:
     case InvoiceStatusCode.partiallyPaid:
       return (
-        <ZCard style={styles.cardStyle}>
+        <ZCard style={[styles.cardStyle, isNative() && { height: hp(85) }]}>
           <View style={styles.companyContainer}>
             <ShimmerPlaceHolder
               visible={canViewVendorInvoiceData}
