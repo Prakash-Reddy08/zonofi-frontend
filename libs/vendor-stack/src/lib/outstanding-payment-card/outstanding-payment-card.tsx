@@ -110,7 +110,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   ) => {
     return (
       <>
-        (
         <ZCard style={styles.cardStyle}>
           <View style={styles.sectionStyle}>
             <View style={styles.columnLeft}>
@@ -172,7 +171,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     case CardVariant.without_overdue:
       return (
         <>
-          (
           <ZCard style={styles.cardStyle}>
             <ShimmerPlaceHolder
               visible={canViewVendorData}
@@ -239,7 +237,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     default:
       return (
         <>
-          (
           <ZCard style={styles.cardStyle}>
             <View style={styles.sectionStyle}>
               <View style={styles.columnLeft}>
