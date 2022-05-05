@@ -52,7 +52,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
 
   useEffect(() => {
     if (pubNubResponse && pubNubResponse.data) {
-      console.error(pubNubResponse.entity);
       if (pubNubResponse.entity === RewardEntity.COINS)
         setRewards((rewards) => ({
           ...rewards,
