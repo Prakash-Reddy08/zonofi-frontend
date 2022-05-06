@@ -38,9 +38,7 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
-  amountTag?: {
-    text: string;
-  };
+  amountTag?:string;
   totalAmount?: string;
 }
 
@@ -130,7 +128,7 @@ export const ListItem: React.FC<ListItemProps> = ({
                       styles.totalAmountStyle,
                     ]}
                   >
-                    {amountTag.text}
+                    {amountTag}
                     {totalAmount}
                   </Text>
                 )}

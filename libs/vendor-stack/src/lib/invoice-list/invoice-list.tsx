@@ -102,17 +102,20 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }
       amountTag={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-        ? getTagTotalAmount(item.invoiceStatus)
-        : undefined
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? Strings.TOTAL_AMOUNT
+            : undefined
+          : undefined
       }
       extraIsZcoin={true}
       totalAmount={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-        ? //TODO: should remove space
-          item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-          ? (roundedCurrencyFormat.format(getAmountByType(item, InvoiceStatus.all)))
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? roundedCurrencyFormat.format(getAmountByType(item))
+            : undefined
           : undefined
-        : undefined
       }
     />
   );
@@ -153,11 +156,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         amountToDisplay = item.invoiceAmount - item.paidAmount;
         break;
       }
-      case InvoiceStatus.all: {
-        amountToDisplay =  item.invoiceAmount
-        break;
-      }
       default: {
+        amountToDisplay = item.invoiceAmount;
         break;
       }
     }
@@ -173,15 +173,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       };
     }
     return tag;
-  };
-  const getTagTotalAmount = (status?: string) => {
-    let amountTag = { text: '' };
-    if (status === InvoiceStatusCode.partiallyPaid) {
-      amountTag = {
-        text: Strings.TOTAL_AMOUNT,
-      };
-    }
-    return amountTag;
   };
   return (
     <ZCard style={styles.cardStyle}>
