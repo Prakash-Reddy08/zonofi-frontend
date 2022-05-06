@@ -28,7 +28,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
-import { InvoiceNoRecordsFoundCard } from '@zonofi/vendor-stack';
+import { InvoiceNoRecordsFoundCard } from '../ invoice-no-records-found-card/ invoice-no-records-found-card';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
@@ -164,48 +164,49 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         canViewTab={viewHeadingTabs}
         canViewNewNotifyTag={canViewNewNotifyTag}
       />
-
-      {info.variant === InvoiceListVariants.invoice_details &&
-      !_.isUndefined(info.data) ? (
-        !_.isEmpty(info.data) ? (
-          <React.Fragment>
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              scrollEnabled={true}
-              data={info.data}
-              renderItem={renderInvoiceItem}
-              keyExtractor={(item) => item.id}
-              initialNumToRender={20}
-              maxToRenderPerBatch={20}
-              keyboardShouldPersistTaps="always"
-              numColumns={1}
-            />
-            {extraLoading && (
-              <ListItem
-                canView={false}
-                amount={'1'}
-                due={''}
-                extra={''}
-                id={''}
-                mainInfo={''}
-                triggerFunction={() => void {}}
+      <View style={styles.listStyle}>
+        {info.variant === InvoiceListVariants.invoice_details &&
+        !_.isUndefined(info.data) ? (
+          !_.isEmpty(info.data) ? (
+            <React.Fragment>
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                scrollEnabled={true}
+                data={info.data}
+                renderItem={renderInvoiceItem}
+                keyExtractor={(item) => item.id}
+                initialNumToRender={20}
+                maxToRenderPerBatch={20}
+                keyboardShouldPersistTaps="always"
+                numColumns={1}
               />
-            )}
-          </React.Fragment>
+              {extraLoading && (
+                <ListItem
+                  canView={false}
+                  amount={'1'}
+                  due={''}
+                  extra={''}
+                  id={''}
+                  mainInfo={''}
+                  triggerFunction={() => void {}}
+                />
+              )}
+            </React.Fragment>
+          ) : (
+            <InvoiceNoRecordsFoundCard type={type} />
+          )
+        ) : info.variant === InvoiceListVariants.by_seller ? (
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderSellerItem}
+            keyExtractor={(item) => item.sellerWorksapce.id}
+          />
         ) : (
-          <InvoiceNoRecordsFoundCard type={type} />
-        )
-      ) : info.variant === InvoiceListVariants.by_seller ? (
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          scrollEnabled={true}
-          data={info.data}
-          renderItem={renderSellerItem}
-          keyExtractor={(item) => item.sellerWorksapce.id}
-        />
-      ) : (
-        <View />
-      )}
+          <View />
+        )}
+      </View>
     </ZCard>
   );
 };
@@ -216,12 +217,13 @@ const styles = StyleSheet.create({
     marginHorizontal: wp('2%'),
     marginTop: hp('3%'),
     paddingVertical: hp('3%'),
-    paddingHorizontal: wp('3%'),
+    paddingHorizontal: wp('1%'),
     marginBottom: hp('15%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
   },
+  listStyle: { paddingHorizontal: wp(5) },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },
   invoiceDateStyle: {
