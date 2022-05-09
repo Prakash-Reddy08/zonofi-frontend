@@ -171,7 +171,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           <InvoicePaymentHistoryItem
             transactionId={item.paymentRefCode}
             paidDate={item.paymenDate}
-            mode={''}
+            mode={item.paymentMode}
             amountPaid={item.amountPaid}
             amountCleared={item.amountCleared}
           />
