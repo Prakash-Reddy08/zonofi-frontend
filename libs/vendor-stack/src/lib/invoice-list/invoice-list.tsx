@@ -28,7 +28,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
-import { InvoiceNoRecordsFoundCard } from '../ invoice-no-records-found-card/ invoice-no-records-found-card';
+import { InvoiceNoRecordsFoundCard } from '@zonofi/vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 export interface InvoiceListProps {
