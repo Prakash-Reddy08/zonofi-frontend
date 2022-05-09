@@ -79,31 +79,31 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
-            <ShimmerPlaceHolder
+            {/* <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.cashBackShimmerStyle}
-            >
+            > */}
               <Text style={styles.cashBackStyle}>
                 {Strings.CLAIM} {Strings.RUPEE_SIGN}
                 {cashBackReceived} {Strings.CLAIMCASH_BACK}
               </Text>
-            </ShimmerPlaceHolder>
-            <ShimmerPlaceHolder
+            {/* </ShimmerPlaceHolder> */}
+            {/* <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.cashBackSubShimmerStyle}
-            ></ShimmerPlaceHolder>
+            ></ShimmerPlaceHolder> */}
           </View>
           <View style={styles.spacingStyle}>
-            <ShimmerPlaceHolder
+            {/* <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.creditShimmerStyle}
-            >
+            > */}
               <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
-            </ShimmerPlaceHolder>
-            <ShimmerPlaceHolder
+            {/* </ShimmerPlaceHolder> */}
+            {/* <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.creditSubShimmerStyle}
-            ></ShimmerPlaceHolder>
+            ></ShimmerPlaceHolder> */}
           </View>
           <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
 
@@ -141,7 +141,8 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
           )}
         </View>
       </View>
-    </ZCard> : null
+    </ZCard> 
+    : null
   );
 };
 
@@ -232,6 +233,7 @@ const styles = StyleSheet.create({
   creditInfoStyle: {
     fontSize: 16,
     alignSelf: 'flex-start',
+    width:wp(50),
     color: colors.text.dark,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
