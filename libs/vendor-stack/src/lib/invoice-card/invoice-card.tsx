@@ -7,15 +7,9 @@ import {
   SvgAsset,
   SVGS,
   Tag,
-  ListItem,
+  LoadingSpinner,
 } from '@zonofi/design-system';
-import {
-  Strings,
-  formatDate,
-  currencyFormat,
-  getZcoins,
-  isNative,
-} from '@zonofi/helpers';
+import { Strings, formatDate, currencyFormat, isNative } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -24,7 +18,6 @@ import {
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import {
   getCustomerInvite,
-  Invoice,
   InvoiceResponse,
   InvoiceStatusCode,
   paymentHistoryDetails,
@@ -33,6 +26,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
+import InvoicePaymentHistoryItem from '../invoice-payment-history-item/invoice-payment-history-item';
 
 /* eslint-disable-next-line */
 export interface InvoiceCardProps {
@@ -57,7 +51,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
 
   useEffect(() => {
     if (invoiceId) {
-      getInvoiceRequest({invoiceId: invoiceId, includePayment : true});
+      getInvoiceRequest({ invoiceId: invoiceId, includePayment: true });
     }
   }, [invoiceId]);
 
@@ -66,7 +60,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
       setInvoiceData(getInvoiceResponse?.data);
       console.warn(invoiceData?.payments);
       setCanViewVendorInvoiceData(true);
-      setCanViewPaymentHistory(true)
+      setCanViewPaymentHistory(true);
     }
   }, [getInvoiceResponse]);
 
@@ -133,26 +127,29 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
               48,
               getTagPaid(invoiceData?.invoiceStatus)
             )}
-            {invoiceData?.invoiceAmount && invoiceElement(
-              Strings.AMOUNT,
-              15,
-              currencyFormat.format(invoiceData?.invoiceAmount),
-              15
-            )}
+            {invoiceData?.invoiceAmount &&
+              invoiceElement(
+                Strings.AMOUNT,
+                15,
+                currencyFormat.format(invoiceData?.invoiceAmount),
+                15
+              )}
           </View>
           <View>
-            {invoiceData?.invoiceDate && invoiceElement(
-              Strings.DATE,
-              12,
-              formatDate(invoiceData?.invoiceDate),
-              23
-            )}
-            {invoiceData?.dueDate && invoiceElement(
-              Strings.DUE_DATE,
-              15,
-              formatDate(invoiceData?.dueDate),
-              20
-            )}
+            {invoiceData?.invoiceDate &&
+              invoiceElement(
+                Strings.DATE,
+                12,
+                formatDate(invoiceData?.invoiceDate),
+                23
+              )}
+            {invoiceData?.dueDate &&
+              invoiceElement(
+                Strings.DUE_DATE,
+                15,
+                formatDate(invoiceData?.dueDate),
+                20
+              )}
           </View>
         </View>
         {!InvoiceStatusCode.paid ||
@@ -169,18 +166,19 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
 
   const invoiceHistoryItem = ({ item }: { item: paymentHistoryDetails }) => {
     return (
-      <ListItem
-        mainInfo={`Transaction ID: ${item.paymentRefCode}`}
-        mainInfoStyle={{ fontSize: 14 }}
-        amount={currencyFormat.format(item.amountPaid)}
-        due={`Paid date: ${formatDate(item.paymenDate)}`}
-        dueStyle={{ color: colors.zonoGrey.color2 }}
-        extra={getZcoins(item.amountPaid)}
-        id={item.id}
-        triggerFunction={() => void {}}
-        canView={canViewPaymentHistory}
-        extraIsZcoin={true}
-      />
+      <>
+        {canViewPaymentHistory ? (
+          <InvoicePaymentHistoryItem
+            transactionId={item.paymentRefCode}
+            paidDate={item.paymenDate}
+            mode={''}
+            amountPaid={item.amountPaid}
+            amountCleared={item.amountCleared}
+          />
+        ) : (
+          <LoadingSpinner />
+        )}
+      </>
     );
   };
 
@@ -204,7 +202,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           <View style={styles.historyHeadingContainer}>
             <Text style={styles.historyHeading}>{Strings.PAYMENT_HISTORY}</Text>
           </View>
-          {/* {!_.isUndefined(paymentHistory?.payments) && ( */}
           <FlatList
             showsVerticalScrollIndicator={false}
             scrollEnabled={true}
@@ -212,7 +209,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             renderItem={invoiceHistoryItem}
             keyExtractor={(item) => item.id}
           />
-          {/* )} */}
         </ZCard>
       );
     default:
