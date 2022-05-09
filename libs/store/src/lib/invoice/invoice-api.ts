@@ -1,4 +1,3 @@
-import { argv } from 'process';
 import { ListInvoices } from '.';
 import { zonoApi } from '../api';
 import {
@@ -63,6 +62,18 @@ export const invoiceApi = zonoApi.injectEndpoints({
         }
       }
     }),
+    getDownloadReciept: builder.query<void,string>({
+      query: (paymentId) => ({
+        url: `invoiceservice/payments/download-receipt`,
+        method: 'GET',
+        params: {paymentId},
+        headers: {
+          'Accept': 'application/pdf',
+          'Content-Type': 'application/pdf',
+        },
+      }),
+      // providesTags: ['Payment'],
+    }),
   }),
   overrideExisting: true,
 });
@@ -75,4 +86,6 @@ export const {
   useGetInvoiceBySellerMutation,
   useGetPartyAccountBookDataByBuyerIdMutation,
   useGetInvoiceDetailsBySellerMutation,
+  useLazyGetDownloadRecieptQuery,
+  useGetDownloadRecieptQuery
 } = invoiceApi;

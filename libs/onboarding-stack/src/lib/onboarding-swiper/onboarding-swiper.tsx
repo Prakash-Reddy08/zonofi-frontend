@@ -5,6 +5,7 @@ import { OnboardingSlideView } from '@zonofi/onboarding-stack';
 import Swiper from 'react-native-swiper/src';
 import { colors } from '@zonofi/design-system';
 
+
 /* eslint-disable-next-line */
 export interface OnboardingSlide {
   headerText: string;
@@ -51,6 +52,7 @@ export const OnboardingSwiper = ({ slides, navigateToLoginScreen }: Props) => {
       activeDotColor="#FFFFFF"
     >
       {renderSlides(slides, navigateToLoginScreen)}
+     
     </Swiper>
   );
 };

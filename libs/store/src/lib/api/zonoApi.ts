@@ -27,10 +27,11 @@ interface RefreshTokenResponse {
 const baseQuery = fetchBaseQuery({
   baseUrl: isWeb()  ? getConfigValue('REQUEST_BASE_URL') : 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    const accessToken = getToken(store.getState());
-    if (accessToken) {
+    // const accessToken = getToken(store.getState());
+    const accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbGllbnRJZCI6ImFiaGF5diIsIndvcmtzcGFjZUlkIjoiZTRiMTcyNjgtYjczNC00NTBmLTgzNzEtNmY4YWY0MzFmMjNmIiwiZXhwIjoxNjE3OTA4ODM4LCJpYXQiOjE2MTU0ODk2Mzl9.5FWhtzhf6jeCM2uw4LZv50zls37ZDMHX7mSKbIuOwx8'
+    // if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
-    }
+    // }
     return headers;
   },
 });
