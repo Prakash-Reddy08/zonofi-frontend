@@ -1,4 +1,3 @@
-export * from './lib/invoice-payment-history-item/invoice-payment-history-item';
 export * from './lib/outstanding-bottom-sheet/outstanding-bottom-sheet';
 export * from './lib/add-vendor-button/add-vendor-button';
 export * from './lib/vendor-info-card/vendor-info-card';
