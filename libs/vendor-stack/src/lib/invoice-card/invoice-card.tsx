@@ -7,9 +7,16 @@ import {
   SvgAsset,
   SVGS,
   Tag,
-  LoadingSpinner,
+  ListItem,
+  ListItemVariant,
 } from '@zonofi/design-system';
-import { Strings, formatDate, currencyFormat, isNative } from '@zonofi/helpers';
+import {
+  Strings,
+  formatDate,
+  currencyFormat,
+  isNative,
+  getZcoins,
+} from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -26,7 +33,6 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
-import InvoicePaymentHistoryItem from '../invoice-payment-history-item/invoice-payment-history-item';
 
 /* eslint-disable-next-line */
 export interface InvoiceCardProps {
@@ -166,19 +172,24 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
 
   const invoiceHistoryItem = ({ item }: { item: paymentHistoryDetails }) => {
     return (
-      <>
-        {canViewPaymentHistory ? (
-          <InvoicePaymentHistoryItem
-            transactionId={item.paymentRefCode}
-            paidDate={item.paymenDate}
-            mode={item.paymentMode}
-            amountPaid={item.amountPaid}
-            amountCleared={item.amountCleared}
-          />
-        ) : (
-          <LoadingSpinner />
-        )}
-      </>
+      <ListItem
+        variant={ListItemVariant.threeRow}
+        mainInfo={`${Strings.TRANSACTION_ID}: ${item.paymentRefCode}`}
+        mainInfoStyle={{ fontSize: 14 }}
+        amount={currencyFormat.format(item.amountPaid)}
+        due={`${Strings.PAID_DATE}: ${formatDate(item.paymenDate)}`}
+        dueStyle={{ color: colors.zonoGrey.color2 }}
+        extra={getZcoins(item.amountPaid)}
+        thirdRowLeft={`${Strings.PAY_MODE}: ${item.paymentMode}`}
+        thirdRowLeftStyle={{ color: colors.zonoGrey.color2 }}
+        thirdRowRight={`${currencyFormat.format(item.amountCleared)} ${
+          Strings.CLEARED
+        }`}
+        id={item.id}
+        triggerFunction={() => void {}}
+        canView={canViewPaymentHistory}
+        extraIsZcoin={true}
+      />
     );
   };
 
