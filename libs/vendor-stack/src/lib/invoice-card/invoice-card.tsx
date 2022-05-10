@@ -181,7 +181,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
         dueStyle={{ color: colors.zonoGrey.color2 }}
         extra={getZcoins(item.amountPaid)}
         thirdRowLeft={`${Strings.PAY_MODE}: ${item.paymentMode}`}
-        thirdRowLeftStyle={{ color: colors.zonoGrey.color2 }}
         thirdRowRight={`${currencyFormat.format(item.amountCleared)} ${
           Strings.CLEARED
         }`}
