@@ -253,13 +253,12 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
     height: 1,
   },
-
   coinAlignmentStyle: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
   row: { flexDirection: 'row' },
-  totalAmountStyle: { fontSize: 13, paddingRight: hp(1) },
+  totalAmountStyle: { fontSize: 13, paddingRight: hp(1) }
 });
 
 export default ListItem;
