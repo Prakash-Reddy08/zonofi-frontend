@@ -132,5 +132,10 @@
   "VIEW_LEDGER":"VIEW LEDGER",
   "HURREY":"Hurrey!",
   "ZONO_MONEY":"Pay from ZONO.Money earn cashbacks and rewards.",
-  "CASH":"Cashback"
+  "CASH":"Cashback",
+  "TRANSACTION_ID": "Transaction ID",
+  "PAID_DATE": "Paid Date",
+  "PAY_MODE":"Payment Mode",
+  "CLEARED":"cleared",
+  "TOTAL_AMOUNT":"Total Amount: "
 }
