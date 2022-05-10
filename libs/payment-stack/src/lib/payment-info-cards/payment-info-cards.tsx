@@ -88,7 +88,8 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     width: wp('90%'),
     borderRadius: 10,
-    marginVertical: hp(5),
+    // marginVertical: hp(5),
+    marginTop:hp(7)
   },
   innerContainer: {
     marginHorizontal: wp('2%'),

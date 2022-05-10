@@ -278,7 +278,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                         {`${getZcoins(
                           partyAccountData?.data?.outStandingBalance
                         )} ${Strings.COINS}`}
-                        {Strings.COINS}
                       </Text>
                     ) : null}
                   </ShimmerPlaceHolder>
