@@ -119,7 +119,7 @@ export const ListItem: React.FC<ListItemProps> = ({
                 width: wp('25%'),
               }}
             >
-              <Text style={[styles.dueStyle, thirdRowLeftStyle]}>
+              <Text style={[styles.thirdLeftStyle, thirdRowLeftStyle]}>
                 {thirdRowLeft}
               </Text>
             </ShimmerPlaceHolder>
@@ -232,6 +232,13 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.zonoWhite.opacity60,
     textAlign: 'right',
+  },
+  thirdLeftStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontSize: 14,
+    color: colors.zonoGrey.color2,
+    paddingRight: wp('2%'),
   },
   thirdRightStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
