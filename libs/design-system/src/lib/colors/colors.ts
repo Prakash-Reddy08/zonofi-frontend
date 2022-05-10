@@ -192,6 +192,7 @@ export const colors = {
   },
   labelColor: {
     grey: '#DBDBDB',
+    grey100: '#202129'
   },
   tickColor: {
     green: '#41A784',

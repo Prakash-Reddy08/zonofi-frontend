@@ -13,6 +13,7 @@ import {
 import { Strings, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
+  CashBackCard,
   DownloadCard,
   PaymentSuccessCard,
   RedeemNowCard,
@@ -47,12 +48,12 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
     COINS = 'COINS',
     CASHBACK = 'CASHBACK',
   }
-  const pubNubResponse = usePubNubService();
+
+  const [pubNubResponse] = usePubNubService();
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
 
   useEffect(() => {
-    if (pubNubResponse && pubNubResponse.data) {
-      console.error(pubNubResponse.entity);
+    if (pubNubResponse && pubNubResponse?.data) {
       if (pubNubResponse.entity === RewardEntity.COINS)
         setRewards((rewards) => ({
           ...rewards,
@@ -64,6 +65,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashback: pubNubResponse.data.amount,
         }));
     }
+    console.warn(pubNubResponse, 'pubNubResponse');
   }, [pubNubResponse]);
 
   return (
@@ -84,33 +86,20 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
             navigateToPaymentScreen();
           }}
           cashBackReceived={rewards?.cashback}
+          navigateToVendorScreen={navigateToVendorScreen}
         />
         <AddBankAccountCard
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
           cashBackReceived={rewards?.cashback}
         />
-        {rewards?.coins > 0 && (
-          <RedeemNowCard
-            navigateToHomeScreen={() => {
-              navigateToHomeScreen();
-            }}
-            coinsReceived={rewards?.coins}
-          />
-        )}
-        <Button
-          text={Strings.EXPLORE_OFFERS}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-          onPress={navigateToVendorScreen}
-          style={{
-            width: wp('85%'),
-            alignItems: 'center',
-            alignContent: 'center',
-            marginTop: hp(1),
+        <CashBackCard
+          cashBackReceived={rewards?.cashback}
+        />
+        <RedeemNowCard
+          navigateToHomeScreen={() => {
+            navigateToHomeScreen();
           }}
+          coinsReceived={rewards?.coins}
         />
         <TripCard />
       </ScrollView>
