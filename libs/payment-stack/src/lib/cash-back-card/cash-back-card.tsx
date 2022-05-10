@@ -13,25 +13,18 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { Button } from '@zonofi/design-system';
-import {
-  BankAccount,
-  getCustomerInvite,
-  store,
-  UPIAccount,
-  useLazyGetBankAccountsQuery,
-} from '@zonofi/store';
+
 
 export interface CashBackCardProps {
   cashBackReceived?: number;
+  navigateToAddBankAccount: () => void;
 }
 
 export const CashBackCard: React.FC<CashBackCardProps> = ({
   cashBackReceived,
+  navigateToAddBankAccount
 }) => {
-  const customerInviteData = getCustomerInvite(store.getState());
-
-  // Display this section only if there are no bankDetails associated
-  return (
+  return cashBackReceived ? (
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
@@ -65,9 +58,23 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
             />
           )}
         </View>
+        <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
+          <Button
+            variant={ButtonVariants.color_filled_action}
+            text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+            onPress={navigateToAddBankAccount}
+            style={styles.addBankAccountButtonStyle}
+            textStyle={{
+              fontSize: 14,
+              fontFamily: fontConfig.default.mulishBold.fontFamily,
+              fontWeight: fontConfig.default.mulishBold.fontWeight,
+              textAlign: 'left',
+            }}
+          />
+        </View>
       </View>
     </ZCard>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({

@@ -87,12 +87,10 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashBackReceived={rewards?.cashback}
           navigateToVendorScreen={navigateToVendorScreen}
         />
-        <AddBankAccountCard
-          navigateToAddBankAccount={navigateToAddBankAccountScreen}
-          cashBackReceived={rewards?.cashback}
-        />
+       
         <CashBackCard
           cashBackReceived={rewards?.cashback}
+          navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
      
         { rewards?.coins && <RedeemNowCard

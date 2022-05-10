@@ -29,7 +29,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
     {
       message: (
         <Text style={styles.textStyle}>
-          {`Earn ${getZcoins(paymentData.amountToPay).toString()} `}
+          {`Earn ${ !isNaN(paymentData.amountToPay) ? getZcoins(paymentData.amountToPay).toString() : 0} `}
           <SvgAsset SVGComponent={SVGS.ZonoCoin} height={14} width={14}/> {' '}
           {Strings.REWARDS_MSG}
         </Text>
