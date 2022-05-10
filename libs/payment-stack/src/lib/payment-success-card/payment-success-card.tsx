@@ -201,7 +201,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             styles.linkPaddingStyle,
           ]}
         >
-          {`${Strings.AMOUNT_PAID_TEXT} ${workSpaceDetails.data?.businessDetails.companyName}`}
+          {`${Strings.AMOUNT_PAID_TEXT}`}
+        <Text style={[styles.receiptStyle,styles.distributorStyle]}>
+          {` ${workSpaceDetails.data?.businessDetails.companyName}`}
+        </Text>
         </Text>
         <Button
           variant={ButtonVariants.color_filled_action}
@@ -209,10 +212,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           onPress={navigateToVendorScreen}
           style={styles.buttonStyle}
           textStyle={{
-            fontSize: 12,
-            color: colors.christmasBrightGreen.color,
-            fontFamily: fontConfig.default.circularStdBold.fontFamily,
-            fontWeight: fontConfig.default.circularStdBold.fontWeight,
+            fontSize: 14,
+            fontFamily: fontConfig.default.mulishBold.fontFamily,
+            fontWeight: fontConfig.default.mulishBold.fontWeight,
+            textAlign: 'left',
           }}
         />
       </ZCard>
@@ -226,7 +229,7 @@ const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardShadowColor.color,
     paddingVertical: hp('3%'),
-    paddingHorizontal: wp('1.5%'),
+    paddingHorizontal: wp('2%'),
     borderRadius: 10,
     paddingBottom: hp('3%'),
   },
@@ -280,6 +283,10 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
   },
+  distributorStyle:{
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+  },
   linkStyle: {
     fontSize: 12,
     color: colors.christmasBrightGreen.color,
@@ -290,11 +297,13 @@ const styles = StyleSheet.create({
     paddingLeft: wp('3'),
   },
   amountPaidTextStyle: {
-    fontSize: 12,
-    width: wp(75),
+    fontSize: 14,
   },
   buttonStyle: {
-    width: wp(26),
+    width: wp(40),
     alignSelf: 'flex-start',
+    backgroundColor:colors.labelColor.grey100,
+    marginLeft:wp(3),
+    marginTop:hp(2)
   },
 });
