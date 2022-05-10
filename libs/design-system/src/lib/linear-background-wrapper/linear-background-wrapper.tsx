@@ -12,20 +12,22 @@ import { isWeb } from '@zonofi/helpers';
 import { StyleProp, View, ViewStyle, Text, StyleSheet } from 'react-native';
 import { fontConfig } from '../fonts/fonts';
 
-
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {
   children: React.ReactChild | React.ReactChild[];
   headerShown?: boolean;
   allowBack?: boolean;
   style?: StyleProp<ViewStyle>;
-  text?: string;
-  icon?: SVGElement;
 }
 
 export const LinearBackgroundWrapper: React.FC<
   LinearBackgroundWrapperProps
-> = ({ children, headerShown = true, allowBack = true, style, text, icon }) => {
+> = ({
+  children,
+  headerShown = true,
+  allowBack = true,
+  style,
+}) => {
   return (
     <LinearGradient
       colors={[
@@ -34,12 +36,6 @@ export const LinearBackgroundWrapper: React.FC<
       ]}
       style={style ? style : { alignItems: 'center', height: hp(100) }}
     >
-
-      <Text style={styles.textStyle}>{text}</Text>
-      <View>
-        {icon}
-      </View>
-
       {isWeb() &&
         !_.isUndefined(headerShown) &&
         headerShown &&
@@ -52,14 +48,4 @@ export const LinearBackgroundWrapper: React.FC<
     </LinearGradient>
   );
 };
-const styles = StyleSheet.create({
-  textStyle: {
-    alignSelf: 'flex-end',
-    color: colors.zonoWhite.color,
-    fontSize: 14,
-    marginTop: hp(5),
-    marginRight: wp(5),
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-  },
-});
+
