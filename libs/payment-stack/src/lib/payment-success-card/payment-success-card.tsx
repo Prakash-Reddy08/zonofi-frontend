@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   buttonStyle: {
-    width: wp(40),
+    width: wp(50),
     alignSelf: 'flex-start',
     backgroundColor:colors.labelColor.grey100,
     marginLeft:wp(3),
