@@ -13,27 +13,33 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { getZcoins, Strings } from '@zonofi/helpers';
+import { useSelector } from 'react-redux';
+import { getPayentDetails } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface PaymentInfoCardsProps {}
 
 export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
+
+  //@ts-ignore
+  const paymentData = useSelector((state) => getPayentDetails(state));
+
   const info = [
     {
       message: (
         <Text style={styles.textStyle}>
-          {Strings.WITH}{' '}
-          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={14} width={14} /> 500{' '}
-          {Strings.COINS_NEAR} 10% {Strings.TRIP}
+          {`Earn ${getZcoins(paymentData.amountToPay).toString()} `}
+          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={14} width={14}/> {' '}
+          {Strings.REWARDS_MSG}
         </Text>
       ),
-      progressBar: true,
+      progressBar: false,
     },
     {
       message: (
         <Text style={styles.textStyle}>
-          {Strings.RUPEE_SIGN} 30 {Strings.CASH_BACK}
+          {Strings.RUPEE_SIGN} 10 {Strings.CASH_BACK}
         </Text>
       ),
       progressBar: false,
