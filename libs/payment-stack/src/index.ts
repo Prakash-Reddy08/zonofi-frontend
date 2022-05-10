@@ -8,3 +8,4 @@ export * from './lib/trip-card/trip-card';
 export * from './lib/paynow-button/paynow-button';
 export * from './lib/upi-options/upi-options';
 export * from './lib/redeem-now-card/redeem-now-card';
+export * from './lib/cash-back-card/cash-back-card'

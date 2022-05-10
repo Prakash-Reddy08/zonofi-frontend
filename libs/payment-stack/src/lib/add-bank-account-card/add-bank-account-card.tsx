@@ -85,7 +85,7 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
             >
               <Text style={styles.cashBackStyle}>
                 {Strings.CLAIM} {Strings.RUPEE_SIGN}
-                {cashBackReceived} {Strings.CLAIMCASH_BACK}
+                {cashBackReceived} {Strings.CASH}
               </Text>
             </ShimmerPlaceHolder>
             <ShimmerPlaceHolder
@@ -141,7 +141,8 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
           )}
         </View>
       </View>
-    </ZCard> : null
+    </ZCard> 
+    : null
   );
 };
 
@@ -223,7 +224,7 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
   },
   cashBackStyle: {
-    fontSize: 24,
+    fontSize: 22,
     alignSelf: 'flex-start',
     color: colors.text.dark,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -232,6 +233,7 @@ const styles = StyleSheet.create({
   creditInfoStyle: {
     fontSize: 16,
     alignSelf: 'flex-start',
+    width:wp(50),
     color: colors.text.dark,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
