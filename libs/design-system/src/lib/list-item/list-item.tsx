@@ -21,16 +21,24 @@ import Tag from '../tag/tag';
 
 /* eslint-disable-next-line */
 
+export enum ListItemVariant {
+  threeRow = 'threeRow',
+}
+
 export interface ListItemProps {
   canView?: boolean;
   mainInfo: string | undefined;
   amount: string;
   due: string | undefined;
   extra: any;
+  thirdRowLeft?: string;
+  thirdRowRight?: string;
   mainInfoStyle?: StyleProp<TextStyle>;
   dueStyle?: StyleProp<TextStyle>;
   amountStyle?: StyleProp<TextStyle>;
   extraStyle?: StyleProp<TextStyle>;
+  thirdRowLeftStyle?: StyleProp<TextStyle>;
+  thirdRowRightStyle?: StyleProp<TextStyle>;
   id: string;
   triggerFunction: (id: string) => void;
   tag?: {
@@ -38,6 +46,9 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
+  amountTag?: string;
+  totalAmount?: string;
+  variant?: 'threeRow';
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -53,7 +64,14 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
+  amountTag,
   extraIsZcoin = false,
+  totalAmount,
+  thirdRowLeft,
+  thirdRowLeftStyle,
+  thirdRowRight,
+  thirdRowRightStyle,
+  variant,
 }) => {
   return (
     <>
@@ -73,9 +91,12 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('15%'),
             }}
           >
-            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
-              {mainInfo}
-            </Text>
+            <View style={styles.row}>
+              <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
+                {mainInfo}
+              </Text>
+              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+            </View>
           </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
             visible={canView}
@@ -86,11 +107,23 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <View style={styles.row}>
-              <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
-            </View>
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
           </ShimmerPlaceHolder>
+          {variant === ListItemVariant.threeRow && (
+            <ShimmerPlaceHolder
+              visible={canView}
+              shimmerStyle={{
+                borderRadius: 10,
+                height: hp('1%'),
+                marginBottom: hp(1),
+                width: wp('25%'),
+              }}
+            >
+              <Text style={[styles.thirdLeftStyle, thirdRowLeftStyle]}>
+                {thirdRowLeft}
+              </Text>
+            </ShimmerPlaceHolder>
+          )}
         </View>
         <View>
           <ShimmerPlaceHolder
@@ -116,6 +149,18 @@ export const ListItem: React.FC<ListItemProps> = ({
           >
             {extraIsZcoin ? (
               <View style={styles.coinAlignmentStyle}>
+                {!_.isUndefined(amountTag) && (
+                  <Text
+                    style={[
+                      styles.extraStyle,
+                      extraStyle,
+                      styles.totalAmountStyle,
+                    ]}
+                  >
+                    {amountTag}
+                    {totalAmount}
+                  </Text>
+                )}
                 {isWeb() ? (
                   // eslint-disable-next-line jsx-a11y/alt-text
                   <img
@@ -132,6 +177,21 @@ export const ListItem: React.FC<ListItemProps> = ({
               <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
             )}
           </ShimmerPlaceHolder>
+          {variant === ListItemVariant.threeRow && (
+            <ShimmerPlaceHolder
+              visible={canView}
+              shimmerStyle={{
+                borderRadius: 10,
+                height: hp('1%'),
+                marginBottom: hp(1),
+                width: wp('25%'),
+              }}
+            >
+              <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
+                {thirdRowRight}
+              </Text>
+            </ShimmerPlaceHolder>
+          )}
         </View>
       </TouchableOpacity>
       <View style={styles.HDivider} />
@@ -173,41 +233,33 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.opacity60,
     textAlign: 'right',
   },
+  thirdLeftStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontSize: 14,
+    color: colors.zonoGrey.color2,
+    paddingRight: wp('2%'),
+  },
+  thirdRightStyle: {
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    fontSize: 14,
+    color: colors.zonoWhite.color,
+    textAlign: 'right',
+  },
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity5,
     width: '100%',
     marginVertical: hp('1%'),
     height: 1,
   },
-  mainInfoshimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: 5,
-    width: wp('15%'),
-  },
-  listShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: 5,
-    width: wp('15%'),
-  },
-  dueShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: 5,
-    width: wp('25%'),
-  },
-  extrahimmerStyle: {
-    borderRadius: 10,
-    height: hp('1%'),
-    marginBottom: 5,
-    width: wp('10%'),
-  },
+
   coinAlignmentStyle: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
-  row: { flexDirection: 'row' }
+  row: { flexDirection: 'row' },
+  totalAmountStyle: { fontSize: 13, paddingRight: hp(1) },
 });
 
 export default ListItem;

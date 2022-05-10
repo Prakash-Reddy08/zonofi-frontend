@@ -13,6 +13,7 @@ import {
   formatDueDays,
   currencyFormat,
   getZcoins,
+  roundedCurrencyFormat,
 } from '@zonofi/helpers';
 import {
   Invoice,
@@ -99,7 +100,23 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? getTagPartiallyPaid(item.invoiceStatus)
           : undefined
       }
+      amountTag={
+        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? Strings.TOTAL_AMOUNT
+            : undefined
+          : undefined
+      }
       extraIsZcoin={true}
+      totalAmount={
+        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? roundedCurrencyFormat.format(getAmountByType(item))
+            : undefined
+          : undefined
+      }
     />
   );
 
@@ -140,6 +157,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         break;
       }
       default: {
+        amountToDisplay = item.invoiceAmount;
         break;
       }
     }
