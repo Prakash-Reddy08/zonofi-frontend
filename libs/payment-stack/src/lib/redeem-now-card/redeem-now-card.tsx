@@ -41,12 +41,13 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       style={styles.cardStyle}
     >
       <View style={styles.coinAlignmentStyle}>
+      <Text style={styles.coinsAddedStyle}>{`${coinsReceived} `}</Text>
         <SvgAsset
           SVGComponent={SVGS.ZonoCoin}
           height={hp(4.5)}
           width={wp(4.5)}
         />
-      <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
+      <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
       </View>
       <Text style={[styles.redeemNowAddedStyle,styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
