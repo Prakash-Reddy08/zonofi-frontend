@@ -22,7 +22,7 @@ import {
 } from '@zonofi/vendor-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
-import { WEBROUTES } from '@zonofi/helpers';
+import { Strings, WEBROUTES } from '@zonofi/helpers';
 import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
@@ -48,7 +48,7 @@ export const VendorScreen: React.FC = () => {
   const custInviteData = getCustomerInvite(store.getState());
 
   return (
-    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ''}>
+    <LinearBackgroundWrapper text={Strings.ZONO_MONEY}allowBack={custInviteData.inviteId === ''}>
       <View style={{ height: hp(90) }}>
         <ScrollView
           contentContainerStyle={{ alignItems: 'center' }}
