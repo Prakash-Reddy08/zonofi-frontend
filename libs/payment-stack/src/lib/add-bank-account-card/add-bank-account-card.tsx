@@ -79,31 +79,31 @@ export const AddBankAccountCard: React.FC<AddBankAccountCardProps> = ({
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
-            {/* <ShimmerPlaceHolder
+            <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.cashBackShimmerStyle}
-            > */}
+            >
               <Text style={styles.cashBackStyle}>
                 {Strings.CLAIM} {Strings.RUPEE_SIGN}
-                {cashBackReceived} {Strings.CLAIMCASH_BACK}
+                {cashBackReceived} {Strings.CASH}
               </Text>
-            {/* </ShimmerPlaceHolder> */}
-            {/* <ShimmerPlaceHolder
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.cashBackSubShimmerStyle}
-            ></ShimmerPlaceHolder> */}
+            ></ShimmerPlaceHolder>
           </View>
           <View style={styles.spacingStyle}>
-            {/* <ShimmerPlaceHolder
+            <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.creditShimmerStyle}
-            > */}
+            >
               <Text style={styles.creditInfoStyle}>{Strings.CREDIT_INFO}</Text>
-            {/* </ShimmerPlaceHolder> */}
-            {/* <ShimmerPlaceHolder
+            </ShimmerPlaceHolder>
+            <ShimmerPlaceHolder
               visible={canViewRewardMessage}
               shimmerStyle={styles.creditSubShimmerStyle}
-            ></ShimmerPlaceHolder> */}
+            ></ShimmerPlaceHolder>
           </View>
           <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
 
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
   },
   cashBackStyle: {
-    fontSize: 24,
+    fontSize: 22,
     alignSelf: 'flex-start',
     color: colors.text.dark,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,

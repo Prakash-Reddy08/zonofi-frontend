@@ -4,7 +4,6 @@ import {
   fontConfig,
   SVGS,
   LoadingComponent,
-  ShimmerPlaceHolder,
   GradientText,
   Button,
   ButtonVariants,
@@ -23,6 +22,7 @@ import {
   store,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _, { isUndefined } from 'lodash';
 /* eslint-disable-next-line */
@@ -48,10 +48,16 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [isProcessing, setIsProcessing] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [
-    getBankAccount,
-    getBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+
+  useEffect(() => {
+    if (customerInviteData.seller?.workspaceId) {
+      getWorkSpaceData(customerInviteData.seller.workspaceId);
+    }
+  }, [customerInviteData.seller?.workspaceId]);
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
 
   useEffect(() => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -76,7 +82,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       }
     }, 5000);
     // after 30 seconds stop polling Payment API if it is not success...
-    setTimeout(function() {
+    setTimeout(function () {
       setIsProcessing(false);
       clearInterval(paymentTimer);
     }, 10000);
@@ -152,10 +158,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              {/* <ShimmerPlaceHolder
-                visible={canViewCards.amountPaid}
-                shimmerStyle={styles.cashShimmerStyle}
-              > */}
               <GradientText
                 text={
                   getPaymentResponse.data &&
@@ -166,9 +168,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
                 size={38}
               >
                 {getPaymentResponse.data &&
-                    currencyFormat.format(getPaymentResponse.data?.amountPaid)}
+                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
               </GradientText>
-              {/* </ShimmerPlaceHolder> */}
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -179,10 +180,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
               )}
             </View>
           </View>
-          {/* <ShimmerPlaceHolder
-            visible={canViewCards.cashBackReceived}
-            shimmerStyle={styles.downloadReceiptShimmerStyle}
-          > */}
           <Text
             onPress={() =>
               Linking.openURL(
@@ -193,12 +190,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           >
             {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}
           </Text>
-          {/* </ShimmerPlaceHolder> */}
         </View>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
-        {/* <View style={styles.distributorTextStyle}> */}
         <Text
           style={[
             styles.receiptStyle,
@@ -206,16 +201,8 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             styles.linkPaddingStyle,
           ]}
         >
-          {Strings.AMOUNT_PAID_TEXT}
+          {`${Strings.AMOUNT_PAID_TEXT} ${workSpaceDetails.data?.businessDetails.companyName}`}
         </Text>
-        {/* <Text
-            onPress={() => {
-              navigateToVendorScreen
-            }}
-            style={styles.linkStyle}
-          >
-            {Strings.VIEW_LEDGER}
-          </Text> */}
         <Button
           variant={ButtonVariants.color_filled_action}
           text={Strings.VIEW_LEDGER}
@@ -228,26 +215,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             fontWeight: fontConfig.default.circularStdBold.fontWeight,
           }}
         />
-        {/* <ShimmerPlaceHolder
-            visible={canViewCards.cashBackReceived}
-            shimmerStyle={styles.cashbackShimmerStyle}
-          >
-            {bankDetails && cashBackReceived ? (
-              <Text style={styles.cashbackstyle}>
-                {`Cashback ${
-                  Strings.RUPEE_SIGN
-                } ${cashBackReceived} credited to your account xxxx${bankDetails?.accountNumber.slice(
-                  -4
-                )}.`}
-              </Text>
-            ) : null}
-          </ShimmerPlaceHolder>
-
-          <ShimmerPlaceHolder
-            visible={canViewCards.cashBackReceived}
-            shimmerStyle={styles.cashbackSubShimmerStyle}
-          ></ShimmerPlaceHolder> */}
-        {/* </View> */}
       </ZCard>
     </View>
   );
@@ -275,7 +242,6 @@ const styles = StyleSheet.create({
     paddingTop: hp('1%'),
   },
   upperStyle: { flexDirection: 'row', paddingLeft: wp('3%') },
-  distributorTextStyle: { paddingLeft: wp('3%') },
   columnLeft: { flexDirection: 'column', width: wp('50%') },
   columnRight: {
     flexDirection: 'column',
@@ -308,25 +274,6 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
   },
-  cashShimmerStyle: {
-    borderRadius: 20,
-    height: hp('5%'),
-    marginBottom: hp(0.5),
-    width: wp('20%'),
-  },
-  customerShimmerStyle: {
-    borderRadius: 20,
-    height: hp('5%'),
-    marginBottom: hp(3),
-    width: wp('60%'),
-  },
-  cashbackstyle: {
-    fontSize: 14,
-    color: colors.zonoWhite.color,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    width: wp(50),
-  },
   receiptStyle: {
     fontSize: 14,
     color: colors.zonoWhite.color,
@@ -339,24 +286,15 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
   },
-  linkPaddingStyle: { paddingLeft: wp('3') },
-  amountPaidTextStyle: { fontSize: 12, width: wp(75) },
-  cashbackShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1.5%'),
-    marginBottom: hp(1),
-    width: wp('60%'),
+  linkPaddingStyle: {
+    paddingLeft: wp('3'),
   },
-  cashbackSubShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1.5%'),
-    width: wp('50%'),
-    marginBottom: hp(1),
+  amountPaidTextStyle: {
+    fontSize: 12,
+    width: wp(75),
   },
-  downloadReceiptShimmerStyle: {
-    borderRadius: 10,
-    height: hp('1.5%'),
-    width: wp('40%'),
+  buttonStyle: {
+    width: wp(26),
+    alignSelf: 'flex-start',
   },
-  buttonStyle: { width: wp(26), alignSelf: 'flex-start' },
 });

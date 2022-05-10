@@ -72,41 +72,19 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
   }, [getBankAccountResponse]);
 
   // Display this section only if there are no bankDetails associated
-  return (
-    canShowAddBankAccountCard ?
+  return canShowAddBankAccountCard ? (
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
-            {/* <ShimmerPlaceHolder
-                visible={canViewRewardMessage}
-                shimmerStyle={styles.cashBackShimmerStyle}
-            > */}
             <Text style={styles.cashBackStyle}>
               {Strings.HURREY} {Strings.RUPEE_SIGN}
               {cashBackReceived} {Strings.CLAIMCASH_BACK}
             </Text>
-            {/* </ShimmerPlaceHolder> */}
-            {/* <ShimmerPlaceHolder
-                visible={canViewRewardMessage}
-                shimmerStyle={styles.cashBackSubShimmerStyle}
-            ></ShimmerPlaceHolder> */}
           </View>
           <View style={styles.spacingStyle}>
-            {/* <ShimmerPlaceHolder
-                visible={canViewRewardMessage}
-                shimmerStyle={styles.creditShimmerStyle}
-            > */}
             <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
-            {/* </ShimmerPlaceHolder> */}
-            {/* <ShimmerPlaceHolder
-                visible={canViewRewardMessage}
-                shimmerStyle={styles.creditSubShimmerStyle}
-            ></ShimmerPlaceHolder> */}
           </View>
-          {/* <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
-              
-            </View> */}
         </View>
         <View style={[styles.columnRight, styles.totImgStyle]}>
           {isWeb() ? (
@@ -128,8 +106,7 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
         </View>
       </View>
     </ZCard>
-    : null
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({
@@ -138,7 +115,7 @@ const styles = StyleSheet.create({
     marginTop: wp('3%'),
     backgroundColor: colors.addbankaccountCard.color,
     paddingHorizontal: wp('1.5%'),
-    paddingTop:hp('2'),
+    paddingTop: hp('2'),
     borderRadius: 10,
   },
   paidTextStyle: {
@@ -184,7 +161,7 @@ const styles = StyleSheet.create({
   columnRight: {
     flexDirection: 'column',
     alignContent: 'flex-end',
-    width:wp(40)
+    width: wp(40),
   },
   totView: { flexDirection: 'row', marginTop: hp(2) },
   textStyle: {

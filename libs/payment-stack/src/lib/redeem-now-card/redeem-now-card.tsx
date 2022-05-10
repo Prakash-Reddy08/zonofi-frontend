@@ -47,7 +47,6 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
           width={wp(4.5)}
         />
       <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
-        {/* <Text style={styles.cashStyle}>{coinsReceived}</Text> */}
       </View>
       <Text style={[styles.redeemNowAddedStyle,styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
@@ -58,7 +57,6 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
-          // text={isWeb() ? Strings.DOWNLOAD_APP:Strings.REDEEM_NOW}
           text={Strings.EXPLORE_OFFERS}
           onPress={isWeb() ? () =>
             Linking.openURL('https://install.appcenter.ms/orgs/zono-tradetech/apps/zonofi/distribution_groups/internal')
@@ -108,11 +106,6 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     paddingHorizontal: wp('2%'),
     borderRadius: 10,
-  },
-  redeemNowButtonTextStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.mulishBold.fontFamily,
-    fontWeight: fontConfig.default.mulishBold.fontWeight,
   },
   coinAlignmentStyle: {
     flexDirection: 'row',
