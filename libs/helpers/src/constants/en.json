@@ -137,5 +137,6 @@
   "PAID_DATE": "Paid Date",
   "PAY_MODE":"Payment Mode",
   "CLEARED":"cleared",
-  "TOTAL_AMOUNT":"Total Amount: "
+  "REWARDS_MSG" : "coins from this payment and unlock exciting rewards and offers."
+
 }
