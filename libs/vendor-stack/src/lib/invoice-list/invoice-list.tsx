@@ -102,17 +102,20 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }
       amountTag={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-        ? getTagTotalAmount(item.invoiceStatus)
-        : undefined
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? Strings.TOTAL_AMOUNT
+            : undefined
+          : undefined
       }
       extraIsZcoin={true}
       totalAmount={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-        ? //TODO: should remove space
-          item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-          ? (roundedCurrencyFormat.format(getAmountByType(item, InvoiceStatus.all)))
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? roundedCurrencyFormat.format(getAmountByType(item))
+            : undefined
           : undefined
-        : undefined
       }
     />
   );
@@ -153,11 +156,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         amountToDisplay = item.invoiceAmount - item.paidAmount;
         break;
       }
-      case InvoiceStatus.all: {
-        amountToDisplay =  item.invoiceAmount
-        break;
-      }
       default: {
+        amountToDisplay = item.invoiceAmount;
         break;
       }
     }
@@ -174,15 +174,6 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
     return tag;
   };
-  const getTagTotalAmount = (status?: string) => {
-    let amountTag = { text: '' };
-    if (status === InvoiceStatusCode.partiallyPaid) {
-      amountTag = {
-        text: Strings.TOTAL_AMOUNT,
-      };
-    }
-    return amountTag;
-  };
   return (
     <ZCard style={styles.cardStyle}>
       <HeadingTabs
@@ -191,48 +182,49 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         canViewTab={viewHeadingTabs}
         canViewNewNotifyTag={canViewNewNotifyTag}
       />
-
-      {info.variant === InvoiceListVariants.invoice_details &&
-      !_.isUndefined(info.data) ? (
-        !_.isEmpty(info.data) ? (
-          <React.Fragment>
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              scrollEnabled={true}
-              data={info.data}
-              renderItem={renderInvoiceItem}
-              keyExtractor={(item) => item.id}
-              initialNumToRender={20}
-              maxToRenderPerBatch={20}
-              keyboardShouldPersistTaps="always"
-              numColumns={1}
-            />
-            {extraLoading && (
-              <ListItem
-                canView={false}
-                amount={'1'}
-                due={''}
-                extra={''}
-                id={''}
-                mainInfo={''}
-                triggerFunction={() => void {}}
+      <View style={styles.listStyle}>
+        {info.variant === InvoiceListVariants.invoice_details &&
+        !_.isUndefined(info.data) ? (
+          !_.isEmpty(info.data) ? (
+            <React.Fragment>
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                scrollEnabled={true}
+                data={info.data}
+                renderItem={renderInvoiceItem}
+                keyExtractor={(item) => item.id}
+                initialNumToRender={20}
+                maxToRenderPerBatch={20}
+                keyboardShouldPersistTaps="always"
+                numColumns={1}
               />
-            )}
-          </React.Fragment>
+              {extraLoading && (
+                <ListItem
+                  canView={false}
+                  amount={'1'}
+                  due={''}
+                  extra={''}
+                  id={''}
+                  mainInfo={''}
+                  triggerFunction={() => void {}}
+                />
+              )}
+            </React.Fragment>
+          ) : (
+            <InvoiceNoRecordsFoundCard type={type} />
+          )
+        ) : info.variant === InvoiceListVariants.by_seller ? (
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderSellerItem}
+            keyExtractor={(item) => item.sellerWorksapce.id}
+          />
         ) : (
-          <InvoiceNoRecordsFoundCard type={type} />
-        )
-      ) : info.variant === InvoiceListVariants.by_seller ? (
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          scrollEnabled={true}
-          data={info.data}
-          renderItem={renderSellerItem}
-          keyExtractor={(item) => item.sellerWorksapce.id}
-        />
-      ) : (
-        <View />
-      )}
+          <View />
+        )}
+      </View>
     </ZCard>
   );
 };
@@ -243,12 +235,13 @@ const styles = StyleSheet.create({
     marginHorizontal: wp('2%'),
     marginTop: hp('3%'),
     paddingVertical: hp('3%'),
-    paddingHorizontal: wp('3%'),
+    paddingHorizontal: wp('1%'),
     marginBottom: hp('15%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
   },
+  listStyle: { paddingHorizontal: wp(5) },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },
   invoiceDateStyle: {

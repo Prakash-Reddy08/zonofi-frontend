@@ -9,6 +9,7 @@ import {
 import {
   PaymentForm,
   PaymentInfoCards,
+  PaymentSuccessCard,
   PayNowButton,
 } from '@zonofi/payment-stack';
 
