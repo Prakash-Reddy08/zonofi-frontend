@@ -129,5 +129,6 @@
   "TRANSACTION_ID": "Transaction ID",
   "PAID_DATE": "Paid Date",
   "PAY_MODE":"Payment Mode",
-  "CLEARED":"cleared"
+  "CLEARED":"cleared",
+  "TOTAL_AMOUNT":"Total Amount: "
 }

@@ -30,7 +30,6 @@ import {
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { PaymentErrorBottomSheetModal } from '@zonofi/payment-stack';
 import { useSelector } from 'react-redux';
 
 /* eslint-disable-next-line */
@@ -298,14 +297,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           })}
         </ZCard>
       </ZCard>
-      <PaymentErrorBottomSheetModal
-        ref={bottomSheetModalRef}
-        onChangeMethodPress={() => {}}
-        onTryAgainPress={() => {
-          _startCheckOut(appPaymentState.mode, appPaymentState.appId);
-        }}
-        snapPoints={['50%']}
-      />
       <LoadingComponent
         isVisible={isVisible}
         text={Strings.PROCESSING_PAYMENT}

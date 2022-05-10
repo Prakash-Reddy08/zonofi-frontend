@@ -90,9 +90,7 @@ export const BankForm: React.FC<BankFormProps> = ({
     if (createBankAccountResponse.isError && createBankAccountResponse.error) {
       setOpenToast(true);
       //@ts-ignore
-      setErrorState({
-        ...errorState,
-        errorMsg: createBankAccountResponse?.error?.data?.message,
+      setErrorState({  ...errorState,  errorMsg: createBankAccountResponse?.error?.data?.message,
       });
     } else if (
       createBankAccountResponse?.isSuccess &&

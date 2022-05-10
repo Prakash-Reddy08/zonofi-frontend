@@ -38,6 +38,8 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
+  amountTag?:string;
+  totalAmount?: string;
 }
 
 export const ListItem: React.FC<ListItemProps> = ({
@@ -53,7 +55,9 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
+  amountTag,
   extraIsZcoin = false,
+  totalAmount,
 }) => {
   return (
     <>
@@ -73,9 +77,12 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('15%'),
             }}
           >
-            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
-              {mainInfo}
-            </Text>
+            <View style={styles.row}>
+              <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
+                {mainInfo}
+              </Text>
+              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+            </View>
           </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
             visible={canView}
@@ -86,10 +93,7 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <View style={styles.row}>
-              <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
-            </View>
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
           </ShimmerPlaceHolder>
         </View>
         <View>
@@ -116,6 +120,18 @@ export const ListItem: React.FC<ListItemProps> = ({
           >
             {extraIsZcoin ? (
               <View style={styles.coinAlignmentStyle}>
+                {!_.isUndefined(amountTag) && (
+                  <Text
+                    style={[
+                      styles.extraStyle,
+                      extraStyle,
+                      styles.totalAmountStyle,
+                    ]}
+                  >
+                    {amountTag}
+                    {totalAmount}
+                  </Text>
+                )}
                 {isWeb() ? (
                   // eslint-disable-next-line jsx-a11y/alt-text
                   <img
@@ -173,6 +189,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.opacity60,
     textAlign: 'right',
   },
+  totalAmountStyle: { fontSize: 13, paddingRight: hp(1) },
   HDivider: {
     backgroundColor: colors.zonoWhite.opacity5,
     width: '100%',
@@ -207,7 +224,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
   },
-  row: { flexDirection: 'row' }
+  row: { flexDirection: 'row' },
 });
 
 export default ListItem;
