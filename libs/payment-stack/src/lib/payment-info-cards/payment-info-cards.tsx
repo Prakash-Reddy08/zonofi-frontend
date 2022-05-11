@@ -23,6 +23,8 @@ import { getPayentDetails } from '@zonofi/store';
 export interface PaymentInfoCardsProps {}
 
 export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
+  //@ts-ignore
+  const paymentData = useSelector((state) => getPayentDetails(state));
   return (
     <ZCard style={styles.outerContainer}>
       <ZCard
@@ -43,7 +45,11 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
             styles.textStyle,
           ]}
         >
-          {Strings.OFFERS_MSG.slice(0, 5)}
+          {`${Strings.OFFERS_MSG.slice(0, 5)}${
+            !isNaN(paymentData.amountToPay)
+              ? getZcoins(paymentData.amountToPay)
+              : 0
+          } `}
           <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
           {Strings.OFFERS_MSG.slice(4)}
         </Text>
