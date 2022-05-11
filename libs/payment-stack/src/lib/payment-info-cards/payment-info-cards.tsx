@@ -18,9 +18,13 @@ import {
 import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
-export interface PaymentInfoCardsProps {}
+export interface PaymentInfoCardsProps {
+  triggerNavigation?: () => void;
+}
 
-export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
+export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
+  triggerNavigation,
+}) => {
   return (
     <ZCard style={styles.outerContainer}>
       <ZCard
@@ -32,6 +36,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
           paddingHorizontal: wp(4),
           paddingVertical: hp(2),
         }}
+        trigger={() => triggerNavigation && triggerNavigation()}
       >
         <Text
           style={[

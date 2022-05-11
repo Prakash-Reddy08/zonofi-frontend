@@ -23,8 +23,8 @@ export const AddBankUPISuccessScreen: React.FC<
   const { width } = useWindowDimensions();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const navigateToHomeScreen = () => {
-    navigate(WEBROUTES.HOME_SCREEN);
+  const navigateToOfferScreen = () => {
+    navigate(WEBROUTES.OFFERS);
   };
   const navigateToVendorScreen = () => {
     navigate(WEBROUTES.VENDOR_SCREEN);
@@ -36,10 +36,9 @@ export const AddBankUPISuccessScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddBankUPISuccessCard />
-        {/* <DownloadCard /> */}
         <RedeemNowCard
-          navigateToHomeScreen={() => {
-            navigateToHomeScreen();
+          triggerNavigation={() => {
+            navigateToOfferScreen();
           }}
         />
         <TripCard />
