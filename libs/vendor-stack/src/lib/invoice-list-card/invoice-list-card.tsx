@@ -187,7 +187,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   const getInvoiceData = (type: string) => {
     const invoiceGroup = invoiceData.find((value) => value.type === type);
-    return invoiceGroup?.invoiceData;
+    return  _.filter(invoiceGroup?.invoiceData, ['inviteId', custInviteData.inviteId]);
   };
 
   const getData = (variant: string) => {

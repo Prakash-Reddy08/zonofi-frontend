@@ -37,6 +37,7 @@ export const ZCard: React.FC<ZCardProps> = ({
   imgStyle,
   imgCardStyle,
   imgMode,
+  trigger,
 }) => {
   return (
     <Card
@@ -47,6 +48,7 @@ export const ZCard: React.FC<ZCardProps> = ({
         style,
       ]}
       mode="outlined"
+      onPress={trigger}
     >
       {variant === ZCardVariant.image ? (
         <ImageBackground

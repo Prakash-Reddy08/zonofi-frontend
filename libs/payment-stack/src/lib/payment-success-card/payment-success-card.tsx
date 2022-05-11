@@ -78,13 +78,15 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     const paymentTimer = setInterval(() => {
       if (isProcessing && paymentId) {
         getPayment(paymentId);
+      }else{
+        setIsProcessing(false);
       }
     }, 5000);
-    // after 30 seconds stop polling Payment API if it is not success...
-    setTimeout(function () {
+    // after 15 seconds stop polling Payment API if it is not success...
+    setTimeout(function() {
       setIsProcessing(false);
       clearInterval(paymentTimer);
-    }, 10000);
+    }, 15000);
   }, []);
 
   useEffect(() => {
@@ -118,9 +120,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      if (
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
-      ) {
+      if ( getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
         setIsProcessing(false);
         setCanViewCards((canViewCards) => ({
           ...canViewCards,
@@ -214,6 +214,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           }}
         />
       </ZCard>
+      <LoadingComponent
+        isVisible={isProcessing}
+        text={Strings.PROCESSING_PAYMENT}
+      />
     </View>
   );
 };
