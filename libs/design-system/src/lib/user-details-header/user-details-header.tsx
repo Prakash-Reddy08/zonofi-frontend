@@ -28,7 +28,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
         <>
           <SvgAsset
             SVGComponent={SVGS.UserLogin}
-            height={hp(2.8)}
+            height={hp(2)}
             width={wp(6)}
           />
           <Text
@@ -37,7 +37,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
               color: colors.termscolor.green,
               fontFamily: fontConfig.default.circularStdMedium.fontFamily,
               fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-              alignSelf: 'center',
+              alignContent: 'flex-start',
               paddingLeft: wp(1),
             }}
           >
@@ -67,11 +67,10 @@ const styles = StyleSheet.create({
   },
 
   rightStyle: {
-    paddingHorizontal: wp('2%'),
-    paddingLeft:hp('1%'),
     paddingVertical: hp('1%'),
     borderRadius: 6,
     flexDirection: 'row',
-    width: wp('30%'),
+    justifyContent: 'flex-end',
+    paddingRight: wp(5),
   },
 });
