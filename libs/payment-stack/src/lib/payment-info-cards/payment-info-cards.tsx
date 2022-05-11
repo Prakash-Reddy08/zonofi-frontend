@@ -15,7 +15,9 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { getZcoins, Strings } from '@zonofi/helpers';
+import { useSelector } from 'react-redux';
+import { getPayentDetails } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface PaymentInfoCardsProps {}

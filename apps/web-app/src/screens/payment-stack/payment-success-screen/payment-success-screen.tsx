@@ -13,8 +13,8 @@ import {
 import { Strings, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
-  CashBackCard,
   DownloadCard,
+  CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
@@ -65,7 +65,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashback: pubNubResponse.data.amount,
         }));
     }
-    console.warn(pubNubResponse, 'pubNubResponse');
   }, [pubNubResponse]);
 
   return (
@@ -88,19 +87,16 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashBackReceived={rewards?.cashback}
           navigateToVendorScreen={navigateToVendorScreen}
         />
-        <AddBankAccountCard
-          navigateToAddBankAccount={navigateToAddBankAccountScreen}
-          cashBackReceived={rewards?.cashback}
-        />
+       
         <CashBackCard
           cashBackReceived={rewards?.cashback}
+          navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
-        <RedeemNowCard
-          navigateToHomeScreen={() => {
-            navigateToHomeScreen();
-          }}
+     
+        { rewards?.coins && <RedeemNowCard
+          navigateToHomeScreen={navigateToHomeScreen}
           coinsReceived={rewards?.coins}
-        />
+        /> }
         <TripCard />
       </ScrollView>
     </LinearGradient>

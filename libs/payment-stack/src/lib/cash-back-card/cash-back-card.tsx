@@ -13,66 +13,18 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { Button } from '@zonofi/design-system';
-import {
-  BankAccount,
-  getCustomerInvite,
-  store,
-  UPIAccount,
-  useLazyGetBankAccountsQuery,
-} from '@zonofi/store';
+
 
 export interface CashBackCardProps {
   cashBackReceived?: number;
+  navigateToAddBankAccount: () => void;
 }
 
 export const CashBackCard: React.FC<CashBackCardProps> = ({
   cashBackReceived,
+  navigateToAddBankAccount
 }) => {
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
-  const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const customerInviteData = getCustomerInvite(store.getState());
-  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] =
-    useState(false);
-  const [canViewRewardMessage, setCanViewRewardMessage] = useState(false);
-  //Yet to be implemented - DOnt have API
-  const [upiDetails, setUPIdetails] = useState<UPIAccount>();
-
-  useEffect(() => {
-    if (bankDetails || upiDetails) {
-      setCanShowAddBankAccountCard(true);
-    }
-  }, [bankDetails, upiDetails]);
-
-  useEffect(() => {
-    if (cashBackReceived && cashBackReceived > 0) {
-      setCanViewRewardMessage(true);
-    }
-  }, [cashBackReceived]);
-
-  useEffect(() => {
-    if (customerInviteData && customerInviteData?.buyer) {
-      getBankAccount({
-        id: customerInviteData?.buyer?.workspaceId,
-        isUsedForCashBack: true,
-      });
-    }
-  }, [customerInviteData]);
-
-  useEffect(() => {
-    if (
-      getBankAccountResponse.isSuccess &&
-      getBankAccountResponse.data &&
-      getBankAccountResponse.data?.statusCode === 200 &&
-      getBankAccountResponse.data?.bankAccounts?.length > 0
-    ) {
-      //considering buyer can have only one account
-      setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
-    }
-  }, [getBankAccountResponse]);
-
-  // Display this section only if there are no bankDetails associated
-  return canShowAddBankAccountCard ? (
+  return cashBackReceived ? (
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
@@ -90,7 +42,8 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
           {isWeb() ? (
             <Image
               source={{
-                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                uri:
+                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
               }}
               style={styles.webBackgroundImage}
             />
@@ -98,11 +51,26 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
             //@ts-ignore
             <Image
               source={{
-                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                uri:
+                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
               }}
               style={styles.backgroundImage}
             />
           )}
+        </View>
+        <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
+          <Button
+            variant={ButtonVariants.color_filled_action}
+            text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+            onPress={navigateToAddBankAccount}
+            style={styles.addBankAccountButtonStyle}
+            textStyle={{
+              fontSize: 14,
+              fontFamily: fontConfig.default.mulishBold.fontFamily,
+              fontWeight: fontConfig.default.mulishBold.fontWeight,
+              textAlign: 'left',
+            }}
+          />
         </View>
       </View>
     </ZCard>
