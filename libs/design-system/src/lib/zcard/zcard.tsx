@@ -1,3 +1,4 @@
+import { isWeb } from '@zonofi/helpers';
 import _ from 'lodash';
 import React, { Fragment } from 'react';
 import {
@@ -50,7 +51,7 @@ export const ZCard: React.FC<ZCardProps> = ({
       mode="outlined"
       onPress={trigger}
     >
-      {variant === ZCardVariant.image ? (
+      {variant === ZCardVariant.image && isWeb() ? (
         <ImageBackground
           source={{ uri: imgSrc }}
           imageStyle={imgStyle}

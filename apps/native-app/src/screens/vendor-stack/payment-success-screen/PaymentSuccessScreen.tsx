@@ -89,7 +89,7 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
-            navigateToHomeScreen={navigateToHomeScreen}
+            triggerNavigation={undefined}
             coinsReceived={rewards?.coins}
           />
         )}
