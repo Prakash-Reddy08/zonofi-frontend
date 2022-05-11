@@ -57,7 +57,8 @@ const styles = StyleSheet.create({
   side: {
     flexDirection: 'row',
     justifyContent: 'center',
-    width: wp('30%'),
+    minWidth: wp('30%'),
+    paddingLeft:wp(3.5)
   },
   titleContainer: { justifyContent: 'center' },
   titleText: {

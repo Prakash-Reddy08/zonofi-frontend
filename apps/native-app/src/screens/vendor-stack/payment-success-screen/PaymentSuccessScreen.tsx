@@ -3,18 +3,22 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
-import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import { ROUTES, Strings, usePubNubService } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
+  CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
 } from '@zonofi/payment-stack';
 
-export const PaymentSuccessScreen: React.FC<
-  VendorStackNavProps<'PaymentSuccessScreen'>
-> = ({ navigation, route }) => {
+export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
+  'PaymentSuccessScreen'
+>> = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
   const navigateToAddBankUPIScreen = () => {
     navigation.navigate(ROUTES.BANKLINKAGESTACK, {
@@ -24,7 +28,19 @@ export const PaymentSuccessScreen: React.FC<
   const navigateToHomeScreen = () => {
     navigation.navigate(ROUTES.HOMESTACK, { screen: ROUTES.HOME_SCREEN });
   };
-
+  const navigateToPaymentScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN,
+    });
+  };
+  const navigateToVendorScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, { screen: ROUTES.VENDOR_SCREEN });
+  };
+  const navigateToAddBankAccountScreen = () => {
+    navigation.navigate(ROUTES.BANKLINKAGESTACK, {
+      screen: ROUTES.ADD_BANK_DETAILS_SCREEN,
+    });
+  };
   enum RewardEntity {
     COINS = 'COINS',
     CASHBACK = 'CASHBACK',
@@ -62,12 +78,15 @@ export const PaymentSuccessScreen: React.FC<
         <PaymentSuccessCard
           paymentId={route.params.orderId}
           cashBackReceived={rewards?.cashback}
+          navigateToPaymentScreen={navigateToPaymentScreen}
+          navigateToVendorScreen={navigateToVendorScreen}
         />
 
-        <AddBankAccountCard
+        <CashBackCard
           cashBackReceived={rewards?.cashback}
-          navigateToAddBankAccount={navigateToAddBankUPIScreen}
+          navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
+
         <Button
           text={Strings.EXPLORE_OFFERS}
           variant={ButtonVariants.gradient_filled_action}
@@ -75,19 +94,17 @@ export const PaymentSuccessScreen: React.FC<
             colors.teritiaryButtonBackgroundColor.firstcolor,
             colors.teritiaryButtonBackgroundColor.secondcolor,
           ]}
-          onPress={() => console.log('Explore More Offers')}
+          onPress={navigateToHomeScreen}
           style={{
             width: wp('85%'),
             alignItems: 'center',
             alignContent: 'center',
-            marginTop:hp(0.6)
+            marginTop: hp(0.6),
           }}
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
-            navigateToHomeScreen={() => {
-              navigateToHomeScreen();
-            }}
+            navigateToHomeScreen={navigateToHomeScreen}
             coinsReceived={rewards?.coins}
           />
         )}

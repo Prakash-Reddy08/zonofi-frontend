@@ -25,6 +25,7 @@ import Offer1 from './pngs/offer1.png';
 import Offer2 from './pngs/offer2.png';
 import Offer3 from './pngs/offer3.png';
 import Offer4 from './pngs/offer4.png';
+import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './pngs/Zcoins.png';
 
 export const SVGS = {
@@ -51,6 +52,7 @@ export const SVGS = {
   DebitedArrowTransaction: DebitedArrowTransaction,
   ErrorSVG: ErrorSVG,
   Share: Share,
+  UserLogin: UserLogin
 };
 
 export const PNGS = {

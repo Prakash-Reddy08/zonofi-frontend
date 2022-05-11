@@ -39,18 +39,16 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = ({
       style={styles.cardStyle}
     >
       <View style={styles.coinAlignmentStyle}>
+      <Text style={styles.coinsAddedStyle}>{`${coinsReceived} `}</Text>
         <SvgAsset
           SVGComponent={SVGS.ZonoCoin}
           height={hp(4.5)}
           width={wp(4.5)}
         />
-        <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
+      <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
       </View>
       <Text style={[styles.redeemNowAddedStyle, styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
-      </Text>
-      <Text style={[styles.redeemNowAddedStyle, styles.redeemStyle]}>
-        {Strings.REDEEM_NOW_MORE}
       </Text>
       <View style={styles.spacingStyle}>
         <Button
@@ -109,7 +107,7 @@ const styles = StyleSheet.create({
   },
   redeemNowAddedStyle: {
     fontSize: 18,
-    alignSelf: 'center',
+    textAlign: 'center',
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
