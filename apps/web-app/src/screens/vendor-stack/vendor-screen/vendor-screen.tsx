@@ -57,7 +57,7 @@ export const VendorScreen: React.FC = () => {
   const custInviteData = getCustomerInvite(store.getState());
 
   return (
-    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ''}>
+    <LinearBackgroundWrapper headerShown={false} allowBack={custInviteData.inviteId === ''}>
       <UserDetailsHeader/>
       <View style={{ height: hp(90) }}>
         <ScrollView
