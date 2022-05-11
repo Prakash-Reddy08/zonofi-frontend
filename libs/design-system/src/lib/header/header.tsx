@@ -46,7 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
           {title && title.toLocaleUpperCase()}
         </Text>
       </View>
-      <TouchableOpacity style={[styles.side,styles.paddingAlignment]}>{headerRight}</TouchableOpacity>
+      <TouchableOpacity style={styles.side}>{headerRight}</TouchableOpacity>
     </LinearGradient>
   );
 };
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
     width: wp('55%'),
-    paddingLeft:wp(2)
+    paddingLeft:wp(3.5)
   },
   titleContainer: { justifyContent: 'center' },
   titleText: {
@@ -76,8 +76,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 10,
   },
-  paddingAlignment:{
-    paddingRight:wp(4),
-    width:wp('30%')
-  }
 });

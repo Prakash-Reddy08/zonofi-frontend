@@ -39,10 +39,10 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
               fontWeight: fontConfig.default.circularStdMedium.fontWeight,
               alignSelf: 'center',
               paddingLeft: wp(1),
-            //   paddingHorizontal: wp('1%'),
             }}
           >
-            {Strings.WELCOME}{userName}
+            {Strings.WELCOME}
+            {userName}
           </Text>
         </>
       }
@@ -65,22 +65,13 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     alignSelf: 'center',
   },
-  leftStyle: {
-    paddingHorizontal: wp('1%'),
-  },
+
   rightStyle: {
-    paddingHorizontal: wp('5%'),
-    backgroundColor: colors.zCoinsBackground.color,
+    paddingHorizontal: wp('2%'),
+    paddingLeft:hp('1%'),
     paddingVertical: hp('1%'),
     borderRadius: 6,
     flexDirection: 'row',
-  },
-  welcomeStyle: {
-    fontSize: 14,
-    color: colors.termscolor.green,
-    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    alignSelf: 'center',
-    paddingLeft: wp(1),
+    width: wp('30%'),
   },
 });
