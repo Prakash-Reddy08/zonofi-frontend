@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   redeemNowButtonStyle: {
     backgroundColor: colors.downloadCardColor.buttonColor,
     width: wp('80%'),
-    textAlign: 'center',
+    alignSelf: 'center',
     paddingVertical: hp('2%'),
     paddingHorizontal: wp('2%'),
     borderRadius: 10,
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   },
   redeemNowAddedStyle: {
     fontSize: 18,
-    alignSelf: 'center',
+    textAlign: 'center',
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
