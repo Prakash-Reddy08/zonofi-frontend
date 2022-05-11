@@ -40,22 +40,22 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       end={{ x: 1, y: 1 }}
       style={styles.cardStyle}
     >
-      <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
       <View style={styles.coinAlignmentStyle}>
+      <Text style={styles.coinsAddedStyle}>{`${coinsReceived} `}</Text>
         <SvgAsset
           SVGComponent={SVGS.ZonoCoin}
-          height={hp(7.5)}
-          width={wp(10)}
+          height={hp(4.5)}
+          width={wp(4.5)}
         />
-        <Text style={styles.cashStyle}>{coinsReceived}</Text>
+      <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
       </View>
-      <Text style={styles.redeemNowAddedStyle}>
+      <Text style={[styles.redeemNowAddedStyle,styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
       </Text>
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
-          text={isWeb() ? Strings.DOWNLOAD_APP:Strings.REDEEM_NOW}
+          text={Strings.EXPLORE_OFFERS}
           onPress={isWeb() ? () =>
             Linking.openURL('https://install.appcenter.ms/orgs/zono-tradetech/apps/zonofi/distribution_groups/internal')
           :navigateToHomeScreen}
@@ -100,15 +100,10 @@ const styles = StyleSheet.create({
   redeemNowButtonStyle: {
     backgroundColor: colors.downloadCardColor.buttonColor,
     width: wp('80%'),
-    alignSelf: 'center',
+    textAlign: 'center',
     paddingVertical: hp('2%'),
     paddingHorizontal: wp('2%'),
     borderRadius: 10,
-  },
-  redeemNowButtonTextStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.mulishBold.fontFamily,
-    fontWeight: fontConfig.default.mulishBold.fontWeight,
   },
   coinAlignmentStyle: {
     flexDirection: 'row',
@@ -120,5 +115,10 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    width:wp(70)
   },
+  redeemStyle:{
+    width:wp(40),
+    alignSelf: 'center',
+  }
 });

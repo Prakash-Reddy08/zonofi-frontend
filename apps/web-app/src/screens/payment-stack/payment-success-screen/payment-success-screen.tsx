@@ -14,6 +14,7 @@ import { Strings, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   AddBankAccountCard,
   DownloadCard,
+  CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
@@ -64,7 +65,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashback: pubNubResponse.data.amount,
         }));
     }
-    console.warn(pubNubResponse, 'pubNubResponse')
   }, [pubNubResponse]);
 
   return (
@@ -85,34 +85,18 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
             navigateToPaymentScreen();
           }}
           cashBackReceived={rewards?.cashback}
+          navigateToVendorScreen={navigateToVendorScreen}
         />
-        <AddBankAccountCard
-          navigateToAddBankAccount={navigateToAddBankAccountScreen}
+       
+        <CashBackCard
           cashBackReceived={rewards?.cashback}
+          navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
-        {rewards?.coins > 0 && (
-          <RedeemNowCard
-            navigateToHomeScreen={() => {
-              navigateToHomeScreen();
-            }}
-            coinsReceived={rewards?.coins}
-          />
-        )}
-        <Button
-          text={Strings.EXPLORE_OFFERS}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-          onPress={navigateToVendorScreen}
-          style={{
-            width: wp('85%'),
-            alignItems: 'center',
-            alignContent: 'center',
-            marginTop: hp(1),
-          }}
-        />
+     
+        { rewards?.coins && <RedeemNowCard
+          navigateToHomeScreen={navigateToHomeScreen}
+          coinsReceived={rewards?.coins}
+        /> }
         <TripCard />
       </ScrollView>
     </LinearGradient>

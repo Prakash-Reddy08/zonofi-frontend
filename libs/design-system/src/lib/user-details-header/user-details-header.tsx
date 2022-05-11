@@ -48,7 +48,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
       }
       headerRight={
         <View style={styles.rightStyle}>
-          <Text style={styles.fontStyle}>{Strings.ZONO_MONEY}</Text>
+          <Text style={styles.fontStyle}>{Strings.ZONOMONEY}</Text>
         </View>
       }
     />

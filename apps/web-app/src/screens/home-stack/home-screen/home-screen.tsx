@@ -24,7 +24,6 @@ export const HomeScreen: React.FC = () => {
   };
   return (
     <LinearBackgroundWrapper headerShown={false}>
-      {/* <HomeHeader /> */}
       <UserDetailsHeader/>
       <ScrollView
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
