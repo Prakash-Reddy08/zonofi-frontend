@@ -13,7 +13,12 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { Button } from '@zonofi/design-system';
-
+import {
+  BankAccount,
+  getCustomerInvite,
+  store,
+  useLazyGetBankAccountsQuery,
+} from '@zonofi/store';
 
 export interface CashBackCardProps {
   cashBackReceived?: number;
@@ -22,8 +27,32 @@ export interface CashBackCardProps {
 
 export const CashBackCard: React.FC<CashBackCardProps> = ({
   cashBackReceived,
-  navigateToAddBankAccount
+  navigateToAddBankAccount,
 }) => {
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
+  const [bankDetails, setBankDetails] = useState<BankAccount>();
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(
+    true
+  );
+
+  useEffect(() => {
+    if (bankDetails) {
+      setCanShowAddBankAccountCard(false);
+    }
+  }, [bankDetails]);
+
+  useEffect(() => {
+    if (customerInviteData && customerInviteData?.buyer) {
+      getBankAccount({
+        id: customerInviteData?.buyer?.workspaceId,
+        isUsedForCashBack: true,
+      });
+    }
+  }, [customerInviteData]);
   return cashBackReceived ? (
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
@@ -37,6 +66,22 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
           <View style={styles.spacingStyle}>
             <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
           </View>
+          {canShowAddBankAccountCard ? (
+            <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
+              <Button
+                variant={ButtonVariants.color_filled_action}
+                text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+                onPress={navigateToAddBankAccount}
+                style={styles.addBankAccountButtonStyle}
+                textStyle={{
+                  fontSize: 14,
+                  fontFamily: fontConfig.default.mulishBold.fontFamily,
+                  fontWeight: fontConfig.default.mulishBold.fontWeight,
+                  textAlign: 'left',
+                }}
+              />
+            </View>
+          ) : null}
         </View>
         <View style={[styles.columnRight, styles.totImgStyle]}>
           {isWeb() ? (
@@ -57,20 +102,6 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
               style={styles.backgroundImage}
             />
           )}
-        </View>
-        <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
-          <Button
-            variant={ButtonVariants.color_filled_action}
-            text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
-            onPress={navigateToAddBankAccount}
-            style={styles.addBankAccountButtonStyle}
-            textStyle={{
-              fontSize: 14,
-              fontFamily: fontConfig.default.mulishBold.fontFamily,
-              fontWeight: fontConfig.default.mulishBold.fontWeight,
-              textAlign: 'left',
-            }}
-          />
         </View>
       </View>
     </ZCard>
