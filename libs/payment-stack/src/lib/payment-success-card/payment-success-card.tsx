@@ -146,10 +146,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* <LoadingComponent
-        isVisible={isProcessing}
-        text={'Validating the payment...'}
-      /> */}
       <ZCard style={styles.cardStyle}>
         <Text style={styles.paidTextStyle}>
           {Strings.TRANSFERRED.toLocaleUpperCase()}
