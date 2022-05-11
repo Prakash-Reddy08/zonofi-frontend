@@ -97,7 +97,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           }}
           coinsReceived={rewards?.coins}
         />
-        <TripCard />
       </ScrollView>
     </LinearGradient>
   );
