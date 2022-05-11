@@ -19,8 +19,7 @@ export interface UserDetailsHeaderProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
-  const user = getUserData(store.getState());
-  const userName = getUserData(store.getState()).firstName;
+  const userName = getUserData(store.getState())?.firstName.split(' ')[0];
   const { data } = useGetZonoCoinsQuery();
   return (
     <Header
