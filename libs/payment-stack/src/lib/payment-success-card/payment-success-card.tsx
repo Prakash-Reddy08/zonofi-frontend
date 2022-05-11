@@ -202,11 +202,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         >
           {`${Strings.AMOUNT_PAID_TEXT}`}
         <Text style={[styles.receiptStyle,styles.distributorStyle]}>
-<<<<<<< HEAD
-          {` ${workSpaceDetails.data?.businessDetails.companyName || workSpaceDetails.data?.spaceName}`}
-=======
           {` ${workSpaceDetails.data?.spaceName}`}
->>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
         </Text>
         </Text>
         <Button

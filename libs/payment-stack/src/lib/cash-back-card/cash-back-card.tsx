@@ -10,25 +10,15 @@ import React, { useState, useEffect } from "react";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-<<<<<<< HEAD
-} from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Image } from 'react-native';
-import { Button } from '@zonofi/design-system';
-=======
 } from "react-native-responsive-screen";
 import { View, Text, StyleSheet, Image } from "react-native";
 import { Button } from "@zonofi/design-system";
->>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
 import {
   BankAccount,
   getCustomerInvite,
   store,
   useLazyGetBankAccountsQuery,
-<<<<<<< HEAD
-} from '@zonofi/store';
-=======
 } from "@zonofi/store";
->>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
 
 export interface CashBackCardProps {
   cashBackReceived?: number;
@@ -87,11 +77,7 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
                   fontSize: 14,
                   fontFamily: fontConfig.default.mulishBold.fontFamily,
                   fontWeight: fontConfig.default.mulishBold.fontWeight,
-<<<<<<< HEAD
-                  textAlign: 'left',
-=======
                   textAlign: "left",
->>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
                 }}
               />
             </View>
