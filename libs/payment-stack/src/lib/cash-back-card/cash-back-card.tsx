@@ -4,21 +4,31 @@ import {
   ZCard,
   fontConfig,
   ShimmerPlaceHolder,
-} from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
-import React, { useState, useEffect } from 'react';
+} from "@zonofi/design-system";
+import { isWeb, Strings } from "@zonofi/helpers";
+import React, { useState, useEffect } from "react";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
+<<<<<<< HEAD
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import { Button } from '@zonofi/design-system';
+=======
+} from "react-native-responsive-screen";
+import { View, Text, StyleSheet, Image } from "react-native";
+import { Button } from "@zonofi/design-system";
+>>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
 import {
   BankAccount,
   getCustomerInvite,
   store,
   useLazyGetBankAccountsQuery,
+<<<<<<< HEAD
 } from '@zonofi/store';
+=======
+} from "@zonofi/store";
+>>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
 
 export interface CashBackCardProps {
   cashBackReceived?: number;
@@ -77,7 +87,11 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
                   fontSize: 14,
                   fontFamily: fontConfig.default.mulishBold.fontFamily,
                   fontWeight: fontConfig.default.mulishBold.fontWeight,
+<<<<<<< HEAD
                   textAlign: 'left',
+=======
+                  textAlign: "left",
+>>>>>>> b4a7f4ba90f419bc8917001d4fdeefc467ccd70b
                 }}
               />
             </View>
@@ -88,7 +102,7 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
             <Image
               source={{
                 uri:
-                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                  "https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png",
               }}
               style={styles.webBackgroundImage}
             />
@@ -97,7 +111,7 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
             <Image
               source={{
                 uri:
-                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                  "https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png",
               }}
               style={styles.backgroundImage}
             />
@@ -110,11 +124,11 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
 
 const styles = StyleSheet.create({
   cardStyle: {
-    width: wp('90%'),
-    marginTop: wp('3%'),
+    width: wp("90%"),
+    marginTop: wp("3%"),
     backgroundColor: colors.addbankaccountCard.color,
-    paddingHorizontal: wp('1.5%'),
-    paddingTop: hp('2'),
+    paddingHorizontal: wp("1.5%"),
+    paddingTop: hp("2"),
     borderRadius: 10,
   },
   paidTextStyle: {
@@ -125,71 +139,71 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   spacingStyle: {
-    paddingTop: hp('2%'),
+    paddingTop: hp("2%"),
   },
   addSpacingStyle: {
-    paddingTop: hp('4%'),
+    paddingTop: hp("4%"),
   },
 
   messageStyle: {
     color: colors.zonoWhite.color,
     fontSize: 16,
-    paddingTop: hp('5%'),
+    paddingTop: hp("5%"),
   },
   messageTextStyle: {
     color: colors.zonoWhite.color,
     fontSize: 14,
-    paddingRight: wp('2%'),
-    paddingTop: hp('2%'),
+    paddingRight: wp("2%"),
+    paddingTop: hp("2%"),
   },
   buttonStyle: {
     borderRadius: 8,
   },
   buttonTextStyle: { fontSize: 12 },
   buttonViewStyle: {
-    paddingTop: hp('2%'),
-    alignSelf: 'flex-end',
+    paddingTop: hp("2%"),
+    alignSelf: "flex-end",
   },
-  sectionStyle: { flexDirection: 'row', justifyContent: 'space-between' },
+  sectionStyle: { flexDirection: "row", justifyContent: "space-between" },
   columnLeft: {
-    flexDirection: 'column',
-    width: wp('50%'),
-    paddingLeft: wp('3%'),
-    paddingBottom: hp('2%'),
+    flexDirection: "column",
+    width: wp("50%"),
+    paddingLeft: wp("3%"),
+    paddingBottom: hp("2%"),
   },
   columnRight: {
-    flexDirection: 'column',
-    alignContent: 'flex-end',
+    flexDirection: "column",
+    alignContent: "flex-end",
     width: wp(40),
   },
-  totView: { flexDirection: 'row', marginTop: hp(2) },
+  totView: { flexDirection: "row", marginTop: hp(2) },
   textStyle: {
-    marginTop: wp('3%'),
+    marginTop: wp("3%"),
     flex: 1,
     fontSize: 20,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
-    alignSelf: 'flex-start',
-    paddingBottom: wp('1%'),
+    alignSelf: "flex-start",
+    paddingBottom: wp("1%"),
   },
   HDivider: {
     backgroundColor: colors.darkGreyBorderColor.color,
     borderColor: colors.darkGreyBorderColor.color,
-    width: wp('85%'),
-    marginVertical: hp('0.5%'),
+    width: wp("85%"),
+    marginVertical: hp("0.5%"),
     height: 1,
     borderWidth: 0.5,
-    justifyContent: 'flex-start',
-    paddingLeft: wp('10%'),
+    justifyContent: "flex-start",
+    paddingLeft: wp("10%"),
   },
   DividerPadding: {
-    paddingTop: hp('1.5%'),
-    paddingBottom: hp('1.5%'),
+    paddingTop: hp("1.5%"),
+    paddingBottom: hp("1.5%"),
   },
   cashBackStyle: {
     fontSize: 23,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     color: colors.text.dark,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
@@ -197,7 +211,7 @@ const styles = StyleSheet.create({
   },
   creditInfoStyle: {
     fontSize: 15,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     width: wp(60),
     color: colors.text.dark,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -205,61 +219,61 @@ const styles = StyleSheet.create({
   },
   addBankAccountButtonStyle: {
     backgroundColor: colors.downloadCardColor.buttonColor,
-    width: wp('45'),
-    justifyContent: 'flex-start',
-    paddingVertical: hp('2%'),
-    paddingHorizontal: wp('2%'),
+    width: wp("45"),
+    justifyContent: "flex-start",
+    paddingVertical: hp("2%"),
+    paddingHorizontal: wp("2%"),
     borderRadius: 5,
   },
   addbankaccountButtonTextStyle: {
     fontSize: 14,
     fontFamily: fontConfig.default.mulishBold.fontFamily,
     fontWeight: fontConfig.default.mulishBold.fontWeight,
-    textAlign: 'left',
+    textAlign: "left",
   },
-  totImgStyle: { justifyContent: 'flex-end' },
+  totImgStyle: { justifyContent: "flex-end" },
   backgroundImage: {
-    width: wp('38%'),
-    height: hp('23%'),
-    alignContent: 'flex-end',
-    alignSelf: 'flex-end',
-    flexDirection: 'column',
+    width: wp("38%"),
+    height: hp("23%"),
+    alignContent: "flex-end",
+    alignSelf: "flex-end",
+    flexDirection: "column",
     opacity: 0.1,
   },
   webBackgroundImage: {
-    width: wp('35%'),
-    height: hp('20%'),
-    flexDirection: 'column',
-    alignSelf: 'flex-end',
+    width: wp("35%"),
+    height: hp("20%"),
+    flexDirection: "column",
+    alignSelf: "flex-end",
     opacity: 0.1,
-    marginLeft: wp('3%'),
+    marginLeft: wp("3%"),
   },
   shimmerCardStyle: {
-    width: wp('90%'),
-    height: hp('20%'),
-    marginTop: wp('3%'),
+    width: wp("90%"),
+    height: hp("20%"),
+    marginTop: wp("3%"),
     borderRadius: 10,
   },
   cashBackShimmerStyle: {
     borderRadius: 15,
-    height: hp('3.5%'),
+    height: hp("3.5%"),
     marginBottom: hp(1),
-    width: wp('45%'),
+    width: wp("45%"),
   },
   cashBackSubShimmerStyle: {
     borderRadius: 15,
-    height: hp('3.5%'),
-    width: wp('30%'),
+    height: hp("3.5%"),
+    width: wp("30%"),
   },
   creditShimmerStyle: {
     borderRadius: 10,
-    height: hp('2%'),
+    height: hp("2%"),
     marginBottom: hp(1),
-    width: wp('45%'),
+    width: wp("45%"),
   },
   creditSubShimmerStyle: {
     borderRadius: 10,
-    height: hp('2%'),
-    width: wp('28%'),
+    height: hp("2%"),
+    width: wp("28%"),
   },
 });
