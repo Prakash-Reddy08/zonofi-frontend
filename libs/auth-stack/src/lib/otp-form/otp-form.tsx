@@ -108,7 +108,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.error.data) {
             if (
               //@ts-ignore
-              userData.error.data.error.message.message ===
+              userData.error.data.message ===
               Strings.ACCOUNT_LOCKED_RESPONSE
             ) {
               navigateToOtpLockScreen();

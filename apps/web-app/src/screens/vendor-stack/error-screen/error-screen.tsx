@@ -37,10 +37,6 @@ export const ErrorScreen: React.FC = () => {
       </View>
       <Text style={styles.errorStyle}>{Strings.ERRORSCREEN}</Text>
       <Text style={styles.errorTextStyle}>{Strings.ERRORSCREEN_TEXT}</Text>
-      <Text style={styles.errorTextNextStyle}>
-        {Strings.ERRORSCREEN_TEXT_NEXT}
-      </Text>
-      <Text style={styles.errorTextLastStyle}>{Strings.ERRORSCREEN_LAST}</Text>
       <Button
         text={Strings.GO_BACK}
         variant={ButtonVariants.gradient_filled_action}
@@ -50,6 +46,8 @@ export const ErrorScreen: React.FC = () => {
         ]}
         onPress={() => console.log('Pressed')}
         style={{
+          marginBottom:hp(2),
+          marginTop:hp(10),
           width: wp('90%'),
           alignItems: 'center',
           alignContent: 'center',
@@ -66,6 +64,8 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: colors.zonoWhite.color,
     marginBottom: hp(2),
+    textAlign:'center',
+    width:wp(50)
   },
   errorTextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
@@ -73,6 +73,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.zonoWhite.color,
     paddingLeft: wp(2.7),
+    textAlign:'center',
+    width:wp(83)
   },
   errorTextNextStyle: {
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,

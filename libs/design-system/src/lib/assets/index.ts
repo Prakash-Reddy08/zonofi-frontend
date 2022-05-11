@@ -1,8 +1,6 @@
 import ZonoFiSmallLogo from './svgs/zonofi_small_logo.svg';
 import ZonoFiLogo from './svgs/zono_login.svg';
 import Tick from './svgs/tick.svg';
-import GoaTrip from './pngs/goatrip.png';
-import BackGround from './pngs/background.png';
 import GoaTripWeb from './svgs/goatripweb.svg';
 import CreditCard from './svgs/credit_card.svg';
 import Internet from './svgs/internet.svg';
@@ -18,15 +16,18 @@ import BankAccountIcon from './svgs/bank-account.svg';
 import UserProfileIcon from './svgs/user-profile-icon.svg';
 import LogOutIcon from './svgs/power-off-logout-icon.svg';
 import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg';
-import Headphones from './pngs/headphones.png';
-import ActivityImage1 from './pngs/activity1.png';
-import ActivityImage2 from './pngs/activity2.png';
 import ZonoCoin from './svgs/ZonoCoin.svg';
 import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg';
 import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg';
 import ErrorSVG from './svgs/error.svg';
 import ErrorScreenImage from './svgs/error-image.svg'
 import Share from './svgs/share.svg';
+import Offer1 from './pngs/offer1.png';
+import Offer2 from './pngs/offer2.png';
+import Offer3 from './pngs/offer3.png';
+import Offer4 from './pngs/offer4.png';
+import UserLogin from './svgs/login_user.svg';
+import ZCoinBackground from './pngs/Zcoins.png';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -53,12 +54,13 @@ export const SVGS = {
   ErrorSVG: ErrorSVG,
   ErrorScreenImage: ErrorScreenImage,
   Share: Share,
+  UserLogin: UserLogin
 };
 
 export const PNGS = {
-  GoaTrip: GoaTrip,
-  BackGround: BackGround,
-  Headphones: Headphones,
-  ActivityImage1: ActivityImage1,
-  ActivityImage2: ActivityImage2,
+  Offer1: Offer1,
+  Offer2: Offer2,
+  Offer3: Offer3,
+  Offer4: Offer4,
+  ZCoinBackground: ZCoinBackground,
 };

@@ -47,7 +47,10 @@ export const PaymentForm: React.FC = () => {
   const [value, setValue] = useState('');
 
   const dispatch = useDispatch();
-  const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
+  const [
+    getPartyAccountData,
+    partyAccountData,
+  ] = useGetPatyBookAccountMutation();
 
   useEffect(() => {
     if (
@@ -55,13 +58,16 @@ export const PaymentForm: React.FC = () => {
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
   }, [custInviteData]);
 
-  const [getWorkSpaceData, workSpaceDetails] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getWorkSpaceData,
+    workSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (custInviteData.seller?.workspaceId) {
@@ -94,8 +100,7 @@ export const PaymentForm: React.FC = () => {
           ? [
               {
                 headerText: Strings.TOTAL_DUE,
-                dataValue:
-                  partyAccountData?.data?.outStandingBalance.toString(),
+                dataValue: partyAccountData?.data?.outStandingBalance.toString(),
                 id: Math.random().toString(),
               },
             ]
@@ -107,8 +112,7 @@ export const PaymentForm: React.FC = () => {
               },
               {
                 headerText: Strings.TOTAL_DUE,
-                dataValue:
-                  partyAccountData?.data?.outStandingBalance.toString(),
+                dataValue: partyAccountData?.data?.outStandingBalance.toString(),
                 id: Math.random().toString(),
               },
             ];
@@ -119,8 +123,7 @@ export const PaymentForm: React.FC = () => {
   useEffect(() => {
     if (paymentData) {
       const selectedValue = paymentFormData.find(
-        (x) =>
-          x.dataValue === paymentData?.amountToPay.toString()
+        (x) => x.dataValue === paymentData?.amountToPay.toString()
       );
       if (selectedValue && selectedValue.id) setValue(selectedValue.id);
       else setValue('');

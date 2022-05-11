@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { ErrorVariants, Strings } from '@zonofi/helpers';
+import { ErrorVariants, WEBROUTES } from '@zonofi/helpers';
 import { ToastComponent, LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
@@ -11,12 +11,17 @@ import {
   PaymentInfoCards,
   PayNowButton,
 } from '@zonofi/payment-stack';
+import { useNavigate } from 'react-router-dom';
 
 export const PaymentScreen: React.FC = () => {
   const [errorMsg, setErrorMsg] = useState('');
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
   const [openToast, setOpenToast] = useState(false);
   const [responseStatus, setResponseStatus] = useState('');
+  const navigate = useNavigate();
+  const navigateToOffersScreen = () => {
+    navigate(WEBROUTES.OFFERS);
+  };
 
   return (
     <LinearBackgroundWrapper>
@@ -30,7 +35,7 @@ export const PaymentScreen: React.FC = () => {
       >
         <View style={styles.viewStyle}>
           <PaymentForm />
-          <PaymentInfoCards />
+          <PaymentInfoCards triggerNavigation={navigateToOffersScreen} />
         </View>
         <View style={styles.buttonStyle}>
           <PayNowButton

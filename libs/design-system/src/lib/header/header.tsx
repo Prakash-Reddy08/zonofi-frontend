@@ -40,13 +40,15 @@ export const Header: React.FC<HeaderProps> = ({
         alignItems: 'center',
       }}
     >
-      <TouchableOpacity style={styles.side}>{headerLeft}</TouchableOpacity>
+      <TouchableOpacity style={styles.leftSide}>{headerLeft}</TouchableOpacity>
       <View style={styles.titleContainer}>
         <Text style={styles.titleText}>
           {title && title.toLocaleUpperCase()}
         </Text>
       </View>
-      <TouchableOpacity style={styles.side}>{headerRight}</TouchableOpacity>
+      <TouchableOpacity style={styles.rightSide}>
+        {headerRight}
+      </TouchableOpacity>
     </LinearGradient>
   );
 };
@@ -54,10 +56,17 @@ export const Header: React.FC<HeaderProps> = ({
 export default Header;
 
 const styles = StyleSheet.create({
-  side: {
+  leftSide: {
     flexDirection: 'row',
-    justifyContent: 'center',
-    width: wp('30%'),
+    minWidth: wp('30%'),
+    paddingLeft: wp(3),
+    justifyContent: 'flex-start',
+  },
+  rightSide: {
+    flexDirection: 'row',
+    Width: wp('30%'),
+    justifyContent: 'flex-end',
+    paddingLeft: wp(3.5),
   },
   titleContainer: { justifyContent: 'center' },
   titleText: {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { LinearBackgroundWrapper, UserDetailsHeader } from '@zonofi/design-system';
 import {
   CardVariant,
   InvoiceListCard,
@@ -24,7 +24,7 @@ export const HomeScreen: React.FC = () => {
   };
   return (
     <LinearBackgroundWrapper headerShown={false}>
-      <HomeHeader />
+      <UserDetailsHeader/>
       <ScrollView
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
