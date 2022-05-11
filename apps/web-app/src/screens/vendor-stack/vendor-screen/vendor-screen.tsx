@@ -8,7 +8,13 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 
-import { colors, LoadingComponent } from '@zonofi/design-system';
+import {
+  colors,
+  LoadingComponent,
+  SvgAsset,
+  SVGS,
+  UserDetailsHeader,
+} from '@zonofi/design-system';
 import {
   BackButton,
   Header,
@@ -20,9 +26,12 @@ import {
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
-import { WEBROUTES } from '@zonofi/helpers';
+import { Strings, WEBROUTES } from '@zonofi/helpers';
 import { getCustomerInvite, store } from '@zonofi/store';
 
 export const VendorScreen: React.FC = () => {
@@ -48,7 +57,8 @@ export const VendorScreen: React.FC = () => {
   const custInviteData = getCustomerInvite(store.getState());
 
   return (
-    <LinearBackgroundWrapper allowBack={custInviteData.inviteId === ''}>
+    <LinearBackgroundWrapper headerShown={false} allowBack={custInviteData.inviteId === ''}>
+      <UserDetailsHeader/>
       <View style={{ height: hp(90) }}>
         <ScrollView
           contentContainerStyle={{ alignItems: 'center' }}
