@@ -52,9 +52,6 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       <Text style={[styles.redeemNowAddedStyle,styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
       </Text>
-      <Text style={[styles.redeemNowAddedStyle,styles.redeemStyle]}>
-        {Strings.REDEEM_NOW_MORE}
-      </Text>
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
@@ -114,7 +111,7 @@ const styles = StyleSheet.create({
   },
   redeemNowAddedStyle: {
     fontSize: 18,
-    alignSelf: 'center',
+    textAlign: 'center',
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,

@@ -48,8 +48,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [isProcessing, setIsProcessing] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getWorkSpaceData, workSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
@@ -203,7 +202,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         >
           {`${Strings.AMOUNT_PAID_TEXT}`}
         <Text style={[styles.receiptStyle,styles.distributorStyle]}>
-          {` ${workSpaceDetails.data?.businessDetails.companyName}`}
+          {` ${workSpaceDetails.data?.spaceName}`}
         </Text>
         </Text>
         <Button

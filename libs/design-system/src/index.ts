@@ -28,4 +28,5 @@ export * from './lib/list-item/list-item';
 export * from './lib/options-button/options-button';
 export * from './lib/progress-bar/progress-bar';
 export * from './lib/shimmer-place-holder/shimmer-place-holder';
+export * from './lib/user-details-header/user-details-header'
 // export * from './lib/zbutton/zbutton';
