@@ -20,9 +20,13 @@ import { useSelector } from 'react-redux';
 import { getPayentDetails } from '@zonofi/store';
 
 /* eslint-disable-next-line */
-export interface PaymentInfoCardsProps {}
+export interface PaymentInfoCardsProps {
+  triggerNavigation?: () => void;
+}
+export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
+triggerNavigation
 
-export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
+}) => {
   //@ts-ignore
   const paymentData = useSelector((state) => getPayentDetails(state));
   return (
@@ -36,6 +40,7 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
           paddingHorizontal: wp(4),
           paddingVertical: hp(2),
         }}
+        trigger={() => triggerNavigation && triggerNavigation()}
       >
         <Text
           style={[

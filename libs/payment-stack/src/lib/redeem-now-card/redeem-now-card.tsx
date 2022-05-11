@@ -19,17 +19,15 @@ import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface RedeemNowCardProps {
-  coinsReceived? : number;
-  navigateToHomeScreen: () => void ;
+  coinsReceived?: number;
+  triggerNavigation: () => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
-export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
-  {
-    navigateToHomeScreen,
-    coinsReceived,
-  }
-) => {
+export const RedeemNowCard: React.FC<RedeemNowCardProps> = ({
+  triggerNavigation,
+  coinsReceived,
+}) => {
   return (
     <LinearGradient
       colors={[
@@ -49,16 +47,14 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
         />
       <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
       </View>
-      <Text style={[styles.redeemNowAddedStyle,styles.spacingStyle]}>
+      <Text style={[styles.redeemNowAddedStyle, styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
       </Text>
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
           text={Strings.EXPLORE_OFFERS}
-          onPress={isWeb() ? () =>
-            Linking.openURL('https://install.appcenter.ms/orgs/zono-tradetech/apps/zonofi/distribution_groups/internal')
-          :navigateToHomeScreen}
+          onPress={triggerNavigation}
           style={styles.redeemNowButtonStyle}
           textStyle={{
             fontSize: 14,
@@ -115,10 +111,10 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    width:wp(70)
+    width: wp(70),
   },
-  redeemStyle:{
-    width:wp(40),
+  redeemStyle: {
+    width: wp(40),
     alignSelf: 'center',
-  }
+  },
 });

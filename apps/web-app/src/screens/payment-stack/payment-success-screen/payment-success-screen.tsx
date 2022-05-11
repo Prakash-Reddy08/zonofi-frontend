@@ -36,8 +36,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const navigateToAddBankAccountScreen = () => {
     navigate(WEBROUTES.ADD_BANK_DETAILS_SCREEN);
   };
-  const navigateToHomeScreen = () => {
-    navigate(WEBROUTES.HOME_SCREEN);
+  const navigateToOffersScreen = () => {
+    navigate(WEBROUTES.OFFERS);
   };
   const navigateToVendorScreen = () => {
     navigate(WEBROUTES.VENDOR_SCREEN);
@@ -87,16 +87,16 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashBackReceived={rewards?.cashback}
           navigateToVendorScreen={navigateToVendorScreen}
         />
-       
         <CashBackCard
           cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
-     
-        { rewards?.coins && <RedeemNowCard
-          navigateToHomeScreen={navigateToHomeScreen}
+        <RedeemNowCard
+          triggerNavigation={() => {
+            navigateToOffersScreen();
+          }}
           coinsReceived={rewards?.coins}
-        /> }
+        />
         <TripCard />
       </ScrollView>
     </LinearGradient>
