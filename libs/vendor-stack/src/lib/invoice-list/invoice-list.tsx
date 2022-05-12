@@ -5,7 +5,7 @@ import {
   ZCard,
   ListItem,
 } from '@zonofi/design-system';
-import React from 'react';
+import React, { Fragment } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import {
   Strings,
@@ -21,6 +21,7 @@ import {
   InvoiceStatusCode,
   SellerInvoice,
   updateSellerWorkSpaceIdAndInviteId,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -29,6 +30,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import { InvoiceNoRecordsFoundCard } from '@zonofi/vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
@@ -70,7 +72,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   viewHeadingTabs,
 }) => {
   const dispatch = useDispatch();
-
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -126,8 +129,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       canView={canView}
       mainInfo={item?.sellerWorksapce.spaceName}
       amount={currencyFormat.format(item?.outstandingAmount)}
-      due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
-      extra={formatDueDays(item?.latestDueDate)}
+      due={getSellerLocation(item?.sellerWorksapce.id)}
+      extra={''}
       id={item?.sellerWorksapce.id}
       triggerFunction={(id) => {
         dispatch(
@@ -174,19 +177,24 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
     return tag;
   };
+
+  const getSellerLocation = (id: string) => {
+    getWorkSpaceData(id);
+    return workSpaceDetails.data?.businessDetails?.physicalAddress?.city;
+  };
+
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs
-        headings={headings}
-        switchTabs={changeTabs}
-        canViewTab={viewHeadingTabs}
-        canViewNewNotifyTag={canViewNewNotifyTag}
-      />
-      <View style={styles.listStyle}>
-        {info.variant === InvoiceListVariants.invoice_details &&
-        !_.isUndefined(info.data) ? (
-          !_.isEmpty(info.data) ? (
-            <React.Fragment>
+      {info.variant === InvoiceListVariants.invoice_details ? (
+        <Fragment>
+          <HeadingTabs
+            headings={headings}
+            switchTabs={changeTabs}
+            canViewTab={viewHeadingTabs}
+            canViewNewNotifyTag={canViewNewNotifyTag}
+          />
+          {!_.isUndefined(info.data) && !_.isEmpty(info.data) ? (
+            <View style={styles.listStyle}>
               <FlatList
                 showsVerticalScrollIndicator={false}
                 scrollEnabled={true}
@@ -197,6 +205,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                 maxToRenderPerBatch={20}
                 keyboardShouldPersistTaps="always"
                 numColumns={1}
+                ItemSeparatorComponent={() => <View style={styles.HDivider} />}
               />
               {extraLoading && (
                 <ListItem
@@ -209,22 +218,25 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
                   triggerFunction={() => void {}}
                 />
               )}
-            </React.Fragment>
+            </View>
           ) : (
             <InvoiceNoRecordsFoundCard type={type} />
-          )
-        ) : info.variant === InvoiceListVariants.by_seller ? (
+          )}
+        </Fragment>
+      ) : info.variant === InvoiceListVariants.by_seller ? (
+        <View style={styles.listStyle}>
           <FlatList
             showsVerticalScrollIndicator={false}
             scrollEnabled={true}
             data={info.data}
             renderItem={renderSellerItem}
             keyExtractor={(item) => item.sellerWorksapce.id}
+            ItemSeparatorComponent={() => <View style={styles.HDivider} />}
           />
-        ) : (
-          <View />
-        )}
-      </View>
+        </View>
+      ) : (
+        <View />
+      )}
     </ZCard>
   );
 };
@@ -236,7 +248,6 @@ const styles = StyleSheet.create({
     marginTop: hp('3%'),
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('1%'),
-    marginBottom: hp('15%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),

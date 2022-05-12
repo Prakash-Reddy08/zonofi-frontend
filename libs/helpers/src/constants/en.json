@@ -130,7 +130,7 @@
   "TOTAL_AMOUNT": "Total Amount: ",
   "ZONOMONEY": "zono money",
   "PAYMENT_DETAILS": "YOU ARE PAYING TO",
-  "WELCOME": "Welcome,",
+  "WELCOME": "Welcome, ",
   "AMOUNT_PAID_TEXT": "Amount paid will be settled against the outstanding with",
   "VIEW_LEDGER": "VIEW LEDGER",
   "HURREY": "Hurrey!",
@@ -141,6 +141,7 @@
   "PAY_MODE": "Payment Mode",
   "CLEARED": "cleared",
   "OFFERS_MSG": "Earn coins from this payment and unlock exciting rewards and offers.",
-  "CASHBACK_MSG": "Earn ?10 cashback on successful payment, credited to your bank account."
-
+  "CASHBACK_MSG": "Earn ?10 cashback on successful payment, credited to your bank account.",
+  "HOME_REWARD_MSG": "Unlock and win exciting rewards and cashback",
+  "HOME_PROMO_MSG":"Pay your vendors through zono.money and earn exciting cashbacks and rewards"
 }
