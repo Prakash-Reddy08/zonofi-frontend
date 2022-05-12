@@ -46,6 +46,7 @@ triggerNavigation
           style={[
             {
               fontSize: 18,
+              marginLeft:wp(2.5),
             },
             styles.textStyle,
           ]}
@@ -54,8 +55,8 @@ triggerNavigation
             !isNaN(paymentData.amountToPay)
               ? getZcoins(paymentData.amountToPay)
               : 0
-          } `}
-          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
+            } `}
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
           {Strings.OFFERS_MSG.slice(4)}
         </Text>
       </ZCard>
