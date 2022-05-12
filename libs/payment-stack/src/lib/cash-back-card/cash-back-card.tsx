@@ -17,8 +17,8 @@ import {
   BankAccount,
   getCustomerInvite,
   store,
-  UPIAccount,
   useLazyGetBankAccountsQuery,
+  useLazyGetUPIAccountsQuery
 } from '@zonofi/store';
 
 export interface CashBackCardProps {
@@ -31,15 +31,14 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
   navigateToAddBankAccount,
 }) => {
   const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const [
-    getBankAccount,
-    getBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [getUPIAccount, getUPIAccountResponse] = useLazyGetUPIAccountsQuery();
+
   const customerInviteData = getCustomerInvite(store.getState());
   const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(true);
 
   //Yet to be implemented - DOnt have API
-  const [upiDetails, setUPIdetails] = useState<UPIAccount>();
+  const [upiDetails, setUPIdetails] = useState<BankAccount>();
 
   useEffect(() => {
     if (bankDetails || upiDetails) {
@@ -53,8 +52,12 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
         id: customerInviteData?.buyer?.workspaceId,
         isUsedForCashBack: true,
       });
+      getUPIAccount({
+        id: customerInviteData?.buyer?.workspaceId
+      });
     }
   }, [customerInviteData]);
+  
   useEffect(() => {
     if (
       getBankAccountResponse.isSuccess &&
@@ -66,6 +69,18 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
       setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
     }
   }, [getBankAccountResponse]);
+
+  useEffect(() => {
+    if (
+      getUPIAccountResponse.isSuccess &&
+      getUPIAccountResponse.data &&
+      getUPIAccountResponse.data?.statusCode === 200 &&
+      getUPIAccountResponse.data?.bankAccounts?.length > 0
+    ) {
+      //considering buyer can have only one account
+      setUPIdetails(getUPIAccountResponse?.data?.bankAccounts[0]);
+    }
+  }, [getUPIAccountResponse]);
 
   return (
     <ZCard style={styles.cardStyle}>

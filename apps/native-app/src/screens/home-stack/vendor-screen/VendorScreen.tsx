@@ -32,7 +32,6 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
         <AddVendorButton />
         <OutstandingPaymentCard
           variant={CardVariant.without_button}
-          fromHomeScreen={true}
         />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}

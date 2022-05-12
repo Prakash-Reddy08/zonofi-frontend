@@ -45,9 +45,6 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [getUPIAccount, getUPIAccountResponse] = useLazyGetUPIAccountsQuery();
   const [upiDetails, setUPIDetails] = useState<BankAccount>();
-  const [upiAccount, setUPIAccount] = useState('');
-  const [upiAccountResponse, setUpiAccountResponse] =
-    useState<CreateBankAccountResponse>();
   const [upiId, setUpiID] = useState('');
   const [isValidUpiID, setIsValidUpiID] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -79,16 +76,11 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   }, [getUPIAccountResponse]);
 
   useEffect(() => {
-    if (createUPIAccountResponse.isSuccess && createUPIAccountResponse.data) {
-      setUpiAccountResponse(createUPIAccountResponse.data);
-    }
-  }, [createUPIAccountResponse]);
-
-  useEffect(() => {
     if (createUPIAccountResponse.isError && createUPIAccountResponse.error) {
       setOpenToast(true);
-      // setErrorMsg(createUPIAccountResponse?.error?.data?.message);
       //@ts-ignore
+      setErrorMsg(createUPIAccountResponse?.error?.data?.message);
+      
     } else if (
       createUPIAccountResponse?.isSuccess &&
       createUPIAccountResponse?.data
@@ -129,7 +121,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
             placeholder={Strings.UPI_PLACE_HOLDER}
             labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
             onChangeText={(value) => {
-              setUPIAccount(value);
+              setUpiID(value);
             }}
             onValidate={(isValid) => {
               setIsValidUpiID(isValid);

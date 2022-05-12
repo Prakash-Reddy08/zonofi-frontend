@@ -35,29 +35,33 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
-  fromHomeScreen?: boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
-  fromHomeScreen,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [canViewOutstandingBalance, setCanViewOutstandingBalance] =
-    useState(false);
-  const [getPartyAccountData, partyAccountData] =
-    useGetPatyBookAccountMutation();
-  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
-    useGetPartyAccountBookDataByBuyerIdMutation();
+  const [canViewOutstandingBalance, setCanViewOutstandingBalance] = useState(
+    false
+  );
+  const [
+    getPartyAccountData,
+    partyAccountData,
+  ] = useGetPatyBookAccountMutation();
+  const [
+    getPartyAccountDataByBuyerId,
+    partyAccountDataByBuyerId,
+  ] = useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
+      custInviteData.seller?.workspaceId &&
+      variant !== CardVariant.without_button
     ) {
       getPartyAccountData({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
@@ -67,8 +71,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 
     if (
       custInviteData.buyer?.workspaceId &&
-      variant === CardVariant.without_button &&
-      fromHomeScreen
+      variant === CardVariant.without_button
     ) {
       getPartyAccountDataByBuyerId({
         buyerWorkspaceId: custInviteData.buyer?.workspaceId,
@@ -206,17 +209,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
           </ShimmerPlaceHolder>
         </ZCard>
       );
+    //From Home Screen
     case CardVariant.without_button:
-      if (fromHomeScreen)
-        return renderWithoutButton(
-          partyAccountDataByBuyerId?.data?.outStandingBalance,
-          partyAccountDataByBuyerId?.data?.overDueAmount
-        );
-      else
-        return renderWithoutButton(
-          partyAccountData?.data?.outStandingBalance,
-          partyAccountData?.data?.overDueAmount
-        );
+      return renderWithoutButton(
+        partyAccountDataByBuyerId?.data?.outStandingBalance,
+        partyAccountDataByBuyerId?.data?.overDueAmount
+      );
     default:
       return (
         <ZCard style={styles.cardStyle}>
