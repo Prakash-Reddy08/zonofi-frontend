@@ -46,8 +46,6 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
-  amountTag?: string;
-  totalAmount?: string;
   variant?: 'threeRow';
 }
 
@@ -64,9 +62,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
-  amountTag,
   extraIsZcoin = false,
-  totalAmount,
   thirdRowLeft,
   thirdRowLeftStyle,
   thirdRowRight,
@@ -145,37 +141,7 @@ export const ListItem: React.FC<ListItemProps> = ({
             width: wp('10%'),
             alignSelf: 'flex-end',
           }}
-        >
-          {extraIsZcoin ? (
-            <View style={styles.coinAlignmentStyle}>
-              {!_.isUndefined(amountTag) && (
-                <Text
-                  style={[
-                    styles.extraStyle,
-                    extraStyle,
-                    styles.totalAmountStyle,
-                  ]}
-                >
-                  {amountTag}
-                  {totalAmount}
-                </Text>
-              )}
-              {isWeb() ? (
-                // eslint-disable-next-line jsx-a11y/alt-text
-                <img
-                  src={SVGS.ZonoCoin}
-                  height={16}
-                  style={{ marginRight: wp('0.5') }}
-                />
-              ) : (
-                <SVGS.ZonoCoin />
-              )}
-              <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-            </View>
-          ) : (
-            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-          )}
-        </ShimmerPlaceHolder>
+        ></ShimmerPlaceHolder>
         {variant === ListItemVariant.threeRow && (
           <ShimmerPlaceHolder
             visible={canView}
@@ -186,6 +152,23 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
+            {extraIsZcoin ? (
+              <View style={styles.coinAlignmentStyle}>
+                {isWeb() ? (
+                  // eslint-disable-next-line jsx-a11y/alt-text
+                  <img
+                    src={SVGS.ZonoCoin}
+                    height={16}
+                    style={{ marginRight: wp('0.5') }}
+                  />
+                ) : (
+                  <SVGS.ZonoCoin />
+                )}
+                <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+              </View>
+            ) : (
+              <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
+            )}
             <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
               {thirdRowRight}
             </Text>

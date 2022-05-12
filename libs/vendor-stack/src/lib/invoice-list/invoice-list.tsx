@@ -4,6 +4,7 @@ import {
   HeadingTabs,
   ZCard,
   ListItem,
+  ListItemVariant,
 } from '@zonofi/design-system';
 import React, { Fragment } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
@@ -77,6 +78,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
+      variant={ListItemVariant.threeRow}
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
       amount={currencyFormat.format(getAmountByType(item, type))}
@@ -103,23 +105,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? getTagPartiallyPaid(item.invoiceStatus)
           : undefined
       }
-      amountTag={
+      thirdRowRight={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
           ? //TODO: should remove space
             item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-            ? Strings.TOTAL_AMOUNT
+            ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(getAmountByType(item))}`
             : undefined
           : undefined
       }
+      thirdRowRightStyle={{color:colors.zonoWhite.opacity60}}
       extraIsZcoin={true}
-      totalAmount={
-        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-          ? //TODO: should remove space
-            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-            ? roundedCurrencyFormat.format(getAmountByType(item))
-            : undefined
-          : undefined
-      }
     />
   );
 
