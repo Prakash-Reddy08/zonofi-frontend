@@ -32,22 +32,6 @@ BankAccountLinkageStackNavProps<'AddBankUpiSuccessScreen'>
         <AddBankUPISuccessCard />
         {/* <DownloadCard /> */}
         <RedeemNowCard navigateToHomeScreen={navigateToHomeScreen} />
-        <TripCard />
-        <Button
-          text={Strings.EXPLORE_OFFERS}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-          onPress={() => console.log('Explore More Offers')}
-          style={{
-            width: wp('85%'),
-            alignItems: 'center',
-            alignContent: 'center',
-            marginBottom: hp(2),
-          }}
-        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
