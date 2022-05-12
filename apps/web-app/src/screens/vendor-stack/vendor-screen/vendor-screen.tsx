@@ -6,18 +6,14 @@ import {
   NativeScrollEvent,
 } from 'react-native';
 
-import {
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   InvoiceListCard,
   InvoiceListVariants,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import {
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
 import { getCustomerInvite, store } from '@zonofi/store';
@@ -73,6 +69,7 @@ export const VendorScreen: React.FC = () => {
               navigateToInvoiceScreen(invoiceId)
             }
           />
+          <View style={{ height: hp(10) }} />
         </ScrollView>
       </View>
     </LinearBackgroundWrapper>

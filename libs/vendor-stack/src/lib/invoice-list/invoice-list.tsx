@@ -14,7 +14,6 @@ import {
   currencyFormat,
   getZcoins,
   roundedCurrencyFormat,
-  isNative,
 } from '@zonofi/helpers';
 import {
   Invoice,
@@ -130,14 +129,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       canView={canView}
       mainInfo={item?.sellerWorksapce.spaceName}
       amount={currencyFormat.format(item?.outstandingAmount)}
-      due={
-        isNative()
-          ? item?.latestDueDate
-            ? formatDate(item?.latestDueDate)
-            : ''
-          : getSellerLocation(item?.sellerWorksapce.id)
-      }
-      extra={isNative() ? formatDueDays(item?.latestDueDate) : ''}
+      due={getSellerLocation(item?.sellerWorksapce.id)}
+      extra={''}
       id={item?.sellerWorksapce.id}
       triggerFunction={(id) => {
         dispatch(
@@ -231,26 +224,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           )}
         </Fragment>
       ) : info.variant === InvoiceListVariants.by_seller ? (
-        <Fragment>
-          {isNative() && (
-            <HeadingTabs
-              headings={headings}
-              switchTabs={changeTabs}
-              canViewTab={viewHeadingTabs}
-              canViewNewNotifyTag={canViewNewNotifyTag}
-            />
-          )}
-          <View style={styles.listStyle}>
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              scrollEnabled={true}
-              data={info.data}
-              renderItem={renderSellerItem}
-              keyExtractor={(item) => item.sellerWorksapce.id}
-              ItemSeparatorComponent={() => <View style={styles.HDivider} />}
-            />
-          </View>
-        </Fragment>
+        <View style={styles.listStyle}>
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderSellerItem}
+            keyExtractor={(item) => item.sellerWorksapce.id}
+            ItemSeparatorComponent={() => <View style={styles.HDivider} />}
+          />
+        </View>
       ) : (
         <View />
       )}

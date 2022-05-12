@@ -58,9 +58,9 @@ export const SVGS = {
 };
 
 export const PNGS = {
+  ZCoinBackground: ZCoinBackground,
   Offer1: Offer1,
   Offer2: Offer2,
   Offer3: Offer3,
   Offer4: Offer4,
-  ZCoinBackground: ZCoinBackground,
 };
