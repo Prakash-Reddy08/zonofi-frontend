@@ -91,10 +91,12 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
-        <RedeemNowCard
-          triggerNavigation={navigateToOffersScreen}
-          coinsReceived={rewards?.coins}
-        />
+        {rewards?.coins && (
+          <RedeemNowCard
+            triggerNavigation={navigateToOffersScreen}
+            coinsReceived={rewards?.coins}
+          />
+        )}
       </ScrollView>
     </LinearGradient>
   );
