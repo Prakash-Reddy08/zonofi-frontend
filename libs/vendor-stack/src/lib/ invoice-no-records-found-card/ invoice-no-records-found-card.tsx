@@ -29,7 +29,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    height: hp(100),
+    height: hp(40),
     marginBottom: hp(8),
   },
   invoiceNoRecordsFoundStyle: {
