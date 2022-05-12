@@ -141,37 +141,7 @@ export const ListItem: React.FC<ListItemProps> = ({
             width: wp('10%'),
             alignSelf: 'flex-end',
           }}
-        >
-          {/* {extraIsZcoin ? (
-            <View style={styles.coinAlignmentStyle}> */}
-              {/* {!_.isUndefined(amountTag) && (
-                <Text
-                  style={[
-                    styles.extraStyle,
-                    extraStyle,
-                    styles.totalAmountStyle,
-                  ]}
-                >
-                  {amountTag}
-                  {totalAmount}
-                </Text>
-              )} */}
-              {/* {isWeb() ? (
-                // eslint-disable-next-line jsx-a11y/alt-text
-                <img
-                  src={SVGS.ZonoCoin}
-                  height={16}
-                  style={{ marginRight: wp('0.5') }}
-                />
-              ) : (
-                <SVGS.ZonoCoin />
-              )}
-              <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-            </View>
-          ) : (
-            <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-          )} */}
-        </ShimmerPlaceHolder>
+        ></ShimmerPlaceHolder>
         {variant === ListItemVariant.threeRow && (
           <ShimmerPlaceHolder
             visible={canView}
