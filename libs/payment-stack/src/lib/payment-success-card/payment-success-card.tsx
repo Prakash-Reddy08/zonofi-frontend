@@ -48,15 +48,20 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   const [isProcessing, setIsProcessing] = useState(true);
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getWorkSpaceData,
+    workSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getWorkSpaceData(customerInviteData.seller.workspaceId);
     }
   }, [customerInviteData.seller?.workspaceId]);
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
 
   useEffect(() => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -78,12 +83,12 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     const paymentTimer = setInterval(() => {
       if (isProcessing && paymentId) {
         getPayment(paymentId);
-      }else{
+      } else {
         setIsProcessing(false);
       }
     }, 5000);
     // after 15 seconds stop polling Payment API if it is not success...
-    setTimeout(function() {
+    setTimeout(function () {
       setIsProcessing(false);
       clearInterval(paymentTimer);
     }, 15000);
@@ -120,12 +125,19 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      if ( getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+      if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
+      ) {
         setIsProcessing(false);
         setCanViewCards((canViewCards) => ({
           ...canViewCards,
           amountPaid: true,
         }));
+      } else if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.CANCELLED &&
+        !_.isUndefined(navigateToPaymentScreen)
+      ) {
+        navigateToPaymentScreen();
       } else if (
         getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS &&
         !isProcessing &&
@@ -197,9 +209,9 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           ]}
         >
           {`${Strings.AMOUNT_PAID_TEXT}`}
-        <Text style={[styles.receiptStyle,styles.distributorStyle]}>
-          {` ${workSpaceDetails.data?.spaceName}`}
-        </Text>
+          <Text style={[styles.receiptStyle, styles.distributorStyle]}>
+            {` ${workSpaceDetails.data?.spaceName}`}
+          </Text>
         </Text>
         <Button
           variant={ButtonVariants.color_filled_action}
@@ -282,7 +294,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
   },
-  distributorStyle:{
+  distributorStyle: {
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
   },
@@ -301,8 +313,8 @@ const styles = StyleSheet.create({
   buttonStyle: {
     width: wp(50),
     alignSelf: 'flex-start',
-    backgroundColor:colors.labelColor.grey100,
-    marginLeft:wp(3),
-    marginTop:hp(2)
+    backgroundColor: colors.labelColor.grey100,
+    marginLeft: wp(3),
+    marginTop: hp(2),
   },
 });
