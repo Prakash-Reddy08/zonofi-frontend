@@ -46,8 +46,6 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
-  // amountTag?: string;
-  // totalAmount?: string;
   variant?: 'threeRow';
 }
 
@@ -64,9 +62,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
-  // amountTag,
   extraIsZcoin = false,
-  // totalAmount,
   thirdRowLeft,
   thirdRowLeftStyle,
   thirdRowRight,
