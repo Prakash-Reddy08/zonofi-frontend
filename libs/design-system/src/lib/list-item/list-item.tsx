@@ -46,8 +46,8 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
-  amountTag?: string;
-  totalAmount?: string;
+  // amountTag?: string;
+  // totalAmount?: string;
   variant?: 'threeRow';
 }
 
@@ -64,9 +64,9 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
-  amountTag,
+  // amountTag,
   extraIsZcoin = false,
-  totalAmount,
+  // totalAmount,
   thirdRowLeft,
   thirdRowLeftStyle,
   thirdRowRight,
@@ -74,30 +74,41 @@ export const ListItem: React.FC<ListItemProps> = ({
   variant,
 }) => {
   return (
-    <>
-      <TouchableOpacity
-        onPress={() => {
-          triggerFunction(id);
-        }}
-        style={styles.itemStyle}
-      >
-        <View>
-          <ShimmerPlaceHolder
-            visible={canView}
-            shimmerStyle={{
-              borderRadius: 10,
-              height: hp('1%'),
-              marginBottom: hp(1),
-              width: wp('15%'),
-            }}
-          >
-            <View style={styles.row}>
-              <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
-                {mainInfo}
-              </Text>
-              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
-            </View>
-          </ShimmerPlaceHolder>
+    <TouchableOpacity
+      onPress={() => {
+        triggerFunction(id);
+      }}
+      style={styles.itemStyle}
+    >
+      <View>
+        <ShimmerPlaceHolder
+          visible={canView}
+          shimmerStyle={{
+            borderRadius: 10,
+            height: hp('1%'),
+            marginBottom: hp(1),
+            width: wp('15%'),
+          }}
+        >
+          <View style={styles.row}>
+            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
+              {mainInfo}
+            </Text>
+            {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+          </View>
+        </ShimmerPlaceHolder>
+        <ShimmerPlaceHolder
+          visible={canView}
+          shimmerStyle={{
+            borderRadius: 10,
+            height: hp('1%'),
+            marginBottom: hp(1),
+            width: wp('25%'),
+          }}
+        >
+          <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+        </ShimmerPlaceHolder>
+        {variant === ListItemVariant.threeRow && (
           <ShimmerPlaceHolder
             visible={canView}
             shimmerStyle={{
@@ -107,44 +118,43 @@ export const ListItem: React.FC<ListItemProps> = ({
               width: wp('25%'),
             }}
           >
-            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+            <Text style={[styles.thirdLeftStyle, thirdRowLeftStyle]}>
+              {thirdRowLeft}
+            </Text>
           </ShimmerPlaceHolder>
-          {variant === ListItemVariant.threeRow && (
-            <ShimmerPlaceHolder
-              visible={canView}
-              shimmerStyle={{
-                borderRadius: 10,
-                height: hp('1%'),
-                marginBottom: hp(1),
-                width: wp('25%'),
-              }}
-            >
-              <Text style={[styles.thirdLeftStyle, thirdRowLeftStyle]}>
-                {thirdRowLeft}
-              </Text>
-            </ShimmerPlaceHolder>
-          )}
-        </View>
-        <View>
+        )}
+      </View>
+      <View>
+        <ShimmerPlaceHolder
+          visible={canView}
+          shimmerStyle={{
+            borderRadius: 10,
+            height: hp('1%'),
+            marginBottom: hp(1),
+            width: wp('15%'),
+          }}
+        >
+          <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
+        </ShimmerPlaceHolder>
+        <ShimmerPlaceHolder
+          visible={canView}
+          shimmerStyle={{
+            borderRadius: 10,
+            height: hp('1%'),
+            marginBottom: hp(1),
+            width: wp('10%'),
+            alignSelf: 'flex-end',
+          }}
+        >
+        </ShimmerPlaceHolder>
+        {variant === ListItemVariant.threeRow && (
           <ShimmerPlaceHolder
             visible={canView}
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1%'),
               marginBottom: hp(1),
-              width: wp('15%'),
-            }}
-          >
-            <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
-          </ShimmerPlaceHolder>
-          <ShimmerPlaceHolder
-            visible={canView}
-            shimmerStyle={{
-              borderRadius: 10,
-              height: hp('1%'),
-              marginBottom: hp(1),
-              width: wp('10%'),
-              alignSelf: 'flex-end',
+              width: wp('25%'),
             }}
           >
             {extraIsZcoin ? (
@@ -166,26 +176,13 @@ export const ListItem: React.FC<ListItemProps> = ({
             ) : (
               <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
             )}
+            <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
+              {thirdRowRight}
+            </Text>
           </ShimmerPlaceHolder>
-          {variant === ListItemVariant.threeRow && (
-            <ShimmerPlaceHolder
-              visible={canView}
-              shimmerStyle={{
-                borderRadius: 10,
-                height: hp('1%'),
-                marginBottom: hp(1),
-                width: wp('25%'),
-              }}
-            >
-              <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
-                {thirdRowRight}
-              </Text>
-            </ShimmerPlaceHolder>
-          )}
-        </View>
-      </TouchableOpacity>
-      <View style={styles.HDivider} />
-    </>
+        )}
+      </View>
+    </TouchableOpacity>
   );
 };
 
@@ -236,12 +233,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.zonoWhite.color,
     textAlign: 'right',
-  },
-  HDivider: {
-    backgroundColor: colors.zonoWhite.opacity5,
-    width: '100%',
-    marginVertical: hp('1%'),
-    height: 1,
   },
   coinAlignmentStyle: {
     flexDirection: 'row',
