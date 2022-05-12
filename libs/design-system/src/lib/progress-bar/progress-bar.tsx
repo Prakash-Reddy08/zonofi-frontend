@@ -101,8 +101,8 @@ const styles = StyleSheet.create({
     height: 4,
     marginVertical: 15,
     borderRadius: 14,
-    width: wp(11),
-    alignItems:'center'
+    alignItems:'center',
+    width:wp(7)
   },
 });
 

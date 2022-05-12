@@ -4,6 +4,7 @@ import {
   HeadingTabs,
   ZCard,
   ListItem,
+  ListItemVariant,
 } from '@zonofi/design-system';
 import React from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
@@ -42,15 +43,15 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-    | {
-        variant: InvoiceListVariants.invoice_details;
-        data: Invoice[] | undefined;
-      }
-    | {
-        variant: InvoiceListVariants.by_seller;
-        data: SellerInvoice[] | undefined;
-      }
-    | { variant: string; data: never[] };
+  | {
+    variant: InvoiceListVariants.invoice_details;
+    data: Invoice[] | undefined;
+  }
+  | {
+    variant: InvoiceListVariants.by_seller;
+    data: SellerInvoice[] | undefined;
+  }
+  | { variant: string; data: never[] };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -74,6 +75,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
+      variant={ListItemVariant.threeRow}
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
       amount={currencyFormat.format(getAmountByType(item, type))}
@@ -85,11 +87,11 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={
         type === InvoiceStatus.paid
           ? //TODO: should remove space
-            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+          item.invoiceStatus === InvoiceStatusCode.partiallyPaid
             ? `Due ${formatDate(item?.dueDate)}`
             : item?.paymentDate
-            ? `Paid on ${formatDate(item?.paymentDate)}`
-            : ''
+              ? `Paid on ${formatDate(item?.paymentDate)}`
+              : ''
           : formatDueDays(item?.dueDate)
       }
       extra={getZcoins(getAmountByType(item, type))}
@@ -100,23 +102,16 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? getTagPartiallyPaid(item.invoiceStatus)
           : undefined
       }
-      amountTag={
+      thirdRowRight={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-          ? //TODO: should remove space
-            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-            ? Strings.TOTAL_AMOUNT
-            : undefined
-          : undefined
+        ? //TODO: should remove space
+        item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+        ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(getAmountByType(item))}`
+        : undefined
+        : undefined
       }
+      thirdRowRightStyle={{ color: colors.zonoWhite.opacity60,marginTop:hp(0.8) }}
       extraIsZcoin={true}
-      totalAmount={
-        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-          ? //TODO: should remove space
-            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-            ? roundedCurrencyFormat.format(getAmountByType(item))
-            : undefined
-          : undefined
-      }
     />
   );
 
@@ -184,7 +179,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       />
       <View style={styles.listStyle}>
         {info.variant === InvoiceListVariants.invoice_details &&
-        !_.isUndefined(info.data) ? (
+          !_.isUndefined(info.data) ? (
           !_.isEmpty(info.data) ? (
             <React.Fragment>
               <FlatList
