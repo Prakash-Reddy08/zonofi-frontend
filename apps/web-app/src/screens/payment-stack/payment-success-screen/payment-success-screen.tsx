@@ -18,6 +18,7 @@ import {
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
+  VacationCard,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -95,6 +96,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           triggerNavigation={navigateToOffersScreen}
           coinsReceived={rewards?.coins}
         />
+        <VacationCard/>
       </ScrollView>
     </LinearGradient>
   );

@@ -46,8 +46,6 @@ export interface ListItemProps {
     text: string;
   };
   extraIsZcoin?: boolean;
-  amountTag?: string;
-  totalAmount?: string;
   variant?: 'threeRow';
 }
 
@@ -64,9 +62,7 @@ export const ListItem: React.FC<ListItemProps> = ({
   id,
   triggerFunction,
   tag,
-  amountTag,
   extraIsZcoin = false,
-  totalAmount,
   thirdRowLeft,
   thirdRowLeftStyle,
   thirdRowRight,
@@ -149,18 +145,6 @@ export const ListItem: React.FC<ListItemProps> = ({
           >
             {extraIsZcoin ? (
               <View style={styles.coinAlignmentStyle}>
-                {!_.isUndefined(amountTag) && (
-                  <Text
-                    style={[
-                      styles.extraStyle,
-                      extraStyle,
-                      styles.totalAmountStyle,
-                    ]}
-                  >
-                    {amountTag}
-                    {totalAmount}
-                  </Text>
-                )}
                 {isWeb() ? (
                   // eslint-disable-next-line jsx-a11y/alt-text
                   <img
