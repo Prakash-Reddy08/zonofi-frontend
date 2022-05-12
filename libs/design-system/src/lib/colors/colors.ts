@@ -239,4 +239,8 @@ export const colors = {
     firstColor: '#FF8787',
     secondColor: '#9A71C3',
   },
+  promoCardColors: {
+    firstColor: '#6AE5BB',
+    secondColor: '#8645D8',
+  },
 };

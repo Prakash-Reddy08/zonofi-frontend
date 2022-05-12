@@ -177,26 +177,20 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               visible={canViewVendorData}
               shimmerStyle={styles.cashShimmerStyle}
             >
-              <GradientText
-                text={currencyFormat.format(
-                  Number(partyAccountData?.data?.outStandingBalance.toString())
+              <Text style={styles.outstandingBalanceStyle}>
+                {currencyFormat.format(
+                  Number(partyAccountData?.data?.outStandingBalance)
                 )}
-              />
+              </Text>
             </ShimmerPlaceHolder>
           </View>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.daysTextShimmerStyle}
-          >
-            <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
-          </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
             visible={canViewVendorData}
             shimmerStyle={styles.textlineShimmerStyle}
           >
             {partyAccountData?.data?.outStandingBalance && (
               <Text style={styles.messageStyle}>
-                {Strings.UNLOCK}{' '}
+                {`${Strings.HOME_REWARD_MSG.slice(0, 6)} `}
                 <View style={styles.coinAlignmentStyle}>
                   <SvgAsset
                     SVGComponent={SVGS.ZonoCoin}
@@ -204,9 +198,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     width={16}
                   />
                 </View>{' '}
-                {`${getZcoins(partyAccountData?.data?.outStandingBalance)} ${
-                  Strings.COINS
-                }`}
+                {`${getZcoins(
+                  partyAccountData?.data?.outStandingBalance
+                )} ${Strings.HOME_REWARD_MSG.slice(7)}`}
               </Text>
             )}
           </ShimmerPlaceHolder>

@@ -128,9 +128,9 @@
   "PAYMENT_HISTORY": "Payment History",
   "MOBILE_PREFIX": "+91",
   "TOTAL_AMOUNT": "Total Amount: ",
-  "ZONOMONEY": "ZONO Money",
+  "ZONOMONEY": "zono money",
   "PAYMENT_DETAILS": "YOU ARE PAYING TO",
-  "WELCOME": "Welcome,",
+  "WELCOME": "Welcome, ",
   "AMOUNT_PAID_TEXT": "Amount paid will be settled against the outstanding with",
   "VIEW_LEDGER": "VIEW LEDGER",
   "HURREY": "Hurrey!",
@@ -142,6 +142,7 @@
   "CLEARED": "cleared",
   "OFFERS_MSG": "Earn coins from this payment and unlock exciting rewards and offers.",
   "CASHBACK_MSG": "Earn ?10 cashback on successful payment, credited to your bank account.",
-  "VACATION_MSG":"Win a trip to Goa!!!"
-
+  "VACATION_MSG":"Win a trip to Goa!!!",
+  "HOME_REWARD_MSG": "Unlock and win exciting rewards and cashback",
+  "HOME_PROMO_MSG":"Pay your vendors through zono.money and earn exciting cashbacks and rewards"
 }
