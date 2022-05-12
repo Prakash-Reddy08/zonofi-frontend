@@ -81,9 +81,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       >
         <PaymentSuccessCard
           paymentId={order_id}
-          navigateToPaymentScreen={() => {
-            navigateToPaymentScreen();
-          }}
+          navigateToPaymentScreen={navigateToPaymentScreen}
           cashBackReceived={rewards?.cashback}
           navigateToVendorScreen={navigateToVendorScreen}
         />

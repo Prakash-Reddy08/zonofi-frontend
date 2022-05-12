@@ -45,7 +45,8 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
     COINS = 'COINS',
     CASHBACK = 'CASHBACK',
   }
-  const pubNubResponse = usePubNubService();
+  const [pubNubResponse] = usePubNubService();
+  console.warn(pubNubResponse, 'pubNubResponse')
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
 
   useEffect(() => {
@@ -85,22 +86,6 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
         <CashBackCard
           cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
-        />
-
-        <Button
-          text={Strings.EXPLORE_OFFERS}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-          onPress={navigateToHomeScreen}
-          style={{
-            width: wp('85%'),
-            alignItems: 'center',
-            alignContent: 'center',
-            marginTop: hp(0.6),
-          }}
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
