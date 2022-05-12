@@ -38,12 +38,6 @@ export interface BankAccount {
   upiId: string
 }
 
-//Expected Model - can be changed
-export interface UPIAccount {
-  id: string
-  name : string
-  upiId: string
-}
 
 export interface CreateUpiAccountRequest {
   workspaceId: string;
