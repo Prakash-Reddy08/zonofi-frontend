@@ -31,11 +31,16 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
   navigateToAddBankAccount,
 }) => {
   const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
   const [getUPIAccount, getUPIAccountResponse] = useLazyGetUPIAccountsQuery();
 
   const customerInviteData = getCustomerInvite(store.getState());
-  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(true);
+  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(
+    true
+  );
 
   //Yet to be implemented - DOnt have API
   const [upiDetails, setUPIdetails] = useState<BankAccount>();
@@ -53,11 +58,11 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
         isUsedForCashBack: true,
       });
       getUPIAccount({
-        id: customerInviteData?.buyer?.workspaceId
+        id: customerInviteData?.buyer?.workspaceId,
       });
     }
   }, [customerInviteData]);
-  
+
   useEffect(() => {
     if (
       getBankAccountResponse.isSuccess &&
@@ -82,63 +87,61 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
     }
   }, [getUPIAccountResponse]);
 
-  return (
+  return cashBackReceived || canShowAddBankAccountCard ? (
     <ZCard style={styles.cardStyle}>
-      {cashBackReceived || canShowAddBankAccountCard ? (
-        <View style={styles.totView}>
-          <View style={styles.columnLeft}>
-            <View style={styles.spacingStyle}>
-              {cashBackReceived ? (
-                <Text style={styles.cashBackStyle}>
-                  {Strings.HURREY} {Strings.RUPEE_SIGN}
-                  {cashBackReceived} {Strings.CLAIMCASH_BACK}
-                </Text>
-              ): null}
-            </View>
-            <View style={styles.spacingStyle}>
-              <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
-            </View>
-            <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
-              {canShowAddBankAccountCard ? (
-                <Button
-                  variant={ButtonVariants.color_filled_action}
-                  text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
-                  onPress={navigateToAddBankAccount}
-                  style={styles.addBankAccountButtonStyle}
-                  textStyle={{
-                    fontSize: 14,
-                    fontFamily: fontConfig.default.mulishBold.fontFamily,
-                    fontWeight: fontConfig.default.mulishBold.fontWeight,
-                    textAlign: 'left',
-                  }}
-                />
-              ) : null}
-            </View>
+      <View style={styles.totView}>
+        <View style={styles.columnLeft}>
+          <View style={styles.spacingStyle}>
+            {cashBackReceived ? (
+              <Text style={styles.cashBackStyle}>
+                {Strings.HURREY} {Strings.RUPEE_SIGN}
+                {cashBackReceived} {Strings.CLAIMCASH_BACK}
+              </Text>
+            ) : null}
           </View>
-          <View style={[styles.columnRight, styles.totImgStyle]}>
-            {isWeb() ? (
-              <Image
-                source={{
-                  uri:
-                    'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+          <View style={styles.spacingStyle}>
+            <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
+          </View>
+          <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
+            {canShowAddBankAccountCard ? (
+              <Button
+                variant={ButtonVariants.color_filled_action}
+                text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+                onPress={navigateToAddBankAccount}
+                style={styles.addBankAccountButtonStyle}
+                textStyle={{
+                  fontSize: 14,
+                  fontFamily: fontConfig.default.mulishBold.fontFamily,
+                  fontWeight: fontConfig.default.mulishBold.fontWeight,
+                  textAlign: 'left',
                 }}
-                style={styles.webBackgroundImage}
               />
-            ) : (
-              //@ts-ignore
-              <Image
-                source={{
-                  uri:
-                    'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
-                }}
-                style={styles.backgroundImage}
-              />
-            )}
+            ) : null}
           </View>
         </View>
-      ) : null}
+        <View style={[styles.columnRight, styles.totImgStyle]}>
+          {isWeb() ? (
+            <Image
+              source={{
+                uri:
+                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+              }}
+              style={styles.webBackgroundImage}
+            />
+          ) : (
+            //@ts-ignore
+            <Image
+              source={{
+                uri:
+                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+              }}
+              style={styles.backgroundImage}
+            />
+          )}
+        </View>
+      </View>
     </ZCard>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({
