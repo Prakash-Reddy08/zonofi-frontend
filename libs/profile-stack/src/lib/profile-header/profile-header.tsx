@@ -34,7 +34,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         style={styles.user}
       >
         <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
-        <Text style={[styles.fontStyle]}>{userName}</Text>
+        <Text style={[styles.fontStyle]}>{userName.split(' ')[0]}</Text>
       </TouchableOpacity>
       <Text style={styles.zonofi}>{Strings.ZONOFI.toLocaleUpperCase()}</Text>
       {!homeScreen ? (
