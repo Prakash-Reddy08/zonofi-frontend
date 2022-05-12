@@ -31,11 +31,12 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
   navigateToAddBankAccount,
 }) => {
   const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] =
-    useState(true);
+  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(true);
 
   //Yet to be implemented - DOnt have API
   const [upiDetails, setUPIdetails] = useState<UPIAccount>();
@@ -68,53 +69,59 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
 
   return (
     <ZCard style={styles.cardStyle}>
-      <View style={styles.totView}>
-        <View style={styles.columnLeft}>
-          <View style={styles.spacingStyle}>
-            <Text style={styles.cashBackStyle}>
-              {Strings.HURREY} {Strings.RUPEE_SIGN}
-              {cashBackReceived} {Strings.CLAIMCASH_BACK}
-            </Text>
+      {cashBackReceived || canShowAddBankAccountCard ? (
+        <View style={styles.totView}>
+          <View style={styles.columnLeft}>
+            <View style={styles.spacingStyle}>
+              {cashBackReceived ? (
+                <Text style={styles.cashBackStyle}>
+                  {Strings.HURREY} {Strings.RUPEE_SIGN}
+                  {cashBackReceived} {Strings.CLAIMCASH_BACK}
+                </Text>
+              ): null}
+            </View>
+            <View style={styles.spacingStyle}>
+              <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
+            </View>
+            <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
+              {canShowAddBankAccountCard ? (
+                <Button
+                  variant={ButtonVariants.color_filled_action}
+                  text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
+                  onPress={navigateToAddBankAccount}
+                  style={styles.addBankAccountButtonStyle}
+                  textStyle={{
+                    fontSize: 14,
+                    fontFamily: fontConfig.default.mulishBold.fontFamily,
+                    fontWeight: fontConfig.default.mulishBold.fontWeight,
+                    textAlign: 'left',
+                  }}
+                />
+              ) : null}
+            </View>
           </View>
-          <View style={styles.spacingStyle}>
-            <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
-          </View>
-          <View style={[styles.spacingStyle, styles.addSpacingStyle]}>
-            {canShowAddBankAccountCard ? (
-              <Button
-                variant={ButtonVariants.color_filled_action}
-                text={Strings.ADD_BANK_ACCOUNT.toLocaleUpperCase()}
-                onPress={navigateToAddBankAccount}
-                style={styles.addBankAccountButtonStyle}
-                textStyle={{
-                  fontSize: 14,
-                  fontFamily: fontConfig.default.mulishBold.fontFamily,
-                  fontWeight: fontConfig.default.mulishBold.fontWeight,
-                  textAlign: 'left',
+          <View style={[styles.columnRight, styles.totImgStyle]}>
+            {isWeb() ? (
+              <Image
+                source={{
+                  uri:
+                    'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
                 }}
+                style={styles.webBackgroundImage}
               />
-            ) : null}
+            ) : (
+              //@ts-ignore
+              <Image
+                source={{
+                  uri:
+                    'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                }}
+                style={styles.backgroundImage}
+              />
+            )}
           </View>
         </View>
-        <View style={[styles.columnRight, styles.totImgStyle]}>
-          {isWeb() ? (
-            <Image
-              source={{
-                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
-              }}
-              style={styles.webBackgroundImage}
-            />
-          ) : (
-            //@ts-ignore
-            <Image
-              source={{
-                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
-              }}
-              style={styles.backgroundImage}
-            />
-          )}
-        </View>
-      </View>
+      ) : null}
     </ZCard>
   );
 };
