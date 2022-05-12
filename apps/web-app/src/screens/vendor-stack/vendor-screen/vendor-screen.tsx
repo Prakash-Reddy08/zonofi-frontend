@@ -1,38 +1,23 @@
 import React, { useState } from 'react';
 import {
   ScrollView,
-  useWindowDimensions,
-  StyleSheet,
   View,
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
 
-import {
-  colors,
-  LoadingComponent,
-  SvgAsset,
-  SVGS,
-  UserDetailsHeader,
-} from '@zonofi/design-system';
-import {
-  BackButton,
-  Header,
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   InvoiceListCard,
   InvoiceListVariants,
   OutstandingPaymentCard,
   VendorInfoCard,
 } from '@zonofi/vendor-stack';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
-import { Strings, WEBROUTES } from '@zonofi/helpers';
+import { WEBROUTES } from '@zonofi/helpers';
 import { getCustomerInvite, store } from '@zonofi/store';
+import { UserDetailsHeader } from '@zonofi/home-stack';
 
 export const VendorScreen: React.FC = () => {
   const navigate = useNavigate();
@@ -57,8 +42,11 @@ export const VendorScreen: React.FC = () => {
   const custInviteData = getCustomerInvite(store.getState());
 
   return (
-    <LinearBackgroundWrapper headerShown={false} allowBack={custInviteData.inviteId === ''}>
-      <UserDetailsHeader/>
+    <LinearBackgroundWrapper
+      headerShown={false}
+      allowBack={custInviteData.inviteId === ''}
+    >
+      <UserDetailsHeader />
       <View style={{ height: hp(90) }}>
         <ScrollView
           contentContainerStyle={{ alignItems: 'center' }}
@@ -81,6 +69,7 @@ export const VendorScreen: React.FC = () => {
               navigateToInvoiceScreen(invoiceId)
             }
           />
+          <View style={{ height: hp(10) }} />
         </ScrollView>
       </View>
     </LinearBackgroundWrapper>

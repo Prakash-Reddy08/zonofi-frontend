@@ -11,6 +11,7 @@ import {
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { ROUTES } from '@zonofi/helpers';
+import { PromoCard } from '@zonofi/home-stack';
 
 export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
@@ -29,15 +30,17 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddVendorButton />
-        <OutstandingPaymentCard 
-        variant={CardVariant.without_button}
-        fromHomeScreen = {true} />
+        <OutstandingPaymentCard
+          variant={CardVariant.without_button}
+          fromHomeScreen={true}
+        />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
           triggerNavigation={() => {
             navigateToVendorScreen();
           }}
         />
+        <PromoCard />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
