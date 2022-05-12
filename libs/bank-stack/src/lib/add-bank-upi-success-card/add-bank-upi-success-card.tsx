@@ -26,8 +26,7 @@ import {
 export interface AddBankUPISuccessCardProps {}
 
 export const AddBankUPISuccessCard: React.FC = () => {
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewCreditAmount, setCanViewCreditAmount] = useState(false);
 

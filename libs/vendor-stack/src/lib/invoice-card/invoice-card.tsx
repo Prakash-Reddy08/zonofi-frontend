@@ -29,7 +29,7 @@ import {
   InvoiceStatusCode,
   paymentHistoryDetails,
   store,
-  useLazyGetInvoiceByIdQuery,
+  useGetInvoiceByIdMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -43,7 +43,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
-  const [getInvoiceRequest, getInvoiceResponse] = useLazyGetInvoiceByIdQuery();
+  const [getInvoiceRequest, getInvoiceResponse] = useGetInvoiceByIdMutation();
   const [invoiceData, setInvoiceData] = useState<InvoiceResponse>();
 
   useEffect(() => {

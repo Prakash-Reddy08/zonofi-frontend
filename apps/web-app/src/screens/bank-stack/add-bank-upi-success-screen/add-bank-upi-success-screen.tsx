@@ -1,19 +1,16 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import {
-  Button,
-  ButtonVariants,
-  colors,
-  LinearBackgroundWrapper,
+  LinearBackgroundWrapper
+
 } from '@zonofi/design-system';
-import { DownloadCard, RedeemNowCard, TripCard } from '@zonofi/payment-stack';
+import { RedeemNowCard, TripCard } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
-import { Strings, WEBROUTES } from '@zonofi/helpers';
+import {WEBROUTES } from '@zonofi/helpers';
 import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+  VacationCard
+} from '@zonofi/payment-stack';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankUPISuccessScreenProps {}
 
@@ -21,13 +18,9 @@ export const AddBankUPISuccessScreen: React.FC<
   AddBankUPISuccessScreenProps
 > = () => {
   const { width } = useWindowDimensions();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const navigateToOfferScreen = () => {
     navigate(WEBROUTES.OFFERS);
-  };
-  const navigateToVendorScreen = () => {
-    navigate(WEBROUTES.VENDOR_SCREEN);
   };
   return (
     <LinearBackgroundWrapper>
@@ -41,21 +34,8 @@ export const AddBankUPISuccessScreen: React.FC<
             navigateToOfferScreen();
           }}
         />
-        <TripCard />
-        <Button
-          text={Strings.EXPLORE_OFFERS}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-          onPress={navigateToVendorScreen}
-          style={{
-            width: wp('85%'),
-            alignItems: 'center',
-            alignContent: 'center',
-          }}
-        />
+
+        <VacationCard/>
       </ScrollView>
     </LinearBackgroundWrapper>
   );

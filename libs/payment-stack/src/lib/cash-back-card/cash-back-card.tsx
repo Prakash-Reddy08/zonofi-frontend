@@ -2,8 +2,7 @@ import {
   ButtonVariants,
   colors,
   ZCard,
-  fontConfig,
-  ShimmerPlaceHolder,
+  fontConfig
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useState, useEffect } from 'react';
