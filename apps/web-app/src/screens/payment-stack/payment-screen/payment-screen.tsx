@@ -29,7 +29,7 @@ export const PaymentScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
 
   return (
-    <LinearBackgroundWrapper>
+    <LinearBackgroundWrapper navigation={WEBROUTES.VENDOR_SCREEN}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
