@@ -11,6 +11,8 @@ import {
   Strings,
   valueRequired,
   amountValidate,
+  PaymentRequestStatusEnum,
+  ErrorVariants,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -20,10 +22,11 @@ import {
 import {
   getCustomerInvite,
   getPayentDetails,
-  getPaymentState,
+  PaymentError,
   store,
   updatePayableAmount,
   useGetPatyBookAccountMutation,
+  useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch, useSelector } from 'react-redux';
@@ -35,9 +38,16 @@ interface PaymentFormData {
   dataValue: string;
   id?: string;
 }
+export interface PaymentFormProps {
+  paymentRequestId?: string | null;
+  setPaymentError?: (Error: PaymentError) => void;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const PaymentForm: React.FC = () => {
+export const PaymentForm: React.FC<PaymentFormProps> = ({
+  paymentRequestId,
+  setPaymentError,
+}) => {
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
@@ -45,12 +55,35 @@ export const PaymentForm: React.FC = () => {
   const paymentData = useSelector((state) => getPayentDetails(state));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
 
   const dispatch = useDispatch();
   const [
     getPartyAccountData,
     partyAccountData,
   ] = useGetPatyBookAccountMutation();
+
+  useEffect(() => {
+    if (paymentRequestId) {
+      getPayment(paymentRequestId);
+    }
+  }, [paymentRequestId]);
+
+  useEffect(() => {
+    if (getPaymentResponse.isSuccess && getPaymentResponse.data) {
+      if (
+        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS &&
+        !_.isUndefined(setPaymentError)
+      ) {
+        setPaymentError({
+          message: Strings.PAYMENT_FAILURE_MESSAGE,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+        });
+      }
+    }
+  }, [getPaymentResponse]);
 
   useEffect(() => {
     if (

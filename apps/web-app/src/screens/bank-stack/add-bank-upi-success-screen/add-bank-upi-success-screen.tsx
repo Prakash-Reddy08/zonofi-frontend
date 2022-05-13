@@ -1,13 +1,13 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import {
   LinearBackgroundWrapper
 
 } from '@zonofi/design-system';
-import { RedeemNowCard, TripCard } from '@zonofi/payment-stack';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { RedeemNowCard } from '@zonofi/payment-stack';
+import { useNavigate } from 'react-router-dom';
 import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
-import {WEBROUTES } from '@zonofi/helpers';
+import {RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   VacationCard
 } from '@zonofi/payment-stack';
@@ -22,6 +22,24 @@ export const AddBankUPISuccessScreen: React.FC<
   const navigateToOfferScreen = () => {
     navigate(WEBROUTES.OFFERS);
   };
+  const [pubNubResponse] = usePubNubService();
+  const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
+
+  useEffect(() => {
+    if (pubNubResponse && pubNubResponse.data) {
+      console.error(pubNubResponse.entity);
+      if (pubNubResponse.entity === RewardEntity.COINS)
+        setRewards((rewards) => ({
+          ...rewards,
+          coins: pubNubResponse.data.amount,
+        }));
+      else
+        setRewards((rewards) => ({
+          ...rewards,
+          cashback: pubNubResponse.data.amount,
+        }));
+    }
+  }, [pubNubResponse]);
   return (
     <LinearBackgroundWrapper>
       <ScrollView
@@ -29,12 +47,10 @@ export const AddBankUPISuccessScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddBankUPISuccessCard />
-        <RedeemNowCard
-          triggerNavigation={() => {
-            navigateToOfferScreen();
-          }}
-        />
-
+        {rewards.coins && <RedeemNowCard
+          triggerNavigation={navigateToOfferScreen}
+          coinsReceived ={rewards.coins}
+        />}
         <VacationCard/>
       </ScrollView>
     </LinearBackgroundWrapper>

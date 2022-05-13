@@ -144,5 +144,7 @@
   "CASHBACK_MSG": "Earn ?10 cashback on successful payment, credited to your bank account.",
   "VACATION_MSG":"Win a trip to Goa!!!",
   "HOME_REWARD_MSG": "Unlock and win exciting rewards and cashback",
-  "HOME_PROMO_MSG":"Pay your vendors through zono.money and earn exciting cashbacks and rewards"
+  "HOME_PROMO_MSG":"Pay your vendors through zono.money and earn exciting cashbacks and rewards",
+  "PAYMENT_FAILURE_MESSAGE" : "Sorry we could not get the confirmation of your payment. Please try again.",
+  "PAYMENT_FAILURE_HEADER_MESSAGE": "Payment Failed"
 }
