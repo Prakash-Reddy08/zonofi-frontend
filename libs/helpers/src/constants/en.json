@@ -143,5 +143,11 @@
   "OFFERS_MSG": "Earn coins from this payment and unlock exciting rewards and offers.",
   "CASHBACK_MSG": "Earn ?10 cashback on successful payment, credited to your bank account.",
   "HOME_REWARD_MSG": "Unlock and win exciting rewards and cashback",
-  "HOME_PROMO_MSG":"Pay your vendors through zono.money and earn exciting cashbacks and rewards"
+  "HOME_PROMO_MSG": "Pay your vendors through zono.money and earn exciting cashbacks and rewards",
+  "FULL_NAME": "Full Name",
+  "PHONE": "Phone Number",
+  "EMAIL": "Email Id",
+  "ADDRESS": "Address",
+  "GST_NUMBER": "GST Number",
+  "SAVE": "Save"
 }
