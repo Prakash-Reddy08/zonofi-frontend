@@ -34,11 +34,14 @@ import _, { isEmpty } from 'lodash';
 /* eslint-disable-next-line */
 export interface UpiFormProps {
   navigateToBankUPISuccessScreen: () => void;
+  setIsProcessing: (isProcessing : boolean) => void;
+
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const UpiForm: React.FC<UpiFormProps> = ({
   navigateToBankUPISuccessScreen,
+  setIsProcessing
 }) => {
   const [createUPIAccount, createUPIAccountResponse] =
     useCreateUPIAccountMutation();
@@ -80,11 +83,13 @@ export const UpiForm: React.FC<UpiFormProps> = ({
       setOpenToast(true);
       //@ts-ignore
       setErrorMsg(createUPIAccountResponse?.error?.data?.message);
+      setIsProcessing(false);
       
     } else if (
       createUPIAccountResponse?.isSuccess &&
       createUPIAccountResponse?.data
     ) {
+      setIsProcessing(false);
       navigateToBankUPISuccessScreen();
     }
   }, [createUPIAccountResponse]);
@@ -95,6 +100,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
       custInviteData?.buyer &&
       custInviteData?.buyer.workspaceId
     ) {
+      setIsProcessing(true);
       createUPIAccount({
         workspaceId: custInviteData?.buyer?.workspaceId,
         upiId: upiId,
@@ -133,7 +139,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
           <Button
             variant={ButtonVariants.gradient_filled_action}
             text={Strings.PROCEED_ADD_BANK_BUTOON}
-            onPress={() => handleUPIAccountClick()}
+            onPress={() => !upiDetails && isValidUpiID && handleUPIAccountClick()}
             gradientColors={
               !isValidUpiID
                 ? [

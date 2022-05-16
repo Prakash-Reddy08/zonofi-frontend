@@ -7,7 +7,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface BackButtonProps {
-  navigation?: any;
+  navigation?: string;
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
@@ -16,7 +16,7 @@ export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
   return (
     <TouchableOpacity
       style={styles.buttonStyle}
-      onPress={() => navigate(-1)}
+      onPress={() => navigation ? navigate(navigation) : navigate(-1)}
     >
       <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>

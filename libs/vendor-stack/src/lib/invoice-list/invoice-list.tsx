@@ -5,6 +5,7 @@ import {
   ZCard,
   ListItem,
   ListItemVariant,
+  LoadingSpinner
 } from '@zonofi/design-system';
 import React, { Fragment } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
@@ -75,6 +76,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   const dispatch = useDispatch();
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
+
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -107,13 +109,15 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       }
       thirdRowRight={
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
-        ? //TODO: should remove space
-        item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-        ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(getAmountByType(item))}`
-        : undefined
-        : undefined
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(
+                getAmountByType(item)
+              )}`
+            : undefined
+          : undefined
       }
-      thirdRowRightStyle={{ color: colors.zonoWhite.opacity60,marginTop:hp(0.8) }}
+      thirdRowRightStyle={{ color: colors.zonoWhite.opacity60 }}
       extraIsZcoin={true}
     />
   );
@@ -188,7 +192,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             canViewTab={viewHeadingTabs}
             canViewNewNotifyTag={canViewNewNotifyTag}
           />
-          {!_.isUndefined(info.data) && !_.isEmpty(info.data) ? (
+          {_.isUndefined(info.data) ? (
+            <LoadingSpinner />
+          ) : !_.isEmpty(info.data) ? (
             <View style={styles.listStyle}>
               <FlatList
                 showsVerticalScrollIndicator={false}

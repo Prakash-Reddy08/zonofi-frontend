@@ -10,6 +10,7 @@ import {
   getCustomerInvite,
   getPaymentState,
   PaymentDetails,
+  PaymentError,
   store,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
@@ -19,17 +20,11 @@ export interface PayNowButtonProps {
   amountToPay?: number;
   sellerName?: string;
   triggerNavigation?: () => void;
-  setErrorMsg?: (msg: string) => void;
-  setErrorType?: (type: ErrorVariants) => void;
-  setOpenToast?: (canDisplay: boolean) => void;
-  setResponseStatus?: (status: string) => void;
+  setPaymentError : (Error : PaymentError) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
   triggerNavigation,
-  setErrorMsg,
-  setErrorType,
-  setOpenToast,
-  setResponseStatus,
+  setPaymentError
 }) => {
   const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
@@ -71,10 +66,12 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
     errorType: ErrorVariants,
     responseStatus: string
   ) => {
-    setErrorMsg && setErrorMsg(errorMsg);
-    setErrorType && setErrorType(errorType);
-    setOpenToast && setOpenToast(true);
-    setResponseStatus && setResponseStatus(responseStatus);
+    setPaymentError({
+      message: errorMsg,
+      type: errorType,
+      canDisplay: true,
+      responseStatus: responseStatus,
+    })
   };
   useEffect(() => {
     if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {

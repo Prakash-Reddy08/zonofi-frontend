@@ -8,7 +8,7 @@ import {
   Button,
   ButtonVariants,
 } from '@zonofi/design-system';
-import { currencyFormat, isWeb, Strings } from '@zonofi/helpers';
+import { currencyFormat, isWeb, PaymentRequestStatusEnum, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -16,11 +16,8 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet, Linking } from 'react-native';
 import {
-  BankAccount,
   getCustomerInvite,
-  GetPaymentResponse,
   store,
-  useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
@@ -28,78 +25,53 @@ import _, { isUndefined } from 'lodash';
 /* eslint-disable-next-line */
 export interface PaymentSuccessCardProps {
   paymentId?: string | null;
-  navigateToPaymentScreen?: () => void;
-  cashBackReceived?: number;
+  navigateToPaymentScreen?: (paymentRequestId?: string) => void;
   navigateToVendorScreen: () => void;
 }
-export enum PaymentRequestStatusEnum {
-  PENDING = 'P',
-  FAILED = 'F',
-  SUCCESS = 'S',
-  CANCELLED = 'C',
-}
+
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
   navigateToPaymentScreen,
-  cashBackReceived,
   navigateToVendorScreen,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [isProcessing, setIsProcessing] = useState(true);
-  const [bankDetails, setBankDetails] = useState<BankAccount>();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getWorkSpaceData,
+    workSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getWorkSpaceData(customerInviteData.seller.workspaceId);
     }
   }, [customerInviteData.seller?.workspaceId]);
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
 
   useEffect(() => {
-    if (customerInviteData && customerInviteData?.buyer) {
-      getBankAccount({
-        id: customerInviteData?.buyer?.workspaceId,
-        isUsedForCashBack: true,
-      });
-    }
-  }, [customerInviteData]);
-
-  const [canViewCards, setCanViewCards] = useState({
-    amountPaid: false,
-    cashBackReceived: false,
-    hideCashBackSummary: false,
-  });
-
-  useEffect(() => {
-    // repeat with the interval of 3 seconds
+    // repeat with the interval of 2 seconds
     const paymentTimer = setInterval(() => {
       if (isProcessing && paymentId) {
         getPayment(paymentId);
-      }else{
-        setIsProcessing(false);
+      } else {
+        setIsProcessing((isProcessing) => !isProcessing);
       }
-    }, 5000);
-    // after 15 seconds stop polling Payment API if it is not success...
-    setTimeout(function() {
+    }, 2000);
+    // after 10 seconds stop polling Payment API if it is not success...
+    setTimeout(() => {
       setIsProcessing(false);
+      setIsProcessing((isProcessing) => !isProcessing);
       clearInterval(paymentTimer);
-    }, 15000);
-  }, []);
+    
+    }, 10000);
 
-  useEffect(() => {
-    if (
-      getBankAccountResponse.isSuccess &&
-      getBankAccountResponse.data &&
-      getBankAccountResponse.data?.statusCode === 200 &&
-      getBankAccountResponse.data?.bankAccounts?.length > 0
-    ) {
-      //considering buyer can have only one account
-      setBankDetails(getBankAccountResponse?.data?.bankAccounts[0]);
-    }
-  }, [getBankAccountResponse]);
+    //Clear Timer on Unmount
+    return () => {
+      clearInterval(paymentTimer);
+    };
+  }, [isProcessing]);
+
+  
 
   useEffect(() => {
     if (paymentId) {
@@ -110,35 +82,34 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [paymentId]);
 
   useEffect(() => {
-    if (cashBackReceived) {
-      setCanViewCards((canViewCards) => ({
-        ...canViewCards,
-        cashBackReceived: true,
-      }));
-    }
-  }, [cashBackReceived]);
-
-  useEffect(() => {
-    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      if ( getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+    if (getPaymentResponse?.isSuccess && getPaymentResponse.data && paymentId) {
+      if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
+      ) {
         setIsProcessing(false);
-        setCanViewCards((canViewCards) => ({
-          ...canViewCards,
-          amountPaid: true,
-        }));
       } else if (
-        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS &&
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.PENDING &&
         !isProcessing &&
         !_.isUndefined(navigateToPaymentScreen)
       ) {
-        navigateToPaymentScreen();
+        navigateToPaymentScreen(paymentId);
+      } else if (
+        (getPaymentResponse.data?.status ===
+          PaymentRequestStatusEnum.CANCELLED ||
+          getPaymentResponse.data?.status ===
+            PaymentRequestStatusEnum.FAILED) &&
+        !_.isUndefined(navigateToPaymentScreen)
+      ) {
+        navigateToPaymentScreen(paymentId);
+      } else if (!isProcessing && !_.isUndefined(navigateToPaymentScreen)) {
+        navigateToPaymentScreen(paymentId);
       } else {
         setIsProcessing(true);
       }
-    } else if (getPaymentResponse.isError) {
+    } else if (getPaymentResponse.isError && paymentId) {
       setIsProcessing(false);
       if (!_.isUndefined(navigateToPaymentScreen))
-        navigateToPaymentScreen && navigateToPaymentScreen();
+        navigateToPaymentScreen(paymentId);
     } else {
       setIsProcessing(true);
     }
@@ -197,9 +168,9 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           ]}
         >
           {`${Strings.AMOUNT_PAID_TEXT}`}
-        <Text style={[styles.receiptStyle,styles.distributorStyle]}>
-          {` ${workSpaceDetails.data?.spaceName}`}
-        </Text>
+          <Text style={[styles.receiptStyle, styles.distributorStyle]}>
+            {` ${workSpaceDetails.data?.spaceName}`}
+          </Text>
         </Text>
         <Button
           variant={ButtonVariants.color_filled_action}
@@ -282,7 +253,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
   },
-  distributorStyle:{
+  distributorStyle: {
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
   },
@@ -301,8 +272,8 @@ const styles = StyleSheet.create({
   buttonStyle: {
     width: wp(50),
     alignSelf: 'flex-start',
-    backgroundColor:colors.labelColor.grey100,
-    marginLeft:wp(3),
-    marginTop:hp(2)
+    backgroundColor: colors.labelColor.grey100,
+    marginLeft: wp(3),
+    marginTop: hp(2),
   },
 });

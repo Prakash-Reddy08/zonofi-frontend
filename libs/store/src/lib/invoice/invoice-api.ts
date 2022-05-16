@@ -37,13 +37,14 @@ export const invoiceApi = zonoApi.injectEndpoints({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
     }),
-    getInvoiceById: builder.query<InvoiceResponse, {invoiceId : string, includePayment : boolean}>({
-      query: (arg) => ({
-        url: `invoiceservice/invoice/${arg.invoiceId}`,
-        method: 'GET',
-        params: { includePayment: arg.includePayment },
-      }),
-      providesTags: ['Payment'],
+    getInvoiceById: builder.mutation<InvoiceResponse, {invoiceId : string, includePayment : boolean}>({
+      query(arg) {
+        return {
+          url: `invoiceservice/invoice/${arg.invoiceId}`,
+          method: 'GET',
+          params: { includePayment: arg.includePayment },
+        }
+      }
     }),
     getInvoiceBySeller: builder.mutation<SellerInvoiceResponse, SellerInvoiceRequest>({
       query(SellerInvoiceRequest: SellerInvoiceRequest) {
@@ -71,7 +72,7 @@ export const {
   useGetPatyBookAccountMutation,
   useGetWorkSpaceDetailsByIdQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
-  useLazyGetInvoiceByIdQuery,
+  useGetInvoiceByIdMutation,
   useGetInvoiceBySellerMutation,
   useGetPartyAccountBookDataByBuyerIdMutation,
   useGetInvoiceDetailsBySellerMutation,

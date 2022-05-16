@@ -1,15 +1,14 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { Button, ButtonVariants, colors } from '@zonofi/design-system';
+import { colors } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { ROUTES, Strings, usePubNubService } from '@zonofi/helpers';
+import { RewardEntity, ROUTES, usePubNubService } from '@zonofi/helpers';
 import {
-  AddBankAccountCard,
   CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
@@ -41,12 +40,8 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
       screen: ROUTES.ADD_BANK_DETAILS_SCREEN,
     });
   };
-  enum RewardEntity {
-    COINS = 'COINS',
-    CASHBACK = 'CASHBACK',
-  }
+ 
   const [pubNubResponse] = usePubNubService();
-  console.warn(pubNubResponse, 'pubNubResponse')
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
 
   useEffect(() => {

@@ -31,7 +31,8 @@ BankAccountLinkageStackNavProps<'AddBankUpiSuccessScreen'>
       >
         <AddBankUPISuccessCard />
         {/* <DownloadCard /> */}
-        <RedeemNowCard navigateToHomeScreen={navigateToHomeScreen} />
+        <RedeemNowCard triggerNavigation={navigateToHomeScreen}/>
+        <TripCard />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

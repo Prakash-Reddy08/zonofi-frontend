@@ -17,8 +17,7 @@ import { View, Text, StyleSheet, Linking } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useLazyGetBankAccountsQuery,
-  useLazyGetPaymentQuery,
+  useLazyGetBankAccountsQuery
 } from '@zonofi/store';
 
 /* eslint-disable-next-line */
@@ -26,8 +25,7 @@ import {
 export interface AddBankUPISuccessCardProps {}
 
 export const AddBankUPISuccessCard: React.FC = () => {
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewCreditAmount, setCanViewCreditAmount] = useState(false);
 

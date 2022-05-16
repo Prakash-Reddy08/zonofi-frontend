@@ -10,14 +10,12 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Strings, usePubNubService, WEBROUTES } from '@zonofi/helpers';
+import {RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
-  AddBankAccountCard,
-  DownloadCard,
   CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
-  TripCard,
+  VacationCard,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import LinearGradient from 'react-native-linear-gradient';
@@ -30,8 +28,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const order_id = searchParams.get('order_id');
   const navigate = useNavigate();
 
-  const navigateToPaymentScreen = () => {
-    navigate(WEBROUTES.PAYMENT_SCREEN);
+  const navigateToPaymentScreen = (paymentRequestId?: string) => {
+    navigate(`${WEBROUTES.PAYMENT_SCREEN}?paymentRequestId=${paymentRequestId}`);
   };
   const navigateToAddBankAccountScreen = () => {
     navigate(WEBROUTES.ADD_BANK_DETAILS_SCREEN);
@@ -43,11 +41,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
     navigate(WEBROUTES.VENDOR_SCREEN);
   };
   const goBack = () => navigate(-1);
-
-  enum RewardEntity {
-    COINS = 'COINS',
-    CASHBACK = 'CASHBACK',
-  }
 
   const [pubNubResponse] = usePubNubService();
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
@@ -81,8 +74,9 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
       >
         <PaymentSuccessCard
           paymentId={order_id}
-          navigateToPaymentScreen={navigateToPaymentScreen}
-          cashBackReceived={rewards?.cashback}
+          navigateToPaymentScreen={(paymentRequestId) =>
+            navigateToPaymentScreen(paymentRequestId)
+          }
           navigateToVendorScreen={navigateToVendorScreen}
         />
         <CashBackCard
@@ -95,6 +89,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
             coinsReceived={rewards?.coins}
           />
         )}
+        <VacationCard/>
       </ScrollView>
     </LinearGradient>
   );
