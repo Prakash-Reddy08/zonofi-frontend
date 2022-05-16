@@ -49,14 +49,12 @@ export interface InvoiceListProps {
     | {
         variant: InvoiceListVariants.invoice_details;
         data: Invoice[] | undefined;
-        loading: boolean;
       }
     | {
         variant: InvoiceListVariants.by_seller;
         data: SellerInvoice[] | undefined;
-        loading: boolean;
       }
-    | { variant: string; data: never[]; loading: boolean };
+    | { variant: string; data: never[] };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -194,7 +192,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             canViewTab={viewHeadingTabs}
             canViewNewNotifyTag={canViewNewNotifyTag}
           />
-          {info.loading ? (
+          {_.isUndefined(info.data) ? (
             <LoadingSpinner />
           ) : !_.isEmpty(info.data) ? (
             <View style={styles.listStyle}>
