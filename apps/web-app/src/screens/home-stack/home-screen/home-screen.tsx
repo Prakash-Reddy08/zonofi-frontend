@@ -7,10 +7,10 @@ import {
   InvoiceListVariants,
   OutstandingPaymentCard,
 } from '@zonofi/vendor-stack';
-import { HomeHeader } from '@zonofi/home-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { PromoCard, UserDetailsHeader } from '@zonofi/home-stack';
 
 export const HomeScreen: React.FC = () => {
   const { width } = useWindowDimensions();
@@ -24,12 +24,12 @@ export const HomeScreen: React.FC = () => {
   };
   return (
     <LinearBackgroundWrapper headerShown={false}>
-      <HomeHeader />
+      <UserDetailsHeader />
       <ScrollView
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
         <OutstandingPaymentCard
-          variant={CardVariant.without_button}
+          variant={CardVariant.without_overdue}
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
@@ -38,6 +38,7 @@ export const HomeScreen: React.FC = () => {
           variant={InvoiceListVariants.by_seller}
           triggerNavigation={() => navigateToVendorScreen()}
         />
+        <PromoCard/>
       </ScrollView>
     </LinearBackgroundWrapper>
   );

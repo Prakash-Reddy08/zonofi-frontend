@@ -1,4 +1,6 @@
+
 import { PaymentMode } from '@zonofi/helpers';
+import { ErrorVariants } from '@zonofi/helpers';
 import { Invoice } from '../invoice';
 import { store } from '../root/ReduxStore.store';
 
@@ -9,12 +11,17 @@ export interface Order {
   note: string;
 }
 
+export interface PaymentError{
+  message : string, 
+  type: ErrorVariants, 
+  canDisplay: boolean, 
+  responseStatus: string
+}
 export interface Customer {
   name: string;
   phone: string;
   email: string;
 }
-
 export interface CreatePaymentResponse {
   paymentRequestId: string;
   appId: string;

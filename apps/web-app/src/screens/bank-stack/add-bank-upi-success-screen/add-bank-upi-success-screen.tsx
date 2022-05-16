@@ -1,19 +1,16 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import {
-  Button,
-  ButtonVariants,
-  colors,
-  LinearBackgroundWrapper,
+  LinearBackgroundWrapper
+
 } from '@zonofi/design-system';
-import { DownloadCard, RedeemNowCard, TripCard } from '@zonofi/payment-stack';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { RedeemNowCard } from '@zonofi/payment-stack';
+import { useNavigate } from 'react-router-dom';
 import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
-import { Strings, WEBROUTES } from '@zonofi/helpers';
+import {RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+  VacationCard
+} from '@zonofi/payment-stack';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankUPISuccessScreenProps {}
 
@@ -21,14 +18,28 @@ export const AddBankUPISuccessScreen: React.FC<
   AddBankUPISuccessScreenProps
 > = () => {
   const { width } = useWindowDimensions();
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
-  const navigateToHomeScreen = () => {
-    navigate(WEBROUTES.HOME_SCREEN);
+  const navigateToOfferScreen = () => {
+    navigate(WEBROUTES.OFFERS);
   };
-  const navigateToVendorScreen = () => {
-    navigate(WEBROUTES.VENDOR_SCREEN);
-  };
+  const [pubNubResponse] = usePubNubService();
+  const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
+
+  useEffect(() => {
+    if (pubNubResponse && pubNubResponse.data) {
+      console.error(pubNubResponse.entity);
+      if (pubNubResponse.entity === RewardEntity.COINS)
+        setRewards((rewards) => ({
+          ...rewards,
+          coins: pubNubResponse.data.amount,
+        }));
+      else
+        setRewards((rewards) => ({
+          ...rewards,
+          cashback: pubNubResponse.data.amount,
+        }));
+    }
+  }, [pubNubResponse]);
   return (
     <LinearBackgroundWrapper>
       <ScrollView
@@ -36,27 +47,11 @@ export const AddBankUPISuccessScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddBankUPISuccessCard />
-        {/* <DownloadCard /> */}
-        <RedeemNowCard
-          navigateToHomeScreen={() => {
-            navigateToHomeScreen();
-          }}
-        />
-        <TripCard />
-        <Button
-          text={Strings.EXPLORE_OFFERS}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={[
-            colors.teritiaryButtonBackgroundColor.firstcolor,
-            colors.teritiaryButtonBackgroundColor.secondcolor,
-          ]}
-          onPress={navigateToVendorScreen}
-          style={{
-            width: wp('85%'),
-            alignItems: 'center',
-            alignContent: 'center',
-          }}
-        />
+        {rewards.coins && <RedeemNowCard
+          triggerNavigation={navigateToOfferScreen}
+          coinsReceived ={rewards.coins}
+        />}
+        <VacationCard/>
       </ScrollView>
     </LinearBackgroundWrapper>
   );

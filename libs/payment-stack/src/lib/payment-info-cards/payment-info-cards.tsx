@@ -7,78 +7,72 @@ import {
   ProgressBarVariant,
   SvgAsset,
   SVGS,
+  ZCardVariant,
+  PNGS,
 } from '@zonofi/design-system';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { getZcoins, Strings } from '@zonofi/helpers';
+import { useSelector } from 'react-redux';
+import { getPayentDetails } from '@zonofi/store';
 
 /* eslint-disable-next-line */
-export interface PaymentInfoCardsProps {}
+export interface PaymentInfoCardsProps {
+  triggerNavigation?: () => void;
+}
+export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
+triggerNavigation
 
-export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({}) => {
-  const info = [
-    {
-      message: (
-        <Text>
-          {Strings.WITH}{' '}
-          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={14} width={14} /> 500{' '}
-          {Strings.COINS_NEAR} 10% {Strings.TRIP}
-        </Text>
-      ),
-      progressBar: true,
-    },
-    {
-      message: (
-        <Text>
-          {Strings.RUPEE_SIGN} 30 {Strings.CASH_BACK}
-        </Text>
-      ),
-      progressBar: false,
-    },
-  ];
-
+}) => {
+  //@ts-ignore
+  const paymentData = useSelector((state) => getPayentDetails(state));
   return (
     <ZCard style={styles.outerContainer}>
-      {info.map((item, index) => {
-        return (
-          <ZCard
-            style={[
-              styles.innerContainer,
-              item.progressBar
-                ? { backgroundColor: colors.cardBackgrounds.darkerGrey }
-                : { backgroundColor: colors.cardBackgrounds.grey40Opacity },
-            ]}
-            key={index}
-          >
-            <Text style={styles.textStyle}>{item.message}</Text>
-            {item.progressBar && (
-              <ProgressBar
-                gradientColors={[
-                  colors.textLinearGradientColor.firstColor,
-                  colors.textLinearGradientColor.secondColor,
-                  colors.textLinearGradientColor.thirdColor,
-                ]}
-                progress={'50%'}
-                variant={ProgressBarVariant.gradient_filled}
-              />
-            )}
-          </ZCard>
-        );
-      })}
+      <ZCard
+        variant={ZCardVariant.image}
+        style={styles.imgContainer}
+        imgSrc={PNGS.ZCoinBackground}
+        imgStyle={{ width: wp(35), marginLeft: wp(50), opacity: 0.2 }}
+        imgCardStyle={{
+          paddingHorizontal: wp(4),
+          paddingVertical: hp(2),
+        }}
+        trigger={() => triggerNavigation && triggerNavigation()}
+      >
+        <Text
+          style={[
+            {
+              fontSize: 18,
+            },
+            styles.textStyle,
+          ]}
+        >
+          {`${Strings.OFFERS_MSG.slice(0, 5)}${
+            !isNaN(paymentData.amountToPay)
+              ? getZcoins(paymentData.amountToPay)
+              : 0
+          } `}
+          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
+          {Strings.OFFERS_MSG.slice(4)}
+        </Text>
+      </ZCard>
+      <ZCard style={styles.innerContainer}>
+        <Text style={[{ fontSize: 14 }, styles.textStyle]}>
+          {Strings.CASHBACK_MSG.replace('?', Strings.RUPEE_SIGN)}
+        </Text>
+      </ZCard>
     </ZCard>
   );
 };
 
 const styles = StyleSheet.create({
   textStyle: {
-    fontSize: 14,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
-    lineHeight: 18,
     paddingVertical: hp('1%'),
   },
   outerContainer: {
@@ -88,7 +82,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     width: wp('90%'),
     borderRadius: 10,
-    marginVertical: hp(5),
+    marginTop: hp(10),
   },
   innerContainer: {
     marginHorizontal: wp('2%'),
@@ -99,6 +93,16 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingVertical: hp('2%'),
     marginVertical: hp('1%'),
+    backgroundColor: colors.cardBackgrounds.grey40Opacity,
+  },
+  imgContainer: {
+    marginHorizontal: wp('2%'),
+    margin: 0,
+    borderRadius: 10,
+    width: wp('85%'),
+    alignSelf: 'center',
+    marginVertical: hp('1%'),
+    backgroundColor: colors.zonoBlack.opacity80,
   },
 });
 

@@ -45,5 +45,6 @@ export const WEBROUTES = {
   HOME_SCREEN: '/home',
   ADD_BANK_DETAILS_RESPONSE_SCREEN: '/bank-upi-response',
   MOBILE_NUMBER_CHANGE:'/mobile-number-change',
-  PAYMENT_SUCCESS_RECEIPT_SCREEN:'/payment-success-receipt-screen'
+  PAYMENT_SUCCESS_RECEIPT_SCREEN:'/payment-success-receipt-screen',
+  OFFERS: '/offers'
 };

@@ -21,14 +21,15 @@ export interface HomeHeaderProps {}
 export const HomeHeader: React.FC<HomeHeaderProps> = ({}) => {
   const userName = getUserData(store.getState()).firstName;
   const { data } = useGetZonoCoinsQuery();
+
   return (
     <Header
       title={Strings.ZONOFI}
       headerLeft={
-        <>
+        <View style={styles.leftStyle}>
           <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
-          <Text style={[styles.fontStyle, styles.leftStyle]}>{userName}</Text>
-        </>
+          <Text style={[styles.fontStyle]}>{` ${userName.split(' ')[0]}`}</Text>
+        </View>
       }
       headerRight={
         <View style={styles.rightStyle}>
@@ -51,7 +52,10 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   leftStyle: {
-    paddingHorizontal: wp('1%'),
+    paddingLeft: wp(3),
+    paddingVertical: hp('1%'),
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
   },
   rightStyle: {
     paddingHorizontal: wp('5%'),
