@@ -3,19 +3,15 @@ import {
   ZCard,
   colors,
   fontConfig,
-  ProgressBar,
-  ProgressBarVariant,
   SvgAsset,
   SVGS,
-  ZCardVariant,
-  PNGS,
 } from '@zonofi/design-system';
-import { Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Text, StyleSheet, View } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { getZcoins, Strings } from '@zonofi/helpers';
+import { getZcoins, isWeb, Strings } from '@zonofi/helpers';
 import { useSelector } from 'react-redux';
 import { getPayentDetails } from '@zonofi/store';
 
@@ -24,40 +20,41 @@ export interface PaymentInfoCardsProps {
   triggerNavigation?: () => void;
 }
 export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
-triggerNavigation
-
+  triggerNavigation,
 }) => {
   //@ts-ignore
   const paymentData = useSelector((state) => getPayentDetails(state));
   return (
     <ZCard style={styles.outerContainer}>
       <ZCard
-        variant={ZCardVariant.image}
         style={styles.imgContainer}
-        imgSrc={PNGS.ZCoinBackground}
-        imgStyle={{ width: wp(35), marginLeft: wp(50), opacity: 0.2 }}
-        imgCardStyle={{
-          paddingHorizontal: wp(4),
-          paddingVertical: hp(2),
-        }}
         trigger={() => triggerNavigation && triggerNavigation()}
       >
-        <Text
-          style={[
-            {
-              fontSize: 18,
-            },
-            styles.textStyle,
-          ]}
-        >
-          {`${Strings.OFFERS_MSG.slice(0, 5)}${
-            !isNaN(paymentData.amountToPay)
-              ? getZcoins(paymentData.amountToPay)
-              : 0
-          } `}
-          <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
-          {Strings.OFFERS_MSG.slice(4)}
-        </Text>
+        <SvgAsset
+          SVGComponent={SVGS.ZCoinBackground}
+          height={hp(10)}
+          width={wp(20)}
+          style={styles.imageStyle}
+          styleWeb={{ top: 0, right: 0, position: 'absolute', opacity: 0.5 }}
+        />
+        <View style={{ paddingVertical: hp(1.5), paddingHorizontal: wp(4) }}>
+          <Text
+            style={[
+              {
+                fontSize: isWeb() ? 16 : 18,
+              },
+              styles.textStyle,
+            ]}
+          >
+            {`${Strings.OFFERS_MSG.slice(0, 5)}${
+              !isNaN(paymentData.amountToPay)
+                ? getZcoins(paymentData.amountToPay)
+                : 0
+            } `}
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
+            {Strings.OFFERS_MSG.slice(4)}
+          </Text>
+        </View>
       </ZCard>
       <ZCard style={styles.innerContainer}>
         <Text style={[{ fontSize: 14 }, styles.textStyle]}>
@@ -82,7 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     width: wp('90%'),
     borderRadius: 10,
-    marginTop: hp(10),
+    marginTop: isWeb() ? hp(10) : hp(7),
   },
   innerContainer: {
     marginHorizontal: wp('2%'),
@@ -104,6 +101,7 @@ const styles = StyleSheet.create({
     marginVertical: hp('1%'),
     backgroundColor: colors.zonoBlack.opacity80,
   },
+  imageStyle: { top: 0, right: 0, position: 'absolute', opacity: 0.75 },
 });
 
 export default PaymentInfoCards;

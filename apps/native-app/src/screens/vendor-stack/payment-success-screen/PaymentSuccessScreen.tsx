@@ -33,7 +33,7 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
     });
   };
   const navigateToVendorScreen = () => {
-    navigation.navigate(ROUTES.VENDORSTACK, { screen: ROUTES.VENDOR_SCREEN });
+    navigation.navigate(ROUTES.VENDORSTACK, { screen: ROUTES.VENDOR_HOME_SCREEN });
   };
   const navigateToAddBankAccountScreen = () => {
     navigation.navigate(ROUTES.BANKLINKAGESTACK, {
@@ -84,7 +84,7 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
-            triggerNavigation={undefined}
+            triggerNavigation={navigateToHomeScreen}
             coinsReceived={rewards?.coins}
           />
         )}

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import {
   LinearBackgroundWrapper
-
 } from '@zonofi/design-system';
 import { RedeemNowCard } from '@zonofi/payment-stack';
 import { useNavigate } from 'react-router-dom';
@@ -11,6 +10,8 @@ import {RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   VacationCard
 } from '@zonofi/payment-stack';
+import { WEBROUTES } from '@zonofi/helpers';
+
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankUPISuccessScreenProps {}
 

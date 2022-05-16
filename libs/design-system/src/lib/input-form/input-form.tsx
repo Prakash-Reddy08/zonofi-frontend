@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Text, View } from 'react-native';
-
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { FormValue, Inputs } from '@zonofi/helpers';
 import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
 
@@ -69,5 +69,9 @@ export const InputForm: React.FC<InputFormProps> = ({
     );
   });
 
-  return <React.Fragment>{InputComponents}</React.Fragment>;
+  return (
+    <KeyboardAwareScrollView extraScrollHeight={hp(30)} enableOnAndroid={true}>
+      {InputComponents}
+    </KeyboardAwareScrollView>
+  );
 };

@@ -49,6 +49,8 @@ export const CashbackLedgerScreen: React.FC<
           </View>
           {isSuccess && !_.isEmpty(data.items) && (
             <FlatList
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.flatListStyle}
               data={data.items}
               renderItem={({ item}) => {
                 return (
@@ -76,4 +78,5 @@ const styles = StyleSheet.create({
     color: '#A6A4A4',
     fontSize: 13,
   },
+  flatListStyle:{ paddingBottom: hp(6) }
 });

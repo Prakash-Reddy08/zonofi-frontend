@@ -5,7 +5,7 @@ import {
   ZCard,
   ListItem,
   ListItemVariant,
-  LoadingSpinner,
+  LoadingSpinner
 } from '@zonofi/design-system';
 import React, { Fragment } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
@@ -46,15 +46,15 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-    | {
-        variant: InvoiceListVariants.invoice_details;
-        data: Invoice[] | undefined;
-      }
-    | {
-        variant: InvoiceListVariants.by_seller;
-        data: SellerInvoice[] | undefined;
-      }
-    | { variant: string; data: never[] };
+  | {
+    variant: InvoiceListVariants.invoice_details;
+    data: Invoice[] | undefined;
+  }
+  | {
+    variant: InvoiceListVariants.by_seller;
+    data: SellerInvoice[] | undefined;
+  }
+  | { variant: string; data: never[] };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -92,11 +92,11 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={
         type === InvoiceStatus.paid
           ? //TODO: should remove space
-            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+          item.invoiceStatus === InvoiceStatusCode.partiallyPaid
             ? `Due ${formatDate(item?.dueDate)}`
             : item?.paymentDate
-            ? `Paid on ${formatDate(item?.paymentDate)}`
-            : ''
+              ? `Paid on ${formatDate(item?.paymentDate)}`
+              : ''
           : formatDueDays(item?.dueDate)
       }
       extra={getZcoins(getAmountByType(item, type))}
