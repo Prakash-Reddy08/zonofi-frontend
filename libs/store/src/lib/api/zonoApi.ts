@@ -27,7 +27,8 @@ interface RefreshTokenResponse {
 const baseQuery = fetchBaseQuery({
   baseUrl: isWeb()  ? getConfigValue('REQUEST_BASE_URL') : 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    const accessToken = getToken(store.getState());
+    // const accessToken = getToken(store.getState());
+    const accessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiYzZjNmQxNmUtYzU4OS00MGU3LWJlNzAtMDBiOTY0YWQyM2Q4In0sImlhdCI6MTY1MjM3OTc5MSwiZXhwIjoxNjUyNDY2MTkxfQ.td8oSP2w5pN1VyP-ywzDBjnG-5O1CLCYFXlKGbqoaWI'
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
