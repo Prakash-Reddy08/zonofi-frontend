@@ -5,6 +5,7 @@ import {
   ZCard,
   ListItem,
   ListItemVariant,
+  LoadingSpinner,
 } from '@zonofi/design-system';
 import React, { Fragment } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
@@ -48,12 +49,14 @@ export interface InvoiceListProps {
     | {
         variant: InvoiceListVariants.invoice_details;
         data: Invoice[] | undefined;
+        loading: boolean;
       }
     | {
         variant: InvoiceListVariants.by_seller;
         data: SellerInvoice[] | undefined;
+        loading: boolean;
       }
-    | { variant: string; data: never[] };
+    | { variant: string; data: never[]; loading: boolean };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -75,6 +78,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   const dispatch = useDispatch();
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
+
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
@@ -109,11 +113,13 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
           ? //TODO: should remove space
             item.invoiceStatus === InvoiceStatusCode.partiallyPaid
-            ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(getAmountByType(item))}`
+            ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(
+                getAmountByType(item)
+              )}`
             : undefined
           : undefined
       }
-      thirdRowRightStyle={{color:colors.zonoWhite.opacity60}}
+      thirdRowRightStyle={{ color: colors.zonoWhite.opacity60 }}
       extraIsZcoin={true}
     />
   );
@@ -188,7 +194,9 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
             canViewTab={viewHeadingTabs}
             canViewNewNotifyTag={canViewNewNotifyTag}
           />
-          {!_.isUndefined(info.data) && !_.isEmpty(info.data) ? (
+          {info.loading ? (
+            <LoadingSpinner />
+          ) : !_.isEmpty(info.data) ? (
             <View style={styles.listStyle}>
               <FlatList
                 showsVerticalScrollIndicator={false}

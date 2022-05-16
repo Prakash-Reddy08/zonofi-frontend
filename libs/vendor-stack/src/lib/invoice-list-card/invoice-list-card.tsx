@@ -187,7 +187,10 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   const getInvoiceData = (type: string) => {
     const invoiceGroup = invoiceData.find((value) => value.type === type);
-    return  _.filter(invoiceGroup?.invoiceData, ['inviteId', custInviteData.inviteId]);
+    return _.filter(invoiceGroup?.invoiceData, [
+      'inviteId',
+      custInviteData.inviteId,
+    ]);
   };
 
   const getData = (variant: string) => {
@@ -244,6 +247,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         return {
           variant: variant,
           data: sellerData,
+          loading: getSellerResponse.isLoading,
         };
       }
 
@@ -251,6 +255,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         return {
           variant: variant,
           data: getInvoiceData(type),
+          loading: getInvoiceResponse.isLoading,
         };
       }
 
@@ -258,6 +263,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
         return {
           variant: '',
           data: [],
+          loading: false,
         };
     }
   };
