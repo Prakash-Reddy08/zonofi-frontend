@@ -54,22 +54,24 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       if (isProcessing && paymentId) {
         getPayment(paymentId);
       } else {
-        setIsProcessing(false);
+        setIsProcessing((isProcessing) => !isProcessing);
       }
     }, 2000);
     // after 10 seconds stop polling Payment API if it is not success...
-    setTimeout(function () {
-      if (paymentId) {
-        setIsProcessing(false);
-        clearInterval(paymentTimer);
-      }
+    setTimeout(() => {
+      setIsProcessing(false);
+      setIsProcessing((isProcessing) => !isProcessing);
+      clearInterval(paymentTimer);
+    
     }, 10000);
 
     //Clear Timer on Unmount
     return () => {
       clearInterval(paymentTimer);
     };
-  }, []);
+  }, [isProcessing]);
+
+  
 
   useEffect(() => {
     if (paymentId) {

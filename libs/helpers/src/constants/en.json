@@ -130,7 +130,7 @@
   "TOTAL_AMOUNT": "Total Amount: ",
   "ZONOMONEY": "zono money",
   "PAYMENT_DETAILS": "YOU ARE PAYING TO",
-  "WELCOME": "Welcome, ",
+  "WELCOME": "Welcome,",
   "AMOUNT_PAID_TEXT": "Amount paid will be settled against the outstanding with",
   "VIEW_LEDGER": "VIEW LEDGER",
   "HURREY": "Hurrey!",
@@ -146,5 +146,6 @@
   "HOME_REWARD_MSG": "Unlock and win exciting rewards and cashback",
   "HOME_PROMO_MSG":"Pay your vendors through zono.money and earn exciting cashbacks and rewards",
   "PAYMENT_FAILURE_MESSAGE" : "Sorry we could not get the confirmation of your payment. Please try again.",
-  "PAYMENT_FAILURE_HEADER_MESSAGE": "Payment Failed"
+  "PAYMENT_FAILURE_HEADER_MESSAGE": "Payment Failed",
+  "VERIFYING_BANK_TEXT": "Verifying your account..."
 }
