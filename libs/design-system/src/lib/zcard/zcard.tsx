@@ -51,7 +51,7 @@ export const ZCard: React.FC<ZCardProps> = ({
       mode="outlined"
       onPress={trigger}
     >
-      {variant === ZCardVariant.image && isWeb() ? (
+      {variant === ZCardVariant.image ? (
         <ImageBackground
           source={{ uri: imgSrc }}
           imageStyle={imgStyle}
