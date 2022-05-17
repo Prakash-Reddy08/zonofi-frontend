@@ -25,10 +25,10 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         header: ({ navigation }) => <Header navigation={navigation} />,
       }}
     >
-      <Stack.Screen
+      {/* <Stack.Screen
         name={ROUTES.PAYMENT_SUCCESS_RECEIPT_SCREEN}
         component={PaymentSuccessReceiptScreen}
-      />
+      /> */}
 
       <Stack.Screen
         name={'VendorHomeScreen'}

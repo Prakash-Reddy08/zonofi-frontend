@@ -49,6 +49,7 @@
     "@gorhom/bottom-sheet": "*",
     "pubnub-react": "*",
     "pubnub": "*",
-    "react-native-share": "*"
+    "react-native-share": "*",
+    "react-native-keyboard-aware-scroll-view": "*"
   }
 }
