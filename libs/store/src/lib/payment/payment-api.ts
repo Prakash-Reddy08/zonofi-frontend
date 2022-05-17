@@ -5,7 +5,6 @@ import {
   CreatePaymentResponse,
   GetPaymentResponse,
   PaymentHistory,
-  PaymentTransactionDetailsResponse,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -53,11 +52,11 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId: id },
       }),
     }),
-    getPaymentTransactionDetailsById: builder.query<PaymentTransactionDetailsResponse, string>({
+    downloadReceipt: builder.query<File, string>({
       query: (id) => ({
-        url: `invoiceservice/payments/paymentrequest`,
+        url: `invoiceservice/payments/download-receipt`,
         method: 'GET',
-        params: { paymentRequestId: id },
+        params: {paymentId: id}
       }),
     }),
   }),
@@ -69,6 +68,5 @@ export const {
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
-  useGetPaymentTransactionDetailsByIdQuery,
-  useLazyGetPaymentTransactionDetailsByIdQuery
+  useLazyDownloadReceiptQuery,
 } = paymentApi;

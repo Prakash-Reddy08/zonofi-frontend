@@ -7,12 +7,13 @@ import {
   ZCardVariant,
 } from '@zonofi/design-system';
 import React from 'react';
-import { ImageBackground, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
+import { Strings } from '@zonofi/helpers';
 
 interface Offer {
   imageSrc: string;
@@ -37,7 +38,7 @@ export const OfferCard: React.FC<OfferCardProps> = ({ offers }) => {
           marginVertical: hp(1),
         }}
       >
-        Offers
+        {Strings.OFFERS}
       </Text>
       {offers.map((offer: Offer, index: number) => {
         return (

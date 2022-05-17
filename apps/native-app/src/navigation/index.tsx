@@ -30,7 +30,6 @@ export const RootNavigator = () => {
 const AuthNavigator = () => {
   return (
     <>
-    
       <Stack.Screen
         name={ROUTES.ONBOARDINGSTACK}
         component={OnboardingStack}
@@ -48,11 +47,6 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-     {/* <Stack.Screen
-        name={ROUTES.VENDORSTACK}
-        component={VendorStack}
-        options={{ headerShown: false }}
-      /> */}
       <Stack.Screen
         name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
         component={ConnectingAccountScreen}

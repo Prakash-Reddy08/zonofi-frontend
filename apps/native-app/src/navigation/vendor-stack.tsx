@@ -1,7 +1,8 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Header } from '@zonofi/design-system';
-import { ROUTES, Strings } from '@zonofi/helpers';
+import { colors, fontConfig, Header } from '@zonofi/design-system';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
+import { Text, StyleSheet } from 'react-native';
 import {
   PaymentLoadingScreen,
   PaymentSuccessScreen,
@@ -11,9 +12,10 @@ import {
   VendorPaymentScreen,
   UpiOptionsScreen,
   VendorHomeScreen,
-  PaymentSuccessReceiptScreen,
+  DownloadReceiptScreen,
 } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
+import Share from '../assets/svgs/share.svg';
 
 const Stack = createNativeStackNavigator<VendorStackParamList>();
 type VendorStackProps = {};
@@ -25,11 +27,6 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         header: ({ navigation }) => <Header navigation={navigation} />,
       }}
     >
-      {/* <Stack.Screen
-        name={ROUTES.PAYMENT_SUCCESS_RECEIPT_SCREEN}
-        component={PaymentSuccessReceiptScreen}
-      /> */}
-
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
@@ -37,7 +34,11 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
           header: ({ navigation }) => (
             <Header
               navigation={navigation}
-              headerRight={Strings.ADD_INVOICE.toLocaleUpperCase()}
+              headerRight={
+                <Text style={styles.fontStyle}>
+                  {Strings.ADD_INVOICE.toLocaleUpperCase()}
+                </Text>
+              }
             />
           ),
         }}
@@ -65,6 +66,26 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       />
       <Stack.Screen name={'InvoiceScreen'} component={InvoiceScreen} />
       <Stack.Screen name={'UpiOptionsScreen'} component={UpiOptionsScreen} />
+      <Stack.Screen
+        name={'DownloadReceiptScreen'}
+        component={DownloadReceiptScreen}
+        options={{
+          header: ({ navigation }) => (
+            <Header navigation={navigation} headerRight={<Share />} />
+          ),
+        }}
+      />
     </Stack.Navigator>
   );
 };
+
+const styles = StyleSheet.create({
+  fontStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
+    color: colors.zonoWhite.color,
+    alignSelf: 'center',
+    paddingLeft: 10,
+  },
+});

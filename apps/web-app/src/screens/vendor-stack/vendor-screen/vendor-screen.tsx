@@ -5,7 +5,6 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
-
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   InvoiceListCard,

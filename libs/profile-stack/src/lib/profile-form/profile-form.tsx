@@ -28,6 +28,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 /* eslint-disable-next-line */
 export interface ProfileFormProps {}
@@ -100,17 +101,22 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
     <View style={styles.container}>
       <View>
         <Text style={styles.headingStyle}>{Strings.PROFILE}</Text>
-        <InputForm
-          inputs={InputFormValues}
-          onValuesChanged={(values) => {
-            setFormValues(values);
-            setFormValid(
-              values.every((element) => {
-                return element.isValid;
-              })
-            );
-          }}
-        />
+        <KeyboardAwareScrollView
+          extraScrollHeight={hp(30)}
+          enableOnAndroid={true}
+        >
+          <InputForm
+            inputs={InputFormValues}
+            onValuesChanged={(values) => {
+              setFormValues(values);
+              setFormValid(
+                values.every((element) => {
+                  return element.isValid;
+                })
+              );
+            }}
+          />
+        </KeyboardAwareScrollView>
       </View>
       <View>
         <Button

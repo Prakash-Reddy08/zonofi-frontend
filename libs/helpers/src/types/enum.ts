@@ -25,20 +25,12 @@ export enum PaymentRequestStatusEnum {
   CANCELLED = 'C',
 }
 
-  export enum OtpStatus {
-      INCORRECT_OTP = 'INCORRECT OTP',
-      WARNING_OTP = 'OTP ATTEMPTS',
-      OTP_RESENT = 'OTP RESENT'
-  }
-
-  export enum PaymentMode {
-      UPI = 'upi',
-      NET_BANKING = 'net_banking',
-      CREDIT_CARD = 'credit_card'
- }
-
+export enum OtpStatus {
+  INCORRECT_OTP = 'INCORRECT OTP',
+  WARNING_OTP = 'OTP ATTEMPTS',
+  OTP_RESENT = 'OTP RESENT',
+}
 export enum RewardEntity {
   COINS = 'COINS',
-  CASHBACK = 'CASHBACK'
+  CASHBACK = 'CASHBACK',
 }
-

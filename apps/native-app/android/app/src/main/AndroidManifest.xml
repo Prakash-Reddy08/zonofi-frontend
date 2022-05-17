@@ -51,10 +51,4 @@
     </intent>
     <package android:name="com.android.chrome" />
 </queries>
-<queries>
-  <intent>
-    <action android:name="android.intent.action.VIEW" />
-    <data android:mimeType="application/pdf" />
-  </intent>
-</queries>
 </manifest>

@@ -2,18 +2,16 @@ import {
   colors,
   ZCard,
   fontConfig,
-  ProgressBar,
-  ProgressBarVariant,
   ZCardVariant,
   PNGS,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 
 /* eslint-disable-next-line */
 
@@ -30,7 +28,7 @@ export const VacationCard: React.FC<VacationCardProps> = ({}) => {
           {
             opacity: 0.2,
             borderRadius: 10,
-            height:hp(25)
+            height: hp(25),
           },
         ]}
         imgCardStyle={{
@@ -54,7 +52,7 @@ const styles = StyleSheet.create({
   },
   cardStyle: {
     borderRadius: 10,
-    height:hp(25),
+    height: hp(25),
     backgroundColor: colors.zonoBlack.opacity80,
   },
   textStyle: {
@@ -62,7 +60,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    textAlign:'center',
-    marginTop:hp(10)
+    textAlign: 'center',
+    marginTop: hp(10),
   },
 });
