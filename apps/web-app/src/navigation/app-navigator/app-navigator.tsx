@@ -21,6 +21,7 @@ import {
   AddBankUPISuccessScreen,
   HomeScreen,
   MobileNumberChangeScreen,
+  DownloadReceiptScreen,
   OffersScreen,
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
@@ -71,6 +72,12 @@ export const AppNavigator = () => {
             element={<AddBankUPISuccessScreen />}
           />
           <Route path={WEBROUTES.OFFERS} element={<OffersScreen />} />
+          <Route
+            path={WEBROUTES.DOWNLOAD_RECEIPT}
+            element={<DownloadReceiptScreen />}
+          >
+            <Route path=":paymentId" element={<DownloadReceiptScreen />} />
+          </Route>
         </Route>
       </Routes>
     </BrowserRouter>

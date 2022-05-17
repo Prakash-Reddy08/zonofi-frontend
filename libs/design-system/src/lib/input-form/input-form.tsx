@@ -1,5 +1,4 @@
 import React, { Fragment, useState } from 'react';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FormValue, Inputs } from '@zonofi/helpers';
 import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
 

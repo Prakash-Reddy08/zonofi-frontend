@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import { ErrorVariants, Strings } from '@zonofi/helpers';
-import { StyleProp, TextStyle, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -20,11 +20,11 @@ export interface PayNowButtonProps {
   amountToPay?: number;
   sellerName?: string;
   triggerNavigation?: () => void;
-  setPaymentError : (Error : PaymentError) => void;
+  setPaymentError: (Error: PaymentError) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
   triggerNavigation,
-  setPaymentError
+  setPaymentError,
 }) => {
   const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
@@ -50,7 +50,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
             inviteId: customerInvite?.inviteId,
             amountPaid: data?.amountToPay,
             currencyCode: 'INR',
-          }
+          },
         });
       } else {
         InitializeToast(
@@ -71,7 +71,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
       type: errorType,
       canDisplay: true,
       responseStatus: responseStatus,
-    })
+    });
   };
   useEffect(() => {
     if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {
