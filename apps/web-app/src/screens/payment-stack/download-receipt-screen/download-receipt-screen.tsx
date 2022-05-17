@@ -11,7 +11,7 @@ export const DownloadReceiptScreen: React.FC = () => {
   return (
     <LinearBackgroundWrapper>
       <ScrollView>
-        <Receipt paymentId={paymentId} />
+        <Receipt paymentId={paymentId ? paymentId : ''} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
