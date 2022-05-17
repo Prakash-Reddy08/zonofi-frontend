@@ -39,8 +39,6 @@
     "react-otp-input": "*",
     "react-redux": "*",
     "react-router-dom": "*",
-    "react-native-blob-util": "*",
-    "react-native-file-viewer": "*",
     "react-native-swiper": "*",
     "prop-types": "*",
     "redux-persist": "*",
@@ -48,7 +46,6 @@
     "moment": "*",
     "@gorhom/bottom-sheet": "*",
     "pubnub-react": "*",
-    "pubnub": "*",
-    "react-native-share": "*"
+    "pubnub": "*"
   }
 }

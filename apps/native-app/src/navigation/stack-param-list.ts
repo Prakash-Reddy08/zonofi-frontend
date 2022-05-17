@@ -52,7 +52,6 @@ export type VendorStackParamList = {
   InvoiceScreen: {
     invoiceId : string
   };
-  PaymentSuccessReceiptScreen:undefined
 };
 
 export type VendorStackNavProps<T extends keyof VendorStackParamList> = {

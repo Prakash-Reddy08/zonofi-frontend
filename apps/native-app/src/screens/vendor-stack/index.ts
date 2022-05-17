@@ -6,4 +6,3 @@ export * from './payment-success-screen/PaymentSuccessScreen';
 export * from './payment-loading-screen/PaymentLoadingScreen';
 export * from './invoice-screen/invoice-screen'
 export * from './upi-options-screen/upi-options-screen'
-export * from './payment-success-receipt-screen/PaymentSuccessReceiptScreen'
