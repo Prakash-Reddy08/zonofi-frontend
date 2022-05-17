@@ -12,6 +12,13 @@ export enum InputKeyboardType {
   PHONE = 'phone-pad',
 }
 
+export enum PaymentMode {
+  credit_card = 'credit_card',
+  net_banking = 'net_banking',
+  upi = 'upi',
+  wallet = 'wallet',
+}
+
 export enum ErrorVariants {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',

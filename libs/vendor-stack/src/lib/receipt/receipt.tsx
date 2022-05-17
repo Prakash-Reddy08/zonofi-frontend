@@ -5,28 +5,116 @@ import {
   fontConfig,
   ZCard,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
-import { useLazyDownloadReceiptQuery } from '@zonofi/store';
-import React, { useEffect } from 'react';
+import {
+  formatTime,
+  Strings,
+  PaymentMode,
+  formatDueDays,
+  formatDate,
+} from '@zonofi/helpers';
+import {
+  BankAccount,
+  getCustomerInvite,
+  store,
+  useLazyDownloadReceiptQuery,
+  useLazyGetBankAccountsQuery,
+  useLazyGetPaymentQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+} from '@zonofi/store';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
 }
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
-  const [downloadReceipt, downloadReceiptResponse] =
-    useLazyDownloadReceiptQuery();
+  const [
+    downloadReceipt,
+    downloadReceiptResponse,
+  ] = useLazyDownloadReceiptQuery();
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [
+    getSellerWorkSpaceData,
+    sellerWorkSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getBuyerWorkSpaceData,
+    buyerWorkSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const customerInviteData = getCustomerInvite(store.getState());
+
+  const [
+    getSellerBankAccount,
+    sellerBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
+  const [
+    getBuyerBankAccount,
+    buyerBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
 
   useEffect(() => {
-    console.log(downloadReceiptResponse);
-  }, [downloadReceiptResponse]);
+    if (customerInviteData.seller?.workspaceId) {
+      getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
+      getSellerBankAccount({
+        id: customerInviteData?.seller?.workspaceId,
+        isUsedForCashBack: true,
+      });
+    }
+  }, [customerInviteData]);
+
+  useEffect(() => {
+    if (customerInviteData.buyer?.workspaceId) {
+      getBuyerWorkSpaceData(customerInviteData.buyer.workspaceId);
+      getBuyerBankAccount({
+        id: customerInviteData?.buyer?.workspaceId,
+        isUsedForCashBack: true,
+      });
+    }
+  }, [customerInviteData]);
+  
+  useEffect(() => {
+    if (paymentId) {
+      getPayment(paymentId);
+    }
+  }, [paymentId]);
+
+  const getPaymentDetails = () => {
+    const paymentMode = getPaymentResponse?.data?.paymentMode;
+    let paymentDetails = '';
+    switch (paymentMode) {
+      case PaymentMode.credit_card:
+        const cardDetails =
+          getPaymentResponse.data?.paymentResponse.data?.payment?.payment_method
+            .card;
+        paymentDetails = `Card - ${cardDetails?.card_network}, ${cardDetails?.card_number}`;
+        break;
+      case PaymentMode.net_banking:
+        const netbankDetails =
+          getPaymentResponse.data?.paymentResponse.data?.payment?.payment_method
+            .netbanking;
+        paymentDetails = `Net banking - ${netbankDetails?.netbanking_bank_name} (Code - ${netbankDetails?.netbanking_bank_code})`;
+        break;
+      case PaymentMode.upi:
+        const upiDetails =
+          getPaymentResponse.data?.paymentResponse.data?.payment?.payment_method
+            .upi;
+        paymentDetails = `UPI - ${upiDetails?.upi_id}`;
+        break;
+      default:
+        const walletDetails =
+          getPaymentResponse.data?.paymentResponse.data?.payment?.payment_method
+            .wallet;
+        paymentDetails = `Wallet - ${walletDetails?.wallet_name}`;
+        break;
+    }
+    return paymentDetails;
+  };
 
   return (
     <View style={styles.container}>
@@ -36,34 +124,65 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             {Strings.TO}
           </Text>
           <Text style={[styles.recieverInfo, styles.nameColor]}>
-            SURESH VERMA
+            {sellerWorkSpaceDetails?.data &&
+              sellerWorkSpaceDetails?.data?.spaceName}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
-            sureshkumar223456@oksb
+            {sellerBankAccountResponse?.data &&
+              `A/C ${sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber}`}
+          </Text>
+          <Text style={[styles.recieverInfo, styles.upiColor]}>
+            {sellerBankAccountResponse?.data &&
+              `(MICR - ${sellerBankAccountResponse?.data?.bankAccounts[0]?.micr})`}
           </Text>
           <Text style={styles.statusText}>
             <Icon
               size={13}
               color={colors.zonoGreen.color}
-              name="check-circle"
+              name='check-circle'
             />
             {Strings.PAID.toLocaleUpperCase()}
           </Text>
-          <Text style={styles.amtStyle}>{Strings.RUPEE_SIGN}500</Text>
-          <Text style={styles.dateStyle}>April 11, 2022 at 9:37 AM</Text>
+          <Text style={styles.amtStyle}>
+            {Strings.RUPEE_SIGN}
+            {getPaymentResponse?.data?.amountPaid}
+          </Text>
+          <Text style={styles.dateStyle}>
+            {getPaymentResponse?.data?.updatedDate &&
+              `${formatDate(
+                getPaymentResponse?.data?.updatedDate
+              )} at ${formatTime(getPaymentResponse?.data?.updatedDate)}`}
+          </Text>
         </View>
         <ZCard style={styles.detailsContainer}>
           <Text style={styles.cardHeading}>
-            {Strings.FROM}: Maxima Electricals
+            {`${Strings.FROM}: ${buyerWorkSpaceDetails?.data && buyerWorkSpaceDetails?.data?.spaceName}`}
           </Text>
-          <Text style={styles.cardInfo}>State Bank of India - 8889</Text>
+          <Text style={styles.cardInfo}>{getPaymentDetails()}</Text>
           <View style={styles.HDivider} />
-          <Text style={styles.cardHeading}>{Strings.TO}: Suresh Verma</Text>
-          <Text style={styles.cardInfo}>sureshkumar223456@oksb</Text>
+          <Text style={styles.cardHeading}>
+            {`${Strings.TO}: ${sellerWorkSpaceDetails?.data && sellerWorkSpaceDetails?.data?.spaceName}`}
+          </Text>
+          <Text style={styles.cardInfo}>
+            {sellerBankAccountResponse?.data &&
+              `A/C ${sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber} (MICR - ${sellerBankAccountResponse?.data?.bankAccounts[0]?.micr})`}
+          </Text>
+          <View style={styles.HDivider} />
+          <Text style={styles.cardHeading}>{Strings.PAYMENT_ID}</Text>
+          <View style={styles.transactionDetails}>
+            <Text style={styles.cardInfo}>
+              {getPaymentResponse?.data?.paymentTransaction?.paymentRefCode}
+            </Text>
+            <Text style={styles.copyStyle}>
+              {Strings.COPY.toLocaleUpperCase()}
+            </Text>
+          </View>
           <View style={styles.HDivider} />
           <Text style={styles.cardHeading}>{Strings.TRANSACTION_ID}</Text>
           <View style={styles.transactionDetails}>
-            <Text style={styles.cardInfo}>12345678907865478</Text>
+            <Text style={styles.cardInfo}>
+              {getPaymentResponse?.data?.gatewayRefCode}
+            </Text>
             <Text style={styles.copyStyle}>
               {Strings.COPY.toLocaleUpperCase()}
             </Text>
