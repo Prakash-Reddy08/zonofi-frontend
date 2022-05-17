@@ -63,6 +63,7 @@ export type VendorStackNavProps<T extends keyof VendorStackParamList> = {
 export type BankAccountLinkageStackParamList = {
   AddBankDetailsScreen: undefined;
   CashbackSuccessScreen: undefined;
+  AddBankUpiSuccessScreen: undefined;
 };
 
 export type BankAccountLinkageStackNavProps<

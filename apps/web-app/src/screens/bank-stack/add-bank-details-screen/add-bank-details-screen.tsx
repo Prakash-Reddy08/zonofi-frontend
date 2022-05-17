@@ -4,7 +4,6 @@ import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { AccountOptionForm } from '@zonofi/bank-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankDetailsProps {}

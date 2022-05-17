@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, StyleSheet, ScrollView } from 'react-native';
-import { ErrorVariants, Strings } from '@zonofi/helpers';
+import { ErrorVariants, WEBROUTES } from '@zonofi/helpers';
 import { ToastComponent, LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   widthPercentageToDP as wp,
@@ -11,15 +11,25 @@ import {
   PaymentInfoCards,
   PayNowButton,
 } from '@zonofi/payment-stack';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { PaymentError } from '@zonofi/store';
 
 export const PaymentScreen: React.FC = () => {
-  const [errorMsg, setErrorMsg] = useState('');
-  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
-  const [openToast, setOpenToast] = useState(false);
-  const [responseStatus, setResponseStatus] = useState('');
+  const [paymentError, setPaymentError] = useState<PaymentError>({
+    message: '',
+    type: ErrorVariants.WARNING,
+    canDisplay: false,
+    responseStatus: '',
+  });
+  const navigate = useNavigate();
+  const navigateToOffersScreen = () => {
+    navigate(WEBROUTES.OFFERS);
+  };
+
+  const [searchParams] = useSearchParams();
 
   return (
-    <LinearBackgroundWrapper>
+    <LinearBackgroundWrapper navigation={WEBROUTES.VENDOR_SCREEN}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
@@ -29,26 +39,27 @@ export const PaymentScreen: React.FC = () => {
         }}
       >
         <View style={styles.viewStyle}>
-          <PaymentForm />
-          {/* <PaymentInfoCards/> */}
+          <PaymentForm
+            paymentRequestId={searchParams?.get('paymentRequestId')}
+            setPaymentError={(error) => setPaymentError(error)}
+          />
+          <PaymentInfoCards triggerNavigation={navigateToOffersScreen} />
         </View>
         <View style={styles.buttonStyle}>
-          <PayNowButton
-            setErrorMsg={setErrorMsg}
-            setErrorType={setErrorType}
-            setOpenToast={setOpenToast}
-            setResponseStatus={setResponseStatus}
-          />
+          <PayNowButton setPaymentError={(error) => setPaymentError(error)} />
         </View>
         {
           <ToastComponent
-            bodyText={errorMsg}
-            headerText={responseStatus}
+            bodyText={paymentError?.message}
+            headerText={paymentError.responseStatus}
             dismiss={() => {
-              setOpenToast(false);
+              setPaymentError((paymentError) => ({
+                ...paymentError,
+                canDisplay: false,
+              }));
             }}
-            trigger={openToast}
-            variant={errorType}
+            trigger={paymentError.canDisplay}
+            variant={paymentError.type}
           />
         }
       </ScrollView>

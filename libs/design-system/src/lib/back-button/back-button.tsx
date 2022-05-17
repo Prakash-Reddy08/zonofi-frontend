@@ -4,22 +4,19 @@ import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
 import { useNavigate } from 'react-router-dom';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { isWeb } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface BackButtonProps {
-  navigation?: any;
+  navigation?: string;
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
+  
   const navigate = useNavigate();
-  const GoBack = () => {
-    navigate(-1);
-  };
   return (
     <TouchableOpacity
       style={styles.buttonStyle}
-      onPress={() => (isWeb() ? GoBack() : navigation.goBack())}
+      onPress={() => navigation ? navigate(navigation) : navigate(-1)}
     >
       <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>

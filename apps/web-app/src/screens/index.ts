@@ -11,3 +11,4 @@ export * from './home-stack/home-screen/home-screen';
 export * from './bank-stack/add-bank-upi-success-screen/add-bank-upi-success-screen';
 export * from './auth-stack/mobile-number-change-screen/mobile-number-change-screen';
 export * from './payment-stack/download-receipt-screen/download-receipt-screen';
+export * from './home-stack/offers-screen/offers-screen';

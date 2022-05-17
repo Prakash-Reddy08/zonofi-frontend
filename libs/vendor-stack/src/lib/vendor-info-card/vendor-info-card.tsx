@@ -10,6 +10,7 @@ import {
   store,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
+import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface VendorInfoCardProps {}
@@ -28,7 +29,8 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
 
   return (
     <View style={styles.cardStyle}>
-      <GradientText text={workSpaceDetails.data?.spaceName} />
+      <Text style={styles.paymentStyle}>{Strings.PAYMENT_DETAILS.toLocaleUpperCase()}</Text>
+      <GradientText text={workSpaceDetails.data?.businessDetails.companyName || workSpaceDetails.data?.spaceName  } />
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>
@@ -90,7 +92,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   businessMobile: { color: colors.zonoGreen.color },
-  businessDetails: { color: colors.zonoWhite.color },
+  businessDetails: { color: colors.zonoWhite.opacity80 },
   editButtonStyle: {
     color: colors.zonoWhite.color,
     borderRadius: 4,
@@ -114,9 +116,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: hp('1%'),
+    paddingTop:hp(1)
   },
   detailsViewStyle: { flexDirection: 'column', width: wp('60%') },
   buttonViewStyle: {
     alignSelf: 'flex-end',
   },
+  paymentStyle:{
+    fontSize:12,
+    color:colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    letterSpacing: 1,
+    paddingBottom:hp(1)
+  }
 });

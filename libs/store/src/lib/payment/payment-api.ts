@@ -24,7 +24,7 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponseWeb,
-      { CreatePaymentRequest: CreatePaymentRequest; env: string }
+      { CreatePaymentRequest: CreatePaymentRequest; env?: string }
     >({
       query: (arg) => {
         const { CreatePaymentRequest, env } = arg;
