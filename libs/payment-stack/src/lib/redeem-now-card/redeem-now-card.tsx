@@ -1,19 +1,17 @@
 import {
   ButtonVariants,
   colors,
-  ZCard,
   fontConfig,
-  GradientText,
   SVGS,
   SvgAsset,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Linking } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Button } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -39,13 +37,13 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = ({
       style={styles.cardStyle}
     >
       <View style={styles.coinAlignmentStyle}>
-      <Text style={styles.coinsAddedStyle}>{`${coinsReceived} `}</Text>
+        <Text style={styles.coinsAddedStyle}>{`${coinsReceived} `}</Text>
         <SvgAsset
           SVGComponent={SVGS.ZonoCoin}
           height={hp(4.5)}
           width={wp(4.5)}
         />
-      <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
+        <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
       </View>
       <Text style={[styles.redeemNowAddedStyle, styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}

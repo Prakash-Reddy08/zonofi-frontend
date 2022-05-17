@@ -3,7 +3,6 @@ import {
   colors,
   ZCard,
   fontConfig,
-  GradientText,
   ShimmerPlaceHolder,
   SVGS,
   SvgAsset,
@@ -44,17 +43,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [canViewOutstandingBalance, setCanViewOutstandingBalance] = useState(
-    false
-  );
-  const [
-    getPartyAccountData,
-    partyAccountData,
-  ] = useGetPatyBookAccountMutation();
-  const [
-    getPartyAccountDataByBuyerId,
-    partyAccountDataByBuyerId,
-  ] = useGetPartyAccountBookDataByBuyerIdMutation();
+  const [canViewOutstandingBalance, setCanViewOutstandingBalance] =
+    useState(false);
+  const [getPartyAccountData, partyAccountData] =
+    useGetPatyBookAccountMutation();
+  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
+    useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
   useEffect(() => {

@@ -8,39 +8,45 @@ import {
   Button,
   ButtonVariants,
 } from '@zonofi/design-system';
-import { currencyFormat, isWeb, PaymentRequestStatusEnum, Strings } from '@zonofi/helpers';
+import {
+  currencyFormat,
+  isWeb,
+  PaymentRequestStatusEnum,
+  Strings,
+} from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Linking } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import _, { isUndefined } from 'lodash';
+import _ from 'lodash';
+
 /* eslint-disable-next-line */
 export interface PaymentSuccessCardProps {
   paymentId?: string | null;
   navigateToPaymentScreen?: (paymentRequestId?: string) => void;
   navigateToVendorScreen: () => void;
+  navigateToDownloadReceipt: (paymentId?: string | null) => void;
 }
 
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
   navigateToPaymentScreen,
+  navigateToDownloadReceipt,
   navigateToVendorScreen,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [isProcessing, setIsProcessing] = useState(true);
   const customerInviteData = getCustomerInvite(store.getState());
-  const [
-    getWorkSpaceData,
-    workSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
@@ -62,7 +68,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       setIsProcessing(false);
       setIsProcessing((isProcessing) => !isProcessing);
       clearInterval(paymentTimer);
-    
     }, 10000);
 
     //Clear Timer on Unmount
@@ -70,8 +75,6 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
       clearInterval(paymentTimer);
     };
   }, [isProcessing]);
-
-  
 
   useEffect(() => {
     if (paymentId) {
@@ -147,11 +150,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             </View>
           </View>
           <Text
-            onPress={() =>
-              Linking.openURL(
-                'yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj'
-              )
-            }
+            onPress={() => navigateToDownloadReceipt(paymentId)}
             style={[styles.linkStyle, styles.linkPaddingStyle]}
           >
             {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}

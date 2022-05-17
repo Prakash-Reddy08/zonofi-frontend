@@ -1,16 +1,12 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import BackButton from '../back-button/back-button';
 import Header from '../header/header';
 import { colors } from '../colors/colors';
 import _ from 'lodash';
 import { isWeb } from '@zonofi/helpers';
-import { StyleProp, View, ViewStyle, Text, StyleSheet } from 'react-native';
-import { fontConfig } from '../fonts/fonts';
+import { StyleProp, ViewStyle } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface LinearBackgroundWrapperProps {
@@ -18,18 +14,12 @@ export interface LinearBackgroundWrapperProps {
   headerShown?: boolean;
   allowBack?: boolean;
   style?: StyleProp<ViewStyle>;
-  navigation? : string
+  navigation?: string;
 }
 
 export const LinearBackgroundWrapper: React.FC<
   LinearBackgroundWrapperProps
-> = ({
-  children,
-  headerShown = true,
-  allowBack = true,
-  style,
-  navigation
-}) => {
+> = ({ children, headerShown = true, allowBack = true, style, navigation }) => {
   return (
     <LinearGradient
       colors={[
@@ -42,7 +32,7 @@ export const LinearBackgroundWrapper: React.FC<
         !_.isUndefined(headerShown) &&
         headerShown &&
         (!_.isUndefined(allowBack) && allowBack ? (
-          <Header headerLeft={<BackButton navigation = {navigation} />} />
+          <Header headerLeft={<BackButton navigation={navigation} />} />
         ) : (
           <Header />
         ))}
@@ -50,4 +40,3 @@ export const LinearBackgroundWrapper: React.FC<
     </LinearGradient>
   );
 };
-

@@ -1,5 +1,4 @@
 import {
-  ZlabelInput,
   fontConfig,
   colors,
   FloatingLabelInput,
@@ -15,8 +14,6 @@ import {
 } from '@zonofi/helpers';
 import {
   BankAccount,
-  CreateBankAccountResponse,
-  CreateUpiAccountRequest,
   getCustomerInvite,
   store,
   useCreateUPIAccountMutation,
@@ -29,19 +26,18 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface UpiFormProps {
   navigateToBankUPISuccessScreen: () => void;
-  setIsProcessing: (isProcessing : boolean) => void;
-
+  setIsProcessing: (isProcessing: boolean) => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const UpiForm: React.FC<UpiFormProps> = ({
   navigateToBankUPISuccessScreen,
-  setIsProcessing
+  setIsProcessing,
 }) => {
   const [createUPIAccount, createUPIAccountResponse] =
     useCreateUPIAccountMutation();
@@ -84,7 +80,6 @@ export const UpiForm: React.FC<UpiFormProps> = ({
       //@ts-ignore
       setErrorMsg(createUPIAccountResponse?.error?.data?.message);
       setIsProcessing(false);
-      
     } else if (
       createUPIAccountResponse?.isSuccess &&
       createUPIAccountResponse?.data
@@ -139,7 +134,9 @@ export const UpiForm: React.FC<UpiFormProps> = ({
           <Button
             variant={ButtonVariants.gradient_filled_action}
             text={Strings.PROCEED_ADD_BANK_BUTOON}
-            onPress={() => !upiDetails && isValidUpiID && handleUPIAccountClick()}
+            onPress={() =>
+              !upiDetails && isValidUpiID && handleUPIAccountClick()
+            }
             gradientColors={
               !isValidUpiID
                 ? [

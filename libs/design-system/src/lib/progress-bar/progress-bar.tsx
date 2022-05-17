@@ -1,17 +1,7 @@
 import React from 'react';
-import {
-  StyleProp,
-  View,
-  ViewStyle,
-  StyleSheet,
-  ColorValue,
-  Text,
-} from 'react-native';
+import { View, StyleSheet, ColorValue } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import { colors } from '../colors/colors';
 
@@ -101,8 +91,8 @@ const styles = StyleSheet.create({
     height: 4,
     marginVertical: 15,
     borderRadius: 14,
-    alignItems:'center',
-    width:wp(7)
+    alignItems: 'center',
+    width: wp(70),
   },
 });
 

@@ -89,8 +89,39 @@ export interface GetPaymentResponse {
   responsePayload: ResponsePayload;
   responseCode: string;
   paymentResponseMsg: string;
+  paymentTransaction: PaymentTransaction;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: Date;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: null;
+  payeeAccountRefNumber: null;
+  payeeAccountHost: null;
+  proofOfPayment: null;
+  approvedBy: null;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: null;
+  instrumentDate: null;
+  bankName: null;
+  bankAccountNumber: null;
+  narration: null;
+  source: string;
+  teamMemberId: null;
 }
 
 export interface PaymentHistory {

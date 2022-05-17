@@ -1,16 +1,9 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { ErrorVariants, ROUTES, Strings } from '@zonofi/helpers';
-import {
-  colors,
-  LinearBackgroundWrapper,
-  ToastComponent,
-} from '@zonofi/design-system';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { View } from 'react-native';
+import { ErrorVariants, ROUTES } from '@zonofi/helpers';
+import { LinearBackgroundWrapper, ToastComponent } from '@zonofi/design-system';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 import {
   PaymentForm,
@@ -66,25 +59,3 @@ export const VendorPaymentScreen: React.FC<
     </LinearBackgroundWrapper>
   );
 };
-
-const styles = StyleSheet.create({
-  parentScrollViewContainer: {
-    backgroundColor: colors.background.color,
-    height: '100%',
-  },
-  container: {
-    marginHorizontal: wp('5%'),
-    marginVertical: hp('4%'),
-    flex: 1,
-  },
-  infoCardsStyle: {
-    marginHorizontal: wp('0%'),
-    marginVertical: hp('2%'),
-  },
-  buttonStyle: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    marginBottom: hp('2%'),
-    marginTop: hp('18%'),
-  },
-});
