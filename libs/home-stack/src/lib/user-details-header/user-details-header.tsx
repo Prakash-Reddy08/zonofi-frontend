@@ -23,8 +23,8 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
   const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
-    if (customerInviteData.seller?.workspaceId) {
-      getWorkSpaceData(customerInviteData.seller.workspaceId);
+    if (customerInviteData.buyer?.workspaceId) {
+      getWorkSpaceData(customerInviteData.buyer.workspaceId);
     }
   }, [customerInviteData]);
 
@@ -47,7 +47,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
               paddingLeft: wp(1),
             }}
           >
-            {`${Strings.WELCOME} ${workSpaceDetails.data?.spaceName}`}
+            { workSpaceDetails?.data && `${Strings.WELCOME} ${workSpaceDetails.data?.spaceName}`}
           </Text>
         </>
       }

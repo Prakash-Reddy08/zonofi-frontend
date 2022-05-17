@@ -172,25 +172,6 @@ export const ListItem: React.FC<ListItemProps> = ({
               alignSelf: 'flex-end',
             }}
           >
-            {extraIsZcoin ? (
-              <View style={{ flexDirection: 'column' }}>
-                <View style={styles.coinAlignmentStyle}>
-                  {isWeb() ? (
-                    // eslint-disable-next-line jsx-a11y/alt-text
-                    <img
-                      src={SVGS.ZonoCoin}
-                      height={16}
-                      style={{ marginRight: wp('0.5') }}
-                    />
-                  ) : (
-                    <SVGS.ZonoCoin />
-                  )}
-                  <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-                </View>
-              </View>
-            ) : (
-              <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
-            )}
             <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
               {thirdRowRight}
             </Text>
