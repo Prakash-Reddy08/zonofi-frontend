@@ -158,5 +158,6 @@
   "GST_NUMBER": "GST Number",
   "SAVE": "Save",
   "OFFERS": "Offers",
-  "PAYMENT_ID" : "Payment ID"
+  "PAYMENT_ID" : "Payment ID",
+  "VIEW_RECEIPT_TEXT" : "view receipt"
 }

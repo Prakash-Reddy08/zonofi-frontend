@@ -153,7 +153,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             onPress={() => navigateToDownloadReceipt(paymentId)}
             style={[styles.linkStyle, styles.linkPaddingStyle]}
           >
-            {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}
+            {Strings.VIEW_RECEIPT_TEXT.toLocaleUpperCase()}
           </Text>
         </View>
         <View style={styles.DividerPadding}>
