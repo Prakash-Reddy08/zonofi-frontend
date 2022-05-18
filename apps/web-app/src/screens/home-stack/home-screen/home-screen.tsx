@@ -29,7 +29,7 @@ export const HomeScreen: React.FC = () => {
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
         <OutstandingPaymentCard
-          variant={CardVariant.without_overdue}
+          variant={CardVariant.without_button}
           navigateToOutstandingPaymentScreen={() => {
             navigateToOutstandingPaymentScreen();
           }}
