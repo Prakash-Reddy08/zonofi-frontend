@@ -5,12 +5,7 @@ import {
   fontConfig,
   ZCard,
 } from '@zonofi/design-system';
-import {
-  formatTime,
-  Strings,
-  PaymentMode,
-  formatDate,
-} from '@zonofi/helpers';
+import { formatTime, Strings, PaymentMode, formatDate } from '@zonofi/helpers';
 import {
   getCustomerInvite,
   store,
@@ -20,37 +15,30 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
 }
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
-  const [
-    downloadReceipt,
-    downloadReceiptResponse,
-  ] = useLazyDownloadReceiptQuery();
+  const [downloadReceipt, downloadReceiptResponse] =
+    useLazyDownloadReceiptQuery();
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [
-    getSellerWorkSpaceData,
-    sellerWorkSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
-  const [
-    getBuyerWorkSpaceData,
-    buyerWorkSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
 
-  const [
-    getSellerBankAccount,
-    sellerBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
+  const [getSellerBankAccount, sellerBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
@@ -100,7 +88,9 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         const walletDetails =
           getPaymentResponse.data?.paymentResponse.data?.payment?.payment_method
             .wallet;
-        paymentDetails = walletDetails ?  `Wallet - ${walletDetails?.wallet_name}` : '';
+        paymentDetails = walletDetails
+          ? `Wallet - ${walletDetails?.wallet_name}`
+          : '';
         break;
     }
     return paymentDetails;
@@ -118,18 +108,20 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
               sellerWorkSpaceDetails?.data?.spaceName}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
-            {sellerBankAccountResponse?.data && sellerBankAccountResponse?.data?.bankAccounts[0] &&
+            {sellerBankAccountResponse?.data &&
+              sellerBankAccountResponse?.data?.bankAccounts[0] &&
               `A/C ${sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber}`}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
-            {sellerBankAccountResponse?.data && sellerBankAccountResponse?.data?.bankAccounts[0] &&
+            {sellerBankAccountResponse?.data &&
+              sellerBankAccountResponse?.data?.bankAccounts[0] &&
               `(MICR - ${sellerBankAccountResponse?.data?.bankAccounts[0]?.micr})`}
           </Text>
           <Text style={styles.statusText}>
             <Icon
               size={13}
               color={colors.zonoGreen.color}
-              name='check-circle'
+              name="check-circle"
             />
             {Strings.PAID.toLocaleUpperCase()}
           </Text>
@@ -140,21 +132,30 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
           <Text style={styles.dateStyle}>
             {getPaymentResponse?.data?.updatedDate &&
               `${formatDate(
-                getPaymentResponse?.data?.updatedDate
-              )} at ${formatTime(getPaymentResponse?.data?.updatedDate)}`}
+                getPaymentResponse?.data?.updatedDate.toString()
+              )} at ${formatTime(
+                getPaymentResponse?.data?.updatedDate.toString()
+              )}`}
           </Text>
         </View>
         <ZCard style={styles.detailsContainer}>
           <Text style={styles.cardHeading}>
-            {`${Strings.FROM}: ${buyerWorkSpaceDetails?.data && buyerWorkSpaceDetails?.data?.spaceName}`}
+            {`${Strings.FROM}: ${
+              buyerWorkSpaceDetails?.data &&
+              buyerWorkSpaceDetails?.data?.spaceName
+            }`}
           </Text>
           <Text style={styles.cardInfo}>{getPaymentDetails()}</Text>
           <View style={styles.HDivider} />
           <Text style={styles.cardHeading}>
-            {`${Strings.TO}: ${sellerWorkSpaceDetails?.data && sellerWorkSpaceDetails?.data?.spaceName}`}
+            {`${Strings.TO}: ${
+              sellerWorkSpaceDetails?.data &&
+              sellerWorkSpaceDetails?.data?.spaceName
+            }`}
           </Text>
           <Text style={styles.cardInfo}>
-            {sellerBankAccountResponse?.data && sellerBankAccountResponse?.data?.bankAccounts[0] &&
+            {sellerBankAccountResponse?.data &&
+              sellerBankAccountResponse?.data?.bankAccounts[0] &&
               `A/C ${sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber} (MICR - ${sellerBankAccountResponse?.data?.bankAccounts[0]?.micr})`}
           </Text>
           <View style={styles.HDivider} />
@@ -163,9 +164,20 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             <Text style={styles.cardInfo}>
               {getPaymentResponse?.data?.paymentTransaction?.paymentRefCode}
             </Text>
-            <Text style={styles.copyStyle}>
-              {Strings.COPY.toLocaleUpperCase()}
-            </Text>
+            <TouchableOpacity
+              onPress={() =>
+                navigator.clipboard.writeText(
+                  getPaymentResponse?.data?.paymentTransaction?.paymentRefCode
+                    ? getPaymentResponse?.data?.paymentTransaction
+                        ?.paymentRefCode
+                    : ''
+                )
+              }
+            >
+              <Text style={styles.copyStyle}>
+                {Strings.COPY.toLocaleUpperCase()}
+              </Text>
+            </TouchableOpacity>
           </View>
           <View style={styles.HDivider} />
           <Text style={styles.cardHeading}>{Strings.TRANSACTION_ID}</Text>
@@ -173,9 +185,19 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             <Text style={styles.cardInfo}>
               {getPaymentResponse?.data?.gatewayRefCode}
             </Text>
-            <Text style={styles.copyStyle}>
-              {Strings.COPY.toLocaleUpperCase()}
-            </Text>
+            <TouchableOpacity
+              onPress={() =>
+                navigator.clipboard.writeText(
+                  getPaymentResponse?.data?.gatewayRefCode
+                    ? getPaymentResponse?.data?.gatewayRefCode
+                    : ''
+                )
+              }
+            >
+              <Text style={styles.copyStyle}>
+                {Strings.COPY.toLocaleUpperCase()}
+              </Text>
+            </TouchableOpacity>
           </View>
         </ZCard>
       </View>
