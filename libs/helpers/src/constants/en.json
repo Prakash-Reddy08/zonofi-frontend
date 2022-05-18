@@ -159,5 +159,6 @@
   "SAVE": "Save",
   "OFFERS": "Offers",
   "PAYMENT_ID" : "Payment ID",
-  "VIEW_RECEIPT_TEXT" : "view receipt"
+  "VIEW_RECEIPT_TEXT" : "view receipt",
+  "COPIED": "copied"
 }

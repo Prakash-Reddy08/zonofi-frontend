@@ -29,17 +29,30 @@ export interface ReceiptProps {
 }
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
-  const [downloadReceipt, downloadReceiptResponse] =
-    useLazyDownloadReceiptQuery();
+  const [
+    downloadReceipt,
+    downloadReceiptResponse,
+  ] = useLazyDownloadReceiptQuery();
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
-  const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getSellerWorkSpaceData,
+    sellerWorkSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getBuyerWorkSpaceData,
+    buyerWorkSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
 
-  const [getSellerBankAccount, sellerBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getSellerBankAccount,
+    sellerBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
+
+  const [copyStatus, setCopyStatus] = useState({
+    transId: false,
+    paymentId: false,
+  });
 
   const [paymentDetails, setPaymentDetails] = useState<GetPaymentResponse>();
 
@@ -105,6 +118,33 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
     return paymentDetailsResponse;
   };
 
+  const handlePaymentIDCopy = () => {
+    navigator.clipboard.writeText(
+      paymentDetails?.paymentTransaction?.paymentRefCode
+        ? paymentDetails?.paymentTransaction?.paymentRefCode
+        : ''
+    );
+    setCopyStatus((copyStatus) => ({
+      ...copyStatus,
+      paymentId: true,
+      transId: false,
+    }));
+  };
+
+  const handleTransIDCopy = () => {
+    navigator.clipboard.writeText(
+      paymentDetails?.paymentTransaction?.bankReference
+        ? paymentDetails?.paymentTransaction?.bankReference
+        : ''
+    );
+
+    setCopyStatus((copyStatus) => ({
+      ...copyStatus,
+      transId: true,
+      paymentId: false,
+    }));
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.receiptContainer}>
@@ -130,7 +170,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             <Icon
               size={13}
               color={colors.zonoGreen.color}
-              name="check-circle"
+              name='check-circle'
             />
             {Strings.PAID.toLocaleUpperCase()}
           </Text>
@@ -171,18 +211,11 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             <Text style={styles.cardInfo}>
               {paymentDetails?.paymentTransaction?.paymentRefCode}
             </Text>
-            <TouchableOpacity
-              onPress={() =>
-                navigator.clipboard.writeText(
-                  getPaymentResponse?.data?.paymentTransaction?.paymentRefCode
-                    ? getPaymentResponse?.data?.paymentTransaction
-                        ?.paymentRefCode
-                    : ''
-                )
-              }
-            >
+            <TouchableOpacity onPress={() => handlePaymentIDCopy()}>
               <Text style={styles.copyStyle}>
-                {Strings.COPY.toLocaleUpperCase()}
+                {copyStatus.paymentId
+                  ? Strings.COPIED.toLocaleUpperCase()
+                  : Strings.COPY.toLocaleUpperCase()}
               </Text>
             </TouchableOpacity>
           </View>
@@ -190,19 +223,13 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
           <Text style={styles.cardHeading}>{Strings.TRANSACTION_ID}</Text>
           <View style={styles.transactionDetails}>
             <Text style={styles.cardInfo}>
-              {paymentDetails?.gatewayRefCode}
+              {paymentDetails?.paymentTransaction?.bankReference}
             </Text>
-            <TouchableOpacity
-              onPress={() =>
-                navigator.clipboard.writeText(
-                  getPaymentResponse?.data?.gatewayRefCode
-                    ? getPaymentResponse?.data?.gatewayRefCode
-                    : ''
-                )
-              }
-            >
+            <TouchableOpacity onPress={() => handleTransIDCopy()}>
               <Text style={styles.copyStyle}>
-                {Strings.COPY.toLocaleUpperCase()}
+                {copyStatus.transId
+                  ? Strings.COPIED.toLocaleUpperCase()
+                  : Strings.COPY.toLocaleUpperCase()}
               </Text>
             </TouchableOpacity>
           </View>
@@ -211,7 +238,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
       <View>
         <Button
           variant={ButtonVariants.gradient_filled_action}
-          text={'Download Receipt'}
+          text={Strings.DOWNLOAD_RECEIPT}
           onPress={() => downloadReceipt(paymentId)}
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,
