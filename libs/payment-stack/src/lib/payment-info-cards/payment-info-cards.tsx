@@ -46,13 +46,13 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
               styles.textStyle,
             ]}
           >
-            {`${Strings.OFFERS_MSG.slice(0, 5)}${
+            {Strings.OFFERS_MSG.slice(0, 5)}
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
+            {` ${
               !isNaN(paymentData.amountToPay)
                 ? getZcoins(paymentData.amountToPay)
                 : 0
-            } `}
-            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
-            {Strings.OFFERS_MSG.slice(4)}
+            }${Strings.OFFERS_MSG.slice(4)}`}
           </Text>
         </View>
       </ZCard>
