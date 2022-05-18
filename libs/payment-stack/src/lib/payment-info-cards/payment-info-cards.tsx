@@ -37,7 +37,13 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
           style={styles.imageStyle}
           styleWeb={{ top: 0, right: 0, position: 'absolute', opacity: 0.5 }}
         />
-        <View style={{ paddingVertical: hp(1.5), paddingHorizontal: wp(4) }}>
+        <View
+          style={{
+            paddingVertical: hp(1.5),
+            paddingHorizontal: wp(4),
+            flexDirection: 'row',
+          }}
+        >
           <Text
             style={[
               {
@@ -46,13 +52,13 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
               styles.textStyle,
             ]}
           >
-            {`${Strings.OFFERS_MSG.slice(0, 5)}${
+            {Strings.OFFERS_MSG.slice(0, 5)}
+            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
+            {` ${
               !isNaN(paymentData.amountToPay)
                 ? getZcoins(paymentData.amountToPay)
                 : 0
-            } `}
-            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={18} width={18} />
-            {Strings.OFFERS_MSG.slice(4)}
+            }${Strings.OFFERS_MSG.slice(4)}`}
           </Text>
         </View>
       </ZCard>
