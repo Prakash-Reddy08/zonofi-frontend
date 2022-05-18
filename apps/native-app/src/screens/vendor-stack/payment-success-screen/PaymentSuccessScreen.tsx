@@ -41,8 +41,8 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
     });
   };
 
-  const navigateToDownloadReceipt = (paymentId?: string | null) => {
-    navigation.navigate(ROUTES.DOWNLOAD_RECEIPT_SCREEN, {
+  const navigateToDownloadReceipt = (paymentId: string) => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
       screen: ROUTES.DOWNLOAD_RECEIPT_SCREEN,
       params: {
         paymentId: paymentId,

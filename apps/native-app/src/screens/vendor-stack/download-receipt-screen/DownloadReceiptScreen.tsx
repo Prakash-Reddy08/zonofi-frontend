@@ -6,11 +6,11 @@ import { Receipt } from '@zonofi/vendor-stack';
 
 export const DownloadReceiptScreen: React.FC<
   VendorStackNavProps<'DownloadReceiptScreen'>
-> = ({ navigation }) => {
+> = ({ navigation, route }) => {
   return (
     <LinearBackgroundWrapper>
       <ScrollView>
-        <Receipt paymentId={'03121b73-567e-4eae-ad68-948c140e7bb1'} />
+        <Receipt paymentId={route.params.paymentId} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );
