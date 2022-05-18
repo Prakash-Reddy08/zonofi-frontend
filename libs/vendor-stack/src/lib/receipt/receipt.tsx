@@ -9,11 +9,9 @@ import {
   formatTime,
   Strings,
   PaymentMode,
-  formatDueDays,
   formatDate,
 } from '@zonofi/helpers';
 import {
-  BankAccount,
   getCustomerInvite,
   store,
   useLazyDownloadReceiptQuery,
@@ -21,7 +19,7 @@ import {
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -53,10 +51,6 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
     getSellerBankAccount,
     sellerBankAccountResponse,
   ] = useLazyGetBankAccountsQuery();
-  const [
-    getBuyerBankAccount,
-    buyerBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
@@ -71,13 +65,9 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
   useEffect(() => {
     if (customerInviteData.buyer?.workspaceId) {
       getBuyerWorkSpaceData(customerInviteData.buyer.workspaceId);
-      getBuyerBankAccount({
-        id: customerInviteData?.buyer?.workspaceId,
-        isUsedForCashBack: true,
-      });
     }
   }, [customerInviteData]);
-  
+
   useEffect(() => {
     if (paymentId) {
       getPayment(paymentId);
@@ -110,7 +100,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         const walletDetails =
           getPaymentResponse.data?.paymentResponse.data?.payment?.payment_method
             .wallet;
-        paymentDetails = `Wallet - ${walletDetails?.wallet_name}`;
+        paymentDetails = walletDetails ?  `Wallet - ${walletDetails?.wallet_name}` : '';
         break;
     }
     return paymentDetails;
@@ -128,11 +118,11 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
               sellerWorkSpaceDetails?.data?.spaceName}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
-            {sellerBankAccountResponse?.data &&
+            {sellerBankAccountResponse?.data && sellerBankAccountResponse?.data?.bankAccounts[0] &&
               `A/C ${sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber}`}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
-            {sellerBankAccountResponse?.data &&
+            {sellerBankAccountResponse?.data && sellerBankAccountResponse?.data?.bankAccounts[0] &&
               `(MICR - ${sellerBankAccountResponse?.data?.bankAccounts[0]?.micr})`}
           </Text>
           <Text style={styles.statusText}>
@@ -164,7 +154,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             {`${Strings.TO}: ${sellerWorkSpaceDetails?.data && sellerWorkSpaceDetails?.data?.spaceName}`}
           </Text>
           <Text style={styles.cardInfo}>
-            {sellerBankAccountResponse?.data &&
+            {sellerBankAccountResponse?.data && sellerBankAccountResponse?.data?.bankAccounts[0] &&
               `A/C ${sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber} (MICR - ${sellerBankAccountResponse?.data?.bankAccounts[0]?.micr})`}
           </Text>
           <View style={styles.HDivider} />

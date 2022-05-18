@@ -10,11 +10,12 @@ import {
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
+  VacationCard,
 } from '@zonofi/payment-stack';
 
-export const PaymentSuccessScreen: React.FC<
-  VendorStackNavProps<'PaymentSuccessScreen'>
-> = ({ navigation, route }) => {
+export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
+  'PaymentSuccessScreen'
+>> = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
   const navigateToAddBankUPIScreen = () => {
     navigation.navigate(ROUTES.BANKLINKAGESTACK, {
@@ -37,6 +38,15 @@ export const PaymentSuccessScreen: React.FC<
   const navigateToAddBankAccountScreen = () => {
     navigation.navigate(ROUTES.BANKLINKAGESTACK, {
       screen: ROUTES.ADD_BANK_DETAILS_SCREEN,
+    });
+  };
+
+  const navigateToDownloadReceipt = (paymentId?: string | null) => {
+    navigation.navigate(ROUTES.DOWNLOAD_RECEIPT_SCREEN, {
+      screen: ROUTES.DOWNLOAD_RECEIPT_SCREEN,
+      params: {
+        paymentId: paymentId,
+      },
     });
   };
 
@@ -72,9 +82,11 @@ export const PaymentSuccessScreen: React.FC<
       >
         <PaymentSuccessCard
           paymentId={route.params.orderId}
-          cashBackReceived={rewards?.cashback}
           navigateToPaymentScreen={navigateToPaymentScreen}
           navigateToVendorScreen={navigateToVendorScreen}
+          navigateToDownloadReceipt={(paymentId) =>
+            navigateToDownloadReceipt(paymentId)
+          }
         />
 
         <CashBackCard
@@ -87,7 +99,7 @@ export const PaymentSuccessScreen: React.FC<
             coinsReceived={rewards?.coins}
           />
         )}
-        <TripCard />
+        {/* <VacationCard /> */}
       </ScrollView>
     </LinearGradient>
   );
