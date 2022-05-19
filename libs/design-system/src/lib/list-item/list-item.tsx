@@ -76,51 +76,25 @@ export const ListItem: React.FC<ListItemProps> = ({
       }}
       style={styles.itemStyle}
     >
-      <View>
-        <ShimmerPlaceHolder
-          visible={canView}
-          shimmerStyle={{
-            borderRadius: 10,
-            height: hp('1%'),
-            marginBottom: hp(1),
-            width: wp('15%'),
-          }}
-        >
-          <View style={styles.row}>
-            <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
-              {mainInfo}
-            </Text>
-            {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
-          </View>
-        </ShimmerPlaceHolder>
-        <ShimmerPlaceHolder
-          visible={canView}
-          shimmerStyle={{
-            borderRadius: 10,
-            height: hp('1%'),
-            marginBottom: hp(1),
-            width: wp('25%'),
-          }}
-        >
-          <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
-        </ShimmerPlaceHolder>
-        {variant === ListItemVariant.threeRow && !_.isUndefined(thirdRowLeft) && (
+      <View style={styles.rowStyle}>
+        <View style={styles.leftStyle}>
           <ShimmerPlaceHolder
             visible={canView}
             shimmerStyle={{
               borderRadius: 10,
               height: hp('1%'),
               marginBottom: hp(1),
-              width: wp('25%'),
+              width: wp('15%'),
             }}
           >
-            <Text style={[styles.thirdLeftStyle, thirdRowLeftStyle]}>
-              {thirdRowLeft}
-            </Text>
+            <View style={styles.row}>
+              <Text style={[styles.mainInfoStyle, mainInfoStyle]}>
+                {mainInfo}
+              </Text>
+              {!_.isUndefined(tag) && <Tag color={tag.color} text={tag.text} />}
+            </View>
           </ShimmerPlaceHolder>
-        )}
-      </View>
-      <View>
+        </View>
         <ShimmerPlaceHolder
           visible={canView}
           shimmerStyle={{
@@ -133,6 +107,21 @@ export const ListItem: React.FC<ListItemProps> = ({
         >
           <Text style={[styles.amountStyle, amountStyle]}>{amount}</Text>
         </ShimmerPlaceHolder>
+      </View>
+      <View style={styles.rowStyle}>
+        <View style={styles.leftStyle}>
+          <ShimmerPlaceHolder
+            visible={canView}
+            shimmerStyle={{
+              borderRadius: 10,
+              height: hp('1%'),
+              marginBottom: hp(1),
+              width: wp('25%'),
+            }}
+          >
+            <Text style={[styles.dueStyle, dueStyle]}>{due}</Text>
+          </ShimmerPlaceHolder>
+        </View>
         <ShimmerPlaceHolder
           visible={canView}
           shimmerStyle={{
@@ -161,31 +150,54 @@ export const ListItem: React.FC<ListItemProps> = ({
             <Text style={[styles.extraStyle, extraStyle]}>{extra}</Text>
           )}
         </ShimmerPlaceHolder>
-        {variant === ListItemVariant.threeRow && !_.isUndefined(thirdRowRight) && (
-          <ShimmerPlaceHolder
-            visible={canView}
-            shimmerStyle={{
-              borderRadius: 10,
-              height: hp('1%'),
-              marginBottom: hp(1),
-              width: wp('25%'),
-              alignSelf: 'flex-end',
-            }}
-          >
-            <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
-              {thirdRowRight}
-            </Text>
-          </ShimmerPlaceHolder>
-        )}
       </View>
+      {variant === ListItemVariant.threeRow && (
+        <View style={styles.rowStyle}>
+          {!_.isUndefined(thirdRowLeft) && (
+            <View style={!_.isUndefined(thirdRowRight) && styles.leftStyle}>
+              <ShimmerPlaceHolder
+                visible={canView}
+                shimmerStyle={{
+                  borderRadius: 10,
+                  height: hp('1%'),
+                  marginBottom: hp(1),
+                  width: wp('25%'),
+                }}
+              >
+                <Text style={[styles.thirdLeftStyle, thirdRowLeftStyle]}>
+                  {thirdRowLeft}
+                </Text>
+              </ShimmerPlaceHolder>
+            </View>
+          )}
+          {!_.isUndefined(thirdRowRight) && (
+            <View style={_.isUndefined(thirdRowLeft) && { width: '100%' }}>
+              <ShimmerPlaceHolder
+                visible={canView}
+                shimmerStyle={{
+                  borderRadius: 10,
+                  height: hp('1%'),
+                  marginBottom: hp(1),
+                  width: wp('25%'),
+                  alignSelf: 'flex-end',
+                }}
+              >
+                <Text style={[styles.thirdRightStyle, thirdRowRightStyle]}>
+                  {thirdRowRight}
+                </Text>
+              </ShimmerPlaceHolder>
+            </View>
+          )}
+        </View>
+      )}
     </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
-  itemStyle: {
+  itemStyle: { paddingVertical: hp(1) },
+  rowStyle: {
     flexDirection: 'row',
-    paddingVertical: hp('1%'),
     justifyContent: 'space-between',
   },
   mainInfoStyle: {
@@ -236,6 +248,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row' },
   totalAmountStyle: { fontSize: 13 },
+  leftStyle: { width: wp(52) },
 });
 
 export default ListItem;
