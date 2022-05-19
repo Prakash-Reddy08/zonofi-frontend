@@ -9,6 +9,7 @@ import {
   addressValidate,
   emailValidate,
   FormValue,
+  getValueFromKey,
   gstinValidate,
   InputKeyboardType,
   Inputs,
@@ -20,15 +21,21 @@ import {
 import {
   getUserData,
   store,
-  useGetWorkSpaceDetailsByIdQuery,
+  useGetUserMutation,
+  useWorkSpaceDetailsByIdMutation,
+  useUpdateUserDetailsMutation,
+  useUpdateWorkspaceDetailsMutation,
+  workspaceDetails,
+  getCustomerInvite,
 } from '@zonofi/store';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ProfileFormProps {}
@@ -42,29 +49,64 @@ enum InputFormKeys {
   EMAIL = 'email',
   ADDRESS = 'address',
   GST_NUMBER = 'gstin',
+  COMPANY_NAME = 'company-name',
 }
 
 export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
   const userData = getUserData(store.getState());
-  const { data } = useGetWorkSpaceDetailsByIdQuery(
-    userData.workspace ? userData.workspace.id : ''
-  );
+  const [getUser, getUserResponse] = useGetUserMutation();
+  const customerInvite = getCustomerInvite(store.getState());
+
+  const [
+    getWorkSpaceDetails,
+    getWorkSpaceDetailsResponse,
+  ] = useWorkSpaceDetailsByIdMutation();
+
+  useEffect(() => {
+    if (customerInvite?.buyer?.workspaceId) {
+      getWorkSpaceDetails(customerInvite?.buyer?.workspaceId);
+    }
+    if (userData?.id) {
+      getUser(userData?.id);
+    }
+  }, [customerInvite, userData]);
 
   const [formValues, setFormValues] = useState<FormValue[]>([]);
   const [formValid, setFormValid] = useState(false);
+  const [updateUser, updateUserResponse] = useUpdateUserDetailsMutation();
+  const [workspaceDetails, setWorkWorkspaceDetails] = useState<
+    workspaceDetails
+  >();
+  const [
+    updateWorkspaceDetails,
+    updateWorkspaceDetailsResponse,
+  ] = useUpdateWorkspaceDetailsMutation();
+
+  useEffect(() => {
+    if (
+      getWorkSpaceDetailsResponse?.isSuccess &&
+      getWorkSpaceDetailsResponse?.data
+    ) {
+      console.error(getWorkSpaceDetailsResponse?.data, '###################');
+      setWorkWorkspaceDetails(getWorkSpaceDetailsResponse.data);
+    }
+  }, [getWorkSpaceDetails]);
 
   const InputFormValues: Inputs[] = [
     {
       key: InputFormKeys.FULL_NAME,
       label: Strings.FULL_NAME,
-      initialValue: `${userData.firstName} ${userData.lastName}`,
+      initialValue:
+        getUserResponse?.data?.firstName &&
+        `${getUserResponse?.data?.firstName}`,
       outlineColor: colors.containerColor.color,
       validationRules: [valueRequired, nameValidate],
     },
     {
       key: InputFormKeys.PHONE,
       label: Strings.PHONE,
-      initialValue: userData.mobile.slice(3),
+      initialValue:
+        getUserResponse?.data?.mobile && getUserResponse?.data?.mobile.slice(3),
       outlineColor: colors.containerColor.color,
       validationRules: [valueRequired, mobileNumberValidate],
       prefixText: Strings.MOBILE_PREFIX,
@@ -75,7 +117,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
     {
       key: InputFormKeys.EMAIL,
       label: Strings.EMAIL,
-      initialValue: userData.email,
+      initialValue:
+        getUserResponse?.data?.email && getUserResponse?.data?.email,
       outlineColor: colors.containerColor.color,
       validationRules: [emailValidate],
       inputKeyBoardType: InputKeyboardType.EMAIL,
@@ -83,20 +126,84 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
     {
       key: InputFormKeys.ADDRESS,
       label: Strings.ADDRESS,
-      initialValue: userData.address,
+      initialValue: workspaceDetails?.address,
       outlineColor: colors.containerColor.color,
       validationRules: [addressValidate],
     },
     {
       key: InputFormKeys.GST_NUMBER,
       label: Strings.GST_NUMBER,
-      initialValue: data?.businessDetails ? data?.businessDetails.gstin : '',
+      initialValue: workspaceDetails?.businessDetails &&
+        workspaceDetails?.businessDetails.gstin,  
       outlineColor: colors.containerColor.color,
       validationRules: [gstinValidate],
       mask: MASK_PATTERN_GSTIN,
       maxLength: 15,
     },
+    {
+      key: InputFormKeys.COMPANY_NAME,
+      label: Strings.COMPANY_NAME,
+      initialValue: workspaceDetails?.businessDetails
+        && workspaceDetails?.businessDetails.companyName,
+      outlineColor: colors.containerColor.color,
+      validationRules: [addressValidate],
+    },
   ];
+
+  useEffect(() => {
+    if (updateUserResponse?.isSuccess && updateWorkspaceDetailsResponse?.isSuccess) {
+      getUser(userData?.id);
+      getWorkSpaceDetails(userData?.id);
+    }
+    else if(updateUserResponse?.isError || updateWorkspaceDetailsResponse.isError){
+      
+    }
+  }, [updateUserResponse, updateWorkspaceDetailsResponse]);
+
+  const getDefaultOnNull = (value?: string) => {
+    return value ? value : '';
+  };
+  const handleUpdate = () => {
+    const fullName = getValueFromKey(InputFormKeys.FULL_NAME, formValues)
+      ?.value;
+
+    const email = getValueFromKey(InputFormKeys.EMAIL, formValues)?.value;
+
+    const phoneNumber = getValueFromKey(InputFormKeys.PHONE, formValues)?.value;
+
+    const GST = getValueFromKey(InputFormKeys.GST_NUMBER, formValues)?.value;
+
+    const companyName = getValueFromKey(InputFormKeys.COMPANY_NAME, formValues)
+      ?.value;
+
+    const adddress = getValueFromKey(InputFormKeys.ADDRESS, formValues)?.value;
+
+    if (!_.isUndefined(workspaceDetails)) {
+      updateWorkspaceDetails({
+        workspaceId: workspaceDetails?.id,
+        companyName: companyName,
+        companyEmail: getDefaultOnNull(workspaceDetails?.businessDetails?.companyEmail),
+        gstin: GST,
+        businessPAN: getDefaultOnNull(workspaceDetails?.businessDetails?.businessPAN),
+        mobile: getDefaultOnNull(workspaceDetails?.businessDetails?.mobile),
+        legalName: getDefaultOnNull(workspaceDetails?.businessDetails?.legalName),
+        communicationHierarchy: getDefaultOnNull(workspaceDetails?.businessDetails?.communicationHierarchy),
+        defaultCurrencyCode: getDefaultOnNull(workspaceDetails?.defaultCurrencyCode),
+        timeZone: getDefaultOnNull(workspaceDetails?.timeZone),
+      });
+    }
+
+    updateUser({
+      email: email,
+      mobile: phoneNumber,
+      firstName: fullName,
+      lastName: fullName,
+      city: getDefaultOnNull(userData.city),
+      userType: getDefaultOnNull(userData.userType),
+      id: userData.id,
+      integrationToken: getDefaultOnNull(userData.integrationToken),
+    });
+  };
   return (
     <View style={styles.container}>
       <View>
@@ -122,7 +229,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.SAVE}
-          onPress={() => void {}}
+          onPress={() => handleUpdate()}
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,
             colors.teritiaryButtonBackgroundColor.secondcolor,

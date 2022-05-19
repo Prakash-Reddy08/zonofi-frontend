@@ -33,7 +33,7 @@ export interface PaymentSuccessCardProps {
   paymentId?: string | null;
   navigateToPaymentScreen?: (paymentRequestId?: string) => void;
   navigateToVendorScreen: () => void;
-  navigateToDownloadReceipt: (paymentId?: string | null) => void;
+  navigateToDownloadReceipt: (paymentId: string) => void;
 }
 
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
@@ -150,7 +150,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             </View>
           </View>
           <Text
-            onPress={() => navigateToDownloadReceipt(paymentId)}
+            onPress={() => paymentId &&  navigateToDownloadReceipt(paymentId)}
             style={[styles.linkStyle, styles.linkPaddingStyle]}
           >
             {Strings.VIEW_RECEIPT_TEXT.toLocaleUpperCase()}

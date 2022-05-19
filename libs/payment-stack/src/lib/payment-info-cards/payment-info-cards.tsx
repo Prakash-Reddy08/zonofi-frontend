@@ -37,7 +37,13 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
           style={styles.imageStyle}
           styleWeb={{ top: 0, right: 0, position: 'absolute', opacity: 0.5 }}
         />
-        <View style={{ paddingVertical: hp(1.5), paddingHorizontal: wp(4) }}>
+        <View
+          style={{
+            paddingVertical: hp(1.5),
+            paddingHorizontal: wp(4),
+            flexDirection: 'row',
+          }}
+        >
           <Text
             style={[
               {

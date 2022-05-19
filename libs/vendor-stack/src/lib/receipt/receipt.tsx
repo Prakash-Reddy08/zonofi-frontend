@@ -5,6 +5,7 @@ import {
   fontConfig,
   ZCard,
 } from '@zonofi/design-system';
+
 import {
   formatTime,
   Strings,
@@ -12,6 +13,7 @@ import {
   formatDate,
   ErrorVariants,
 } from '@zonofi/helpers';
+
 import {
   getCustomerInvite,
   GetPaymentResponse,
@@ -56,8 +58,9 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
     getSellerBankAccount,
     sellerBankAccountResponse,
   ] = useLazyGetBankAccountsQuery();
+
   const [paymentDetails, setPaymentDetails] = useState<GetPaymentResponse>();
-  
+ 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
@@ -212,6 +215,9 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             <Text style={styles.cardInfo}>
               {paymentDetails?.paymentTransaction?.paymentRefCode}
             </Text>
+            <Text style={styles.copyStyle}>
+              {Strings.COPY.toLocaleUpperCase()}
+            </Text>
             <TouchableOpacity onPress={() => handlePaymentIDCopy()}>
               <Text style={styles.copyStyle}>
                 {Strings.COPY.toLocaleUpperCase()}
@@ -223,6 +229,9 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           <View style={styles.transactionDetails}>
             <Text style={styles.cardInfo}>
               {paymentDetails?.paymentTransaction?.bankReference}
+            </Text>
+            <Text style={styles.copyStyle}>
+              {Strings.COPY.toLocaleUpperCase()}
             </Text>
             <TouchableOpacity onPress={() => handleTransIDCopy()}>
               <Text style={styles.copyStyle}>
