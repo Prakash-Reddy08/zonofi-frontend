@@ -32,4 +32,49 @@ export interface CashbackLedgerResponse {
     action: string;
     createdDate: string;
   }
+  export interface UserRequest {
+    email: string
+    mobile: string
+    firstName: string
+    lastName: string
+    city: string
+    userType: string
+    id: string
+    integrationToken: string
+  }
+
+  export interface UserResponse {
+    email: string
+    mobile: string
+    firstName: string
+    lastName: string
+    city: string
+    userType: string
+    id: string
+    integrationToken: string
+    createdAt: string
+    updatedAt: string
+    registeredOn: string
+  }
+  export interface WorkSpaceDetailsRequest {
+    workspaceId: string
+    companyName: string
+    companyEmail: string
+    gstin: string
+    businessPAN: string
+    mobile: string
+    legalName: string
+    communicationHierarchy: string
+    defaultCurrencyCode: string
+    timeZone: string
+  }
+  export interface User {
+    id: string
+    firstName: string
+    mobile: string
+    email: string
+  }
+  
+  
+  
   

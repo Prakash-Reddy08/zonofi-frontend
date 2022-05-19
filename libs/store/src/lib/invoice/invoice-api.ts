@@ -37,6 +37,9 @@ export const invoiceApi = zonoApi.injectEndpoints({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
     }),
+    workSpaceDetailsById: builder.mutation<workspaceDetails, string>({
+      query: (workSpaceId) => `workspaces/${workSpaceId}`
+    }),
     getInvoiceById: builder.mutation<InvoiceResponse, {invoiceId : string, includePayment : boolean}>({
       query(arg) {
         return {
@@ -76,4 +79,5 @@ export const {
   useGetInvoiceBySellerMutation,
   useGetPartyAccountBookDataByBuyerIdMutation,
   useGetInvoiceDetailsBySellerMutation,
+  useWorkSpaceDetailsByIdMutation
 } = invoiceApi;
