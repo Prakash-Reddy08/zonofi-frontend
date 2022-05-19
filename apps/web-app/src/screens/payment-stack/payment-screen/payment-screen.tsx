@@ -12,10 +12,10 @@ import {
   PayNowButton,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { PaymentError } from '@zonofi/store';
+import { Toast } from '@zonofi/store';
 
 export const PaymentScreen: React.FC = () => {
-  const [paymentError, setPaymentError] = useState<PaymentError>({
+  const [paymentError, setPaymentError] = useState<Toast>({
     message: '',
     type: ErrorVariants.WARNING,
     canDisplay: false,

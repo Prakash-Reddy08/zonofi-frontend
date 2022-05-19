@@ -22,7 +22,7 @@ import {
 import {
   getCustomerInvite,
   getPayentDetails,
-  PaymentError,
+  Toast,
   store,
   updatePayableAmount,
   useGetPatyBookAccountMutation,
@@ -40,7 +40,7 @@ interface PaymentFormData {
 }
 export interface PaymentFormProps {
   paymentRequestId?: string | null;
-  setPaymentError?: (Error: PaymentError) => void;
+  setPaymentError?: (Error: Toast) => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
