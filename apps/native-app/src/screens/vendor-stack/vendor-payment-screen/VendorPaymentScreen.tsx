@@ -11,17 +11,20 @@ import {
   PayNowButton,
 } from '@zonofi/payment-stack';
 import { ScrollView } from 'react-native-gesture-handler';
+import { Toast } from '@zonofi/store';
 
-export const VendorPaymentScreen: React.FC<
-  VendorStackNavProps<'VendorPaymentScreen'>
-> = ({ navigation }) => {
+export const VendorPaymentScreen: React.FC<VendorStackNavProps<
+  'VendorPaymentScreen'
+>> = ({ navigation, route }) => {
   const navigateToUPIScreen = () => {
     navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
   };
-  const [errorMsg, setErrorMsg] = useState('');
-  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
-  const [openToast, setOpenToast] = useState(false);
-  const [responseStatus, setResponseStatus] = useState('');
+  const [paymentError, setPaymentError] = useState<Toast>({
+    message: '',
+    type: ErrorVariants.WARNING,
+    canDisplay: false,
+    responseStatus: '',
+  });
 
   return (
     <LinearBackgroundWrapper>
@@ -37,21 +40,21 @@ export const VendorPaymentScreen: React.FC<
         </View>
         <View>
           <PayNowButton
-            setErrorMsg={setErrorMsg}
-            setErrorType={setErrorType}
-            setOpenToast={setOpenToast}
-            setResponseStatus={setResponseStatus}
+            setPaymentError={(error) => setPaymentError(error)}
             triggerNavigation={navigateToUPIScreen}
           />
           {
             <ToastComponent
-              bodyText={errorMsg}
-              headerText={responseStatus}
+              bodyText={paymentError?.message}
+              headerText={paymentError.responseStatus}
               dismiss={() => {
-                setOpenToast(false);
+                setPaymentError((paymentError) => ({
+                  ...paymentError,
+                  canDisplay: false,
+                }));
               }}
-              trigger={openToast}
-              variant={errorType}
+              trigger={paymentError.canDisplay}
+              variant={paymentError.type}
             />
           }
         </View>

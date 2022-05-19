@@ -5,11 +5,18 @@ import {
   fontConfig,
   ZCard,
 } from '@zonofi/design-system';
-import { formatTime, Strings, PaymentMode, formatDate } from '@zonofi/helpers';
+import {
+  formatTime,
+  Strings,
+  PaymentMode,
+  formatDate,
+  ErrorVariants,
+} from '@zonofi/helpers';
 import {
   getCustomerInvite,
   GetPaymentResponse,
   store,
+  Toast,
   useLazyDownloadReceiptQuery,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
@@ -26,9 +33,10 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
+  setToast: (toast: Toast) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
+export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
   const [
     downloadReceipt,
     downloadReceiptResponse,
@@ -48,16 +56,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
     getSellerBankAccount,
     sellerBankAccountResponse,
   ] = useLazyGetBankAccountsQuery();
-
-  const [copyStatus, setCopyStatus] = useState({
-    transId: false,
-    paymentId: false,
-  });
-
   const [paymentDetails, setPaymentDetails] = useState<GetPaymentResponse>();
-
-  console.warn(paymentId, 'paymentId');
-
+  
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
@@ -124,11 +124,12 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         ? paymentDetails?.paymentTransaction?.paymentRefCode
         : ''
     );
-    setCopyStatus((copyStatus) => ({
-      ...copyStatus,
-      paymentId: true,
-      transId: false,
-    }));
+    setToast({
+      message: Strings.PAYMENT_ID_COPIED_TEXT,
+      type: ErrorVariants.SUCCESS,
+      canDisplay: true,
+      responseStatus: Strings.COPIED,
+    });
   };
 
   const handleTransIDCopy = () => {
@@ -137,12 +138,12 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         ? paymentDetails?.paymentTransaction?.bankReference
         : ''
     );
-
-    setCopyStatus((copyStatus) => ({
-      ...copyStatus,
-      transId: true,
-      paymentId: false,
-    }));
+    setToast({
+      message: Strings.TRANSACTION_ID_COPIED_TEXT,
+      type: ErrorVariants.SUCCESS,
+      canDisplay: true,
+      responseStatus: Strings.COPIED,
+    });
   };
 
   return (
@@ -213,9 +214,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             </Text>
             <TouchableOpacity onPress={() => handlePaymentIDCopy()}>
               <Text style={styles.copyStyle}>
-                {copyStatus.paymentId
-                  ? Strings.COPIED.toLocaleUpperCase()
-                  : Strings.COPY.toLocaleUpperCase()}
+                {Strings.COPY.toLocaleUpperCase()}
               </Text>
             </TouchableOpacity>
           </View>
@@ -227,9 +226,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             </Text>
             <TouchableOpacity onPress={() => handleTransIDCopy()}>
               <Text style={styles.copyStyle}>
-                {copyStatus.transId
-                  ? Strings.COPIED.toLocaleUpperCase()
-                  : Strings.COPY.toLocaleUpperCase()}
+                {Strings.COPY.toLocaleUpperCase()}
               </Text>
             </TouchableOpacity>
           </View>
@@ -239,7 +236,10 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         <Button
           variant={ButtonVariants.gradient_filled_action}
           text={Strings.DOWNLOAD_RECEIPT}
-          onPress={() => downloadReceipt(paymentId)}
+          onPress={() =>
+            paymentDetails?.paymentTransaction &&
+            downloadReceipt(paymentDetails?.paymentTransaction?.id)
+          }
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,
             colors.teritiaryButtonBackgroundColor.secondcolor,

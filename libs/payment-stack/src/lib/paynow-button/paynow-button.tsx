@@ -10,7 +10,7 @@ import {
   getCustomerInvite,
   getPaymentState,
   PaymentDetails,
-  PaymentError,
+  Toast,
   store,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
@@ -20,7 +20,7 @@ export interface PayNowButtonProps {
   amountToPay?: number;
   sellerName?: string;
   triggerNavigation?: () => void;
-  setPaymentError: (Error: PaymentError) => void;
+  setPaymentError: (Error: Toast) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
   triggerNavigation,

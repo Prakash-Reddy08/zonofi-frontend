@@ -163,5 +163,7 @@
   "COPIED": "copied",
   "GET_MORE": "Get more on your first login in the app.",
   "LOT_MORE": "Lot more exciting rewards for you. Download App to learn more.",
-  "CASHBACK_CREDITED": "Cashback credited to"
+  "CASHBACK_CREDITED": "Cashback credited to",
+  "PAYMENT_ID_COPIED_TEXT" : "Payment Id copied successfully",
+  "TRANSACTION_ID_COPIED_TEXT" : "Transaction Id copied successfully"
 }
