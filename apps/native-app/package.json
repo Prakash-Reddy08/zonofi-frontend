@@ -46,6 +46,7 @@
     "moment": "*",
     "@gorhom/bottom-sheet": "*",
     "pubnub-react": "*",
-    "pubnub": "*"
+    "pubnub": "*",
+    "react-native-keyboard-aware-scroll-view": "*"
   }
 }

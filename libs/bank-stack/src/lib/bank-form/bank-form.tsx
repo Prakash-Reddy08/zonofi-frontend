@@ -35,7 +35,7 @@ import {
 /* eslint-disable-next-line */
 export interface BankFormProps {
   navigateToBankUPISuccessScreen: () => void;
-  setIsProcessing: (isProcessing : boolean) =>void
+  setIsProcessing: (isProcessing: boolean) => void;
 }
 
 enum InputFormKeys {
@@ -47,18 +47,13 @@ enum InputFormKeys {
 // eslint-disable-next-line no-empty-pattern
 export const BankForm: React.FC<BankFormProps> = ({
   navigateToBankUPISuccessScreen,
-  setIsProcessing
-
+  setIsProcessing,
 }) => {
-  const [
-    createBankAccount,
-    createBankAccountResponse,
-  ] = useCreateBankAccountMutation();
+  const [createBankAccount, createBankAccountResponse] =
+    useCreateBankAccountMutation();
   const custInviteData = getCustomerInvite(store.getState());
-  const [
-    getBankAccount,
-    getBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const [bankDetails, setBankDetails] = useState<BankAccount>();
   const [errorState, setErrorState] = useState({
     errorMsg: '',
@@ -67,7 +62,6 @@ export const BankForm: React.FC<BankFormProps> = ({
   const [openToast, setOpenToast] = useState(false);
   const [formValues, setFormValues] = useState<FormValue[]>([]);
   const [formValid, setFormValid] = useState(false);
-
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -93,8 +87,10 @@ export const BankForm: React.FC<BankFormProps> = ({
   useEffect(() => {
     if (createBankAccountResponse.isError && createBankAccountResponse.error) {
       setOpenToast(true);
-      //@ts-ignore
-      setErrorState({  ...errorState,  errorMsg: createBankAccountResponse?.error?.data?.message,
+      setErrorState({
+        ...errorState,
+        //@ts-ignore
+        errorMsg: createBankAccountResponse?.error?.data?.message,
       });
       setIsProcessing(false);
     } else if (
@@ -161,7 +157,6 @@ export const BankForm: React.FC<BankFormProps> = ({
       label: Strings.BANK_IFSC,
       initialValue: bankDetails ? bankDetails.IFSCCode : '',
       validationRules: [valueRequired, bankIFSCValidate],
-      inputKeyBoardType: InputKeyboardType.NUMBER,
       mask: 'SSSSSSSSSSS',
       maxLength: 11,
       disabled: bankDetails ? true : false,
