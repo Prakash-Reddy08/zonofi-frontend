@@ -5,29 +5,40 @@ import {
   fontConfig,
   ZCard,
 } from '@zonofi/design-system';
-import { formatTime, Strings, PaymentMode, formatDate } from '@zonofi/helpers';
+
+import {
+  formatTime,
+  Strings,
+  PaymentMode,
+  formatDate,
+  ErrorVariants,
+} from '@zonofi/helpers';
+
 import {
   getCustomerInvite,
   GetPaymentResponse,
   store,
+  Toast,
   useLazyDownloadReceiptQuery,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
+  setToast: (toast: Toast) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
+export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
   const [
     downloadReceipt,
     downloadReceiptResponse,
@@ -49,9 +60,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
   ] = useLazyGetBankAccountsQuery();
 
   const [paymentDetails, setPaymentDetails] = useState<GetPaymentResponse>();
-
-  console.warn(paymentId, 'paymentId');
-
+ 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
@@ -110,6 +119,34 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
         break;
     }
     return paymentDetailsResponse;
+  };
+
+  const handlePaymentIDCopy = () => {
+    navigator.clipboard.writeText(
+      paymentDetails?.paymentTransaction?.paymentRefCode
+        ? paymentDetails?.paymentTransaction?.paymentRefCode
+        : ''
+    );
+    setToast({
+      message: Strings.PAYMENT_ID_COPIED_TEXT,
+      type: ErrorVariants.SUCCESS,
+      canDisplay: true,
+      responseStatus: Strings.COPIED,
+    });
+  };
+
+  const handleTransIDCopy = () => {
+    navigator.clipboard.writeText(
+      paymentDetails?.paymentTransaction?.bankReference
+        ? paymentDetails?.paymentTransaction?.bankReference
+        : ''
+    );
+    setToast({
+      message: Strings.TRANSACTION_ID_COPIED_TEXT,
+      type: ErrorVariants.SUCCESS,
+      canDisplay: true,
+      responseStatus: Strings.COPIED,
+    });
   };
 
   return (
@@ -181,24 +218,37 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId }) => {
             <Text style={styles.copyStyle}>
               {Strings.COPY.toLocaleUpperCase()}
             </Text>
+            <TouchableOpacity onPress={() => handlePaymentIDCopy()}>
+              <Text style={styles.copyStyle}>
+                {Strings.COPY.toLocaleUpperCase()}
+              </Text>
+            </TouchableOpacity>
           </View>
           <View style={styles.HDivider} />
           <Text style={styles.cardHeading}>{Strings.TRANSACTION_ID}</Text>
           <View style={styles.transactionDetails}>
             <Text style={styles.cardInfo}>
-              {paymentDetails?.gatewayRefCode}
+              {paymentDetails?.paymentTransaction?.bankReference}
             </Text>
             <Text style={styles.copyStyle}>
               {Strings.COPY.toLocaleUpperCase()}
             </Text>
+            <TouchableOpacity onPress={() => handleTransIDCopy()}>
+              <Text style={styles.copyStyle}>
+                {Strings.COPY.toLocaleUpperCase()}
+              </Text>
+            </TouchableOpacity>
           </View>
         </ZCard>
       </View>
       <View>
         <Button
           variant={ButtonVariants.gradient_filled_action}
-          text={'Download Receipt'}
-          onPress={() => downloadReceipt(paymentId)}
+          text={Strings.DOWNLOAD_RECEIPT}
+          onPress={() =>
+            paymentDetails?.paymentTransaction &&
+            downloadReceipt(paymentDetails?.paymentTransaction?.id)
+          }
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,
             colors.teritiaryButtonBackgroundColor.secondcolor,

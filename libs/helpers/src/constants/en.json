@@ -160,5 +160,8 @@
   "OFFERS": "Offers",
   "PAYMENT_ID" : "Payment ID",
   "VIEW_RECEIPT_TEXT" : "view receipt",
+  "COPIED": "copied",
+  "PAYMENT_ID_COPIED_TEXT" : "Payment Id copied successfully",
+  "TRANSACTION_ID_COPIED_TEXT" : "Transaction Id copied successfully",
   "COMPANY_NAME" : "Company Name"
 }

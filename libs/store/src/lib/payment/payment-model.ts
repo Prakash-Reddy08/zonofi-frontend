@@ -10,7 +10,7 @@ export interface Order {
   note: string;
 }
 
-export interface PaymentError{
+export interface Toast{
   message : string, 
   type: ErrorVariants, 
   canDisplay: boolean, 

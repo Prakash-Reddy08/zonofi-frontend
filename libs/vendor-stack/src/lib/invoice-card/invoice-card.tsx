@@ -174,7 +174,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     return (
       <ListItem
         variant={ListItemVariant.threeRow}
-        mainInfo={`${Strings.TRANSACTION_ID}: ${item.paymentRefCode}`}
+        mainInfo={`${Strings.PAYMENT_ID}: ${item.paymentRefCode}`}
         mainInfoStyle={{ fontSize: 14 }}
         amount={currencyFormat.format(item.amountPaid)}
         due={`${Strings.PAID_DATE}: ${formatDate(item.paymenDate)}`}
