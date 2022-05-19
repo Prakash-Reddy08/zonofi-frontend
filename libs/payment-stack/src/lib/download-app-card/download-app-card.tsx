@@ -80,11 +80,12 @@ export const DownloadCard: React.FC<DownloadCardProps> = ({
 const styles = StyleSheet.create({
   cardStyle: {
     width: wp('90%'),
-    marginBottom: wp('1%'),
+    marginBottom: wp('2%'),
     backgroundColor: colors.cardBackgrounds.navyblue,
     paddingVertical: hp('2%'),
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
+    marginTop:wp(4)
   },
   outspacingStyle: { paddingTop: hp('0%') },
   spacingStyle: {
@@ -137,6 +138,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
     alignItems: 'center',
+    marginBottom: wp('2%'),
   },
   variantcardStyle: {
     width: wp('82%'),
