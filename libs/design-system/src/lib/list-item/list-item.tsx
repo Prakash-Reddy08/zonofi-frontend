@@ -171,7 +171,13 @@ export const ListItem: React.FC<ListItemProps> = ({
             </View>
           )}
           {!_.isUndefined(thirdRowRight) && (
-            <View style={_.isUndefined(thirdRowLeft) && { width: '100%' }}>
+            <View
+              style={
+                !_.isUndefined(thirdRowLeft)
+                  ? { width: wp(32) }
+                  : { width: '100%' }
+              }
+            >
               <ShimmerPlaceHolder
                 visible={canView}
                 shimmerStyle={{
