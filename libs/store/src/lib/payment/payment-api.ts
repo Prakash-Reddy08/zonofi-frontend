@@ -6,6 +6,9 @@ import {
   GetPaymentResponse,
   PaymentHistory,
 } from './payment-model';
+import axios from 'axios';
+import { getToken } from '../user-auth';
+import { store } from '../root/ReduxStore.store';
 
 export const paymentApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -52,21 +55,45 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId: id },
       }),
     }),
-    downloadReceipt: builder.query<File, string>({
-      query: (id) => ({
-        url: `invoiceservice/payments/download-receipt`,
-        method: 'GET',
-        params: {paymentId: id}
-      }),
-    }),
   }),
   overrideExisting: false,
 });
+
+export const downloadRecieptOnWeb = (paymentId: string) => {
+  const accessToken = getToken(store.getState());
+  axios
+    .get(
+      `https://stage.zonocloud.zonoapp.com/invoiceservice/payments/download-receipt?paymentId=${paymentId}`,
+      {
+        responseType: 'blob',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/pdf',
+          'Authorization': `Bearer ${accessToken}`
+        },
+      }
+    )
+    .then((response) => {
+      let URL = window.URL || window.webkitURL;
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.target = '_blank';
+      link.href = url;
+      link.setAttribute(
+        'download',
+        `Reciept.pdf`
+      );
+      document.body.appendChild(link);
+
+      link.click();
+      link?.parentNode?.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+};
 
 export const {
   useCreatePaymentMutation,
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
-  useLazyDownloadReceiptQuery,
 } = paymentApi;
