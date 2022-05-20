@@ -15,11 +15,11 @@ import {
 } from '@zonofi/helpers';
 
 import {
+  downloadRecieptOnWeb,
   getCustomerInvite,
   GetPaymentResponse,
   store,
   Toast,
-  useLazyDownloadReceiptQuery,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
@@ -39,10 +39,6 @@ export interface ReceiptProps {
 }
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
-  const [
-    downloadReceipt,
-    downloadReceiptResponse,
-  ] = useLazyDownloadReceiptQuery();
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [
     getSellerWorkSpaceData,
@@ -247,7 +243,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           text={Strings.DOWNLOAD_RECEIPT}
           onPress={() =>
             paymentDetails?.paymentTransaction &&
-            downloadReceipt(paymentDetails?.paymentTransaction?.id)
+            downloadRecieptOnWeb(paymentDetails?.paymentTransaction?.id)
           }
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,

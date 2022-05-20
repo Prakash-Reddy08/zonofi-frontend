@@ -51,6 +51,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
             amountPaid: data?.amountToPay,
             currencyCode: 'INR',
           },
+          env: 'LOCAL'
         });
       } else {
         InitializeToast(
