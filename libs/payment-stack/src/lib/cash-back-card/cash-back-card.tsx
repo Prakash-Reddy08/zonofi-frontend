@@ -2,8 +2,7 @@ import {
   ButtonVariants,
   colors,
   ZCard,
-  fontConfig,
-  ShimmerPlaceHolder,
+  fontConfig
 } from '@zonofi/design-system';
 import { isWeb, Strings } from '@zonofi/helpers';
 import React, { useState, useEffect } from 'react';
@@ -17,8 +16,8 @@ import {
   BankAccount,
   getCustomerInvite,
   store,
-  UPIAccount,
   useLazyGetBankAccountsQuery,
+  useLazyGetUPIAccountsQuery
 } from '@zonofi/store';
 
 export interface CashBackCardProps {
@@ -31,14 +30,19 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
   navigateToAddBankAccount,
 }) => {
   const [bankDetails, setBankDetails] = useState<BankAccount>();
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [
+    getBankAccount,
+    getBankAccountResponse,
+  ] = useLazyGetBankAccountsQuery();
+  const [getUPIAccount, getUPIAccountResponse] = useLazyGetUPIAccountsQuery();
+
   const customerInviteData = getCustomerInvite(store.getState());
-  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] =
-    useState(true);
+  const [canShowAddBankAccountCard, setCanShowAddBankAccountCard] = useState(
+    true
+  );
 
   //Yet to be implemented - DOnt have API
-  const [upiDetails, setUPIdetails] = useState<UPIAccount>();
+  const [upiDetails, setUPIdetails] = useState<BankAccount>();
 
   useEffect(() => {
     if (bankDetails || upiDetails) {
@@ -52,8 +56,12 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
         id: customerInviteData?.buyer?.workspaceId,
         isUsedForCashBack: true,
       });
+      getUPIAccount({
+        id: customerInviteData?.buyer?.workspaceId,
+      });
     }
   }, [customerInviteData]);
+
   useEffect(() => {
     if (
       getBankAccountResponse.isSuccess &&
@@ -66,15 +74,29 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
     }
   }, [getBankAccountResponse]);
 
-  return (
+  useEffect(() => {
+    if (
+      getUPIAccountResponse.isSuccess &&
+      getUPIAccountResponse.data &&
+      getUPIAccountResponse.data?.statusCode === 200 &&
+      getUPIAccountResponse.data?.bankAccounts?.length > 0
+    ) {
+      //considering buyer can have only one account
+      setUPIdetails(getUPIAccountResponse?.data?.bankAccounts[0]);
+    }
+  }, [getUPIAccountResponse]);
+
+  return cashBackReceived || canShowAddBankAccountCard ? (
     <ZCard style={styles.cardStyle}>
       <View style={styles.totView}>
         <View style={styles.columnLeft}>
           <View style={styles.spacingStyle}>
-            <Text style={styles.cashBackStyle}>
-              {Strings.HURREY} {Strings.RUPEE_SIGN}
-              {cashBackReceived} {Strings.CLAIMCASH_BACK}
-            </Text>
+            {cashBackReceived ? (
+              <Text style={styles.cashBackStyle}>
+                {Strings.HURREY} {Strings.RUPEE_SIGN}
+                {cashBackReceived} {Strings.CLAIMCASH_BACK}
+              </Text>
+            ) : null}
           </View>
           <View style={styles.spacingStyle}>
             <Text style={styles.creditInfoStyle}>{Strings.ZONO_MONEY}</Text>
@@ -100,7 +122,8 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
           {isWeb() ? (
             <Image
               source={{
-                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                uri:
+                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
               }}
               style={styles.webBackgroundImage}
             />
@@ -108,7 +131,8 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
             //@ts-ignore
             <Image
               source={{
-                uri: 'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
+                uri:
+                  'https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/zonofi/campaign/image_36_3x-removebg-preview.png',
               }}
               style={styles.backgroundImage}
             />
@@ -116,7 +140,7 @@ export const CashBackCard: React.FC<CashBackCardProps> = ({
         </View>
       </View>
     </ZCard>
-  );
+  ) : null;
 };
 
 const styles = StyleSheet.create({

@@ -19,7 +19,7 @@ export type AuthStackParamList = {
   };
   LoginScreen: undefined;
   OneTimePasswordLockScreen: undefined;
-  MobileNumberChangeScreen : undefined;
+  MobileNumberChangeScreen: undefined;
 };
 
 export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
@@ -43,14 +43,17 @@ export type VendorStackParamList = {
   VendorPaymentDetailsScreen: undefined;
   VendorHomeScreen: undefined;
   VendorDetailScreen: undefined;
-  PaymentSuccessScreen:  {
-    orderId : string
+  PaymentSuccessScreen: {
+    orderId: string;
   };
   PaymentLoadingScreen: undefined;
   VendorInvoiceScreen: undefined;
-  UpiOptionsScreen:undefined;
+  UpiOptionsScreen: undefined;
   InvoiceScreen: {
-    invoiceId : string
+    invoiceId: string;
+  };
+  DownloadReceiptScreen: {
+    paymentId : string
   };
 };
 
@@ -73,16 +76,14 @@ export type BankAccountLinkageStackNavProps<
 };
 
 export type ProfileStackParamList = {
-  HomeScreen: undefined
-  CashbackLedgerScreen:undefined
-  ChangeBankAccountScreen:undefined
-  UserProfileScreen:undefined
-  ZCoinLedgerScreen:undefined
+  HomeScreen: undefined;
+  CashbackLedgerScreen: undefined;
+  ChangeBankAccountScreen: undefined;
+  UserProfileScreen: undefined;
+  ZCoinLedgerScreen: undefined;
 };
 
-export type ProfileStackNavProps<
-  T extends keyof ProfileStackParamList
-> = {
+export type ProfileStackNavProps<T extends keyof ProfileStackParamList> = {
   navigation: NativeStackNavigationProp<ProfileStackParamList, T>;
   route: RouteProp<ProfileStackParamList, T>;
 };

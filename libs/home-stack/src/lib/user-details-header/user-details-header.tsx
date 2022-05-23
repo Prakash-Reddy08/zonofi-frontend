@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -12,15 +12,22 @@ import {
   SVGS,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import { getUserData, store, useGetZonoCoinsQuery } from '@zonofi/store';
+import { getCustomerInvite, store, useLazyGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface UserDetailsHeaderProps {}
 
 // eslint-disable-next-line no-empty-pattern
 export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
-  const userName = getUserData(store.getState())?.firstName.split(' ')[0];
-  const { data } = useGetZonoCoinsQuery();
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
+
+  useEffect(() => {
+    if (customerInviteData.buyer?.workspaceId) {
+      getWorkSpaceData(customerInviteData.buyer.workspaceId);
+    }
+  }, [customerInviteData]);
+
   return (
     <Header
       headerLeft={
@@ -40,8 +47,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
               paddingLeft: wp(1),
             }}
           >
-            {Strings.WELCOME}
-            {userName}
+            { workSpaceDetails?.data && `${Strings.WELCOME} ${workSpaceDetails.data?.spaceName}`}
           </Text>
         </>
       }

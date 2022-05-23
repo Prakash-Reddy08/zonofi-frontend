@@ -1,6 +1,6 @@
 
 import { zonoApi } from '../api';
-import { CashbackLedgerResponse, CoinsTransactionsResponse } from './profile-model';
+import { CashbackLedgerResponse, CoinsTransactionsResponse, User, UserRequest, UserResponse, WorkSpaceDetailsRequest } from './profile-model';
 
 
 export const profileApi = zonoApi.injectEndpoints({
@@ -17,6 +17,13 @@ export const profileApi = zonoApi.injectEndpoints({
       },
       providesTags: ['Profile'],
     }),
+    getUser: builder.mutation<User, string>({
+      query: (id) => ({
+        url: `user`,
+        method: 'GET',
+        params: { userId: id },
+      })
+    }),
     getUserCashbackLedgerTransactions: builder.query<
     CashbackLedgerResponse,
     void
@@ -29,6 +36,30 @@ export const profileApi = zonoApi.injectEndpoints({
       },
       providesTags: ['Profile'],
     }),
+    UpdateUserDetails: builder.mutation<
+    UserResponse,
+    UserRequest
+    >({
+      query: (UserRequest) => {
+        return {
+          url: 'users',
+          body: UserRequest,
+          method: 'PUT',
+        };
+      }
+    }),
+    UpdateWorkspaceDetails: builder.mutation<
+    void,
+    WorkSpaceDetailsRequest
+    >({
+      query: (WorkSpaceDetailsRequest) => {
+        return {
+          url: 'workspace/details',
+          body: WorkSpaceDetailsRequest,
+          method: 'PUT',
+        };
+      }
+    }),
   }),
   overrideExisting: false,
 });
@@ -36,4 +67,8 @@ export const profileApi = zonoApi.injectEndpoints({
 export const {
   useGetUserCashbackLedgerTransactionsQuery,
   useGetUserCoinsTransactionsQuery,
+  useUpdateUserDetailsMutation,
+  useUpdateWorkspaceDetailsMutation,
+  useGetUserMutation
+
 } = profileApi;

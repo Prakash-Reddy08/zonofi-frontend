@@ -35,6 +35,7 @@ import {
 /* eslint-disable-next-line */
 export interface BankFormProps {
   navigateToBankUPISuccessScreen: () => void;
+  setIsProcessing: (isProcessing : boolean) =>void
 }
 
 enum InputFormKeys {
@@ -46,6 +47,8 @@ enum InputFormKeys {
 // eslint-disable-next-line no-empty-pattern
 export const BankForm: React.FC<BankFormProps> = ({
   navigateToBankUPISuccessScreen,
+  setIsProcessing
+
 }) => {
   const [
     createBankAccount,
@@ -64,6 +67,7 @@ export const BankForm: React.FC<BankFormProps> = ({
   const [openToast, setOpenToast] = useState(false);
   const [formValues, setFormValues] = useState<FormValue[]>([]);
   const [formValid, setFormValid] = useState(false);
+
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -92,10 +96,12 @@ export const BankForm: React.FC<BankFormProps> = ({
       //@ts-ignore
       setErrorState({  ...errorState,  errorMsg: createBankAccountResponse?.error?.data?.message,
       });
+      setIsProcessing(false);
     } else if (
       createBankAccountResponse?.isSuccess &&
       createBankAccountResponse?.data
     ) {
+      setIsProcessing(false);
       navigateToBankUPISuccessScreen();
     }
   }, [createBankAccountResponse]);
@@ -112,6 +118,7 @@ export const BankForm: React.FC<BankFormProps> = ({
     const IFSCCode = getValueFromKey(InputFormKeys.IFSC, formValues)?.value;
     if (accountNumber === reEnteredAccountNumber) {
       if (custInviteData?.buyer) {
+        setIsProcessing(true);
         createBankAccount({
           accountNumber: accountNumber,
           IFSCCode: IFSCCode,

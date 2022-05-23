@@ -29,6 +29,7 @@ export enum InvoiceStatusCode {
 
 export interface BusinessDetails {
   id: string;
+  companyEmail?: string;
   companyName?: any;
   gstin: string;
   businessPAN?: any;

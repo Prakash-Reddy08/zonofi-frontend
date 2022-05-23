@@ -29,7 +29,7 @@ import {
   InvoiceStatusCode,
   paymentHistoryDetails,
   store,
-  useLazyGetInvoiceByIdQuery,
+  useGetInvoiceByIdMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -43,7 +43,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
-  const [getInvoiceRequest, getInvoiceResponse] = useLazyGetInvoiceByIdQuery();
+  const [getInvoiceRequest, getInvoiceResponse] = useGetInvoiceByIdMutation();
   const [invoiceData, setInvoiceData] = useState<InvoiceResponse>();
 
   useEffect(() => {
@@ -174,7 +174,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
     return (
       <ListItem
         variant={ListItemVariant.threeRow}
-        mainInfo={`${Strings.TRANSACTION_ID}: ${item.paymentRefCode}`}
+        mainInfo={`${Strings.PAYMENT_ID}: ${item.paymentRefCode}`}
         mainInfoStyle={{ fontSize: 14 }}
         amount={currencyFormat.format(item.amountPaid)}
         due={`${Strings.PAID_DATE}: ${formatDate(item.paymenDate)}`}
@@ -218,6 +218,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             data={invoiceData?.payments}
             renderItem={invoiceHistoryItem}
             keyExtractor={(item) => item.id}
+            ItemSeparatorComponent={() => <View style={styles.HDividerList} />}
           />
         </ZCard>
       );
@@ -271,6 +272,13 @@ const styles = StyleSheet.create({
     marginBottom: hp(3),
     height: 1,
   },
+  HDividerList: {
+    backgroundColor: colors.zonoWhite.opacity5,
+    width: '100%',
+    marginVertical: hp('1%'),
+    height: 1,
+  },
+
   row: { flexDirection: 'row' },
   elementContainer: { width: wp(50) },
   elementStyle: { paddingBottom: hp(3) },

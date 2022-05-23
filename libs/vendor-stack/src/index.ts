@@ -1,4 +1,5 @@
 export * from './lib/outstanding-bottom-sheet/outstanding-bottom-sheet';
+export * from './lib/receipt/receipt';
 export * from './lib/add-vendor-button/add-vendor-button';
 export * from './lib/vendor-info-card/vendor-info-card';
 export * from './lib/invoice-list/invoice-list';

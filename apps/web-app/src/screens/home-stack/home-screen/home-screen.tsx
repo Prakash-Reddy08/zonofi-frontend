@@ -1,16 +1,16 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';
-import { LinearBackgroundWrapper, UserDetailsHeader } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import {
   CardVariant,
   InvoiceListCard,
   InvoiceListVariants,
   OutstandingPaymentCard,
 } from '@zonofi/vendor-stack';
-import { HomeHeader } from '@zonofi/home-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 import { WEBROUTES } from '@zonofi/helpers';
+import { PromoCard, UserDetailsHeader } from '@zonofi/home-stack';
 
 export const HomeScreen: React.FC = () => {
   const { width } = useWindowDimensions();
@@ -24,7 +24,7 @@ export const HomeScreen: React.FC = () => {
   };
   return (
     <LinearBackgroundWrapper headerShown={false}>
-      <UserDetailsHeader/>
+      <UserDetailsHeader />
       <ScrollView
         contentContainerStyle={{ height: hp(87), alignItems: 'center' }}
       >
@@ -38,6 +38,7 @@ export const HomeScreen: React.FC = () => {
           variant={InvoiceListVariants.by_seller}
           triggerNavigation={() => navigateToVendorScreen()}
         />
+        <PromoCard/>
       </ScrollView>
     </LinearBackgroundWrapper>
   );

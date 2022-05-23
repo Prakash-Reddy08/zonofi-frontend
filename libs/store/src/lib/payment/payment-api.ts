@@ -6,6 +6,10 @@ import {
   GetPaymentResponse,
   PaymentHistory,
 } from './payment-model';
+import axios from 'axios';
+import { getToken } from '../user-auth';
+import { store } from '../root/ReduxStore.store';
+import { getConfigValue } from '@zonofi/helpers';
 
 export const paymentApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -55,6 +59,35 @@ export const paymentApi = zonoApi.injectEndpoints({
   }),
   overrideExisting: false,
 });
+
+export const downloadRecieptOnWeb = (paymentId: string) => {
+  const accessToken = getToken(store.getState());
+  const baseUrl = getConfigValue('REQUEST_BASE_URL');
+  axios
+    .get(
+      `${baseUrl}invoiceservice/payments/download-receipt?paymentId=${paymentId}`,
+      {
+        responseType: 'blob',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/pdf',
+          Authorization: `Bearer ${accessToken}`,
+        },
+      }
+    )
+    .then((response) => {
+      const URL = window.URL || window.webkitURL;
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.target = '_blank';
+      link.href = url;
+      link.setAttribute('download', `${paymentId}_Reciept.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link?.parentNode?.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+};
 
 export const {
   useCreatePaymentMutation,

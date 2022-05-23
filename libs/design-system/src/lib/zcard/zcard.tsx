@@ -8,10 +8,7 @@ import {
   ImageResizeMode,
 } from 'react-native';
 import { Card } from 'react-native-paper';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export enum ZCardVariant {
   image = 'image',

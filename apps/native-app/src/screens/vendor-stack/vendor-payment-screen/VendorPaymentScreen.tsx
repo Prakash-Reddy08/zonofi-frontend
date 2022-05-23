@@ -1,16 +1,9 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-import { ErrorVariants, ROUTES, Strings } from '@zonofi/helpers';
-import {
-  colors,
-  LinearBackgroundWrapper,
-  ToastComponent,
-} from '@zonofi/design-system';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { View } from 'react-native';
+import { ErrorVariants, ROUTES } from '@zonofi/helpers';
+import { LinearBackgroundWrapper, ToastComponent } from '@zonofi/design-system';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 import {
   PaymentForm,
@@ -18,17 +11,20 @@ import {
   PayNowButton,
 } from '@zonofi/payment-stack';
 import { ScrollView } from 'react-native-gesture-handler';
+import { Toast } from '@zonofi/store';
 
-export const VendorPaymentScreen: React.FC<
-  VendorStackNavProps<'VendorPaymentScreen'>
-> = ({ navigation }) => {
+export const VendorPaymentScreen: React.FC<VendorStackNavProps<
+  'VendorPaymentScreen'
+>> = ({ navigation, route }) => {
   const navigateToUPIScreen = () => {
     navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
   };
-  const [errorMsg, setErrorMsg] = useState('');
-  const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
-  const [openToast, setOpenToast] = useState(false);
-  const [responseStatus, setResponseStatus] = useState('');
+  const [paymentError, setPaymentError] = useState<Toast>({
+    message: '',
+    type: ErrorVariants.WARNING,
+    canDisplay: false,
+    responseStatus: '',
+  });
 
   return (
     <LinearBackgroundWrapper>
@@ -44,21 +40,21 @@ export const VendorPaymentScreen: React.FC<
         </View>
         <View>
           <PayNowButton
-            setErrorMsg={setErrorMsg}
-            setErrorType={setErrorType}
-            setOpenToast={setOpenToast}
-            setResponseStatus={setResponseStatus}
+            setPaymentError={(error) => setPaymentError(error)}
             triggerNavigation={navigateToUPIScreen}
           />
           {
             <ToastComponent
-              bodyText={errorMsg}
-              headerText={responseStatus}
+              bodyText={paymentError?.message}
+              headerText={paymentError.responseStatus}
               dismiss={() => {
-                setOpenToast(false);
+                setPaymentError((paymentError) => ({
+                  ...paymentError,
+                  canDisplay: false,
+                }));
               }}
-              trigger={openToast}
-              variant={errorType}
+              trigger={paymentError.canDisplay}
+              variant={paymentError.type}
             />
           }
         </View>
@@ -66,25 +62,3 @@ export const VendorPaymentScreen: React.FC<
     </LinearBackgroundWrapper>
   );
 };
-
-const styles = StyleSheet.create({
-  parentScrollViewContainer: {
-    backgroundColor: colors.background.color,
-    height: '100%',
-  },
-  container: {
-    marginHorizontal: wp('5%'),
-    marginVertical: hp('4%'),
-    flex: 1,
-  },
-  infoCardsStyle: {
-    marginHorizontal: wp('0%'),
-    marginVertical: hp('2%'),
-  },
-  buttonStyle: {
-    flex: 1,
-    justifyContent: 'flex-end',
-    marginBottom: hp('2%'),
-    marginTop: hp('18%'),
-  },
-});
