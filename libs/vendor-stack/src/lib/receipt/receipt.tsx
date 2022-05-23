@@ -62,7 +62,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
       getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
       getSellerBankAccount({
         id: customerInviteData?.seller?.workspaceId,
-        isUsedForCashBack: true,
+        isUsedForCashBack: false,
       });
     }
   }, [customerInviteData]);
