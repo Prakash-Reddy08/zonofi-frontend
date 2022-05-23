@@ -1,13 +1,11 @@
 import {
   ButtonVariants,
   colors,
-  ZCard,
   fontConfig,
-  GradientText,
   SVGS,
   SvgAsset,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
 import {
   widthPercentageToDP as wp,
@@ -19,17 +17,15 @@ import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface RedeemNowCardProps {
-  coinsReceived? : number;
-  navigateToHomeScreen: () => void ;
+  coinsReceived?: number;
+  triggerNavigation: () => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
-export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
-  {
-    navigateToHomeScreen,
-    coinsReceived
-  }
-) => {
+export const RedeemNowCard: React.FC<RedeemNowCardProps> = ({
+  triggerNavigation,
+  coinsReceived,
+}) => {
   return (
     <LinearGradient
       colors={[
@@ -40,23 +36,23 @@ export const RedeemNowCard: React.FC<RedeemNowCardProps> = (
       end={{ x: 1, y: 1 }}
       style={styles.cardStyle}
     >
-      <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>
       <View style={styles.coinAlignmentStyle}>
+        <Text style={styles.coinsAddedStyle}>{`${coinsReceived} `}</Text>
         <SvgAsset
           SVGComponent={SVGS.ZonoCoin}
-          height={hp(7.5)}
-          width={wp(10)}
+          height={hp(4.5)}
+          width={wp(4.5)}
         />
-        <Text style={styles.cashStyle}>{coinsReceived}</Text>
+        <Text style={styles.coinsAddedStyle}>{` ${Strings.COINS_ADDED}`}</Text>
       </View>
-      <Text style={styles.redeemNowAddedStyle}>
+      <Text style={[styles.redeemNowAddedStyle, styles.spacingStyle]}>
         {Strings.REDEEM_NOW_OFFERS}
       </Text>
       <View style={styles.spacingStyle}>
         <Button
           variant={ButtonVariants.color_filled_action}
-          text={Strings.REDEEM_NOW}
-          onPress={navigateToHomeScreen}
+          text={Strings.EXPLORE_OFFERS}
+          onPress={triggerNavigation}
           style={styles.redeemNowButtonStyle}
           textStyle={{
             fontSize: 14,
@@ -103,20 +99,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('2%'),
     borderRadius: 10,
   },
-  redeemNowButtonTextStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.mulishBold.fontFamily,
-    fontWeight: fontConfig.default.mulishBold.fontWeight,
-  },
   coinAlignmentStyle: {
     flexDirection: 'row',
     justifyContent: 'center',
   },
   redeemNowAddedStyle: {
     fontSize: 18,
-    alignSelf: 'center',
+    textAlign: 'center',
     color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    width: wp(70),
+  },
+  redeemStyle: {
+    width: wp(40),
+    alignSelf: 'center',
   },
 });

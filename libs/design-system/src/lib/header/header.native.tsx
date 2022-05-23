@@ -13,7 +13,7 @@ import BackButton from '../back-button/back-button';
 export interface HeaderProps {
   title?: string;
   headerLeft?: React.ReactNode;
-  headerRight?: React.ReactNode | string;
+  headerRight?: React.ReactNode;
   navigation?: any;
 }
 
@@ -36,9 +36,7 @@ export const Header: React.FC<HeaderProps> = ({
       ) : (
         <BackButton navigation={navigation} />
       )}
-      <TouchableOpacity>
-        <Text style={styles.fontStyle}>{headerRight}</Text>
-      </TouchableOpacity>
+      <TouchableOpacity>{headerRight}</TouchableOpacity>
     </LinearGradient>
   );
 };
@@ -50,13 +48,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     paddingVertical: 10,
-  },
-  fontStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdMedium.fontFamily,
-    fontWeight: fontConfig.default.circularStdMedium.fontWeight,
-    color: colors.zonoWhite.color,
-    alignSelf: 'center',
-    paddingLeft: 10,
   },
 });

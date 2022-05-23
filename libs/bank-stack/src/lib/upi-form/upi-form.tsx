@@ -1,5 +1,4 @@
 import {
-  ZlabelInput,
   fontConfig,
   colors,
   FloatingLabelInput,
@@ -15,8 +14,6 @@ import {
 } from '@zonofi/helpers';
 import {
   BankAccount,
-  CreateBankAccountResponse,
-  CreateUpiAccountRequest,
   getCustomerInvite,
   store,
   useCreateUPIAccountMutation,
@@ -29,25 +26,24 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import _, { isEmpty } from 'lodash';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface UpiFormProps {
   navigateToBankUPISuccessScreen: () => void;
+  setIsProcessing: (isProcessing: boolean) => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const UpiForm: React.FC<UpiFormProps> = ({
   navigateToBankUPISuccessScreen,
+  setIsProcessing,
 }) => {
   const [createUPIAccount, createUPIAccountResponse] =
     useCreateUPIAccountMutation();
   const custInviteData = getCustomerInvite(store.getState());
   const [getUPIAccount, getUPIAccountResponse] = useLazyGetUPIAccountsQuery();
   const [upiDetails, setUPIDetails] = useState<BankAccount>();
-  const [upiAccount, setUPIAccount] = useState('');
-  const [upiAccountResponse, setUpiAccountResponse] =
-    useState<CreateBankAccountResponse>();
   const [upiId, setUpiID] = useState('');
   const [isValidUpiID, setIsValidUpiID] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -79,20 +75,16 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   }, [getUPIAccountResponse]);
 
   useEffect(() => {
-    if (createUPIAccountResponse.isSuccess && createUPIAccountResponse.data) {
-      setUpiAccountResponse(createUPIAccountResponse.data);
-    }
-  }, [createUPIAccountResponse]);
-
-  useEffect(() => {
     if (createUPIAccountResponse.isError && createUPIAccountResponse.error) {
       setOpenToast(true);
-      // setErrorMsg(createUPIAccountResponse?.error?.data?.message);
       //@ts-ignore
+      setErrorMsg(createUPIAccountResponse?.error?.data?.message);
+      setIsProcessing(false);
     } else if (
       createUPIAccountResponse?.isSuccess &&
       createUPIAccountResponse?.data
     ) {
+      setIsProcessing(false);
       navigateToBankUPISuccessScreen();
     }
   }, [createUPIAccountResponse]);
@@ -103,6 +95,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
       custInviteData?.buyer &&
       custInviteData?.buyer.workspaceId
     ) {
+      setIsProcessing(true);
       createUPIAccount({
         workspaceId: custInviteData?.buyer?.workspaceId,
         upiId: upiId,
@@ -129,7 +122,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
             placeholder={Strings.UPI_PLACE_HOLDER}
             labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
             onChangeText={(value) => {
-              setUPIAccount(value);
+              setUpiID(value);
             }}
             onValidate={(isValid) => {
               setIsValidUpiID(isValid);
@@ -141,7 +134,9 @@ export const UpiForm: React.FC<UpiFormProps> = ({
           <Button
             variant={ButtonVariants.gradient_filled_action}
             text={Strings.PROCEED_ADD_BANK_BUTOON}
-            onPress={() => handleUPIAccountClick()}
+            onPress={() =>
+              !upiDetails && isValidUpiID && handleUPIAccountClick()
+            }
             gradientColors={
               !isValidUpiID
                 ? [

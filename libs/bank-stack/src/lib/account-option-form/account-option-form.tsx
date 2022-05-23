@@ -1,6 +1,7 @@
 import {
   colors,
   fontConfig,
+  LoadingComponent,
   OptionsButton,
   SvgAsset,
   SVGS,
@@ -9,10 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import BankForm from '../bank-form/bank-form';
 import UpiForm from '../upi-form/upi-form';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -42,13 +40,13 @@ const options = [
 ];
 // eslint-disable-next-line no-empty-pattern
 export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
-  selectedOption,
   navigateToBankUPISuccessScreen,
 }) => {
   const [userOption, setUserOption] = useState(
     Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase()
   );
   const [value, setValue] = useState(options[0].id);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   useEffect(() => {
     if (value) {
@@ -83,13 +81,19 @@ export const AccountOptionForm: React.FC<AccountOptionFormProps> = ({
       <View style={styles.HDivider} />
       {userOption === Strings.ADD_BANK_ACCOUNT_HEADER.toLocaleUpperCase() ? (
         <BankForm
+          setIsProcessing={setIsProcessing}
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
         />
       ) : (
         <UpiForm
+          setIsProcessing={setIsProcessing}
           navigateToBankUPISuccessScreen={navigateToBankUPISuccessScreen}
         />
       )}
+      <LoadingComponent
+        isVisible={isProcessing}
+        text={Strings.VERIFYING_BANK_TEXT}
+      />
     </View>
   );
 };

@@ -24,7 +24,7 @@ export const ItemCashbackLedgerTransaction: React.FC<
         </View>
       </View>
 
-      <Text style={styles.amount}>{amount.toFixed(2)}</Text>
+      <Text style={styles.amount}>{Number(amount).toFixed(2)}</Text>
     </View>
   );
 };

@@ -25,12 +25,12 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
 import { isWeb } from '@zonofi/helpers';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
@@ -39,7 +39,7 @@ export interface OtpCardFormProps {
   navigateToMobileNumberChangeScreen: () => void;
   navigateToVendorInvoiceListOrHomeScreen?: () => void;
   navigateToOtpLockScreen: () => void;
-  navigateToLoginScreen?:() => void;
+  navigateToLoginScreen?: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -108,8 +108,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           if (userData.error.data) {
             if (
               //@ts-ignore
-              userData.error.data.error.message.message ===
-              Strings.ACCOUNT_LOCKED_RESPONSE
+              userData.error.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
             ) {
               navigateToOtpLockScreen();
             }
@@ -202,20 +201,22 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.mobileNumberTextStyle}>
             {`+91 ${mobileNumber}`}
           </Text>
-         
-            <View style={styles.mobileNumberContainer}>
-              <Text style={styles.changeNumberStyle}>
-                {Strings.CHANGE_NUMBER}
-              </Text>
-              <Text
-                onPress={() => {
-                  custInviteData && custInviteData.inviteId ? navigateToMobileNumberChangeScreen() : navigateToLoginScreen && navigateToLoginScreen();
-                }}
-                style={styles.clickHereStyle}
-              >
-                {Strings.CLICK_HERE}
-              </Text>
-            </View>
+
+          <View style={styles.mobileNumberContainer}>
+            <Text style={styles.changeNumberStyle}>
+              {Strings.CHANGE_NUMBER}
+            </Text>
+            <Text
+              onPress={() => {
+                custInviteData && custInviteData.inviteId
+                  ? navigateToMobileNumberChangeScreen()
+                  : navigateToLoginScreen && navigateToLoginScreen();
+              }}
+              style={styles.clickHereStyle}
+            >
+              {Strings.CLICK_HERE}
+            </Text>
+          </View>
         </View>
         <View style={styles.otpContainer}>
           <Text style={styles.fourDigitTextStyle}>

@@ -4,8 +4,10 @@ import {
   HeadingTabs,
   ZCard,
   ListItem,
+  ListItemVariant,
+  LoadingSpinner
 } from '@zonofi/design-system';
-import React from 'react';
+import React, { Fragment } from 'react';
 import { View, StyleSheet, FlatList } from 'react-native';
 import {
   Strings,
@@ -13,6 +15,7 @@ import {
   formatDueDays,
   currencyFormat,
   getZcoins,
+  roundedCurrencyFormat,
 } from '@zonofi/helpers';
 import {
   Invoice,
@@ -20,6 +23,7 @@ import {
   InvoiceStatusCode,
   SellerInvoice,
   updateSellerWorkSpaceIdAndInviteId,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -28,6 +32,7 @@ import {
 } from 'react-native-responsive-screen';
 import { InvoiceListVariants } from '../invoice-list-card/invoice-list-card';
 import { useDispatch } from 'react-redux';
+// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import { InvoiceNoRecordsFoundCard } from '@zonofi/vendor-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
@@ -41,15 +46,15 @@ export interface InvoiceListProps {
   }[];
   changeTabs: (selectedValue: string) => void;
   info:
-    | {
-        variant: InvoiceListVariants.invoice_details;
-        data: Invoice[] | undefined;
-      }
-    | {
-        variant: InvoiceListVariants.by_seller;
-        data: SellerInvoice[] | undefined;
-      }
-    | { variant: string; data: never[] };
+  | {
+    variant: InvoiceListVariants.invoice_details;
+    data: Invoice[] | undefined;
+  }
+  | {
+    variant: InvoiceListVariants.by_seller;
+    data: SellerInvoice[] | undefined;
+  }
+  | { variant: string; data: never[] };
   pageNo?: number;
   type?: string;
   canViewNewNotifyTag?: boolean;
@@ -69,10 +74,13 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
   viewHeadingTabs,
 }) => {
   const dispatch = useDispatch();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
 
   //@ts-ignore
   const renderInvoiceItem = ({ item }) => (
     <ListItem
+      variant={ListItemVariant.threeRow}
       canView={canView}
       mainInfo={formatDate(item?.invoiceDate)}
       amount={currencyFormat.format(getAmountByType(item, type))}
@@ -84,11 +92,11 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       due={
         type === InvoiceStatus.paid
           ? //TODO: should remove space
-            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+          item.invoiceStatus === InvoiceStatusCode.partiallyPaid
             ? `Due ${formatDate(item?.dueDate)}`
             : item?.paymentDate
-            ? `Paid on ${formatDate(item?.paymentDate)}`
-            : ''
+              ? `Paid on ${formatDate(item?.paymentDate)}`
+              : ''
           : formatDueDays(item?.dueDate)
       }
       extra={getZcoins(getAmountByType(item, type))}
@@ -99,6 +107,17 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
           ? getTagPartiallyPaid(item.invoiceStatus)
           : undefined
       }
+      thirdRowRight={
+        type === InvoiceStatus.paid || type === InvoiceStatus.unpaid
+          ? //TODO: should remove space
+            item.invoiceStatus === InvoiceStatusCode.partiallyPaid
+            ? `${Strings.TOTAL_AMOUNT}${roundedCurrencyFormat.format(
+                getAmountByType(item)
+              )}`
+            : undefined
+          : undefined
+      }
+      thirdRowRightStyle={{ color: colors.zonoWhite.opacity60 }}
       extraIsZcoin={true}
     />
   );
@@ -109,8 +128,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
       canView={canView}
       mainInfo={item?.sellerWorksapce.spaceName}
       amount={currencyFormat.format(item?.outstandingAmount)}
-      due={item?.latestDueDate ? formatDate(item?.latestDueDate) : ''}
-      extra={formatDueDays(item?.latestDueDate)}
+      due={getSellerLocation(item?.sellerWorksapce.id)}
+      extra={''}
       id={item?.sellerWorksapce.id}
       triggerFunction={(id) => {
         dispatch(
@@ -140,6 +159,7 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
         break;
       }
       default: {
+        amountToDisplay = item.invoiceAmount;
         break;
       }
     }
@@ -156,53 +176,65 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
     }
     return tag;
   };
+
+  const getSellerLocation = (id: string) => {
+    getWorkSpaceData(id);
+    return workSpaceDetails.data?.businessDetails?.physicalAddress?.city;
+  };
+
   return (
     <ZCard style={styles.cardStyle}>
-      <HeadingTabs
-        headings={headings}
-        switchTabs={changeTabs}
-        canViewTab={viewHeadingTabs}
-        canViewNewNotifyTag={canViewNewNotifyTag}
-      />
-
-      {info.variant === InvoiceListVariants.invoice_details &&
-      !_.isUndefined(info.data) ? (
-        !_.isEmpty(info.data) ? (
-          <React.Fragment>
-            <FlatList
-              showsVerticalScrollIndicator={false}
-              scrollEnabled={true}
-              data={info.data}
-              renderItem={renderInvoiceItem}
-              keyExtractor={(item) => item.id}
-              initialNumToRender={20}
-              maxToRenderPerBatch={20}
-              keyboardShouldPersistTaps="always"
-              numColumns={1}
-            />
-            {extraLoading && (
-              <ListItem
-                canView={false}
-                amount={'1'}
-                due={''}
-                extra={''}
-                id={''}
-                mainInfo={''}
-                triggerFunction={() => void {}}
+      {info.variant === InvoiceListVariants.invoice_details ? (
+        <Fragment>
+          <HeadingTabs
+            headings={headings}
+            switchTabs={changeTabs}
+            canViewTab={viewHeadingTabs}
+            canViewNewNotifyTag={canViewNewNotifyTag}
+          />
+          {_.isUndefined(info.data) ? (
+            <LoadingSpinner />
+          ) : !_.isEmpty(info.data) ? (
+            <View style={styles.listStyle}>
+              <FlatList
+                showsVerticalScrollIndicator={false}
+                scrollEnabled={true}
+                data={info.data}
+                renderItem={renderInvoiceItem}
+                keyExtractor={(item) => item.id}
+                initialNumToRender={20}
+                maxToRenderPerBatch={20}
+                keyboardShouldPersistTaps="always"
+                numColumns={1}
+                ItemSeparatorComponent={() => <View style={styles.HDivider} />}
               />
-            )}
-          </React.Fragment>
-        ) : (
-          <InvoiceNoRecordsFoundCard type={type} />
-        )
+              {extraLoading && (
+                <ListItem
+                  canView={false}
+                  amount={'1'}
+                  due={''}
+                  extra={''}
+                  id={''}
+                  mainInfo={''}
+                  triggerFunction={() => void {}}
+                />
+              )}
+            </View>
+          ) : (
+            <InvoiceNoRecordsFoundCard type={type} />
+          )}
+        </Fragment>
       ) : info.variant === InvoiceListVariants.by_seller ? (
-        <FlatList
-          showsVerticalScrollIndicator={false}
-          scrollEnabled={true}
-          data={info.data}
-          renderItem={renderSellerItem}
-          keyExtractor={(item) => item.sellerWorksapce.id}
-        />
+        <View style={styles.listStyle}>
+          <FlatList
+            showsVerticalScrollIndicator={false}
+            scrollEnabled={true}
+            data={info.data}
+            renderItem={renderSellerItem}
+            keyExtractor={(item) => item.sellerWorksapce.id}
+            ItemSeparatorComponent={() => <View style={styles.HDivider} />}
+          />
+        </View>
       ) : (
         <View />
       )}
@@ -216,12 +248,12 @@ const styles = StyleSheet.create({
     marginHorizontal: wp('2%'),
     marginTop: hp('3%'),
     paddingVertical: hp('3%'),
-    paddingHorizontal: wp('3%'),
-    marginBottom: hp('15%'),
+    paddingHorizontal: wp('1%'),
     borderRadius: 10,
     borderColor: 'transparent',
     width: wp('90%'),
   },
+  listStyle: { paddingHorizontal: wp(5) },
   invoiceItemStyle: { flexDirection: 'row', paddingVertical: hp('1%') },
   columnStyle: { flex: 1 },
   invoiceDateStyle: {

@@ -4,17 +4,18 @@ import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { colors } from '@zonofi/design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { ROUTES, usePubNubService } from '@zonofi/helpers';
+import { RewardEntity, ROUTES, usePubNubService } from '@zonofi/helpers';
 import {
-  AddBankAccountCard,
+  CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
+  VacationCard,
 } from '@zonofi/payment-stack';
 
-export const PaymentSuccessScreen: React.FC<
-  VendorStackNavProps<'PaymentSuccessScreen'>
-> = ({ navigation, route }) => {
+export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
+  'PaymentSuccessScreen'
+>> = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
   const navigateToAddBankUPIScreen = () => {
     navigation.navigate(ROUTES.BANKLINKAGESTACK, {
@@ -24,12 +25,32 @@ export const PaymentSuccessScreen: React.FC<
   const navigateToHomeScreen = () => {
     navigation.navigate(ROUTES.HOMESTACK, { screen: ROUTES.HOME_SCREEN });
   };
+  const navigateToPaymentScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_PAYMENT_SCREEN,
+    });
+  };
+  const navigateToVendorScreen = () => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.VENDOR_HOME_SCREEN,
+    });
+  };
+  const navigateToAddBankAccountScreen = () => {
+    navigation.navigate(ROUTES.BANKLINKAGESTACK, {
+      screen: ROUTES.ADD_BANK_DETAILS_SCREEN,
+    });
+  };
 
-  enum RewardEntity {
-    COINS = 'COINS',
-    CASHBACK = 'CASHBACK',
-  }
-  const pubNubResponse = usePubNubService();
+  const navigateToDownloadReceipt = (paymentId: string) => {
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.DOWNLOAD_RECEIPT_SCREEN,
+      params: {
+        paymentId: paymentId,
+      },
+    });
+  };
+
+  const [pubNubResponse] = usePubNubService();
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
 
   useEffect(() => {
@@ -54,29 +75,31 @@ export const PaymentSuccessScreen: React.FC<
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ alignItems: 'center', height: hp('90%'), width: width }}
+      style={{ alignItems: 'center', height: hp('100%'), width: width }}
     >
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <PaymentSuccessCard
           paymentId={route.params.orderId}
-          cashBackReceived={rewards?.cashback}
+          navigateToPaymentScreen={navigateToPaymentScreen}
+          navigateToVendorScreen={navigateToVendorScreen}
+          navigateToDownloadReceipt={(paymentId) =>
+            navigateToDownloadReceipt(paymentId)
+          }
         />
 
-        <AddBankAccountCard
+        <CashBackCard
           cashBackReceived={rewards?.cashback}
-          navigateToAddBankAccount={navigateToAddBankUPIScreen}
+          navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
         {rewards?.coins > 0 && (
           <RedeemNowCard
-            navigateToHomeScreen={() => {
-              navigateToHomeScreen();
-            }}
+            triggerNavigation={navigateToHomeScreen}
             coinsReceived={rewards?.coins}
           />
         )}
-        <TripCard />
+        {/* <VacationCard /> */}
       </ScrollView>
     </LinearGradient>
   );

@@ -24,7 +24,7 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponseWeb,
-      { CreatePaymentRequest: CreatePaymentRequest; env: string }
+      { CreatePaymentRequest: CreatePaymentRequest; env?: string }
     >({
       query: (arg) => {
         const { CreatePaymentRequest, env } = arg;
@@ -53,6 +53,13 @@ export const paymentApi = zonoApi.injectEndpoints({
       }),
       providesTags: ['PaymentHistory'],
     }),
+    downloadReceipt: builder.query<File, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/download-receipt`,
+        method: 'GET',
+        params: {paymentId: id}
+      }),
+    }),
   }),
   overrideExisting: false,
 });
@@ -63,4 +70,5 @@ export const {
   useCreatePaymentWithOutTokenMutation,
   useGetPaymentHistoryQuery,
   useLazyGetPaymentHistoryQuery,
+  useLazyDownloadReceiptQuery,
 } = paymentApi;

@@ -1,7 +1,7 @@
 import { colors, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import { getUserData, store, useGetZonoCoinsQuery } from '@zonofi/store';
-import React from 'react';
+import { getCustomerInvite, store, useGetZonoCoinsQuery, useLazyGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
+import React, { useEffect } from 'react';
 
 import { Text, TouchableOpacity, StyleSheet, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -17,8 +17,18 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
   navigation,
   homeScreen = false,
 }) => {
-  const userName = getUserData(store.getState()).firstName;
+
   const { data } = useGetZonoCoinsQuery();
+
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
+
+  useEffect(() => {
+    if (customerInviteData.seller?.workspaceId) {
+      getWorkSpaceData(customerInviteData.seller.workspaceId);
+    }
+  }, [customerInviteData]);
+
   return (
     <LinearGradient
       colors={[
@@ -34,7 +44,7 @@ export const ProfileHeader: React.FC<ProfileHeaderProps> = ({
         style={styles.user}
       >
         <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
-        <Text style={[styles.fontStyle]}>{userName}</Text>
+        <Text style={[styles.fontStyle]}>{workSpaceDetails?.data?.spaceName.split(' ')[0]}</Text>
       </TouchableOpacity>
       <Text style={styles.zonofi}>{Strings.ZONOFI.toLocaleUpperCase()}</Text>
       {!homeScreen ? (

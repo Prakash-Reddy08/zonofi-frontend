@@ -171,6 +171,7 @@ export const colors = {
   },
   zonoBlack: {
     color: '#000000',
+    opacity80: 'rgba(0, 0, 0, 0.8)',
   },
   containerColor: {
     color: '#3A3A3A',
@@ -192,6 +193,7 @@ export const colors = {
   },
   labelColor: {
     grey: '#DBDBDB',
+    grey100: '#202129',
   },
   tickColor: {
     green: '#41A784',
@@ -240,5 +242,9 @@ export const colors = {
   redeemcardColors:{
     firstColor:'#FF8787',
     secondColor:'#9A71C3'
-  }
+  },
+  promoCardColors: {
+    firstColor: '#6AE5BB',
+    secondColor: '#8645D8',
+  },
 };

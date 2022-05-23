@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, ButtonVariants, colors } from '@zonofi/design-system';
 import { ErrorVariants, Strings } from '@zonofi/helpers';
-import { StyleProp, TextStyle, View, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -10,6 +10,7 @@ import {
   getCustomerInvite,
   getPaymentState,
   PaymentDetails,
+  Toast,
   store,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
@@ -19,17 +20,11 @@ export interface PayNowButtonProps {
   amountToPay?: number;
   sellerName?: string;
   triggerNavigation?: () => void;
-  setErrorMsg?: (msg: string) => void;
-  setErrorType?: (type: ErrorVariants) => void;
-  setOpenToast?: (canDisplay: boolean) => void;
-  setResponseStatus?: (status: string) => void;
+  setPaymentError: (Error: Toast) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
   triggerNavigation,
-  setErrorMsg,
-  setErrorType,
-  setOpenToast,
-  setResponseStatus,
+  setPaymentError,
 }) => {
   const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
@@ -56,7 +51,6 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
             amountPaid: data?.amountToPay,
             currencyCode: 'INR',
           },
-          env: 'QA',
         });
       } else {
         InitializeToast(
@@ -72,10 +66,12 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
     errorType: ErrorVariants,
     responseStatus: string
   ) => {
-    setErrorMsg && setErrorMsg(errorMsg);
-    setErrorType && setErrorType(errorType);
-    setOpenToast && setOpenToast(true);
-    setResponseStatus && setResponseStatus(responseStatus);
+    setPaymentError({
+      message: errorMsg,
+      type: errorType,
+      canDisplay: true,
+      responseStatus: responseStatus,
+    });
   };
   useEffect(() => {
     if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {

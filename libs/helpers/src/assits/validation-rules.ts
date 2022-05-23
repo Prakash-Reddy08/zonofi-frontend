@@ -84,3 +84,53 @@ export const amountValidate: ValidationRule = (
     return { success: true };
   }
 };
+
+export const nameValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid name'
+): ValidationResult => {
+  const reg = /^[a-zA-Z. ]+$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  }
+  return { success: true };
+};
+
+export const gstinValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid gst number'
+): ValidationResult => {
+  const reg = /^[0-9]{2}[A-Za-z]{5}[0-9]{4}[A-Za-z][0-9][0-9A-Za-z][0-9]$/;
+  if (value) {
+    if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
+
+export const addressValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid address'
+): ValidationResult => {
+  const reg = /^\w[\w .,/-]*\w$/;
+  if (value) {
+    if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
+
+export const emailValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter valid email address'
+): ValidationResult => {
+  const reg = /^\w[\w.]*@\w[\w.]+[.][\w]+$/;
+  if (value) {
+    if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
