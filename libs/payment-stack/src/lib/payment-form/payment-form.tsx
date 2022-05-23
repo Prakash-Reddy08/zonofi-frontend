@@ -58,10 +58,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
 
   const dispatch = useDispatch();
-  const [
-    getPartyAccountData,
-    partyAccountData,
-  ] = useGetPatyBookAccountMutation();
+  const [getPartyAccountData, partyAccountData] =
+    useGetPatyBookAccountMutation();
 
   useEffect(() => {
     if (paymentRequestId) {
@@ -97,10 +95,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
     }
   }, [custInviteData]);
 
-  const [
-    getWorkSpaceData,
-    workSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (custInviteData.seller?.workspaceId) {
@@ -133,7 +129,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
           ? [
               {
                 headerText: Strings.TOTAL_DUE,
-                dataValue: partyAccountData?.data?.outStandingBalance.toString(),
+                dataValue:
+                  partyAccountData?.data?.outStandingBalance.toString(),
                 id: Math.random().toString(),
               },
             ]
@@ -145,7 +142,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
               },
               {
                 headerText: Strings.TOTAL_DUE,
-                dataValue: partyAccountData?.data?.outStandingBalance.toString(),
+                dataValue:
+                  partyAccountData?.data?.outStandingBalance.toString(),
                 id: Math.random().toString(),
               },
             ];
@@ -166,7 +164,12 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.distributorNameStyle}>
-        <GradientText text={workSpaceDetails?.data?.spaceName} />
+        <GradientText
+          text={
+            workSpaceDetails.data?.businessDetails.companyName ||
+            workSpaceDetails.data?.spaceName
+          }
+        />
       </View>
       <View style={styles.viewStyle}>
         <Text style={styles.textStyle}>{Strings.SELECT_PAYMENT}</Text>

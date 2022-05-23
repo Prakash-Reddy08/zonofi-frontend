@@ -202,7 +202,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
               visible={canViewVendorInvoiceData}
               shimmerStyle={styles.companyShimmerStyle}
             >
-              <GradientText text={workSpaceDetails.data?.spaceName} />
+              <GradientText
+                text={
+                  workSpaceDetails.data?.businessDetails.companyName ||
+                  workSpaceDetails.data?.spaceName
+                }
+              />
             </ShimmerPlaceHolder>
             <SvgAsset SVGComponent={SVGS.Share} height={25} width={25} />
           </View>
@@ -229,7 +234,12 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             visible={canViewVendorInvoiceData}
             shimmerStyle={styles.companyShimmerStyle}
           >
-            <GradientText text={workSpaceDetails.data?.spaceName} />
+            <GradientText
+              text={
+                workSpaceDetails.data?.businessDetails.companyName ||
+                workSpaceDetails.data?.spaceName
+              }
+            />
           </ShimmerPlaceHolder>
           <View style={styles.HDivider} />
           {invoiceDetails()}

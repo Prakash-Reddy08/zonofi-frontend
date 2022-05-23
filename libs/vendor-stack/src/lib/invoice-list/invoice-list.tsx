@@ -179,6 +179,8 @@ export const InvoiceList: React.FC<InvoiceListProps> = ({
 
   const getSellerLocation = (id: string) => {
     getWorkSpaceData(id);
+    console.log(workSpaceDetails);
+    
     return workSpaceDetails.data?.businessDetails?.physicalAddress?.city;
   };
 

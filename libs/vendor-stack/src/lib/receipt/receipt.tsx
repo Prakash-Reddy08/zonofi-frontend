@@ -40,23 +40,17 @@ export interface ReceiptProps {
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [
-    getSellerWorkSpaceData,
-    sellerWorkSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
-  const [
-    getBuyerWorkSpaceData,
-    buyerWorkSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
 
-  const [
-    getSellerBankAccount,
-    sellerBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
+  const [getSellerBankAccount, sellerBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
 
   const [paymentDetails, setPaymentDetails] = useState<GetPaymentResponse>();
- 
+
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
@@ -154,7 +148,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           </Text>
           <Text style={[styles.recieverInfo, styles.nameColor]}>
             {sellerWorkSpaceDetails?.data &&
-              sellerWorkSpaceDetails?.data?.spaceName}
+              (sellerWorkSpaceDetails?.data?.businessDetails.companyName ||
+                sellerWorkSpaceDetails?.data?.spaceName)}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
             {sellerBankAccountResponse?.data &&
@@ -170,7 +165,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             <Icon
               size={13}
               color={colors.zonoGreen.color}
-              name='check-circle'
+              name="check-circle"
             />
             {Strings.PAID.toLocaleUpperCase()}
           </Text>
@@ -197,7 +192,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           <Text style={styles.cardHeading}>
             {`${Strings.TO}: ${
               sellerWorkSpaceDetails?.data &&
-              sellerWorkSpaceDetails?.data?.spaceName
+              (sellerWorkSpaceDetails?.data?.businessDetails.companyName ||
+                sellerWorkSpaceDetails?.data?.spaceName)
             }`}
           </Text>
           <Text style={styles.cardInfo}>
