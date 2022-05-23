@@ -31,7 +31,7 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path={WEBROUTES.ERROR_SCREEN} element={<ErrorScreen />} />
+        <Route path="*" element={<ErrorScreen />}/>
         <Route path="/" element={<HomeScreen />} />
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}
