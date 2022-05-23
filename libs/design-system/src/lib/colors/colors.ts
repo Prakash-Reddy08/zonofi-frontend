@@ -168,6 +168,8 @@ export const colors = {
     grey40Opacity: 'rgba(58, 62, 75,0.4)',
     darkgrey70opacity: 'rgba(24, 26, 33, 0.7)',
     lightBlue: '#A7E0FF',
+    violet: '#191038',
+    navyblue: '#1C204A',
   },
   zonoBlack: {
     color: '#000000',

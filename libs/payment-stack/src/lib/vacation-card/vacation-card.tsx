@@ -4,8 +4,10 @@ import {
   fontConfig,
   ZCardVariant,
   PNGS,
+  SvgAsset,
+  SVGS,
 } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { isWeb, Strings } from '@zonofi/helpers';
 import React from 'react';
 import {
   widthPercentageToDP as wp,
@@ -20,26 +22,41 @@ export interface VacationCardProps {}
 export const VacationCard: React.FC<VacationCardProps> = ({}) => {
   return (
     <View style={styles.container}>
-      <ZCard
-        variant={ZCardVariant.image}
-        style={styles.cardStyle}
-        imgSrc={PNGS.Offer1}
-        imgStyle={[
-          {
-            opacity: 0.2,
-            borderRadius: 10,
-            height: hp(25),
-          },
-        ]}
-        imgCardStyle={{
-          paddingHorizontal: wp(4),
-          paddingTop: hp(7),
-          paddingBottom: hp(3),
-        }}
-        imgMode={'cover'}
-      >
-        <Text style={styles.textStyle}>{Strings.VACATION_MSG}</Text>
-      </ZCard>
+      {isWeb() ? (
+        <ZCard
+          variant={ZCardVariant.image}
+          style={styles.cardStyle}
+          imgSrc={SVGS.OfferCard}
+          imgStyle={[
+            {
+              opacity: 0.2,
+              borderRadius: 10,
+              height: hp(26.2),
+            },
+          ]}
+          imgCardStyle={{
+            paddingHorizontal: wp(4),
+            paddingTop: hp(7),
+            paddingBottom: hp(3),
+          }}
+          imgMode={'cover'}
+        >
+          <Text style={styles.textStyle}>{Strings.VACATION_MSG}</Text>
+        </ZCard>
+      ) : (
+        <ZCard style={styles.cardStyle}>
+          <SvgAsset
+            SVGComponent={SVGS.OfferCard}
+            height={hp(26)}
+            width={wp(90)}
+            style={styles.imageStyle}
+          />
+
+          <Text style={[styles.textStyle, { marginTop: hp(15) }]}>
+            {Strings.VACATION_MSG}
+          </Text>
+        </ZCard>
+      )}
     </View>
   );
 };
@@ -47,12 +64,11 @@ export const VacationCard: React.FC<VacationCardProps> = ({}) => {
 const styles = StyleSheet.create({
   container: {
     width: wp('90%'),
-    marginTop: wp('3%'),
-    paddingBottom: hp('1%'),
   },
   cardStyle: {
     borderRadius: 10,
-    height: hp(25),
+    height: hp(26.2),
+    width: wp('90%'),
     backgroundColor: colors.zonoBlack.opacity80,
   },
   textStyle: {
@@ -62,5 +78,14 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     textAlign: 'center',
     marginTop: hp(10),
+  },
+  imageStyle: {
+    left: 0,
+    right: 0,
+    top: 0,
+    bottom: 0,
+    position: 'absolute',
+    height: hp(26),
+    opacity: 0.35,
   },
 });
