@@ -13,12 +13,11 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Linking } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useLazyGetBankAccountsQuery,
-  useLazyGetPaymentQuery,
+  useLazyGetBankAccountsQuery
 } from '@zonofi/store';
 
 /* eslint-disable-next-line */
@@ -26,8 +25,7 @@ import {
 export interface AddBankUPISuccessCardProps {}
 
 export const AddBankUPISuccessCard: React.FC = () => {
-  const [getBankAccount, getBankAccountResponse] =
-    useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewCreditAmount, setCanViewCreditAmount] = useState(false);
 
@@ -48,21 +46,25 @@ export const AddBankUPISuccessCard: React.FC = () => {
     <View style={styles.container}>
       <Text style={styles.textStyle}>{}</Text>
       <ZCard style={styles.cardStyle}>
-        <Text style={styles.paidTextStyle}>
-          {Strings.TRANSFER_CASHBACK.toLocaleUpperCase()}
-        </Text>
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <ShimmerPlaceHolder
-                visible={canViewCreditAmount}
-                shimmerStyle={styles.cashShimmerStyle}
-              >
-                <GradientText text={`${Strings.RUPEE_SIGN} ${500}`}>
-                  {Strings.RUPEE_SIGN}
-                  {500}
-                </GradientText>
-              </ShimmerPlaceHolder>
+              <View style={styles.distributorTextStyle}>
+                <ShimmerPlaceHolder
+                  visible={canViewCreditAmount}
+                  shimmerStyle={styles.cashbackShimmerStyle}
+                >
+                  <Text style={styles.cashbackstyle}>
+                    {`${Strings.CASHBACK_CREDIT} ${'xxxx'}${
+                      getBankAccountResponse?.data?.bankAccounts[0]
+                        ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
+                            -4
+                          )
+                        : ''
+                    }`}
+                  </Text>
+                </ShimmerPlaceHolder>
+              </View>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -77,22 +79,19 @@ export const AddBankUPISuccessCard: React.FC = () => {
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
-        <View style={styles.distributorTextStyle}>
-          <ShimmerPlaceHolder
-            visible={canViewCreditAmount}
-            shimmerStyle={styles.cashbackShimmerStyle}
-          >
-            <GradientText
-              text={`${Strings.CASHBACK_CREDIT}  ${'xxx'}${
-                getBankAccountResponse?.data?.bankAccounts[0]
-                  ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
-                      -3
-                    )
-                  : ''
-              }`}
-            ></GradientText>
-          </ShimmerPlaceHolder>
-        </View>
+        <Text style={styles.downloadReceiptStyle}>
+          {Strings.DOWNLOAD_RECEIPT_TEXT}
+        </Text>
+        <Text
+          onPress={() =>
+            Linking.openURL(
+              'yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj'
+            )
+          }
+          style={styles.linkStyle}
+        >
+          {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}
+        </Text>
       </ZCard>
     </View>
   );
@@ -104,10 +103,10 @@ const styles = StyleSheet.create({
   },
   cardStyle: {
     backgroundColor: colors.cardShadowColor.color,
-    paddingVertical: hp('3%'),
+    paddingVertical: hp('2%'),
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
-    paddingBottom: hp('4%'),
+    paddingBottom: hp('2%'),
   },
   paidTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -118,10 +117,10 @@ const styles = StyleSheet.create({
     paddingLeft: wp('3%'),
   },
   spacingStyle: {
-    paddingTop: hp('2%'),
+    paddingTop: hp('1%'),
   },
   upperStyle: { flexDirection: 'row', paddingLeft: wp('3%') },
-  distributorTextStyle: { paddingLeft: wp('3%') },
+  distributorTextStyle: { paddingLeft: wp('1%') },
   columnLeft: { flexDirection: 'column', width: wp('50%') },
   columnRight: {
     flexDirection: 'column',
@@ -164,5 +163,27 @@ const styles = StyleSheet.create({
     height: hp('3%'),
     marginBottom: hp(2),
     width: wp('50%'),
+  },
+  cashbackstyle: {
+    fontSize: 14,
+    color: colors.zonoWhite.color,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    width: wp(50),
+  },
+  linkStyle: {
+    fontSize: 12,
+    color: colors.christmasBrightGreen.color,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    marginTop: hp('2'),
+    marginLeft: wp('3'),
+  },
+  downloadReceiptStyle: {
+    fontSize: 14,
+    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
+    color: colors.zonoWhite.color,
+    marginLeft: wp('3'),
   },
 });

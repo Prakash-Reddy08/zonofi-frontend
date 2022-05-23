@@ -1,3 +1,5 @@
+export * from './lib/input-form/input-form';
+export * from './lib/tag/tag';
 export * from './lib/loading-spinner/loading-spinner';
 export * from './lib/blur/blur';
 export * from './lib/loading-component/loading-component';

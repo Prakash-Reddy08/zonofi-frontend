@@ -3,12 +3,11 @@ import {
   colors,
   ZCard,
   fontConfig,
-  GradientText,
   ShimmerPlaceHolder,
   SVGS,
   SvgAsset,
 } from '@zonofi/design-system';
-import { currencyFormat, Strings } from '@zonofi/helpers';
+import { currencyFormat, getZcoins, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -18,10 +17,12 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useLazyGetPartyAccountBookDataByBuyerIdQuery,
-  useLazyGetPatyBookAccountQuery,
+  updatePayableAmount,
+  useGetPartyAccountBookDataByBuyerIdMutation,
+  useGetPatyBookAccountMutation,
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export enum CardVariant {
@@ -33,34 +34,32 @@ export enum CardVariant {
 export interface OutstandingPaymentCardProps {
   variant?: 'without_overdue' | 'without_button';
   navigateToOutstandingPaymentScreen?: () => void;
-  canUpdatePayment?: boolean;
 }
 
 export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   variant,
   navigateToOutstandingPaymentScreen,
-  canUpdatePayment,
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-
+  const [canViewOutstandingBalance, setCanViewOutstandingBalance] =
+    useState(false);
   const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
+    useGetPatyBookAccountMutation();
   const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
-    useLazyGetPartyAccountBookDataByBuyerIdQuery();
+    useGetPartyAccountBookDataByBuyerIdMutation();
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (
       custInviteData.buyer?.workspaceId &&
-      custInviteData.seller?.workspaceId
+      custInviteData.seller?.workspaceId &&
+      variant !== CardVariant.without_button
     ) {
       getPartyAccountData({
-        PartyAccountBookRequest: {
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        },
-        canUpdatePayment: canUpdatePayment,
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
 
@@ -77,9 +76,11 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
+      if (partyAccountData?.data?.outStandingBalance)
+        setCanViewOutstandingBalance(true);
+      else setCanViewOutstandingBalance(false);
     }
   }, [partyAccountData]);
 
@@ -89,6 +90,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       if (partyAccountDataByBuyerId?.data?.overDueAmount)
         setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
+      if (partyAccountData?.data?.outStandingBalance)
+        setCanViewOutstandingBalance(true);
+      else setCanViewOutstandingBalance(false);
     }
   }, [partyAccountDataByBuyerId]);
 
@@ -140,13 +144,15 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             )}
           </View>
         </View>
-        <Text style={styles.messageStyle}>
-          {Strings.UNLOCK}{' '}
-          <View style={styles.coinAlignmentStyle}>
-            <SvgAsset SVGComponent={SVGS.ZonoCoin} height={16} width={16} />
-          </View>{' '}
-          {partyAccountData?.data?.outStandingBalance} {Strings.COINS}
-        </Text>
+        {outStandingBalance && (
+          <Text style={styles.messageStyle}>
+            {Strings.UNLOCK}{' '}
+            <View style={styles.coinAlignmentStyle}>
+              <SvgAsset SVGComponent={SVGS.ZonoCoin} height={16} width={16} />
+            </View>{' '}
+            {`${getZcoins(outStandingBalance)} ${Strings.COINS}`}
+          </Text>
+        )}
       </ZCard>
     );
   };
@@ -168,26 +174,20 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               visible={canViewVendorData}
               shimmerStyle={styles.cashShimmerStyle}
             >
-              <GradientText
-                text={currencyFormat.format(
-                  Number(partyAccountData?.data?.outStandingBalance.toString())
+              <Text style={styles.outstandingBalanceStyle}>
+                {currencyFormat.format(
+                  Number(partyAccountData?.data?.outStandingBalance)
                 )}
-              />
+              </Text>
             </ShimmerPlaceHolder>
           </View>
-          <ShimmerPlaceHolder
-            visible={canViewVendorData}
-            shimmerStyle={styles.daysTextShimmerStyle}
-          >
-            <Text style={styles.messageTextStyle}>Due 20 days Ago</Text>
-          </ShimmerPlaceHolder>
           <ShimmerPlaceHolder
             visible={canViewVendorData}
             shimmerStyle={styles.textlineShimmerStyle}
           >
             {partyAccountData?.data?.outStandingBalance && (
               <Text style={styles.messageStyle}>
-                {Strings.UNLOCK}{' '}
+                {`${Strings.HOME_REWARD_MSG.slice(0, 6)} `}
                 <View style={styles.coinAlignmentStyle}>
                   <SvgAsset
                     SVGComponent={SVGS.ZonoCoin}
@@ -195,16 +195,19 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     width={16}
                   />
                 </View>{' '}
-                {partyAccountData?.data?.outStandingBalance} {Strings.COINS}
+                {`${getZcoins(
+                  partyAccountData?.data?.outStandingBalance
+                )} ${Strings.HOME_REWARD_MSG.slice(7)}`}
               </Text>
             )}
           </ShimmerPlaceHolder>
         </ZCard>
       );
+    //From Home Screen
     case CardVariant.without_button:
       return renderWithoutButton(
-        partyAccountData?.data?.outStandingBalance,
-        partyAccountData?.data?.overDueAmount
+        partyAccountDataByBuyerId?.data?.outStandingBalance,
+        partyAccountDataByBuyerId?.data?.overDueAmount
       );
     default:
       return (
@@ -246,8 +249,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                           width={16}
                         />
                       </View>{' '}
-                      {partyAccountData?.data?.outStandingBalance}{' '}
-                      {Strings.COINS}
+                      {`${getZcoins(
+                        partyAccountData?.data?.outStandingBalance
+                      )} ${Strings.COINS}`}
                     </Text>
                   ) : null}
                 </ShimmerPlaceHolder>
@@ -289,10 +293,26 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                       colors.teritiaryButtonBackgroundColor.secondcolor,
                     ]}
                     onPress={() => {
+                      let amountToPay = partyAccountData?.data?.overDueAmount;
+                      if (
+                        amountToPay == 0 &&
+                        partyAccountData?.data?.outStandingBalance
+                      ) {
+                        amountToPay =
+                          partyAccountData?.data?.outStandingBalance;
+                      }
+                      if (amountToPay) {
+                        dispatch(
+                          updatePayableAmount({
+                            amountToPay: amountToPay,
+                            canPay: true,
+                          })
+                        );
+                      }
                       navigateToOutstandingPaymentScreen &&
                         navigateToOutstandingPaymentScreen();
                     }}
-                    style={styles.buttonStyle}
+                    style={[styles.buttonStyle]}
                     fontSize={12}
                   />
                 </ShimmerPlaceHolder>
@@ -357,7 +377,8 @@ const styles = StyleSheet.create({
   },
   buttonStyle: {
     borderRadius: 8,
-    paddingVertical: hp(0.2),
+    // paddingVertical: hp(0.2),
+    width: wp(30),
   },
   buttonViewStyle: {
     marginBottom: hp('-1%'),

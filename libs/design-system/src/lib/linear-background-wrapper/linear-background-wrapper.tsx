@@ -14,11 +14,12 @@ export interface LinearBackgroundWrapperProps {
   headerShown?: boolean;
   allowBack?: boolean;
   style?: StyleProp<ViewStyle>;
+  navigation?: string;
 }
 
 export const LinearBackgroundWrapper: React.FC<
   LinearBackgroundWrapperProps
-> = ({ children, headerShown = true, allowBack = true, style }) => {
+> = ({ children, headerShown = true, allowBack = true, style, navigation }) => {
   return (
     <LinearGradient
       colors={[
@@ -31,7 +32,7 @@ export const LinearBackgroundWrapper: React.FC<
         !_.isUndefined(headerShown) &&
         headerShown &&
         (!_.isUndefined(allowBack) && allowBack ? (
-          <Header headerLeft={<BackButton />} />
+          <Header headerLeft={<BackButton navigation={navigation} />} />
         ) : (
           <Header />
         ))}

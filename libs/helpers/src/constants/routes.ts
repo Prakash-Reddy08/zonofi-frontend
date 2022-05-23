@@ -3,8 +3,8 @@ export const ROUTES = {
   HOMESTACK: 'HomeStack',
   ONBOARDINGSTACK: 'OnBoardingStack',
   PROFILESTACK: 'ProfileStack',
-  VENDORSTACK:"VendorStack",
-  BANKLINKAGESTACK : "BankAccountLinkageStack",
+  VENDORSTACK: 'VendorStack',
+  BANKLINKAGESTACK: 'BankAccountLinkageStack',
   SPLASH_SCREEN: 'SplashScreen',
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',
@@ -22,12 +22,13 @@ export const ROUTES = {
   OTP_LOCK_SCREEN: 'OneTimePasswordLockScreen',
   CONNECTING_ACCOUNT_SCREEN: 'ConnectingAccountScreen',
   ONBOARDING_SWIPER_SCREEN: 'OnboardingSwiperScreen',
-  MOBILE_NUMBER_CHANGE_SCREEN : 'MobileNumberChangeScreen',
-  CASHBACK_LEDGER_SCREEN:'CashbackLedgerScreen',
-  CHANGE_BANK_ACCOUNT_SCREEN:'ChangeBankAccountScreen',
-  USER_PROFILE_SCREEN:'UserProfileScreen',
+  MOBILE_NUMBER_CHANGE_SCREEN: 'MobileNumberChangeScreen',
+  CASHBACK_LEDGER_SCREEN: 'CashbackLedgerScreen',
+  CHANGE_BANK_ACCOUNT_SCREEN: 'ChangeBankAccountScreen',
+  USER_PROFILE_SCREEN: 'UserProfileScreen',
   ZCOIN_LEDGER_SCREEN: 'ZCoinLedgerScreen',
-  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen'
+  UPI_OPTIONS_SCREEN: 'UpiOptionsScreen',
+  DOWNLOAD_RECEIPT_SCREEN: 'DownloadReceiptScreen',
 };
 
 export const WEBROUTES = {
@@ -43,5 +44,7 @@ export const WEBROUTES = {
   PAYMENT_RESPONE_SCREEN: '/payment-response',
   HOME_SCREEN: '/home',
   ADD_BANK_DETAILS_RESPONSE_SCREEN: '/bank-upi-response',
-  MOBILE_NUMBER_CHANGE:'/mobile-number-change'
+  MOBILE_NUMBER_CHANGE: '/mobile-number-change',
+  DOWNLOAD_RECEIPT: '/download-receipt',
+  OFFERS: '/offers',
 };

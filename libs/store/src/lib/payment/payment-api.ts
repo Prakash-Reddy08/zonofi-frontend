@@ -4,6 +4,7 @@ import {
   CreatePaymentRequest,
   CreatePaymentResponse,
   GetPaymentResponse,
+  PaymentHistory,
 } from './payment-model';
 
 export const paymentApi = zonoApi.injectEndpoints({
@@ -23,7 +24,7 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponseWeb,
-      { CreatePaymentRequest: CreatePaymentRequest; env: string }
+      { CreatePaymentRequest: CreatePaymentRequest; env?: string }
     >({
       query: (arg) => {
         const { CreatePaymentRequest, env } = arg;
@@ -38,10 +39,25 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
-        url: `invoiceservice/payments/paymentrequest?paymentRequestId=${id}`,
+        url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
+        params: { paymentRequestId: id },
       }),
       providesTags: ['Payment'],
+    }),
+    getPaymentHistory: builder.query<PaymentHistory, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments`,
+        method: 'GET',
+        params: { sellerWorkspaceId: id },
+      }),
+    }),
+    downloadReceipt: builder.query<File, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/download-receipt`,
+        method: 'GET',
+        params: {paymentId: id}
+      }),
     }),
   }),
   overrideExisting: false,
@@ -51,4 +67,6 @@ export const {
   useCreatePaymentMutation,
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
+  useLazyGetPaymentHistoryQuery,
+  useLazyDownloadReceiptQuery,
 } = paymentApi;

@@ -1,87 +1,273 @@
+
+import { ErrorVariants } from '@zonofi/helpers';
+import { Invoice } from '../invoice';
 import { store } from '../root/ReduxStore.store';
 
 export interface Order {
-    id: string;
-    amount: number;
-    currency: string;
-    note: string;
+  id: string;
+  amount: number;
+  currency: string;
+  note: string;
 }
 
+export interface Toast{
+  message : string, 
+  type: ErrorVariants, 
+  canDisplay: boolean, 
+  responseStatus: string
+}
 export interface Customer {
-    name: string;
-    phone: string;
-    email: string;
+  name: string;
+  phone: string;
+  email: string;
 }
-
 export interface CreatePaymentResponse {
-    paymentRequestId: string;
-    appId: string;
-    notifyUrl: string;
-    cfToken: string;
-    order: Order;
-    customer: Customer;
-    statusCode: number;
-    responseStatus: string;
+  paymentRequestId: string;
+  appId: string;
+  notifyUrl: string;
+  cfToken: string;
+  order: Order;
+  customer: Customer;
+  statusCode: number;
+  responseStatus: string;
 }
 
 export interface CreatePaymentResponseWeb {
-    paymentLink: string
-    orderToken: string
-    paymentRequestId: string
-    currencyCode: string
-    statusCode: number
-    responseStatus: string
-  }
+  paymentLink: string;
+  orderToken: string;
+  paymentRequestId: string;
+  currencyCode: string;
+  statusCode: number;
+  responseStatus: string;
+}
 
 export interface CreatePaymentRequest {
-    sellerWorkspaceId?: string;
-    inviteId?: string;
-    amountPaid: number;
-    currencyCode: string;
-    env?: string
+  sellerWorkspaceId?: string;
+  inviteId?: string;
+  amountPaid: number;
+  currencyCode: string;
+  env?: string;
 }
 
-export interface SellerDetails{
-    id : string,
-    name : string
+export interface SellerDetails {
+  id: string;
+  name: string;
 }
-export interface BuyerDetails{
-    id : string,
-    name : string
+export interface BuyerDetails {
+  id: string;
+  name: string;
 }
 
 export type PaymentRootState = ReturnType<typeof store.getState>;
 
-
 export interface RequestPayload {
-    orderId: string;
-    orderAmount: number;
-    orderCurrency: string;
+  orderId: string;
+  orderAmount: number;
+  orderCurrency: string;
 }
 
 export interface ResponsePayload {
-    status: string;
-    cftoken: string;
-    message: string;
+  status: string;
+  cftoken: string;
+  message: string;
 }
 
 export interface GetPaymentResponse {
-    id: string;
-    createdDate: Date;
-    updatedDate: Date;
-    transactionDate?: Date;
-    amountPaid: string;
-    status: string;
-    currencyCode: string;
-    paymentProvider: string;
-    paymentMode: string;
-    paymentLink?: string;
-    gatewayCode: string;
-    gatewayRefCode: string;
-    requestPayload: RequestPayload;
-    responsePayload: ResponsePayload;
-    responseCode: string;
-    paymentResponseMsg: string;
-    statusCode: number;
-    responseStatus: string;
+  id: string;
+  createdDate: Date;
+  updatedDate: string;
+  transactionDate?: any;
+  amountPaid: number;
+  status: string;
+  currencyCode: string;
+  paymentProvider: string;
+  paymentMode: string;
+  paymentLink?: any;
+  gatewayCode: string;
+  gatewayRefCode: string;
+  requestPayload: RequestPayload;
+  responsePayload: ResponsePayload;
+  paymentResponse: PaymentResponse;
+  responseCode: string;
+  paymentResponseMsg: string;
+  paymentTransaction: PaymentTransaction;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentHistory {
+  payments: Payment[];
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+
+export interface OrderMeta {
+  notify_url: string;
+  return_url: string;
+}
+
+export interface CustomerDetails {
+  customer_id: string;
+  customer_email: string;
+  customer_phone: string;
+}
+
+export interface RequestPayload {
+  order_id: string;
+  order_meta: OrderMeta;
+  order_amount: number;
+  order_currency: string;
+  customer_details: CustomerDetails;
+}
+
+export interface Refunds {
+  url: string;
+}
+
+export interface Payments {
+  url: string;
+}
+
+export interface OrderMeta2 {
+  notify_url: string;
+  return_url: string;
+  payment_methods?: any;
+}
+
+export interface Settlements {
+  url: string;
+}
+
+export interface CustomerDetails2 {
+  customer_id: string;
+  customer_name?: any;
+  customer_email: string;
+  customer_phone: string;
+}
+
+export interface ResponsePayload {
+  entity: string;
+  refunds: Refunds;
+  order_id: string;
+  payments: Payments;
+  order_meta: OrderMeta2;
+  order_note?: any;
+  order_tags?: any;
+  cf_order_id: number;
+  order_token: string;
+  settlements: Settlements;
+  order_amount: number;
+  order_splits: any[];
+  order_status: string;
+  payment_link: string;
+  order_currency: string;
+  customer_details: CustomerDetails2;
+  order_expiry_time: Date;
+}
+
+export interface Order {
+  order_id: string;
+  order_tags?: any;
+  order_amount: number;
+  order_currency: string;
+}
+
+export interface Netbanking {
+  channel?: any;
+  netbanking_bank_code: string;
+  netbanking_bank_name: string;
+}
+
+export interface PaymentMethod {
+  netbanking: Netbanking;
+  card :  Card;
+  upi : Upi
+  wallet  : wallet
+
+}
+export interface wallet {
+  wallet_name : string
+}
+export interface Upi {
+  upi_id: string;
+  channel?: any;
+}
+export interface Card {
+  channel?: any;
+  card_type: string;
+  card_number: string;
+  card_country: string;
+  card_network: string;
+  card_bank_name: string;
+}
+
+export interface Payment {
+  auth_id?: any;
+  payment_time: Date;
+  cf_payment_id: number;
+  payment_group: string;
+  bank_reference: string;
+  payment_amount: number;
+  payment_method: PaymentMethod;
+  payment_status: string;
+  payment_message: string;
+  payment_currency: string;
+}
+
+export interface CustomerDetails3 {
+  customer_id: string;
+  customer_name?: any;
+  customer_email: string;
+  customer_phone: string;
+}
+
+export interface Data {
+  order: Order;
+  payment: Payment;
+  customer_details: CustomerDetails3;
+}
+
+export interface PaymentResponse {
+  data: Data;
+  type: string;
+  event_time: Date;
+}
+
+export interface PaymentTransaction {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: Date;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: any;
+  proofOfPayment?: any;
+  approvedBy?: any;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: any;
+  instrumentDate?: any;
+  bankName: string;
+  bankAccountNumber?: any;
+  bankReference: string;
+  channel?: any;
+  cardNumber?: any;
+  cardNetwork?: any;
+  cardType?: any;
+  bankCode: string;
+  upiId?: any;
+  narration?: any;
+  source: string;
+  teamMemberId?: any;
 }

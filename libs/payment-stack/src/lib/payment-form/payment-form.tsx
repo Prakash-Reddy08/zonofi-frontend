@@ -11,6 +11,8 @@ import {
   Strings,
   valueRequired,
   amountValidate,
+  PaymentRequestStatusEnum,
+  ErrorVariants,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -19,10 +21,12 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
-  getPaymentState,
+  getPayentDetails,
+  Toast,
   store,
   updatePayableAmount,
-  useLazyGetPatyBookAccountQuery,
+  useGetPatyBookAccountMutation,
+  useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useDispatch, useSelector } from 'react-redux';
@@ -34,19 +38,52 @@ interface PaymentFormData {
   dataValue: string;
   id?: string;
 }
+export interface PaymentFormProps {
+  paymentRequestId?: string | null;
+  setPaymentError?: (Error: Toast) => void;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const PaymentForm: React.FC = () => {
+export const PaymentForm: React.FC<PaymentFormProps> = ({
+  paymentRequestId,
+  setPaymentError,
+}) => {
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPaymentState(store.getState()));
+  //@ts-ignore
+  const paymentData = useSelector((state) => getPayentDetails(state));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
 
   const dispatch = useDispatch();
-  const [getPartyAccountData, partyAccountData] =
-    useLazyGetPatyBookAccountQuery();
+  const [
+    getPartyAccountData,
+    partyAccountData,
+  ] = useGetPatyBookAccountMutation();
+
+  useEffect(() => {
+    if (paymentRequestId) {
+      getPayment(paymentRequestId);
+    }
+  }, [paymentRequestId]);
+
+  useEffect(() => {
+    if (getPaymentResponse.isSuccess && getPaymentResponse.data) {
+      if (
+        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS &&
+        !_.isUndefined(setPaymentError)
+      ) {
+        setPaymentError({
+          message: Strings.PAYMENT_FAILURE_MESSAGE,
+          type: ErrorVariants.DANGER,
+          canDisplay: true,
+          responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+        });
+      }
+    }
+  }, [getPaymentResponse]);
 
   useEffect(() => {
     if (
@@ -54,17 +91,16 @@ export const PaymentForm: React.FC = () => {
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        PartyAccountBookRequest: {
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
-          sellerWorkspaceId: custInviteData.seller?.workspaceId,
-        },
-        canUpdatePayment: false,
+        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
   }, [custInviteData]);
 
-  const [getWorkSpaceData, workSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getWorkSpaceData,
+    workSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (custInviteData.seller?.workspaceId) {
@@ -97,8 +133,7 @@ export const PaymentForm: React.FC = () => {
           ? [
               {
                 headerText: Strings.TOTAL_DUE,
-                dataValue:
-                  partyAccountData?.data?.outStandingBalance.toString(),
+                dataValue: partyAccountData?.data?.outStandingBalance.toString(),
                 id: Math.random().toString(),
               },
             ]
@@ -110,8 +145,7 @@ export const PaymentForm: React.FC = () => {
               },
               {
                 headerText: Strings.TOTAL_DUE,
-                dataValue:
-                  partyAccountData?.data?.outStandingBalance.toString(),
+                dataValue: partyAccountData?.data?.outStandingBalance.toString(),
                 id: Math.random().toString(),
               },
             ];
@@ -122,8 +156,7 @@ export const PaymentForm: React.FC = () => {
   useEffect(() => {
     if (paymentData) {
       const selectedValue = paymentFormData.find(
-        (x) =>
-          x.dataValue === paymentData.paymentDetails?.amountToPay.toString()
+        (x) => x.dataValue === paymentData?.amountToPay.toString()
       );
       if (selectedValue && selectedValue.id) setValue(selectedValue.id);
       else setValue('');
@@ -151,7 +184,7 @@ export const PaymentForm: React.FC = () => {
           mode={'flat'}
           label={'Enter Payable Amount'}
           prefixText={Strings.RUPEE_SIGN}
-          initialValue={paymentData.paymentDetails?.amountToPay.toString()}
+          initialValue={paymentData?.amountToPay.toString()}
           outlineColor={''}
           validationRules={[valueRequired, amountValidate]}
           keyboardType={InputKeyboardType.PHONE}

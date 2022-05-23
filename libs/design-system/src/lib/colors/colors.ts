@@ -153,9 +153,10 @@ export const colors = {
   zonoGrey: {
     color: '#A2A3A5',
     opacity80: 'rgba(162, 163, 165, 0.8)',
+    color2: '#B6B9BE',
   },
   darkTintedGreyishBlackTabColor: {
-    color: '#111319CC',
+    color: '#111319',
   },
   cardBackgrounds: {
     black: '#000000',
@@ -170,6 +171,7 @@ export const colors = {
   },
   zonoBlack: {
     color: '#000000',
+    opacity80: 'rgba(0, 0, 0, 0.8)',
   },
   containerColor: {
     color: '#3A3A3A',
@@ -191,6 +193,7 @@ export const colors = {
   },
   labelColor: {
     grey: '#DBDBDB',
+    grey100: '#202129',
   },
   tickColor: {
     green: '#41A784',
@@ -220,8 +223,8 @@ export const colors = {
     color: '#535353',
   },
   tagColor: {
-    partiallyPaid: '#8F43C4',
-    paid: '#E6BE03',
+    purple: '#8F43C4',
+    yellow: '#E6BE03',
   },
   rewardDarkBlue: {
     color: '#1D204A',
@@ -231,5 +234,13 @@ export const colors = {
   },
   linkColor: {
     color: '#4A7EDA',
+  },
+  redeemcardColors: {
+    firstColor: '#FF8787',
+    secondColor: '#9A71C3',
+  },
+  promoCardColors: {
+    firstColor: '#6AE5BB',
+    secondColor: '#8645D8',
   },
 };

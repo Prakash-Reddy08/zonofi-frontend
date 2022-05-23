@@ -13,21 +13,25 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Button } from '@zonofi/design-system';
 
 /* eslint-disable-next-line */
-export interface DownloadCardProps {}
+export interface DownloadCardProps {
+  coinsReceived? : number
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const DownloadCard: React.FC<DownloadCardProps> = ({}) => {
+export const DownloadCard: React.FC<DownloadCardProps> = ({
+  coinsReceived
+}) => {
   return (
     <ZCard style={styles.cardStyle}>
       <View style={styles.outspacingStyle}>
         <View style={styles.coinAlignmentStyle}>
           <Text style={styles.cashStyle}>
             <SvgAsset SVGComponent={SVGS.ZonoCoin} height={30} width={30} />
-            500
+            {coinsReceived}
           </Text>
         </View>
         <Text style={styles.coinsAddedStyle}>{Strings.COINS_ADDED}</Text>

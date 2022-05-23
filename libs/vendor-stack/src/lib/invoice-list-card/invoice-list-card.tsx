@@ -2,14 +2,14 @@ import React, { useEffect, useState } from 'react';
 import {
   getCustomerInvite,
   store,
-  useLazyGetInvoiceDetailsBySellerQuery,
   Invoice,
   SellerInvoice,
-  useLazyGetInvoiceBySellerQuery,
+  useGetInvoiceBySellerMutation,
   InvoiceStatus,
   InvoiceStatusCode,
   updatelastViewedNewInvoiceDate,
   getLastViewedNewInvoiceDate,
+  useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
@@ -65,7 +65,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 }) => {
   const custInviteData = getCustomerInvite(store.getState());
   const [getNewInvoiceRequest, getNewInvoiceResponse] =
-    useLazyGetInvoiceDetailsBySellerQuery();
+    useGetInvoiceDetailsBySellerMutation();
   const [latestInvoiceDate, setLatestInvoiceDate] = useState<string>('');
   const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(store.getState());
   const [canViewNewNotifyTag, setCanViewNewNotifyTag] = useState(true);
@@ -74,7 +74,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const [canViewData, setCanViewData] = useState(false);
   const [sellerData, setSellerData] = useState<SellerInvoice[]>();
   const [getInvoiceRequest, getInvoiceResponse] =
-    useLazyGetInvoiceDetailsBySellerQuery();
+    useGetInvoiceDetailsBySellerMutation();
   const [invoiceData, setInvoiceData] =
     useState<InvoiceDataState[]>(InvoiceInitialState);
 
@@ -187,7 +187,10 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   const getInvoiceData = (type: string) => {
     const invoiceGroup = invoiceData.find((value) => value.type === type);
-    return invoiceGroup?.invoiceData;
+    return _.filter(invoiceGroup?.invoiceData, [
+      'inviteId',
+      custInviteData.inviteId,
+    ]);
   };
 
   const getData = (variant: string) => {
@@ -215,7 +218,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
           return status;
         };
         const [getSellerRequest, getSellerResponse] =
-          useLazyGetInvoiceBySellerQuery();
+          useGetInvoiceBySellerMutation();
 
         useEffect(() => {
           if (
@@ -265,8 +268,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
   const checkIfArraysAreEqual = (a: Invoice[], b: Invoice[]) => {
     const aSorted = a.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
     const bSorted = b.slice().sort((t, h) => t.invoiceAmount - h.invoiceAmount);
-    const aIDs = aSorted.map((val) => val.id)
-    const bIDs = bSorted.map((val) => val.id)
+    const aIDs = aSorted.map((val) => val.id);
+    const bIDs = bSorted.map((val) => val.id);
     return _.isEqual(aIDs, bIDs);
   };
 
@@ -275,7 +278,8 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
     oldData: Invoice[]
   ) => {
     if (!checkIfArraysAreEqual(oldData, newData)) {
-      return [...oldData, ...newData];
+      //TODO : Need to give valid fix
+      return _.uniqBy([...oldData, ...newData], 'id');
     } else {
       return oldData;
     }
@@ -407,7 +411,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = ({
 
   useEffect(() => {
     if (getPageNo(type) > 1) {
-      if (getInvoiceResponse.isFetching) {
+      if (getInvoiceResponse.isLoading) {
         setExtraLoading(true);
       } else {
         setExtraLoading(false);

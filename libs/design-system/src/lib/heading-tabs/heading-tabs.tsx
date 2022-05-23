@@ -12,9 +12,9 @@ import {
 } from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import { ShimmerPlaceHolder } from '@zonofi/design-system';
 import { isWeb } from '@zonofi/helpers';
 import _ from 'lodash';
+import ShimmerPlaceHolder from '../shimmer-place-holder/shimmer-place-holder';
 
 /* eslint-disable-next-line */
 export interface HeadingTabsProps {
@@ -25,14 +25,14 @@ export interface HeadingTabsProps {
   }[];
   switchTabs: (selectedValue: string) => void;
   canViewTab?: boolean;
-  canViewNewNotifyTag?:boolean;
+  canViewNewNotifyTag?: boolean;
 }
 
 export const HeadingTabs: React.FC<HeadingTabsProps> = ({
   headings,
   switchTabs,
   canViewTab,
-  canViewNewNotifyTag
+  canViewNewNotifyTag,
 }) => {
   const { width } = useWindowDimensions();
   return (
@@ -56,9 +56,7 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                 <Text
                   style={[
                     styles.headingTextStyle,
-                    styles.headingTextWeb,
                     styles.headingSelected,
-                    isWeb() && { lineHeight: hp('5%') },
                     {
                       width: width / (headings.length + 1),
                     },
@@ -75,23 +73,15 @@ export const HeadingTabs: React.FC<HeadingTabsProps> = ({
                     },
                   ]}
                 >
-                  <Text
-                    style={[
-                      styles.headingTextStyle,
-                      isWeb()
-                        ? styles.headingTextWeb
-                        : styles.headingTextNative,
-                    ]}
-                  >
+                  <Text style={styles.headingTextStyle}>
                     {value.tabName.toLocaleUpperCase()}
                   </Text>
-                 {canViewNewNotifyTag && <View style={styles.circle} />} 
+                  {canViewNewNotifyTag && <View style={styles.circle} />}
                 </View>
               ) : (
                 <Text
                   style={[
                     styles.headingTextStyle,
-                    isWeb() ? styles.headingTextWeb : styles.headingTextNative,
                     {
                       width: width / (headings.length + 1),
                     },
@@ -120,24 +110,18 @@ const styles = StyleSheet.create({
   headingTextStyle: {
     textAlign: 'center',
     color: colors.zonoWhite.color,
-  },
-  headingTextWeb: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    lineHeight: hp('7%'),
-  },
-  headingTextNative: {
-    lineHeight: hp('5.5%'),
     fontSize: 12,
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontWeight: fontConfig.default.circularStdMedium.fontWeight,
+    lineHeight: isWeb() ? hp(7) : hp(5.5),
   },
   headingSelected: {
     backgroundColor: colors.buttoncolor.green,
     borderRadius: 6,
-    textAlign: 'center',
-    lineHeight: hp('4%'),
+    lineHeight: isWeb() ? hp(5) : hp(4),
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontSize: 14,
   },
   circle: {
     backgroundColor: 'red',

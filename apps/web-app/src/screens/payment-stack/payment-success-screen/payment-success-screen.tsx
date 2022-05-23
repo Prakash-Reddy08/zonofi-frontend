@@ -1,16 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { colors, LinearBackgroundWrapper } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { WEBROUTES } from '@zonofi/helpers';
+import { RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
-  AddBankAccountCard,
-  DownloadCard,
+  CashBackCard,
   PaymentSuccessCard,
-  TripCard,
+  RedeemNowCard,
+  VacationCard,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import LinearGradient from 'react-native-linear-gradient';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
 
@@ -20,42 +19,75 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const order_id = searchParams.get('order_id');
   const navigate = useNavigate();
 
-  const navigateToPaymentScreen = () => {
-    navigate(WEBROUTES.PAYMENT_SCREEN);
-  };
-  const navigateToAddBankAccountScreen = (selectedOption: string) => {
+  const navigateToPaymentScreen = (paymentRequestId?: string) => {
     navigate(
-      `${WEBROUTES.ADD_BANK_DETAILS_SCREEN}?selectedOption=${selectedOption}`
+      `${WEBROUTES.PAYMENT_SCREEN}?paymentRequestId=${paymentRequestId}`
     );
   };
-  const goBack = () => navigate(-1);
+
+  const navigateToAddBankAccountScreen = () => {
+    navigate(WEBROUTES.ADD_BANK_DETAILS_SCREEN);
+  };
+
+  const navigateToDownloadReceipt = (paymentId?: string | null) => {
+    navigate(`${WEBROUTES.DOWNLOAD_RECEIPT}/${paymentId}`);
+  };
+
+  const navigateToOffersScreen = () => {
+    navigate(WEBROUTES.OFFERS);
+  };
+
+  const navigateToVendorScreen = () => {
+    navigate(WEBROUTES.VENDOR_SCREEN);
+  };
+
+  const [pubNubResponse] = usePubNubService();
+  const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
+
+  useEffect(() => {
+    if (pubNubResponse && pubNubResponse?.data) {
+      if (pubNubResponse.entity === RewardEntity.COINS)
+        setRewards((rewards) => ({
+          ...rewards,
+          coins: pubNubResponse.data.amount,
+        }));
+      else
+        setRewards((rewards) => ({
+          ...rewards,
+          cashback: pubNubResponse.data.amount,
+        }));
+    }
+  }, [pubNubResponse]);
 
   return (
-    <LinearGradient
-    colors={[
-      colors.blackLinearGradient.firstcolor,
-      colors.blackLinearGradient.secondcolor,
-    ]}
-    style={{ alignItems: 'center', height: hp('100%'), width: width }}
-  >
+    <LinearBackgroundWrapper allowBack={false}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <PaymentSuccessCard
           paymentId={order_id}
-          navigateToPaymentScreen={() => {
-            navigateToPaymentScreen();
-          }}
+          navigateToPaymentScreen={(paymentRequestId) =>
+            navigateToPaymentScreen(paymentRequestId)
+          }
+          navigateToVendorScreen={navigateToVendorScreen}
+          navigateToDownloadReceipt={(paymentId) =>
+            navigateToDownloadReceipt(paymentId)
+          }
         />
-        <AddBankAccountCard
+        <CashBackCard
+          cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
         />
-        <DownloadCard />
-        <TripCard />
+        {rewards?.coins && (
+          <RedeemNowCard
+            triggerNavigation={navigateToOffersScreen}
+            coinsReceived={rewards?.coins}
+          />
+        )}
+        <VacationCard />
       </ScrollView>
-      </LinearGradient>
-
+    </LinearBackgroundWrapper>
   );
 };
 

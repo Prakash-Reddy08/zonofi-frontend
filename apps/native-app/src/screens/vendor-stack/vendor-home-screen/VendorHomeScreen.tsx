@@ -1,6 +1,11 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { ROUTES } from '@zonofi/helpers';
@@ -45,6 +50,7 @@ export const VendorHomeScreen: React.FC<
           variant={InvoiceListVariants.invoice_details}
           triggerNavigation={navigateToInvoiceScreen}
         />
+        <View style={{ height: hp(10) }} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

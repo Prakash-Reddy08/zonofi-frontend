@@ -30,7 +30,6 @@ import {
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { PaymentErrorBottomSheetModal } from '@zonofi/payment-stack';
 import { useSelector } from 'react-redux';
 
 /* eslint-disable-next-line */
@@ -92,7 +91,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const paymentData = useSelector((state) => getPayentDetails(state));
 
   const responseHandler = (result: any) => {
-    console.warn(result, 'result');
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
@@ -103,13 +101,19 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   };
 
   useEffect(() => {
-    if (createPaymentResponse.isSuccess && !_.isUndefined(createPaymentResponse?.data)) {
-      setAppPaymentState(appPaymentState => ({ ...appPaymentState, orderId: createPaymentResponse.data.order.id }))
+    if (
+      createPaymentResponse.isSuccess &&
+      !_.isUndefined(createPaymentResponse?.data)
+    ) {
+      setAppPaymentState((appPaymentState) => ({
+        ...appPaymentState,
+        orderId: createPaymentResponse.data.order.id,
+      }));
       _startPayment(
         createPaymentResponse?.data,
         appPaymentState.mode,
         appPaymentState.appId,
-        'PROD',
+        'TEST',
         responseHandler
       );
     }
@@ -146,7 +150,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     }
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
-    console.warn(customerInviteData)
     setIsVisible(true);
     upiId &&
       setAppPaymentState((appPaymentState) => ({
@@ -161,7 +164,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
-        amountPaid: 1,
+        amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
       });
     }
@@ -215,14 +218,13 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           {paymentData?.amountToPay}
         </Text>
       </View>
-
       <ZCard style={styles.outerCardStyle}>
-        {upiData.length > 1 &&
+        {upiData.length > 1 && (
           <Text style={styles.sectionStyle}>
             {Strings.UPI.toLocaleUpperCase()}
           </Text>
-        }
-        {upiData.length > 1 &&
+        )}
+        {upiData.length > 1 && (
           <ZCard style={styles.upiCardStyle}>
             {upiData?.map((upi, index) => {
               return (
@@ -237,7 +239,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
                       <TouchableOpacity
                         key={index}
                         onPress={() => {
-                         
                           _startCheckOut('UPI', item.id);
                         }}
                         style={{
@@ -263,7 +264,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
               );
             })}
           </ZCard>
-        }
+        )}
         <Text style={styles.sectionStyle}>
           {upiData?.length > 1
             ? Strings.OTHERS.toLocaleUpperCase()
@@ -294,14 +295,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           })}
         </ZCard>
       </ZCard>
-      <PaymentErrorBottomSheetModal
-        ref={bottomSheetModalRef}
-        onChangeMethodPress={() => { }}
-        onTryAgainPress={() => {
-          _startCheckOut(appPaymentState.mode, appPaymentState.appId);
-        }}
-        snapPoints={['50%']}
-      />
       <LoadingComponent
         isVisible={isVisible}
         text={Strings.PROCESSING_PAYMENT}

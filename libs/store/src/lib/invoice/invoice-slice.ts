@@ -35,26 +35,6 @@ export const invoiceSlice = createSlice({
         };
       }
     );
-    builder.addMatcher(
-      invoiceApi.endpoints.getPatyBookAccount.matchFulfilled,
-      (state, action) => {
-        if (
-          !_.isUndefined(action.meta.arg.originalArgs.canUpdatePayment) &&
-          action.meta.arg.originalArgs.canUpdatePayment
-        ) {
-          let amountToUpdate = action?.payload?.overDueAmount;
-          if (amountToUpdate === 0) {
-            amountToUpdate = action.payload.outStandingBalance;
-          }
-          state.paymentDetails = {
-            amountToPay: Number(
-              (Math.round(amountToUpdate * 100) / 100).toFixed(2)
-            ),
-            canPay: true,
-          };
-        }
-      }
-    );
   },
 });
 

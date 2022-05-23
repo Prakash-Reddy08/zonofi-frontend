@@ -1,5 +1,4 @@
 import {
-  createAsyncThunk,
   createSelector,
   createSlice,
   PayloadAction,
@@ -81,6 +80,9 @@ export const customerInviteSlice = createSlice({
         }
       }
     },
+    resetCustomerInviteData(state, action: PayloadAction<void>) {
+      state.customerData = initialCustomerInviteState.customerData
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -99,6 +101,7 @@ export const {
   updateLastlinkClicked,
   updateBuyerWorkSpaceId,
   updateSellerWorkSpaceIdAndInviteId,
+  resetCustomerInviteData,
 } = customerInviteSlice.actions;
 
 export const getCustomerInviteState = (

@@ -4,45 +4,77 @@ import {
   fontConfig,
   SVGS,
   LoadingComponent,
+  GradientText,
+  Button,
+  ButtonVariants,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import {
+  currencyFormat,
+  isWeb,
+  PaymentRequestStatusEnum,
+  Strings,
+} from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Linking } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
-  GetPaymentResponse,
   store,
   useLazyGetPaymentQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
-
 export interface PaymentSuccessCardProps {
-  paymentId: string | null;
-  navigateToPaymentScreen?: () => void;
-}
-
-export enum PaymentRequestStatusEnum {
-  PENDING = 'P',
-  FAILED = 'F',
-  SUCCESS = 'S',
-  CANCELLED = 'C',
+  paymentId?: string | null;
+  navigateToPaymentScreen?: (paymentRequestId?: string) => void;
+  navigateToVendorScreen: () => void;
+  navigateToDownloadReceipt: (paymentId: string) => void;
 }
 
 export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   paymentId,
   navigateToPaymentScreen,
+  navigateToDownloadReceipt,
+  navigateToVendorScreen,
 }) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [paymentResponse, setPaymentResponse] = useState<GetPaymentResponse>();
-  const [canViewPayment, setCanViewPayment] = useState(false);
-  const custInviteData = getCustomerInvite(store.getState());
   const [isProcessing, setIsProcessing] = useState(true);
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+
+  useEffect(() => {
+    if (customerInviteData.seller?.workspaceId) {
+      getWorkSpaceData(customerInviteData.seller.workspaceId);
+    }
+  }, [customerInviteData.seller?.workspaceId]);
+
+  useEffect(() => {
+    // repeat with the interval of 2 seconds
+    const paymentTimer = setInterval(() => {
+      if (isProcessing && paymentId) {
+        getPayment(paymentId);
+      } else {
+        setIsProcessing((isProcessing) => !isProcessing);
+      }
+    }, 2000);
+    // after 10 seconds stop polling Payment API if it is not success...
+    setTimeout(() => {
+      setIsProcessing(false);
+      setIsProcessing((isProcessing) => !isProcessing);
+      clearInterval(paymentTimer);
+    }, 10000);
+
+    //Clear Timer on Unmount
+    return () => {
+      clearInterval(paymentTimer);
+    };
+  }, [isProcessing]);
 
   useEffect(() => {
     if (paymentId) {
@@ -53,15 +85,17 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   }, [paymentId]);
 
   useEffect(() => {
-    if (getPaymentResponse?.isSuccess && getPaymentResponse.data) {
-      setIsProcessing(false);
+    if (getPaymentResponse?.isSuccess && getPaymentResponse.data && paymentId) {
       if (
-        getPaymentResponse?.data?.status === PaymentRequestStatusEnum.PENDING &&
-        paymentId
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
       ) {
-        setIsProcessing(true);
-        // need to restrict this after certain time
-        getPayment(paymentId);
+        setIsProcessing(false);
+      } else if (
+        getPaymentResponse.data?.status === PaymentRequestStatusEnum.PENDING &&
+        !isProcessing &&
+        !_.isUndefined(navigateToPaymentScreen)
+      ) {
+        navigateToPaymentScreen(paymentId);
       } else if (
         (getPaymentResponse.data?.status ===
           PaymentRequestStatusEnum.CANCELLED ||
@@ -69,37 +103,42 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             PaymentRequestStatusEnum.FAILED) &&
         !_.isUndefined(navigateToPaymentScreen)
       ) {
-        navigateToPaymentScreen();
-      } else if (
-        getPaymentResponse.data?.status === PaymentRequestStatusEnum.SUCCESS
-      ) {
-        setPaymentResponse(getPaymentResponse?.data);
-        setCanViewPayment(true);
+        navigateToPaymentScreen(paymentId);
+      } else if (!isProcessing && !_.isUndefined(navigateToPaymentScreen)) {
+        navigateToPaymentScreen(paymentId);
       } else {
-        if (!_.isUndefined(navigateToPaymentScreen))
-          navigateToPaymentScreen && navigateToPaymentScreen();
+        setIsProcessing(true);
       }
+    } else if (getPaymentResponse.isError && paymentId) {
+      setIsProcessing(false);
+      if (!_.isUndefined(navigateToPaymentScreen))
+        navigateToPaymentScreen(paymentId);
+    } else {
+      setIsProcessing(true);
     }
-  }, [getPaymentResponse]);
+  }, [getPaymentResponse, isProcessing]);
 
   return (
     <View style={styles.container}>
-      <LoadingComponent
-        isVisible={isProcessing}
-        text={'Validating the payment...'}
-      />
-      <Text style={styles.textStyle}>{Strings.MAKE_PAYMENT}</Text>
       <ZCard style={styles.cardStyle}>
         <Text style={styles.paidTextStyle}>
-          {Strings.PAID.toLocaleUpperCase()}
+          {Strings.TRANSFERRED.toLocaleUpperCase()}
         </Text>
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <Text style={styles.cashbackstyle}>
-                Cashback {Strings.RUPEE_SIGN} 50 credited to your account
-                xxxx4456.
-              </Text>
+              <GradientText
+                text={
+                  getPaymentResponse.data &&
+                  `${currencyFormat.format(
+                    getPaymentResponse.data?.amountPaid
+                  )}`
+                }
+                size={38}
+              >
+                {getPaymentResponse.data &&
+                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
+              </GradientText>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -110,28 +149,48 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
               )}
             </View>
           </View>
+          <Text
+            onPress={() => paymentId &&  navigateToDownloadReceipt(paymentId)}
+            style={[styles.linkStyle, styles.linkPaddingStyle]}
+          >
+            {Strings.VIEW_RECEIPT_TEXT.toLocaleUpperCase()}
+          </Text>
         </View>
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
-        <View style={styles.distributorTextStyle}>
-          <Text style={styles.receiptStyle}>{Strings.VIEW_RECEIPT}</Text>
-          <Text
-            onPress={() =>
-              Linking.openURL(
-                'yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj'
-              )
-            }
-            style={styles.linkStyle}
-          >
-            yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj
+        <Text
+          style={[
+            styles.receiptStyle,
+            styles.amountPaidTextStyle,
+            styles.linkPaddingStyle,
+          ]}
+        >
+          {`${Strings.AMOUNT_PAID_TEXT}`}
+          <Text style={[styles.receiptStyle, styles.distributorStyle]}>
+            {` ${workSpaceDetails.data?.spaceName}`}
           </Text>
-        </View>
+        </Text>
+        <Button
+          variant={ButtonVariants.color_filled_action}
+          text={Strings.VIEW_LEDGER}
+          onPress={navigateToVendorScreen}
+          style={styles.buttonStyle}
+          textStyle={{
+            fontSize: 14,
+            fontFamily: fontConfig.default.mulishBold.fontFamily,
+            fontWeight: fontConfig.default.mulishBold.fontWeight,
+            textAlign: 'left',
+          }}
+        />
       </ZCard>
+      <LoadingComponent
+        isVisible={isProcessing}
+        text={Strings.PROCESSING_PAYMENT}
+      />
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   container: {
     width: wp('90%'),
@@ -139,9 +198,9 @@ const styles = StyleSheet.create({
   cardStyle: {
     backgroundColor: colors.cardShadowColor.color,
     paddingVertical: hp('3%'),
-    paddingHorizontal: wp('1.5%'),
+    paddingHorizontal: wp('2%'),
     borderRadius: 10,
-    paddingBottom: hp('4%'),
+    paddingBottom: hp('3%'),
   },
   paidTextStyle: {
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
@@ -152,10 +211,9 @@ const styles = StyleSheet.create({
     paddingLeft: wp('3%'),
   },
   spacingStyle: {
-    paddingTop: hp('2%'),
+    paddingTop: hp('1%'),
   },
   upperStyle: { flexDirection: 'row', paddingLeft: wp('3%') },
-  distributorTextStyle: { paddingLeft: wp('3%') },
   columnLeft: { flexDirection: 'column', width: wp('50%') },
   columnRight: {
     flexDirection: 'column',
@@ -188,35 +246,33 @@ const styles = StyleSheet.create({
     paddingBottom: hp('1.5%'),
     marginLeft: wp('3%'),
   },
-  cashShimmerStyle: {
-    borderRadius: 20,
-    height: hp('5%'),
-    marginBottom: hp(0.5),
-    width: wp('20%'),
-  },
-  customerShimmerStyle: {
-    borderRadius: 20,
-    height: hp('5%'),
-    marginBottom: hp(3),
-    width: wp('60%'),
-  },
-  cashbackstyle: {
-    fontSize: 14,
-    color: colors.zonoWhite.color,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-  },
   receiptStyle: {
     fontSize: 14,
     color: colors.zonoWhite.color,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
   },
+  distributorStyle: {
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+  },
   linkStyle: {
     fontSize: 12,
-    color: colors.linkColor.color,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    width: wp('73'),
+    color: colors.christmasBrightGreen.color,
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+  },
+  linkPaddingStyle: {
+    paddingLeft: wp('3'),
+  },
+  amountPaidTextStyle: {
+    fontSize: 14,
+  },
+  buttonStyle: {
+    width: wp(50),
+    alignSelf: 'flex-start',
+    backgroundColor: colors.labelColor.grey100,
+    marginLeft: wp(3),
+    marginTop: hp(2),
   },
 });
