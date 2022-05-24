@@ -6,6 +6,7 @@ import {
   store,
   useGetPaymentHistoryQuery,
   useGetUserCashbackLedgerTransactionsQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import {
   colors,
@@ -25,10 +26,11 @@ export const PaymentHistoryScreen: React.FC<
   ProfileStackNavProps<'PaymentHistoryScreen'>
 > = ({ navigation }) => {
   const custInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] =
+  useLazyGetWorkSpaceDetailsByIdQuery();
   const { data, isLoading, isSuccess } = useGetPaymentHistoryQuery(
     custInviteData.seller.workspaceId
-  );
-
+    );
   const getStatus = (status: string) => {
     if (status === 'P') {
       return Strings.SUCCESSFUL;
@@ -48,14 +50,15 @@ export const PaymentHistoryScreen: React.FC<
           {isSuccess && !_.isEmpty(data.payments) && (
             <FlatList
               showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.flatListStyle}
               data={data.payments}
               renderItem={({ item }) => {
                 return (
                   <PaymentHistory
                     distributor={item.customerName}
                     date={formatDateTime(item.paymentDate)}
-                    amount={item.amountPaid}
                     paymentStatus={getStatus(item.status)}
+                    amount={item.amountPaid}
                   />
                 );
               }}
@@ -77,4 +80,5 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     fontSize: 20,
   },
+  flatListStyle:{ paddingBottom: hp(6) }
 });

@@ -30,7 +30,7 @@ export const PaymentHistory: React.FC<PaymentHistoryProps> = ({
       </View>
       <View style={styles.paymentStatusView}>
         <Text style={styles.amount}>
-          - {Strings.RUPEE_SIGN}
+        {paymentStatus === Strings.SUCCESSFUL? '- '+Strings.RUPEE_SIGN : Strings.RUPEE_SIGN} 
           {amount.toFixed(2)}
         </Text>
         <Text
