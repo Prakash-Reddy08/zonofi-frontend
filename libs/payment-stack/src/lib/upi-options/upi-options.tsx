@@ -212,7 +212,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     <View style={styles.container}>
       <GradientText
         text={
-          workSpaceDetails.data?.businessDetails.companyName ||
+          workSpaceDetails.data?.businessDetails?.companyName ||
           workSpaceDetails.data?.spaceName
         }
       />

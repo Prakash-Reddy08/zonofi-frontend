@@ -148,7 +148,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           </Text>
           <Text style={[styles.recieverInfo, styles.nameColor]}>
             {sellerWorkSpaceDetails?.data &&
-              (sellerWorkSpaceDetails?.data?.businessDetails.companyName ||
+              (sellerWorkSpaceDetails?.data?.businessDetails?.companyName ||
                 sellerWorkSpaceDetails?.data?.spaceName)}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
@@ -192,7 +192,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           <Text style={styles.cardHeading}>
             {`${Strings.TO}: ${
               sellerWorkSpaceDetails?.data &&
-              (sellerWorkSpaceDetails?.data?.businessDetails.companyName ||
+              (sellerWorkSpaceDetails?.data?.businessDetails?.companyName ||
                 sellerWorkSpaceDetails?.data?.spaceName)
             }`}
           </Text>

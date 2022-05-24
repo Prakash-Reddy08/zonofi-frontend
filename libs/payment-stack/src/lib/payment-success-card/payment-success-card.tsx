@@ -169,7 +169,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
           {`${Strings.AMOUNT_PAID_TEXT}`}
           <Text style={[styles.receiptStyle, styles.distributorStyle]}>
             {` ${
-              workSpaceDetails.data?.businessDetails.companyName ||
+              workSpaceDetails.data?.businessDetails?.companyName ||
               workSpaceDetails.data?.spaceName
             }`}
           </Text>

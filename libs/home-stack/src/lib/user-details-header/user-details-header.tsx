@@ -54,7 +54,7 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
           >
             {workSpaceDetails?.data &&
               `${Strings.WELCOME} ${
-                workSpaceDetails.data?.businessDetails.companyName ||
+                workSpaceDetails.data?.businessDetails?.companyName ||
                 workSpaceDetails.data?.spaceName
               }`}
           </Text>

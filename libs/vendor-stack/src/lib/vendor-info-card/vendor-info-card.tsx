@@ -30,7 +30,7 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
   return (
     <View style={styles.cardStyle}>
       <Text style={styles.paymentStyle}>{Strings.PAYMENT_DETAILS.toLocaleUpperCase()}</Text>
-      <GradientText text={workSpaceDetails.data?.businessDetails.companyName || workSpaceDetails.data?.spaceName  } />
+      <GradientText text={workSpaceDetails.data?.businessDetails?.companyName || workSpaceDetails.data?.spaceName  } />
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>

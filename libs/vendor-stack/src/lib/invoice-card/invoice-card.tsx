@@ -204,7 +204,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
             >
               <GradientText
                 text={
-                  workSpaceDetails.data?.businessDetails.companyName ||
+                  workSpaceDetails.data?.businessDetails?.companyName ||
                   workSpaceDetails.data?.spaceName
                 }
               />
@@ -236,7 +236,7 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
           >
             <GradientText
               text={
-                workSpaceDetails.data?.businessDetails.companyName ||
+                workSpaceDetails.data?.businessDetails?.companyName ||
                 workSpaceDetails.data?.spaceName
               }
             />

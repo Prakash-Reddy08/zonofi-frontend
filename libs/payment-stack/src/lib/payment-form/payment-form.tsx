@@ -166,7 +166,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       <View style={styles.distributorNameStyle}>
         <GradientText
           text={
-            workSpaceDetails.data?.businessDetails.companyName ||
+            workSpaceDetails.data?.businessDetails?.companyName ||
             workSpaceDetails.data?.spaceName
           }
         />
