@@ -49,6 +49,7 @@ export type VendorStackParamList = {
   PaymentLoadingScreen: undefined;
   VendorInvoiceScreen: undefined;
   UpiOptionsScreen: undefined;
+  UpiTimerScreen:undefined
   InvoiceScreen: {
     invoiceId: string;
   };
