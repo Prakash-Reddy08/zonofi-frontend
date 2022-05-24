@@ -1,5 +1,4 @@
 import {
-  ButtonVariants,
   colors,
   ZCard,
   fontConfig,
@@ -7,17 +6,19 @@ import {
   SVGS,
   ShimmerPlaceHolder,
 } from '@zonofi/design-system';
-import { isWeb, Strings } from '@zonofi/helpers';
+import { currencyFormat, isWeb, Strings } from '@zonofi/helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, Linking } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useLazyGetBankAccountsQuery
+  useLazyGetBankAccountsQuery,
+  useLazyGetPaymentQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 
 /* eslint-disable-next-line */
@@ -25,10 +26,21 @@ import {
 export interface AddBankUPISuccessCardProps {}
 
 export const AddBankUPISuccessCard: React.FC = () => {
-  const [getBankAccount, getBankAccountResponse] = useLazyGetBankAccountsQuery();
+  const [getBankAccount, getBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewCreditAmount, setCanViewCreditAmount] = useState(false);
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [isProcessing, setIsProcessing] = useState(true);
+  const customerInviteData = getCustomerInvite(store.getState());
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
 
+  useEffect(() => {
+    if (customerInviteData.seller?.workspaceId) {
+      getWorkSpaceData(customerInviteData.seller.workspaceId);
+    }
+  }, [customerInviteData.seller?.workspaceId]);
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
       getBankAccount({
@@ -44,27 +56,25 @@ export const AddBankUPISuccessCard: React.FC = () => {
   }, [getBankAccountResponse]);
   return (
     <View style={styles.container}>
-      <Text style={styles.textStyle}>{}</Text>
       <ZCard style={styles.cardStyle}>
+        <Text style={styles.paidTextStyle}>
+          {Strings.TRANSFERRED.toLocaleUpperCase()}
+        </Text>
         <View style={styles.spacingStyle}>
           <View style={styles.upperStyle}>
             <View style={styles.columnLeft}>
-              <View style={styles.distributorTextStyle}>
-                <ShimmerPlaceHolder
-                  visible={canViewCreditAmount}
-                  shimmerStyle={styles.cashbackShimmerStyle}
-                >
-                  <Text style={styles.cashbackstyle}>
-                    {`${Strings.CASHBACK_CREDIT} ${'xxxx'}${
-                      getBankAccountResponse?.data?.bankAccounts[0]
-                        ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
-                            -4
-                          )
-                        : ''
-                    }`}
-                  </Text>
-                </ShimmerPlaceHolder>
-              </View>
+              <GradientText
+                text={
+                  getPaymentResponse.data &&
+                  `${currencyFormat.format(
+                    getPaymentResponse.data?.amountPaid
+                  )}`
+                }
+                size={isWeb() ? 50 : 38}
+              >
+                {getPaymentResponse.data &&
+                  currencyFormat.format(getPaymentResponse.data?.amountPaid)}
+              </GradientText>
             </View>
             <View style={styles.columnRight}>
               {isWeb() ? (
@@ -79,19 +89,25 @@ export const AddBankUPISuccessCard: React.FC = () => {
         <View style={styles.DividerPadding}>
           <View style={styles.HDivider} />
         </View>
-        <Text style={styles.downloadReceiptStyle}>
-          {Strings.DOWNLOAD_RECEIPT_TEXT}
-        </Text>
-        <Text
-          onPress={() =>
-            Linking.openURL(
-              'yruenb73hgn8i2ndhbkmqnhbd723gdbjbhcgvbjkfjkbvnjjnvekjdfbvyfvxgvsaghcvxsj'
-            )
-          }
-          style={styles.linkStyle}
-        >
-          {Strings.DOWNLOAD_RECEIPT.toLocaleUpperCase()}
-        </Text>
+        <View style={styles.distributorTextStyle}>
+          <ShimmerPlaceHolder
+            visible={canViewCreditAmount}
+            shimmerStyle={styles.cashbackShimmerStyle}
+          >
+            <View style={styles.textgradientStyle}>
+              <GradientText
+                text={`${Strings.CASHBACK_CREDITED} ${'xxx'}${
+                  getBankAccountResponse?.data?.bankAccounts[0]
+                    ? getBankAccountResponse?.data?.bankAccounts[0].accountNumber.slice(
+                        -3
+                      )
+                    : ''
+                }`}
+                size={10}
+              ></GradientText>
+            </View>
+          </ShimmerPlaceHolder>
+        </View>
       </ZCard>
     </View>
   );
@@ -120,7 +136,7 @@ const styles = StyleSheet.create({
     paddingTop: hp('1%'),
   },
   upperStyle: { flexDirection: 'row', paddingLeft: wp('3%') },
-  distributorTextStyle: { paddingLeft: wp('1%') },
+  distributorTextStyle: { paddingLeft: wp('3%') },
   columnLeft: { flexDirection: 'column', width: wp('50%') },
   columnRight: {
     flexDirection: 'column',
@@ -164,26 +180,5 @@ const styles = StyleSheet.create({
     marginBottom: hp(2),
     width: wp('50%'),
   },
-  cashbackstyle: {
-    fontSize: 14,
-    color: colors.zonoWhite.color,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    width: wp(50),
-  },
-  linkStyle: {
-    fontSize: 12,
-    color: colors.christmasBrightGreen.color,
-    fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    marginTop: hp('2'),
-    marginLeft: wp('3'),
-  },
-  downloadReceiptStyle: {
-    fontSize: 14,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: colors.zonoWhite.color,
-    marginLeft: wp('3'),
-  },
+  textgradientStyle:{ width: wp(50) }
 });

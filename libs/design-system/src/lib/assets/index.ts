@@ -29,6 +29,7 @@ import Offer4 from './pngs/offer4.png';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
+import OfferCard from './svgs/offer1.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -58,6 +59,7 @@ export const SVGS = {
   UserLogin: UserLogin,
   Promo: Promo,
   ZCoinBackground: ZCoinBackground,
+  OfferCard: OfferCard,
 };
 
 export const PNGS = {

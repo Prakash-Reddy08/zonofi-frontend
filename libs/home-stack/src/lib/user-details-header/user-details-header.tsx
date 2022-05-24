@@ -12,7 +12,11 @@ import {
   SVGS,
 } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
-import { getCustomerInvite, store, useLazyGetWorkSpaceDetailsByIdQuery } from '@zonofi/store';
+import {
+  getCustomerInvite,
+  store,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+} from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface UserDetailsHeaderProps {}
@@ -20,7 +24,8 @@ export interface UserDetailsHeaderProps {}
 // eslint-disable-next-line no-empty-pattern
 export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getWorkSpaceData, workSpaceDetails] =  useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (customerInviteData.buyer?.workspaceId) {
@@ -47,7 +52,11 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
               paddingLeft: wp(1),
             }}
           >
-            { workSpaceDetails?.data && `${Strings.WELCOME} ${workSpaceDetails.data?.spaceName}`}
+            {workSpaceDetails?.data &&
+              `${Strings.WELCOME} ${
+                workSpaceDetails.data?.businessDetails.companyName ||
+                workSpaceDetails.data?.spaceName
+              }`}
           </Text>
         </>
       }

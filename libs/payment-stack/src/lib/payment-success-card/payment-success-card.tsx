@@ -150,7 +150,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
             </View>
           </View>
           <Text
-            onPress={() => paymentId &&  navigateToDownloadReceipt(paymentId)}
+            onPress={() => paymentId && navigateToDownloadReceipt(paymentId)}
             style={[styles.linkStyle, styles.linkPaddingStyle]}
           >
             {Strings.VIEW_RECEIPT_TEXT.toLocaleUpperCase()}
@@ -168,7 +168,10 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
         >
           {`${Strings.AMOUNT_PAID_TEXT}`}
           <Text style={[styles.receiptStyle, styles.distributorStyle]}>
-            {` ${workSpaceDetails.data?.spaceName}`}
+            {` ${
+              workSpaceDetails.data?.businessDetails.companyName ||
+              workSpaceDetails.data?.spaceName
+            }`}
           </Text>
         </Text>
         <Button
