@@ -26,7 +26,7 @@ export const ErrorScreen: React.FC = () => {
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ alignItems: 'center', height: hp('100%'), marginBottom: hp(2) }}
+      style={{ alignItems: 'center', height: hp('100%')}}
     >
       <View style={styles.imgStyle}>
         <SvgAsset
@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 20,
     color: colors.zonoWhite.color,
+    marginTop:hp(2),
     marginBottom: hp(2),
     textAlign:'center',
     width:wp(50)
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 14,
     color: colors.zonoWhite.color,
-    marginBottom: hp(20),
+    marginBottom: hp(25),
     paddingLeft: wp(1),
   },
   imgStyle: {
