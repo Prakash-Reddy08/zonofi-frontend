@@ -1,3 +1,4 @@
+export * from './lib/arrow-option-button/arrow-option-button';
 export * from './lib/input-form/input-form';
 export * from './lib/tag/tag';
 export * from './lib/loading-spinner/loading-spinner';
