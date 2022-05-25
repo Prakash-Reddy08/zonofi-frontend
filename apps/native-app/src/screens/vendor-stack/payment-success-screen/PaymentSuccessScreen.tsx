@@ -99,7 +99,7 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
             coinsReceived={rewards?.coins}
           />
         )}
-        {/* <VacationCard /> */}
+        <VacationCard />
       </ScrollView>
     </LinearGradient>
   );

@@ -16,11 +16,11 @@ import {
 } from '@zonofi/helpers';
 
 import {
+  downloadRecieptOnWeb,
   getCustomerInvite,
   GetPaymentResponse,
   store,
   Toast,
-  useLazyDownloadReceiptQuery,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
@@ -41,25 +41,15 @@ export interface ReceiptProps {
 }
 
 export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
-  const [
-    downloadReceipt,
-    downloadReceiptResponse,
-  ] = useLazyDownloadReceiptQuery();
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
-  const [
-    getSellerWorkSpaceData,
-    sellerWorkSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
-  const [
-    getBuyerWorkSpaceData,
-    buyerWorkSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
 
-  const [
-    getSellerBankAccount,
-    sellerBankAccountResponse,
-  ] = useLazyGetBankAccountsQuery();
+  const [getSellerBankAccount, sellerBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
 
   const [paymentDetails, setPaymentDetails] = useState<GetPaymentResponse>();
 
@@ -68,7 +58,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
       getSellerWorkSpaceData(customerInviteData.seller.workspaceId);
       getSellerBankAccount({
         id: customerInviteData?.seller?.workspaceId,
-        isUsedForCashBack: true,
+        isUsedForCashBack: false,
       });
     }
   }, [customerInviteData]);
@@ -176,7 +166,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           </Text>
           <Text style={[styles.recieverInfo, styles.nameColor]}>
             {sellerWorkSpaceDetails?.data &&
-              sellerWorkSpaceDetails?.data?.spaceName}
+              (sellerWorkSpaceDetails?.data?.businessDetails?.companyName ||
+                sellerWorkSpaceDetails?.data?.spaceName)}
           </Text>
           <Text style={[styles.recieverInfo, styles.upiColor]}>
             {sellerBankAccountResponse?.data &&
@@ -192,7 +183,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             <Icon
               size={13}
               color={colors.zonoGreen.color}
-              name='check-circle'
+              name="check-circle"
             />
             {Strings.PAID.toLocaleUpperCase()}
           </Text>
@@ -219,7 +210,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           <Text style={styles.cardHeading}>
             {`${Strings.TO}: ${
               sellerWorkSpaceDetails?.data &&
-              sellerWorkSpaceDetails?.data?.spaceName
+              (sellerWorkSpaceDetails?.data?.businessDetails?.companyName ||
+                sellerWorkSpaceDetails?.data?.spaceName)
             }`}
           </Text>
           <Text style={styles.cardInfo}>
@@ -259,7 +251,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           text={Strings.DOWNLOAD_RECEIPT}
           onPress={() =>
             paymentDetails?.paymentTransaction &&
-            downloadReceipt(paymentDetails?.paymentTransaction?.id)
+            downloadRecieptOnWeb(paymentDetails?.paymentTransaction?.id)
           }
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,

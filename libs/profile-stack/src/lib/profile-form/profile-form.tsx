@@ -148,9 +148,8 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ setToast }) => {
     {
       key: InputFormKeys.COMPANY_NAME,
       label: Strings.COMPANY_NAME,
-      initialValue:
-        workspaceDetails?.businessDetails &&
-        workspaceDetails?.businessDetails.companyName,
+      initialValue: workspaceDetails?.businessDetails
+        && workspaceDetails?.businessDetails?.companyName,
       outlineColor: colors.containerColor.color,
       validationRules: [addressValidate],
     },
