@@ -75,7 +75,7 @@ export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
         colors.blackLinearGradient.firstcolor,
         colors.blackLinearGradient.secondcolor,
       ]}
-      style={{ alignItems: 'center', height: hp('90%'), width: width }}
+      style={{ alignItems: 'center', height: hp('100%'), width: width }}
     >
       <ScrollView
         contentContainerStyle={[styles.scrollContainer, { width: width }]}

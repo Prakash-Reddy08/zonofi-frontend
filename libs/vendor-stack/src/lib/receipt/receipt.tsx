@@ -12,6 +12,7 @@ import {
   PaymentMode,
   formatDate,
   ErrorVariants,
+  isWeb,
 } from '@zonofi/helpers';
 
 import {
@@ -25,6 +26,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import React, { useEffect, useState } from 'react';
+import { Clipboard } from 'react-native';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -112,11 +114,19 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
   };
 
   const handlePaymentIDCopy = () => {
-    navigator.clipboard.writeText(
-      paymentDetails?.paymentTransaction?.paymentRefCode
-        ? paymentDetails?.paymentTransaction?.paymentRefCode
-        : ''
-    );
+    isWeb()
+      ? navigator.clipboard.writeText(
+          paymentDetails?.paymentTransaction?.paymentRefCode
+            ? paymentDetails?.paymentTransaction?.paymentRefCode
+            : ''
+        )
+         //TODO: NEED to REMOVE
+      : Clipboard.setString(
+          paymentDetails?.paymentTransaction?.paymentRefCode
+            ? paymentDetails?.paymentTransaction?.paymentRefCode
+            : ''
+        );
+
     setToast({
       message: Strings.PAYMENT_ID_COPIED_TEXT,
       type: ErrorVariants.SUCCESS,
@@ -126,11 +136,19 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
   };
 
   const handleTransIDCopy = () => {
-    navigator.clipboard.writeText(
-      paymentDetails?.paymentTransaction?.bankReference
-        ? paymentDetails?.paymentTransaction?.bankReference
-        : ''
-    );
+    isWeb()
+      ? navigator.clipboard.writeText(
+          paymentDetails?.paymentTransaction?.bankReference
+            ? paymentDetails?.paymentTransaction?.bankReference
+            : ''
+        )
+        //TODO: NEED to REMOVE
+      : Clipboard.setString(
+          paymentDetails?.paymentTransaction?.bankReference
+            ? paymentDetails?.paymentTransaction?.bankReference
+            : ''
+        );
+
     setToast({
       message: Strings.TRANSACTION_ID_COPIED_TEXT,
       type: ErrorVariants.SUCCESS,

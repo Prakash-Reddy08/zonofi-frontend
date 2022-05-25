@@ -8,6 +8,7 @@ import {
 import {
   addressValidate,
   emailValidate,
+  ErrorVariants,
   FormValue,
   getValueFromKey,
   gstinValidate,
@@ -27,6 +28,7 @@ import {
   useUpdateWorkspaceDetailsMutation,
   workspaceDetails,
   getCustomerInvite,
+  Toast,
 } from '@zonofi/store';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -38,7 +40,9 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
-export interface ProfileFormProps {}
+export interface ProfileFormProps {
+  setToast: (toast: Toast) => void;
+}
 
 const MASK_PATTERN_PHN = '9999999999';
 const MASK_PATTERN_GSTIN = 'SSSSSSSSSSSSSSS';
@@ -52,7 +56,7 @@ enum InputFormKeys {
   COMPANY_NAME = 'company-name',
 }
 
-export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
+export const ProfileForm: React.FC<ProfileFormProps> = ({ setToast }) => {
   const userData = getUserData(store.getState());
   const [getUser, getUserResponse] = useGetUserMutation();
   const customerInvite = getCustomerInvite(store.getState());
@@ -87,10 +91,10 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
       getWorkSpaceDetailsResponse?.isSuccess &&
       getWorkSpaceDetailsResponse?.data
     ) {
-      console.error(getWorkSpaceDetailsResponse?.data, '###################');
       setWorkWorkspaceDetails(getWorkSpaceDetailsResponse.data);
     }
-  }, [getWorkSpaceDetails]);
+  }, [getWorkSpaceDetailsResponse]);
+
 
   const InputFormValues: Inputs[] = [
     {
@@ -133,8 +137,9 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
     {
       key: InputFormKeys.GST_NUMBER,
       label: Strings.GST_NUMBER,
-      initialValue: workspaceDetails?.businessDetails &&
-        workspaceDetails?.businessDetails.gstin,  
+      initialValue:
+        workspaceDetails?.businessDetails &&
+        workspaceDetails?.businessDetails.gstin,
       outlineColor: colors.containerColor.color,
       validationRules: [gstinValidate],
       mask: MASK_PATTERN_GSTIN,
@@ -151,18 +156,36 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
   ];
 
   useEffect(() => {
-    if (updateUserResponse?.isSuccess && updateWorkspaceDetailsResponse?.isSuccess) {
+    if (
+      updateUserResponse?.isSuccess &&
+      updateWorkspaceDetailsResponse?.isSuccess
+    ) {
       getUser(userData?.id);
       getWorkSpaceDetails(userData?.id);
-    }
-    else if(updateUserResponse?.isError || updateWorkspaceDetailsResponse.isError){
-      
+
+      setToast({
+        message: Strings.PROFILE_UPDATE_SUCESS_MSG,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: Strings.UPDATED.toLocaleUpperCase(),
+      });
+    } else if (
+      updateUserResponse?.isError ||
+      updateWorkspaceDetailsResponse?.isError
+    ) {
+      setToast({
+        message: Strings.SOMETHING_WENT_ERROR,
+        type: ErrorVariants.DANGER,
+        canDisplay: true,
+        responseStatus: Strings.UPDATED.toLocaleUpperCase(),
+      });
     }
   }, [updateUserResponse, updateWorkspaceDetailsResponse]);
 
   const getDefaultOnNull = (value?: string) => {
     return value ? value : '';
   };
+
   const handleUpdate = () => {
     const fullName = getValueFromKey(InputFormKeys.FULL_NAME, formValues)
       ?.value;
@@ -182,13 +205,23 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({}) => {
       updateWorkspaceDetails({
         workspaceId: workspaceDetails?.id,
         companyName: companyName,
-        companyEmail: getDefaultOnNull(workspaceDetails?.businessDetails?.companyEmail),
+        companyEmail: getDefaultOnNull(
+          workspaceDetails?.businessDetails?.companyEmail
+        ),
         gstin: GST,
-        businessPAN: getDefaultOnNull(workspaceDetails?.businessDetails?.businessPAN),
+        businessPAN: getDefaultOnNull(
+          workspaceDetails?.businessDetails?.businessPAN
+        ),
         mobile: getDefaultOnNull(workspaceDetails?.businessDetails?.mobile),
-        legalName: getDefaultOnNull(workspaceDetails?.businessDetails?.legalName),
-        communicationHierarchy: getDefaultOnNull(workspaceDetails?.businessDetails?.communicationHierarchy),
-        defaultCurrencyCode: getDefaultOnNull(workspaceDetails?.defaultCurrencyCode),
+        legalName: getDefaultOnNull(
+          workspaceDetails?.businessDetails?.legalName
+        ),
+        communicationHierarchy: getDefaultOnNull(
+          workspaceDetails?.businessDetails?.communicationHierarchy
+        ),
+        defaultCurrencyCode: getDefaultOnNull(
+          workspaceDetails?.defaultCurrencyCode
+        ),
         timeZone: getDefaultOnNull(workspaceDetails?.timeZone),
       });
     }

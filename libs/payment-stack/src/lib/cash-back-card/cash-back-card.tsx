@@ -260,6 +260,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-end',
     flexDirection: 'column',
     opacity: 0.1,
+    marginRight: wp('1.5%'),
   },
   webBackgroundImage: {
     width: wp('35%'),

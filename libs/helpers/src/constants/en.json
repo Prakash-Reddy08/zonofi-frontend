@@ -167,5 +167,8 @@
   "CASHBACK_CREDITED": "Cashback credited to",
   "PAYMENT_ID_COPIED_TEXT" : "Payment Id copied successfully",
   "TRANSACTION_ID_COPIED_TEXT" : "Transaction Id copied successfully",
-  "COMPANY_NAME" : "Company Name"
+  "COMPANY_NAME" : "Company Name",
+  "PROFILE_UPDATE_SUCESS_MSG" : "Profile Got Updated Successfully",
+  "UPDATED" : "updated",
+  "SOMETHING_WENT_ERROR" : "Something Went Wrong"
 }
