@@ -1,11 +1,10 @@
 import { LinearBackgroundWrapper, ToastComponent } from '@zonofi/design-system';
 import { ErrorVariants } from '@zonofi/helpers';
-import { Toast } from '@zonofi/store';
+import { downloadRecieptOnWeb, Toast } from '@zonofi/store';
 import { Receipt } from '@zonofi/vendor-stack';
 import React, { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { useParams } from 'react-router-dom';
-
 
 export const DownloadReceiptScreen: React.FC = () => {
   const params = useParams();
@@ -25,7 +24,7 @@ export const DownloadReceiptScreen: React.FC = () => {
       </ScrollView>
       {
         <ToastComponent
-          bodyText={toast?.message}
+        bodyText={toast?.message}
           headerText={toast.responseStatus}
           dismiss={() => {
             setToast((toast) => ({

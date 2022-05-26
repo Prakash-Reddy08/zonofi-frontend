@@ -43,12 +43,17 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [canViewOutstandingBalance, setCanViewOutstandingBalance] =
-    useState(false);
-  const [getPartyAccountData, partyAccountData] =
-    useGetPatyBookAccountMutation();
-  const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
-    useGetPartyAccountBookDataByBuyerIdMutation();
+  const [canViewOutstandingBalance, setCanViewOutstandingBalance] = useState(
+    false
+  );
+  const [
+    getPartyAccountData,
+    partyAccountData,
+  ] = useGetPatyBookAccountMutation();
+  const [
+    getPartyAccountDataByBuyerId,
+    partyAccountDataByBuyerId,
+  ] = useGetPartyAccountBookDataByBuyerIdMutation();
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -74,7 +79,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   }, [custInviteData]);
 
   useEffect(() => {
-    if (partyAccountData && partyAccountData.isSuccess) {
+    if (partyAccountData?.isSuccess && partyAccountData.data) {
       setCanViewVendorData(true);
       if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
@@ -85,7 +90,11 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   }, [partyAccountData]);
 
   useEffect(() => {
-    if (partyAccountDataByBuyerId && partyAccountDataByBuyerId.isSuccess) {
+    if (
+      partyAccountDataByBuyerId?.isSuccess &&
+      partyAccountDataByBuyerId?.data
+    ) {
+      console.warn(partyAccountDataByBuyerId?.data);
       setCanViewVendorData(true);
       if (partyAccountDataByBuyerId?.data?.overDueAmount)
         setCanViewOverDueSection(true);
@@ -157,6 +166,26 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
     );
   };
 
+  const handleUpdatePaymentAndNavigate = () => {
+    let amountToPay = partyAccountData?.data?.overDueAmount;
+    if (
+      amountToPay &&
+      amountToPay <= 0 &&
+      partyAccountData?.data?.outStandingBalance &&
+      partyAccountData?.data?.outStandingBalance > 0
+    ) {
+      amountToPay = partyAccountData?.data?.outStandingBalance;
+    } 
+
+    dispatch(
+      updatePayableAmount({
+        amountToPay: amountToPay || 0,
+        canPay: true,
+      })
+    );
+
+    navigateToOutstandingPaymentScreen && navigateToOutstandingPaymentScreen();
+  };
   switch (variant) {
     case CardVariant.without_overdue:
       return (
@@ -239,7 +268,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   visible={canViewVendorData}
                   shimmerStyle={styles.textShimmerStyle}
                 >
-                  {partyAccountData?.data?.outStandingBalance ? (
+                  {partyAccountData?.data?.outStandingBalance &&
+                  partyAccountData?.data?.outStandingBalance > 0 ? (
                     <Text style={styles.messageStyle}>
                       {Strings.UNLOCK}{' '}
                       <View style={styles.coinAlignmentStyle}>
@@ -285,36 +315,20 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   visible={canViewVendorData}
                   shimmerStyle={styles.buttonShimmerStyle}
                 >
-                  <Button
-                    text={Strings.PAY_NOW.toLocaleUpperCase()}
-                    variant={ButtonVariants.gradient_filled_action}
-                    gradientColors={[
-                      colors.teritiaryButtonBackgroundColor.firstcolor,
-                      colors.teritiaryButtonBackgroundColor.secondcolor,
-                    ]}
-                    onPress={() => {
-                      let amountToPay = partyAccountData?.data?.overDueAmount;
-                      if (
-                        amountToPay == 0 &&
-                        partyAccountData?.data?.outStandingBalance
-                      ) {
-                        amountToPay =
-                          partyAccountData?.data?.outStandingBalance;
-                      }
-                      if (amountToPay) {
-                        dispatch(
-                          updatePayableAmount({
-                            amountToPay: amountToPay,
-                            canPay: true,
-                          })
-                        );
-                      }
-                      navigateToOutstandingPaymentScreen &&
-                        navigateToOutstandingPaymentScreen();
-                    }}
-                    style={[styles.buttonStyle]}
-                    fontSize={12}
-                  />
+                  {partyAccountData?.data?.outStandingBalance &&
+                    partyAccountData?.data?.outStandingBalance > 0 && (
+                      <Button
+                        text={Strings.PAY_NOW.toLocaleUpperCase()}
+                        variant={ButtonVariants.gradient_filled_action}
+                        gradientColors={[
+                          colors.teritiaryButtonBackgroundColor.firstcolor,
+                          colors.teritiaryButtonBackgroundColor.secondcolor,
+                        ]}
+                        onPress={handleUpdatePaymentAndNavigate}
+                        style={[styles.buttonStyle]}
+                        fontSize={12}
+                      />
+                    )}
                 </ShimmerPlaceHolder>
               </View>
             </View>

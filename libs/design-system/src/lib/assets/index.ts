@@ -20,6 +20,7 @@ import ZonoCoin from './svgs/ZonoCoin.svg';
 import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg';
 import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg';
 import ErrorSVG from './svgs/error.svg';
+import ErrorScreenImage from './svgs/error-image.svg'
 import Share from './svgs/share.svg';
 import Offer1 from './pngs/offer1.png';
 import Offer2 from './pngs/offer2.png';
@@ -28,6 +29,7 @@ import Offer4 from './pngs/offer4.png';
 import UserLogin from './svgs/login_user.svg';
 import ZCoinBackground from './svgs/Zcoins.svg';
 import Promo from './svgs/promo.svg';
+import OfferCard from './svgs/offer1.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -52,10 +54,12 @@ export const SVGS = {
   CreditedArrowTransaction: CreditedArrowTransaction,
   DebitedArrowTransaction: DebitedArrowTransaction,
   ErrorSVG: ErrorSVG,
+  ErrorScreenImage: ErrorScreenImage,
   Share: Share,
   UserLogin: UserLogin,
   Promo: Promo,
   ZCoinBackground: ZCoinBackground,
+  OfferCard: OfferCard,
 };
 
 export const PNGS = {

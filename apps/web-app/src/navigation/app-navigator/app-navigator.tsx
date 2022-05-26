@@ -21,6 +21,7 @@ import {
   AddBankUPISuccessScreen,
   HomeScreen,
   MobileNumberChangeScreen,
+  ErrorScreen,
   DownloadReceiptScreen,
   OffersScreen,
 } from '../../screens';
@@ -30,6 +31,7 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="*" element={<ErrorScreen />}/>
         <Route path="/" element={<HomeScreen />} />
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}

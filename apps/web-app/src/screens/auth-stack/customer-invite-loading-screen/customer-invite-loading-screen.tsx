@@ -7,6 +7,7 @@ import {
   getLastLinkClicked,
   getUserData,
   logOut,
+  updatePayableAmount,
 } from '@zonofi/store';
 import { useLazyGetCustomerInviteDeatilsQuery } from 'libs/store/src/lib/customer-invite/customer-invite-api';
 import React, { useEffect } from 'react';
@@ -50,6 +51,12 @@ export const CustomerInviteLoadingScreen: React.FC<
       if (inviteId) {
         if (inviteId !== storeInviteId) {
           dispatch(logOut());
+          dispatch(
+            updatePayableAmount({
+              amountToPay: 0,
+              canPay: true,
+            })
+          )
           invitedUserOperations(inviteId);
         } else {
           invitedUserOperations(inviteId);
