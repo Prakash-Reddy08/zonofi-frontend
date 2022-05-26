@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { colors } from '../colors/colors';
-import ZCard from '../zcard/zcard';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -11,7 +10,7 @@ import { fontConfig } from '../fonts/fonts';
 
 /* eslint-disable-next-line */
 export interface ArrowOptionButtonProps {
-  // icon: React.ReactChild;
+  icon: React.ReactChild;
   heading: string;
   description: string;
   triggerNavigation: () => void;
@@ -19,7 +18,7 @@ export interface ArrowOptionButtonProps {
 
 // eslint-disable-next-line no-empty-pattern
 export const ArrowOptionButton: React.FC<ArrowOptionButtonProps> = ({
-  // icon,
+  icon,
   heading,
   description,
   triggerNavigation,
@@ -29,8 +28,8 @@ export const ArrowOptionButton: React.FC<ArrowOptionButtonProps> = ({
       style={styles.container}
       onPress={() => triggerNavigation()}
     >
-      {/* <View>{icon}</View> */}
-      <View>
+      <View style={styles.iconStyle}>{icon}</View>
+      <View style={{ width: wp(65) }}>
         <Text style={styles.headingStyle}>{heading}</Text>
         <Text style={styles.descStyle}>{description}</Text>
       </View>
@@ -54,9 +53,8 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     flexDirection: 'row',
     width: wp(90),
-    justifyContent: 'space-between',
   },
-  iconStyle: { justifyContent: 'center' },
+  iconStyle: { justifyContent: 'center', width: wp(10) },
   headingStyle: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 16,

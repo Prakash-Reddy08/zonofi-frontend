@@ -38,6 +38,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useSelector } from 'react-redux';
+import Icon from 'react-native-vector-icons/MaterialIcons';
 
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {
@@ -266,7 +267,10 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
             : othersOption()}
           {openForm && (
             <View>
-              <Text>{Strings.ENTER_YOUR_UPI}</Text>
+              <View style={styles.HDivder} />
+              <Text style={styles.formHeadingStyle}>
+                {Strings.ENTER_YOUR_UPI}
+              </Text>
               <FloatingLabelInput
                 mode={'flat'}
                 label={Strings.ENTER_YOUR_UPI}
@@ -290,19 +294,21 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         </ZCard>
       </ZCard>
       <ArrowOptionButton
-        // icon={''}
+        icon={<Icon name="qr-code" color={colors.zonoWhite.color} size={20} />}
         heading={Strings.QR_CODE}
         description={Strings.QR_CODE_DESC}
         triggerNavigation={() => void {}}
       />
       <ArrowOptionButton
-        // icon={''}
+        icon={
+          <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
+        }
         heading={Strings.CARDS}
         description={Strings.CARDS_DESC}
         triggerNavigation={() => void {}}
       />
       <ArrowOptionButton
-        // icon={''}
+        icon={<SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />}
         heading={Strings.NET_BANKING}
         description={Strings.NET_BANKING_DESC}
         triggerNavigation={() => void {}}
@@ -371,5 +377,17 @@ const styles = StyleSheet.create({
     paddingBottom: wp('2%'),
     paddingHorizontal: wp('2%'),
     borderRadius: 10,
+  },
+  formHeadingStyle: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 16,
+    color: colors.zonoWhite.color,
+    paddingVertical: hp(1),
+  },
+  HDivder: {
+    height: 2,
+    width: '100%',
+    backgroundColor: colors.cardBackgrounds.darkerGrey,
+    marginTop: hp(2),
   },
 });
