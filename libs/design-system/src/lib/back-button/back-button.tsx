@@ -1,5 +1,4 @@
 import React from 'react';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
 import { useNavigate } from 'react-router-dom';
@@ -11,13 +10,18 @@ export interface BackButtonProps {
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
-  
   const navigate = useNavigate();
+
+  const navigateToRoute = () => {
+    if (navigation) {
+      navigate(navigation);
+    } else {
+      navigate(-1);
+    }
+  };
+
   return (
-    <TouchableOpacity
-      style={styles.buttonStyle}
-      onPress={() => navigation ? navigate(navigation) : navigate(-1)}
-    >
+    <TouchableOpacity style={styles.buttonStyle} onPress={navigateToRoute}>
       <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>
   );
@@ -32,7 +36,7 @@ const styles = StyleSheet.create({
     height: 30,
     width: 30,
     borderRadius: 20,
-    marginRight: wp('10%'),
+    // marginRight: wp('10%'),
     justifyContent: 'center',
     alignItems: 'center',
   },

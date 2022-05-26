@@ -1,25 +1,31 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import {
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { ROUTES } from '@zonofi/helpers';
+import {
+  LinearBackgroundWrapper,
+} from '@zonofi/design-system';
+import {
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import { ROUTES, Strings } from '@zonofi/helpers';
 import {
   VendorInfoCard,
   OutstandingPaymentCard,
   InvoiceListCard,
   InvoiceListVariants,
+  VendorAnimatedHeader,
 } from '@zonofi/vendor-stack';
+import { Animated } from 'react-native';
 
 export const VendorHomeScreen: React.FC<
   VendorStackNavProps<'VendorHomeScreen'>
 > = ({ navigation }) => {
   const { width } = useWindowDimensions();
+  const [selectedTab, setSelectedTab] = React.useState(Strings.PAID);
 
   const navigateToInvoiceScreen = (invoiceId: string) => {
     navigation.navigate(ROUTES.VENDORSTACK, {
@@ -35,9 +41,19 @@ export const VendorHomeScreen: React.FC<
     });
   };
 
+  const scrollPosition = React.useRef(new Animated.Value(0)).current;
+
   return (
     <LinearBackgroundWrapper>
-      <ScrollView
+      <VendorAnimatedHeader
+        scrollPosition={scrollPosition}
+        selectedTab={selectedTab}
+      />
+      <Animated.ScrollView
+        onScroll={Animated.event(
+          [{ nativeEvent: { contentOffset: { y: scrollPosition } } }],
+          { useNativeDriver: false }
+        )}
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <VendorInfoCard />
@@ -49,9 +65,12 @@ export const VendorHomeScreen: React.FC<
         <InvoiceListCard
           variant={InvoiceListVariants.invoice_details}
           triggerNavigation={navigateToInvoiceScreen}
+          getSelectedTabValue={(tab) => {
+            setSelectedTab(`${tab.charAt(0).toUpperCase()}${tab.slice(1)} Invoices`);
+          }}
         />
         <View style={{ height: hp(10) }} />
-      </ScrollView>
+      </Animated.ScrollView>
     </LinearBackgroundWrapper>
   );
 };

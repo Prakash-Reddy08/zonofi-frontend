@@ -32,16 +32,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
         options={{
-          header: ({ navigation }) => (
-            <Header
-              navigation={navigation}
-              headerRight={
-                <Text style={styles.fontStyle}>
-                  {Strings.ADD_INVOICE.toLocaleUpperCase()}
-                </Text>
-              }
-            />
-          ),
+          headerShown: false
         }}
       />
       <Stack.Screen

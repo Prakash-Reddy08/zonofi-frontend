@@ -1,3 +1,4 @@
+export * from './lib/vendor-animated-header/vendor-animated-header';
 export * from './lib/outstanding-bottom-sheet/outstanding-bottom-sheet';
 export * from './lib/receipt/receipt';
 export * from './lib/add-vendor-button/add-vendor-button';

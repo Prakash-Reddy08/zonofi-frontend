@@ -210,7 +210,12 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   ];
   return (
     <View style={styles.container}>
-      <GradientText text={workSpaceDetails?.data?.spaceName} />
+      <GradientText
+        text={
+          workSpaceDetails.data?.businessDetails?.companyName ||
+          workSpaceDetails.data?.spaceName
+        }
+      />
       <View>
         <Text style={styles.headingStyle}>
           {Strings.PAYMENT.toLocaleUpperCase()}

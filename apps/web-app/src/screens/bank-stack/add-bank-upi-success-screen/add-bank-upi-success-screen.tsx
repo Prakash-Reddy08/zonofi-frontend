@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { RedeemNowCard } from '@zonofi/payment-stack';
+import { CardVariant, DownloadCard } from '@zonofi/payment-stack';
 import { useNavigate } from 'react-router-dom';
 import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
 import { RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
@@ -43,13 +43,9 @@ export const AddBankUPISuccessScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddBankUPISuccessCard />
-        {rewards.coins && (
-          <RedeemNowCard
-            triggerNavigation={navigateToOfferScreen}
-            coinsReceived={rewards.coins}
-          />
-        )}
+        <DownloadCard coinsReceived={rewards.coins}/>
         <VacationCard />
+        <DownloadCard variant={CardVariant.withdownload_button}/>
       </ScrollView>
     </LinearBackgroundWrapper>
   );
