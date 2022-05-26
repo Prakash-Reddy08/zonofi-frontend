@@ -15,7 +15,7 @@ export const UpiInstructions: React.FC<UpiInstructionsProps> = ({}) => {
   return (
     <View style={styles.container}>
       <Text style={styles.headingStyle}>
-        {Strings.UPI_INSTRUCTIONS_HEADING}
+        {Strings.UPI_HOW_IT_WORKS}
       </Text>
       <Text style={styles.textStyle}>{Strings.UPI_INSTRUCTIONS_STEP1}</Text>
       <Text style={styles.textStyle}>{Strings.UPI_INSTRUCTIONS_STEP2}</Text>

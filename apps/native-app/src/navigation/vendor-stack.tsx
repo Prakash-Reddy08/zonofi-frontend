@@ -13,7 +13,7 @@ import {
   UpiOptionsScreen,
   VendorHomeScreen,
   DownloadReceiptScreen,
-  UpiTimerScreen,
+  UpiPaymentVerificationTimerScreen,
 } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 import Share from '../assets/svgs/share.svg';
@@ -76,7 +76,10 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
           ),
         }}
       />
-      <Stack.Screen name={'UpiTimerScreen'} component={UpiTimerScreen}/>
+      <Stack.Screen
+        name={'UpiPaymentVerificationTimerScreen'}
+        component={UpiPaymentVerificationTimerScreen}
+      />
     </Stack.Navigator>
   );
 };
