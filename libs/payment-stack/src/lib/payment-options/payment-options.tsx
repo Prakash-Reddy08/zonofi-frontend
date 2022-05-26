@@ -41,7 +41,7 @@ import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 
 /* eslint-disable-next-line */
-export interface UpiOptionsProps {
+export interface PaymentOptionsProps {
   navigateToPaymentSuccessScreen: (orderId: string) => void;
 }
 
@@ -51,7 +51,7 @@ export interface UPI {
   id: string;
 }
 
-export const UpiOptions: React.FC<UpiOptionsProps> = ({
+export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   navigateToPaymentSuccessScreen,
 }) => {
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
