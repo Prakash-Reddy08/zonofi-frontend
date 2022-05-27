@@ -30,7 +30,6 @@ export const CashbackLedgerScreen: React.FC<
 > = ({ navigation }) => {
   const { data, isLoading, isSuccess } =
     useGetUserCashbackLedgerTransactionsQuery();
-  console.log(data);
   return (
     <LinearBackgroundWrapper style={styles.container}>
       {isLoading ? (
