@@ -39,12 +39,10 @@ export const ZCoinLedgerScreen: React.FC<
         <View>
           <View style={styles.zcoins}>
             <Text style={styles.headerText}>{Strings.ZCOIN_BALANCE}</Text>
-            {isSuccess && data.totalAmount && (
               <GradientText
-                text={`₹${data.totalAmount}`}
+                text={isSuccess && data.totalAmount && `₹${data.totalAmount}`}
                 textStyle={styles.amount}
               />
-            )}
           </View>
           {isSuccess && !_.isEmpty(data.items) && (
             <FlatList
