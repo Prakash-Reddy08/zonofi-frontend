@@ -49,9 +49,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
           <LinearGradient
             id="linear-gradient"
             x1={direction === 'horizontal' ? "1" : "0"}
-            y1={"0"}
+            y2={"0"}
             x2="0"
-            y2={direction === 'vertical' ? "1" : "0"}
+            y1={direction === 'vertical' ? "1" : "0"}
           >
             {offsets.map((value, index) => {
               return (

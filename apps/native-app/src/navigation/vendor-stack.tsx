@@ -29,6 +29,10 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       }}
     >
       <Stack.Screen
+        name={'UpiPaymentVerificationTimerScreen'}
+        component={UpiPaymentVerificationTimerScreen}
+      />
+      <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
         options={{
@@ -67,10 +71,10 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
           ),
         }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name={'UpiPaymentVerificationTimerScreen'}
         component={UpiPaymentVerificationTimerScreen}
-      />
+      /> */}
     </Stack.Navigator>
   );
 };

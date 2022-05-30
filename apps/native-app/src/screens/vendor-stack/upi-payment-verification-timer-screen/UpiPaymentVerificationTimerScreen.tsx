@@ -7,15 +7,8 @@ import {
   IconList,
   LinearBackgroundWrapper,
 } from '@zonofi/design-system';
-import {
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import {
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/helpers';
 
 export const UpiPaymentVerificationTimerScreen: React.FC<
@@ -51,13 +44,13 @@ export const UpiPaymentVerificationTimerScreen: React.FC<
       <View style={styles.centerAlign}>
         <CountdownTimer
           duration={300}
-          timerSize={230}
+          timerSize={210}
           colors={[
-            colors.lightvioletLineargradient.firstcolor,
-            colors.redLinearGradient.firstRedColor,
+            colors.textLinearGradientColor.secondColor,
+            colors.textLinearGradientColor.firstColor,
           ]}
           direction={'vertical'}
-          offsets={[0.5, 0.3]}
+          offsets={[0.6, 0.8]}
           strokeColor={colors.blackLinearGradient.secondcolor}
           component={(time) => (
             <>
@@ -89,7 +82,7 @@ export const UpiPaymentVerificationTimerScreen: React.FC<
 const styles = StyleSheet.create({
   listHeader: {
     ...fontConfig.default.circularStdBold,
-    fontSize: 16,
+    fontSize: 18,
     color: colors.zonoWhite.color,
   },
   listTitle: {
@@ -98,27 +91,31 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     lineHeight: 18,
   },
-  listIcon: { backgroundColor: 'black', borderRadius: 50 },
+  listIcon: {
+    backgroundColor: colors.lightvioletLineargradient.secondcolor,
+    borderRadius: 50,
+  },
   cancel: {
     fontSize: 16,
-    ...fontConfig.default.circularStdMedium,
+    ...fontConfig.default.mulishBold,
     color: colors.zonoGreen.color,
     alignSelf: 'center',
     paddingBottom: hp(4),
   },
   approve: {
     ...fontConfig.default.circularStdRegular,
-    color: colors.zonoWhite.color,
+    color: colors.lightGrey.color,
     fontSize: 12,
     marginTop: hp(2),
+    marginBottom: hp(2)
   },
   expire: {
-    fontSize: 11,
+    fontSize: 8,
     ...fontConfig.default.circularStdBold,
     color: colors.zonoWhite.color,
   },
   time: {
-    fontSize: 55,
+    fontSize: 46,
     ...fontConfig.default.circularStdBold,
     color: colors.zonoWhite.color,
   },
@@ -128,7 +125,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   amount: {
-    fontSize: 16,
+    fontSize: 20,
     ...fontConfig.default.circularStdRegular,
     color: colors.zonoWhite.color,
     paddingLeft: 10,
