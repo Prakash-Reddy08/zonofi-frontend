@@ -29,6 +29,7 @@ export const ROUTES = {
   ZCOIN_LEDGER_SCREEN: 'ZCoinLedgerScreen',
   UPI_OPTIONS_SCREEN: 'UpiOptionsScreen',
   DOWNLOAD_RECEIPT_SCREEN: 'DownloadReceiptScreen',
+  UPI_QR_CODE_SCREEN: 'UpiQRCodeScreen'
 };
 
 export const WEBROUTES = {
