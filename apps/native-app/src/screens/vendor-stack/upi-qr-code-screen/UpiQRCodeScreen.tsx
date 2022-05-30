@@ -27,26 +27,18 @@ export const UpiQRCodeScreen: React.FC<
     SVGS.BhimUpi,
   ];
   return (
-    <LinearBackgroundWrapper
-    //   style={{ flex: 1, alignItems: 'center', justifyContent: 'space-evenly' }}
-    >
-      <View style={{alignItems: 'center' }}>
-        <Text
-          style={{
-            color: colors.zonoWhite.color,
-            ...fontConfig.default.circularStdMedium,
-            fontSize: 16,
-            textAlign: 'center',
-            paddingHorizontal: wp(10),
-          }}
-        >{`Please wait while your payment is being processed`}</Text>
+    <LinearBackgroundWrapper>
+      <View style={styles.container}>
+        <Text style={styles.paymentProcessing}>
+          {Strings.PLEASE_WAIT_PAYMENT_PROCESSING}
+        </Text>
         <Image
           source={{
             uri: Config.NX_BASE_64,
             width: wp(60),
             height: hp(60),
           }}
-          style={{ marginBottom: -hp(12), marginTop: -hp(12) }}
+          style={styles.image}
           resizeMode={'contain'}
         />
         <CountDown
@@ -61,39 +53,19 @@ export const UpiQRCodeScreen: React.FC<
         />
         <Text style={styles.expireText}>{Strings.QR_CODE_WILL_EXPIRE}</Text>
         <View>
-          <Text
-            style={{
-              color: colors.zonoWhite.color,
-              ...fontConfig.default.circularStdRegular,
-              fontSize: 14,
-              textAlign: 'center',
-              paddingHorizontal: wp(5),
-              paddingTop: hp(5),
-            }}
-          >
-            {
-              "Scan the QR Code from one of the Below-mentioned Supported UPI apps, Pay before it's timeout!"
-            }
-          </Text>
-          <View style={{ flexDirection: 'row', marginTop: hp(5) }}>
-            {/* <View style={{paddingHorizontal:20}}>
-            
-            </View>
-          
-          <SVGS.PaytmLogo height={35} width={35}/>
-          <SVGS.BhimUpi height={35} width={35}/> */}
+          <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
+          <View style={styles.svgs}>
             {svgList.map((SVG) => (
-              <View style={{ paddingHorizontal: wp(5) }}>
+              <View style={styles.svgContainer}>
                 <SVG height={35} width={35} />
               </View>
             ))}
           </View>
         </View>
+        <TouchableOpacity style={styles.cancelTouchable}>
+          <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
+        </TouchableOpacity>
       </View>
-
-      <TouchableOpacity>
-        <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
-      </TouchableOpacity>
     </LinearBackgroundWrapper>
   );
 };
@@ -119,6 +91,30 @@ const styles = StyleSheet.create({
     fontSize: 16,
     ...fontConfig.default.circularStdMedium,
     color: colors.zonoGreen.color,
+  },
+  paymentProcessing: {
+    color: colors.zonoWhite.color,
+    ...fontConfig.default.circularStdBold,
+    fontSize: 18,
+    textAlign: 'center',
+    paddingHorizontal: wp(10),
+    marginBottom: hp(5),
+  },
+  scanQR: {
+    color: colors.zonoWhite.color,
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 14,
+    textAlign: 'center',
+    paddingHorizontal: wp(5),
+    paddingTop: hp(5),
+  },
+  svgs: {
+    flexDirection: 'row',
+    marginTop: hp(5),
     alignSelf: 'center',
   },
+  svgContainer: { paddingHorizontal: wp(5) },
+  cancelTouchable: { marginTop: hp(10) },
+  container: { alignItems: 'center' },
+  image: { marginVertical: -hp(12) },
 });
