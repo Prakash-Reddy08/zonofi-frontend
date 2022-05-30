@@ -41,6 +41,9 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-pg-react-native-sdk\//.test(content)
           );
         },
+        include: function (content) {
+          return !/\/react-native-reanimated\//.test(content);
+        },
         use: {
           loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
           options: {
