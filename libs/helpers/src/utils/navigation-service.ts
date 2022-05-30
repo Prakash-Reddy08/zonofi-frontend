@@ -13,6 +13,7 @@ export const navigationRef = createNavigationContainerRef();
 export class NavigationService {
   static navigate(name: string, params?: object) {
     if (navigationRef.isReady()) {
+      //@ts-ignore
       navigationRef.navigate(name, params);
     }
   }
