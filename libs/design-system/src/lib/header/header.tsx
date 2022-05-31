@@ -30,11 +30,9 @@ export const Header: React.FC<HeaderProps> = ({
         colors.headerGradient.secondColor,
       ]}
       style={{
-        flex: 1,
         width: wp('100%'),
         height: hp('12%'),
         justifyContent: 'space-between',
-        marginBottom: hp('3%'),
         paddingTop: hp('5%'),
         flexDirection: 'row',
         alignItems: 'center',

@@ -40,12 +40,10 @@ export const CashbackLedgerScreen: React.FC<
             <Text style={styles.headerText}>
               {Strings.TOTAL_CASHBACK_EARNED}
             </Text>
-            {isSuccess && data.totalAmount && (
               <GradientText
-                text={`₹${data.totalAmount}`}
+                text={isSuccess && data.totalAmount &&`₹${data.totalAmount}`}
                 textStyle={styles.amount}
               />
-            )}
           </View>
           {isSuccess && !_.isEmpty(data.items) && (
             <FlatList

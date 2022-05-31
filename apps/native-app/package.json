@@ -47,6 +47,8 @@
     "@gorhom/bottom-sheet": "*",
     "pubnub-react": "*",
     "pubnub": "*",
-    "react-native-keyboard-aware-scroll-view": "*"
+    "react-native-keyboard-aware-scroll-view": "*",
+    "react-native-countdown-circle-timer": "*",
+    "axios": "*"
   }
 }
