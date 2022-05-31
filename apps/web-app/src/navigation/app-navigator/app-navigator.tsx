@@ -24,6 +24,7 @@ import {
   ErrorScreen,
   DownloadReceiptScreen,
   OffersScreen,
+  UpiVerificationTimerScreen,
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 
@@ -31,7 +32,7 @@ export const AppNavigator = () => {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="*" element={<ErrorScreen />}/>
+        <Route path="*" element={<ErrorScreen />} />
         <Route path="/" element={<HomeScreen />} />
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}
@@ -60,6 +61,10 @@ export const AppNavigator = () => {
           <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
             <Route path=":invoiceId" element={<InvoiceScreen />} />
           </Route>
+          <Route
+            path={WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}
+            element={<UpiVerificationTimerScreen />}
+          />
           <Route
             path={WEBROUTES.ADD_BANK_DETAILS_SCREEN}
             element={<AddBankDetailsScreen />}

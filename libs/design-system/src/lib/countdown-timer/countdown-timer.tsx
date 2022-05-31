@@ -55,7 +55,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
           >
             {offsets.map((value, index) => {
               return (
-                <Stop offset={value.toString()} stopColor={colors[index]} />
+                <Stop key={index} offset={value.toString()} stopColor={colors[index]} />
               );
             })}
           </LinearGradient>

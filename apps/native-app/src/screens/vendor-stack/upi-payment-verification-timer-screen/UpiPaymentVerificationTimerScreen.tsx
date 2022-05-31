@@ -9,18 +9,12 @@ import {
 } from '@zonofi/design-system';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { formatTimeToDigitalString, Strings } from '@zonofi/helpers';
 
 export const UpiPaymentVerificationTimerScreen: React.FC<
   VendorStackNavProps<'UpiPaymentVerificationTimerScreen'>
 > = ({ navigation }) => {
-  const formatTime = (remainingTime: number) => {
-    const mins = Math.floor(remainingTime / 60);
-    const secs = remainingTime % 60;
-    const minutes = mins.toString().length === 1 ? '0' + mins : mins;
-    const seconds = secs.toString().length === 1 ? '0' + secs : secs;
-    return `${minutes}:${seconds}`;
-  };
+  
 
   const infoList = [
     {
@@ -55,7 +49,7 @@ export const UpiPaymentVerificationTimerScreen: React.FC<
           component={(time) => (
             <>
               <View style={styles.timerContainer}>
-                <Text style={styles.time}>{formatTime(time)}</Text>
+                <Text style={styles.time}>{formatTimeToDigitalString(time)}</Text>
               </View>
               <Text style={styles.expire}>{Strings.PAYMENT_EXPIRE_5}</Text>
             </>
