@@ -1,3 +1,5 @@
+export * from './lib/icon-list/icon-list';
+export * from './lib/countdown-timer/countdown-timer';
 export * from './lib/input-form/input-form';
 export * from './lib/tag/tag';
 export * from './lib/loading-spinner/loading-spinner';

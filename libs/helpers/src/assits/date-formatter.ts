@@ -69,3 +69,11 @@ export const formatTime = (date: string) => {
   const formatted = `${time}:${minute} ${ampm}`;
   return formatted;
 };
+
+export const formatTimeToDigitalString = (remainingTime: number) => {
+  const mins = Math.floor(remainingTime / 60);
+  const secs = remainingTime % 60;
+  const minutes = mins.toString().length === 1 ? '0' + mins : mins;
+  const seconds = secs.toString().length === 1 ? '0' + secs : secs;
+  return `${minutes}:${seconds}`;
+};
