@@ -56,6 +56,7 @@ export type VendorStackParamList = {
   DownloadReceiptScreen: {
     paymentId : string
   };
+  UpiQRCodeScreen:undefined
 };
 
 export type VendorStackNavProps<T extends keyof VendorStackParamList> = {

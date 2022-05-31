@@ -7,4 +7,5 @@ export * from './payment-loading-screen/PaymentLoadingScreen';
 export * from './invoice-screen/InvoiceScreen';
 export * from './upi-options-screen/UpiOptionsScreen';
 export * from './download-receipt-screen/DownloadReceiptScreen';
-export * from './upi-payment-verification-timer-screen/UpiPaymentVerificationTimerScreen'
+export * from './upi-payment-verification-timer-screen/UpiPaymentVerificationTimerScreen';
+export * from './upi-qr-code-screen/UpiQRCodeScreen';

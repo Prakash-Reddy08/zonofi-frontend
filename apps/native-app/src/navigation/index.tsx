@@ -47,7 +47,7 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-     <Stack.Screen
+    <Stack.Screen
         name={ROUTES.VENDORSTACK}
         component={VendorStack}
         options={{ headerShown: false }}
