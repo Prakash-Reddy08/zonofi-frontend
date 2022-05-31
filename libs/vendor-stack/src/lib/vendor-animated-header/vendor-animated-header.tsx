@@ -63,7 +63,8 @@ export const VendorAnimatedHeader: React.FC<AnimatedHeaderProps> = ({
     >
       <View style={styles.left}>
         <TouchableOpacity>
-          <BackButton isNative={true} />
+         { //@ts-ignore
+          <BackButton isNative={true} />}
         </TouchableOpacity>
 
         <Animated.Text
