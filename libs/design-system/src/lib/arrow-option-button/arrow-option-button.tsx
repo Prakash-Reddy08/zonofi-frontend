@@ -25,15 +25,26 @@ export const ArrowOptionButton: React.FC<ArrowOptionButtonProps> = ({
 }) => {
   return (
     <TouchableOpacity
-      style={styles.container}
+      style={[
+        styles.container,
+        {
+          marginVertical: hp(1),
+          paddingVertical: hp(2.5),
+        },
+      ]}
+      key={Math.random() * 100}
       onPress={() => triggerNavigation()}
     >
-      <View style={styles.iconStyle}>{icon}</View>
-      <View style={{ width: wp(65) }}>
-        <Text style={styles.headingStyle}>{heading}</Text>
-        <Text style={styles.descStyle}>{description}</Text>
+      <View style={styles.iconAndText}>
+        <View style={styles.iconStyle}>{icon}</View>
+        <View>
+          <Text style={styles.headingStyle}>{heading}</Text>
+
+          <Text style={styles.descStyle}>{description}</Text>
+        </View>
       </View>
-      <View style={styles.iconStyle}>
+
+      <View style={styles.checkCircle}>
         <Icon
           name="chevron-right-circle"
           color={colors.zonoWhite.color}
@@ -46,15 +57,16 @@ export const ArrowOptionButton: React.FC<ArrowOptionButtonProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.cardBackgrounds.darkgrey70opacity,
-    marginVertical: hp('1%'),
-    paddingVertical: hp(2),
-    paddingHorizontal: wp('6%'),
+    backgroundColor: colors.cardBackgrounds.grey,
     borderRadius: 10,
     flexDirection: 'row',
-    width: wp(90),
+    justifyContent: 'space-between',
   },
-  iconStyle: { justifyContent: 'center', width: wp(10) },
+  iconStyle: { justifyContent: 'center', paddingHorizontal: wp(5) },
+  checkCircle: {
+    paddingRight: wp(4),
+    justifyContent: 'center',
+  },
   headingStyle: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 16,
@@ -64,6 +76,9 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdRegular,
     fontSize: 12,
     color: colors.zonoWhite.opacity80,
+  },
+  iconAndText: {
+    flexDirection: 'row',
   },
 });
 

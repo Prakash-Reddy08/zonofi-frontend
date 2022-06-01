@@ -19,7 +19,10 @@ export const RootNavigator = () => {
   const isAuthenticated = useSelector((state) => getIsAuthenticated(state));
 
   return (
-    <NavigationContainer ref={navigationRef} fallback={<Text>Loading ...</Text>}>
+    <NavigationContainer
+      ref={navigationRef}
+      fallback={<Text>Loading ...</Text>}
+    >
       <Stack.Navigator>
         {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
@@ -47,11 +50,6 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-    <Stack.Screen
-        name={ROUTES.VENDORSTACK}
-        component={VendorStack}
-        options={{ headerShown: false }}
-      />
       <Stack.Screen
         name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
         component={ConnectingAccountScreen}
@@ -64,12 +62,11 @@ const AppNavigator = () => {
         options={{ headerShown: false }}
       />
 
-
-      {/* <Stack.Screen
+      <Stack.Screen
         name={ROUTES.VENDORSTACK}
         component={VendorStack}
         options={{ headerShown: false }}
-      /> */}
+      />
 
       <Stack.Screen
         name={ROUTES.BANKLINKAGESTACK}

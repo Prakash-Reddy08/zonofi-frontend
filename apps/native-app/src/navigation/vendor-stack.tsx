@@ -14,7 +14,7 @@ import {
   VendorHomeScreen,
   DownloadReceiptScreen,
   UpiPaymentVerificationTimerScreen,
-  UpiQRCodeScreen
+  UpiQRCodeScreen,
 } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 import Share from '../assets/svgs/share.svg';
@@ -29,17 +29,11 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         header: ({ navigation }) => <Header navigation={navigation} />,
       }}
     >
-            <Stack.Screen name={'UpiQRCodeScreen'} component={UpiQRCodeScreen}/>
-
-      <Stack.Screen
-        name={'UpiPaymentVerificationTimerScreen'}
-        component={UpiPaymentVerificationTimerScreen}
-      />
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
         options={{
-          headerShown: false
+          headerShown: false,
         }}
       />
       <Stack.Screen
@@ -65,7 +59,6 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       />
       <Stack.Screen name={'InvoiceScreen'} component={InvoiceScreen} />
       <Stack.Screen name={'UpiOptionsScreen'} component={UpiOptionsScreen} />
-      {/* <Stack.Screen name={'UpiQRCodeScreen'} component={UpiOptionsScreen} /> */}
       <Stack.Screen
         name={'DownloadReceiptScreen'}
         component={DownloadReceiptScreen}
@@ -75,10 +68,11 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
           ),
         }}
       />
-      {/* <Stack.Screen
+      <Stack.Screen
         name={'UpiPaymentVerificationTimerScreen'}
         component={UpiPaymentVerificationTimerScreen}
-      /> */}
+      />
+      <Stack.Screen name={'UpiQRCodeScreen'} component={UpiQRCodeScreen} />
     </Stack.Navigator>
   );
 };

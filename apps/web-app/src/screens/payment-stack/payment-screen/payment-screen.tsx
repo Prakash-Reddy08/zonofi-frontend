@@ -46,7 +46,9 @@ export const PaymentScreen: React.FC = () => {
           <PaymentInfoCards triggerNavigation={navigateToOffersScreen} />
         </View>
         <View style={styles.buttonStyle}>
-          <PayNowButton setPaymentError={(error) => setPaymentError(error)} />
+          <PayNowButton 
+          triggerNavigation={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}}
+          setPaymentError={(error) => setPaymentError(error)} />
         </View>
         {
           <ToastComponent

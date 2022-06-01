@@ -30,6 +30,7 @@ export interface ButtonProps {
   gradientColors?: (string | number)[];
   textStyle?: StyleProp<TextStyle>;
   fontSize?: number;
+  disabled?:boolean
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -40,12 +41,14 @@ export const Button: React.FC<ButtonProps> = ({
   gradientColors,
   textStyle,
   fontSize,
+  disabled
 }) => {
   switch (variant) {
     case ButtonVariants.outlined_action:
       return (
         <TouchableOpacity
           onPress={onPress}
+          disabled={disabled}
           style={[
             {
               paddingVertical: hp('1.5%'),
@@ -74,7 +77,9 @@ export const Button: React.FC<ButtonProps> = ({
       );
     case ButtonVariants.color_filled_action:
       return (
-        <TouchableOpacity>
+        <TouchableOpacity 
+        disabled={disabled}
+        >
           <TouchableRipple
             onPress={onPress}
             rippleColor={colors.rippleEffectColor.color}
@@ -109,6 +114,7 @@ export const Button: React.FC<ButtonProps> = ({
       return (
         <TouchableOpacity
           onPress={onPress}
+          disabled={disabled}
           style={[
             {
               paddingVertical: hp('1%'),

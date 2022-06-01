@@ -39,6 +39,7 @@ import {
 } from '@zonofi/store';
 import { useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import { UpiOptionsWeb } from '@zonofi/vendor-stack';
 
 /* eslint-disable-next-line */
 export interface PaymentOptionsProps {
@@ -212,6 +213,25 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       </TouchableOpacity>
     );
   };
+
+  const upiSvgList = [
+    {
+      SVG: SVGS.GooglePay,
+      intentUrl:
+        'tez://upi/pay?pa=UPI@indus&pn=Zonoapp&tr=612827191&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612827191',
+    },
+    {
+      SVG: SVGS.PhonePeLogo,
+      intentUrl:
+        'phonepe://pay?pa=UPI@indus&pn=Zonoapp&tr=612826221&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612826221',
+    },
+    {
+      SVG: SVGS.PaytmLogo,
+      intentUrl:
+        'paytm://upi/pay?pa=UPI@indus&pn=Zonoapp&tr=612830521&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612830521',
+    },
+  ];
+
   return (
     <View style={styles.container}>
       <GradientText
@@ -234,42 +254,47 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           {Strings.UPI.toLocaleUpperCase()}
         </Text>
         <ZCard style={styles.upiCardStyle}>
-          {!_.isUndefined(upiData)
-            ? upiData?.map((upi, index) => {
-                return (
-                  <View
-                    key={index}
-                    style={{
-                      flexDirection: 'row',
-                    }}
-                  >
-                    {upi?.map((item, index) => {
-                      return (
-                        <TouchableOpacity
-                          key={index}
-                          onPress={() => {
-                            _startCheckOut('UPI', item.id);
-                            setOpenForm(false);
-                          }}
-                          style={styles.optionStyle}
-                        >
-                          <View style={styles.iconsView}>
-                            <Image
-                              source={{ uri: item?.icon }}
-                              style={{ height: 40, width: 40 }}
-                            />
-                            <Text style={styles.upiOptionTextStyle}>
-                              {item.displayName}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      );
-                    })}
-                    {index === upiData.length - 1 && othersOption()}
-                  </View>
-                );
-              })
-            : othersOption()}
+          {!_.isEmpty(upiData[0]) ? (
+            upiData?.map((upi, index) => {
+              return (
+                <View
+                  key={index}
+                  style={{
+                    flexDirection: 'row',
+                  }}
+                >
+                  {upi?.map((item, index) => {
+                    return (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => {
+                          _startCheckOut('UPI', item.id);
+                          setOpenForm(false);
+                        }}
+                        style={styles.optionStyle}
+                      >
+                        <View style={styles.iconsView}>
+                          <Image
+                            source={{ uri: item?.icon }}
+                            style={{ height: 40, width: 40 }}
+                          />
+                          <Text style={styles.upiOptionTextStyle}>
+                            {item.displayName}
+                          </Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                  {index === upiData.length - 1 && othersOption()}
+                </View>
+              );
+            })
+          ) : isWeb() ? (
+            <UpiOptionsWeb />
+          ) : (
+            othersOption()
+          )}
+
           {openForm && (
             <View>
               <View style={styles.HDivder} />
@@ -298,6 +323,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           )}
         </ZCard>
       </ZCard>
+      <View style={{flex: 1}}>
       <ArrowOptionButton
         icon={<Icon name="qr-code" color={colors.zonoWhite.color} size={20} />}
         heading={Strings.QR_CODE}
@@ -318,6 +344,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         description={Strings.NET_BANKING_DESC}
         triggerNavigation={() => void {}}
       />
+      </View>
       <LoadingComponent
         isVisible={isVisible}
         text={Strings.PROCESSING_PAYMENT}
