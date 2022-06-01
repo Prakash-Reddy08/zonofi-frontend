@@ -49,5 +49,6 @@ export const WEBROUTES = {
   ERROR_SCREEN:'/error-screen',
   OFFERS: '/offers',
   DOWNLOAD_RECEIPT: '/download-receipt',
-  UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify'
+  UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
+  UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options'
 };

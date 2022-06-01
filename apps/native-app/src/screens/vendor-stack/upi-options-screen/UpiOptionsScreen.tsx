@@ -2,7 +2,7 @@ import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { ScrollView } from 'react-native';
-import { UpiOptions } from '@zonofi/payment-stack';
+import { PaymentOptions } from '@zonofi/payment-stack';
 import { ROUTES } from '@zonofi/helpers';
 
 export const UpiOptionsScreen: React.FC<
@@ -19,7 +19,7 @@ export const UpiOptionsScreen: React.FC<
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <ScrollView>
-        <UpiOptions
+        <PaymentOptions
           navigateToPaymentSuccessScreen={(orderId) =>
             navigateToPaymentSuccessScreen(orderId)
           }
