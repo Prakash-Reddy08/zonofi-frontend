@@ -41,7 +41,8 @@
       "executor": "@nrwl/web:dev-server",
       "options": {
         "buildTarget": "web-app:build",
-        "hmr": true
+        "hmr": true,
+        "ssl": true
       },
       "configurations": {
         "production": {
