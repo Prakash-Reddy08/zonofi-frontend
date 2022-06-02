@@ -32,6 +32,12 @@ export enum PaymentRequestStatusEnum {
   CANCELLED = 'C',
 }
 
+export enum TransactionStatus {
+  CANCELLED = 'CANCELLED',
+  SUCCESS = 'SUCCESS',
+  FAILED = 'FAILED',
+}
+
 export enum OtpStatus {
   INCORRECT_OTP = 'INCORRECT OTP',
   WARNING_OTP = 'OTP ATTEMPTS',
