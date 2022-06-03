@@ -14,6 +14,7 @@ export interface CountdownTimerProps {
   offsets: number[];
   colors: string[];
   strokeColor: string
+  onTimerComplete?: () => void
 }
 
 export const CountdownTimer: React.FC<CountdownTimerProps> = ({

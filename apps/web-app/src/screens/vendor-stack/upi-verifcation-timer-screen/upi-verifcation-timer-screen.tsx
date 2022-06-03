@@ -12,6 +12,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { getPayentDetails, store } from '@zonofi/store';
 
 const infoList = [
   {
@@ -29,11 +30,12 @@ const infoList = [
 ];
 
 export const UpiVerificationTimerScreen: React.FC = () => {
+  const paymentDetails = getPayentDetails(store.getState())
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <View style={styles.container}>
         <Text style={styles.amount}>
-          {Strings.PAY_AMOUNT.replace('X', '500')}
+          {Strings.PAY_AMOUNT.replace('X', `${paymentDetails.amountToPay}`)}
         </Text>
         <View style={styles.centerAlign}>
           <CountdownTimer

@@ -153,21 +153,19 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
     setIsVisible(true);
-    upiId &&
       setAppPaymentState((appPaymentState) => ({
         ...appPaymentState,
-        appId: upiId,
+        appId: upiId ? upiId : appPaymentState.appId,
+        mode: mode,
       }));
-    setAppPaymentState((appPaymentState) => ({
-      ...appPaymentState,
-      mode: mode,
-    }));
     if (customerInviteData && customerInviteData?.buyer) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
+        generateQr: false,
+        paymentProvider: ""
       });
     }
   };
@@ -213,24 +211,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       </TouchableOpacity>
     );
   };
-
-  const upiSvgList = [
-    {
-      SVG: SVGS.GooglePay,
-      intentUrl:
-        'tez://upi/pay?pa=UPI@indus&pn=Zonoapp&tr=612827191&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612827191',
-    },
-    {
-      SVG: SVGS.PhonePeLogo,
-      intentUrl:
-        'phonepe://pay?pa=UPI@indus&pn=Zonoapp&tr=612826221&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612826221',
-    },
-    {
-      SVG: SVGS.PaytmLogo,
-      intentUrl:
-        'paytm://upi/pay?pa=UPI@indus&pn=Zonoapp&tr=612830521&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612830521',
-    },
-  ];
 
   return (
     <View style={styles.container}>
