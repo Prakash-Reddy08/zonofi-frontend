@@ -49,5 +49,6 @@ export enum RewardEntity {
 }
 
 export enum UrlParamKeys {
-  PAYMENT_REQUEST_ID = ''
+  PAYMENT_REQUEST_ID = 'paymentRequestId',
+  ORDER_ID = 'order_id'
 }

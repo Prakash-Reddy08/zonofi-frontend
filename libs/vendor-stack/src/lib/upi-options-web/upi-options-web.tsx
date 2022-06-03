@@ -1,10 +1,17 @@
 import { colors, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
-import { Strings, TransactionStatus, WEBROUTES } from '@zonofi/helpers';
+import {
+  Strings,
+  TransactionStatus,
+  UrlParamKeys,
+  WEBROUTES,
+} from '@zonofi/helpers';
 import {
   getCustomerInvite,
   getPayentDetails,
   store,
   useCreatePaymentMutation,
+  useCreatePaymentWithOutTokenMutation,
+  useLazyGetUPIIdQuery,
 } from '@zonofi/store';
 import React from 'react';
 
@@ -19,32 +26,36 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
-export interface UpiOptionsWebProps {}
+export interface UpiOptionsWebProps {
+  upiId: string
+}
 
-export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = () => {
+export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({upiId}) => {
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const [intentUrl, setIntentUrl] = React.useState('');
   const customerInviteData = getCustomerInvite(store.getState());
   const paymentData = getPayentDetails(store.getState());
   const navigate = useNavigate();
 
+ 
+
   const upiSvgList = [
     {
       SVG: SVGS.GooglePay,
       intentUrl:
-        'tez://upi/pay?pa=UPI@indus&pn=Zonoapp&tr=612827191&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612827191',
+        'tez://upi/pay?pa=UPI&pn=Zonoapp&tr=612827191&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612827191',
       text: Strings.GPAY,
     },
     {
       SVG: SVGS.PhonePeLogo,
       intentUrl:
-        'phonepe://pay?pa=UPI@indus&pn=Zonoapp&tr=612826221&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612826221',
+        'phonepe://pay?pa=UPI&pn=Zonoapp&tr=612826221&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612826221',
       text: Strings.PHONEPE,
     },
     {
       SVG: SVGS.PaytmLogo,
       intentUrl:
-        'paytm://upi/pay?pa=UPI@indus&pn=Zonoapp&tr=612830521&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612830521',
+        'paytm://upi/pay?pa=UPI&pn=Zonoapp&tr=612830521&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612830521',
       text: Strings.PAYTM,
     },
   ];
@@ -63,6 +74,9 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = () => {
     }
   };
 
+
+  
+
   React.useEffect(() => {
     if (createPaymentResponse) {
       if (createPaymentResponse.isSuccess) {
@@ -72,7 +86,7 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = () => {
         ) {
           setTimeout(() => {
             navigate(
-              `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?paymentRequestId=${createPaymentResponse.data.paymentRequestId}`
+              `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse.data.order.id}`
             );
           }, 500);
           window.location.href = intentUrl;
@@ -88,7 +102,15 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = () => {
           <Pressable
             key={Math.random() * index * 100}
             onPress={() => {
-              onOptionsPress(value.intentUrl);
+                onOptionsPress(
+                  value.intentUrl
+                    .replace(
+                      'UPI',
+                      upiId ||
+                        'cashme68dsabcd0wwassd@yesbankltd'
+                    )
+                    .replace('AMOUNT', paymentData?.amountToPay.toString())
+                );
             }}
             style={({ pressed }) => [
               {

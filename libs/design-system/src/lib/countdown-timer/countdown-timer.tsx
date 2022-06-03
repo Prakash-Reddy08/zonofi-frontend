@@ -13,8 +13,8 @@ export interface CountdownTimerProps {
   direction: 'vertical' | 'horizontal';
   offsets: number[];
   colors: string[];
-  strokeColor: string
-  onTimerComplete?: () => void
+  strokeColor: string;
+  onTimerComplete?: () => void;
 }
 
 export const CountdownTimer: React.FC<CountdownTimerProps> = ({
@@ -24,7 +24,8 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   direction,
   offsets,
   colors,
-  strokeColor
+  strokeColor,
+  onTimerComplete,
 }) => {
   const {
     path,
@@ -41,6 +42,7 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
     isPlaying: true,
     colors: 'url(#linear-gradient)',
     strokeWidth: 9,
+    onComplete: onTimerComplete,
   });
 
   return (
@@ -49,19 +51,28 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
         <Defs>
           <LinearGradient
             id="linear-gradient"
-            x1={direction === 'horizontal' ? "1" : "0"}
-            y2={"0"}
+            x1={direction === 'horizontal' ? '1' : '0'}
+            y2={'0'}
             x2="0"
-            y1={direction === 'vertical' ? "1" : "0"}
+            y1={direction === 'vertical' ? '1' : '0'}
           >
             {offsets.map((value, index) => {
               return (
-                <Stop key={index} offset={value.toString()} stopColor={colors[index]} />
+                <Stop
+                  key={index}
+                  offset={value.toString()}
+                  stopColor={colors[index]}
+                />
               );
             })}
           </LinearGradient>
         </Defs>
-        <Path d={path} fill="none" stroke={strokeColor} strokeWidth={strokeWidth} />
+        <Path
+          d={path}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth={strokeWidth}
+        />
         {elapsedTime !== duration && (
           <Path
             d={path}

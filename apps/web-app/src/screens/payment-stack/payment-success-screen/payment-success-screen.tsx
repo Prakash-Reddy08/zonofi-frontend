@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
+import { RewardEntity, UrlParamKeys, usePubNubService, WEBROUTES } from '@zonofi/helpers';
 import {
   CashBackCard,
   PaymentSuccessCard,
@@ -16,7 +16,7 @@ interface PaymentSuccessScreenProps {}
 export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const { width } = useWindowDimensions();
   const [searchParams] = useSearchParams();
-  const order_id = searchParams.get('order_id');
+  const order_id = searchParams.get(UrlParamKeys.ORDER_ID);
   const navigate = useNavigate();
 
   const navigateToPaymentScreen = (paymentRequestId?: string) => {
