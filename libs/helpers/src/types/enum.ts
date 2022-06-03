@@ -41,3 +41,7 @@ export enum RewardEntity {
   COINS = 'COINS',
   CASHBACK = 'CASHBACK',
 }
+
+export enum UrlParamKeys {
+  PAYMENT_REQUEST_ID = ''
+}

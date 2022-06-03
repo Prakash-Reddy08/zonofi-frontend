@@ -12,6 +12,8 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useLazyGetPaymentQuery } from '@zonofi/store';
+import { useSearchParams } from 'react-router-dom';
 
 const infoList = [
   {
@@ -29,6 +31,16 @@ const infoList = [
 ];
 
 export const UpiVerificationTimerScreen: React.FC = () => {
+
+  const [searchParams] = useSearchParams();
+  const order_id = searchParams.get('order_id');
+  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+
+  React.useEffect(() => {
+    getPayment(order_id)
+  }, [])
+  
+
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <View style={styles.container}>
