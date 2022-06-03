@@ -12,7 +12,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { useLazyGetPaymentQuery } from '@zonofi/store';
+import { getPayentDetails, store, useLazyGetPaymentQuery } from '@zonofi/store';
 import { useSearchParams } from 'react-router-dom';
 
 const infoList = [
@@ -41,11 +41,12 @@ export const UpiVerificationTimerScreen: React.FC = () => {
   }, [])
   
 
+  const paymentDetails = getPayentDetails(store.getState())
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <View style={styles.container}>
         <Text style={styles.amount}>
-          {Strings.PAY_AMOUNT.replace('X', '500')}
+          {Strings.PAY_AMOUNT.replace('X', `${paymentDetails.amountToPay}`)}
         </Text>
         <View style={styles.centerAlign}>
           <CountdownTimer

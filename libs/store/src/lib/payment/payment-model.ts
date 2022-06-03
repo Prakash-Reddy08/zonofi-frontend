@@ -46,6 +46,8 @@ export interface CreatePaymentRequest {
   inviteId?: string;
   amountPaid: number;
   currencyCode: string;
+  paymentProvider: string,
+  generateQr : boolean
   env?: string;
 }
 
