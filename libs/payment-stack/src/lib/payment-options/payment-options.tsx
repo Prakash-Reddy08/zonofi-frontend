@@ -10,6 +10,9 @@ import {
   getCustomerInvite,
   store,
   getPayentDetails,
+  useCreatePaymentWithOutTokenMutation,
+  addQRImage,
+  useLazyGetUPIIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -31,19 +34,22 @@ import {
   PaymentErrorBottomSheetModalRef,
   UPIValidate,
   valueRequired,
+  WEBROUTES,
+  UrlParamKeys,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import { UpiOptionsWeb } from '@zonofi/vendor-stack';
 
 /* eslint-disable-next-line */
 export interface PaymentOptionsProps {
   navigateToPaymentSuccessScreen: (orderId: string) => void;
+  navigate?: (route: string) => void;
 }
 
 export interface UPI {
@@ -54,12 +60,18 @@ export interface UPI {
 
 export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   navigateToPaymentSuccessScreen,
+  navigate,
 }) => {
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const customerInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getUpiId, upiIdresponse] = useLazyGetUPIIdQuery();
+  const dispatch = useDispatch();
+  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
+    useCreatePaymentWithOutTokenMutation();
+
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
     appId: '',
@@ -153,11 +165,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
     setIsVisible(true);
-      setAppPaymentState((appPaymentState) => ({
-        ...appPaymentState,
-        appId: upiId ? upiId : appPaymentState.appId,
-        mode: mode,
-      }));
+    setAppPaymentState((appPaymentState) => ({
+      ...appPaymentState,
+      appId: upiId ? upiId : appPaymentState.appId,
+      mode: mode,
+    }));
     if (customerInviteData && customerInviteData?.buyer) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
@@ -165,7 +177,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
         generateQr: false,
-        paymentProvider: ""
+        paymentProvider: '',
       });
     }
   };
@@ -193,6 +205,13 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   }, []);
 
   const [openForm, setOpenForm] = useState(false);
+
+  React.useEffect(() => {
+    if (customerInviteData.inviteId) {
+      getUpiId(customerInviteData.inviteId);
+    }
+  }, [customerInviteData]);
+
   const othersOption = () => {
     return (
       <TouchableOpacity
@@ -211,6 +230,39 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       </TouchableOpacity>
     );
   };
+
+  const onQRCodeOptionPress = () => {
+    if (customerInviteData && customerInviteData.seller) {
+      createPaymentWithoutToken({
+        CreatePaymentRequest: {
+          sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+          inviteId: customerInviteData?.inviteId,
+          amountPaid: paymentData?.amountToPay,
+          currencyCode: 'INR',
+          generateQr: true,
+          paymentProvider: 'CFAUTOCOLLECT',
+          virtualVpaId: 'cashme68dsabcd0wwassd@yesbankltd',
+        },
+      });
+    }
+  };
+
+  React.useEffect(() => {
+    if (
+      createPaymentWithoutTokenResponse.isSuccess &&
+      createPaymentWithoutTokenResponse.data.qrImage
+    ) {
+      console.log(createPaymentWithoutTokenResponse.data.qrImage, 'QRIMAGE');
+      dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
+      if (!_.isUndefined(navigate)) {
+        setTimeout(() => {
+          navigate(
+            `${WEBROUTES.UPI_QR_CODE_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentWithoutTokenResponse.data.paymentRequestId}`
+          );
+        }, 1000);
+      }
+    }
+  }, [createPaymentWithoutTokenResponse]);
 
   return (
     <View style={styles.container}>
@@ -270,7 +322,9 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               );
             })
           ) : isWeb() ? (
-            <UpiOptionsWeb />
+            <UpiOptionsWeb
+              upiId={upiIdresponse.isSuccess ? upiIdresponse.data.upi : ''}
+            />
           ) : (
             othersOption()
           )}
@@ -303,27 +357,31 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           )}
         </ZCard>
       </ZCard>
-      <View style={{flex: 1}}>
-      <ArrowOptionButton
-        icon={<Icon name="qr-code" color={colors.zonoWhite.color} size={20} />}
-        heading={Strings.QR_CODE}
-        description={Strings.QR_CODE_DESC}
-        triggerNavigation={() => void {}}
-      />
-      <ArrowOptionButton
-        icon={
-          <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
-        }
-        heading={Strings.CARDS}
-        description={Strings.CARDS_DESC}
-        triggerNavigation={() => void {}}
-      />
-      <ArrowOptionButton
-        icon={<SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />}
-        heading={Strings.NET_BANKING}
-        description={Strings.NET_BANKING_DESC}
-        triggerNavigation={() => void {}}
-      />
+      <View style={{ flex: 1 }}>
+        <ArrowOptionButton
+          icon={
+            <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
+          }
+          heading={Strings.QR_CODE}
+          description={Strings.QR_CODE_DESC}
+          triggerNavigation={onQRCodeOptionPress}
+        />
+        <ArrowOptionButton
+          icon={
+            <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
+          }
+          heading={Strings.CARDS}
+          description={Strings.CARDS_DESC}
+          triggerNavigation={() => void {}}
+        />
+        <ArrowOptionButton
+          icon={
+            <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
+          }
+          heading={Strings.NET_BANKING}
+          description={Strings.NET_BANKING_DESC}
+          triggerNavigation={() => void {}}
+        />
       </View>
       <LoadingComponent
         isVisible={isVisible}

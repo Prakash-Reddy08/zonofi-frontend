@@ -5,6 +5,7 @@ import {
   CreatePaymentResponse,
   GetPaymentResponse,
   PaymentHistory,
+  UPIIdResponse,
 } from './payment-model';
 import axios from 'axios';
 import { getToken } from '../user-auth';
@@ -46,6 +47,14 @@ export const paymentApi = zonoApi.injectEndpoints({
         url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
         params: { paymentRequestId: id },
+      }),
+      providesTags: ['Payment'],
+    }),
+    getUPIId: builder.query<UPIIdResponse, string>({
+      query: (id) => ({
+        url: `invoiceservice/party/vaccount`,
+        method: 'GET',
+        params: { inviteId: id },
       }),
       providesTags: ['Payment'],
     }),
@@ -94,4 +103,5 @@ export const {
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
+  useLazyGetUPIIdQuery
 } = paymentApi;
