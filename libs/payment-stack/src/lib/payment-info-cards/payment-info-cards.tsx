@@ -25,7 +25,6 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
   //@ts-ignore
   const paymentData = useSelector((state) => getPayentDetails(state));
 
-  console.log(paymentData, 'PPPPPP')
   return (
     <ZCard style={styles.outerContainer}>
       <ZCard

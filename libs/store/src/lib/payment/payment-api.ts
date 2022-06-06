@@ -1,6 +1,8 @@
 import { CreatePaymentResponseWeb } from '.';
 import { zonoApi } from '../api';
 import {
+  CreateCFOrderRequest,
+  CreateCFOrderResponse,
   CreatePaymentRequest,
   CreatePaymentResponse,
   GetPaymentResponse,
@@ -65,7 +67,18 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId: id },
       }),
     }),
+    createCFOrder: builder.mutation<CreateCFOrderResponse, CreateCFOrderRequest>({
+    query: (CreateCFOrderRequest) => {
+      return {
+        url: 'https://api.cashfree.com/pg/orders/pay',
+        body: CreateCFOrderRequest,
+        method: 'POST',
+      };
+    },
+    invalidatesTags: ['Payment'],
   }),
+  }),
+  
   overrideExisting: false,
 });
 
@@ -103,5 +116,6 @@ export const {
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
-  useLazyGetUPIIdQuery
+  useLazyGetUPIIdQuery,
+  useCreateCFOrderMutation
 } = paymentApi;

@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { RewardEntity, UrlParamKeys, usePubNubService, WEBROUTES } from '@zonofi/helpers';
+import {
+  RewardEntity,
+  UrlParamKeys,
+  usePubNubService,
+  WEBROUTES,
+} from '@zonofi/helpers';
 import {
   CashBackCard,
   PaymentSuccessCard,
@@ -73,24 +78,34 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
         channels: [channel],
         count: 2,
       },
-      (status, response) => {
-        response.channels[channel].map((item) => {
-          if (item.message.pn_gcm.android.data) {
-            if (
-              item.message.pn_gcm.android.data.entity === RewardEntity.COINS
-            ) {
-              setRewards((rewards) => ({
-                ...rewards,
-                coins: item.message.pn_gcm.android.data.data.amount,
-              }));
-            } else {
-              setRewards((rewards) => ({
-                ...rewards,
-                cashback: item.message.pn_gcm.android.data.data.amount,
-              }));
+      (status: any, response: { channels: { [x: string]: any[] } }) => {
+        response.channels[channel].map(
+          (item: {
+            message: {
+              pn_gcm: {
+                android: {
+                  data: { entity: RewardEntity; data: { amount: any } };
+                };
+              };
+            };
+          }) => {
+            if (item.message.pn_gcm.android.data) {
+              if (
+                item.message.pn_gcm.android.data.entity === RewardEntity.COINS
+              ) {
+                setRewards((rewards) => ({
+                  ...rewards,
+                  coins: item.message.pn_gcm.android.data.data.amount,
+                }));
+              } else {
+                setRewards((rewards) => ({
+                  ...rewards,
+                  cashback: item.message.pn_gcm.android.data.data.amount,
+                }));
+              }
             }
           }
-        });
+        );
       }
     );
   };

@@ -11,7 +11,11 @@ export enum InputKeyboardType {
   EMAIL = 'email-address',
   PHONE = 'phone-pad',
 }
-
+export enum TxnStatus {
+  CANCELLED = 'CANCELLED',
+  SUCCESS = 'SUCCESS',
+  FAILED = 'FAILED',
+}
 export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',
@@ -51,4 +55,11 @@ export enum RewardEntity {
 export enum UrlParamKeys {
   PAYMENT_REQUEST_ID = 'paymentRequestId',
   ORDER_ID = 'order_id'
+}
+
+export enum PaymentMode{
+  UPI = 'UPI',
+  NET_BANKING = 'NB',
+  CARD = 'CC',
+  OTHERS = 'OTHERS'
 }
