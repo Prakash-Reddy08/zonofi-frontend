@@ -51,8 +51,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
-  //@ts-ignore
-  const paymentData = useSelector((state) => getPayentDetails(state));
+  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
@@ -116,8 +115,8 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       dispatch(
         updatePayableAmount({
           amountToPay: Number(selectedAmount),
-          canPay: true,
-        })
+          canPay: parseFloat(selectedAmount) > 0,
+        }) 
       );
     }
   }, [selectedAmount]);

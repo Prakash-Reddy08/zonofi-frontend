@@ -34,7 +34,7 @@ export const Header: React.FC<HeaderProps> = ({
       {headerLeft ? (
         <TouchableOpacity>{headerLeft}</TouchableOpacity>
       ) : (
-        <BackButton navigation={navigation} />
+        <BackButton />
       )}
       <TouchableOpacity>{headerRight}</TouchableOpacity>
     </LinearGradient>

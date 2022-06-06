@@ -11,6 +11,8 @@ function getCustomWebpackConfig(webpackConfig) {
       'react-native-localization': 'react-localization',
     };
 
+    config.resolve.extensions.unshift('.web.js');
+
     config.module.rules.push(
       {
         test: /\.ttf$/,
@@ -22,11 +24,6 @@ function getCustomWebpackConfig(webpackConfig) {
         loader: require.resolve('file-loader'),
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
-      // {
-      //   test: /\.svg$/,
-      //   use: ['@svgr/webpack'],
-      // },
-
       {
         test: /\.(js|jsx|ts)$/,
         exclude: function (content) {
@@ -40,6 +37,9 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-shimmer-placeholder\//.test(content) &&
             !/\/react-native-pg-react-native-sdk\//.test(content)
           );
+        },
+        include: function (content) {
+          return !/\/react-native-reanimated\//.test(content);
         },
         use: {
           loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),

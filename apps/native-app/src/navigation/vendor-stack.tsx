@@ -13,6 +13,8 @@ import {
   UpiOptionsScreen,
   VendorHomeScreen,
   DownloadReceiptScreen,
+  UpiPaymentVerificationTimerScreen,
+  UpiQRCodeScreen,
 } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 import Share from '../assets/svgs/share.svg';
@@ -31,16 +33,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
         options={{
-          header: ({ navigation }) => (
-            <Header
-              navigation={navigation}
-              headerRight={
-                <Text style={styles.fontStyle}>
-                  {Strings.ADD_INVOICE.toLocaleUpperCase()}
-                </Text>
-              }
-            />
-          ),
+          headerShown: false,
         }}
       />
       <Stack.Screen
@@ -75,6 +68,11 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
           ),
         }}
       />
+      <Stack.Screen
+        name={'UpiPaymentVerificationTimerScreen'}
+        component={UpiPaymentVerificationTimerScreen}
+      />
+      <Stack.Screen name={'UpiQRCodeScreen'} component={UpiQRCodeScreen} />
     </Stack.Navigator>
   );
 };

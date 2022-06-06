@@ -52,6 +52,7 @@
     "react-native": "0.66.2",
     "react-native-config": "^1.4.5",
     "react-native-confirmation-code-field": "^7.3.0",
+    "react-native-countdown-circle-timer": "^3.0.9",
     "react-native-countdown-component": "^2.7.1",
     "react-native-gesture-handler": "^2.3.2",
     "react-native-keyboard-aware-scroll-view": "^0.9.5",
