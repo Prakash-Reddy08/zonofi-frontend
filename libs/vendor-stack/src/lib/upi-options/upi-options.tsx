@@ -1,0 +1,129 @@
+import { UPI } from '@zonofi/payment-stack';
+import _ from 'lodash';
+import React from 'react';
+
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { ItemUpiOptions } from '@zonofi/vendor-stack';
+import { UpiOptionsWeb } from '../upi-options-web/upi-options-web';
+import { isWeb, Strings, UPIValidate, valueRequired } from '@zonofi/helpers';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import {
+  Button,
+  ButtonVariants,
+  colors,
+  FloatingLabelInput,
+  fontConfig,
+  SvgAsset,
+  SVGS,
+} from '@zonofi/design-system';
+
+/* eslint-disable-next-line */
+export interface UpiOptionsProps {
+  data: [UPI[]];
+  upiIdResponse: boolean;
+  upiId: string | undefined;
+  onPress: (id: string) => void;
+}
+
+export const UpiOptions: React.FC<UpiOptionsProps> = ({
+  data,
+  upiId,
+  upiIdResponse,
+  onPress,
+}) => {
+  const [openForm, setOpenForm] = React.useState(false);
+  return (
+    <React.Fragment>
+      {!_.isEmpty(data[0]) ? (
+        data?.map((upi, index) => {
+          return (
+            <View
+              key={index}
+              style={{
+                flexDirection: 'row',
+              }}
+            >
+              {upi?.map((item) => {
+                return (
+                  <ItemUpiOptions
+                    iconUri={item.icon}
+                    id={item.id}
+                    name={item.displayName}
+                    onPress={(id) => {
+                      onPress(id), setOpenForm(false);
+                    }}
+                  />
+                );
+              })}
+              {index === data.length - 1 && (
+                <ItemUpiOptions
+                  isSVG={true}
+                  iconUri={SVGS.UpiIcon}
+                  id={''}
+                  name={'Others'}
+                  onPress={() => {
+                    setOpenForm(!openForm);
+                  }}
+                />
+              )}
+            </View>
+          );
+        })
+      ) : isWeb() ? (
+        <UpiOptionsWeb upiId={upiIdResponse ? upiId : ''} />
+      ) : (
+        <ItemUpiOptions
+          isSVG={true}
+          iconUri={SVGS.UpiIcon}
+          id={''}
+          name={'Others'}
+          onPress={() => {
+            setOpenForm(!openForm);
+          }}
+        />
+      )}
+      {openForm && (
+        <View>
+          <View style={styles.HDivder} />
+          <Text style={styles.formHeadingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
+          <FloatingLabelInput
+            mode={'flat'}
+            label={Strings.ENTER_YOUR_UPI}
+            initialValue={''}
+            outlineColor={colors.darkGreyBorderColor.color}
+            validationRules={[valueRequired, UPIValidate]}
+            placeholder={Strings.UPI_PLACE_HOLDER}
+            labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          />
+          <Button
+            variant={ButtonVariants.gradient_filled_action}
+            text={Strings.PAY_WITH_UPI}
+            onPress={() => void {}}
+            gradientColors={[
+              colors.teritiaryButtonBackgroundColor.firstcolor,
+              colors.teritiaryButtonBackgroundColor.secondcolor,
+            ]}
+          />
+        </View>
+      )}
+    </React.Fragment>
+  );
+};
+
+const styles = StyleSheet.create({
+  formHeadingStyle: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 16,
+    color: colors.zonoWhite.color,
+    paddingVertical: hp(1),
+  },
+  HDivder: {
+    height: 2,
+    width: '100%',
+    backgroundColor: colors.cardBackgrounds.darkerGrey,
+    marginTop: hp(2),
+  },
+});

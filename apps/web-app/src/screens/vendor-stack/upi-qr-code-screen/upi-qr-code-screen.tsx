@@ -34,19 +34,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface UpiQRCodeScreenProps {}
 
-const TEN_SECONDS = 10000;
-
 export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const paymentRequestId = searchParams.get(UrlParamKeys.PAYMENT_REQUEST_ID);
-  const paymentDetails = getPayentDetails(store.getState());
   const FIVE_MINUTES = 300;
   const qrImage = getQRCodeBase64(store.getState());
-  console.log(qrImage, 'QR');
-  //   const [createPayment, createPaymentResponse] = useCreatePaymentWithOutTokenMutation();
-  const customerInviteData = getCustomerInvite(store.getState());
-  const paymentData = getPayentDetails(store.getState());
 
   const svgList = [
     SVGS.GooglePay,
@@ -63,7 +56,7 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
         {Strings.PLEASE_WAIT_PAYMENT_PROCESSING}
       </Text>
 
-      <img src={qrImage} />
+      <img src={qrImage} height={hp(50)} width={wp(50)}/>
       <UpiQrCodeVerificationCountdown
         navigate={(status) => {
           switch (status) {
@@ -96,7 +89,6 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
       <TouchableOpacity style={styles.cancelTouchable}>
         <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
       </TouchableOpacity>
-      {/* </View> */}
     </LinearBackgroundWrapper>
   );
 };

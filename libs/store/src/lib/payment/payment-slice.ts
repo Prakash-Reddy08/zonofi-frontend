@@ -18,9 +18,7 @@ export const paymentSlice = createSlice({
   initialState: initialPaymentState,
   reducers: {
     addQRImage(state, action: PayloadAction<string>) {
-        console.log(action.payload, 'PAYLOAD')
       state.paymentSlice.qrImage = action.payload;
-      
     },
   },
 });

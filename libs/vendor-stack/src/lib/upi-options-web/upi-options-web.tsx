@@ -27,7 +27,7 @@ import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface UpiOptionsWebProps {
-  upiId: string
+  upiId: string | undefined
 }
 
 export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({upiId}) => {

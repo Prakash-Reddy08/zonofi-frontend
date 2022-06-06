@@ -1,3 +1,5 @@
+export * from './lib/item-upi-options/item-upi-options';
+export * from './lib/upi-options/upi-options';
 export * from './lib/upi-qr-code-verification-countdown/upi-qr-code-verification-countdown';
 export * from './lib/upi-verification-timer/upi-verification-timer';
 export * from './lib/upi-options-web/upi-options-web';

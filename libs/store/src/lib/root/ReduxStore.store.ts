@@ -26,7 +26,6 @@ const persistConfig = {
     userAuthSlice.name,
     customerInviteSlice.name,
     invoiceSlice.name,
-    // paymentSlice.name,
   ],
 };
 

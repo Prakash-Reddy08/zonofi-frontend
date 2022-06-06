@@ -20,12 +20,10 @@ const TEN_SECONDS = 10000;
 export const UpiQrCodeVerificationCountdown: React.FC<
   UpiQrCodeVerificationCountdownProps
 > = ({ time, paymentRequestId, navigate }) => {
-  console.log(paymentRequestId, 'PAYMENT')
   const {
     paymentResponse,
     getPaymentRequest,
     onTimerComplete,
-    timerCompleted,
   } = usePaymentVerificationTimer(TEN_SECONDS, navigate, paymentRequestId);
 
   React.useEffect(() => {
