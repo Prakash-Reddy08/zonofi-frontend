@@ -10,19 +10,16 @@ import {
   getPayentDetails,
   store,
   useCreatePaymentMutation,
-  useCreatePaymentWithOutTokenMutation,
-  useLazyGetUPIIdQuery,
 } from '@zonofi/store';
 import React from 'react';
 
 import {
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   Pressable,
 } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp, widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
@@ -137,7 +134,7 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingTop: hp('2%'),
   },
-  container: { flexDirection: 'row', justifyContent: 'space-between' },
+  container: { flexDirection: 'row', flex: 1,justifyContent: 'space-between',marginRight: wp(1) },
   svgContainer: {
     flexDirection: 'column',
     alignItems: 'center',

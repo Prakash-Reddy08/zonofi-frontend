@@ -73,7 +73,18 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           );
         })
       ) : isWeb() ? (
-        <UpiOptionsWeb upiId={upiIdResponse ? upiId : ''} />
+        <View style={{ flexDirection: 'row',justifyContent:'space-between' }}>
+          <UpiOptionsWeb upiId={upiIdResponse ? upiId : ''} />
+          <ItemUpiOptions
+          isSVG={true}
+          iconUri={SVGS.UpiIcon}
+          id={''}
+          name={'Others'}
+          onPress={() => {
+            setOpenForm(!openForm);
+          }}
+        />
+        </View> 
       ) : (
         <ItemUpiOptions
           isSVG={true}
