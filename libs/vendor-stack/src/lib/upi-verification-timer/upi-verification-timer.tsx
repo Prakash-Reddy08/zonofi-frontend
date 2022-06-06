@@ -16,7 +16,7 @@ export interface UpiVerificationTimerProps {
   paymentRequestId: string | null;
 }
 
-const TEN_SECONDS = 10000;
+const FIVE_SECONDS = 5000;
 
 export const UpiVerificationTimer: React.FC<UpiVerificationTimerProps> = ({
   navigate,
@@ -27,49 +27,18 @@ export const UpiVerificationTimer: React.FC<UpiVerificationTimerProps> = ({
     getPaymentRequest,
     onTimerComplete,
     timerCompleted,
-  } = usePaymentVerificationTimer(TEN_SECONDS, navigate, paymentRequestId);
-  // const [timerCompleted, setTimerCompleted] = React.useState(false);
-  // const [getPayment, paymentResponse] = useLazyGetPaymentQuery();
+  } = usePaymentVerificationTimer(FIVE_SECONDS, navigate, paymentRequestId);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
       getPaymentRequest();
-    }, TEN_SECONDS);
+    }, FIVE_SECONDS);
 
     return () => {
       clearInterval(timer);
     };
   }, [paymentResponse]);
 
-  // const onPaymentSuccess = (id: string, status: string) => {
-  //   switch (status) {
-  //     case PaymentRequestStatusEnum.SUCCESS:
-  //       navigate(PaymentRequestStatusEnum.SUCCESS);
-  //       break;
-  //     case PaymentRequestStatusEnum.PENDING:
-  //       if (timerCompleted) {
-  //         navigate(PaymentRequestStatusEnum.FAILED);
-  //       } else {
-  //         getPayment(id);
-  //       }
-  //       break;
-  //     default:
-  //       navigate(PaymentRequestStatusEnum.FAILED);
-  //       break;
-  //   }
-  // };
-
-  // const getPaymentRequest = () => {
-  //   if (paymentResponse.isSuccess && paymentResponse.data && paymentRequestId) {
-  //     onPaymentSuccess(paymentRequestId, paymentResponse.data.status);
-  //   } else if (paymentResponse.isError) {
-  //     navigate(PaymentRequestStatusEnum.FAILED);
-  //   } else {
-  //     if (paymentRequestId) {
-  //       getPayment(paymentRequestId);
-  //     }
-  //   }
-  // };
   return (
     <CountdownTimer
       duration={300}

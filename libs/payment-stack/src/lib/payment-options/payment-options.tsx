@@ -282,6 +282,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           heading={Strings.QR_CODE}
           description={Strings.QR_CODE_DESC}
           triggerNavigation={onQRCodeOptionPress}
+          isLoading={createPaymentWithoutTokenResponse.isLoading}
         />
         <ArrowOptionButton
           icon={

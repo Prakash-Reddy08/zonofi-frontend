@@ -15,7 +15,7 @@ export interface UpiQrCodeVerificationCountdownProps {
   paymentRequestId: string;
   navigate: (status: PaymentRequestStatusEnum) => void;
 }
-const TEN_SECONDS = 10000;
+const FIVE_SECONDS = 5000;
 
 export const UpiQrCodeVerificationCountdown: React.FC<
   UpiQrCodeVerificationCountdownProps
@@ -24,12 +24,12 @@ export const UpiQrCodeVerificationCountdown: React.FC<
     paymentResponse,
     getPaymentRequest,
     onTimerComplete,
-  } = usePaymentVerificationTimer(TEN_SECONDS, navigate, paymentRequestId);
+  } = usePaymentVerificationTimer(FIVE_SECONDS, navigate, paymentRequestId);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
       getPaymentRequest();
-    }, TEN_SECONDS);
+    }, FIVE_SECONDS);
 
     return () => {
       clearInterval(timer);

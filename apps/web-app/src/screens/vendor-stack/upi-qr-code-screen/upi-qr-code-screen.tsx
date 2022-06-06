@@ -56,13 +56,13 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
         {Strings.PLEASE_WAIT_PAYMENT_PROCESSING}
       </Text>
 
-      <img src={qrImage} height={hp(50)} width={wp(50)}/>
+      <img src={qrImage}/>
       <UpiQrCodeVerificationCountdown
         navigate={(status) => {
           switch (status) {
             case PaymentRequestStatusEnum.SUCCESS:
               navigate(
-                `${WEBROUTES.PAYMENT_SUCCESS_SCREEN}?${UrlParamKeys.ORDER_ID}=${paymentRequestId}`
+                `${WEBROUTES.PAYMENT_RESPONE_SCREEN}?${UrlParamKeys.ORDER_ID}=${paymentRequestId}`
               );
               break;
             case PaymentRequestStatusEnum.FAILED:
