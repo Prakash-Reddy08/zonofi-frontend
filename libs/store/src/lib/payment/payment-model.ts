@@ -39,6 +39,7 @@ export interface CreatePaymentResponseWeb {
   currencyCode: string;
   statusCode: number;
   responseStatus: string;
+  qrImage?: string;
 }
 
 export interface CreatePaymentRequest {
@@ -49,6 +50,7 @@ export interface CreatePaymentRequest {
   paymentProvider: string,
   generateQr : boolean
   env?: string;
+  virtualVpaId?:string;
 }
 
 export interface SellerDetails {
@@ -60,7 +62,6 @@ export interface BuyerDetails {
   name: string;
 }
 
-export type PaymentRootState = ReturnType<typeof store.getState>;
 
 export interface RequestPayload {
   orderId: string;
@@ -272,4 +273,19 @@ export interface PaymentTransaction {
   narration?: any;
   source: string;
   teamMemberId?: any;
+}
+
+export interface UPIIdResponse {
+  virtualVpaId: string;
+  vAccountId: string;
+  inviteId: string;
+  upi: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export type PaymentRootState = ReturnType<typeof store.getState>;
+
+export interface PaymentSlice {
+  qrImage?: string
 }

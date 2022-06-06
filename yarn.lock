@@ -4185,6 +4185,11 @@
   resolved "https://registry.yarnpkg.com/@types/prop-types/-/prop-types-15.7.4.tgz#fcf7205c25dff795ee79af1e30da2c9790808f11"
   integrity sha512-rZ5drC/jWjrArrS8BR6SIr4cWpW09RNTYt9AMZo3Jwwif+iacXAqgVjm0B0Bv/S1jhDXKHqRVNCbACkJ89RAnQ==
 
+"@types/pubnub@^4.29.7":
+  version "4.29.7"
+  resolved "https://registry.yarnpkg.com/@types/pubnub/-/pubnub-4.29.7.tgz#7e6813eb6749d894a82f4b89e5054725d453f4b3"
+  integrity sha512-zV2ObsMXeVXEk8TKClia12PZY5ZFrEXhTXf4xwuAZHjUYsixsh4KYWI8vfjIWPFuIc+oq0x8bp4WW+0SpNPSgA==
+
 "@types/q@^1.5.1":
   version "1.5.5"
   resolved "https://registry.yarnpkg.com/@types/q/-/q-1.5.5.tgz#75a2a8e7d8ab4b230414505d92335d1dcb53a6df"

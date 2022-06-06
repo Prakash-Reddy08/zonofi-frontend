@@ -15,4 +15,5 @@ export * from './utils/pubnub-service';
 export * from './assits/functions';
 export * from './assits/zcoins-provider';
 export * from './utils/navigation-service'
+export * from './hooks/usePaymentVerificationTimer'
 

@@ -26,6 +26,7 @@ import {
   OffersScreen,
   UpiVerificationTimerScreen,
   PaymentOptionsScreen,
+  UpiQRCodeScreen,
 } from '../../screens';
 import { getIsAuthenticated, store } from '@zonofi/store';
 
@@ -65,6 +66,10 @@ export const AppNavigator = () => {
           <Route
             path={WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}
             element={<UpiVerificationTimerScreen />}
+          />
+          <Route
+            path={WEBROUTES.UPI_QR_CODE_SCREEN}
+            element={<UpiQRCodeScreen />}
           />
           <Route
             path={WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN}

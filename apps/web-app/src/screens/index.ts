@@ -15,3 +15,4 @@ export * from './payment-stack/download-receipt-screen/download-receipt-screen';
 export * from './home-stack/offers-screen/offers-screen';
 export * from './vendor-stack/upi-verifcation-timer-screen/upi-verifcation-timer-screen'
 export * from './vendor-stack/payment-options-screen/payment-options-screen'
+export * from './vendor-stack/upi-qr-code-screen/upi-qr-code-screen'

@@ -7,12 +7,20 @@ import {
   IconList,
   LinearBackgroundWrapper,
 } from '@zonofi/design-system';
-import { formatTimeToDigitalString, Strings } from '@zonofi/helpers';
+import {
+  formatTimeToDigitalString,
+  PaymentRequestStatusEnum,
+  Strings,
+  UrlParamKeys,
+  WEBROUTES,
+} from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getPayentDetails, store } from '@zonofi/store';
+import { getPayentDetails, store, useLazyGetPaymentQuery } from '@zonofi/store';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { UpiVerificationTimer } from '@zonofi/vendor-stack';
 
 const infoList = [
   {
@@ -30,7 +38,11 @@ const infoList = [
 ];
 
 export const UpiVerificationTimerScreen: React.FC = () => {
-  const paymentDetails = getPayentDetails(store.getState())
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const paymentRequestId = searchParams.get(UrlParamKeys.PAYMENT_REQUEST_ID);
+  const paymentDetails = getPayentDetails(store.getState());
+  
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <View style={styles.container}>
@@ -38,26 +50,22 @@ export const UpiVerificationTimerScreen: React.FC = () => {
           {Strings.PAY_AMOUNT.replace('X', `${paymentDetails.amountToPay}`)}
         </Text>
         <View style={styles.centerAlign}>
-          <CountdownTimer
-            duration={300}
-            timerSize={210}
-            colors={[
-              colors.textLinearGradientColor.secondColor,
-              colors.textLinearGradientColor.firstColor,
-            ]}
-            direction={'vertical'}
-            offsets={[0.6, 0.8]}
-            strokeColor={colors.blackLinearGradient.secondcolor}
-            component={(time) => (
-              <>
-                <View style={styles.timerContainer}>
-                  <Text style={styles.time}>
-                    {formatTimeToDigitalString(time)}
-                  </Text>
-                </View>
-                <Text style={styles.expire}>{Strings.PAYMENT_EXPIRE_5}</Text>
-              </>
-            )}
+          <UpiVerificationTimer
+            navigate={(status) => {
+              switch (status) {
+                case PaymentRequestStatusEnum.SUCCESS:
+                  navigate(
+                    `${WEBROUTES.PAYMENT_SUCCESS_SCREEN}?${UrlParamKeys.ORDER_ID}=${paymentRequestId}`
+                  );
+                  break;
+                case PaymentRequestStatusEnum.FAILED:
+                  navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN);
+                  break;
+                default:
+                  break;
+              }
+            }}
+            paymentRequestId={paymentRequestId}
           />
           <Text style={styles.approve}>{Strings.APPROVE_REQUEST_TIMER}</Text>
           <IconList
@@ -111,21 +119,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     marginTop: hp(2),
     marginBottom: hp(2),
-  },
-  expire: {
-    fontSize: 8,
-    ...fontConfig.default.circularStdBold,
-    color: colors.zonoWhite.color,
-  },
-  time: {
-    fontSize: 46,
-    ...fontConfig.default.circularStdBold,
-    color: colors.zonoWhite.color,
-  },
-  timerContainer: {
-    flexDirection: 'column',
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   amount: {
     fontSize: 20,

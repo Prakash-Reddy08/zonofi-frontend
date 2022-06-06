@@ -50,5 +50,6 @@ export const WEBROUTES = {
   OFFERS: '/offers',
   DOWNLOAD_RECEIPT: '/download-receipt',
   UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
-  UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options'
+  UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
+  UPI_QR_CODE_SCREEN: '/scan-qr'
 };
