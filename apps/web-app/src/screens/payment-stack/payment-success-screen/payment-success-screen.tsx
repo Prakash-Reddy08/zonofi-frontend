@@ -10,6 +10,9 @@ import {
   VacationCard,
 } from '@zonofi/payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
+import { usePubNub } from 'pubnub-react';
+import { getUserData, store } from '@zonofi/store';
+import _ from 'lodash';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
 
@@ -43,6 +46,9 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
 
   const [pubNubResponse] = usePubNubService();
   const [rewards, setRewards] = useState({ coins: 0, cashback: 0 });
+  const pubnub = usePubNub();
+  const user = getUserData(store.getState());
+  const channel = `${user.id}_zonofi_alerts`;
 
   useEffect(() => {
     if (pubNubResponse && pubNubResponse?.data) {
@@ -56,8 +62,38 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
           ...rewards,
           cashback: pubNubResponse.data.amount,
         }));
+    } else {
+      fetchPubNubPayload();
     }
   }, [pubNubResponse]);
+
+  const fetchPubNubPayload = () => {
+    pubnub.fetchMessages(
+      {
+        channels: [channel],
+        count: 2,
+      },
+      (status, response) => {
+        response.channels[channel].map((item) => {
+          if (item.message.pn_gcm.android.data) {
+            if (
+              item.message.pn_gcm.android.data.entity === RewardEntity.COINS
+            ) {
+              setRewards((rewards) => ({
+                ...rewards,
+                coins: item.message.pn_gcm.android.data.data.amount,
+              }));
+            } else {
+              setRewards((rewards) => ({
+                ...rewards,
+                cashback: item.message.pn_gcm.android.data.data.amount,
+              }));
+            }
+          }
+        });
+      }
+    );
+  };
 
   return (
     <LinearBackgroundWrapper allowBack={false}>
