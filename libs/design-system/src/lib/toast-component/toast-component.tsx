@@ -9,28 +9,11 @@ import { fontConfig } from '../fonts/fonts';
 import { Snackbar } from '../snackbar/snackbar';
 
 /* eslint-disable-next-line */
-export interface ToastComponentProps {
-  // variant: ErrorVariants.DANGER | ErrorVariants.SUCCESS | ErrorVariants.WARNING;
-  // headerText: string;
-  // bodyText: string;
-  // trigger: boolean;
-  // dismiss: () => void;
-}
+export interface ToastComponentProps {}
 
-export const ToastComponent: React.FC<ToastComponentProps> = (
-  {
-    // bodyText,
-    // dismiss,
-    // headerText,
-    // trigger,
-    // variant,
-  }
-) => {
-  // const showToast = useAppSelector((state) => getToastVisibility(state));
+export const ToastComponent: React.FC<ToastComponentProps> = () => {
   const toast = useAppSelector((state) => getToast(state));
-  // const showToast = useSelector((state) => getToastVisibility(store.getState()))
   const dispatch = useDispatch();
-  console.log(toast, 'helo');
 
   const variantToColors = (variant: string) => {
     switch (variant) {
@@ -64,18 +47,8 @@ export const ToastComponent: React.FC<ToastComponentProps> = (
       trigger={toast.canDisplay}
       dismiss={() => {
         dispatch(hideToast());
-        console.log(toast.canDisplay, 'SHOW');
       }}
     >
-      {/* <View style={[styles.container, { padding: 20 }]}>
-        <View style={styles.leftContainer}>
-          <Text style={styles.headerText}>{headerText}</Text>
-          <Text style={styles.bodyText}>{bodyText}</Text>
-        </View>
-        <TouchableOpacity style={styles.rightContainer} onPress={dismiss}>
-          <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
-        </TouchableOpacity>
-      </View> */}
       <View style={[styles.container, { padding: 20 }]}>
         <View style={styles.leftContainer}>
           <Text style={styles.headerText}>{toast.message}</Text>
@@ -85,7 +58,6 @@ export const ToastComponent: React.FC<ToastComponentProps> = (
           style={styles.rightContainer}
           onPress={() => {
             dispatch(hideToast());
-            console.log(toast.canDisplay, 'SHOW');
           }}
         >
           <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
