@@ -82,7 +82,7 @@ export const UpiVerificationTimerScreen: React.FC = () => {
           />
         </View>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}}>
           <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
         </TouchableOpacity>
       </View>

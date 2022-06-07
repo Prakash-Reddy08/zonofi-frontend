@@ -86,7 +86,7 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
           ))}
         </View>
       </View>
-      <TouchableOpacity style={styles.cancelTouchable}>
+      <TouchableOpacity onPress={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}} style={styles.cancelTouchable}>
         <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
       </TouchableOpacity>
     </LinearBackgroundWrapper>
