@@ -13,6 +13,7 @@ import {
   useCreatePaymentWithOutTokenMutation,
   addQRImage,
   useLazyGetUPIIdQuery,
+  getPaymentState,
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -36,6 +37,8 @@ import {
   valueRequired,
   WEBROUTES,
   UrlParamKeys,
+  TxnStatus,
+  PaymentMode,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
@@ -69,8 +72,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [getUpiId, upiIdresponse] = useLazyGetUPIIdQuery();
   const dispatch = useDispatch();
-  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
-    useCreatePaymentWithOutTokenMutation();
+  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] = useCreatePaymentWithOutTokenMutation();
 
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
@@ -90,11 +92,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     orderAmount: string;
     txStatus: string;
   }
-  enum TxnStatus {
-    CANCELLED = 'CANCELLED',
-    SUCCESS = 'SUCCESS',
-    FAILED = 'FAILED',
-  }
+
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
@@ -102,8 +100,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     }
   }, [customerInviteData.seller?.workspaceId]);
 
-  //@ts-ignore
-  const paymentData = useSelector((state) => getPayentDetails(state));
+  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
 
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
@@ -175,10 +172,26 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
-        currencyCode: 'INR',
-        generateQr: false,
-        paymentProvider: '',
+        currencyCode: 'INR'
       });
+    }
+  };
+
+  const InitiatePayment = (mode : PaymentMode) => {
+    setAppPaymentState((appPaymentState) => ({
+      ...appPaymentState,
+      mode: mode,
+    }))
+    const data = getPaymentState(store.getState())?.paymentDetails;
+    if (customerInviteData?.seller?.workspaceId) {
+        createPaymentWithoutToken({
+          CreatePaymentRequest: {
+            sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+            inviteId: customerInviteData?.inviteId,
+            amountPaid: data?.amountToPay,
+            currencyCode: 'INR'
+          }
+        });
     }
   };
   useEffect(() => {
@@ -211,6 +224,10 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   }, [customerInviteData]);
 
   const onQRCodeOptionPress = () => {
+    setAppPaymentState((appPaymentState) => ({
+      ...appPaymentState,
+      mode: PaymentMode.UPI,
+    }))
     if (customerInviteData && customerInviteData.seller) {
       createPaymentWithoutToken({
         CreatePaymentRequest: {
@@ -220,25 +237,28 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           currencyCode: 'INR',
           generateQr: true,
           paymentProvider: 'CFAUTOCOLLECT',
-          virtualVpaId: 'cashme68dsabcd0wwassd@yesbankltd',
-        },
+          virtualVpaId: upiIdresponse?.data?.upi,
+        }
       });
     }
   };
 
   React.useEffect(() => {
-    if (
-      createPaymentWithoutTokenResponse.isSuccess &&
-      createPaymentWithoutTokenResponse.data.qrImage
-    ) {
-      dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
-      if (!_.isUndefined(navigate)) {
-        setTimeout(() => {
-          navigate(
-            `${WEBROUTES.UPI_QR_CODE_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentWithoutTokenResponse.data.paymentRequestId}`
-          );
-        }, 1000);
+    if (createPaymentWithoutTokenResponse.isSuccess && createPaymentWithoutTokenResponse.data) {
+      if(createPaymentWithoutTokenResponse.data.qrImage){
+        dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
+        if (!_.isUndefined(navigate)) {
+          setTimeout(() => {
+            navigate(
+              `${WEBROUTES.UPI_QR_CODE_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentWithoutTokenResponse.data.paymentRequestId}`
+            );
+          }, 100);
+        }
       }
+      if(createPaymentWithoutTokenResponse?.data?.paymentLink){
+        window.location.href = createPaymentWithoutTokenResponse.data.paymentLink
+      }
+     
     }
   }, [createPaymentWithoutTokenResponse]);
 
@@ -267,7 +287,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           <UpiOptions
             data={upiData}
             onPress={(id) => {
-              _startCheckOut('UPI', id);
+              _startCheckOut(PaymentMode.UPI, id);
             }}
             upiId={upiIdresponse?.data?.upi}
             upiIdResponse={upiIdresponse.isSuccess}
@@ -282,7 +302,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           heading={Strings.QR_CODE}
           description={Strings.QR_CODE_DESC}
           triggerNavigation={onQRCodeOptionPress}
-          isLoading={createPaymentWithoutTokenResponse.isLoading}
+          isLoading={createPaymentWithoutTokenResponse.isLoading && appPaymentState.mode === PaymentMode.UPI}
         />
         <ArrowOptionButton
           icon={
@@ -290,7 +310,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           }
           heading={Strings.CARDS}
           description={Strings.CARDS_DESC}
-          triggerNavigation={() => void {}}
+          triggerNavigation={() => {
+            InitiatePayment(PaymentMode.CARD);
+          }}
+          isLoading={createPaymentWithoutTokenResponse.isLoading && appPaymentState.mode === PaymentMode.CARD}
+
         />
         <ArrowOptionButton
           icon={
@@ -298,7 +322,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           }
           heading={Strings.NET_BANKING}
           description={Strings.NET_BANKING_DESC}
-          triggerNavigation={() => void {}}
+          triggerNavigation={() => {
+            InitiatePayment(PaymentMode.NET_BANKING);
+          }}
+          isLoading={createPaymentWithoutTokenResponse.isLoading && appPaymentState.mode === PaymentMode.NET_BANKING}
+
         />
       </View>
       <LoadingComponent

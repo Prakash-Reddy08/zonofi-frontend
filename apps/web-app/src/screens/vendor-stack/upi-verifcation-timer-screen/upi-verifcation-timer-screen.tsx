@@ -55,7 +55,7 @@ export const UpiVerificationTimerScreen: React.FC = () => {
               switch (status) {
                 case PaymentRequestStatusEnum.SUCCESS:
                   navigate(
-                    `${WEBROUTES.PAYMENT_SUCCESS_SCREEN}?${UrlParamKeys.ORDER_ID}=${paymentRequestId}`
+                    `${WEBROUTES.PAYMENT_RESPONE_SCREEN}?${UrlParamKeys.ORDER_ID}=${paymentRequestId}`
                   );
                   break;
                 case PaymentRequestStatusEnum.FAILED:
@@ -82,7 +82,7 @@ export const UpiVerificationTimerScreen: React.FC = () => {
           />
         </View>
 
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}}>
           <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
         </TouchableOpacity>
       </View>

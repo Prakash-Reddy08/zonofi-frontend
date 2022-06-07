@@ -1,11 +1,18 @@
 import { UPI } from '@zonofi/payment-stack';
 import _ from 'lodash';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ItemUpiOptions } from '@zonofi/vendor-stack';
 import { UpiOptionsWeb } from '../upi-options-web/upi-options-web';
-import { isWeb, Strings, UPIValidate, valueRequired } from '@zonofi/helpers';
+import {
+  isWeb,
+  Strings,
+  UPIValidate,
+  UrlParamKeys,
+  valueRequired,
+  WEBROUTES,
+} from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -19,6 +26,16 @@ import {
   SvgAsset,
   SVGS,
 } from '@zonofi/design-system';
+import {
+  getCustomerInvite,
+  getPayentDetails,
+  store,
+  useCreateCFOrderMutation,
+  useCreatePaymentMutation,
+  useCreatePaymentWithOutTokenMutation,
+} from '@zonofi/store';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {
@@ -35,6 +52,52 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   onPress,
 }) => {
   const [openForm, setOpenForm] = React.useState(false);
+  const customerInviteData = getCustomerInvite(store.getState());
+  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
+
+  const [createPayment,createPaymentResponse] = useCreatePaymentWithOutTokenMutation();
+  const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();
+  const [upiID, setUPIID] = useState('');
+  const navigate = useNavigate();
+
+  const InitiatePayment = () => {
+    if (customerInviteData && customerInviteData?.buyer) {
+      createPayment({
+        CreatePaymentRequest: {
+          sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+          inviteId: customerInviteData?.inviteId,
+          amountPaid: paymentData?.amountToPay,
+          currencyCode: 'INR',
+        },
+      });
+    }
+  };
+
+  useEffect(() => {
+    if (
+      createPaymentResponse?.isSuccess &&
+      createPaymentResponse?.data &&
+      createPaymentResponse?.data?.orderToken
+    ) {
+      createCFOrder({
+        order_token: createPaymentResponse?.data?.orderToken!,
+        payment_method: {
+          upi: {
+            channel: 'collect',
+            upi_id: upiID,
+          },
+        },
+      });
+    }
+  }, [createPaymentResponse]);
+
+  useEffect(() => {
+    if (createCFOrderResponse.isSuccess && createCFOrderResponse?.data) {
+      navigate(
+        `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse?.data?.paymentRequestId}`
+      );
+    }
+  }, [createCFOrderResponse]);
   return (
     <React.Fragment>
       {!_.isEmpty(data[0]) ? (
@@ -73,18 +136,18 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           );
         })
       ) : isWeb() ? (
-        <View style={{ flexDirection: 'row',justifyContent:'space-between' }}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           <UpiOptionsWeb upiId={upiIdResponse ? upiId : ''} />
           <ItemUpiOptions
-          isSVG={true}
-          iconUri={SVGS.UpiIcon}
-          id={''}
-          name={'Others'}
-          onPress={() => {
-            setOpenForm(!openForm);
-          }}
-        />
-        </View> 
+            isSVG={true}
+            iconUri={SVGS.UpiIcon}
+            id={''}
+            name={'Others'}
+            onPress={() => {
+              setOpenForm(!openForm);
+            }}
+          />
+        </View>
       ) : (
         <ItemUpiOptions
           isSVG={true}
@@ -107,12 +170,15 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
             outlineColor={colors.darkGreyBorderColor.color}
             validationRules={[valueRequired, UPIValidate]}
             placeholder={Strings.UPI_PLACE_HOLDER}
+            onChangeText={(value) => {
+              setUPIID(value);
+            }}
             labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
           />
           <Button
             variant={ButtonVariants.gradient_filled_action}
             text={Strings.PAY_WITH_UPI}
-            onPress={() => void {}}
+            onPress={InitiatePayment}
             gradientColors={[
               colors.teritiaryButtonBackgroundColor.firstcolor,
               colors.teritiaryButtonBackgroundColor.secondcolor,

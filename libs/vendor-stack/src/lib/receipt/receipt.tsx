@@ -27,7 +27,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import React, { useEffect, useState } from 'react';
-import { Clipboard } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -85,7 +85,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
   const getPaymentDetails = () => {
     const paymentMode = paymentDetails?.paymentMode;
     let paymentDetailsResponse = '';
-    switch (paymentMode) {
+    switch (paymentMode?.toLocaleLowerCase()) {
       case PaymentMode.credit_card:
         const cardDetails =
           paymentDetails?.paymentResponse.data?.payment?.payment_method.card;
@@ -100,7 +100,8 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
       case PaymentMode.upi:
         const upiDetails =
           paymentDetails?.paymentResponse.data?.payment?.payment_method.upi;
-        paymentDetailsResponse = `UPI - ${upiDetails?.upi_id}`;
+          //@ts-ignore
+        paymentDetailsResponse = `UPI - ${upiDetails?.upi_id || paymentDetails?.paymentResponse?.remitterVpa}`;
         break;
       default:
         const walletDetails =
@@ -120,7 +121,6 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
             ? paymentDetails?.paymentTransaction?.paymentRefCode
             : ''
         )
-         //TODO: NEED to REMOVE
       : Clipboard.setString(
           paymentDetails?.paymentTransaction?.paymentRefCode
             ? paymentDetails?.paymentTransaction?.paymentRefCode
@@ -142,7 +142,6 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
             ? paymentDetails?.paymentTransaction?.bankReference
             : ''
         )
-        //TODO: NEED to REMOVE
       : Clipboard.setString(
           paymentDetails?.paymentTransaction?.bankReference
             ? paymentDetails?.paymentTransaction?.bankReference

@@ -42,13 +42,37 @@ export interface CreatePaymentResponseWeb {
   qrImage?: string;
 }
 
+export interface CreateCFOrderRequest {
+  order_token: string
+  payment_method: Method
+}
+
+export interface Method {
+  upi: Upi
+}
+
+export interface CreateCFOrderResponse {
+  payment_method: string
+  channel: string
+  action: string
+  data: Data
+  cf_payment_id: number
+}
+
+export interface Data {
+  url: any
+  payload: any
+  content_type: any
+  method: any
+}
+
 export interface CreatePaymentRequest {
   sellerWorkspaceId?: string;
   inviteId?: string;
   amountPaid: number;
   currencyCode: string;
-  paymentProvider: string,
-  generateQr : boolean
+  paymentProvider?: string,
+  generateQr? : boolean
   env?: string;
   virtualVpaId?:string;
 }
