@@ -13,6 +13,7 @@ import {
   getCustomerInvite,
   store,
   updateBuyerWorkSpaceId,
+  showToast,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -88,11 +89,18 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             userData.data.alertMessage ===
             'The OTP you have entered is incorrect, Please try again.'
           ) {
-            setError(ErrorVariants.WARNING);
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: variantToContent(ErrorVariants.WARNING).bodyText,
+                responseStatus: variantToContent(ErrorVariants.WARNING)
+                  .headerText,
+                type: ErrorVariants.WARNING,
+              })
+            );
             if (userData.data.attemptsLeft) {
               setOtpAttempts(userData.data.attemptsLeft);
             }
-            setOpenToast(true);
           }
         } else {
           isWeb() &&
@@ -113,9 +121,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               navigateToOtpLockScreen();
             }
           }
-
-          setOpenToast(true);
-          setError(ErrorVariants.DANGER);
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: variantToContent(ErrorVariants.DANGER).bodyText,
+              responseStatus: variantToContent(ErrorVariants.DANGER).headerText,
+              type: ErrorVariants.DANGER,
+            })
+          );
         }
 
         setIsValid(false);
@@ -134,8 +147,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [code]);
 
   const resendOTPInput = () => {
-    setError(ErrorVariants.SUCCESS);
-    setOpenToast(true);
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: variantToContent(ErrorVariants.SUCCESS).bodyText,
+        responseStatus: variantToContent(ErrorVariants.SUCCESS).headerText,
+        type: ErrorVariants.SUCCESS,
+      })
+    );
     sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: true });
     setCode('');
   };
@@ -313,17 +332,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           }}
         />
       </View>
-      {
-        <ToastComponent
-          bodyText={variantToContent(error).bodyText}
-          headerText={variantToContent(error).headerText}
-          dismiss={() => {
-            setOpenToast(false);
-          }}
-          trigger={openToast}
-          variant={error}
-        />
-      }
     </View>
   );
 };

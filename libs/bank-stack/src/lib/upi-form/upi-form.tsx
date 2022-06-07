@@ -15,6 +15,7 @@ import {
 import {
   BankAccount,
   getCustomerInvite,
+  showToast,
   store,
   useCreateUPIAccountMutation,
   useLazyGetUPIAccountsQuery,
@@ -27,6 +28,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface UpiFormProps {
@@ -49,6 +51,7 @@ export const UpiForm: React.FC<UpiFormProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [openToast, setOpenToast] = useState(false);
   const [errorType, setErrorType] = useState(ErrorVariants.DANGER);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (
@@ -76,9 +79,15 @@ export const UpiForm: React.FC<UpiFormProps> = ({
 
   useEffect(() => {
     if (createUPIAccountResponse.isError && createUPIAccountResponse.error) {
-      setOpenToast(true);
-      //@ts-ignore
-      setErrorMsg(createUPIAccountResponse?.error?.data?.message);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createUPIAccountResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
       setIsProcessing(false);
     } else if (
       createUPIAccountResponse?.isSuccess &&
@@ -102,67 +111,60 @@ export const UpiForm: React.FC<UpiFormProps> = ({
       });
     } else {
       //wil display in Toast
-      setErrorType(ErrorVariants.WARNING);
-      setErrorMsg('UPI Account Number Must Be Valid');
-      setOpenToast(true);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: 'UPI Account Number Must Be Valid',
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
+      // setErrorType(ErrorVariants.WARNING);
+      // setErrorMsg('UPI Account Number Must Be Valid');
+      // setOpenToast(true);
     }
   };
 
   return (
-    <>
-      <View style={styles.formContainer}>
-        <View>
-          <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
-          <FloatingLabelInput
-            mode={'flat'}
-            label={Strings.ENTER_YOUR_UPI}
-            initialValue={upiDetails ? upiDetails.upiId : ''}
-            outlineColor={colors.darkGreyBorderColor.color}
-            validationRules={[valueRequired, UPIValidate]}
-            placeholder={Strings.UPI_PLACE_HOLDER}
-            labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-            onChangeText={(value) => {
-              setUpiID(value);
-            }}
-            onValidate={(isValid) => {
-              setIsValidUpiID(isValid);
-            }}
-            disabled={upiDetails ? true : false}
-          />
-        </View>
-        <View>
-          <Button
-            variant={ButtonVariants.gradient_filled_action}
-            text={Strings.PROCEED_ADD_BANK_BUTOON}
-            onPress={() =>
-              !upiDetails && isValidUpiID && handleUPIAccountClick()
-            }
-            gradientColors={
-              !isValidUpiID
-                ? [
-                    colors.blackLinearGradient.firstcolor,
-                    colors.blackLinearGradient.secondcolor,
-                  ]
-                : [
-                    colors.teritiaryButtonBackgroundColor.firstcolor,
-                    colors.teritiaryButtonBackgroundColor.secondcolor,
-                  ]
-            }
-          />
-        </View>
-      </View>
-      {
-        <ToastComponent
-          variant={errorType}
-          dismiss={() => {
-            setOpenToast(false);
+    <View style={styles.formContainer}>
+      <View>
+        <Text style={styles.headingStyle}>{Strings.ENTER_YOUR_UPI}</Text>
+        <FloatingLabelInput
+          mode={'flat'}
+          label={Strings.ENTER_YOUR_UPI}
+          initialValue={upiDetails ? upiDetails.upiId : ''}
+          outlineColor={colors.darkGreyBorderColor.color}
+          validationRules={[valueRequired, UPIValidate]}
+          placeholder={Strings.UPI_PLACE_HOLDER}
+          labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+          onChangeText={(value) => {
+            setUpiID(value);
           }}
-          bodyText={errorMsg}
-          headerText={'Error'}
-          trigger={openToast}
+          onValidate={(isValid) => {
+            setIsValidUpiID(isValid);
+          }}
+          disabled={upiDetails ? true : false}
         />
-      }
-    </>
+      </View>
+      <View>
+        <Button
+          variant={ButtonVariants.gradient_filled_action}
+          text={Strings.PROCEED_ADD_BANK_BUTOON}
+          onPress={() => !upiDetails && isValidUpiID && handleUPIAccountClick()}
+          gradientColors={
+            !isValidUpiID
+              ? [
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
+              : [
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
+          }
+        />
+      </View>
+    </View>
   );
 };
 

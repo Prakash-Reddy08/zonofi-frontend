@@ -26,7 +26,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   }, delay + 2000);
   
   return (
-    <View style={styles.toastPostionContainer}>
+    <View style={[styles.toastPostionContainer,{marginHorizontal: 20}]}>
       <AppearAnimatedComponent delay={delay} trigger={trigger}>
         <LinearGradient
           style={{

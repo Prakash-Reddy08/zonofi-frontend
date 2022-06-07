@@ -29,6 +29,7 @@ import {
   workspaceDetails,
   getCustomerInvite,
   Toast,
+  showToast,
 } from '@zonofi/store';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -38,10 +39,10 @@ import {
 } from 'react-native-responsive-screen';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface ProfileFormProps {
-  setToast: (toast: Toast) => void;
 }
 
 const MASK_PATTERN_PHN = '9999999999';
@@ -56,7 +57,7 @@ enum InputFormKeys {
   COMPANY_NAME = 'company-name',
 }
 
-export const ProfileForm: React.FC<ProfileFormProps> = ({ setToast }) => {
+export const ProfileForm: React.FC<ProfileFormProps> = () => {
   const userData = getUserData(store.getState());
   const [getUser, getUserResponse] = useGetUserMutation();
   const customerInvite = getCustomerInvite(store.getState());
@@ -85,6 +86,7 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ setToast }) => {
     updateWorkspaceDetails,
     updateWorkspaceDetailsResponse,
   ] = useUpdateWorkspaceDetailsMutation();
+  const dispatch = useDispatch()
 
   useEffect(() => {
     if (
@@ -163,22 +165,22 @@ export const ProfileForm: React.FC<ProfileFormProps> = ({ setToast }) => {
       getUser(userData?.id);
       getWorkSpaceDetails(userData?.id);
 
-      setToast({
-        message: Strings.PROFILE_UPDATE_SUCESS_MSG,
-        type: ErrorVariants.SUCCESS,
-        canDisplay: true,
-        responseStatus: Strings.UPDATED.toLocaleUpperCase(),
-      });
-    } else if (
-      updateUserResponse?.isError ||
-      updateWorkspaceDetailsResponse?.isError
-    ) {
-      setToast({
+      dispatch(showToast({
         message: Strings.SOMETHING_WENT_ERROR,
         type: ErrorVariants.DANGER,
         canDisplay: true,
         responseStatus: Strings.UPDATED.toLocaleUpperCase(),
-      });
+      }))
+    } else if (
+      updateUserResponse?.isError ||
+      updateWorkspaceDetailsResponse?.isError
+    ) {
+      dispatch(showToast({
+        message: Strings.SOMETHING_WENT_ERROR,
+        type: ErrorVariants.DANGER,
+        canDisplay: true,
+        responseStatus: Strings.UPDATED.toLocaleUpperCase(),
+      }))
     }
   }, [updateUserResponse, updateWorkspaceDetailsResponse]);
 

@@ -1,3 +1,4 @@
+import { store } from '@zonofi/store';
 import { InputKeyboardType } from './enum';
 import { ValidationRule } from './function-types';
 
@@ -40,3 +41,5 @@ export interface Inputs {
   autoCapitalized?:boolean
   pasteDisabled?:boolean
 }
+
+export type RootState = ReturnType<typeof store.getState>;
