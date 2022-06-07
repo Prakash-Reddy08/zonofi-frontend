@@ -26,8 +26,7 @@ export const UpiVerificationTimer: React.FC<UpiVerificationTimerProps> = ({
     paymentResponse,
     getPaymentRequest,
     onTimerComplete,
-    timerCompleted,
-  } = usePaymentVerificationTimer(FIVE_SECONDS, navigate, paymentRequestId);
+  } = usePaymentVerificationTimer(navigate, paymentRequestId);
 
   React.useEffect(() => {
     const timer = setInterval(() => {

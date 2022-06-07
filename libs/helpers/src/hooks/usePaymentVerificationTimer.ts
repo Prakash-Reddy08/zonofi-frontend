@@ -3,7 +3,6 @@ import React from 'react';
 import { PaymentRequestStatusEnum } from '../types/enum';
 
 export const usePaymentVerificationTimer = (
-  time: number,
   navigate: (status: PaymentRequestStatusEnum) => void,
   paymentRequestId: string | null
 ) => {
@@ -46,7 +45,6 @@ export const usePaymentVerificationTimer = (
 
   return {
     getPaymentRequest,
-    timerCompleted,
     onTimerComplete,
     paymentResponse
   };
