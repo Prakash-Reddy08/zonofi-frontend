@@ -23,6 +23,7 @@ import {
 } from '@zonofi/store';
 import { Button } from '@zonofi/design-system';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export enum CardVariant {
@@ -169,10 +170,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const handleUpdatePaymentAndNavigate = () => {
     let amountToPay = partyAccountData?.data?.overDueAmount;
     if (
-      amountToPay &&
-      amountToPay <= 0 &&
-      partyAccountData?.data?.outStandingBalance &&
-      partyAccountData?.data?.outStandingBalance > 0
+     !_.isUndefined(amountToPay) && !amountToPay &&
+     !_.isUndefined(partyAccountData?.data?.outStandingBalance) &&
+      partyAccountData?.data?.outStandingBalance 
     ) {
       amountToPay = partyAccountData?.data?.outStandingBalance;
     } 
