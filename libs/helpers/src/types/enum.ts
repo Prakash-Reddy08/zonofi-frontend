@@ -57,9 +57,14 @@ export enum UrlParamKeys {
   ORDER_ID = 'order_id'
 }
 
-export enum PaymentMode{
+export enum PaymentMode {
   UPI = 'UPI',
   NET_BANKING = 'NB',
   CARD = 'CC',
   OTHERS = 'OTHERS'
+}
+
+export enum PaymentProvider {
+  CASHFREE = 'CF',
+  CFAUTOCOLLECT = 'CFAUTOCOLLECT',
 }

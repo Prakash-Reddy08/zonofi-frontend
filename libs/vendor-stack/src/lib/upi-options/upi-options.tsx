@@ -6,7 +6,9 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ItemUpiOptions } from '@zonofi/vendor-stack';
 import { UpiOptionsWeb } from '../upi-options-web/upi-options-web';
 import {
+  ErrorVariants,
   isWeb,
+  PaymentProvider,
   Strings,
   UPIValidate,
   UrlParamKeys,
@@ -29,12 +31,13 @@ import {
 import {
   getCustomerInvite,
   getPayentDetails,
+  showToast,
   store,
   useCreateCFOrderMutation,
   useCreatePaymentMutation,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
@@ -59,6 +62,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();
   const [upiID, setUPIID] = useState('');
   const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   const InitiatePayment = () => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -68,6 +72,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           inviteId: customerInviteData?.inviteId,
           amountPaid: paymentData?.amountToPay,
           currencyCode: 'INR',
+          paymentProvider : PaymentProvider.CASHFREE
         },
       });
     }
@@ -89,6 +94,17 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         },
       });
     }
+    else if (createPaymentResponse.isError && createPaymentResponse?.error)
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createPaymentResponse?.error?.data?.message,
+          responseStatus: "Error",
+          type: ErrorVariants.DANGER,
+        })
+      );
+
   }, [createPaymentResponse]);
 
   useEffect(() => {
@@ -97,6 +113,16 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse?.data?.paymentRequestId}`
       );
     }
+    else if (createCFOrderResponse.isError && createCFOrderResponse?.error)
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createCFOrderResponse?.error?.data?.message,
+          responseStatus: "Error",
+          type: ErrorVariants.DANGER,
+        })
+      );
   }, [createCFOrderResponse]);
   return (
     <React.Fragment>

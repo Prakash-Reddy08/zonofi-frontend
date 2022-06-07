@@ -1,5 +1,7 @@
 import { colors, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import {
+  ErrorVariants,
+  PaymentProvider,
   Strings,
   TransactionStatus,
   UrlParamKeys,
@@ -8,33 +10,32 @@ import {
 import {
   getCustomerInvite,
   getPayentDetails,
+  showToast,
   store,
   useCreatePaymentMutation,
 } from '@zonofi/store';
 import React from 'react';
 
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import {
-  View,
-  Text,
-  StyleSheet,
-  Pressable,
-} from 'react-native';
-import { heightPercentageToDP as hp, widthPercentageToDP as wp} from 'react-native-responsive-screen';
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 
 /* eslint-disable-next-line */
 export interface UpiOptionsWebProps {
-  upiId: string | undefined
+  upiId: string | undefined;
 }
 
-export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({upiId}) => {
+export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const [intentUrl, setIntentUrl] = React.useState('');
   const customerInviteData = getCustomerInvite(store.getState());
   const paymentData = getPayentDetails(store.getState());
   const navigate = useNavigate();
-
- 
+  const dispatch = useDispatch();
 
   const upiSvgList = [
     {
@@ -65,31 +66,32 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({upiId}) => {
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
-        generateQr: false,
-        paymentProvider: 'CFAUTOCOLLECT',
+        paymentProvider: PaymentProvider.CFAUTOCOLLECT,
       });
     }
   };
 
-
-  
-
   React.useEffect(() => {
-    if (createPaymentResponse) {
-      if (createPaymentResponse.isSuccess) {
-        if (
-          createPaymentResponse.data.responseStatus ===
-          TransactionStatus.SUCCESS
-        ) {
-          setTimeout(() => {
-            navigate(
-              `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse.data.order.id}`
-            );
-          }, 500);
-          window.location.href = intentUrl;
-        }
-      }
+    if (createPaymentResponse?.isSuccess &&
+      createPaymentResponse?.data?.responseStatus === TransactionStatus.SUCCESS) {
+      setTimeout(() => {
+        navigate(
+          `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse.data.order.id}`
+        );
+      }, 500);
+      window.location.href = intentUrl;
     }
+    else if (createPaymentResponse.isError && createPaymentResponse?.error)
+    dispatch(
+      showToast({
+        canDisplay: true,
+        //@ts-ignore
+        message: createPaymentResponse?.error?.data?.message,
+        responseStatus: 'Error',
+        type: ErrorVariants.DANGER,
+      })
+    );
+
   }, [createPaymentResponse]);
 
   return (
@@ -99,15 +101,11 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({upiId}) => {
           <Pressable
             key={Math.random() * index * 100}
             onPress={() => {
-                onOptionsPress(
-                  value.intentUrl
-                    .replace(
-                      'UPI',
-                      upiId ||
-                        'cashme68dsabcd0wwassd@yesbankltd'
-                    )
-                    .replace('AMOUNT', paymentData?.amountToPay.toString())
-                );
+              onOptionsPress(
+                value.intentUrl
+                  .replace('UPI', upiId || 'cashme68dsabcd0wwassd@yesbankltd')
+                  .replace('AMOUNT', paymentData?.amountToPay.toString())
+              );
             }}
             style={({ pressed }) => [
               {
@@ -134,7 +132,12 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingTop: hp('2%'),
   },
-  container: { flexDirection: 'row', flex: 1,justifyContent: 'space-between',marginRight: wp(1) },
+  container: {
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'space-between',
+    marginRight: wp(1),
+  },
   svgContainer: {
     flexDirection: 'column',
     alignItems: 'center',
