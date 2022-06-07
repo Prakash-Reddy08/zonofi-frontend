@@ -24,7 +24,7 @@ export const UpiQrCodeVerificationCountdown: React.FC<
     paymentResponse,
     getPaymentRequest,
     onTimerComplete,
-  } = usePaymentVerificationTimer(FIVE_SECONDS, navigate, paymentRequestId);
+  } = usePaymentVerificationTimer(navigate, paymentRequestId);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
