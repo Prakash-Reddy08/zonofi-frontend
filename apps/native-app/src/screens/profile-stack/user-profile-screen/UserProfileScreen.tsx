@@ -10,32 +10,11 @@ export const UserProfileScreen: React.FC<
   ProfileStackNavProps<'UserProfileScreen'>
 > = ({ navigation }) => {
   
-  const [toast, setToast] = useState<Toast>({
-    message: '',
-    type: ErrorVariants.SUCCESS,
-    canDisplay: false,
-    responseStatus: '',
-  });
-
   return (
     <LinearBackgroundWrapper>
       <ScrollView>
-        <ProfileForm setToast={setToast} />
+        <ProfileForm  />
       </ScrollView>
-      {
-        <ToastComponent
-          bodyText={toast?.message}
-          headerText={toast.responseStatus}
-          dismiss={() => {
-            setToast((toast) => ({
-              ...toast,
-              canDisplay: false,
-            }));
-          }}
-          trigger={toast.canDisplay}
-          variant={toast.type}
-        />
-      }
     </LinearBackgroundWrapper>
   );
 };

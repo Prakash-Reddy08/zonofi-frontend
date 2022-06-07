@@ -14,19 +14,18 @@ import {
   store,
   useCreatePaymentWithOutTokenMutation,
   getPayentDetails,
+  showToast,
 } from '@zonofi/store';
 
 import { ShimmerPlaceHolder } from '@zonofi/design-system';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 export interface PayNowButtonProps {
   amountToPay?: number;
   sellerName?: string;
   triggerNavigation: () => void;
-  setPaymentError: (Error: Toast) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
   triggerNavigation,
-  setPaymentError,
 }) => {
   const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
@@ -34,6 +33,8 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   const paymentData = useSelector((state) =>
     getPayentDetails(store.getState())
   );
+
+  const dispatch = useDispatch()
 
   const InitiatePayment = () => {
     const data = getPaymentState(store.getState())?.paymentDetails;
@@ -63,12 +64,12 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
     errorType: ErrorVariants,
     responseStatus: string
   ) => {
-    setPaymentError({
+    dispatch(showToast({
       message: errorMsg,
       type: errorType,
       canDisplay: true,
       responseStatus: responseStatus,
-    });
+    }))
   };
   useEffect(() => {
     if (createPaymentResponse?.isSuccess && createPaymentResponse?.data) {

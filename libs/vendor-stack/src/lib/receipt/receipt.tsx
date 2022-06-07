@@ -19,6 +19,7 @@ import {
   downloadRecieptOnWeb,
   getCustomerInvite,
   GetPaymentResponse,
+  showToast,
   store,
   Toast,
   useLazyGetBankAccountsQuery,
@@ -33,21 +34,21 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
-  setToast: (toast: Toast) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
+export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
-
+  const dispatch = useDispatch()
   const [getSellerBankAccount, sellerBankAccountResponse] =
     useLazyGetBankAccountsQuery();
 
@@ -77,7 +78,6 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse?.data) {
-      console.warn(getPaymentResponse?.data);
       setPaymentDetails(getPaymentResponse?.data);
     }
   }, [getPaymentResponse]);
@@ -127,12 +127,12 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             : ''
         );
 
-    setToast({
-      message: Strings.PAYMENT_ID_COPIED_TEXT,
-      type: ErrorVariants.SUCCESS,
-      canDisplay: true,
-      responseStatus: Strings.COPIED,
-    });
+        dispatch(showToast({
+          message: Strings.PAYMENT_ID_COPIED_TEXT,
+          type: ErrorVariants.SUCCESS,
+          canDisplay: true,
+          responseStatus: Strings.COPIED,
+        }))
   };
 
   const handleTransIDCopy = () => {
@@ -149,12 +149,12 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             : ''
         );
 
-    setToast({
+    dispatch(showToast({
       message: Strings.TRANSACTION_ID_COPIED_TEXT,
       type: ErrorVariants.SUCCESS,
       canDisplay: true,
       responseStatus: Strings.COPIED,
-    });
+    }))
   };
 
   return (
