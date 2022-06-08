@@ -13,7 +13,7 @@ import {
   Toast,
   store,
   useCreatePaymentWithOutTokenMutation,
-  getPayentDetails,
+  getPaymentDetails,
   showToast,
 } from '@zonofi/store';
 
@@ -31,7 +31,7 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
     useCreatePaymentWithOutTokenMutation();
   const customerInvite = getCustomerInvite(store.getState());
   const paymentData = useSelector((state) =>
-    getPayentDetails(store.getState())
+    getPaymentDetails(store.getState())
   );
 
   const dispatch = useDispatch()

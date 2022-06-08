@@ -23,7 +23,7 @@ import {
 } from '@zonofi/helpers';
 import {
   getCustomerInvite,
-  getPayentDetails,
+  getPaymentDetails,
   getQRCodeBase64,
   store,
   useCreatePaymentMutation,

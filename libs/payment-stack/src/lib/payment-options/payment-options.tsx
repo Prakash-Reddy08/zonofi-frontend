@@ -3,17 +3,17 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   useCreatePaymentMutation,
-  useLazyGetPaymentQuery,
   getCustomerInvite,
   store,
-  getPayentDetails,
+  getPaymentDetails,
   useCreatePaymentWithOutTokenMutation,
   addQRImage,
   useLazyGetUPIIdQuery,
   getPaymentState,
+  showToast,
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -39,6 +39,8 @@ import {
   UrlParamKeys,
   TxnStatus,
   PaymentMode,
+  PaymentProvider,
+  ErrorVariants,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
@@ -68,11 +70,16 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [getWorkSpaceData, workSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getWorkSpaceData,
+    workSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
   const [getUpiId, upiIdresponse] = useLazyGetUPIIdQuery();
   const dispatch = useDispatch();
-  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] = useCreatePaymentWithOutTokenMutation();
+  const [
+    createPaymentWithoutToken,
+    createPaymentWithoutTokenResponse,
+  ] = useCreatePaymentWithOutTokenMutation();
 
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
@@ -93,14 +100,15 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     txStatus: string;
   }
 
-
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getWorkSpaceData(customerInviteData.seller.workspaceId);
     }
   }, [customerInviteData.seller?.workspaceId]);
 
-  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
+  const paymentData = useSelector((state) =>
+    getPaymentDetails(store.getState())
+  );
 
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
@@ -172,26 +180,28 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
-        currencyCode: 'INR'
+        currencyCode: 'INR',
+        paymentProvider: PaymentProvider.CASHFREE,
       });
     }
   };
 
-  const InitiatePayment = (mode : PaymentMode) => {
+  const InitiatePayment = (mode: PaymentMode) => {
     setAppPaymentState((appPaymentState) => ({
       ...appPaymentState,
       mode: mode,
-    }))
+    }));
     const data = getPaymentState(store.getState())?.paymentDetails;
     if (customerInviteData?.seller?.workspaceId) {
-        createPaymentWithoutToken({
-          CreatePaymentRequest: {
-            sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
-            inviteId: customerInviteData?.inviteId,
-            amountPaid: data?.amountToPay,
-            currencyCode: 'INR'
-          }
-        });
+      createPaymentWithoutToken({
+        CreatePaymentRequest: {
+          sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+          inviteId: customerInviteData?.inviteId,
+          amountPaid: data?.amountToPay,
+          currencyCode: 'INR',
+          paymentProvider : PaymentProvider.CASHFREE
+        },
+      });
     }
   };
   useEffect(() => {
@@ -227,7 +237,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     setAppPaymentState((appPaymentState) => ({
       ...appPaymentState,
       mode: PaymentMode.UPI,
-    }))
+    }));
     if (customerInviteData && customerInviteData.seller) {
       createPaymentWithoutToken({
         CreatePaymentRequest: {
@@ -236,16 +246,16 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           amountPaid: paymentData?.amountToPay,
           currencyCode: 'INR',
           generateQr: true,
-          paymentProvider: 'CFAUTOCOLLECT',
+          paymentProvider: PaymentProvider.CFAUTOCOLLECT,
           virtualVpaId: upiIdresponse?.data?.upi,
-        }
+        },
       });
     }
   };
 
   React.useEffect(() => {
     if (createPaymentWithoutTokenResponse.isSuccess && createPaymentWithoutTokenResponse.data) {
-      if(createPaymentWithoutTokenResponse.data.qrImage){
+      if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
         if (!_.isUndefined(navigate)) {
           setTimeout(() => {
@@ -255,11 +265,19 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           }, 100);
         }
       }
-      if(createPaymentWithoutTokenResponse?.data?.paymentLink){
-        window.location.href = createPaymentWithoutTokenResponse.data.paymentLink
+      if (createPaymentWithoutTokenResponse?.data?.paymentLink) {
+        window.location.href = createPaymentWithoutTokenResponse.data.paymentLink;
       }
-     
-    }
+    } else if (createPaymentWithoutTokenResponse.isError && createPaymentWithoutTokenResponse?.error)
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createPaymentWithoutTokenResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
   }, [createPaymentWithoutTokenResponse]);
 
   return (
@@ -297,24 +315,29 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       <View style={{ flex: 1 }}>
         <ArrowOptionButton
           icon={
-            <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
+            <Icon name='qr-code' color={colors.zonoWhite.color} size={20} />
           }
           heading={Strings.QR_CODE}
           description={Strings.QR_CODE_DESC}
           triggerNavigation={onQRCodeOptionPress}
-          isLoading={createPaymentWithoutTokenResponse.isLoading && appPaymentState.mode === PaymentMode.UPI}
+          isLoading={
+            createPaymentWithoutTokenResponse.isLoading &&
+            appPaymentState.mode === PaymentMode.UPI
+          }
         />
         <ArrowOptionButton
           icon={
-            <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
+            <Icon name='credit-card' color={colors.zonoWhite.color} size={20} />
           }
           heading={Strings.CARDS}
           description={Strings.CARDS_DESC}
           triggerNavigation={() => {
             InitiatePayment(PaymentMode.CARD);
           }}
-          isLoading={createPaymentWithoutTokenResponse.isLoading && appPaymentState.mode === PaymentMode.CARD}
-
+          isLoading={
+            createPaymentWithoutTokenResponse.isLoading &&
+            appPaymentState.mode === PaymentMode.CARD
+          }
         />
         <ArrowOptionButton
           icon={
@@ -325,8 +348,10 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           triggerNavigation={() => {
             InitiatePayment(PaymentMode.NET_BANKING);
           }}
-          isLoading={createPaymentWithoutTokenResponse.isLoading && appPaymentState.mode === PaymentMode.NET_BANKING}
-
+          isLoading={
+            createPaymentWithoutTokenResponse.isLoading &&
+            appPaymentState.mode === PaymentMode.NET_BANKING
+          }
         />
       </View>
       <LoadingComponent
