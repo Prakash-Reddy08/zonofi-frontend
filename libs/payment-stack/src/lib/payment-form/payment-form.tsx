@@ -21,7 +21,7 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
-  getPayentDetails,
+  getPaymentDetails,
   Toast,
   store,
   updatePayableAmount,
@@ -50,7 +50,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
+  const paymentData = useSelector((state) => getPaymentDetails(store.getState()));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();

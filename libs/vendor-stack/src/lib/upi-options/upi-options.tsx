@@ -30,7 +30,7 @@ import {
 } from '@zonofi/design-system';
 import {
   getCustomerInvite,
-  getPayentDetails,
+  getPaymentDetails,
   showToast,
   store,
   useCreateCFOrderMutation,
@@ -56,7 +56,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
 }) => {
   const [openForm, setOpenForm] = React.useState(false);
   const customerInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
+  const paymentData = useSelector((state) => getPaymentDetails(store.getState()));
 
   const [createPayment,createPaymentResponse] = useCreatePaymentWithOutTokenMutation();
   const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();

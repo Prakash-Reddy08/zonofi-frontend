@@ -45,7 +45,7 @@ export const { updatePayableAmount } = invoiceSlice.actions;
 export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
   rootState[INVOICE_FEATURE_KEY];
 
-export const getPayentDetails = createSelector(
+export const getPaymentDetails = createSelector(
   getPaymentState,
   (state) => state.paymentDetails
 );

@@ -18,7 +18,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getPayentDetails, store, useLazyGetPaymentQuery } from '@zonofi/store';
+import { getPaymentDetails, store, useLazyGetPaymentQuery } from '@zonofi/store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { UpiVerificationTimer } from '@zonofi/vendor-stack';
 
@@ -41,7 +41,7 @@ export const UpiVerificationTimerScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const paymentRequestId = searchParams.get(UrlParamKeys.PAYMENT_REQUEST_ID);
-  const paymentDetails = getPayentDetails(store.getState());
+  const paymentDetails = getPaymentDetails(store.getState());
   
   return (
     <LinearBackgroundWrapper headerShown={true}>

@@ -3,13 +3,12 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   useCreatePaymentMutation,
-  useLazyGetPaymentQuery,
   getCustomerInvite,
   store,
-  getPayentDetails,
+  getPaymentDetails,
   useCreatePaymentWithOutTokenMutation,
   addQRImage,
   useLazyGetUPIIdQuery,
@@ -108,7 +107,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   }, [customerInviteData.seller?.workspaceId]);
 
   const paymentData = useSelector((state) =>
-    getPayentDetails(store.getState())
+    getPaymentDetails(store.getState())
   );
 
   const responseHandler = (result: any) => {

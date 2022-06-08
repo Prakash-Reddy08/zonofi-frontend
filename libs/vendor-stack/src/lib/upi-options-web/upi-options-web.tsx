@@ -9,7 +9,7 @@ import {
 } from '@zonofi/helpers';
 import {
   getCustomerInvite,
-  getPayentDetails,
+  getPaymentDetails,
   showToast,
   store,
   useCreatePaymentMutation,
@@ -33,7 +33,7 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const [intentUrl, setIntentUrl] = React.useState('');
   const customerInviteData = getCustomerInvite(store.getState());
-  const paymentData = getPayentDetails(store.getState());
+  const paymentData = getPaymentDetails(store.getState());
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
