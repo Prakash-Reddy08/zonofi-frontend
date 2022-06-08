@@ -16,7 +16,11 @@ const App = () => {
   // });
   return (
     <>
-      <RootNavigator />
+      <Provider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <RootNavigator />
+        </PersistGate>
+      </Provider>
     </>
   );
 };
