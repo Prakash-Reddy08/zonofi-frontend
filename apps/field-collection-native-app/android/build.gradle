@@ -9,7 +9,8 @@ buildscript {
         ndkVersion = "21.4.7075529"
     }
     repositories {
-        google()
+        google() 
+     
         mavenCentral()
     }
     dependencies {
@@ -33,6 +34,7 @@ allprojects {
         }
 
         google()
+        jcenter()
         maven { url 'https://www.jitpack.io' }
 
 
