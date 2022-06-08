@@ -59,6 +59,7 @@
   "ACCOUNT_HAS_LOCKED_20MINS": "Your account has been locked for 20 mins due to maximum number of OTP attempts. Please try logging in again after 20 mins.",
   "GO_BACK": "Go Back",
   "ACCOUNT_LOCKED_RESPONSE": "Your account has been locked due to maximum number of incorrect attempts. Kindly retry after 20 minutes.",
+  "INVALID_OTP_MESSAGE" : "The OTP you have entered is incorrect, Please try again.",
   "TOTAL_DUE_AMOUNT": "TotalDue Amount",
   "OVER_DUE_AMOUNT": "OverDue Amount",
   "BANK_ACCOUNT_NUMBER": "Bank Account Number",

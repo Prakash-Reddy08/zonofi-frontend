@@ -83,7 +83,7 @@ export const userAuthSlice = createSlice({
       state.isAuthenticated = false;
     },
     saveOtp(state, action: PayloadAction<SendOtpResponse>) {
-      state.otp = action.payload.otp.toString();
+      state.otp = action?.payload?.otp?.toString();
     },
     updatelastViewedNewInvoiceDate(state, action: PayloadAction<string>) {
       state.lastViewedNewInvoiceDate = action.payload;
