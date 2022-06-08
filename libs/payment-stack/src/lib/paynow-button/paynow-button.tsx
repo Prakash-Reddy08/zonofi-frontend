@@ -13,13 +13,15 @@ import {
   Toast,
   store,
   useCreatePaymentWithOutTokenMutation,
+  getPayentDetails,
 } from '@zonofi/store';
 
 import { ShimmerPlaceHolder } from '@zonofi/design-system';
+import { useSelector } from 'react-redux';
 export interface PayNowButtonProps {
   amountToPay?: number;
   sellerName?: string;
-  triggerNavigation?: () => void;
+  triggerNavigation: () => void;
   setPaymentError: (Error: Toast) => void;
 }
 export const PayNowButton: React.FC<PayNowButtonProps> = ({
@@ -29,16 +31,9 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   const [createPayment, createPaymentResponse] =
     useCreatePaymentWithOutTokenMutation();
   const customerInvite = getCustomerInvite(store.getState());
-  const [paymentData, SetPaymentData] = useState<PaymentDetails>();
-  const [canViewPayNow, setCanViewPayNow] = useState(false);
-
-  //TODO: should use selector
-  useEffect(() => {
-    setTimeout(() => {
-      SetPaymentData(getPaymentState(store.getState())?.paymentDetails);
-      setCanViewPayNow(true);
-    }, 1000);
-  }, []);
+  const paymentData = useSelector((state) =>
+    getPayentDetails(store.getState())
+  );
 
   const InitiatePayment = () => {
     const data = getPaymentState(store.getState())?.paymentDetails;
@@ -50,7 +45,9 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
             inviteId: customerInvite?.inviteId,
             amountPaid: data?.amountToPay,
             currencyCode: 'INR',
-          }
+            generateQr: false,
+            paymentProvider: ''
+          },
         });
       } else {
         InitializeToast(
@@ -88,34 +85,24 @@ export const PayNowButton: React.FC<PayNowButtonProps> = ({
   }, [createPaymentResponse]);
   return (
     <View>
-      <ShimmerPlaceHolder
-        visible={canViewPayNow}
-        shimmerStyle={styles.buttonShimmerStyle}
-      >
-        <Button
-          variant={ButtonVariants.gradient_filled_action}
-          text={Strings.PAY_NOW.toLocaleUpperCase()}
-          onPress={() =>
-            triggerNavigation
-              ? paymentData?.canPay
-                ? triggerNavigation()
-                : undefined
-              : InitiatePayment()
-          }
-          gradientColors={
-            paymentData?.canPay
-              ? [
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]
-              : [
-                  colors.blackLinearGradient.firstcolor,
-                  colors.blackLinearGradient.secondcolor,
-                ]
-          }
-          fontSize={18}
-        />
-      </ShimmerPlaceHolder>
+      <Button
+        variant={ButtonVariants.gradient_filled_action}
+        text={Strings.PAY_NOW.toLocaleUpperCase()}
+        disabled={!paymentData.canPay}
+        onPress={triggerNavigation}
+        gradientColors={
+          paymentData?.canPay
+            ? [
+                colors.teritiaryButtonBackgroundColor.firstcolor,
+                colors.teritiaryButtonBackgroundColor.secondcolor,
+              ]
+            : [
+                colors.blackLinearGradient.firstcolor,
+                colors.blackLinearGradient.secondcolor,
+              ]
+        }
+        fontSize={18}
+      />
     </View>
   );
 };

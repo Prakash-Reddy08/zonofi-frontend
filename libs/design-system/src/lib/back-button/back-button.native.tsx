@@ -3,6 +3,7 @@ import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { colors } from '../colors/colors';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { NavigationService } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface BackButtonProps {
@@ -10,11 +11,15 @@ export interface BackButtonProps {
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
+  const navigateToRoute = () => {
+    if (navigation) {
+      NavigationService.navigate(navigation);
+    } else {
+      NavigationService.goBack();
+    }
+  };
   return (
-    <TouchableOpacity
-      style={styles.buttonStyle}
-      onPress={() => navigation.goBack()}
-    >
+    <TouchableOpacity style={styles.buttonStyle} onPress={navigateToRoute}>
       <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>
   );

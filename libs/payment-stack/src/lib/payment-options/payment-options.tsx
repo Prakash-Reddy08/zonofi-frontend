@@ -19,11 +19,18 @@ import {
   ZCard,
   SVGS,
   LoadingComponent,
+  SvgAsset,
+  FloatingLabelInput,
+  Button,
+  ButtonVariants,
+  ArrowOptionButton,
 } from '@zonofi/design-system';
 import {
   Strings,
   isWeb,
   PaymentErrorBottomSheetModalRef,
+  UPIValidate,
+  valueRequired,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
@@ -31,9 +38,11 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import { useSelector } from 'react-redux';
+import Icon from 'react-native-vector-icons/MaterialIcons';
+import { UpiOptionsWeb } from '@zonofi/vendor-stack';
 
 /* eslint-disable-next-line */
-export interface UpiOptionsProps {
+export interface PaymentOptionsProps {
   navigateToPaymentSuccessScreen: (orderId: string) => void;
 }
 
@@ -43,17 +52,14 @@ export interface UPI {
   id: string;
 }
 
-export const UpiOptions: React.FC<UpiOptionsProps> = ({
+export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   navigateToPaymentSuccessScreen,
 }) => {
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
-  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const customerInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
-  const [retry, setRetry] = useState(false);
-  const bottomSheetModalRef = useRef<PaymentErrorBottomSheetModalRef>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
     appId: '',
@@ -77,10 +83,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     SUCCESS = 'SUCCESS',
     FAILED = 'FAILED',
   }
-  enum OtherOptions {
-    NET_BANKING = 'nb',
-    CREDIT_DEBIT = 'cc,dc',
-  }
+
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
       getWorkSpaceData(customerInviteData.seller.workspaceId);
@@ -91,11 +94,9 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const paymentData = useSelector((state) => getPayentDetails(state));
 
   const responseHandler = (result: any) => {
-    // console.warn(result, 'result');
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
-      bottomSheetModalRef.current?.showBottomSheetModal();
     } else {
       navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
@@ -151,23 +152,20 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     }
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
-    // console.warn(customerInviteData)
     setIsVisible(true);
-    upiId &&
       setAppPaymentState((appPaymentState) => ({
         ...appPaymentState,
-        appId: upiId,
+        appId: upiId ? upiId : appPaymentState.appId,
+        mode: mode,
       }));
-    setAppPaymentState((appPaymentState) => ({
-      ...appPaymentState,
-      mode: mode,
-    }));
     if (customerInviteData && customerInviteData?.buyer) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
+        generateQr: false,
+        paymentProvider: ""
       });
     }
   };
@@ -191,23 +189,29 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         upi.push(upiArray);
         setupiData(upi);
       })
-      .catch((error) => {});
+      .catch(() => {});
   }, []);
 
-  const others = [
-    {
-      icon: isWeb() ? <img src={SVGS.CreditCard} /> : <SVGS.CreditCard />,
-      title: 'CREDIT AND DEBIT CARDS',
-      onPress: () => console.log('CREDIT AND DEBIT CARDS'),
-      paymentMode: OtherOptions.CREDIT_DEBIT,
-    },
-    {
-      icon: isWeb() ? <img src={SVGS.Internet} /> : <SVGS.Internet />,
-      title: 'NET BANKING',
-      onPress: () => console.log('NET BANKING'),
-      paymentMode: OtherOptions.NET_BANKING,
-    },
-  ];
+  const [openForm, setOpenForm] = useState(false);
+  const othersOption = () => {
+    return (
+      <TouchableOpacity
+        onPress={() => setOpenForm(!openForm)}
+        style={[
+          styles.optionStyle,
+          openForm && {
+            backgroundColor: colors.cardBackgrounds.blue,
+          },
+        ]}
+      >
+        <View style={styles.iconsView}>
+          <SvgAsset SVGComponent={SVGS.UpiIcon} height={40} width={40} />
+          <Text style={styles.upiOptionTextStyle}>Others </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <GradientText
@@ -226,14 +230,12 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         </Text>
       </View>
       <ZCard style={styles.outerCardStyle}>
-        {upiData.length > 1 && (
-          <Text style={styles.sectionStyle}>
-            {Strings.UPI.toLocaleUpperCase()}
-          </Text>
-        )}
-        {upiData.length > 1 && (
-          <ZCard style={styles.upiCardStyle}>
-            {upiData?.map((upi, index) => {
+        <Text style={styles.sectionStyle}>
+          {Strings.UPI.toLocaleUpperCase()}
+        </Text>
+        <ZCard style={styles.upiCardStyle}>
+          {!_.isEmpty(upiData[0]) ? (
+            upiData?.map((upi, index) => {
               return (
                 <View
                   key={index}
@@ -247,13 +249,9 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
                         key={index}
                         onPress={() => {
                           _startCheckOut('UPI', item.id);
+                          setOpenForm(false);
                         }}
-                        style={{
-                          flexDirection: 'column',
-                          alignContent: 'space-between',
-                          paddingBottom: wp('2%'),
-                          paddingHorizontal: wp('2%'),
-                        }}
+                        style={styles.optionStyle}
                       >
                         <View style={styles.iconsView}>
                           <Image
@@ -267,41 +265,66 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
                       </TouchableOpacity>
                     );
                   })}
+                  {index === upiData.length - 1 && othersOption()}
                 </View>
               );
-            })}
-          </ZCard>
-        )}
-        <Text style={styles.sectionStyle}>
-          {upiData?.length > 1
-            ? Strings.OTHERS.toLocaleUpperCase()
-            : Strings.PAYMENT_OPTIONS.toLocaleUpperCase()}
-        </Text>
-        <ZCard style={styles.optionCardStyle}>
-          {others.map((item, index) => {
-            return (
-              <TouchableOpacity
-                key={index}
-                onPress={() => {
-                  setAppPaymentState((appPaymentState) => ({
-                    ...appPaymentState,
-                    paymentMode: item.paymentMode,
-                  }));
-                  _startCheckOut('WEB', undefined);
-                }}
-                style={{
-                  flexDirection: 'row',
-                  alignContent: 'center',
-                  paddingVertical: hp('2%'),
-                }}
-              >
-                {item.icon}
-                <Text style={styles.otherOptionTextStyle}>{item.title}</Text>
-              </TouchableOpacity>
-            );
-          })}
+            })
+          ) : isWeb() ? (
+            <UpiOptionsWeb />
+          ) : (
+            othersOption()
+          )}
+
+          {openForm && (
+            <View>
+              <View style={styles.HDivder} />
+              <Text style={styles.formHeadingStyle}>
+                {Strings.ENTER_YOUR_UPI}
+              </Text>
+              <FloatingLabelInput
+                mode={'flat'}
+                label={Strings.ENTER_YOUR_UPI}
+                initialValue={''}
+                outlineColor={colors.darkGreyBorderColor.color}
+                validationRules={[valueRequired, UPIValidate]}
+                placeholder={Strings.UPI_PLACE_HOLDER}
+                labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
+              />
+              <Button
+                variant={ButtonVariants.gradient_filled_action}
+                text={Strings.PAY_WITH_UPI}
+                onPress={() => void {}}
+                gradientColors={[
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]}
+              />
+            </View>
+          )}
         </ZCard>
       </ZCard>
+      <View style={{flex: 1}}>
+      <ArrowOptionButton
+        icon={<Icon name="qr-code" color={colors.zonoWhite.color} size={20} />}
+        heading={Strings.QR_CODE}
+        description={Strings.QR_CODE_DESC}
+        triggerNavigation={() => void {}}
+      />
+      <ArrowOptionButton
+        icon={
+          <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
+        }
+        heading={Strings.CARDS}
+        description={Strings.CARDS_DESC}
+        triggerNavigation={() => void {}}
+      />
+      <ArrowOptionButton
+        icon={<SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />}
+        heading={Strings.NET_BANKING}
+        description={Strings.NET_BANKING_DESC}
+        triggerNavigation={() => void {}}
+      />
+      </View>
       <LoadingComponent
         isVisible={isVisible}
         text={Strings.PROCESSING_PAYMENT}
@@ -329,25 +352,18 @@ const styles = StyleSheet.create({
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     fontSize: 48,
     color: colors.zonoWhite.color,
-    paddingBottom: hp('5%'),
+    paddingBottom: hp('1%'),
   },
   outerCardStyle: {
     backgroundColor: colors.cardBackgrounds.grey,
-    marginVertical: hp('2%'),
-    paddingVertical: hp('2%'),
+    marginVertical: hp('1%'),
+    paddingTop: hp('2%'),
     borderRadius: 10,
   },
   upiCardStyle: {
     backgroundColor: colors.cardBackgrounds.darkgrey70opacity,
-    marginVertical: hp('1%'),
+    marginTop: hp('1%'),
     paddingVertical: hp('4%'),
-    paddingHorizontal: wp('6%'),
-    borderRadius: 10,
-  },
-  optionCardStyle: {
-    backgroundColor: colors.cardBackgrounds.darkgrey70opacity,
-    marginVertical: hp('1%'),
-    paddingVertical: hp('2%'),
     paddingHorizontal: wp('6%'),
     borderRadius: 10,
   },
@@ -366,12 +382,24 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingTop: hp('2%'),
   },
-  otherOptionTextStyle: {
-    fontSize: 15,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: colors.zonoWhite.color,
-    paddingLeft: wp('6%'),
+  iconsView: { alignItems: 'center', width: wp('15%'), paddingTop: hp(1) },
+  optionStyle: {
+    flexDirection: 'column',
+    alignContent: 'space-between',
+    paddingBottom: wp('2%'),
+    paddingHorizontal: wp('2%'),
+    borderRadius: 10,
   },
-  iconsView: { alignItems: 'center', width: wp('15%') },
+  formHeadingStyle: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 16,
+    color: colors.zonoWhite.color,
+    paddingVertical: hp(1),
+  },
+  HDivder: {
+    height: 2,
+    width: '100%',
+    backgroundColor: colors.cardBackgrounds.darkerGrey,
+    marginTop: hp(2),
+  },
 });
