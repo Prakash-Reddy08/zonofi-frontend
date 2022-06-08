@@ -9,7 +9,8 @@ interface sendOtpParams {
 interface verifyOtpParams {
   mobile: string;
   otp: string;
-  inviteId?:string
+  inviteId?:string;
+  changeRequest?: boolean;
 }
 
 interface UserAuthMutationResponse extends UserAuthResponse {
