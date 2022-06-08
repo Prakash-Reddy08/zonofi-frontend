@@ -18,12 +18,14 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import {
+  enableChangeRequest,
   getCustomerInvite,
   getOtp,
   store,
   useLazySendOtpQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface MobileNumberChangeProps {
@@ -38,29 +40,24 @@ export const MobileNumberChange: React.FC<MobileNumberChangeProps> = ({
 }) => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
-  const otp = getOtp(store.getState());
   const [sendOtp, response] = useLazySendOtpQuery();
   const custInviteData = getCustomerInvite(store.getState());
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    if (response) {
-      if (!response.isLoading) {
-        if (response.isSuccess && response.data) {
-          if (response.data.attemptsLeft === 0) {
-            navigateToOtpLockScreen();
-          } else {
-            if (!_.isUndefined(response.data.otp)) {
-              if (otp === response.data.otp.toString()) {
-                navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
-              }
-            } else {
-              navigateToOtpLockScreen();
-            }
-          }
+    if (response?.isSuccess && response?.data) {
+      if (response.data.attemptsLeft === 0) {
+        navigateToOtpLockScreen();
+      } else {
+        if (!_.isUndefined(response.data.otp)) {
+          dispatch(enableChangeRequest());
+          navigateToOtpScreen(response.data.otp.toString(), mobileNumber);
+        } else {
+          navigateToOtpLockScreen();
         }
       }
     }
-  }, [response, otp]);
+  }, [response]);
 
   return (
     <View style={styles.container}>
@@ -79,9 +76,9 @@ export const MobileNumberChange: React.FC<MobileNumberChangeProps> = ({
             {Strings.REQUEST_FOR_NUMBER_CHANGE}
           </Text>
           <FloatingLabelInput
-            mode="flat"
+            mode='flat'
             label={Strings.NAME_OF_THE_RETAILER}
-            prefixText=""
+            prefixText=''
             initialValue={custInviteData.buyer ? custInviteData.buyer.name : ''}
             disabled={true}
             outlineColor={colors.zonoWhite.color}
@@ -90,10 +87,10 @@ export const MobileNumberChange: React.FC<MobileNumberChangeProps> = ({
             keyboardType={InputKeyboardType.TEXT}
           />
           <FloatingLabelInput
-            mode="flat"
+            mode='flat'
             label={Strings.NEW_MOBILE_NUMBER}
-            prefixText="+91"
-            initialValue=""
+            prefixText='+91'
+            initialValue=''
             outlineColor={colors.zonoWhite.color}
             validationRules={[valueRequired, mobileNumberValidate]}
             mask={{
