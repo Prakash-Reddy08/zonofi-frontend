@@ -50,6 +50,7 @@ export const DownloadReceiptScreen: React.FC<
       fileCache: true,
       appendExt: 'pdf',
       path: dirs.DownloadDir + '/' + 'receipt_0012.pdf',
+      
       addAndroidDownloads: {
         useDownloadManager: true,
         notification: true,
