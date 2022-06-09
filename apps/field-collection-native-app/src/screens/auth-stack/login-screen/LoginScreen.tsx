@@ -1,8 +1,7 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Strings } from '@zonofi/helpers';
-import { LoginForm } from '@zonofi/auth-stack';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { LoginForm } from '@zonofi/field-collection-auth-stack';
 import {
   colors,
   fontConfig,
@@ -29,12 +28,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     <LinearBackgroundWrapper>
       <ScrollView style={styles.container}>
         <View style={styles.logoContainer}>
-          <View style={styles.rectangle}>
-            <SVGS.ZonoFiLogo />
-          </View>
-          <Text style={styles.logoText}>
-            {Strings.ZONOFI.toLocaleUpperCase()}
-          </Text>
+          <SVGS.ZonoFieldCollectionLogo />
         </View>
 
         <LoginForm
