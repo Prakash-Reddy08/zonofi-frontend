@@ -20,20 +20,15 @@ const FIVE_SECONDS = 5000;
 export const UpiQrCodeVerificationCountdown: React.FC<
   UpiQrCodeVerificationCountdownProps
 > = ({ time, paymentRequestId, navigate }) => {
-  const {
-    paymentResponse,
-    getPaymentRequest,
-    onTimerComplete,
-  } = usePaymentVerificationTimer(navigate, paymentRequestId);
+  const { paymentResponse, getPaymentRequest, onTimerComplete } =
+    usePaymentVerificationTimer(navigate, paymentRequestId);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
       getPaymentRequest();
     }, FIVE_SECONDS);
 
-    return () => {
-      clearInterval(timer);
-    };
+    return () => clearInterval(timer);
   }, [paymentResponse]);
 
   return (
@@ -64,5 +59,5 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontSize: 30,
   },
-  seperatorStyle: { color: 'white', marginTop: hp(2)},
+  seperatorStyle: { color: 'white', marginTop: hp(2) },
 });

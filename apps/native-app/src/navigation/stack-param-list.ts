@@ -49,14 +49,19 @@ export type VendorStackParamList = {
   PaymentLoadingScreen: undefined;
   VendorInvoiceScreen: undefined;
   UpiOptionsScreen: undefined;
-  UpiPaymentVerificationTimerScreen:undefined
+  UpiPaymentVerificationTimerScreen:{
+    paymentRequestId: string
+  }
   InvoiceScreen: {
     invoiceId: string;
   };
   DownloadReceiptScreen: {
     paymentId : string
+    donwloadReceipt?: (paymentId:string) => void
   };
-  UpiQRCodeScreen:undefined
+  UpiQRCodeScreen: {
+    paymentRequestId: string
+  }
 };
 
 export type VendorStackNavProps<T extends keyof VendorStackParamList> = {

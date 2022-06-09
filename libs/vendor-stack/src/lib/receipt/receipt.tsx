@@ -16,12 +16,10 @@ import {
 } from '@zonofi/helpers';
 
 import {
-  downloadRecieptOnWeb,
   getCustomerInvite,
   GetPaymentResponse,
   showToast,
   store,
-  Toast,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
@@ -35,20 +33,27 @@ import {
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
+  downloadReciept: (
+    paymentId: string,
+  ) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
+export const Receipt: React.FC<ReceiptProps> = ({
+  paymentId,
+  downloadReciept,
+}) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
-  const dispatch = useDispatch()
+  const dispatch = useDispatch();
   const [getSellerBankAccount, sellerBankAccountResponse] =
     useLazyGetBankAccountsQuery();
 
@@ -100,8 +105,10 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
       case PaymentMode.upi:
         const upiDetails =
           paymentDetails?.paymentResponse.data?.payment?.payment_method.upi;
-          //@ts-ignore
-        paymentDetailsResponse = `UPI - ${upiDetails?.upi_id || paymentDetails?.paymentResponse?.remitterVpa}`;
+        //@ts-ignore
+        paymentDetailsResponse = `UPI - ${
+          upiDetails?.upi_id || paymentDetails?.paymentResponse?.remitterVpa
+        }`;
         break;
       default:
         const walletDetails =
@@ -127,12 +134,14 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
             : ''
         );
 
-        dispatch(showToast({
-          message: Strings.PAYMENT_ID_COPIED_TEXT,
-          type: ErrorVariants.SUCCESS,
-          canDisplay: true,
-          responseStatus: Strings.COPIED,
-        }))
+    dispatch(
+      showToast({
+        message: Strings.PAYMENT_ID_COPIED_TEXT,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: Strings.COPIED,
+      })
+    );
   };
 
   const handleTransIDCopy = () => {
@@ -148,12 +157,14 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
             : ''
         );
 
-    dispatch(showToast({
-      message: Strings.TRANSACTION_ID_COPIED_TEXT,
-      type: ErrorVariants.SUCCESS,
-      canDisplay: true,
-      responseStatus: Strings.COPIED,
-    }))
+    dispatch(
+      showToast({
+        message: Strings.TRANSACTION_ID_COPIED_TEXT,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: Strings.COPIED,
+      })
+    );
   };
 
   return (
@@ -250,7 +261,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId}) => {
           text={Strings.DOWNLOAD_RECEIPT}
           onPress={() =>
             paymentDetails?.paymentTransaction &&
-            downloadRecieptOnWeb(paymentDetails?.paymentTransaction?.id)
+            downloadReciept(paymentDetails?.paymentTransaction?.id)
           }
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,

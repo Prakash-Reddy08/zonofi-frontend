@@ -46,6 +46,10 @@ export interface UpiOptionsProps {
   upiIdResponse: boolean;
   upiId: string | undefined;
   onPress: (id: string) => void;
+  navigate: (
+    route: 'qr' | 'timer',
+    params: { paymentRequestId: string }
+  ) => void;
 }
 
 export const UpiOptions: React.FC<UpiOptionsProps> = ({
@@ -53,15 +57,19 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   upiId,
   upiIdResponse,
   onPress,
+  navigate,
 }) => {
   const [openForm, setOpenForm] = React.useState(false);
   const customerInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPaymentDetails(store.getState()));
+  const paymentData = useSelector((state) =>
+    getPaymentDetails(store.getState())
+  );
 
-  const [createPayment,createPaymentResponse] = useCreatePaymentWithOutTokenMutation();
+  const [createPayment, createPaymentResponse] =
+    useCreatePaymentWithOutTokenMutation();
   const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();
   const [upiID, setUPIID] = useState('');
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const InitiatePayment = () => {
@@ -72,7 +80,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           inviteId: customerInviteData?.inviteId,
           amountPaid: paymentData?.amountToPay,
           currencyCode: 'INR',
-          paymentProvider : PaymentProvider.CASHFREE
+          paymentProvider: PaymentProvider.CASHFREE,
         },
       });
     }
@@ -93,33 +101,34 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           },
         },
       });
-    }
-    else if (createPaymentResponse.isError && createPaymentResponse?.error)
+    } else if (createPaymentResponse.isError && createPaymentResponse?.error)
       dispatch(
         showToast({
           canDisplay: true,
           //@ts-ignore
           message: createPaymentResponse?.error?.data?.message,
-          responseStatus: "Error",
+          responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
-
   }, [createPaymentResponse]);
 
   useEffect(() => {
-    if (createCFOrderResponse.isSuccess && createCFOrderResponse?.data) {
-      navigate(
-        `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse?.data?.paymentRequestId}`
-      );
-    }
-    else if (createCFOrderResponse.isError && createCFOrderResponse?.error)
+    if (
+      createCFOrderResponse.isSuccess &&
+      createCFOrderResponse?.data &&
+      createPaymentResponse?.data?.paymentRequestId
+    ) {
+      navigate('timer', {
+        paymentRequestId: createPaymentResponse.data.paymentRequestId,
+      });
+    } else if (createCFOrderResponse.isError && createCFOrderResponse?.error)
       dispatch(
         showToast({
           canDisplay: true,
           //@ts-ignore
           message: createCFOrderResponse?.error?.data?.message,
-          responseStatus: "Error",
+          responseStatus: 'Error',
           type: ErrorVariants.DANGER,
         })
       );
