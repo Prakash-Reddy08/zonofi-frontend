@@ -16,5 +16,5 @@ export * from './assits/functions';
 export * from './assits/zcoins-provider';
 export * from './utils/navigation-service'
 export * from './hooks/usePaymentVerificationTimer';
-export * from './hooks/useReduxHooks'
+export * from './hooks/useReduxHooks';
 

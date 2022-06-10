@@ -2,14 +2,15 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   colors,
-  CountdownTimer,
   fontConfig,
   IconList,
   LinearBackgroundWrapper,
 } from '@zonofi/design-system';
 import {
-  formatTimeToDigitalString,
+  getUPIAppString,
+  isUpiAppCheck,
   PaymentRequestStatusEnum,
+  SelectedUPIApp,
   Strings,
   UrlParamKeys,
   WEBROUTES,
@@ -18,7 +19,10 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getPaymentDetails, store, useLazyGetPaymentQuery } from '@zonofi/store';
+import {
+  getPaymentDetails,
+  store,
+} from '@zonofi/store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { UpiVerificationTimer } from '@zonofi/vendor-stack';
 
@@ -31,24 +35,33 @@ const infoList = [
     icon: { type: 'bell-ring', color: colors.zonoGrey.color },
     text: Strings.UPI_INSTRUCTIONS_STEP2,
   },
-  {
-    icon: { type: 'thumb-up-outline', color: colors.zonoGrey.color },
-    text: Strings.UPI_INSTRUCTIONS_STEP3,
-  },
 ];
 
 export const UpiVerificationTimerScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const paymentRequestId = searchParams.get(UrlParamKeys.PAYMENT_REQUEST_ID);
-  const paymentDetails = getPaymentDetails(store.getState());
   
+  const paymentDetails = getPaymentDetails(store.getState());
+  const selectedApp = paymentDetails.selectedUPIOption
+
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <View style={styles.container}>
-        <Text style={styles.amount}>
-          {Strings.PAY_AMOUNT.replace('X', `${paymentDetails.amountToPay}`)}
+        <View style={styles.topText}>
+        <Text style={styles.status}>
+          {Strings.WAIT_PAYMENT_STATUS}
         </Text>
+        {selectedApp !== SelectedUPIApp.OTHERS && (
+          <Text style={styles.completeMessage}>
+            {Strings.PLEASE_COMPLETE_YOU_PAYMENT.replace(
+              'X',
+              getUPIAppString(selectedApp)
+            )}
+          </Text>
+        )}
+        </View>
+
         <View style={styles.centerAlign}>
           <UpiVerificationTimer
             navigate={(status) => {
@@ -67,24 +80,36 @@ export const UpiVerificationTimerScreen: React.FC = () => {
             }}
             paymentRequestId={paymentRequestId}
           />
-          <Text style={styles.approve}>{Strings.APPROVE_REQUEST_TIMER}</Text>
-          <IconList
-            isSectionHeader={true}
-            list={infoList}
-            sectionHeader={Strings.UPI_HOW_IT_WORKS}
-            sectionHeaderStyle={styles.listHeader}
-            listItemTextStyle={styles.listTitle}
-            iconStyle={styles.listIcon}
-            fontColor={colors.zonoWhite.color}
-            fontType={fontConfig.default.circularStdRegular}
-            fontSize={14}
-            lineHeight={18}
-          />
+          <Text style={styles.approve}>{Strings.BACK_BUTTON_PRESS}</Text>
+            {!isUpiAppCheck(selectedApp) ? (
+            <IconList
+              isSectionHeader={true}
+              list={infoList}
+              sectionHeader={Strings.UPI_HOW_IT_WORKS}
+              sectionHeaderStyle={styles.listHeader}
+              listItemTextStyle={styles.listTitle}
+              iconStyle={styles.listIcon}
+              fontColor={colors.zonoWhite.color}
+              fontType={fontConfig.default.circularStdRegular}
+              fontSize={14}
+              lineHeight={18}
+            />
+          ) : (
+            <Text style={styles.completeMessageAmount}>
+              {Strings.PLEASE_COMPLETE_AMOUNT.replace('X',paymentDetails.amountToPay.toString()).replace('Y',getUPIAppString(selectedApp))}
+            </Text>
+          )}
         </View>
-
-        <TouchableOpacity onPress={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}}>
-          <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
+        <View>
+        <Text style={styles.approve}>{Strings.UNABLE_TO_UPI}</Text>
+        <TouchableOpacity
+          onPress={() => {
+            navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN);
+          }}
+        >
+          <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
         </TouchableOpacity>
+        </View>
       </View>
     </LinearBackgroundWrapper>
   );
@@ -118,15 +143,34 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     fontSize: 12,
     marginTop: hp(2),
-    marginBottom: hp(2),
+    textAlign: 'center',
+    marginRight: wp(5),
+    marginLeft: wp(5)
   },
-  amount: {
+  status: {
     fontSize: 20,
     ...fontConfig.default.circularStdRegular,
     color: colors.zonoWhite.color,
     paddingLeft: 10,
-    alignSelf: 'flex-start',
+  },
+  completeMessageAmount: {
+    fontSize: 17,
+    ...fontConfig.default.circularStdRegular,
+    color: colors.zonoWhite.color,
+    paddingLeft: 10,
+    textAlign:'center',
+    marginTop: hp(5),
+    marginRight: wp(4),
+    marginLeft: wp(4)
+  },
+  completeMessage: {
+    fontSize: 15,
+    ...fontConfig.default.circularStdRegular,
+    color: colors.zonoWhite.color,
+    paddingLeft: 10,
+    alignSelf: 'center',
   },
   centerAlign: { alignItems: 'center', marginTop: hp(2) },
-  container: { justifyContent: 'space-around', flex: 1 },
+  container: { justifyContent: 'space-around', flex: 1,width: wp(90)},
+  topText:{alignItems:'center'}
 });

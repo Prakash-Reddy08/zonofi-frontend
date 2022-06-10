@@ -14,6 +14,7 @@ import {
   store,
   updateBuyerWorkSpaceId,
   showToast,
+  getChangeRequest,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -62,6 +63,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
   const dispatch = useDispatch();
   const custInviteData = getCustomerInvite(store.getState());
+  const changeRequest = getChangeRequest(store.getState());
 
   useEffect(() => {
     if (otpCode) {
@@ -306,6 +308,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                   mobile: `091${mobileNumber}`,
                   otp: code,
                   inviteId: custInviteData?.inviteId,
+                  changeRequest : changeRequest
                 });
           }}
         />

@@ -2,6 +2,7 @@ import { colors, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import {
   ErrorVariants,
   PaymentProvider,
+  SelectedUPIApp,
   Strings,
   TransactionStatus,
   UrlParamKeys,
@@ -12,6 +13,7 @@ import {
   getPaymentDetails,
   showToast,
   store,
+  updateSelectedUPIApp,
   useCreatePaymentMutation,
 } from '@zonofi/store';
 import React from 'react';
@@ -41,25 +43,29 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
     {
       SVG: SVGS.GooglePay,
       intentUrl:
-        'tez://upi/pay?pa=UPI&pn=Zonoapp&tr=612827191&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612827191',
+        'tez://upi/pay?pa=UPI&pn=Zonoapp&tr=&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=',
       text: Strings.GPAY,
+      option: SelectedUPIApp.GPAY,
     },
     {
       SVG: SVGS.PhonePeLogo,
       intentUrl:
-        'phonepe://pay?pa=UPI&pn=Zonoapp&tr=612826221&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612826221',
+        'phonepe://pay?pa=UPI&pn=Zonoapp&tr=&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=',
       text: Strings.PHONEPE,
+      option: SelectedUPIApp.PHONEPE,
     },
     {
       SVG: SVGS.PaytmLogo,
       intentUrl:
-        'paytm://upi/pay?pa=UPI&pn=Zonoapp&tr=612830521&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612830521',
+        'paytm://upi/pay?pa=UPI&pn=Zonoapp&tr=&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=',
       text: Strings.PAYTM,
+      option: SelectedUPIApp.PAYTM,
     },
   ];
 
-  const onOptionsPress = (intentUrl: string) => {
+  const onOptionsPress = (intentUrl: string, upiOption: SelectedUPIApp) => {
     setIntentUrl(intentUrl);
+    dispatch(updateSelectedUPIApp(upiOption));
     if (customerInviteData && customerInviteData.seller) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
@@ -72,26 +78,26 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
   };
 
   React.useEffect(() => {
-    if (createPaymentResponse?.isSuccess &&
-      createPaymentResponse?.data?.responseStatus === TransactionStatus.SUCCESS) {
+    if (
+      createPaymentResponse?.isSuccess &&
+      createPaymentResponse?.data?.responseStatus === TransactionStatus.SUCCESS
+    ) {
       setTimeout(() => {
         navigate(
           `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse.data.order.id}`
         );
       }, 500);
       window.location.href = intentUrl;
-    }
-    else if (createPaymentResponse.isError && createPaymentResponse?.error)
-    dispatch(
-      showToast({
-        canDisplay: true,
-        //@ts-ignore
-        message: createPaymentResponse?.error?.data?.message,
-        responseStatus: 'Error',
-        type: ErrorVariants.DANGER,
-      })
-    );
-
+    } else if (createPaymentResponse.isError && createPaymentResponse?.error)
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createPaymentResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
   }, [createPaymentResponse]);
 
   return (
@@ -101,11 +107,22 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
           <Pressable
             key={Math.random() * index * 100}
             onPress={() => {
-              onOptionsPress(
-                value.intentUrl
-                  .replace('UPI', upiId || 'cashme68dsabcd0wwassd@yesbankltd')
-                  .replace('AMOUNT', paymentData?.amountToPay.toString())
-              );
+              if (upiId)
+                onOptionsPress(
+                  value.intentUrl
+                    .replace('UPI', upiId)
+                    .replace('AMOUNT', paymentData?.amountToPay.toString()),
+                  value.option
+                );
+              else
+                dispatch(
+                  showToast({
+                    canDisplay: true,
+                    message: Strings.INVALID_UPI,
+                    responseStatus: 'Error',
+                    type: ErrorVariants.DANGER,
+                  })
+                );
             }}
             style={({ pressed }) => [
               {

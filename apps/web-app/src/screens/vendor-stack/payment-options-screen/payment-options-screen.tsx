@@ -30,7 +30,7 @@ export const PaymentOptionsScreen: React.FC = () => {
     }
   };
   return (
-    <LinearBackgroundWrapper headerShown={true}>
+    <LinearBackgroundWrapper headerShown={true} navigation={WEBROUTES.PAYMENT_SCREEN}>
       <ScrollView>
         <PaymentOptions
           navigate={navigateTo}

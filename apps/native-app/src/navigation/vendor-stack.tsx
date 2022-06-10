@@ -33,24 +33,18 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       <Stack.Screen
         name={'DownloadReceiptScreen'}
         component={DownloadReceiptScreen}
-        // options={({ route }) => ({
-        //   header: ({ navigation }) => (
-        //     <Header
-        //       navigation={navigation}
-        //       headerRight={
-        //         <TouchableOpacity
-        //           onPress={() => {
-        //             donwloadRecieptOnNative(
-        //               '1fc4e22c-f126-49ca-94ad-3dd3ee05cc1e'
-        //             );
-        //           }}
-        //         >
-        //           <Share />
-        //         </TouchableOpacity>
-        //       }
-        //     />
-        //   ),
-        // })}
+        options={({ route }) => ({
+          header: ({ navigation }) => (
+            <Header
+              navigation={navigation}
+              headerRight={
+                <TouchableOpacity>
+                  <Share />
+                </TouchableOpacity>
+              }
+            />
+          ),
+        })}
       />
       <Stack.Screen
         name={'VendorHomeScreen'}

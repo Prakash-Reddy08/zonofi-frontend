@@ -12,25 +12,6 @@ export const DownloadReceiptScreen: React.FC<
   VendorStackNavProps<'DownloadReceiptScreen'>
 > = ({ navigation, route }) => {
 
-  React.useEffect(() => {
-    navigation.setOptions({
-      header:({navigation}) => (<Header
-      navigation={navigation}
-    headerRight={
-        <TouchableOpacity
-          onPress={() => {
-            donwloadRecieptOnNative(
-              '1fc4e22c-f126-49ca-94ad-3dd3ee05cc1e'
-            );
-          }}
-        >
-          <SVGS.Share />
-        </TouchableOpacity>
-      }
-    />)
-    })
-  }, [])
-
   const donwloadRecieptOnNative = (paymentId: string) => {
     let dirs = ReactNativeBlobUtil.fs.dirs;
     const requestPermission = async () => {
@@ -68,11 +49,10 @@ export const DownloadReceiptScreen: React.FC<
         }
       )
       .then(async (res) => {
-        console.log(res, 'RESS')
         const base64 = await res.base64();
         const base64Data = `data:application/pdf;base64,` + base64;
         Share.open({ url: base64Data });
-      }).catch((error) => console.log('err',error));
+      })
   };
   
   return (

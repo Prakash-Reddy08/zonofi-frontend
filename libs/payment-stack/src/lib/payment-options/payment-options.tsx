@@ -109,12 +109,14 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     getPaymentDetails(store.getState())
   );
 
+  // TODO: THIS WILL REMOVE LATER - ONCE WE VALIDATE THE NATIVE FLOW
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
     } else {
-      navigateToPaymentSuccessScreen(paymentResponse.orderId);
+      navigateToPaymentSuccessScreen &&
+        navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
   };
 
@@ -259,14 +261,12 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     ) {
       if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
-        // if (!_.isUndefined(navigate)) {
-          setTimeout(() => {
-            navigate('qr', {paymentRequestId: createPaymentWithoutTokenResponse.data.paymentRequestId});
-            // navigate(
-            //   `${WEBROUTES.UPI_QR_CODE_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentWithoutTokenResponse.data.paymentRequestId}`
-            // )
-          }, 100);
-        // }
+        setTimeout(() => {
+          navigate('qr', {
+            paymentRequestId:
+              createPaymentWithoutTokenResponse.data.paymentRequestId,
+          });
+        }, 100);
       }
       if (createPaymentWithoutTokenResponse?.data?.paymentLink) {
         window.location.href =
@@ -316,7 +316,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             }}
             navigate={navigate}
             upiId={upiIdresponse?.data?.upi}
-            upiIdResponse={upiIdresponse.isSuccess}
           />
         </ZCard>
       </ZCard>

@@ -9,6 +9,7 @@ import {
   ErrorVariants,
   isWeb,
   PaymentProvider,
+  SelectedUPIApp,
   Strings,
   UPIValidate,
   UrlParamKeys,
@@ -33,6 +34,7 @@ import {
   getPaymentDetails,
   showToast,
   store,
+  updateSelectedUPIApp,
   useCreateCFOrderMutation,
   useCreatePaymentMutation,
   useCreatePaymentWithOutTokenMutation,
@@ -43,7 +45,6 @@ import { useNavigate } from 'react-router-dom';
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {
   data: [UPI[]];
-  upiIdResponse: boolean;
   upiId: string | undefined;
   onPress: (id: string) => void;
   navigate: (
@@ -55,7 +56,6 @@ export interface UpiOptionsProps {
 export const UpiOptions: React.FC<UpiOptionsProps> = ({
   data,
   upiId,
-  upiIdResponse,
   onPress,
   navigate,
 }) => {
@@ -69,7 +69,6 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
     useCreatePaymentWithOutTokenMutation();
   const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();
   const [upiID, setUPIID] = useState('');
-  // const navigate = useNavigate();
   const dispatch = useDispatch();
 
   const InitiatePayment = () => {
@@ -172,7 +171,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         })
       ) : isWeb() ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <UpiOptionsWeb upiId={upiIdResponse ? upiId : ''} />
+          <UpiOptionsWeb upiId={upiId} />
           <ItemUpiOptions
             isSVG={true}
             iconUri={SVGS.UpiIcon}
@@ -180,6 +179,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
             name={'Others'}
             onPress={() => {
               setOpenForm(!openForm);
+              dispatch(updateSelectedUPIApp(SelectedUPIApp.OTHERS));
             }}
           />
         </View>
@@ -191,6 +191,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
           name={'Others'}
           onPress={() => {
             setOpenForm(!openForm);
+            dispatch(updateSelectedUPIApp(SelectedUPIApp.OTHERS));
           }}
         />
       )}
