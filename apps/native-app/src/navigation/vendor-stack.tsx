@@ -30,22 +30,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         header: ({ navigation }) => <Header navigation={navigation} />,
       }}
     >
-      <Stack.Screen
-        name={'DownloadReceiptScreen'}
-        component={DownloadReceiptScreen}
-        options={({ route }) => ({
-          header: ({ navigation }) => (
-            <Header
-              navigation={navigation}
-              headerRight={
-                <TouchableOpacity>
-                  <Share />
-                </TouchableOpacity>
-              }
-            />
-          ),
-        })}
-      />
+      
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
@@ -90,6 +75,22 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         component={UpiPaymentVerificationTimerScreen}
       />
       <Stack.Screen name={'UpiQRCodeScreen'} component={UpiQRCodeScreen} />
+      <Stack.Screen
+        name={'DownloadReceiptScreen'}
+        component={DownloadReceiptScreen}
+        options={({ route }) => ({
+          header: ({ navigation }) => (
+            <Header
+              navigation={navigation}
+              headerRight={
+                <TouchableOpacity>
+                  <Share />
+                </TouchableOpacity>
+              }
+            />
+          ),
+        })}
+      />
     </Stack.Navigator>
   );
 };

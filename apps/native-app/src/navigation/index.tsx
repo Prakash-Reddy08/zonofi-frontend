@@ -50,11 +50,6 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-    <Stack.Screen
-        name={ROUTES.VENDORSTACK}
-        component={VendorStack}
-        options={{ headerShown: false }}
-      />
       <Stack.Screen
         name={ROUTES.CONNECTING_ACCOUNT_SCREEN}
         component={ConnectingAccountScreen}
@@ -67,11 +62,11 @@ const AppNavigator = () => {
         options={{ headerShown: false }}
       />
 
-      {/* <Stack.Screen
+      <Stack.Screen
         name={ROUTES.VENDORSTACK}
         component={VendorStack}
         options={{ headerShown: false }}
-      /> */}
+      />
 
       <Stack.Screen
         name={ROUTES.BANKLINKAGESTACK}
