@@ -43,15 +43,13 @@ import { useNavigate } from 'react-router-dom';
 /* eslint-disable-next-line */
 export interface UpiOptionsProps {
   data: [UPI[]];
-  upiIdResponse: boolean;
-  upiId: string | undefined;
+  upiId: string | undefined ;
   onPress: (id: string) => void;
 }
 
 export const UpiOptions: React.FC<UpiOptionsProps> = ({
   data,
   upiId,
-  upiIdResponse,
   onPress,
 }) => {
   const [openForm, setOpenForm] = React.useState(false);
@@ -163,7 +161,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         })
       ) : isWeb() ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <UpiOptionsWeb upiId={upiIdResponse ? upiId : ''} />
+          <UpiOptionsWeb upiId={upiId} />
           <ItemUpiOptions
             isSVG={true}
             iconUri={SVGS.UpiIcon}

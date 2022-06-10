@@ -1,4 +1,4 @@
-import { colors, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
+import { colors, fontConfig, SvgAsset, SVGS } from "@zonofi/design-system";
 import {
   ErrorVariants,
   PaymentProvider,
@@ -6,23 +6,23 @@ import {
   TransactionStatus,
   UrlParamKeys,
   WEBROUTES,
-} from '@zonofi/helpers';
+} from "@zonofi/helpers";
 import {
   getCustomerInvite,
   getPaymentDetails,
   showToast,
   store,
   useCreatePaymentMutation,
-} from '@zonofi/store';
-import React from 'react';
+} from "@zonofi/store";
+import React from "react";
 
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from "react-native";
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+} from "react-native-responsive-screen";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 /* eslint-disable-next-line */
 export interface UpiOptionsWebProps {
@@ -31,7 +31,7 @@ export interface UpiOptionsWebProps {
 
 export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
-  const [intentUrl, setIntentUrl] = React.useState('');
+  const [intentUrl, setIntentUrl] = React.useState("");
   const customerInviteData = getCustomerInvite(store.getState());
   const paymentData = getPaymentDetails(store.getState());
   const navigate = useNavigate();
@@ -41,19 +41,19 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
     {
       SVG: SVGS.GooglePay,
       intentUrl:
-        'tez://upi/pay?pa=UPI&pn=Zonoapp&tr=612827191&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612827191',
+        "tez://upi/pay?pa=UPI&pn=Zonoapp&tr=&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=",
       text: Strings.GPAY,
     },
     {
       SVG: SVGS.PhonePeLogo,
       intentUrl:
-        'phonepe://pay?pa=UPI&pn=Zonoapp&tr=612826221&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612826221',
+        "phonepe://pay?pa=UPI&pn=Zonoapp&tr=&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=",
       text: Strings.PHONEPE,
     },
     {
       SVG: SVGS.PaytmLogo,
       intentUrl:
-        'paytm://upi/pay?pa=UPI&pn=Zonoapp&tr=612830521&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=612830521',
+        "paytm://upi/pay?pa=UPI&pn=Zonoapp&tr=&am=AMOUNT&cu=INR&mode=00&purpose=00&mc=5732&tn=",
       text: Strings.PAYTM,
     },
   ];
@@ -65,33 +65,33 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
-        currencyCode: 'INR',
+        currencyCode: "INR",
         paymentProvider: PaymentProvider.CFAUTOCOLLECT,
       });
     }
   };
 
   React.useEffect(() => {
-    if (createPaymentResponse?.isSuccess &&
-      createPaymentResponse?.data?.responseStatus === TransactionStatus.SUCCESS) {
+    if (
+      createPaymentResponse?.isSuccess &&
+      createPaymentResponse?.data?.responseStatus === TransactionStatus.SUCCESS
+    ) {
       setTimeout(() => {
         navigate(
           `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentResponse.data.order.id}`
         );
       }, 500);
       window.location.href = intentUrl;
-    }
-    else if (createPaymentResponse.isError && createPaymentResponse?.error)
-    dispatch(
-      showToast({
-        canDisplay: true,
-        //@ts-ignore
-        message: createPaymentResponse?.error?.data?.message,
-        responseStatus: 'Error',
-        type: ErrorVariants.DANGER,
-      })
-    );
-
+    } else if (createPaymentResponse.isError && createPaymentResponse?.error)
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createPaymentResponse?.error?.data?.message,
+          responseStatus: "Error",
+          type: ErrorVariants.DANGER,
+        })
+      );
   }, [createPaymentResponse]);
 
   return (
@@ -101,11 +101,21 @@ export const UpiOptionsWeb: React.FC<UpiOptionsWebProps> = ({ upiId }) => {
           <Pressable
             key={Math.random() * index * 100}
             onPress={() => {
-              onOptionsPress(
-                value.intentUrl
-                  .replace('UPI', upiId || 'cashme68dsabcd0wwassd@yesbankltd')
-                  .replace('AMOUNT', paymentData?.amountToPay.toString())
-              );
+              if (upiId)
+                onOptionsPress(
+                  value.intentUrl
+                    .replace("UPI", upiId)
+                    .replace("AMOUNT", paymentData?.amountToPay.toString())
+                );
+              else
+                dispatch(
+                  showToast({
+                    canDisplay: true,
+                    message: Strings.INVALID_UPI,
+                    responseStatus: "Error",
+                    type: ErrorVariants.DANGER,
+                  })
+                );
             }}
             style={({ pressed }) => [
               {
@@ -130,17 +140,17 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdRegular.fontFamily,
     fontWeight: fontConfig.default.circularStdRegular.fontWeight,
     color: colors.zonoWhite.color,
-    paddingTop: hp('2%'),
+    paddingTop: hp("2%"),
   },
   container: {
-    flexDirection: 'row',
+    flexDirection: "row",
     flex: 1,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
     marginRight: wp(1),
   },
   svgContainer: {
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
