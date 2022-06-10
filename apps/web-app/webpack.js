@@ -35,7 +35,8 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-pg-react-native-sdk\//.test(content)
+            !/\/react-native-pg-react-native-sdk\//.test(content) && 
+            !/\/react-native-blob-util\//.test(content)
           );
         },
         include: function (content) {

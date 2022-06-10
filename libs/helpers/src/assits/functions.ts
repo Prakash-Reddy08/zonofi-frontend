@@ -15,7 +15,7 @@ export const capitalizeOnlyFirstLetter = (str:string) => {
   return `${str[0].toUpperCase()}${str.slice(1).toLowerCase()}`
 }
 
-export const getUPIAppString = (app: string | null) => {
+export const getUPIAppString = (app: SelectedUPIApp | undefined) => {
   let upiApp = '';
   switch (app) {
     case SelectedUPIApp.GPAY:
@@ -34,7 +34,7 @@ export const getUPIAppString = (app: string | null) => {
   return upiApp;
 };
 
-export const isUpiAppCheck = (app: string | null) => {
+export const isUpiAppCheck = (app: SelectedUPIApp | undefined) => {
   if (app) {
     if (app === SelectedUPIApp.OTHERS) {
       return false;

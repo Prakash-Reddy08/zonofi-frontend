@@ -41,9 +41,9 @@ export const UpiVerificationTimerScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const paymentRequestId = searchParams.get(UrlParamKeys.PAYMENT_REQUEST_ID);
-  const selectedApp = searchParams.get(UrlParamKeys.PAYMENT_APP);
+  
   const paymentDetails = getPaymentDetails(store.getState());
-
+  const selectedApp = paymentDetails.selectedUPIOption
 
   return (
     <LinearBackgroundWrapper headerShown={true}>

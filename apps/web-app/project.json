@@ -7,6 +7,7 @@
       "executor": "@nrwl/web:webpack",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
+      "generatePackageJson": true,
       "options": {
         "compiler": "babel",
         "outputPath": "dist/apps/web-app",

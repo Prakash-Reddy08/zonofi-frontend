@@ -17,15 +17,10 @@ export const VendorPaymentScreen: React.FC<VendorStackNavProps<
   'VendorPaymentScreen'
 >> = ({ navigation, route }) => {
   const navigateToUPIScreen = () => {
-    navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
+    navigation.navigate(ROUTES.VENDORSTACK, {
+      screen: ROUTES.UPI_OPTIONS_SCREEN
+    })
   };
-  const [paymentError, setPaymentError] = useState<Toast>({
-    message: '',
-    type: ErrorVariants.WARNING,
-    canDisplay: false,
-    responseStatus: '',
-  });
-
   return (
     <LinearBackgroundWrapper>
       <ScrollView
@@ -40,23 +35,9 @@ export const VendorPaymentScreen: React.FC<VendorStackNavProps<
         </View>
         <View>
           <PayNowButton
-            setPaymentError={(error) => setPaymentError(error)}
+            // setPaymentError={(error) => setPaymentError(error)}
             triggerNavigation={navigateToUPIScreen}
           />
-          {
-            <ToastComponent
-              bodyText={paymentError?.message}
-              headerText={paymentError.responseStatus}
-              dismiss={() => {
-                setPaymentError((paymentError) => ({
-                  ...paymentError,
-                  canDisplay: false,
-                }));
-              }}
-              trigger={paymentError.canDisplay}
-              variant={paymentError.type}
-            />
-          }
         </View>
       </ScrollView>
     </LinearBackgroundWrapper>

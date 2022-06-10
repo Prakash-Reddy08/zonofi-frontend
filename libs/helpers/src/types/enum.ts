@@ -76,3 +76,8 @@ export enum PaymentProvider {
   CASHFREE = 'CF',
   CFAUTOCOLLECT = 'CFAUTOCOLLECT',
 }
+
+export enum PaymentOptionsRoute {
+  QR = 'qr',
+  TIMER = 'timer'
+}

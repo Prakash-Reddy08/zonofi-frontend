@@ -1,16 +1,7 @@
-import {
-  ProfileStackNavProps,
-} from '../../../navigation/stack-param-list';
+import { ProfileStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import {
-  useGetUserCashbackLedgerTransactionsQuery,
-} from '@zonofi/store';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useGetUserCashbackLedgerTransactionsQuery } from '@zonofi/store';
 import {
   fontConfig,
   GradientText,
@@ -40,17 +31,17 @@ export const CashbackLedgerScreen: React.FC<
             <Text style={styles.headerText}>
               {Strings.TOTAL_CASHBACK_EARNED}
             </Text>
-              <GradientText
-                text={isSuccess && data.totalAmount &&`₹${data.totalAmount}`}
-                textStyle={styles.amount}
-              />
+            <GradientText
+              text={isSuccess && data.totalAmount && `₹${data.totalAmount}`}
+              textStyle={styles.amount}
+            />
           </View>
           {isSuccess && !_.isEmpty(data.items) && (
             <FlatList
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.flatListStyle}
               data={data.items}
-              renderItem={({ item}) => {
+              renderItem={({ item }) => {
                 return (
                   <ItemCashbackLedgerTransaction
                     date={item.createdDate}
@@ -76,5 +67,5 @@ const styles = StyleSheet.create({
     color: '#A6A4A4',
     fontSize: 13,
   },
-  flatListStyle:{ paddingBottom: hp(6) }
+  flatListStyle: { paddingBottom: hp(6) },
 });

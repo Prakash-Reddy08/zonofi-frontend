@@ -10,11 +10,13 @@ export const DownloadReceiptScreen: React.FC = () => {
   const params = useParams();
   const { paymentId } = params;
 
-
   return (
     <LinearBackgroundWrapper>
       <ScrollView>
-        <Receipt paymentId={paymentId ? paymentId : ''}/>
+        <Receipt
+          paymentId={paymentId ? paymentId : ''}
+          downloadReciept={downloadRecieptOnWeb}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

@@ -1,4 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { SelectedUPIApp } from '@zonofi/helpers';
 import _ from 'lodash';
 import { invoiceApi } from './invoice-api';
 import { InvoiceRootState, PaymentDetails } from './invoice-model';
@@ -12,6 +13,7 @@ export const initialInvoiceState: InvoiceState = {
   paymentDetails: {
     amountToPay: 0,
     canPay: true,
+    selectedUPIOption: SelectedUPIApp.OTHERS,
   },
 };
 
@@ -21,6 +23,9 @@ export const invoiceSlice = createSlice({
   reducers: {
     updatePayableAmount(state, action: PayloadAction<PaymentDetails>) {
       state.paymentDetails = action.payload;
+    },
+    updateSelectedUPIApp(state, action: PayloadAction<SelectedUPIApp>) {
+      state.paymentDetails.selectedUPIOption = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -40,7 +45,7 @@ export const invoiceSlice = createSlice({
 
 export const invoiceReducer = invoiceSlice.reducer;
 
-export const { updatePayableAmount } = invoiceSlice.actions;
+export const { updatePayableAmount,updateSelectedUPIApp } = invoiceSlice.actions;
 
 export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
   rootState[INVOICE_FEATURE_KEY];

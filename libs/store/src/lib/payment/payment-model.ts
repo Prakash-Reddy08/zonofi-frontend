@@ -262,6 +262,7 @@ export interface PaymentResponse {
   data: Data;
   type: string;
   event_time: Date;
+  remitterVpa?: string
 }
 
 export interface PaymentTransaction {

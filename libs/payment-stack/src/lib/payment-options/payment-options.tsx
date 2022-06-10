@@ -53,8 +53,11 @@ import { UpiOptions, UpiOptionsWeb } from '@zonofi/vendor-stack';
 
 /* eslint-disable-next-line */
 export interface PaymentOptionsProps {
-  navigateToPaymentSuccessScreen?: (orderId: string) => void;
-  navigate?: (route: string) => void;
+  navigateToPaymentSuccessScreen: (orderId: string) => void;
+  navigate: (
+    route: 'qr' | 'timer',
+    params: { paymentRequestId: string }
+  ) => void;
 }
 
 export interface UPI {
@@ -70,16 +73,12 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const customerInviteData = getCustomerInvite(store.getState());
-  const [
-    getWorkSpaceData,
-    workSpaceDetails,
-  ] = useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getWorkSpaceData, workSpaceDetails] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
   const [getUpiId, upiIdresponse] = useLazyGetUPIIdQuery();
   const dispatch = useDispatch();
-  const [
-    createPaymentWithoutToken,
-    createPaymentWithoutTokenResponse,
-  ] = useCreatePaymentWithOutTokenMutation();
+  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
+    useCreatePaymentWithOutTokenMutation();
 
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
@@ -110,14 +109,14 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     getPaymentDetails(store.getState())
   );
 
-
   // TODO: THIS WILL REMOVE LATER - ONCE WE VALIDATE THE NATIVE FLOW
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
     } else {
-      navigateToPaymentSuccessScreen && navigateToPaymentSuccessScreen(paymentResponse.orderId);
+      navigateToPaymentSuccessScreen &&
+        navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
   };
 
@@ -201,7 +200,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           inviteId: customerInviteData?.inviteId,
           amountPaid: data?.amountToPay,
           currencyCode: 'INR',
-          paymentProvider : PaymentProvider.CASHFREE
+          paymentProvider: PaymentProvider.CASHFREE,
         },
       });
     }
@@ -256,21 +255,27 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   };
 
   React.useEffect(() => {
-    if (createPaymentWithoutTokenResponse.isSuccess && createPaymentWithoutTokenResponse.data) {
+    if (
+      createPaymentWithoutTokenResponse.isSuccess &&
+      createPaymentWithoutTokenResponse.data
+    ) {
       if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
-        if (!_.isUndefined(navigate)) {
-          setTimeout(() => {
-            navigate(
-              `${WEBROUTES.UPI_QR_CODE_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${createPaymentWithoutTokenResponse.data.paymentRequestId}`
-            );
-          }, 100);
-        }
+        setTimeout(() => {
+          navigate('qr', {
+            paymentRequestId:
+              createPaymentWithoutTokenResponse.data.paymentRequestId,
+          });
+        }, 100);
       }
       if (createPaymentWithoutTokenResponse?.data?.paymentLink) {
-        window.location.href = createPaymentWithoutTokenResponse.data.paymentLink;
+        window.location.href =
+          createPaymentWithoutTokenResponse.data.paymentLink;
       }
-    } else if (createPaymentWithoutTokenResponse.isError && createPaymentWithoutTokenResponse?.error)
+    } else if (
+      createPaymentWithoutTokenResponse.isError &&
+      createPaymentWithoutTokenResponse?.error
+    )
       dispatch(
         showToast({
           canDisplay: true,
@@ -309,6 +314,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             onPress={(id) => {
               _startCheckOut(PaymentMode.UPI, id);
             }}
+            navigate={navigate}
             upiId={upiIdresponse?.data?.upi}
           />
         </ZCard>
@@ -316,7 +322,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       <View style={{ flex: 1 }}>
         <ArrowOptionButton
           icon={
-            <Icon name='qr-code' color={colors.zonoWhite.color} size={20} />
+            <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
           }
           heading={Strings.QR_CODE}
           description={Strings.QR_CODE_DESC}
@@ -328,7 +334,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         />
         <ArrowOptionButton
           icon={
-            <Icon name='credit-card' color={colors.zonoWhite.color} size={20} />
+            <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
           }
           heading={Strings.CARDS}
           description={Strings.CARDS_DESC}
@@ -405,31 +411,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp('5%'),
     paddingTop: hp('1%'),
   },
-  // upiOptionTextStyle: {
-  //   fontSize: 12,
-  //   fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-  //   fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-  //   color: colors.zonoWhite.color,
-  //   paddingTop: hp('2%'),
-  // },
-  // iconsView: { alignItems: 'center', width: wp('15%'), paddingTop: hp(1) },
-  // optionStyle: {
-  //   flexDirection: 'column',
-  //   alignContent: 'space-between',
-  //   paddingBottom: wp('2%'),
-  //   paddingHorizontal: wp('2%'),
-  //   borderRadius: 10,
-  // },
-  // formHeadingStyle: {
-  //   ...fontConfig.default.circularStdRegular,
-  //   fontSize: 16,
-  //   color: colors.zonoWhite.color,
-  //   paddingVertical: hp(1),
-  // },
-  // HDivder: {
-  //   height: 2,
-  //   width: '100%',
-  //   backgroundColor: colors.cardBackgrounds.darkerGrey,
-  //   marginTop: hp(2),
-  // },
 });

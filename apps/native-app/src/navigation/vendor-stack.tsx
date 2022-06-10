@@ -2,7 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { colors, fontConfig, Header } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React from 'react';
-import { Text, StyleSheet } from 'react-native';
+import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   PaymentLoadingScreen,
   PaymentSuccessScreen,
@@ -18,6 +18,7 @@ import {
 } from '../screens';
 import { VendorStackParamList } from './stack-param-list';
 import Share from '../assets/svgs/share.svg';
+import _ from 'lodash';
 
 const Stack = createNativeStackNavigator<VendorStackParamList>();
 type VendorStackProps = {};
@@ -29,6 +30,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         header: ({ navigation }) => <Header navigation={navigation} />,
       }}
     >
+      
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}
@@ -59,7 +61,7 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
       />
       <Stack.Screen name={'InvoiceScreen'} component={InvoiceScreen} />
       <Stack.Screen name={'UpiOptionsScreen'} component={UpiOptionsScreen} />
-      <Stack.Screen
+      {/* <Stack.Screen
         name={'DownloadReceiptScreen'}
         component={DownloadReceiptScreen}
         options={{
@@ -67,12 +69,28 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
             <Header navigation={navigation} headerRight={<Share />} />
           ),
         }}
-      />
+      /> */}
       <Stack.Screen
         name={'UpiPaymentVerificationTimerScreen'}
         component={UpiPaymentVerificationTimerScreen}
       />
       <Stack.Screen name={'UpiQRCodeScreen'} component={UpiQRCodeScreen} />
+      <Stack.Screen
+        name={'DownloadReceiptScreen'}
+        component={DownloadReceiptScreen}
+        options={({ route }) => ({
+          header: ({ navigation }) => (
+            <Header
+              navigation={navigation}
+              headerRight={
+                <TouchableOpacity>
+                  <Share />
+                </TouchableOpacity>
+              }
+            />
+          ),
+        })}
+      />
     </Stack.Navigator>
   );
 };
