@@ -143,7 +143,6 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     fontSize: 12,
     marginTop: hp(2),
-    marginBottom: hp(2),
     textAlign: 'center',
     marginRight: wp(5),
     marginLeft: wp(5)
