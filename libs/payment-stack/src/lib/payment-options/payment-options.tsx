@@ -53,7 +53,7 @@ import { UpiOptions, UpiOptionsWeb } from '@zonofi/vendor-stack';
 
 /* eslint-disable-next-line */
 export interface PaymentOptionsProps {
-  navigateToPaymentSuccessScreen: (orderId: string) => void;
+  navigateToPaymentSuccessScreen?: (orderId: string) => void;
   navigate?: (route: string) => void;
 }
 
@@ -110,12 +110,14 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     getPaymentDetails(store.getState())
   );
 
+
+  // TODO: THIS WILL REMOVE LATER - ONCE WE VALIDATE THE NATIVE FLOW
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
     } else {
-      navigateToPaymentSuccessScreen(paymentResponse.orderId);
+      navigateToPaymentSuccessScreen && navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
   };
 
@@ -308,7 +310,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               _startCheckOut(PaymentMode.UPI, id);
             }}
             upiId={upiIdresponse?.data?.upi}
-            upiIdResponse={upiIdresponse.isSuccess}
           />
         </ZCard>
       </ZCard>

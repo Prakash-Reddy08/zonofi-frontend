@@ -130,11 +130,6 @@
   "PLEASE_WAIT_PAYMENT_PROCESSING":"Please wait while your payment is being processed",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "SCAN_QR_HURRY":"Scan the QR Code from one of the Below-mentioned Supported UPI apps, Pay before it's timeout!",
-  "TRANSFERRED" : "Transferred",
-  "DOWNLOAD_RECEIPT" : "Download Receipt",
-  "ERRORSCREEN" : "Look like you're lost",
-  "ERRORSCREEN_TEXT" : "the page you are looking for is not available!",
-  "REDEEM_NOW" : "Redeem Now",
   "REDEEM_NOW_OFFERS": "Unlock exciting rewards & offers by earning zcoins.",
   "TO": "To",
   "FROM": "From",
@@ -197,5 +192,6 @@
   "UPI_INSTRUCTIONS_STEP3": "Complete the payment by accepting the request & entering your UPI pin",
   "GET_MORE": "Get more on your first login in the app.",
   "LOT_MORE": "Lot more exciting rewards for you. Download App to learn more.",
-  "CASHBACK_CREDITED": "Cashback credited to"
+  "CASHBACK_CREDITED": "Cashback credited to",
+  "INVALID_UPI": "Invalid UPI"
 }
