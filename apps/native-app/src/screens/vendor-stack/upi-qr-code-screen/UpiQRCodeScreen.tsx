@@ -63,7 +63,7 @@ export const UpiQRCodeScreen: React.FC<
           </View>
         </View>
         <TouchableOpacity style={styles.cancelTouchable}>
-          <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
+          <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
         </TouchableOpacity>
       </View>
     </LinearBackgroundWrapper>

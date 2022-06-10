@@ -54,6 +54,7 @@ export enum RewardEntity {
 
 export enum UrlParamKeys {
   PAYMENT_REQUEST_ID = 'paymentRequestId',
+  PAYMENT_APP = 'app',
   ORDER_ID = 'order_id'
 }
 
@@ -62,6 +63,13 @@ export enum PaymentMode {
   NET_BANKING = 'NB',
   CARD = 'CC',
   OTHERS = 'OTHERS'
+}
+
+export enum SelectedUPIApp {
+  GPAY = 'gpay',
+  PHONEPE = 'phonepe',
+  PAYTM = 'paytm',
+  OTHERS = 'others'
 }
 
 export enum PaymentProvider {
