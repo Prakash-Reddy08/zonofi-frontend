@@ -80,7 +80,7 @@ export const UpiVerificationTimerScreen: React.FC = () => {
             }}
             paymentRequestId={paymentRequestId}
           />
-          <Text style={styles.approve}>{Strings.BACK_BUTTON_PRESS}</Text>
+          <Text style={[styles.approve, styles.warningBack]}>{Strings.BACK_BUTTON_PRESS}</Text>
             {!isUpiAppCheck(selectedApp) ? (
             <IconList
               isSectionHeader={true}
@@ -147,6 +147,9 @@ const styles = StyleSheet.create({
     marginRight: wp(5),
     marginLeft: wp(5)
   },
+  warningBack: {
+   marginTop : hp(2)
+  },
   status: {
     fontSize: 20,
     ...fontConfig.default.circularStdRegular,
@@ -170,7 +173,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     alignSelf: 'center',
   },
-  centerAlign: { alignItems: 'center', marginTop: hp(2) },
+  centerAlign: { alignItems: 'center', marginBottom: hp(10) },
   container: { justifyContent: 'space-around', flex: 1,width: wp(90)},
   topText:{alignItems:'center'}
 });

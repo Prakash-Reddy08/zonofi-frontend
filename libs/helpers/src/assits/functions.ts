@@ -19,13 +19,13 @@ export const getUPIAppString = (app: SelectedUPIApp | undefined) => {
   let upiApp = '';
   switch (app) {
     case SelectedUPIApp.GPAY:
-      upiApp = capitalizeOnlyFirstLetter(Strings.GPAY);
+      upiApp = Strings.GPAY;
       break;
     case SelectedUPIApp.PAYTM:
-      upiApp = capitalizeOnlyFirstLetter(Strings.PAYTM);
+      upiApp = Strings.PAYTM;
       break;
     case SelectedUPIApp.PHONEPE:
-      upiApp = capitalizeOnlyFirstLetter(Strings.PHONEPE);
+      upiApp = Strings.PHONEPE;
       break;
     default:
       upiApp = '';
