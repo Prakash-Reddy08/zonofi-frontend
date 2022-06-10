@@ -67,7 +67,7 @@ export const UpiPaymentVerificationTimerScreen: React.FC<
       </View>
 
       <TouchableOpacity>
-        <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
+        <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
       </TouchableOpacity>
     </LinearBackgroundWrapper>
   );
