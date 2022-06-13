@@ -212,7 +212,7 @@ export const Receipt: React.FC<ReceiptProps> = ({
           <Text style={styles.cardHeading}>
             {`${Strings.FROM}: ${
               buyerWorkSpaceDetails?.data &&
-              buyerWorkSpaceDetails?.data?.spaceName
+              buyerWorkSpaceDetails.data?.businessDetails?.companyName || buyerWorkSpaceDetails.data?.spaceName 
             }`}
           </Text>
           <Text style={styles.cardInfo}>{getPaymentDetails()}</Text>
