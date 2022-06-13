@@ -1,3 +1,4 @@
+export * from './lib/toast/toast.slice';
 export * from './lib/customer-invite/customer-invite.slice';
 export * from './lib/root/ReduxStore.store';
 export * from './lib/root/AppReducer';
@@ -8,4 +9,4 @@ export * from './lib/invoice';
 export * from './lib/payment';
 export * from './lib/bank-account';
 export * from './lib/reward';
-export * from './lib/profile'
+export * from './lib/profile';

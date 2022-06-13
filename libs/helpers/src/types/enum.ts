@@ -11,7 +11,11 @@ export enum InputKeyboardType {
   EMAIL = 'email-address',
   PHONE = 'phone-pad',
 }
-
+export enum TxnStatus {
+  CANCELLED = 'CANCELLED',
+  SUCCESS = 'SUCCESS',
+  FAILED = 'FAILED',
+}
 export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',
@@ -46,4 +50,39 @@ export enum OtpStatus {
 export enum RewardEntity {
   COINS = 'COINS',
   CASHBACK = 'CASHBACK',
+}
+
+export enum UrlParamKeys {
+  PAYMENT_REQUEST_ID = 'paymentRequestId',
+  PAYMENT_APP = 'app',
+  ORDER_ID = 'order_id',
+}
+
+export enum PaymentMode {
+  UPI = 'UPI',
+  NET_BANKING = 'NB',
+  CARD = 'CC',
+  OTHERS = 'OTHERS',
+}
+
+export enum SelectedUPIApp {
+  GPAY = 'gpay',
+  PHONEPE = 'phonepe',
+  PAYTM = 'paytm',
+  OTHERS = 'others',
+}
+
+export enum PaymentProvider {
+  CASHFREE = 'CF',
+  CFAUTOCOLLECT = 'CFAUTOCOLLECT',
+}
+
+export enum PaymentOptionsRoute {
+  QR = 'qr',
+  TIMER = 'timer',
+}
+
+export enum BrowserType {
+  MOBILE = 'mobile',
+  DESKTOP = 'desktop',
 }

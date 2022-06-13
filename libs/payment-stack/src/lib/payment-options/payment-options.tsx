@@ -3,13 +3,17 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import {
   useCreatePaymentMutation,
-  useLazyGetPaymentQuery,
   getCustomerInvite,
   store,
-  getPayentDetails,
+  getPaymentDetails,
+  useCreatePaymentWithOutTokenMutation,
+  addQRImage,
+  useLazyGetUPIIdQuery,
+  getPaymentState,
+  showToast,
 } from '@zonofi/store';
 import _ from 'lodash';
 import {
@@ -31,19 +35,30 @@ import {
   PaymentErrorBottomSheetModalRef,
   UPIValidate,
   valueRequired,
+  WEBROUTES,
+  UrlParamKeys,
+  TxnStatus,
+  PaymentMode,
+  PaymentProvider,
+  ErrorVariants,
+  getBrowserType,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
   CreatePaymentResponse,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
-import { useSelector } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import Icon from 'react-native-vector-icons/MaterialIcons';
-import { UpiOptionsWeb } from '@zonofi/vendor-stack';
+import { UpiOptions, UpiOptionsWeb } from '@zonofi/vendor-stack';
 
 /* eslint-disable-next-line */
 export interface PaymentOptionsProps {
   navigateToPaymentSuccessScreen: (orderId: string) => void;
+  navigate: (
+    route: 'qr' | 'timer',
+    params: { paymentRequestId: string }
+  ) => void;
 }
 
 export interface UPI {
@@ -54,12 +69,19 @@ export interface UPI {
 
 export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   navigateToPaymentSuccessScreen,
+  navigate,
 }) => {
   const [upiData, setupiData] = useState<[UPI[]]>([[]]);
   const [createPayment, createPaymentResponse] = useCreatePaymentMutation();
   const customerInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
+  const [getUpiId, upiIdresponse] = useLazyGetUPIIdQuery();
+  const dispatch = useDispatch();
+  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
+    useCreatePaymentWithOutTokenMutation();
+  const browserType = getBrowserType()
+
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
     appId: '',
@@ -78,11 +100,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     orderAmount: string;
     txStatus: string;
   }
-  enum TxnStatus {
-    CANCELLED = 'CANCELLED',
-    SUCCESS = 'SUCCESS',
-    FAILED = 'FAILED',
-  }
 
   useEffect(() => {
     if (customerInviteData.seller?.workspaceId) {
@@ -90,15 +107,18 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     }
   }, [customerInviteData.seller?.workspaceId]);
 
-  //@ts-ignore
-  const paymentData = useSelector((state) => getPayentDetails(state));
+  const paymentData = useSelector((state) =>
+    getPaymentDetails(store.getState())
+  );
 
+  // TODO: THIS WILL REMOVE LATER - ONCE WE VALIDATE THE NATIVE FLOW
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
     if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
       setIsVisible(false);
     } else {
-      navigateToPaymentSuccessScreen(paymentResponse.orderId);
+      navigateToPaymentSuccessScreen &&
+        navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
   };
 
@@ -153,19 +173,37 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   };
   const _startCheckOut = (mode: string, upiId?: string) => {
     setIsVisible(true);
-      setAppPaymentState((appPaymentState) => ({
-        ...appPaymentState,
-        appId: upiId ? upiId : appPaymentState.appId,
-        mode: mode,
-      }));
+    setAppPaymentState((appPaymentState) => ({
+      ...appPaymentState,
+      appId: upiId ? upiId : appPaymentState.appId,
+      mode: mode,
+    }));
     if (customerInviteData && customerInviteData?.buyer) {
       createPayment({
         sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
         inviteId: customerInviteData?.inviteId,
         amountPaid: paymentData?.amountToPay,
         currencyCode: 'INR',
-        generateQr: false,
-        paymentProvider: ""
+        paymentProvider: PaymentProvider.CASHFREE,
+      });
+    }
+  };
+
+  const InitiatePayment = (mode: PaymentMode) => {
+    setAppPaymentState((appPaymentState) => ({
+      ...appPaymentState,
+      mode: mode,
+    }));
+    const data = getPaymentState(store.getState())?.paymentDetails;
+    if (customerInviteData?.seller?.workspaceId) {
+      createPaymentWithoutToken({
+        CreatePaymentRequest: {
+          sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+          inviteId: customerInviteData?.inviteId,
+          amountPaid: data?.amountToPay,
+          currencyCode: 'INR',
+          paymentProvider: PaymentProvider.CASHFREE,
+        },
       });
     }
   };
@@ -192,25 +230,64 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       .catch(() => {});
   }, []);
 
-  const [openForm, setOpenForm] = useState(false);
-  const othersOption = () => {
-    return (
-      <TouchableOpacity
-        onPress={() => setOpenForm(!openForm)}
-        style={[
-          styles.optionStyle,
-          openForm && {
-            backgroundColor: colors.cardBackgrounds.blue,
-          },
-        ]}
-      >
-        <View style={styles.iconsView}>
-          <SvgAsset SVGComponent={SVGS.UpiIcon} height={40} width={40} />
-          <Text style={styles.upiOptionTextStyle}>Others </Text>
-        </View>
-      </TouchableOpacity>
-    );
+  React.useEffect(() => {
+    if (customerInviteData.inviteId) {
+      getUpiId(customerInviteData.inviteId);
+    }
+  }, [customerInviteData]);
+
+  const onQRCodeOptionPress = () => {
+    setAppPaymentState((appPaymentState) => ({
+      ...appPaymentState,
+      mode: PaymentMode.UPI,
+    }));
+    if (customerInviteData && customerInviteData.seller) {
+      createPaymentWithoutToken({
+        CreatePaymentRequest: {
+          sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
+          inviteId: customerInviteData?.inviteId,
+          amountPaid: paymentData?.amountToPay,
+          currencyCode: 'INR',
+          generateQr: true,
+          paymentProvider: PaymentProvider.CFAUTOCOLLECT,
+          virtualVpaId: upiIdresponse?.data?.upi,
+        },
+      });
+    }
   };
+
+  React.useEffect(() => {
+    if (
+      createPaymentWithoutTokenResponse.isSuccess &&
+      createPaymentWithoutTokenResponse.data
+    ) {
+      if (createPaymentWithoutTokenResponse.data.qrImage) {
+        dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
+        setTimeout(() => {
+          navigate('qr', {
+            paymentRequestId:
+              createPaymentWithoutTokenResponse.data.paymentRequestId,
+          });
+        }, 100);
+      }
+      if (createPaymentWithoutTokenResponse?.data?.paymentLink) {
+        window.location.href =
+          createPaymentWithoutTokenResponse.data.paymentLink;
+      }
+    } else if (
+      createPaymentWithoutTokenResponse.isError &&
+      createPaymentWithoutTokenResponse?.error
+    )
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createPaymentWithoutTokenResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
+  }, [createPaymentWithoutTokenResponse]);
 
   return (
     <View style={styles.container}>
@@ -234,96 +311,57 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           {Strings.UPI.toLocaleUpperCase()}
         </Text>
         <ZCard style={styles.upiCardStyle}>
-          {!_.isEmpty(upiData[0]) ? (
-            upiData?.map((upi, index) => {
-              return (
-                <View
-                  key={index}
-                  style={{
-                    flexDirection: 'row',
-                  }}
-                >
-                  {upi?.map((item, index) => {
-                    return (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => {
-                          _startCheckOut('UPI', item.id);
-                          setOpenForm(false);
-                        }}
-                        style={styles.optionStyle}
-                      >
-                        <View style={styles.iconsView}>
-                          <Image
-                            source={{ uri: item?.icon }}
-                            style={{ height: 40, width: 40 }}
-                          />
-                          <Text style={styles.upiOptionTextStyle}>
-                            {item.displayName}
-                          </Text>
-                        </View>
-                      </TouchableOpacity>
-                    );
-                  })}
-                  {index === upiData.length - 1 && othersOption()}
-                </View>
-              );
-            })
-          ) : isWeb() ? (
-            <UpiOptionsWeb />
-          ) : (
-            othersOption()
-          )}
-
-          {openForm && (
-            <View>
-              <View style={styles.HDivder} />
-              <Text style={styles.formHeadingStyle}>
-                {Strings.ENTER_YOUR_UPI}
-              </Text>
-              <FloatingLabelInput
-                mode={'flat'}
-                label={Strings.ENTER_YOUR_UPI}
-                initialValue={''}
-                outlineColor={colors.darkGreyBorderColor.color}
-                validationRules={[valueRequired, UPIValidate]}
-                placeholder={Strings.UPI_PLACE_HOLDER}
-                labelStyle={{ color: colors.labelColor.grey, fontSize: 14 }}
-              />
-              <Button
-                variant={ButtonVariants.gradient_filled_action}
-                text={Strings.PAY_WITH_UPI}
-                onPress={() => void {}}
-                gradientColors={[
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]}
-              />
-            </View>
-          )}
+          <UpiOptions
+            data={upiData}
+            onPress={(id) => {
+              _startCheckOut(PaymentMode.UPI, id);
+            }}
+            navigate={navigate}
+            upiId={upiIdresponse?.data?.upi}
+          />
         </ZCard>
       </ZCard>
-      <View style={{flex: 1}}>
-      <ArrowOptionButton
-        icon={<Icon name="qr-code" color={colors.zonoWhite.color} size={20} />}
-        heading={Strings.QR_CODE}
-        description={Strings.QR_CODE_DESC}
-        triggerNavigation={() => void {}}
-      />
-      <ArrowOptionButton
-        icon={
-          <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
-        }
-        heading={Strings.CARDS}
-        description={Strings.CARDS_DESC}
-        triggerNavigation={() => void {}}
-      />
-      <ArrowOptionButton
-        icon={<SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />}
-        heading={Strings.NET_BANKING}
-        description={Strings.NET_BANKING_DESC}
-        triggerNavigation={() => void {}}
-      />
+      <View style={{ flex: 1 }}>
+        <ArrowOptionButton
+          icon={
+            <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
+          }
+          heading={Strings.QR_CODE}
+          description={Strings.QR_CODE_DESC}
+          triggerNavigation={onQRCodeOptionPress}
+          isLoading={
+            createPaymentWithoutTokenResponse.isLoading &&
+            appPaymentState.mode === PaymentMode.UPI
+          }
+        />
+        <ArrowOptionButton
+          icon={
+            <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
+          }
+          heading={Strings.CARDS}
+          description={Strings.CARDS_DESC}
+          triggerNavigation={() => {
+            InitiatePayment(PaymentMode.CARD);
+          }}
+          isLoading={
+            createPaymentWithoutTokenResponse.isLoading &&
+            appPaymentState.mode === PaymentMode.CARD
+          }
+        />
+        <ArrowOptionButton
+          icon={
+            <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
+          }
+          heading={Strings.NET_BANKING}
+          description={Strings.NET_BANKING_DESC}
+          triggerNavigation={() => {
+            InitiatePayment(PaymentMode.NET_BANKING);
+          }}
+          isLoading={
+            createPaymentWithoutTokenResponse.isLoading &&
+            appPaymentState.mode === PaymentMode.NET_BANKING
+          }
+        />
       </View>
       <LoadingComponent
         isVisible={isVisible}
@@ -374,32 +412,5 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.opacity80,
     paddingHorizontal: wp('5%'),
     paddingTop: hp('1%'),
-  },
-  upiOptionTextStyle: {
-    fontSize: 12,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    color: colors.zonoWhite.color,
-    paddingTop: hp('2%'),
-  },
-  iconsView: { alignItems: 'center', width: wp('15%'), paddingTop: hp(1) },
-  optionStyle: {
-    flexDirection: 'column',
-    alignContent: 'space-between',
-    paddingBottom: wp('2%'),
-    paddingHorizontal: wp('2%'),
-    borderRadius: 10,
-  },
-  formHeadingStyle: {
-    ...fontConfig.default.circularStdRegular,
-    fontSize: 16,
-    color: colors.zonoWhite.color,
-    paddingVertical: hp(1),
-  },
-  HDivder: {
-    height: 2,
-    width: '100%',
-    backgroundColor: colors.cardBackgrounds.darkerGrey,
-    marginTop: hp(2),
   },
 });

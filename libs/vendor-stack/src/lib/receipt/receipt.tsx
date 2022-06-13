@@ -16,38 +16,44 @@ import {
 } from '@zonofi/helpers';
 
 import {
-  downloadRecieptOnWeb,
   getCustomerInvite,
   GetPaymentResponse,
+  showToast,
   store,
-  Toast,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
 import React, { useEffect, useState } from 'react';
-import { Clipboard } from 'react-native';
+import Clipboard from '@react-native-clipboard/clipboard';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useDispatch } from 'react-redux';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface ReceiptProps {
   paymentId: string;
-  setToast: (toast: Toast) => void;
+  downloadReciept: (
+    paymentId: string,
+  ) => void;
 }
 
-export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
+export const Receipt: React.FC<ReceiptProps> = ({
+  paymentId,
+  downloadReciept,
+}) => {
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
   const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const customerInviteData = getCustomerInvite(store.getState());
-
+  const dispatch = useDispatch();
   const [getSellerBankAccount, sellerBankAccountResponse] =
     useLazyGetBankAccountsQuery();
 
@@ -77,7 +83,6 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
 
   useEffect(() => {
     if (getPaymentResponse?.isSuccess && getPaymentResponse?.data) {
-      console.warn(getPaymentResponse?.data);
       setPaymentDetails(getPaymentResponse?.data);
     }
   }, [getPaymentResponse]);
@@ -85,7 +90,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
   const getPaymentDetails = () => {
     const paymentMode = paymentDetails?.paymentMode;
     let paymentDetailsResponse = '';
-    switch (paymentMode) {
+    switch (paymentMode?.toLocaleLowerCase()) {
       case PaymentMode.credit_card:
         const cardDetails =
           paymentDetails?.paymentResponse.data?.payment?.payment_method.card;
@@ -100,7 +105,10 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
       case PaymentMode.upi:
         const upiDetails =
           paymentDetails?.paymentResponse.data?.payment?.payment_method.upi;
-        paymentDetailsResponse = `UPI - ${upiDetails?.upi_id}`;
+        //@ts-ignore
+        paymentDetailsResponse = `UPI - ${
+          upiDetails?.upi_id || paymentDetails?.paymentResponse?.remitterVpa
+        }`;
         break;
       default:
         const walletDetails =
@@ -120,19 +128,20 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             ? paymentDetails?.paymentTransaction?.paymentRefCode
             : ''
         )
-         //TODO: NEED to REMOVE
       : Clipboard.setString(
           paymentDetails?.paymentTransaction?.paymentRefCode
             ? paymentDetails?.paymentTransaction?.paymentRefCode
             : ''
         );
 
-    setToast({
-      message: Strings.PAYMENT_ID_COPIED_TEXT,
-      type: ErrorVariants.SUCCESS,
-      canDisplay: true,
-      responseStatus: Strings.COPIED,
-    });
+    dispatch(
+      showToast({
+        message: Strings.PAYMENT_ID_COPIED_TEXT,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: Strings.COPIED,
+      })
+    );
   };
 
   const handleTransIDCopy = () => {
@@ -142,19 +151,20 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
             ? paymentDetails?.paymentTransaction?.bankReference
             : ''
         )
-        //TODO: NEED to REMOVE
       : Clipboard.setString(
           paymentDetails?.paymentTransaction?.bankReference
             ? paymentDetails?.paymentTransaction?.bankReference
             : ''
         );
 
-    setToast({
-      message: Strings.TRANSACTION_ID_COPIED_TEXT,
-      type: ErrorVariants.SUCCESS,
-      canDisplay: true,
-      responseStatus: Strings.COPIED,
-    });
+    dispatch(
+      showToast({
+        message: Strings.TRANSACTION_ID_COPIED_TEXT,
+        type: ErrorVariants.SUCCESS,
+        canDisplay: true,
+        responseStatus: Strings.COPIED,
+      })
+    );
   };
 
   return (
@@ -202,7 +212,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           <Text style={styles.cardHeading}>
             {`${Strings.FROM}: ${
               buyerWorkSpaceDetails?.data &&
-              buyerWorkSpaceDetails?.data?.spaceName
+              buyerWorkSpaceDetails.data?.businessDetails?.companyName || buyerWorkSpaceDetails.data?.spaceName 
             }`}
           </Text>
           <Text style={styles.cardInfo}>{getPaymentDetails()}</Text>
@@ -251,7 +261,7 @@ export const Receipt: React.FC<ReceiptProps> = ({ paymentId, setToast }) => {
           text={Strings.DOWNLOAD_RECEIPT}
           onPress={() =>
             paymentDetails?.paymentTransaction &&
-            downloadRecieptOnWeb(paymentDetails?.paymentTransaction?.id)
+            downloadReciept(paymentDetails?.paymentTransaction?.id)
           }
           gradientColors={[
             colors.teritiaryButtonBackgroundColor.firstcolor,

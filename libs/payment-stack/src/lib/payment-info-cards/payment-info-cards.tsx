@@ -13,7 +13,7 @@ import {
 } from 'react-native-responsive-screen';
 import { getZcoins, isWeb, Strings } from '@zonofi/helpers';
 import { useSelector } from 'react-redux';
-import { getPayentDetails } from '@zonofi/store';
+import { getPaymentDetails } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface PaymentInfoCardsProps {
@@ -23,9 +23,8 @@ export const PaymentInfoCards: React.FC<PaymentInfoCardsProps> = ({
   triggerNavigation,
 }) => {
   //@ts-ignore
-  const paymentData = useSelector((state) => getPayentDetails(state));
+  const paymentData = useSelector((state) => getPaymentDetails(state));
 
-  console.log(paymentData, 'PPPPPP')
   return (
     <ZCard style={styles.outerContainer}>
       <ZCard

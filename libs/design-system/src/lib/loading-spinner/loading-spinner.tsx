@@ -5,14 +5,16 @@ import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
-export interface LoadingSpinnerProps {}
+export interface LoadingSpinnerProps {
+  size?: number | "small" | "large" | undefined
+}
 
-export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({}) => {
+export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({size = "large"}) => {
   return (
     <ActivityIndicator
       color={colors.lightGrey.color}
       animating
-      size={'large'}
+      size={size}
       style={styles.container}
     />
   );

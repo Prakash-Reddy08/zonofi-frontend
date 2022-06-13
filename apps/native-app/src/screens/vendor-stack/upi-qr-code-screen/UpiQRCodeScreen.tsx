@@ -13,12 +13,18 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import CountDown from 'react-native-countdown-component';
-import { Strings } from '@zonofi/helpers';
+import { PaymentRequestStatusEnum, ROUTES, Strings } from '@zonofi/helpers';
+import { UpiQrCodeVerificationCountdown } from '@zonofi/vendor-stack';
+import { getQRCodeBase64, store } from '@zonofi/store';
 
 export const UpiQRCodeScreen: React.FC<
   VendorStackNavProps<'UpiQRCodeScreen'>
-> = () => {
+> = ({navigation,route}) => {
   const FIVE_MINUTES = 300;
+  const qrImage = getQRCodeBase64(store.getState());
+  const paymentRequestId = route.params.paymentRequestId
+
+  console.log(paymentRequestId ,'PAYMENTREQUEST')
 
   const svgList = [
     SVGS.GooglePay,
@@ -34,23 +40,30 @@ export const UpiQRCodeScreen: React.FC<
         </Text>
         <Image
           source={{
-            uri: Config.NX_BASE_64,
+            uri: qrImage,
             width: wp(60),
             height: hp(60),
           }}
           style={styles.image}
           resizeMode={'contain'}
         />
-        <CountDown
-          until={FIVE_MINUTES}
-          digitStyle={styles.digitBackgroundStyle}
-          digitTxtStyle={styles.digitTextStyle}
-          onFinish={() => {}}
-          separatorStyle={styles.seperatorStyle}
-          timeToShow={['M', 'S']}
-          showSeparator
-          timeLabels={{ m: '', s: '' }}
-        />
+        <UpiQrCodeVerificationCountdown
+        navigate={(status) => {
+          console.log(status, 'STATUS')
+          switch (status) {
+            case PaymentRequestStatusEnum.SUCCESS:
+              navigation.navigate(ROUTES.PAYMENT_SUCCESS_SCREEN,{orderId: paymentRequestId})
+              break;
+            case PaymentRequestStatusEnum.FAILED:
+              navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN)
+              break;
+            default:
+              break;
+          }
+        }}
+        paymentRequestId={paymentRequestId ? paymentRequestId : ''}
+        time={FIVE_MINUTES}
+      />
         <Text style={styles.expireText}>{Strings.QR_CODE_WILL_EXPIRE}</Text>
         <View>
           <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
@@ -63,7 +76,7 @@ export const UpiQRCodeScreen: React.FC<
           </View>
         </View>
         <TouchableOpacity style={styles.cancelTouchable}>
-          <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
+          <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
         </TouchableOpacity>
       </View>
     </LinearBackgroundWrapper>

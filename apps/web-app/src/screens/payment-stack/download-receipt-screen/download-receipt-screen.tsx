@@ -10,32 +10,14 @@ export const DownloadReceiptScreen: React.FC = () => {
   const params = useParams();
   const { paymentId } = params;
 
-  const [toast, setToast] = useState<Toast>({
-    message: '',
-    type: ErrorVariants.SUCCESS,
-    canDisplay: false,
-    responseStatus: '',
-  });
-
   return (
     <LinearBackgroundWrapper>
       <ScrollView>
-        <Receipt paymentId={paymentId ? paymentId : ''} setToast={setToast} />
-      </ScrollView>
-      {
-        <ToastComponent
-        bodyText={toast?.message}
-          headerText={toast.responseStatus}
-          dismiss={() => {
-            setToast((toast) => ({
-              ...toast,
-              canDisplay: false,
-            }));
-          }}
-          trigger={toast.canDisplay}
-          variant={toast.type}
+        <Receipt
+          paymentId={paymentId ? paymentId : ''}
+          downloadReciept={downloadRecieptOnWeb}
         />
-      }
+      </ScrollView>
     </LinearBackgroundWrapper>
   );
 };

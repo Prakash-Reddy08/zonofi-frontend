@@ -1,3 +1,4 @@
+import { SelectedUPIApp } from '@zonofi/helpers';
 import { store } from '../root/ReduxStore.store';
 
 export interface PartyAccountBookResponse {
@@ -56,6 +57,7 @@ export interface IsoCode {
 export interface PaymentDetails {
   amountToPay: number;
   canPay?: boolean;
+  selectedUPIOption?: SelectedUPIApp
 }
 
 export interface workspaceDetails {

@@ -39,6 +39,31 @@ export interface CreatePaymentResponseWeb {
   currencyCode: string;
   statusCode: number;
   responseStatus: string;
+  qrImage?: string;
+}
+
+export interface CreateCFOrderRequest {
+  order_token: string
+  payment_method: Method
+}
+
+export interface Method {
+  upi: Upi
+}
+
+export interface CreateCFOrderResponse {
+  payment_method: string
+  channel: string
+  action: string
+  data: Data
+  cf_payment_id: number
+}
+
+export interface Data {
+  url: any
+  payload: any
+  content_type: any
+  method: any
 }
 
 export interface CreatePaymentRequest {
@@ -46,9 +71,10 @@ export interface CreatePaymentRequest {
   inviteId?: string;
   amountPaid: number;
   currencyCode: string;
-  paymentProvider: string,
-  generateQr : boolean
+  paymentProvider?: string,
+  generateQr? : boolean
   env?: string;
+  virtualVpaId?:string;
 }
 
 export interface SellerDetails {
@@ -60,7 +86,6 @@ export interface BuyerDetails {
   name: string;
 }
 
-export type PaymentRootState = ReturnType<typeof store.getState>;
 
 export interface RequestPayload {
   orderId: string;
@@ -237,6 +262,7 @@ export interface PaymentResponse {
   data: Data;
   type: string;
   event_time: Date;
+  remitterVpa?: string
 }
 
 export interface PaymentTransaction {
@@ -272,4 +298,19 @@ export interface PaymentTransaction {
   narration?: any;
   source: string;
   teamMemberId?: any;
+}
+
+export interface UPIIdResponse {
+  virtualVpaId: string;
+  vAccountId: string;
+  inviteId: string;
+  upi: string;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export type PaymentRootState = ReturnType<typeof store.getState>;
+
+export interface PaymentSlice {
+  qrImage?: string
 }

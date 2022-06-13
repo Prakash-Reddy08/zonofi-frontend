@@ -49,6 +49,9 @@
     "pubnub": "*",
     "react-native-keyboard-aware-scroll-view": "*",
     "react-native-countdown-circle-timer": "*",
-    "axios": "*"
+    "axios": "*",
+    "@react-native-clipboard/clipboard": "*",
+    "react-native-blob-util": "*",
+    "react-native-share": "*"
   }
 }

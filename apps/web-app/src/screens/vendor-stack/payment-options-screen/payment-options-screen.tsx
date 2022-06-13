@@ -1,13 +1,41 @@
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { PaymentOptionsRoute, UrlParamKeys, WEBROUTES } from '@zonofi/helpers';
 import { PaymentOptions } from '@zonofi/payment-stack';
 import React from 'react';
 import { ScrollView } from 'react-native';
+import { useNavigate } from 'react-router-dom';
 
 export const PaymentOptionsScreen: React.FC = () => {
+  const navigate = useNavigate();
+
+  const navigateTo = (
+    route: 'qr' | 'timer',
+    params: {
+      paymentRequestId: string;
+    }
+  ) => {
+    switch (route) {
+      case PaymentOptionsRoute.QR:
+        navigate(
+          `${WEBROUTES.UPI_QR_CODE_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${params.paymentRequestId}`
+        );
+        break;
+      case PaymentOptionsRoute.TIMER:
+        navigate(
+          `${WEBROUTES.UPI_VERIFICATION_TIMER_SCREEN}?${UrlParamKeys.PAYMENT_REQUEST_ID}=${params.paymentRequestId}`
+        );
+        break;
+      default:
+        break;
+    }
+  };
   return (
-    <LinearBackgroundWrapper headerShown={true}>
+    <LinearBackgroundWrapper headerShown={true} navigation={WEBROUTES.PAYMENT_SCREEN}>
       <ScrollView>
-        <PaymentOptions navigateToPaymentSuccessScreen={(orderId) => {}} />
+        <PaymentOptions
+          navigate={navigateTo}
+          navigateToPaymentSuccessScreen={(orderId) => {}}
+        />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

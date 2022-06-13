@@ -16,6 +16,7 @@ import {
 import {
   BankAccount,
   getCustomerInvite,
+  showToast,
   store,
   useCreateBankAccountMutation,
   useLazyGetBankAccountsQuery,
@@ -32,6 +33,7 @@ import {
   InputKeyboardType,
   bankIFSCValidate,
 } from '@zonofi/helpers';
+import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface BankFormProps {
   navigateToBankUPISuccessScreen: () => void;
@@ -62,6 +64,7 @@ export const BankForm: React.FC<BankFormProps> = ({
   const [openToast, setOpenToast] = useState(false);
   const [formValues, setFormValues] = useState<FormValue[]>([]);
   const [formValid, setFormValid] = useState(false);
+  const dispatch = useDispatch();
 
   useEffect(() => {
     if (custInviteData && custInviteData?.buyer) {
@@ -86,12 +89,15 @@ export const BankForm: React.FC<BankFormProps> = ({
 
   useEffect(() => {
     if (createBankAccountResponse.isError && createBankAccountResponse.error) {
-      setOpenToast(true);
-      setErrorState({
-        ...errorState,
-        //@ts-ignore
-        errorMsg: createBankAccountResponse?.error?.data?.message,
-      });
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: createBankAccountResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.DANGER,
+        })
+      );
       setIsProcessing(false);
     } else if (
       createBankAccountResponse?.isSuccess &&
@@ -123,11 +129,15 @@ export const BankForm: React.FC<BankFormProps> = ({
         });
       }
     } else {
-      setErrorState({
-        errorMsg: 'Account Number Must Match',
-        errorType: ErrorVariants.WARNING,
-      });
-      setOpenToast(true);
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: 'Account Number Must Match',
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
     }
   };
 
@@ -164,57 +174,42 @@ export const BankForm: React.FC<BankFormProps> = ({
   ];
 
   return (
-    <>
-      <View style={styles.formContainer}>
-        <View>
-          <Text style={styles.headingStyle}>
-            {Strings.ENTER_YOUR_BANK_DETAILS}
-          </Text>
-          <InputForm
-            inputs={InputFormValues}
-            onValuesChanged={(values) => {
-              setFormValues(values);
-              setFormValid(
-                values.every((element) => {
-                  return element.isValid;
-                })
-              );
-            }}
-          />
-        </View>
-        <View>
-          <Button
-            variant={ButtonVariants.gradient_filled_action}
-            text={Strings.PROCEED_ADD_BANK_BUTOON}
-            onPress={() =>
-              !bankDetails && formValid && handleBankAccountClick()
-            }
-            gradientColors={
-              bankDetails || !formValid
-                ? [
-                    colors.blackLinearGradient.firstcolor,
-                    colors.blackLinearGradient.secondcolor,
-                  ]
-                : [
-                    colors.teritiaryButtonBackgroundColor.firstcolor,
-                    colors.teritiaryButtonBackgroundColor.secondcolor,
-                  ]
-            }
-          />
-        </View>
-      </View>
-      {
-        <ToastComponent
-          variant={errorState.errorType}
-          dismiss={() => {
-            setOpenToast(false);
+    <View style={styles.formContainer}>
+      <View>
+        <Text style={styles.headingStyle}>
+          {Strings.ENTER_YOUR_BANK_DETAILS}
+        </Text>
+        <InputForm
+          inputs={InputFormValues}
+          onValuesChanged={(values) => {
+            setFormValues(values);
+            setFormValid(
+              values.every((element) => {
+                return element.isValid;
+              })
+            );
           }}
-          bodyText={errorState.errorMsg}
-          headerText={'Error'}
-          trigger={openToast}
         />
-      }
-    </>
+      </View>
+      <View>
+        <Button
+          variant={ButtonVariants.gradient_filled_action}
+          text={Strings.PROCEED_ADD_BANK_BUTOON}
+          onPress={() => !bankDetails && formValid && handleBankAccountClick()}
+          gradientColors={
+            bankDetails || !formValid
+              ? [
+                  colors.blackLinearGradient.firstcolor,
+                  colors.blackLinearGradient.secondcolor,
+                ]
+              : [
+                  colors.teritiaryButtonBackgroundColor.firstcolor,
+                  colors.teritiaryButtonBackgroundColor.secondcolor,
+                ]
+          }
+        />
+      </View>
+    </View>
   );
 };
 

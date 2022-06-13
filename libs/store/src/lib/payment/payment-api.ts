@@ -1,10 +1,13 @@
 import { CreatePaymentResponseWeb } from '.';
 import { zonoApi } from '../api';
 import {
+  CreateCFOrderRequest,
+  CreateCFOrderResponse,
   CreatePaymentRequest,
   CreatePaymentResponse,
   GetPaymentResponse,
   PaymentHistory,
+  UPIIdResponse,
 } from './payment-model';
 import axios from 'axios';
 import { getToken } from '../user-auth';
@@ -49,6 +52,14 @@ export const paymentApi = zonoApi.injectEndpoints({
       }),
       providesTags: ['Payment'],
     }),
+    getUPIId: builder.query<UPIIdResponse, string>({
+      query: (id) => ({
+        url: `invoiceservice/party/vaccount`,
+        method: 'GET',
+        params: { inviteId: id },
+      }),
+      providesTags: ['Payment'],
+    }),
     getPaymentHistory: builder.query<PaymentHistory, string>({
       query: (id) => ({
         url: `invoiceservice/payments`,
@@ -56,7 +67,18 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId: id },
       }),
     }),
+    createCFOrder: builder.mutation<CreateCFOrderResponse, CreateCFOrderRequest>({
+    query: (CreateCFOrderRequest) => {
+      return {
+        url: 'https://api.cashfree.com/pg/orders/pay',
+        body: CreateCFOrderRequest,
+        method: 'POST',
+      };
+    },
+    invalidatesTags: ['Payment'],
   }),
+  }),
+  
   overrideExisting: false,
 });
 
@@ -94,4 +116,6 @@ export const {
   useLazyGetPaymentQuery,
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
+  useLazyGetUPIIdQuery,
+  useCreateCFOrderMutation
 } = paymentApi;

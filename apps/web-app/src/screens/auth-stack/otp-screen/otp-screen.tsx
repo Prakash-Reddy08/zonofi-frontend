@@ -4,6 +4,7 @@ import React from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { getLastLinkClicked, getOtp, store } from '@zonofi/store';
 import { WEBROUTES, searchParams as sp } from '@zonofi/helpers';
+import { useAppSelector } from '@zonofi/helpers';
 
 interface OtpScreenProps {}
 
@@ -13,7 +14,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const navigate = useNavigate();
   const [otpCode, setOtpCode] = React.useState('');
   const { mobileNumber } = params;
-  const otp = getOtp(store.getState());
+  const otp = useAppSelector((state) =>  getOtp(state));
   const lastLinkedClicked = getLastLinkClicked(store.getState());
   const isInvited = searchParams.get(sp.INVITED_CHECK);
   const navigateToMobileNumberChangeScreen = () => {

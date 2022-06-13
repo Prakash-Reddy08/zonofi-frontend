@@ -41,29 +41,16 @@ export const PaymentScreen: React.FC = () => {
         <View style={styles.viewStyle}>
           <PaymentForm
             paymentRequestId={searchParams?.get('paymentRequestId')}
-            setPaymentError={(error) => setPaymentError(error)}
           />
           <PaymentInfoCards triggerNavigation={navigateToOffersScreen} />
         </View>
         <View style={styles.buttonStyle}>
-          <PayNowButton 
-          triggerNavigation={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}}
-          setPaymentError={(error) => setPaymentError(error)} />
-        </View>
-        {
-          <ToastComponent
-            bodyText={paymentError?.message}
-            headerText={paymentError.responseStatus}
-            dismiss={() => {
-              setPaymentError((paymentError) => ({
-                ...paymentError,
-                canDisplay: false,
-              }));
+          <PayNowButton
+            triggerNavigation={() => {
+              navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN);
             }}
-            trigger={paymentError.canDisplay}
-            variant={paymentError.type}
           />
-        }
+        </View>
       </ScrollView>
     </LinearBackgroundWrapper>
   );

@@ -13,6 +13,8 @@ import {
   getCustomerInvite,
   store,
   updateBuyerWorkSpaceId,
+  showToast,
+  getChangeRequest,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -57,14 +59,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
-  const [error, setError] = useState(ErrorVariants.DANGER);
-  const [openToast, setOpenToast] = useState(false);
-
   const [createUser, userData] = useCreateUserMutation();
   const [sendOtp, otpResponse] = useLazySendOtpQuery();
-  const [otpAttempts, setOtpAttempts] = useState(0);
   const dispatch = useDispatch();
   const custInviteData = getCustomerInvite(store.getState());
+  const changeRequest = getChangeRequest(store.getState());
 
   useEffect(() => {
     if (otpCode) {
@@ -73,9 +72,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [otpCode]);
 
   useEffect(() => {
-    if (otpResponse) {
-      if (otpResponse.isSuccess && otpResponse.data.otp) {
+    if (otpResponse && otpResponse.isSuccess) {
+      if (otpResponse.data.otp) {
         setCode(otpResponse.data.otp.toString());
+      }
+      //@ts-ignore
+      if ( otpResponse.data.message && otpResponse.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
+      ) {
+        navigateToOtpLockScreen();
       }
     }
   }, [otpResponse]);
@@ -83,17 +87,23 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   useEffect(() => {
     if (userData) {
       if (userData.isSuccess) {
-        if (userData.data.alertMessage) {
-          if (
-            userData.data.alertMessage ===
-            'The OTP you have entered is incorrect, Please try again.'
-          ) {
-            setError(ErrorVariants.WARNING);
-            if (userData.data.attemptsLeft) {
-              setOtpAttempts(userData.data.attemptsLeft);
-            }
-            setOpenToast(true);
-          }
+        if (
+          userData.data.alertMessage 
+          && userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE 
+          && userData.data.attemptsLeft
+        ) {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: variantToContent(ErrorVariants.WARNING).bodyText.replace(
+                'x',
+                userData.data.attemptsLeft.toString()
+              ),
+              responseStatus: variantToContent(ErrorVariants.WARNING)
+                .headerText,
+              type: ErrorVariants.WARNING,
+            })
+          );
         } else {
           isWeb() &&
             userData.data.workspace &&
@@ -101,25 +111,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           navigateToVendorInvoiceListOrHomeScreen &&
             navigateToVendorInvoiceListOrHomeScreen();
         }
-      } else if (userData.isError) {
+      } else if (userData.isError
         //@ts-ignore
-        if (userData.error.status === 422) {
-          //@ts-ignore
-          if (userData.error.data) {
-            if (
-              //@ts-ignore
-              userData.error.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
-            ) {
-              navigateToOtpLockScreen();
-            }
-          }
-
-          setOpenToast(true);
-          setError(ErrorVariants.DANGER);
-        }
-
-        setIsValid(false);
-      } else {
+         && userData.error.status === 422 && userData.error.data && userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE) {
+          navigateToOtpLockScreen();
+          setIsValid(false);
       }
     }
   }, [userData]);
@@ -134,8 +130,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [code]);
 
   const resendOTPInput = () => {
-    setError(ErrorVariants.SUCCESS);
-    setOpenToast(true);
+    dispatch(
+      showToast({
+        canDisplay: true,
+        message: variantToContent(ErrorVariants.SUCCESS).bodyText,
+        responseStatus: variantToContent(ErrorVariants.SUCCESS).headerText,
+        type: ErrorVariants.SUCCESS,
+      })
+    );
     sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: true });
     setCode('');
   };
@@ -178,10 +180,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
       case ErrorVariants.WARNING:
         return {
           headerText: OtpStatus.WARNING_OTP,
-          bodyText: Strings.ATTEMPTS_REMAINING.replace(
-            'x',
-            otpAttempts.toString()
-          ),
+          bodyText: Strings.ATTEMPTS_REMAINING,
         };
       default:
         return {
@@ -231,8 +230,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             }}
             cellCount={CELL_COUNT}
             rootStyle={styles.codeFieldRoot}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
+            keyboardType='number-pad'
+            textContentType='oneTimeCode'
             renderCell={({ index, symbol, isFocused }) => (
               <Text
                 key={index}
@@ -258,7 +257,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               <View style={styles.resendCodeAlignment}>
                 <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
                 <Icon
-                  name="reload"
+                  name='reload'
                   color={colors.christmasBrightGreen.color}
                   size={18}
                 />
@@ -309,21 +308,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                   mobile: `091${mobileNumber}`,
                   otp: code,
                   inviteId: custInviteData?.inviteId,
+                  changeRequest : changeRequest
                 });
           }}
         />
       </View>
-      {
-        <ToastComponent
-          bodyText={variantToContent(error).bodyText}
-          headerText={variantToContent(error).headerText}
-          dismiss={() => {
-            setOpenToast(false);
-          }}
-          trigger={openToast}
-          variant={error}
-        />
-      }
     </View>
   );
 };

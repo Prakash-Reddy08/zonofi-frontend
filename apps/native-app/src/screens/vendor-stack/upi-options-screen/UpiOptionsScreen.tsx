@@ -3,7 +3,7 @@ import React from 'react';
 import { LinearBackgroundWrapper } from '@zonofi/design-system';
 import { ScrollView } from 'react-native';
 import { PaymentOptions } from '@zonofi/payment-stack';
-import { ROUTES } from '@zonofi/helpers';
+import { PaymentOptionsRoute, ROUTES } from '@zonofi/helpers';
 
 export const UpiOptionsScreen: React.FC<
   VendorStackNavProps<'UpiOptionsScreen'>
@@ -16,6 +16,27 @@ export const UpiOptionsScreen: React.FC<
       },
     });
   };
+
+  const navigateTo = (
+    route: 'qr' | 'timer',
+    params: {
+      paymentRequestId: string;
+    }
+  ) => {
+    switch (route) {
+      case PaymentOptionsRoute.QR:
+        navigation.navigate(ROUTES.UPI_QR_CODE_SCREEN, {
+          paymentRequestId: params.paymentRequestId,
+        });
+        break;
+      case PaymentOptionsRoute.TIMER:
+        navigation.navigate(ROUTES.UPI_VERIFICATION_TIMER_SCREEN, {
+          paymentRequestId: params.paymentRequestId,
+        });
+      default:
+        break;
+    }
+  };
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <ScrollView>
@@ -23,6 +44,7 @@ export const UpiOptionsScreen: React.FC<
           navigateToPaymentSuccessScreen={(orderId) =>
             navigateToPaymentSuccessScreen(orderId)
           }
+          navigate={navigateTo}
         />
       </ScrollView>
     </LinearBackgroundWrapper>

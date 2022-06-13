@@ -9,51 +9,56 @@ import {
 } from '@zonofi/design-system';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { formatTimeToDigitalString, Strings } from '@zonofi/helpers';
+import {
+  formatTimeToDigitalString,
+  PaymentRequestStatusEnum,
+  ROUTES,
+  Strings,
+} from '@zonofi/helpers';
+import { UpiVerificationTimer } from '@zonofi/vendor-stack';
+
+const infoList = [
+  {
+    icon: { type: 'cellphone', color: colors.zonoGrey.color },
+    text: Strings.UPI_INSTRUCTIONS_STEP1,
+  },
+  {
+    icon: { type: 'bell-ring', color: colors.zonoGrey.color },
+    text: Strings.UPI_INSTRUCTIONS_STEP2,
+  },
+  {
+    icon: { type: 'thumb-up-outline', color: colors.zonoGrey.color },
+    text: Strings.UPI_INSTRUCTIONS_STEP3,
+  },
+];
 
 export const UpiPaymentVerificationTimerScreen: React.FC<
   VendorStackNavProps<'UpiPaymentVerificationTimerScreen'>
-> = ({ navigation }) => {
-  
+> = ({ navigation, route }) => {
+  const paymentRequestId = route.params.paymentRequestId;
 
-  const infoList = [
-    {
-      icon: { type: 'cellphone', color: colors.zonoGrey.color },
-      text: Strings.UPI_INSTRUCTIONS_STEP1,
-    },
-    {
-      icon: { type: 'bell-ring', color: colors.zonoGrey.color },
-      text: Strings.UPI_INSTRUCTIONS_STEP2,
-    },
-    {
-      icon: { type: 'thumb-up-outline', color: colors.zonoGrey.color },
-      text: Strings.UPI_INSTRUCTIONS_STEP3,
-    },
-  ];
   return (
     <LinearBackgroundWrapper headerShown={true} style={styles.container}>
       <Text style={styles.amount}>
         {Strings.PAY_AMOUNT.replace('X', '500')}
       </Text>
       <View style={styles.centerAlign}>
-        <CountdownTimer
-          duration={300}
-          timerSize={210}
-          colors={[
-            colors.textLinearGradientColor.secondColor,
-            colors.textLinearGradientColor.firstColor,
-          ]}
-          direction={'vertical'}
-          offsets={[0.6, 0.8]}
-          strokeColor={colors.blackLinearGradient.secondcolor}
-          component={(time) => (
-            <>
-              <View style={styles.timerContainer}>
-                <Text style={styles.time}>{formatTimeToDigitalString(time)}</Text>
-              </View>
-              <Text style={styles.expire}>{Strings.PAYMENT_EXPIRE_5}</Text>
-            </>
-          )}
+        <UpiVerificationTimer
+          navigate={(status) => {
+            switch (status) {
+              case PaymentRequestStatusEnum.SUCCESS:
+                navigation.navigate(ROUTES.PAYMENT_SUCCESS_SCREEN, {
+                  orderId: paymentRequestId,
+                });
+                break;
+              case PaymentRequestStatusEnum.FAILED:
+                navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
+                break;
+              default:
+                break;
+            }
+          }}
+          paymentRequestId={paymentRequestId}
         />
         <Text style={styles.approve}>{Strings.APPROVE_REQUEST_TIMER}</Text>
         <IconList
@@ -67,7 +72,7 @@ export const UpiPaymentVerificationTimerScreen: React.FC<
       </View>
 
       <TouchableOpacity>
-        <Text style={styles.cancel}>{Strings.CANCEL_PAYMENT}</Text>
+        <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
       </TouchableOpacity>
     </LinearBackgroundWrapper>
   );
@@ -101,7 +106,7 @@ const styles = StyleSheet.create({
     color: colors.lightGrey.color,
     fontSize: 12,
     marginTop: hp(2),
-    marginBottom: hp(2)
+    marginBottom: hp(2),
   },
   expire: {
     fontSize: 8,

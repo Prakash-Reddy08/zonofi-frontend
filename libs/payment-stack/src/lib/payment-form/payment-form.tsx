@@ -21,13 +21,14 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvite,
-  getPayentDetails,
+  getPaymentDetails,
   Toast,
   store,
   updatePayableAmount,
   useGetPatyBookAccountMutation,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
+  showToast,
 } from '@zonofi/store';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -40,18 +41,16 @@ interface PaymentFormData {
 }
 export interface PaymentFormProps {
   paymentRequestId?: string | null;
-  setPaymentError?: (Error: Toast) => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const PaymentForm: React.FC<PaymentFormProps> = ({
   paymentRequestId,
-  setPaymentError,
 }) => {
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPayentDetails(store.getState()));
+  const paymentData = useSelector((state) => getPaymentDetails(store.getState()));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
@@ -69,15 +68,15 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   useEffect(() => {
     if (getPaymentResponse.isSuccess && getPaymentResponse.data) {
       if (
-        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS &&
-        !_.isUndefined(setPaymentError)
+        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS 
+        
       ) {
-        setPaymentError({
-          message: Strings.PAYMENT_FAILURE_MESSAGE,
-          type: ErrorVariants.DANGER,
-          canDisplay: true,
-          responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-        });
+       dispatch(showToast({
+        message: Strings.PAYMENT_FAILURE_MESSAGE,
+        type: ErrorVariants.DANGER,
+        canDisplay: true,
+        responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+      }))
       }
     }
   }, [getPaymentResponse]);
