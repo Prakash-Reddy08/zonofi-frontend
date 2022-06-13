@@ -54,6 +54,9 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   screenEffect && screenEffect();
 
+  const sendOtp = () => {
+    navigateToOtpScreen('8956', mobileNumber);
+  };
   return (
     <View style={styles.container}>
       <View>
@@ -125,7 +128,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   colors.blackLinearGradient.secondcolor,
                 ]
           }
-          onPress={() => console.log('pressed')}
+          onPress={() => isValid && checked && sendOtp()}
           style={{
             width: wp('90%'),
             alignItems: 'center',

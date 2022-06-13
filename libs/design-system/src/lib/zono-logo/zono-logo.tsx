@@ -12,7 +12,7 @@ import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface ZonoLogoProps {
-  align: 'row' | 'column';
+  align: 'row' | 'column' | 'fieldCollectionRow';
 }
 
 export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
@@ -48,6 +48,16 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
             <Text style={styles.logoText}>
               {Strings.ZONOFI.toLocaleUpperCase()}
             </Text>
+          )}
+        </View>
+      );
+    case 'fieldCollectionRow':
+      return (
+        <View style={styles.logoContainer}>
+          {isWeb() ? (
+            <img src={SVGS.ZonoFiLogo} />
+          ) : (
+            <SVGS.ZonoFieldCollectionOtpLogo />
           )}
         </View>
       );
