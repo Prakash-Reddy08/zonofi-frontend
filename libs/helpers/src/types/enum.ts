@@ -55,21 +55,21 @@ export enum RewardEntity {
 export enum UrlParamKeys {
   PAYMENT_REQUEST_ID = 'paymentRequestId',
   PAYMENT_APP = 'app',
-  ORDER_ID = 'order_id'
+  ORDER_ID = 'order_id',
 }
 
 export enum PaymentMode {
   UPI = 'UPI',
   NET_BANKING = 'NB',
   CARD = 'CC',
-  OTHERS = 'OTHERS'
+  OTHERS = 'OTHERS',
 }
 
 export enum SelectedUPIApp {
   GPAY = 'gpay',
   PHONEPE = 'phonepe',
   PAYTM = 'paytm',
-  OTHERS = 'others'
+  OTHERS = 'others',
 }
 
 export enum PaymentProvider {
@@ -79,5 +79,10 @@ export enum PaymentProvider {
 
 export enum PaymentOptionsRoute {
   QR = 'qr',
-  TIMER = 'timer'
+  TIMER = 'timer',
+}
+
+export enum BrowserType {
+  MOBILE = 'mobile',
+  DESKTOP = 'desktop',
 }

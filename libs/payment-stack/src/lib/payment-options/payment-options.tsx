@@ -41,6 +41,7 @@ import {
   PaymentMode,
   PaymentProvider,
   ErrorVariants,
+  getBrowserType,
 } from '@zonofi/helpers';
 import RNPgReactNativeSdk from 'react-native-pg-react-native-sdk';
 import {
@@ -79,6 +80,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   const dispatch = useDispatch();
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
+  const browserType = getBrowserType()
 
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({

@@ -6,7 +6,9 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { ItemUpiOptions } from '@zonofi/vendor-stack';
 import { UpiOptionsWeb } from '../upi-options-web/upi-options-web';
 import {
+  BrowserType,
   ErrorVariants,
+  getBrowserType,
   isWeb,
   PaymentProvider,
   SelectedUPIApp,
@@ -70,6 +72,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();
   const [upiID, setUPIID] = useState('');
   const dispatch = useDispatch();
+  const browserType = getBrowserType();
 
   const InitiatePayment = () => {
     if (customerInviteData && customerInviteData?.buyer) {
@@ -171,7 +174,9 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
         })
       ) : isWeb() ? (
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-          <UpiOptionsWeb upiId={upiId} />
+          {browserType === BrowserType.MOBILE && (
+            <UpiOptionsWeb upiId={upiId} />
+          )}
           <ItemUpiOptions
             isSVG={true}
             iconUri={SVGS.UpiIcon}
