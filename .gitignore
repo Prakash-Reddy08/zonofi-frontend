@@ -8,6 +8,7 @@
 # dependencies
 /node_modules
 /apps/native-app/node_modules
+/apps/field-collection-native-app/node_modules
 # IDEs and editors
 /.idea
 .project
