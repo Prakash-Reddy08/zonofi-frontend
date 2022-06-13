@@ -45,11 +45,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         }, [])
       );
     },
-    web: () => {
-      useEffect(() => {
-        setMobileNumber('');
-      }, []);
-    },
   });
 
   screenEffect && screenEffect();
@@ -112,6 +107,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       </View>
       <View>
         <Button
+          disabled={!(isValid && checked)}
           text={
             Strings.CONTINUE[0].toLocaleUpperCase() +
             Strings.CONTINUE.slice(1).toLocaleLowerCase()
@@ -128,13 +124,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   colors.blackLinearGradient.secondcolor,
                 ]
           }
-          onPress={() => isValid && checked && sendOtp()}
-          style={{
-            width: wp('90%'),
-            alignItems: 'center',
-            alignContent: 'center',
-            paddingBottom: 20,
-          }}
+          onPress={() => sendOtp()}
+          style={styles.continueButton}
         />
       </View>
     </View>
@@ -142,6 +133,12 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 };
 
 const styles = StyleSheet.create({
+  continueButton: {
+    width: wp('90%'),
+    alignItems: 'center',
+    alignContent: 'center',
+    paddingBottom: hp('3%'),
+  },
   termsConditionContainer: {
     flexDirection: 'row',
   },

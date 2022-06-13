@@ -12,7 +12,7 @@ import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface ZonoLogoProps {
-  align: 'row' | 'column' | 'fieldCollectionRow';
+  align: 'row' | 'column' | 'fieldCollection';
 }
 
 export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
@@ -23,7 +23,11 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
         <View style={styles.logoRowContainer}>
           <View style={styles.rectangleRow}>
             {isWeb() ? (
-              <img src={SVGS.ZonoFiLogo} height={47} width={45} />
+              <img
+                src={SVGS.ZonoFieldCollectionOtpLogo}
+                height={47}
+                width={45}
+              />
             ) : (
               //@ts-ignore
               <SVGS.ZonoFiLogo height={47} width={45} />
@@ -51,7 +55,7 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
           )}
         </View>
       );
-    case 'fieldCollectionRow':
+    case 'fieldCollection':
       return (
         <View style={styles.logoContainer}>
           {isWeb() ? (

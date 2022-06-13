@@ -21,7 +21,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   };
   return (
     <LinearBackgroundWrapper headerShown={false}>
-      <ZonoLogo align="fieldCollectionRow" />
+      <ZonoLogo align="fieldCollection" />
       <OtpCardForm
         mobileNumber={route?.params?.mobileNumber ?? '03940394'}
         otpCode={route?.params?.otp ?? '0349504'}
