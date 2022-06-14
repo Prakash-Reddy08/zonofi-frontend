@@ -80,7 +80,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   const dispatch = useDispatch();
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
-  const browserType = getBrowserType()
 
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
@@ -111,12 +110,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     getPaymentDetails(store.getState())
   );
 
-  // TODO: THIS WILL REMOVE LATER - ONCE WE VALIDATE THE NATIVE FLOW
   const responseHandler = (result: any) => {
     const paymentResponse: PaymentResponse = JSON.parse(result);
-    if (paymentResponse?.txStatus !== TxnStatus.SUCCESS) {
+    setIsVisible(false);
+    if (paymentResponse?.txStatus === TxnStatus.SUCCESS) {
       setIsVisible(false);
-    } else {
       navigateToPaymentSuccessScreen &&
         navigateToPaymentSuccessScreen(paymentResponse.orderId);
     }
@@ -259,7 +257,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   React.useEffect(() => {
     if (
       createPaymentWithoutTokenResponse.isSuccess &&
-      createPaymentWithoutTokenResponse.data
+      !_.isUndefined(createPaymentWithoutTokenResponse.data)
     ) {
       if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
@@ -270,9 +268,13 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           });
         }, 100);
       }
+
+      _startCheckOut(appPaymentState.mode, upiIdresponse.data?.upi);
       if (createPaymentWithoutTokenResponse?.data?.paymentLink) {
-        window.location.href =
-          createPaymentWithoutTokenResponse.data.paymentLink;
+        if(isWeb()){
+          window.location.href =
+              createPaymentWithoutTokenResponse.data.paymentLink;
+        }
       }
     } else if (
       createPaymentWithoutTokenResponse.isError &&

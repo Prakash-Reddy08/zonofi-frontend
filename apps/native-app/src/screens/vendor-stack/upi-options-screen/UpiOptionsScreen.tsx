@@ -9,7 +9,8 @@ export const UpiOptionsScreen: React.FC<
   VendorStackNavProps<'UpiOptionsScreen'>
 > = ({ navigation }) => {
   const navigateToPaymentSuccessScreen = (orderId: string) => {
-    navigation.navigate(ROUTES.VENDORSTACK, {
+    
+    navigation.replace(ROUTES.VENDORSTACK, {
       screen: ROUTES.PAYMENT_SUCCESS_SCREEN,
       params: {
         orderId: orderId,

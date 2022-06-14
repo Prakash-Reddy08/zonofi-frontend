@@ -67,6 +67,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
     setTimeout(() => {
       setIsProcessing(false);
       setIsProcessing((isProcessing) => !isProcessing);
+
       clearInterval(paymentTimer);
     }, 10000);
 
