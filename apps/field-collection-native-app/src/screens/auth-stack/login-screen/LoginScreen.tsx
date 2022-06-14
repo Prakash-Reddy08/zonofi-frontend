@@ -7,14 +7,16 @@ import {
   fontConfig,
   LinearBackgroundWrapper,
   SVGS,
+  ZonoLogo,
 } from '@zonofi/design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
   const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
-    navigation.navigate('OtpScreen', {
+    navigation.navigate(FIELD_COLLECTION_ROUTES.OTP_SCREEN, {
       otp: otp,
       mobileNumber: mobileNumber,
     });
@@ -28,7 +30,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
     <LinearBackgroundWrapper>
       <ScrollView style={styles.container}>
         <View style={styles.logoContainer}>
-          <SVGS.ZonoFieldCollectionLogo />
+          <ZonoLogo align="fieldCollectionColumn" />
         </View>
 
         <LoginForm

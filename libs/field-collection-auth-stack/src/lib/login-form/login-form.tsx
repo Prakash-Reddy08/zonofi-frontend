@@ -11,7 +11,7 @@ import {
   Strings,
   valueRequired,
 } from '@zonofi/helpers';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   widthPercentageToDP as wp,
@@ -105,7 +105,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           </View>
         </View>
       </View>
-      <View>
+      <View style={styles.buttonContainer}>
         <Button
           disabled={!(isValid && checked)}
           text={
@@ -125,7 +125,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 ]
           }
           onPress={() => sendOtp()}
-          style={styles.continueButton}
         />
       </View>
     </View>
@@ -133,11 +132,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 };
 
 const styles = StyleSheet.create({
-  continueButton: {
-    width: wp('90%'),
-    alignItems: 'center',
-    alignContent: 'center',
-    paddingBottom: hp('3%'),
+  buttonContainer: {
+    marginBottom: hp('10%'),
   },
   termsConditionContainer: {
     flexDirection: 'row',

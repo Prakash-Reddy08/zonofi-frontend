@@ -6,6 +6,7 @@ import {
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { AuthStack } from './auth-stack';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
 
 const navigationRef = createNavigationContainerRef();
 const Stack = createNativeStackNavigator();
@@ -25,7 +26,7 @@ const AuthNavigator = () => {
   return (
     <>
       <Stack.Screen
-        name={'AuthStack'}
+        name={FIELD_COLLECTION_ROUTES.AUTHSTACK}
         component={AuthStack}
         options={{ headerShown: false }}
       />

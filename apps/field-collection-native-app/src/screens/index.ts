@@ -1,1 +1,1 @@
-export * from '../screens/auth-stack';
+export * from './auth-stack';
