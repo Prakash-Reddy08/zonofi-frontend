@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     alignSelf: 'center',
   },
-  centerAlign: { alignItems: 'center', marginBottom: hp(10) },
+  centerAlign: { alignItems: 'center', marginBottom: hp(10),marginTop: hp(2) },
   container: { justifyContent: 'space-around', flex: 1,width: wp(90)},
   topText:{alignItems:'center'}
 });

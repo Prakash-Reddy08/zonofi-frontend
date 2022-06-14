@@ -9,6 +9,7 @@ import { useLazyGetPaymentQuery } from '@zonofi/store';
 import React from 'react';
 
 import { View, Text, StyleSheet } from 'react-native';
+import { CountdownCircleTimer } from 'react-native-countdown-circle-timer';
 
 /* eslint-disable-next-line */
 export interface UpiVerificationTimerProps {
@@ -22,11 +23,8 @@ export const UpiVerificationTimer: React.FC<UpiVerificationTimerProps> = ({
   navigate,
   paymentRequestId,
 }) => {
-  const {
-    paymentResponse,
-    getPaymentRequest,
-    onTimerComplete,
-  } = usePaymentVerificationTimer(navigate, paymentRequestId);
+  const { paymentResponse, getPaymentRequest, onTimerComplete } =
+    usePaymentVerificationTimer(navigate, paymentRequestId);
 
   React.useEffect(() => {
     const timer = setInterval(() => {
@@ -38,6 +36,7 @@ export const UpiVerificationTimer: React.FC<UpiVerificationTimerProps> = ({
     };
   }, [paymentResponse]);
 
+  
   return (
     <CountdownTimer
       duration={300}
@@ -51,7 +50,7 @@ export const UpiVerificationTimer: React.FC<UpiVerificationTimerProps> = ({
       ]}
       direction={'vertical'}
       offsets={[0.6, 0.8]}
-      strokeColor={colors.blackLinearGradient.secondcolor}
+      strokeColor={`#${colors.blackLinearGradient.firstcolor.replace('#','')}`}
       component={(time) => (
         <>
           <View style={styles.timerContainer}>
