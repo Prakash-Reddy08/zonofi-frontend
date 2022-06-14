@@ -368,7 +368,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       </View>
       <LoadingComponent
         isVisible={isVisible}
-        text={`hEY, HWLLO ${JSON.stringify(createPaymentWithoutTokenResponse)}`}
+        text={Strings.PROCESSING_PAYMENT}
       />
     </View>
   );
