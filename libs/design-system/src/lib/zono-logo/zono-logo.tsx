@@ -12,7 +12,12 @@ import { SVGS } from '../assets';
 
 /* eslint-disable-next-line */
 export interface ZonoLogoProps {
-  align: 'row' | 'column';
+  align:
+    | 'row'
+    | 'column'
+    | 'fieldCollectionRow'
+    | 'fieldCollectionColumn'
+    | 'fieldCollection';
 }
 
 export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
@@ -23,7 +28,11 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
         <View style={styles.logoRowContainer}>
           <View style={styles.rectangleRow}>
             {isWeb() ? (
-              <img src={SVGS.ZonoFiLogo} height={47} width={45} />
+              <img
+                src={SVGS.ZonoFieldCollectionOtpLogo}
+                height={47}
+                width={45}
+              />
             ) : (
               //@ts-ignore
               <SVGS.ZonoFiLogo height={47} width={45} />
@@ -48,6 +57,26 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
             <Text style={styles.logoText}>
               {Strings.ZONOFI.toLocaleUpperCase()}
             </Text>
+          )}
+        </View>
+      );
+    case 'fieldCollectionRow':
+      return (
+        <View style={styles.logoContainer}>
+          {isWeb() ? (
+            <img src={SVGS.ZonoFiLogo} />
+          ) : (
+            <SVGS.ZonoFieldCollectionOtpLogo />
+          )}
+        </View>
+      );
+    case 'fieldCollectionColumn':
+      return (
+        <View style={styles.logoContainer}>
+          {isWeb() ? (
+            <img src={SVGS.ZonoFiLogo} />
+          ) : (
+            <SVGS.ZonoFieldCollectionLogo />
           )}
         </View>
       );

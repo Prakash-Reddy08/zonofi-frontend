@@ -30,7 +30,15 @@ export const ROUTES = {
   UPI_OPTIONS_SCREEN: 'UpiOptionsScreen',
   DOWNLOAD_RECEIPT_SCREEN: 'DownloadReceiptScreen',
   UPI_QR_CODE_SCREEN: 'UpiQRCodeScreen',
-  UPI_VERIFICATION_TIMER_SCREEN: 'UpiPaymentVerificationTimerScreen'
+  UPI_VERIFICATION_TIMER_SCREEN: 'UpiPaymentVerificationTimerScreen',
+};
+
+export const FIELD_COLLECTION_ROUTES = {
+  AUTHSTACK: 'AuthStack',
+  HOMESTACK: 'HomeStack',
+  OTP_SCREEN: 'OtpScreen',
+  LOGIN_SCREEN: 'LoginScreen',
+  HOME_SCREEN: 'HomeScreen',
 };
 
 export const WEBROUTES = {
@@ -46,11 +54,11 @@ export const WEBROUTES = {
   PAYMENT_RESPONE_SCREEN: '/payment-response',
   HOME_SCREEN: '/home',
   ADD_BANK_DETAILS_RESPONSE_SCREEN: '/bank-upi-response',
-  MOBILE_NUMBER_CHANGE:'/mobile-number-change',
-  ERROR_SCREEN:'/error-screen',
+  MOBILE_NUMBER_CHANGE: '/mobile-number-change',
+  ERROR_SCREEN: '/error-screen',
   OFFERS: '/offers',
   DOWNLOAD_RECEIPT: '/download-receipt',
   UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
   UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
-  UPI_QR_CODE_SCREEN: '/scan-qr'
+  UPI_QR_CODE_SCREEN: '/scan-qr',
 };

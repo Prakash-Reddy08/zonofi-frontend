@@ -18,6 +18,9 @@
       "@zonofi/auth-stack": ["libs/auth-stack/src/index.ts"],
       "@zonofi/bank-stack": ["libs/bank-stack/src/index.ts"],
       "@zonofi/design-system": ["libs/design-system/src/index.ts"],
+      "@zonofi/field-collection-auth-stack": [
+        "libs/field-collection-auth-stack/src/index.ts"
+      ],
       "@zonofi/helpers": ["libs/helpers/src/index.ts"],
       "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],
       "@zonofi/onboarding-stack": ["libs/onboarding-stack/src/index.ts"],

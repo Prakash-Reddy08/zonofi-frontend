@@ -42,6 +42,7 @@
     "localforage": "^1.10.0",
     "lodash": "^4.17.21",
     "moment": "^2.29.2",
+    "nx": "^14.1.9",
     "prop-types": "^15.8.1",
     "pubnub": "^5.0.1",
     "pubnub-react": "^2.1.1",

@@ -1,5 +1,7 @@
 import ZonoFiSmallLogo from './svgs/zonofi_small_logo.svg';
 import ZonoFiLogo from './svgs/zono_login.svg';
+import ZonoFieldCollection from './svgs/zono_filed_collection_login.svg';
+import ZonoFieldCollectionOtpLogo from './svgs/zono_filed_collection_otp_.svg';
 import Tick from './svgs/tick.svg';
 import GoaTripWeb from './svgs/goatripweb.svg';
 import CreditCard from './svgs/credit_card.svg';
@@ -37,7 +39,9 @@ import BhimUpi from './svgs/bhim_upi.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
+  ZonoFieldCollectionLogo: ZonoFieldCollection,
   ZonoFiLogo: ZonoFiLogo,
+  ZonoFieldCollectionOtpLogo: ZonoFieldCollectionOtpLogo,
   Tick: Tick,
   GoaTripWeb: GoaTripWeb,
   CreditCard: CreditCard,

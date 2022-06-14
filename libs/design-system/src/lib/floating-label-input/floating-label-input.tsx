@@ -79,7 +79,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
   const [isValid, setIsValid] = useState(false);
+  const [focus, setFocus] = useState(false);
   // const [isDisabled,setIsDisabled]= useState(false);
+  let inputColor = focus ? colors.linkColor.color : colors.containerColor.color;
   const { checkValue } = useInput();
   useEffect(() => {
     setValue(initialValue);
@@ -100,7 +102,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           width: '100%',
           borderRadius: 10,
           borderStyle: 'solid',
-          borderColor: errors.length > 0 ? colors.zonoRed.color1 : colors.containerColor.color,
+          borderColor: errors.length > 0 ? colors.zonoRed.color1 : inputColor,
           borderWidth: 1,
           alignSelf: 'center',
         }}
@@ -114,6 +116,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           }}
         >
           <TextInput
+            onFocus={() => setFocus(true)}
             label={<Text style={[styles.labelStyle, labelStyle]}>{label}</Text>}
             theme={{
               colors: {
@@ -127,7 +130,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 regular: styles.inputFontStyle,
               },
             }}
-          caretHidden={true}
+            caretHidden={true}
             onKeyPress={(event) => {
               if (pasteDisabled) {
                 if (
@@ -177,9 +180,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                   text={prefixText}
                   textStyle={[
                     // styles.inputFontStyle,
-                    
                     {
-                      fontFamily: fontConfig.default.circularStdMedium.fontFamily,
+                      fontFamily:
+                        fontConfig.default.circularStdMedium.fontFamily,
                       fontSize: 16,
                       lineHeight: 22,
                       textAlign: 'left',
@@ -195,7 +198,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
       </View>
       {errors.length > 0 && (
         // <View>
-          <Text
+        <Text
           style={[
             styles.textFontStyle,
             { paddingVertical: hp('2%'), fontSize: 12 },
@@ -204,8 +207,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
         >
           {errors}
         </Text>
-          // </View>
-        
+        // </View>
       )}
     </View>
   );

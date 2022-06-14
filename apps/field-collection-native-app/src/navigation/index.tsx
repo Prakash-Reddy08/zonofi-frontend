@@ -1,0 +1,35 @@
+import React from 'react';
+import {
+  createNavigationContainerRef,
+  NavigationContainer,
+} from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { Text } from 'react-native';
+import { AuthStack } from './auth-stack';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+
+const navigationRef = createNavigationContainerRef();
+const Stack = createNativeStackNavigator();
+
+export const RootNavigator = () => {
+  return (
+    <NavigationContainer
+      ref={navigationRef}
+      fallback={<Text>Loading ...</Text>}
+    >
+      <Stack.Navigator>{AuthNavigator()}</Stack.Navigator>
+    </NavigationContainer>
+  );
+};
+
+const AuthNavigator = () => {
+  return (
+    <>
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.AUTHSTACK}
+        component={AuthStack}
+        options={{ headerShown: false }}
+      />
+    </>
+  );
+};
