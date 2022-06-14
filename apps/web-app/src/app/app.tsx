@@ -7,14 +7,14 @@ import { AppNavigator } from '../navigation';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { ToastComponent } from '@zonofi/design-system';
-import { ErrorVariants } from '@zonofi/helpers';
+import { ErrorVariants , getConfigValue } from '@zonofi/helpers';
 import { Button } from 'react-native';
+
 
 export function App() {
   const pubNubClient = new PubNub({
-    //TODO: Need to take from config
-    publishKey: 'pub-c-adcaf030-d82b-4c08-aeed-533ad31f2eb6',
-    subscribeKey: 'sub-c-d5bdba18-b415-11ec-8a86-d29fac035801',
+    publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+    subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
     uuid: PubNub.generateUUID(),
   });
   return (
