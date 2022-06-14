@@ -1,9 +1,10 @@
 import React from 'react';
-import Svg, { Path, LinearGradient, Stop, Defs } from 'react-native-svg';
-import { View, Text, StyleSheet } from 'react-native';
-import { useCountdown } from 'react-native-countdown-circle-timer';
-import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
+import Svg, { LinearGradient, Stop, Defs } from 'react-native-svg';
+import { View } from 'react-native';
+import {
+  ColorHex,
+  CountdownCircleTimer,
+} from 'react-native-countdown-circle-timer';
 
 /* eslint-disable-next-line */
 export interface CountdownTimerProps {
@@ -13,7 +14,7 @@ export interface CountdownTimerProps {
   direction: 'vertical' | 'horizontal';
   offsets: number[];
   colors: string[];
-  strokeColor: string;
+  strokeColor: ColorHex;
   onTimerComplete?: () => void;
 }
 
@@ -27,27 +28,9 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
   strokeColor,
   onTimerComplete,
 }) => {
-  const {
-    path,
-    pathLength,
-    stroke,
-    strokeDashoffset,
-    remainingTime,
-    elapsedTime,
-    size,
-    strokeWidth,
-  } = useCountdown({
-    size: timerSize,
-    duration: duration,
-    isPlaying: true,
-    colors: 'url(#linear-gradient)',
-    strokeWidth: 9,
-    onComplete: onTimerComplete,
-  });
-
   return (
-    <View style={{ width: size, height: size }}>
-      <Svg width={size} height={size}>
+    <View style={{ height: timerSize, width: timerSize }}>
+      <Svg width={timerSize} height={timerSize}>
         <Defs>
           <LinearGradient
             id="linear-gradient"
@@ -67,35 +50,18 @@ export const CountdownTimer: React.FC<CountdownTimerProps> = ({
             })}
           </LinearGradient>
         </Defs>
-        <Path
-          d={path}
-          fill="none"
-          stroke={strokeColor}
-          strokeWidth={strokeWidth}
-        />
-        {elapsedTime !== duration && (
-          <Path
-            d={path}
-            fill="none"
-            stroke={stroke}
-            strokeLinecap="round"
-            strokeWidth={strokeWidth}
-            strokeDasharray={pathLength}
-            strokeDashoffset={strokeDashoffset}
-          />
-        )}
       </Svg>
-      <View style={styles.time}>{component(remainingTime)}</View>
+      <CountdownCircleTimer
+        colors="url(#linear-gradient)"
+        duration={duration}
+        size={timerSize}
+        onComplete={onTimerComplete}
+        isPlaying={true}
+        strokeLinecap="round"
+        trailColor={strokeColor}
+      >
+        {({ remainingTime }) => component(remainingTime)}
+      </CountdownCircleTimer>
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  time: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'absolute',
-    width: '100%',
-    height: '100%',
-  },
-});

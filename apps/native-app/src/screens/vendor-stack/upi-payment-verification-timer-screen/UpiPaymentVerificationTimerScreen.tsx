@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingLeft: 10,
   },
-  centerAlign: { alignItems: 'center' },
+  centerAlign: { alignItems: 'center'},
   container: { justifyContent: 'space-between', flex: 1 },
 });
