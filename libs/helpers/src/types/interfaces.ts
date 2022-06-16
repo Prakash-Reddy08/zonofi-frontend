@@ -26,7 +26,7 @@ export interface FormValue {
 export interface Inputs {
   title?: string;
   validationRules?: ValidationRule[];
-  initialValue?:string
+  initialValue?: string;
   mask?: string;
   label: string;
   mode?: string;
@@ -35,11 +35,21 @@ export interface Inputs {
   errorStrings?: string[];
   inputKeyBoardType?: InputKeyboardType;
   prefixText?: string;
-  outlineColor?:string
+  outlineColor?: string;
   maxLength?: number;
-  disabled?:boolean;
-  autoCapitalized?:boolean
-  pasteDisabled?:boolean
+  disabled?: boolean;
+  autoCapitalized?: boolean;
+  pasteDisabled?: boolean;
 }
 
 export type RootState = ReturnType<typeof store.getState>;
+
+export interface ShimmerTextRefObject {
+  show: () => void;
+  hide: () => void;
+}
+
+export interface CalendarCarouselObject {
+  date: string;
+  day: string;
+}

@@ -21,6 +21,9 @@
       "@zonofi/field-collection-auth-stack": [
         "libs/field-collection-auth-stack/src/index.ts"
       ],
+      "@zonofi/field-collection-design-system": [
+        "libs/field-collection-design-system/src/index.ts"
+      ],
       "@zonofi/helpers": ["libs/helpers/src/index.ts"],
       "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],
       "@zonofi/onboarding-stack": ["libs/onboarding-stack/src/index.ts"],

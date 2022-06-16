@@ -5,7 +5,7 @@ module.exports = (async () => {
   const {
     resolver: { sourceExts, assetExts },
   } = await getDefaultConfig();
-  return withNxMetro(
+  const { projectRoot, ...cfg } = withNxMetro(
     {
       transformer: {
         getTransformOptions: async () => ({
@@ -29,4 +29,7 @@ module.exports = (async () => {
       extensions: [],
     }
   );
+  cfg.watchFolders = [projectRoot]; // <- using the projectRoot for watchFolders
+
+  return cfg;
 })();

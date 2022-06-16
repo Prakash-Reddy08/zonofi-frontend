@@ -1,0 +1,86 @@
+import { fontConfig } from '@zonofi/design-system';
+import { ShimmerTextRefObject } from '@zonofi/helpers';
+import React from 'react';
+
+import { View, Text, StyleSheet } from 'react-native';
+import { colors } from '../colors/colors';
+import { ShimmerText } from '../shimmer-text/shimmer-text';
+import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
+
+/* eslint-disable-next-line */
+export interface IconInfoCardProps {
+  header: string;
+  headerColor?: string;
+  subheader: string;
+  subHeaderColor?: string;
+  iconName: string;
+  iconType: IconType;
+  iconColor?: string;
+}
+
+export const IconInfoCard: React.FC<IconInfoCardProps> = ({
+  header,
+  subHeaderColor = colors.white.color,
+  iconName,
+  iconType,
+  subheader,
+  headerColor = colors.white.color,
+  iconColor = colors.white.color,
+}) => {
+  const ref = React.useRef<ShimmerTextRefObject>(null);
+  setTimeout(() => {
+    ref.current?.show()
+  }, 500);
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.header}>
+        <ShimmerText
+          text={header}
+          textStyle={{ color: headerColor }}
+          ref={ref}
+          width={wp(17)}
+        />
+        <Text
+          style={[
+            {
+              color: subHeaderColor,
+            },
+            styles.subheader,
+          ]}
+        >
+          {subheader}
+        </Text>
+      </View>
+      <View style={styles.iconContainer}>
+        <Icon
+          name={iconName}
+          type={iconType}
+          color={iconColor}
+          size={30}
+          style={styles.icon}
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    // justifyContent: 'space-between',
+  },
+  header: { flexDirection: 'column', marginTop: hp(6) },
+  subheader: { ...fontConfig.default.circularStdMedium, fontSize: 14 },
+  iconContainer: {
+    paddingHorizontal: hp(1.2),
+    paddingVertical: hp(1.2),
+    marginTop: hp(1),
+    backgroundColor: colors.darkJungleBlack.color,
+    alignSelf: 'flex-start',
+    borderRadius: 50,
+  },
+  icon: { marginRight: -2 },
+});
