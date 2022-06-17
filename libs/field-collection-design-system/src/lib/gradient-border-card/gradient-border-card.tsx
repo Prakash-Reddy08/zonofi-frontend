@@ -1,5 +1,6 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
+import { heightPercentageToDP as hp} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface GradientBorderCardProps {
@@ -20,7 +21,7 @@ export const GradientBorderCard: React.FC<GradientBorderCardProps> = ({
   return (
     <LinearGradient
       colors={[firstColor, secondColor]}
-      style={{ padding: borderWidth, borderRadius: borderRadius }}
+      style={{ padding: borderWidth, borderRadius: borderRadius, marginVertical: hp(3) }}
     >
       {children}
     </LinearGradient>

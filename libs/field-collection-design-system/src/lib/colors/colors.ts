@@ -11,6 +11,9 @@ export const colors = {
   white: {
     color: '#ffffff',
   },
+  black: {
+    color: '#000000',
+  },
   backgroundLinearGradient: {
     firstcolor: '#21222B',
     secondcolor: '#000000',
@@ -20,9 +23,13 @@ export const colors = {
     secondColor: '#8645D8',
   },
   charlestonGrey: {
-    color: '#232630'
+    color: '#232630',
   },
-  darkJungleBlack:{
-    color: '#1D1F24'
-  }
+  darkJungleBlack: {
+    color: '#1D1F24',
+  },
+  mintTealBlueLinearGradient: {
+    firstColor: '#35B488',
+    secondColor: '#25859B',
+  },
 };

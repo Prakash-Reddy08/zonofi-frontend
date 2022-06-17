@@ -1,18 +1,28 @@
-import { BottomNavigationStackNavProps } from '../../../navigation'
-import React from 'react'
-import { Text, View } from 'react-native'
-import Carousel from 'react-native-reanimated-carousel'
-import { heightPercentageToDP, widthPercentageToDP } from 'react-native-responsive-screen'
-import { CalendarCarousel, colors } from '@zonofi/field-collection-design-system'
-import { CalendarCarouselObject } from '@zonofi/helpers'
-import moment from 'moment'
-import { Card } from 'react-native-paper'
+import { BottomNavigationStackNavProps } from '../../../navigation';
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import Carousel from 'react-native-reanimated-carousel';
+import {
+  heightPercentageToDP,
+  widthPercentageToDP,
+} from 'react-native-responsive-screen';
+import {
+  CalendarCarousel,
+  colors,
+} from '@zonofi/field-collection-design-system';
+import { CalendarCarouselObject } from '@zonofi/helpers';
+import moment from 'moment';
+import { Card } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
+import { fontConfig } from '@zonofi/design-system';
 
-export const CollectionScreen:React.FC<BottomNavigationStackNavProps<'CollectionScreen'>> = () => {
-  
+export const CollectionScreen: React.FC<
+  BottomNavigationStackNavProps<'CollectionScreen'>
+> = () => {
   const [days, setDays] = React.useState<CalendarCarouselObject[]>([]);
   const daysInMonth = moment().daysInMonth();
   const startOfMonth = moment().startOf('month');
+  const month = moment().format('MMMM, YYYY');
 
   const getAllDays = () => {
     let days: string[] = [];
@@ -36,15 +46,10 @@ export const CollectionScreen:React.FC<BottomNavigationStackNavProps<'Collection
     setDays(list);
   }, []);
   return (
-    <View style={{flex: 1,backgroundColor: 'black', justifyContent: 'center'}}>
-
-      <View style={{backgroundColor: colors.charlestonGrey.color}}>
-      <CalendarCarousel count={7} days={days} height={heightPercentageToDP(15)} width={widthPercentageToDP(100)} />
-
-      </View>
-
-        
-
+    <View
+      style={{ flex: 1, backgroundColor: 'black', justifyContent: 'center' }}
+    >
+     
     </View>
-  )
-}
+  );
+};

@@ -86,3 +86,13 @@ export enum BrowserType {
   MOBILE = 'mobile',
   DESKTOP = 'desktop',
 }
+
+export enum PaymentMedium {
+  CASH = 'Cash',
+  CHEQUE = 'Cheque'
+}
+
+export enum SummaryCardType {
+  CHECKIN = 'check-in',
+  CASH = 'cash'
+}

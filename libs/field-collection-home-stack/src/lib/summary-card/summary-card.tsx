@@ -1,0 +1,99 @@
+import { fontConfig } from '@zonofi/design-system';
+import {
+  colors,
+  ExpandableCard,
+  RoundedGradientIcon,
+} from '@zonofi/field-collection-design-system';
+import { PaymentMedium, Strings, SummaryCardType } from '@zonofi/helpers';
+import React from 'react';
+
+import { View, Text, StyleSheet } from 'react-native';
+import { widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { ItemSummaryCard } from '../item-summary-card/item-summary-card';
+
+/* eslint-disable-next-line */
+export interface SummaryCardProps {
+  type: 'check-in' | 'cash';
+  list: { type: PaymentMedium; amount: string }[];
+  amount?: number;
+  shops?: number;
+}
+
+export const SummaryCard: React.FC<SummaryCardProps> = ({
+  type,
+  list,
+  amount,
+  shops,
+}) => {
+  return (
+    <ExpandableCard
+      left={
+        <View>
+          <Text style={styles.header}>
+            {Strings.TODAYS_TOTAL}
+            <Text style={{ ...fontConfig.default.circularStdBold }}>{` ${
+              type === SummaryCardType.CASH
+                ? Strings.COLLECTION
+                : Strings.CHECK_INS
+            }`}</Text>
+          </Text>
+          <View style={styles.amountContainer}>
+            <RoundedGradientIcon
+              colors={Object.values(colors.mintTealBlueLinearGradient)}
+              iconDetails={{
+                iconColor: colors.white.color,
+                iconName: type === SummaryCardType.CASH ? 'coins' : 'home',
+                iconSize: 15,
+                iconType:
+                  type === SummaryCardType.CASH ? 'font-awesome5' : 'antdesign',
+              }}
+            />
+            {type === SummaryCardType.CHECKIN ? (
+              <Text style={styles.subheaderCheckIn}>
+                <Text style={styles.shop}>{`${shops} `}</Text>
+                {Strings.SHOPS}
+              </Text>
+            ) : (
+              <Text style={styles.subheader}>
+                {Strings.AMOUNT_RUPPES.replace('X', amount?.toString())}
+              </Text>
+            )}
+          </View>
+        </View>
+      }
+      list={list.map((val, index, array) => (
+        <ItemSummaryCard
+          amount={val.amount}
+          array={array}
+          index={index}
+          type={val.type}
+        />
+      ))}
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  header: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 14,
+    color: colors.white.color,
+  },
+  amountContainer: { flexDirection: 'row', marginTop: hp(1.5) },
+  subheader: {
+    ...fontConfig.default.circularStdMedium,
+    fontSize: 34,
+    color: colors.white.color,
+    paddingLeft: wp(3),
+  },
+  subheaderCheckIn: {
+    ...fontConfig.default.circularStdMedium,
+    fontSize: 18,
+    color: colors.white.color,
+    paddingLeft: wp(3),
+  },
+  shop: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 34,
+  },
+});

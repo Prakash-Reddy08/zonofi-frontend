@@ -5,7 +5,10 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
 import { ShimmerText } from '../shimmer-text/shimmer-text';
-import { heightPercentageToDP as hp, widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 
@@ -31,7 +34,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
   setTimeout(() => {
-    ref.current?.show()
+    ref.current?.show();
   }, 500);
 
   return (
@@ -39,7 +42,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
       <View style={styles.header}>
         <ShimmerText
           text={header}
-          textStyle={{ color: headerColor }}
+          textStyle={[{ color: headerColor }, styles.text]}
           ref={ref}
           width={wp(17)}
         />
@@ -70,7 +73,6 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    // justifyContent: 'space-between',
   },
   header: { flexDirection: 'column', marginTop: hp(6) },
   subheader: { ...fontConfig.default.circularStdMedium, fontSize: 14 },
@@ -83,4 +85,5 @@ const styles = StyleSheet.create({
     borderRadius: 50,
   },
   icon: { marginRight: -2 },
+  text: { ...fontConfig.default.circularStdBold, fontSize: 22 },
 });

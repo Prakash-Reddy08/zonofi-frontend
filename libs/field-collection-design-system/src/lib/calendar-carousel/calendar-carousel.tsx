@@ -1,7 +1,7 @@
 import { CalendarCarouselObject } from '@zonofi/helpers';
 import React from 'react';
 
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { ItemCalendarCarousel } from '../item-calendar-carousel/item-calendar-carousel';
 
@@ -14,7 +14,6 @@ export interface CalendarCarouselProps {
 }
 
 const PAGE_WIDTH = Dimensions.get('window').width;
-const PAGE_HEIGHT = Dimensions.get('window').height;
 
 export const CalendarCarousel: React.FC<CalendarCarouselProps> = ({
   width,
@@ -24,23 +23,17 @@ export const CalendarCarousel: React.FC<CalendarCarouselProps> = ({
 }) => {
   const carouselRef = React.useRef<ICarouselInstance>(null);
 
-  const currentIndex = carouselRef.current?.getCurrentIndex()
+  const currentIndex = carouselRef.current?.getCurrentIndex();
 
   return (
     <Carousel
       ref={carouselRef}
       loop={true}
-      style={{
-        width: width,
-        height: height,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
+      style={[styles.container, { width: width, height: height }]}
       width={PAGE_WIDTH / count}
       height={height}
       data={days}
       renderItem={({ item, index, animationValue }) => {
-       console.log(index, item, 'opo')
         return (
           <ItemCalendarCarousel
             animationValue={animationValue}
@@ -59,3 +52,10 @@ export const CalendarCarousel: React.FC<CalendarCarouselProps> = ({
     />
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});

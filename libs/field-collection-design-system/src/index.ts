@@ -1,3 +1,6 @@
+export * from './lib/calendar-card/calendar-card';
+export * from './lib/expandable-card/expandable-card';
+export * from './lib/rounded-gradient-icon/rounded-gradient-icon';
 export * from './lib/item-calendar-carousel/item-calendar-carousel';
 export * from './lib/calendar-carousel/calendar-carousel';
 export * from './lib/gradient-border-card/gradient-border-card';
