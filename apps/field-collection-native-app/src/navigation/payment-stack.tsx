@@ -1,0 +1,57 @@
+import React from 'react';
+import {
+  CheckinSuccessScreen,
+  CollectionScreen,
+  InvoiceDetailsScreen,
+  InvoiceSettlementScreen,
+  ManualPaymentScreen,
+  PaymentInputScreen,
+  PaymentSuccessScreen,
+  QRPaymentScreen,
+} from '../screens';
+import { PaymentStackParamList } from './stack-param-list';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+
+const Stack = createNativeStackNavigator<PaymentStackParamList>();
+type PaymentStackProps = {};
+
+export const PaymentStack: React.FC<PaymentStackProps> = () => {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN}
+        component={PaymentInputScreen}
+        options={{
+          headerShown: false,
+        }}
+      />
+
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN}
+        component={InvoiceSettlementScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN}
+        component={QRPaymentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN}
+        component={ManualPaymentScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN}
+        component={PaymentSuccessScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN}
+        component={CheckinSuccessScreen}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
+};

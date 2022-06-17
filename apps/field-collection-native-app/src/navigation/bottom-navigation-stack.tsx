@@ -22,6 +22,8 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { Header } from '@zonofi/field-collection-home-stack';
+import { HomeStack } from './home-stack';
+import { CollectionStack } from './collection-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -55,12 +57,10 @@ export const BottomNavigationStack: React.FC<
       }}
     >
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
-        component={HomeScreen}
+        name={FIELD_COLLECTION_ROUTES.HOMESTACK}
+        component={HomeStack}
         options={{
-          header: ({ navigation }) => (
-            <Header navigation={navigation} user={'Mahesh'} />
-          ),
+          headerShown: false,
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => (
             <Icon
@@ -73,8 +73,8 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
-        component={CollectionScreen}
+        name={FIELD_COLLECTION_ROUTES.COLLECTIONSTACK}
+        component={CollectionStack}
         options={{
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (

@@ -1,3 +1,4 @@
+import { useFocusEffect } from '@react-navigation/native';
 import { CalendarCarouselObject } from '@zonofi/helpers';
 import React from 'react';
 
@@ -11,6 +12,7 @@ export interface CalendarCarouselProps {
   width: number;
   count: number;
   days: CalendarCarouselObject[];
+  focusDay?: string;
 }
 
 const PAGE_WIDTH = Dimensions.get('window').width;
@@ -20,10 +22,19 @@ export const CalendarCarousel: React.FC<CalendarCarouselProps> = ({
   height,
   count,
   days,
+  focusDay,
 }) => {
   const carouselRef = React.useRef<ICarouselInstance>(null);
 
   const currentIndex = carouselRef.current?.getCurrentIndex();
+
+  React.useEffect(() => {
+    const focusedIndex = days.findIndex((val) => val.date === focusDay);
+    carouselRef.current?.scrollTo({
+      index: focusedIndex,
+      animated: true,
+    });
+  }, [carouselRef]);
 
   return (
     <Carousel
