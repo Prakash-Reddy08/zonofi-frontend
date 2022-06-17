@@ -1,0 +1,82 @@
+import { fontConfig } from '@zonofi/design-system';
+import { CalendarCarouselObject } from '@zonofi/helpers';
+import React from 'react';
+
+import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { CalendarCarousel } from '../calendar-carousel/calendar-carousel';
+import { colors } from '../colors/colors';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import moment from 'moment';
+
+/* eslint-disable-next-line */
+export interface CalendarCardProps {}
+
+export const CalendarCard: React.FC<CalendarCardProps> = () => {
+  const daysInMonth = moment().daysInMonth();
+  const startOfMonth = moment().startOf('month');
+
+  const [days, setDays] = React.useState<CalendarCarouselObject[]>([]);
+
+  const getAllDays = () => {
+    let days: string[] = [];
+    for (let i = 0; i < daysInMonth; i = i + 1) {
+      days.push(startOfMonth.format('DD'));
+      startOfMonth.add(1, 'days');
+    }
+    return days;
+  };
+
+  React.useEffect(() => {
+    const listOfDays = getAllDays();
+    const curretDate = moment().format('DD');
+    const list: CalendarCarouselObject[] = listOfDays.map((value) => {
+      return {
+        date: value.length === 1 ? '0' + value : value,
+        day: value === curretDate ? 'Today' : '',
+      };
+    });
+    setDays(list);
+  }, []);
+
+  const month = moment().format('MMMM, YYYY');
+
+  return (
+    <View style={styles.container}>
+      <TouchableOpacity style={styles.monthContainer}>
+        <Text style={styles.month}>{month}</Text>
+
+        <Icon
+          name="chevron-down"
+          type="entypo"
+          color="white"
+          size={15}
+          style={{ paddingLeft: wp(1) }}
+        />
+      </TouchableOpacity>
+      <CalendarCarousel count={7} days={days} height={hp(15)} width={wp(100)} />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.charlestonGrey.color,
+    alignItems: 'center',
+    borderRadius: 10,
+  },
+  monthContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: hp(1.5),
+  },
+  month: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 12,
+    color: colors.white.color,
+  },
+});

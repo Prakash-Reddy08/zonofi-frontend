@@ -1,0 +1,43 @@
+import { fontConfig, ShimmerPlaceHolder } from '@zonofi/design-system';
+import { ShimmerTextRefObject } from '@zonofi/helpers';
+import React, { forwardRef, Ref } from 'react';
+import { colors } from '../colors/colors';
+
+import { View, Text, StyleProp, TextStyle, StyleSheet } from 'react-native';
+import { heightPercentageToDP as hp} from 'react-native-responsive-screen';
+
+/* eslint-disable-next-line */
+export interface ShimmerTextProps {
+  textStyle?: StyleProp<TextStyle>;
+  text: string;
+  width?: number
+}
+
+export const ShimmerText = forwardRef(
+  (props: ShimmerTextProps, ref: Ref<ShimmerTextRefObject>) => {
+    const { textStyle = styles.text, text,width } = props;
+    const [isVisible, setIsVisible] = React.useState(false);
+
+    React.useImperativeHandle(ref, () => ({ show, hide }));
+
+    const show = () => {
+      setIsVisible(true);
+    };
+    const hide = () => {
+      setIsVisible(false);
+    };
+    return (
+      <ShimmerPlaceHolder width={width} shimmerStyle={{marginVertical: hp(1.5)}} visible={isVisible}>
+        <Text style={textStyle}>{text}</Text>
+      </ShimmerPlaceHolder>
+    );
+  }
+);
+
+const styles = StyleSheet.create({
+  text: {
+    ...fontConfig.default.circularStdBold,
+    fontSize: 22,
+    color: colors.white.color,
+  },
+});
