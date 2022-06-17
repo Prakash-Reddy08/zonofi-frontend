@@ -14,6 +14,9 @@ export const colors = {
   black: {
     color: '#000000',
   },
+  chineseBlack:{
+    color:'#13151A'
+  },
   backgroundLinearGradient: {
     firstcolor: '#21222B',
     secondcolor: '#000000',

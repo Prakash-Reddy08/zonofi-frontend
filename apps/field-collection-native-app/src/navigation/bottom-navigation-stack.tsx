@@ -2,7 +2,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { colors } from '@zonofi/field-collection-design-system';
 import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import {
   CollectionScreen,
   DayBookScreen,
@@ -16,11 +16,12 @@ import {
   BottomNavigationStackParamList,
 } from './stack-param-list';
 import Icon from 'react-native-easy-icon';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Header } from '@zonofi/field-collection-home-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -34,9 +35,9 @@ export const BottomNavigationStack: React.FC<
         tabBarStyle: {
           backgroundColor: 'rgba(17, 19, 25, 1)',
           height: hp(17),
-          paddingHorizontal: 23
+          paddingHorizontal: 23,
         },
-        
+
         tabBarLabelStyle: {
           ...fontConfig.default.circularStdBold,
           fontSize: 13,
@@ -45,13 +46,21 @@ export const BottomNavigationStack: React.FC<
         tabBarInactiveTintColor: colors.slateGrey.color,
         tabBarActiveBackgroundColor: colors.arsenic.color,
         tabBarInactiveBackgroundColor: colors.darkTintedGrey.color,
-        tabBarItemStyle: { borderRadius: 6,height: hp(12),width: wp(5), paddingVertical: hp(2) },
+        tabBarItemStyle: {
+          borderRadius: 6,
+          height: hp(12),
+          width: wp(5),
+          paddingVertical: hp(2),
+        },
       }}
     >
       <Tab.Screen
         name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
         component={HomeScreen}
         options={{
+          header: ({ navigation }) => (
+            <Header navigation={navigation} user={'Mahesh'} />
+          ),
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => (
             <Icon
