@@ -33,7 +33,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   triggerNavigation,
 }) => {
   const bottomSheetRef = useRef<BottomSheet>(null);
-  const snapPoints = useMemo(() => ['5%', '30%', '40%'], []);
+  const snapPoints = useMemo(() => ['10%','45%'], []);
 
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
@@ -85,7 +85,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
       backgroundStyle={{
         backgroundColor: colors.cardBackgrounds.blue,
       }}
-      index={1}
+      index={0}
     >
       <View style={styles.contentContainer}>
         <View style={styles.topContainer}>

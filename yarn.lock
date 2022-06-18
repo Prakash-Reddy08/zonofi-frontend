@@ -4351,6 +4351,14 @@
     "@types/react" "*"
     "@types/react-native" "*"
 
+"@types/react-native-snap-carousel@^3.8.5":
+  version "3.8.5"
+  resolved "https://registry.yarnpkg.com/@types/react-native-snap-carousel/-/react-native-snap-carousel-3.8.5.tgz#5b3cb208119e3599d5537b5fc83653a155c6275d"
+  integrity sha512-EMBwQo/om2HZM/J6u8Bvz7i0BEO/v6frrpmlvUQ579CMsgYQPlYzQ1ne4KDdRq08+yDSG8/8AwIi1R+185ROsg==
+  dependencies:
+    "@types/react" "*"
+    "@types/react-native" "*"
+
 "@types/react-native-vector-icons@^6.4.10":
   version "6.4.10"
   resolved "https://registry.yarnpkg.com/@types/react-native-vector-icons/-/react-native-vector-icons-6.4.10.tgz#9bfd6e64dd37b8119425496b5e53ff91d034efa9"
@@ -15070,6 +15078,11 @@ react-native-countdown-component@^2.7.1:
     prop-types "^15.5.8"
     sprintf-js "^1.1.1"
 
+react-native-easy-icon@^1.0.7:
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/react-native-easy-icon/-/react-native-easy-icon-1.0.7.tgz#bead8dcca30191fba752adba94f39b53ae880bb8"
+  integrity sha512-a/KW8b7c53gNiOnFKtiJkC9Uh6oA+/0/ppsZ0AQCZhXuWCHTZqcEGEwqC+tmUHrQEtEjhVWkDMPxLA+q9hFDTg==
+
 react-native-gesture-handler@^2.3.2:
   version "2.3.2"
   resolved "https://registry.yarnpkg.com/react-native-gesture-handler/-/react-native-gesture-handler-2.3.2.tgz#65ce3b145bd96242c2200abbb9730c94bc73386c"
@@ -15127,6 +15140,11 @@ react-native-pg-react-native-sdk@^2.1.8:
   version "2.1.8"
   resolved "https://registry.yarnpkg.com/react-native-pg-react-native-sdk/-/react-native-pg-react-native-sdk-2.1.8.tgz#f08cf30417ac183ffabcca339f604198d16ef3de"
   integrity sha512-CttvLFBrHFXEWkTu32dDkU8L5TG6yisndWAF6YjT0EeAAh441rN0miNyWQ3RwSI59Sx4seouGnihA23RkeFh+w==
+
+react-native-reanimated-carousel@2.6.0:
+  version "2.6.0"
+  resolved "https://registry.yarnpkg.com/react-native-reanimated-carousel/-/react-native-reanimated-carousel-2.6.0.tgz#8ad51dcf8d800f0df5b548ce6efbfab17a5d930f"
+  integrity sha512-oWlj7HMOVGGivbUYq92mVjhcCUp3SwmeDtiL6vB6vtQwBUX9zGTL751Q1swx5yRB6jE4MHDuGgdWPZH9mElrTQ==
 
 react-native-reanimated@2.3.0:
   version "2.3.0"

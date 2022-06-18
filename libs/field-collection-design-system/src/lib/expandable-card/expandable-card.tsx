@@ -1,0 +1,91 @@
+import { fontConfig } from '@zonofi/design-system';
+import { Strings } from '@zonofi/helpers';
+import React from 'react';
+
+import { View, Text, StyleSheet } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Divider, List } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { colors } from '../colors/colors';
+
+/* eslint-disable-next-line */
+export interface ExpandableCardProps {
+  left: React.ReactNode;
+  list: React.ReactNode[];
+}
+
+export const ExpandableCard: React.FC<ExpandableCardProps> = ({
+  left,
+  list,
+}) => {
+  const [expanded, setExpanded] = React.useState(false);
+  const accordionStyleProps = expanded
+    ? ({
+        borderBottomLeftRadius: 0,
+        borderBottomRightRadius: 0,
+      } as const)
+    : ({
+        borderBottomLeftRadius: 10,
+        borderBottomRightRadius: 10,
+      } as const);
+  return (
+    <List.Section style={{ marginTop: hp(1.5) }}>
+      <List.Accordion
+        title=""
+        expanded={expanded}
+        onPress={() => {
+          setExpanded(!expanded);
+        }}
+        right={() => (
+          <View style={styles.listAccordionRightContainer}>
+            <Text
+              style={[
+                styles.showText,
+                {
+                  color: expanded ? colors.slateGrey.color : colors.white.color,
+                },
+              ]}
+            >
+              {expanded ? Strings.SHOW_LESS : Strings.SHOW_MORE}
+            </Text>
+            <Icon
+              name={`arrow-circle-${expanded ? 'up' : 'down'}`}
+              type="font-awesome"
+              color={expanded ? colors.slateGrey.color : colors.white.color}
+              size={12}
+            />
+          </View>
+        )}
+        left={() => left}
+        style={[styles.listAccordion, { ...accordionStyleProps }]}
+      >
+        <Divider style={styles.divider} />
+        {list}
+      </List.Accordion>
+    </List.Section>
+  );
+};
+
+const styles = StyleSheet.create({
+  listAccordion: {
+    backgroundColor: colors.charlestonGrey.color,
+    padding: 10,
+    borderTopRightRadius: 10,
+    borderTopLeftRadius: 10,
+    overflow: 'hidden',
+  },
+  listAccordionRightContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: hp(10),
+  },
+  showText: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 12,
+    paddingRight: wp(2),
+  },
+  divider: { backgroundColor: colors.slateGrey.color, marginHorizontal: wp(3) },
+});

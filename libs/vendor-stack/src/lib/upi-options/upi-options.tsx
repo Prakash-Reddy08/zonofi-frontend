@@ -72,7 +72,7 @@ export const UpiOptions: React.FC<UpiOptionsProps> = ({
   const [createCFOrder, createCFOrderResponse] = useCreateCFOrderMutation();
   const [upiID, setUPIID] = useState('');
   const dispatch = useDispatch();
-  const browserType = getBrowserType();
+  const browserType = isWeb() ? getBrowserType() : '';
 
   const InitiatePayment = () => {
     if (customerInviteData && customerInviteData?.buyer) {

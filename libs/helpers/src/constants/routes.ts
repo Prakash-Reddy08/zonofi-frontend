@@ -39,6 +39,10 @@ export const FIELD_COLLECTION_ROUTES = {
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',
   HOME_SCREEN: 'HomeScreen',
+  BOTTOM_NAVIGATION_STACK: 'BottomNavigationStack',
+  DAY_BOOK_SCREEN: 'DayBookScreen',
+  COLLECTION_SCREEN: 'CollectionScreen',
+  SETTINGS_SCREEN: 'SettingsScreen',
 };
 
 export const WEBROUTES = {

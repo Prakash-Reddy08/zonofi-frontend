@@ -79,7 +79,7 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
         count: 2,
       },
       (status: any, response: { channels: { [x: string]: any[] } }) => {
-        response.channels[channel].map(
+        !_.isEmpty(response.channels) && response.channels[channel].map(
           (item: {
             message: {
               pn_gcm: {

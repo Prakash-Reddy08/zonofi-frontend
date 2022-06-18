@@ -3,13 +3,28 @@ import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
 import { store, persistor } from '@zonofi/store';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
+import { colors } from '@zonofi/field-collection-design-system';
+
+const theme = {
+  ...DefaultTheme,
+  colors: {
+    ...DefaultTheme.colors,
+    background: colors.black.color,
+  },
+};
 
 const App = () => {
   return (
     <>
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
-          <RootNavigator />
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <ThemeProvider theme={theme}>
+              <RootNavigator />
+            </ThemeProvider>
+          </GestureHandlerRootView>
         </PersistGate>
       </Provider>
     </>
