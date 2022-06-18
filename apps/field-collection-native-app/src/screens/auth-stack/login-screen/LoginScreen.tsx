@@ -1,7 +1,12 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { LoginForm } from '@zonofi/field-collection-auth-stack';
+import { ScrollView, StyleSheet, View, Text, Linking } from 'react-native';
+import {
+  CheckIn,
+  Collect,
+  LoginForm,
+  SelectRoute,
+} from '@zonofi/field-collection-auth-stack';
 import {
   colors,
   fontConfig,
@@ -9,8 +14,11 @@ import {
   SVGS,
   ZonoLogo,
 } from '@zonofi/design-system';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
@@ -28,7 +36,8 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 
   return (
     <LinearBackgroundWrapper>
-      <ScrollView style={styles.container}>
+      <CheckIn />
+      {/* <ScrollView style={styles.container}>
         <View style={styles.logoContainer}>
           <ZonoLogo align="fieldCollectionColumn" />
         </View>
@@ -39,7 +48,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           }
           navigateToOtpLockScreen={navigateToOtpLockScreen}
         />
-      </ScrollView>
+      </ScrollView> */}
     </LinearBackgroundWrapper>
   );
 };

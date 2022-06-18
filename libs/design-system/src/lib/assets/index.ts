@@ -36,6 +36,7 @@ import PaytmLogo from './svgs/paytm.svg';
 import PhonePeLogo from './svgs/phone_pe.svg';
 import GooglePay from './svgs/google_pay.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
+import CheckIn from './svgs/check-in.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -72,6 +73,7 @@ export const SVGS = {
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
   PhonePeLogo: PhonePeLogo,
+  CheckIn: CheckIn,
 };
 
 export const PNGS = {
