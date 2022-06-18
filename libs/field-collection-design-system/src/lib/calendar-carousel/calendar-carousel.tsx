@@ -1,8 +1,7 @@
-import { useFocusEffect } from '@react-navigation/native';
-import { CalendarCarouselObject } from '@zonofi/helpers';
 import React from 'react';
 
 import { Dimensions, StyleSheet } from 'react-native';
+import { CalendarCarouselObject } from '@zonofi/helpers';
 import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
 import { ItemCalendarCarousel } from '../item-calendar-carousel/item-calendar-carousel';
 
