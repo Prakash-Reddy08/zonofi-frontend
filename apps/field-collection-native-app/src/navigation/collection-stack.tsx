@@ -11,14 +11,6 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
-        component={CollectionScreen}
-        options={{
-          headerShown: false,
-        }}
-      />
-
-      <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN}
         component={InvoiceDetailsScreen}
         options={{ headerShown: false }}

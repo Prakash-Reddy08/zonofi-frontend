@@ -25,8 +25,14 @@ export const colors = {
     firstColor: '#CA3438',
     secondColor: '#8645D8',
   },
+  darkJungleGreen:{
+    color: '#0C1E2B'
+  },
   charlestonGrey: {
     color: '#232630',
+  },
+  mediumAquamarine: {
+    color: '#64E6BA'
   },
   darkJungleBlack: {
     color: '#1D1F24',

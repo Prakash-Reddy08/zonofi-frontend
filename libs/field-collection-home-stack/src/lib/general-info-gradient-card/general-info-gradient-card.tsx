@@ -44,51 +44,47 @@ export const GeneralInfoGradientCard: React.FC<
       secondColor={colors.redVioletLinearGradient.secondColor}
       borderRadius={10}
       borderWidth={1.5}
+      innerCardStyle={styles.cardContainer}
+      outerCardStyle={{ marginVertical: hp(3) }}
     >
-      <View style={styles.cardContainer}>
-        <ShimmerText
-          ref={ref1}
-          text={sellerName}
-          textStyle={styles.sellerName}
+      <ShimmerText ref={ref1} text={sellerName} textStyle={styles.sellerName} />
+      <Divider style={styles.divider} />
+      <View style={styles.middleContainer}>
+        <View style={styles.flexColumn}>
+          <ShimmerText
+            ref={ref2}
+            text={Strings.AMOUNT_RUPPES.replace('X', outstandingAmount)}
+            textStyle={styles.outstandingAmount}
+          />
+          <Text style={styles.totalOutStandingAmount}>
+            {Strings.TOTAL_OUTSTANDING_AMOUNT}
+          </Text>
+        </View>
+        <TouchableOpacity style={styles.sideContainer}>
+          <Text style={styles.viewAll}>{Strings.VIEW_ALL}</Text>
+          <Icon
+            name="arrow-circle-right"
+            type="font-awesome"
+            color="white"
+            size={12}
+          />
+        </TouchableOpacity>
+      </View>
+      <Divider style={styles.divider} />
+      <View style={styles.infoContainer}>
+        <IconInfoCard
+          header={invoices}
+          subheader={Strings.NUMBER_INVOICES}
+          iconName="document-text-outline"
+          iconType="ionicon"
         />
-        <Divider style={styles.divider} />
-        <View style={styles.middleContainer}>
-          <View style={styles.flexColumn}>
-            <ShimmerText
-              ref={ref2}
-              text={Strings.AMOUNT_RUPPES.replace('X', outstandingAmount)}
-              textStyle={styles.outstandingAmount}
-            />
-            <Text style={styles.totalOutStandingAmount}>
-              {Strings.TOTAL_OUTSTANDING_AMOUNT}
-            </Text>
-          </View>
-          <TouchableOpacity style={styles.sideContainer}>
-            <Text style={styles.viewAll}>{Strings.VIEW_ALL}</Text>
-            <Icon
-              name="arrow-circle-right"
-              type="font-awesome"
-              color="white"
-              size={12}
-            />
-          </TouchableOpacity>
-        </View>
-        <Divider style={styles.divider} />
-        <View style={styles.infoContainer}>
-          <IconInfoCard
-            header={invoices}
-            subheader={Strings.NUMBER_INVOICES}
-            iconName="document-text-outline"
-            iconType="ionicon"
-          />
-          <Divider style={styles.verticalDivider} />
-          <IconInfoCard
-            header={customers}
-            subheader={Strings.NUMBER_CUSTOMERS}
-            iconName="user-o"
-            iconType="font-awesome"
-          />
-        </View>
+        <Divider style={styles.verticalDivider} />
+        <IconInfoCard
+          header={customers}
+          subheader={Strings.NUMBER_CUSTOMERS}
+          iconName="user-o"
+          iconType="font-awesome"
+        />
       </View>
     </GradientBorderCard>
   );
@@ -98,10 +94,10 @@ const styles = StyleSheet.create({
   container: { flex: 1, flexDirection: 'column', paddingHorizontal: wp(3) },
   cardContainer: {
     flexDirection: 'column',
-    backgroundColor: colors.charlestonGrey.color,
-    paddingHorizontal: wp(4),
-    paddingVertical: hp(2),
-    borderRadius: 10,
+    // backgroundColor: colors.charlestonGrey.color,
+    // paddingHorizontal: wp(4),
+    // paddingVertical: hp(2),
+    // borderRadius: 10,
   },
   sellerName: {
     ...fontConfig.default.circularStdBold,
