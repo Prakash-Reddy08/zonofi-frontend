@@ -36,13 +36,23 @@ export const ROUTES = {
 export const FIELD_COLLECTION_ROUTES = {
   AUTHSTACK: 'AuthStack',
   HOMESTACK: 'HomeStack',
+  COLLECTIONSTACK: 'CollectionStack',
+  PAYMENTSTACK: 'PaymentStack',
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',
   HOME_SCREEN: 'HomeScreen',
   BOTTOM_NAVIGATION_STACK: 'BottomNavigationStack',
+  ROUTES_SCREEN: 'RoutesScreen',
   DAY_BOOK_SCREEN: 'DayBookScreen',
   COLLECTION_SCREEN: 'CollectionScreen',
   SETTINGS_SCREEN: 'SettingsScreen',
+  PAYMENT_INPUT_SCREEN: 'PaymentInputScreen',
+  INVOICE_SETTLEMENT_SCREEN: 'InvoiceSettlementScreen',
+  QR_PAYMENT_SCREEN: 'QRPaymentScreen',
+  PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
+  MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
+  CHECKIN_SUCCESS_SCREEN:'CheckInSuccessScreen',
+  INVOICE_DETAILS_SCREEN:'InvoiceDetailsScreen'
 };
 
 export const WEBROUTES = {

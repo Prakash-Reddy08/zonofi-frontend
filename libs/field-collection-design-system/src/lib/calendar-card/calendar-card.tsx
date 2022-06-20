@@ -44,6 +44,8 @@ export const CalendarCard: React.FC<CalendarCardProps> = () => {
 
   const month = moment().format('MMMM, YYYY');
 
+  const today = moment().format('DD');
+
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.monthContainer}>
@@ -57,7 +59,13 @@ export const CalendarCard: React.FC<CalendarCardProps> = () => {
           style={{ paddingLeft: wp(1) }}
         />
       </TouchableOpacity>
-      <CalendarCarousel count={7} days={days} height={hp(15)} width={wp(100)} />
+      <CalendarCarousel
+        count={7}
+        days={days}
+        focusDay={today}
+        height={hp(15)}
+        width={wp(100)}
+      />
     </View>
   );
 };

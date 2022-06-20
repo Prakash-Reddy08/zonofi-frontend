@@ -14,6 +14,7 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
 
 export type HomeStackParamList = {
   HomeScreen: undefined;
+  RoutesScreen:undefined
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
@@ -21,12 +22,34 @@ export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
 };
 
 export type BottomNavigationStackParamList = {
-  HomeScreen: undefined;
+  HomeStack: undefined;
   DayBookScreen: undefined;
-  CollectionScreen: undefined;
+  CollectionStack: undefined;
   SettingsScreen: undefined;
 };
 export type BottomNavigationStackNavProps<T extends keyof BottomNavigationStackParamList> = {
   navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
   route: RouteProp<BottomNavigationStackParamList, T>;
+};
+
+export type CollectionStackParamList = {
+  InvoiceDetailsScreen: undefined
+  CollectionScreen:undefined
+};
+export type CollectionStackNavProps<T extends keyof CollectionStackParamList> = {
+  navigation: NativeStackNavigationProp<CollectionStackParamList, T>;
+  route: RouteProp<CollectionStackParamList, T>;
+};
+
+export type PaymentStackParamList = {
+  PaymentInputScreen: undefined
+  InvoiceSettlementScreen: undefined
+  QRPaymentScreen: undefined
+  PaymentSuccessScreen: undefined
+  ManualPaymentScreen: undefined
+  CheckInSuccessScreen: undefined
+};
+export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
+  navigation: NativeStackNavigationProp<PaymentStackParamList, T>;
+  route: RouteProp<PaymentStackParamList, T>;
 };
