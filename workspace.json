@@ -5,6 +5,7 @@
     "design-system": "libs/design-system",
     "design-system-e2e": "apps/design-system-e2e",
     "field-collection-auth-stack": "libs/field-collection-auth-stack",
+    "field-collection-collection-stack": "libs/field-collection-collection-stack",
     "field-collection-design-system": "libs/field-collection-design-system",
     "field-collection-home-stack": "libs/field-collection-home-stack",
     "field-collection-native-app": "apps/field-collection-native-app",

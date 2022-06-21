@@ -1,9 +1,13 @@
 export const colors = {
   darkTintedGrey: {
-    color: '#111319CC',
+    color80: '#111319CC',
+    color: '#111319'
   },
   arsenic: {
     color: '#404353',
+  },
+  jakarta:{
+    color: '#303553',
   },
   slateGrey: {
     color: '#767D93',
@@ -36,6 +40,9 @@ export const colors = {
   },
   darkJungleBlack: {
     color: '#1D1F24',
+  },
+  frenchRaspberry:{
+    color: '#C53544'
   },
   mintTealBlueLinearGradient: {
     firstColor: '#35B488',

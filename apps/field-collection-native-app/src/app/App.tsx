@@ -6,6 +6,7 @@ import { store, persistor } from '@zonofi/store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const theme = {
   ...DefaultTheme,
@@ -21,9 +22,11 @@ const App = () => {
       <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <GestureHandlerRootView style={{ flex: 1 }}>
-            <ThemeProvider theme={theme}>
-              <RootNavigator />
-            </ThemeProvider>
+            <BottomSheetModalProvider>
+              <ThemeProvider theme={theme}>
+                <RootNavigator />
+              </ThemeProvider>
+            </BottomSheetModalProvider>
           </GestureHandlerRootView>
         </PersistGate>
       </Provider>

@@ -13,7 +13,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN}
         component={InvoiceDetailsScreen}
-        options={{ headerShown: false }}
+        options={{ headerShown: true }}
       />
     </Stack.Navigator>
   );
