@@ -21,11 +21,17 @@
       "@zonofi/field-collection-auth-stack": [
         "libs/field-collection-auth-stack/src/index.ts"
       ],
+      "@zonofi/field-collection-collection-stack": [
+        "libs/field-collection-collection-stack/src/index.ts"
+      ],
       "@zonofi/field-collection-design-system": [
         "libs/field-collection-design-system/src/index.ts"
       ],
       "@zonofi/field-collection-home-stack": [
         "libs/field-collection-home-stack/src/index.ts"
+      ],
+      "@zonofi/field-collection-payment-stack": [
+        "libs/field-collection-payment-stack/src/index.ts"
       ],
       "@zonofi/helpers": ["libs/helpers/src/index.ts"],
       "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],

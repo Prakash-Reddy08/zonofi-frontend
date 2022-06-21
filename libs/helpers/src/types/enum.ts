@@ -96,3 +96,13 @@ export enum SummaryCardType {
   CHECKIN = 'check-in',
   CASH = 'cash'
 }
+
+export enum InvoiceDetailsCardType {
+  NOW = 'now',
+  NEXT = 'next'
+}
+
+export enum FCButtonVariants {
+  PLAIN = 'plain',
+  GRADIENT = 'gradient'
+}

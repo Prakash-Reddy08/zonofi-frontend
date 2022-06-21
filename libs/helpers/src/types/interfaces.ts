@@ -51,5 +51,5 @@ export interface ShimmerTextRefObject {
 
 export interface CalendarCarouselObject {
   date: string;
-  day: string;
+  day: string; 
 }

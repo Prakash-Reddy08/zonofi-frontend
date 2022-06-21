@@ -2,7 +2,7 @@ import { fontConfig } from '@zonofi/design-system';
 import { ShimmerTextRefObject } from '@zonofi/helpers';
 import React from 'react';
 
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { colors } from '../colors/colors';
 import { ShimmerText } from '../shimmer-text/shimmer-text';
 import {
@@ -21,6 +21,7 @@ export interface IconInfoCardProps {
   iconName: string;
   iconType: IconType;
   iconColor?: string;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const IconInfoCard: React.FC<IconInfoCardProps> = ({
@@ -31,6 +32,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   subheader,
   headerColor = colors.white.color,
   iconColor = colors.white.color,
+  containerStyle,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
   setTimeout(() => {
@@ -38,7 +40,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   }, 500);
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, containerStyle]}>
       <View style={styles.header}>
         <ShimmerText
           text={header}

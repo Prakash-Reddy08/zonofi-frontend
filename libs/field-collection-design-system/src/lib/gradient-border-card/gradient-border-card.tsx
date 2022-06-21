@@ -1,6 +1,11 @@
 import React from 'react';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface GradientBorderCardProps {
@@ -9,6 +14,8 @@ export interface GradientBorderCardProps {
   borderRadius: number;
   borderWidth: number;
   children: React.ReactNode;
+  innerCardStyle: StyleProp<ViewStyle>;
+  outerCardStyle?: StyleProp<ViewStyle>;
 }
 
 export const GradientBorderCard: React.FC<GradientBorderCardProps> = ({
@@ -17,15 +24,30 @@ export const GradientBorderCard: React.FC<GradientBorderCardProps> = ({
   borderRadius,
   borderWidth,
   children,
+  innerCardStyle,
+  outerCardStyle,
 }) => {
   return (
     <LinearGradient
       colors={[firstColor, secondColor]}
-      style={{ padding: borderWidth, borderRadius: borderRadius, marginVertical: hp(3) }}
+      style={[
+        {
+          padding: borderWidth,
+          borderRadius: borderRadius,
+        },
+        outerCardStyle,
+      ]}
     >
-      {children}
+      <View style={[styles.card, innerCardStyle]}>{children}</View>
     </LinearGradient>
   );
 };
 
-export default GradientBorderCard;
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 10,
+    backgroundColor: colors.charlestonGrey.color,
+    paddingHorizontal: wp(4),
+    paddingVertical: hp(2),
+  },
+});
