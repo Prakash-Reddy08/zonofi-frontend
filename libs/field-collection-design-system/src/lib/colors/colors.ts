@@ -18,6 +18,15 @@ export const colors = {
   black: {
     color: '#000000',
   },
+  zomp:{
+    color: '#41A784',
+  },
+  transparent: {
+    color: 'transparent'
+  },
+  eerieBlack:{
+    color:'#181A21'
+  },
   chineseBlack:{
     color:'#13151A'
   },
