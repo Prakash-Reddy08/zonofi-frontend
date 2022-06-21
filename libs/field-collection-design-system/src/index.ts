@@ -1,4 +1,5 @@
-export * from './lib/button/button'
+export * from './lib/gradient-view/gradient-view';
+export * from './lib/button/button';
 export * from './lib/calendar-card/calendar-card';
 export * from './lib/expandable-card/expandable-card';
 export * from './lib/rounded-gradient-icon/rounded-gradient-icon';

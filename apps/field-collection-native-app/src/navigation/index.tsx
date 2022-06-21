@@ -1,16 +1,13 @@
 import React from 'react';
-import {
-  createNavigationContainerRef,
-  NavigationContainer,
-} from '@react-navigation/native';
+import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { AuthStack } from './auth-stack';
-import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, navigationRef } from '@zonofi/helpers';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { CollectionStack } from './collection-stack';
+import { PaymentStack } from './payment-stack';
 
-const navigationRef = createNavigationContainerRef();
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
@@ -40,6 +37,11 @@ const AuthNavigator = () => {
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.COLLECTIONSTACK}
         component={CollectionStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.PAYMENTSTACK}
+        component={PaymentStack}
         options={{ headerShown: false }}
       />
     </>

@@ -6,6 +6,7 @@ import {
   colors,
   Button,
   IconInfoCard,
+  GradientView,
 } from '@zonofi/field-collection-design-system';
 import {
   widthPercentageToDP as wp,
@@ -23,10 +24,7 @@ export const InvoiceDetailsScreen: React.FC<
   const snapPoints = React.useMemo(() => ['16%', '25%'], []);
 
   return (
-    <LinearGradient
-      colors={Object.values(colors.backgroundLinearGradient)}
-      style={styles.container}
-    >
+    <GradientView>
       <View style={styles.infoCardContainer}>
         <IconInfoCard
           header={'₹12,400'}
@@ -79,7 +77,7 @@ export const InvoiceDetailsScreen: React.FC<
           <Button text={Strings.RECORD_CHECKIN} variant="plain" />
         </View>
       </BottomSheet>
-    </LinearGradient>
+    </GradientView>
   );
 };
 

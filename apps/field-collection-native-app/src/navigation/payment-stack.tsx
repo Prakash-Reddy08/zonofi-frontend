@@ -12,6 +12,7 @@ import {
 import { PaymentStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import { Header } from '@zonofi/field-collection-payment-stack';
 
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
@@ -23,7 +24,9 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN}
         component={PaymentInputScreen}
         options={{
-          headerShown: false,
+          header: ({ navigation }) => (
+            <Header navigation={navigation} isIcon={false} />
+          ),
         }}
       />
 
