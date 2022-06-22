@@ -106,3 +106,15 @@ export enum FCButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient'
 }
+
+export enum FCInputFormKeys {
+  AMOUNT = 'amount',
+  CHQNUMBER = 'cheque-number',
+  CHQDAY = 'cheque-day',
+  BANK_BRANCH_NAME = 'bank-branch-name'
+}
+
+export enum ManualTabs {
+  CHQ = 'Cheque',
+  CASH = 'Cash'
+}
