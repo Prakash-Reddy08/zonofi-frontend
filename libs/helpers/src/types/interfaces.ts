@@ -51,5 +51,13 @@ export interface ShimmerTextRefObject {
 
 export interface CalendarCarouselObject {
   date: string;
-  day: string; 
+  day: string;
+}
+
+export interface UnpaidItemInvoice {
+  id: string;
+  amount: number;
+  invoiceNumber: string;
+  date: string;
+  days: number;
 }

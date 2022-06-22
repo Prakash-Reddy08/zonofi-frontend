@@ -4,48 +4,54 @@ export const colors = {
     color: '#111319'
   },
   arsenic: {
-    color: '#404353',
+    color: '#404353'
   },
-  jakarta:{
-    color: '#303553',
+  jakarta: {
+    color: '#303553'
   },
   slateGrey: {
-    color: '#767D93',
+    color: '#767D93'
   },
   white: {
-    color: '#ffffff',
+    color: '#ffffff'
   },
   black: {
-    color: '#000000',
+    color: '#000000'
   },
-  chineseBlack:{
-    color:'#13151A'
+  chineseBlack: {
+    color: '#13151A'
   },
   backgroundLinearGradient: {
     firstcolor: '#21222B',
-    secondcolor: '#000000',
+    secondcolor: '#000000'
   },
   redVioletLinearGradient: {
     firstColor: '#CA3438',
-    secondColor: '#8645D8',
+    secondColor: '#8645D8'
   },
-  darkJungleGreen:{
+  darkJungleGreen: {
     color: '#0C1E2B'
   },
   charlestonGrey: {
-    color: '#232630',
+    color: '#232630'
+  },
+  davysGrey: {
+    color: '#52585D'
   },
   mediumAquamarine: {
     color: '#64E6BA'
   },
   darkJungleBlack: {
-    color: '#1D1F24',
+    color: '#1D1F24'
   },
-  frenchRaspberry:{
+  transparent: {
+    color: 'transparent'
+  },
+  frenchRaspberry: {
     color: '#C53544'
   },
   mintTealBlueLinearGradient: {
     firstColor: '#35B488',
-    secondColor: '#25859B',
-  },
+    secondColor: '#25859B'
+  }
 };
