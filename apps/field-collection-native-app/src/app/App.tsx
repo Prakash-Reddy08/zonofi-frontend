@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
+import { ToastComponent } from '@zonofi/design-system';
 
 const theme = {
   ...DefaultTheme,
@@ -18,8 +19,7 @@ const theme = {
 
 const App = () => {
   return (
-    <>
-      <Provider store={store}>
+    <Provider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <GestureHandlerRootView style={{ flex: 1 }}>
             <BottomSheetModalProvider>
@@ -29,8 +29,8 @@ const App = () => {
             </BottomSheetModalProvider>
           </GestureHandlerRootView>
         </PersistGate>
+        <ToastComponent/>
       </Provider>
-    </>
   );
 };
 

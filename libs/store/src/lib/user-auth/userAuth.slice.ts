@@ -1,9 +1,4 @@
-import {
-  createEntityAdapter,
-  createSelector,
-  createSlice,
-  PayloadAction,
-} from '@reduxjs/toolkit';
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SendOtpResponse, userApi, UserTokens } from '.';
 import { RootState, UserAuthResponse } from './userAuth.interface';
 import _ from 'lodash';
@@ -25,13 +20,8 @@ export interface UserauthState {
   refreshToken: string;
   otp?: string;
   lastViewedNewInvoiceDate?: string;
-  changeRequest?: boolean
+  changeRequest?: boolean;
 }
-
-export const userauthAdapter = createEntityAdapter<UserAuthResponse>({
-  selectId: (user) => user.id,
-});
-
 export const initialUserauthState: UserauthState = {
   userData: {
     address: '',
@@ -66,7 +56,9 @@ export const userAuthSlice = createSlice({
   reducers: {
     onAuthSuccess(state, action: PayloadAction<UserAuthResponse>) {
       //@ts-ignore
-      state.isAuthenticated = _.isUndefined(action.payload.alertMessage) ?  true : false;
+      state.isAuthenticated = _.isUndefined(action.payload.alertMessage)
+        ? true
+        : false;
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
@@ -90,9 +82,9 @@ export const userAuthSlice = createSlice({
     updatelastViewedNewInvoiceDate(state, action: PayloadAction<string>) {
       state.lastViewedNewInvoiceDate = action.payload;
     },
-    enableChangeRequest(state, action: PayloadAction<void>){
+    enableChangeRequest(state, action: PayloadAction<void>) {
       state.changeRequest = true;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -117,7 +109,7 @@ export const {
   onRefreshToken,
   logOut,
   updatelastViewedNewInvoiceDate,
-  enableChangeRequest
+  enableChangeRequest,
 } = userAuthSlice.actions;
 
 export const getUserauthState = (rootState: RootState): UserauthState =>

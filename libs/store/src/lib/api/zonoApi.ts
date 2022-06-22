@@ -25,7 +25,7 @@ interface RefreshTokenResponse {
 }
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('REQUEST_BASE_URL'),
+  baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
 

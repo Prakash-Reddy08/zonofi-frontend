@@ -1,18 +1,22 @@
+import React, { useEffect, useState } from 'react';
 import {
   ButtonVariants,
   colors,
   fontConfig,
   Button,
-  ToastComponent,
 } from '@zonofi/design-system';
-import { ErrorVariants, OtpStatus, Strings } from '@zonofi/helpers';
-import React, { useEffect, useState } from 'react';
 import {
-  useCreateUserMutation,
-  useLazySendOtpQuery,
-  getCustomerInvite,
-  store,
-  updateBuyerWorkSpaceId,
+  ErrorVariants,
+  OtpStatus,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
+
+import {
+  showToast,
+  getFieldCollectionUserAuthState as userState,
+  useVerifyOTPMutation,
+  useSendOTPMutation,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -28,137 +32,108 @@ import {
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
-import { isWeb } from '@zonofi/helpers';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */
 export interface OtpCardFormProps {
   mobileNumber: string;
-  otpCode: string;
-  isInvited: string | null;
-  navigateToMobileNumberChangeScreen: () => void;
-  navigateToVendorInvoiceListOrHomeScreen?: () => void;
   navigateToOtpLockScreen: () => void;
-  navigateToLoginScreen?: () => void;
 }
 
-const THREE_MINUTES = 180;
+const THREE_MINUTES = 10;
 const CELL_COUNT = 4;
 
 export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   mobileNumber,
-  otpCode,
-  navigateToMobileNumberChangeScreen,
-  navigateToVendorInvoiceListOrHomeScreen,
   navigateToOtpLockScreen,
-  navigateToLoginScreen,
-  isInvited,
 }) => {
-  const [code, setCode] = useState('');
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
-  const [error, setError] = useState(ErrorVariants.DANGER);
-  const [openToast, setOpenToast] = useState(false);
-
-  const [createUser, userData] = useCreateUserMutation();
-  const [sendOtp, otpResponse] = useLazySendOtpQuery();
-  const [otpAttempts, setOtpAttempts] = useState(0);
+  const [createUser, userData] = useVerifyOTPMutation();
+  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const dispatch = useDispatch();
-  const custInviteData = getCustomerInvite(store.getState());
+
+  const otpFromStore = useAppSelector((state) => userState(state).otp);
+  const teamInviteID = useAppSelector((state) => userState(state).teamInviteID);
+  const [value, setValue] = useState(otpFromStore);
 
   useEffect(() => {
-    if (otpCode) {
-      setCode(otpCode);
-    }
-  }, [otpCode]);
-
-  useEffect(() => {
-    if (otpResponse) {
-      if (otpResponse.isSuccess && otpResponse.data.otp) {
-        setCode(otpResponse.data.otp.toString());
+    if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
+      if (!_.isUndefined(sendOTPResponse?.data?.otp)) {
+        setValue(sendOTPResponse?.data?.otp);
       }
+      if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: sendOTPResponse?.data?.message,
+            responseStatus: 'Error',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    }else{
+      setValue('1234');
     }
-  }, [otpResponse]);
+  }, [sendOTPResponse, value]);
 
   useEffect(() => {
     if (userData) {
       if (userData.isSuccess) {
-        if (userData.data.alertMessage) {
-          if (
-            userData.data.alertMessage ===
-            'The OTP you have entered is incorrect, Please try again.'
-          ) {
-            setError(ErrorVariants.WARNING);
-            if (userData.data.attemptsLeft) {
-              setOtpAttempts(userData.data.attemptsLeft);
-            }
-            setOpenToast(true);
-          }
-        } else {
-          isWeb() &&
-            userData.data.workspace &&
-            dispatch(updateBuyerWorkSpaceId(userData.data.workspace?.id));
-          navigateToVendorInvoiceListOrHomeScreen &&
-            navigateToVendorInvoiceListOrHomeScreen();
+        if (
+          userData.data.alertMessage &&
+          userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE &&
+          userData.data.attemptsLeft
+        ) {
+          dispatch(
+            showToast({
+              canDisplay: true,
+              message: variantToContent(ErrorVariants.WARNING).bodyText.replace(
+                'x',
+                userData.data.attemptsLeft.toString()
+              ),
+              responseStatus: variantToContent(ErrorVariants.WARNING)
+                .headerText,
+              type: ErrorVariants.WARNING,
+            })
+          );
         }
-      } else if (userData.isError) {
+      } else if (
+        userData.isError &&
         //@ts-ignore
-        if (userData.error.status === 422) {
-          //@ts-ignore
-          if (userData.error.data) {
-            if (
-              //@ts-ignore
-              userData.error.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
-            ) {
-              navigateToOtpLockScreen();
-            }
-          }
-
-          setOpenToast(true);
-          setError(ErrorVariants.DANGER);
-        }
-
+        userData.error.status === 422 &&
+        userData.error.data &&
+        userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
+      ) {
+        navigateToOtpLockScreen();
         setIsValid(false);
-      } else {
       }
     }
   }, [userData]);
 
   useEffect(() => {
-    const codearr = code.split('');
+    const codearr = value?.split('');
     if (codearr.length === 4) {
       setIsOTPInputEmpty(false);
     } else {
       setIsOTPInputEmpty(true);
     }
-  }, [code]);
+  }, [value]);
 
   const resendOTPInput = () => {
-    setError(ErrorVariants.SUCCESS);
-    setOpenToast(true);
-    sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: true });
-    setCode('');
+    sendOtp({ mobile: `091${mobileNumber}`, loginType: '' });
+    setValue('');
   };
-
-  const sendOtpInputForInvitedNumbers = () => {
-    sendOtp({ mobileNumber: `091${mobileNumber}`, isResend: false });
-  };
-
-  useEffect(() => {
-    if (isInvited) {
-      sendOtpInputForInvitedNumbers();
-    }
-  }, [mobileNumber, isInvited]);
 
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
-  const ref = useBlurOnFulfill({ value: code, cellCount: CELL_COUNT });
+  const ref = useBlurOnFulfill({ value: value, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
-    value: code,
-    setValue: setCode,
+    value,
+    setValue,
   });
 
-  const numberRegexCheck = (code: string) => {
-    const numbers = code.match(/\d+/g);
+  const numberRegexCheck = (otpCode: string) => {
+    const numbers = otpCode.match(/\d+/g);
     const validCode = Array.isArray(numbers) ? numbers.join('') : '';
     return validCode;
   };
@@ -178,10 +153,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
       case ErrorVariants.WARNING:
         return {
           headerText: OtpStatus.WARNING_OTP,
-          bodyText: Strings.ATTEMPTS_REMAINING.replace(
-            'x',
-            otpAttempts.toString()
-          ),
+          bodyText: Strings.ATTEMPTS_REMAINING,
         };
       default:
         return {
@@ -194,7 +166,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   return (
     <View style={styles.container}>
       <View style={[styles.alignCenter]}>
-        {/* <Text
+        <Text
           style={{
             color: 'white',
             fontSize: 27,
@@ -202,7 +174,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           }}
         >
           Maximum Electrical distributor
-        </Text> */}
+        </Text>
         <View style={styles.mobileDetailsContainer}>
           <Text style={styles.codeSentTextStyle}>
             {Strings.WE_SENT_CODE_ON}
@@ -210,22 +182,6 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <Text style={styles.mobileNumberTextStyle}>
             {`+91 ${mobileNumber}`}
           </Text>
-
-          <View style={styles.mobileNumberContainer}>
-            <Text style={styles.changeNumberStyle}>
-              {Strings.CHANGE_NUMBER}
-            </Text>
-            <Text
-              onPress={() => {
-                custInviteData && custInviteData.inviteId
-                  ? navigateToMobileNumberChangeScreen()
-                  : navigateToLoginScreen && navigateToLoginScreen();
-              }}
-              style={styles.clickHereStyle}
-            >
-              {Strings.CLICK_HERE}
-            </Text>
-          </View>
         </View>
         <View style={styles.otpContainer}>
           <Text style={styles.fourDigitTextStyle}>
@@ -234,14 +190,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           <CodeField
             ref={ref}
             {...props}
-            value={code}
-            onChangeText={(code) => {
-              setCode(numberRegexCheck(code));
-            }}
+            value={value}
+            onChangeText={setValue}
             cellCount={CELL_COUNT}
             rootStyle={styles.codeFieldRoot}
-            keyboardType="number-pad"
-            textContentType="oneTimeCode"
+            keyboardType='number-pad'
+            textContentType='oneTimeCode'
             renderCell={({ index, symbol, isFocused }) => (
               <Text
                 key={index}
@@ -267,7 +221,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               <View style={styles.resendCodeAlignment}>
                 <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
                 <Icon
-                  name="reload"
+                  name='reload'
                   color={colors.christmasBrightGreen.color}
                   size={18}
                 />
@@ -281,14 +235,13 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
                 digitTxtStyle={styles.digitTextStyle}
                 onFinish={() => {
                   setResendCodeEnabled(true);
-                  setCode('');
+                  setValue('');
                 }}
                 separatorStyle={styles.seperatorStyle}
                 timeToShow={['M', 'S']}
                 showSeparator
                 timeLabels={{ m: '', s: '' }}
               />
-
               <Text style={styles.expireText}>{Strings.OTP_WILL_EXPIRE}</Text>
             </View>
           )}
@@ -314,25 +267,16 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             if (mobileNumber)
               !isOTPInputEmpty &&
                 isValid &&
+                value &&
+                teamInviteID &&
                 createUser({
                   mobile: `091${mobileNumber}`,
-                  otp: code,
-                  inviteId: custInviteData?.inviteId,
+                  otp: value,
+                  inviteId: teamInviteID,
                 });
           }}
         />
       </View>
-      {
-        <ToastComponent
-          bodyText={variantToContent(error).bodyText}
-          headerText={variantToContent(error).headerText}
-          dismiss={() => {
-            setOpenToast(false);
-          }}
-          trigger={openToast}
-          variant={error}
-        />
-      }
     </View>
   );
 };
