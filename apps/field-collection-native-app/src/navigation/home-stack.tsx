@@ -9,23 +9,5 @@ const Stack = createNativeStackNavigator<HomeStackParamList>();
 type HomeStackProps = {};
 
 export const HomeStack: React.FC<HomeStackProps> = () => {
-  return (
-    <Stack.Navigator>
-      <Stack.Screen
-        name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
-        component={HomeScreen}
-        options={{
-          header: ({ navigation }) => (
-            <Header user="Mahesh" navigation={navigation} />
-          ),
-        }}
-      />
-
-      <Stack.Screen
-        name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
-        component={RoutesScreen}
-        options={{ headerShown: false }}
-      />
-    </Stack.Navigator>
-  );
+  return <Stack.Navigator></Stack.Navigator>;
 };

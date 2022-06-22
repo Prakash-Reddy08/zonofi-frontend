@@ -12,42 +12,42 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
   route: RouteProp<AuthStackParamList, T>;
 };
 
-export type HomeStackParamList = {
-  HomeScreen: undefined;
-  RoutesScreen:undefined
-};
+export type HomeStackParamList = {};
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
   route: RouteProp<HomeStackParamList, T>;
 };
 
 export type BottomNavigationStackParamList = {
-  HomeStack: undefined;
+  HomeScreen: undefined;
   DayBookScreen: undefined;
-  CollectionStack: undefined;
+  CollectionScreen: undefined;
   SettingsScreen: undefined;
 };
-export type BottomNavigationStackNavProps<T extends keyof BottomNavigationStackParamList> = {
+export type BottomNavigationStackNavProps<
+  T extends keyof BottomNavigationStackParamList
+> = {
   navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
   route: RouteProp<BottomNavigationStackParamList, T>;
 };
 
 export type CollectionStackParamList = {
-  InvoiceDetailsScreen: undefined
-  CollectionScreen:undefined
+  InvoiceDetailsScreen: undefined;
+  RoutesScreen: undefined;
 };
-export type CollectionStackNavProps<T extends keyof CollectionStackParamList> = {
-  navigation: NativeStackNavigationProp<CollectionStackParamList, T>;
-  route: RouteProp<CollectionStackParamList, T>;
-};
+export type CollectionStackNavProps<T extends keyof CollectionStackParamList> =
+  {
+    navigation: NativeStackNavigationProp<CollectionStackParamList, T>;
+    route: RouteProp<CollectionStackParamList, T>;
+  };
 
 export type PaymentStackParamList = {
-  PaymentInputScreen: undefined
-  InvoiceSettlementScreen: undefined
-  QRPaymentScreen: undefined
-  PaymentSuccessScreen: undefined
-  ManualPaymentScreen: undefined
-  CheckInSuccessScreen: undefined
+  PaymentInputScreen: undefined;
+  InvoiceSettlementScreen: undefined;
+  QRPaymentScreen: undefined;
+  PaymentSuccessScreen: undefined;
+  ManualPaymentScreen: undefined;
+  CheckInSuccessScreen: undefined;
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

@@ -22,6 +22,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { Header } from '@zonofi/field-collection-home-stack';
+import { HeaderCollect } from '@zonofi/field-collection-collection-stack';
 import { HomeStack } from './home-stack';
 import { CollectionStack } from './collection-stack';
 
@@ -57,10 +58,12 @@ export const BottomNavigationStack: React.FC<
       }}
     >
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.HOMESTACK}
-        component={HomeStack}
+        name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
+        component={HomeScreen}
         options={{
-          headerShown: false,
+          header: ({ navigation }) => (
+            <Header user="Mahesh" navigation={navigation} />
+          ),
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => (
             <Icon
@@ -73,9 +76,16 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTIONSTACK}
-        component={CollectionStack}
+        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
+        component={CollectionScreen}
         options={{
+          header: ({ navigation }) => (
+            <HeaderCollect
+              user="Mahesh"
+              navigation={navigation}
+              address="Banjara Hills Road No.11"
+            />
+          ),
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (
             <Icon

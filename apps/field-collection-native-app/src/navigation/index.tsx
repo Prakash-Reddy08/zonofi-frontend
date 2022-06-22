@@ -8,6 +8,7 @@ import { Text } from 'react-native';
 import { AuthStack } from './auth-stack';
 import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
 import { BottomNavigationStack } from './bottom-navigation-stack';
+import { CollectionStack } from './collection-stack';
 
 const navigationRef = createNavigationContainerRef();
 const Stack = createNativeStackNavigator();
@@ -26,7 +27,7 @@ export const RootNavigator = () => {
 const AuthNavigator = () => {
   return (
     <>
-     <Stack.Screen
+      <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
         options={{ headerShown: false }}
@@ -36,8 +37,13 @@ const AuthNavigator = () => {
         component={AuthStack}
         options={{ headerShown: false }}
       />
+      <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.COLLECTIONSTACK}
+        component={CollectionStack}
+        options={{ headerShown: false }}
+      />
     </>
   );
 };
 
-export * from './stack-param-list'
+export * from './stack-param-list';

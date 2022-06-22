@@ -217,9 +217,9 @@
   "INVALID_UPI": "Invalid UPI",
   "COLLECT": "Collect",
   "CHANGES": "Changes",
-  "LAST_PAID_ON": "Last paid on",
-  "DUE_DATE_": "Due Date",
-  "LIST_OF_CUSTOMERS": "List of customers in",
+  "LAST_PAID_ON": "Last paid on X",
+  "FC_DUE_DATE": "Due Date X",
+  "LIST_OF_CUSTOMERS": "List of customers in X",
   "SELECTED_ROUTES": "Select Routes",
   "DONE": "Done",
   "CHECKED_IN": "Checked In"

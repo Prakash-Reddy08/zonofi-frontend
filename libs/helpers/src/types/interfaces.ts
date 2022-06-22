@@ -53,3 +53,14 @@ export interface CalendarCarouselObject {
   date: string;
   day: string;
 }
+
+export interface CollectionListItem {
+  amount: string;
+  name: string;
+  lastPaidDate: string;
+  dueDate: string;
+}
+
+export interface RoutesListItem {
+  address: string;
+}

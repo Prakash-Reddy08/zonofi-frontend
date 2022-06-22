@@ -1,113 +1,112 @@
-import { fontConfig, SVGS, ZCard } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { colors, fontConfig, SVGS } from '@zonofi/design-system';
 import React from 'react';
-import { View, Text, StyleSheet, FlatList } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Checkbox } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export interface Collect {}
+/* eslint-disable-next-line */
+export interface ItemRouteListProps {
+  address: string;
+  setRoute: any;
+  route: any;
+}
 
-export const Collect: React.FC<Collect> = ({}) => {
-  let CustomerListData = ['1', '2', '3', '4', '1', '2', '3', '4'];
-
-  const renderCustomerList = () => {
-    return (
-      <>
-        {
-          <View style={styles.secondaryContainerCustomer}>
-            <ZCard style={styles.cardStyle}>
-              <View style={styles.sectionStyle}>
-                <View style={styles.columnLeft}>
-                  <Text numberOfLines={3} style={[styles.outstandingTextStyle]}>
-                    Amerish interior Amerish
-                  </Text>
-                  <Text style={[styles.dueDateTextStyles]}>
-                    {Strings.LAST_PAID_ON} 15th january
-                  </Text>
-                </View>
-                <View style={styles.columnRight}>
-                  <View style={styles.OverDueViewStyles}>
-                    <Text style={styles.overduoTextStyle}>
-                      {Strings.OVERDUE}
-                    </Text>
-                    <Text>{`  `}</Text>
-                    <Text
-                      numberOfLines={7}
-                      style={[styles.outstandingTextStyle]}
-                    >
-                      ₹150000
-                    </Text>
-                  </View>
-                  <Text style={[styles.dueDateTextStyles]}>
-                    {Strings.DUE_DATE_} 5th June
-                  </Text>
-                </View>
-              </View>
-            </ZCard>
-          </View>
-        }
-      </>
-    );
-  };
+export const ItemRouteList: React.FC<ItemRouteListProps> = ({
+  setRoute,
+  address,
+  route,
+}) => {
   return (
-    <View style={styles.mainPrimaryContainerStyle}>
-      <View style={styles.container}>
-        <View style={styles.primaryConatiner}>
-          <Text style={styles.primaryHeaderStyle}>{Strings.COLLECT}</Text>
-
-          <View style={styles.secondaryContainer}>
-            <Text numberOfLines={1} style={styles.secondaryTextAddress}>
-              Banjara Hills Road No.11
-            </Text>
-            <Text style={styles.secondaryChnagesTextStyle}>
-              {Strings.CHANGES}
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.iconContainerView}>
-          <View style={styles.iconContainer}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={() => {
+        setRoute({
+          status: true,
+          selectedRoute: address,
+        });
+      }}
+    >
+      <View style={styles.sectionStyle}>
+        <View style={styles.sectionStyle}>
+          <View
+            style={{
+              padding: 2,
+            }}
+          >
             <SVGS.Share height="17px" />
+          </View>
+          <Text
+            style={
+              address === route.selectedRoute
+                ? styles.outstandingTextStyleSelected
+                : styles.outstandingTextStyleNotSelected
+            }
+          >
+            {address}
+          </Text>
+
+          <View style={styles.checkBoxStyles}>
+            {address === route.selectedRoute && (
+              <Checkbox
+                color={colors.termscolor.green}
+                uncheckedColor={colors.containerColor.color}
+                status={'checked'}
+              />
+            )}
           </View>
         </View>
       </View>
-
-      <Text style={styles.listTextSecondaryHeader}>
-        {Strings.LIST_OF_CUSTOMERS} Banjara Hills Road No.11
-        {'\n'}
-      </Text>
-
-      <FlatList
-        data={CustomerListData}
-        keyExtractor={(item) => `key-${item}`}
-        renderItem={renderCustomerList}
-      />
-    </View>
+    </TouchableOpacity>
   );
 };
 
+export default ItemRouteList;
+
 const styles = StyleSheet.create({
+  checkBoxStyles: {
+    marginTop: hp('-0.7%'),
+    width: wp('7%'),
+  },
+  outstandingTextStyleNotSelected: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    color: 'white',
+    fontSize: 18,
+    width: wp('67%'),
+  },
+  outstandingTextStyleSelected: {
+    fontFamily: fontConfig.default.circularStdBold.fontFamily,
+    fontWeight: fontConfig.default.circularStdBold.fontWeight,
+    color: '#64E6BA',
+    fontSize: 18,
+    width: wp('67%'),
+  },
+  sectionStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   mainPrimaryContainerStyle: {
     paddingBottom: hp('3%'),
   },
-  OverDueViewStyles: {
+  overdueContainer: {
+    justifyContent: 'center',
+    paddingHorizontal: wp(1),
+
+    borderRadius: 4,
+    marginRight: wp(1),
+  },
+  amountContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
-  dueDateTextStyles: { fontSize: 14, color: 'white', fontWeight: '400' },
-  overduoTextStyle: {
-    color: 'white',
-    borderColor: 'red',
-    borderWidth: 1,
-    backgroundColor: 'red',
-    alignSelf: 'center',
-    paddingLeft: wp('1.5%'),
-    paddingRight: wp('1.5%'),
-    fontWeight: '600',
-    fontSize: 10,
+  text: {
+    fontSize: 14,
+    ...fontConfig.default.circularStdRegular,
   },
+
   secondaryContainerCustomer: {
     alignSelf: 'center',
     marginTop: 7,
@@ -175,16 +174,13 @@ const styles = StyleSheet.create({
     width: wp('47%'),
     justifyContent: 'space-between',
   },
-  sectionStyle: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  cardStyle: {
-    width: wp('94%'),
+
+  container: {
     backgroundColor: '#232630',
     paddingVertical: hp('3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
+    marginVertical: hp(1),
   },
   scrollViewMainContainer: {
     borderColor: 'red',
@@ -193,14 +189,6 @@ const styles = StyleSheet.create({
     overflow: 'scroll',
   },
 
-  container: {
-    // height: hp('7%'),
-    width: wp('100%'),
-    backgroundColor: '#13151A',
-    padding: 5,
-    flexDirection: 'row',
-    paddingBottom: 6,
-  },
   primaryHeaderStyle: {
     color: 'white',
     fontWeight: 'bold',
