@@ -10,8 +10,10 @@ export const colors = {
     description:
       'secondary color for your app which complements the primary color',
   },
+  disabledGrey: {
+    color:'#939395'
+  },
   background: {
-    // color: '#17191F',
     color: '#21222B',
     description: 'background color for pages, such as lists',
   },

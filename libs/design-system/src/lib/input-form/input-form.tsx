@@ -42,6 +42,7 @@ export const InputForm: React.FC<InputFormProps> = ({
   const InputComponents = inputs.map((value) => {
     return (
       <FloatingLabelInput
+        key={`${value}-${Math.random() * 100}`}
         label={value.label}
         initialValue={value.initialValue ? value.initialValue : ''}
         outlineColor={value.outlineColor}
@@ -63,6 +64,7 @@ export const InputForm: React.FC<InputFormProps> = ({
         disabled={value.disabled ? value.disabled : false}
         autoCapitalize={value.autoCapitalized}
         pasteDisabled={value.pasteDisabled}
+        backgroundColor={value.backgroundColor}
       />
     );
   });

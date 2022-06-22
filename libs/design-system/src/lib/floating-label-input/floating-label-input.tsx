@@ -49,6 +49,9 @@ export interface FloatingLabelInputProps {
   disabled?: boolean;
   autoCapitalize?: boolean;
   pasteDisabled?: boolean;
+  height?: number;
+  multiline?: boolean;
+  backgroundColor?: string;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -75,6 +78,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   disabled,
   autoCapitalize = false,
   pasteDisabled = false,
+  height,
+  multiline = false,
+  backgroundColor = 'transparent',
 }) => {
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
@@ -105,6 +111,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           borderColor: errors.length > 0 ? colors.zonoRed.color1 : inputColor,
           borderWidth: 1,
           alignSelf: 'center',
+          backgroundColor: backgroundColor,
+          height: height,
         }}
       >
         <View
@@ -118,6 +126,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
           <TextInput
             onFocus={() => setFocus(true)}
             label={<Text style={[styles.labelStyle, labelStyle]}>{label}</Text>}
+            multiline={multiline}
             theme={{
               colors: {
                 primary: 'transparent',
@@ -152,7 +161,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             value={value}
             maxLength={maxLength}
             keyboardType={keyboardType}
-            style={isNative() && styles.textFontStyle}
+            style={isNative() && [styles.textFontStyle, { height: height }]}
             onChangeText={(text) => {
               if (!_.isUndefined(onChangeText)) {
                 onChangeText(text);
@@ -179,14 +188,15 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 <TextInput.Affix
                   text={prefixText}
                   textStyle={[
-                    // styles.inputFontStyle,
                     {
                       fontFamily:
                         fontConfig.default.circularStdMedium.fontFamily,
                       fontSize: 16,
                       lineHeight: 22,
                       textAlign: 'left',
-                      color: colors.zonoWhite.color,
+                      color: disabled
+                        ? colors.disabledGrey.color
+                        : colors.zonoWhite.color,
                       paddingRight: wp(1),
                     },
                   ]}
@@ -244,7 +254,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 18,
     textAlign: 'left',
-    width: wp('90%'),
+    width: wp('80%'),
     color: colors.zonoWhite.color,
   },
   boxStyle: {
