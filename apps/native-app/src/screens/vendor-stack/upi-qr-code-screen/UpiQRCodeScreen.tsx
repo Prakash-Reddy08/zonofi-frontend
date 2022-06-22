@@ -7,24 +7,22 @@ import {
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Config from 'react-native-config';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import CountDown from 'react-native-countdown-component';
 import { PaymentRequestStatusEnum, ROUTES, Strings } from '@zonofi/helpers';
 import { UpiQrCodeVerificationCountdown } from '@zonofi/vendor-stack';
 import { getQRCodeBase64, store } from '@zonofi/store';
 
 export const UpiQRCodeScreen: React.FC<
   VendorStackNavProps<'UpiQRCodeScreen'>
-> = ({navigation,route}) => {
+> = ({ navigation, route }) => {
   const FIVE_MINUTES = 300;
   const qrImage = getQRCodeBase64(store.getState());
-  const paymentRequestId = route.params.paymentRequestId
+  const paymentRequestId = route.params.paymentRequestId;
 
-  console.log(paymentRequestId ,'PAYMENTREQUEST')
+  console.log(paymentRequestId, 'PAYMENTREQUEST');
 
   const svgList = [
     SVGS.GooglePay,
@@ -48,22 +46,24 @@ export const UpiQRCodeScreen: React.FC<
           resizeMode={'contain'}
         />
         <UpiQrCodeVerificationCountdown
-        navigate={(status) => {
-          console.log(status, 'STATUS')
-          switch (status) {
-            case PaymentRequestStatusEnum.SUCCESS:
-              navigation.navigate(ROUTES.PAYMENT_SUCCESS_SCREEN,{orderId: paymentRequestId})
-              break;
-            case PaymentRequestStatusEnum.FAILED:
-              navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN)
-              break;
-            default:
-              break;
-          }
-        }}
-        paymentRequestId={paymentRequestId ? paymentRequestId : ''}
-        time={FIVE_MINUTES}
-      />
+          navigate={(status) => {
+            console.log(status, 'STATUS');
+            switch (status) {
+              case PaymentRequestStatusEnum.SUCCESS:
+                navigation.navigate(ROUTES.PAYMENT_SUCCESS_SCREEN, {
+                  orderId: paymentRequestId,
+                });
+                break;
+              case PaymentRequestStatusEnum.FAILED:
+                navigation.navigate(ROUTES.UPI_OPTIONS_SCREEN);
+                break;
+              default:
+                break;
+            }
+          }}
+          paymentRequestId={paymentRequestId ? paymentRequestId : ''}
+          time={FIVE_MINUTES}
+        />
         <Text style={styles.expireText}>{Strings.QR_CODE_WILL_EXPIRE}</Text>
         <View>
           <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>

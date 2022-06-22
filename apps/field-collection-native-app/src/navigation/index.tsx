@@ -26,7 +26,7 @@ export const RootNavigator = () => {
 const AuthNavigator = () => {
   return (
     <>
-     <Stack.Screen
+      <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
         options={{ headerShown: false }}
@@ -40,4 +40,4 @@ const AuthNavigator = () => {
   );
 };
 
-export * from './stack-param-list'
+export * from './stack-param-list';

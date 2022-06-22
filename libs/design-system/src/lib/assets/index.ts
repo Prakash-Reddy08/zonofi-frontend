@@ -36,6 +36,9 @@ import PaytmLogo from './svgs/paytm.svg';
 import PhonePeLogo from './svgs/phone_pe.svg';
 import GooglePay from './svgs/google_pay.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
+import CircularTick from './svgs/tick-circle.svg';
+import QRCode from './svgs/qrcode.svg';
+import SbiLogo from './svgs/sbilogo.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -72,6 +75,9 @@ export const SVGS = {
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
   PhonePeLogo: PhonePeLogo,
+  CircularTick: CircularTick,
+  QRCode: QRCode,
+  SbiLogo: SbiLogo,
 };
 
 export const PNGS = {

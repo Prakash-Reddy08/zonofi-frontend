@@ -14,8 +14,8 @@ export const colors = {
   black: {
     color: '#000000',
   },
-  chineseBlack:{
-    color:'#13151A'
+  chineseBlack: {
+    color: '#13151A',
   },
   backgroundLinearGradient: {
     firstcolor: '#21222B',
@@ -34,5 +34,11 @@ export const colors = {
   mintTealBlueLinearGradient: {
     firstColor: '#35B488',
     secondColor: '#25859B',
+  },
+  riverBedGrey: {
+    color: '#4A4F60',
+  },
+  blackRock: {
+    color: '#34353E',
   },
 };
