@@ -8,9 +8,13 @@ import { NavigationService } from '@zonofi/helpers';
 /* eslint-disable-next-line */
 export interface BackButtonProps {
   navigation?: any;
+  marginRight?: number;
 }
 
-export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
+export const BackButton: React.FC<BackButtonProps> = ({
+  navigation,
+  marginRight = wp('10%'),
+}) => {
   const navigateToRoute = () => {
     if (navigation) {
       NavigationService.navigate(navigation);
@@ -19,7 +23,10 @@ export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {
     }
   };
   return (
-    <TouchableOpacity style={styles.buttonStyle} onPress={navigateToRoute}>
+    <TouchableOpacity
+      style={[styles.buttonStyle, { marginRight }]}
+      onPress={navigateToRoute}
+    >
       <Icon name="chevron-left" color={colors.zonoWhite.color} size={30} />
     </TouchableOpacity>
   );
@@ -34,7 +41,6 @@ const styles = StyleSheet.create({
     height: 30,
     width: 30,
     borderRadius: 20,
-    marginRight: wp('10%'),
     justifyContent: 'center',
     alignItems: 'center',
   },

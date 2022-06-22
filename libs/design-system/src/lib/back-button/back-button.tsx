@@ -7,6 +7,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 /* eslint-disable-next-line */
 export interface BackButtonProps {
   navigation?: string;
+  marginRight?: number;
 }
 
 export const BackButton: React.FC<BackButtonProps> = ({ navigation }) => {

@@ -40,6 +40,7 @@ export interface Inputs {
   disabled?: boolean;
   autoCapitalized?: boolean;
   pasteDisabled?: boolean;
+  backgroundColor?: string;
 }
 
 export type RootState = ReturnType<typeof store.getState>;
@@ -51,5 +52,5 @@ export interface ShimmerTextRefObject {
 
 export interface CalendarCarouselObject {
   date: string;
-  day: string;
+  day: string; 
 }

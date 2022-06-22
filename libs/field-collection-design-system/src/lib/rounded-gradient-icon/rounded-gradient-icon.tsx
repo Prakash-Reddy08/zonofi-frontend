@@ -4,7 +4,10 @@ import { StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import LinearGradient from 'react-native-linear-gradient';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface RoundedGradientIconProps {
@@ -35,8 +38,10 @@ export const RoundedGradientIcon: React.FC<RoundedGradientIconProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: wp(4),
-    paddingVertical: hp(2),
+    width: wp(13.4),
+    height: hp(7.5),
+    alignItems: 'center',
+    justifyContent: 'center',
     borderRadius: 50,
   },
 });

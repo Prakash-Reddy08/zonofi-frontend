@@ -24,7 +24,7 @@ export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
 export type BottomNavigationStackParamList = {
   HomeStack: undefined;
   DayBookScreen: undefined;
-  CollectionStack: undefined;
+  CollectionScreen: undefined;
   SettingsScreen: undefined;
 };
 export type BottomNavigationStackNavProps<T extends keyof BottomNavigationStackParamList> = {
@@ -34,7 +34,6 @@ export type BottomNavigationStackNavProps<T extends keyof BottomNavigationStackP
 
 export type CollectionStackParamList = {
   InvoiceDetailsScreen: undefined
-  CollectionScreen:undefined
 };
 export type CollectionStackNavProps<T extends keyof CollectionStackParamList> = {
   navigation: NativeStackNavigationProp<CollectionStackParamList, T>;

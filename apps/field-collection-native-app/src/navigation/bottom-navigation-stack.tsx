@@ -73,8 +73,8 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTIONSTACK}
-        component={CollectionStack}
+        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
+        component={CollectionScreen}
         options={{
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (
