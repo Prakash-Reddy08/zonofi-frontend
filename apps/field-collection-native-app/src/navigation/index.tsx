@@ -15,10 +15,10 @@ import { isFieldAgentAuthenticated } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator();
 
-
 export const RootNavigator = () => {
-
-  const isAuthenticated = useAppSelector((state) => isFieldAgentAuthenticated(state));
+  const isAuthenticated = useAppSelector((state) =>
+    isFieldAgentAuthenticated(state)
+  );
 
   return (
     <NavigationContainer
@@ -45,7 +45,7 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-      {/* <Stack.Screen
+      <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK}
         component={BottomNavigationStack}
         options={{ headerShown: false }}
@@ -55,7 +55,7 @@ const AppNavigator = () => {
         name={FIELD_COLLECTION_ROUTES.COLLECTIONSTACK}
         component={CollectionStack}
         options={{ headerShown: false }}
-      /> */}
+      />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.PAYMENTSTACK}
         component={PaymentStack}
