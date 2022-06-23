@@ -159,11 +159,8 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   colors.blackLinearGradient.secondcolor,
                 ]
           }
-         
           onPress={() =>
-          
             sendOTP({
-              
               mobile: `091${mobileNumber}` 
             })
           }
