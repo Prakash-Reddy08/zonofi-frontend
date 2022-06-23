@@ -19,6 +19,7 @@ import {
   useSendOTPMutation,
   getFieldAgentOTP,
   getFieldAgentId,
+  useLazyGetCustomerInviteDeatilsQuery,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -59,12 +60,19 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const otpFromStore = useAppSelector((state) => getFieldAgentOTP(state));
   const teamInviteID = useAppSelector((state) => getFieldAgentId(state));
   const [value, setValue] = useState('');
+  const [getSellerData, sellerData] = useLazyGetCustomerInviteDeatilsQuery();
 
   useEffect(() => {
     if (otpFromStore) {
       setValue(otpFromStore);
     }
   }, [otpFromStore]);
+
+  useEffect(() => {
+    if (teamInviteID) {
+      getSellerData(teamInviteID);
+    }
+  }, [teamInviteID]);
 
   useEffect(() => {
     if (
@@ -200,7 +208,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             paddingBottom: 30,
           }}
         >
-          Maximum Electrical distributor
+          {sellerData && sellerData?.data?.seller?.name}
         </Text>
         <View style={styles.mobileDetailsContainer}>
           <Text style={styles.codeSentTextStyle}>
