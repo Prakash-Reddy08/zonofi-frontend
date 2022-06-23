@@ -1,10 +1,11 @@
-import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
+import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/helpers';
 import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -13,85 +14,96 @@ import {
 /* eslint-disable-next-line */
 export interface HeaderProps {
   navigation: any;
-  address: string;
+  iconName: string;
+  iconType: IconType;
+  isChange?: boolean;
+  changeOnPress?: () => void;
+  onPress?: () => void;
+  isIcon?: boolean;
 }
 
-export const HeaderCollect: React.FC<HeaderProps> = ({
+export const Header: React.FC<HeaderProps> = ({
   navigation,
-  address,
+  isChange = false,
+  isIcon = true,
+  iconName,
+  iconType,
+  onPress,
 }) => {
+  const MOCK_DATA = {
+    sellerName: 'Amaresh Interiors',
+    sellerAddress: 'Banjara Hills Road No.11',
+  };
   return (
     <View style={styles.container}>
-      <View style={styles.primaryConatiner}>
-        <Text style={styles.primaryHeaderStyle}>{Strings.COLLECT}</Text>
-
-        <View style={styles.secondaryContainer}>
-          <Text numberOfLines={1} style={styles.secondaryTextAddress}>
-            {address}
-          </Text>
-          <Text style={styles.secondaryChnagesTextStyle}>
-            {Strings.CHANGES}
-          </Text>
+      <View style={styles.left}>
+        <BackButton marginRight={wp(2)} />
+        <View>
+          <Text style={styles.sellerName}>{MOCK_DATA.sellerName}</Text>
+          <View style={styles.flexRow}>
+            <Text style={styles.sellerAddress}>{MOCK_DATA.sellerAddress}</Text>
+            {isChange && (
+              <TouchableOpacity style={styles.changeContainer}>
+                <Text style={styles.changes}>{Strings.CHANGES}</Text>
+                <Icon
+                  name={'arrow-circle-right'}
+                  type={'font-awesome5'}
+                  color={colors.mediumAquamarine.color}
+                  size={12}
+                />
+              </TouchableOpacity>
+            )}
+          </View>
         </View>
       </View>
-
-      <View style={styles.iconContainerView}>
-        <View style={styles.iconContainer}>
-          <SVGS.Share height="17px" />
-        </View>
-      </View>
+      {isIcon && (
+        <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
+          <Icon
+            name={iconName}
+            type={iconType}
+            color={colors.white.color}
+            size={20}
+          />
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    width: wp('100%'),
     backgroundColor: colors.chineseBlack.color,
-    padding: 5,
+    height: hp(10),
     flexDirection: 'row',
-    paddingBottom: 12,
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    paddingHorizontal: wp(3),
+    paddingBottom: hp(1),
   },
-  primaryConatiner: {
-    width: wp('84%'),
-  },
-  primaryHeaderStyle: {
-    color: colors.white.color,
-    fontWeight: 'bold',
+  flexRow: { flexDirection: 'row' },
+  left: { flexDirection: 'row', alignItems: 'center' },
+  sellerName: {
+    ...fontConfig.default.circularStdBold,
     fontSize: 24,
-    marginLeft: wp('4.6%'),
-    width: wp('20%'),
+    color: colors.white.color,
   },
-  secondaryContainer: {
-    flexDirection: 'row',
-    width: wp('80%'),
-    marginLeft: '4.6%',
-    flexWrap: 'wrap',
-  },
-  secondaryTextAddress: {
-    color: 'white',
+  sellerAddress: {
+    ...fontConfig.default.circularStdRegular,
     fontSize: 12,
-    paddingLeft: wp('1.2%'),
+    color: colors.white.color,
   },
-  secondaryChnagesTextStyle: {
-    color: '#64E6BA',
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
+  changeContainer: { flexDirection: 'row', marginLeft: wp(1) },
+  changes: {
+    ...fontConfig.default.circularStdRegular,
     fontSize: 12,
-    paddingLeft: wp('1.3%'),
-  },
-  iconContainerView: {
-    width: wp('14%'),
-    justifyContent: 'center',
-    alignSelf: 'center',
-    alignItems: 'center',
+    color: colors.mediumAquamarine.color,
   },
   iconContainer: {
-    width: wp('11%'),
+    paddingHorizontal: 15,
+    paddingVertical: 10,
     backgroundColor: colors.charlestonGrey.color,
     justifyContent: 'center',
-    alignSelf: 'center',
     alignItems: 'center',
-    height: hp('3.9%'),
-    borderRadius: 3,
+    borderRadius: 6,
   },
 });

@@ -40,6 +40,7 @@ export interface Inputs {
   disabled?: boolean;
   autoCapitalized?: boolean;
   pasteDisabled?: boolean;
+  backgroundColor?: string;
 }
 
 export type RootState = ReturnType<typeof store.getState>;

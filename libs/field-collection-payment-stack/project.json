@@ -1,0 +1,25 @@
+{
+  "root": "libs/field-collection-payment-stack",
+  "sourceRoot": "libs/field-collection-payment-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/field-collection-payment-stack/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/field-collection-payment-stack"],
+      "options": {
+        "jestConfig": "libs/field-collection-payment-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

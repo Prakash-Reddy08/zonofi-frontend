@@ -1,8 +1,7 @@
 import { BottomNavigationStackNavProps } from '../../../navigation';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '@zonofi/field-collection-design-system';
+import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/helpers';
 import { fontConfig } from '@zonofi/design-system';
 import {
@@ -24,19 +23,15 @@ export const CollectionScreen: React.FC<
   ];
 
   return (
-    <LinearGradient
-      colors={Object.values(colors.backgroundLinearGradient)}
-      style={styles.container}
-    >
+    <GradientView>
       <Text style={styles.addressText}>
         {Strings.LIST_OF_CUSTOMERS.replace('X', 'Banjara Hills Road No.11')}
       </Text>
       <CollectionList list={list} />
-    </LinearGradient>
+    </GradientView>
   );
 };
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'column', paddingHorizontal: wp(3) },
   addressText: {
     ...fontConfig.default.circularStdRegular,
     color: colors.white.color,

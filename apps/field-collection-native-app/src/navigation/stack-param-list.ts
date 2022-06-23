@@ -35,6 +35,7 @@ export type CollectionStackParamList = {
   InvoiceDetailsScreen: undefined;
   RoutesScreen: undefined;
 };
+
 export type CollectionStackNavProps<T extends keyof CollectionStackParamList> =
   {
     navigation: NativeStackNavigationProp<CollectionStackParamList, T>;
