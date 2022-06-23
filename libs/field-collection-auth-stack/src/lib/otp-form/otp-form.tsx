@@ -43,7 +43,7 @@ export interface OtpCardFormProps {
   navigateToHomeScreen: () => void;
 }
 
-const THREE_MINUTES = 10;
+const THREE_MINUTES = 180;
 const CELL_COUNT = 4;
 
 export const OtpCardForm: React.FC<OtpCardFormProps> = ({
