@@ -242,5 +242,6 @@
   "COLLECT_CASH_CHEQUE": "Collect Cash or Cheque",
   "ACCOUNT": "A/C",
   "MICR": "Bank MICR",
-  "SHARE": "Share"
+  "SHARE": "Share",
+  "OTP_MAX_LIMIT_MSG" : "You have reached the maximum number of OTP attempts. Kindly retry after 20 minutes"
 }

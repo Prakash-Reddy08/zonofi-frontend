@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import PubNub from "pubnub";
 import { PubNubProvider } from "pubnub-react";
 import { getConfigValue } from "@zonofi/helpers";
+import { ToastComponent } from "@zonofi/design-system";
 
 const App = () => {
   const pubNubClient = new PubNub({
@@ -26,6 +27,7 @@ const App = () => {
             </PubNubProvider>
           </BottomSheetModalProvider>
         </GestureHandlerRootView>
+        <ToastComponent/>
       </PersistGate>
     </Provider>
   );

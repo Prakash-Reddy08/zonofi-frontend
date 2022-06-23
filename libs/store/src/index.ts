@@ -10,3 +10,4 @@ export * from './lib/payment';
 export * from './lib/bank-account';
 export * from './lib/reward';
 export * from './lib/profile';
+export * from './lib/field-collection-user-auth';

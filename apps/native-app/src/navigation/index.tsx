@@ -4,7 +4,6 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
 import { navigationRef, ROUTES } from '@zonofi/helpers';
 import { AuthStack } from './auth-stack';
-import { getIsAuthenticated } from '@zonofi/store';
 import { HomeStack } from './home-stack';
 import { useSelector } from 'react-redux';
 import { OnboardingStack } from './onboarding-stack';
@@ -12,6 +11,7 @@ import { ConnectingAccountScreen, InvoiceScreen } from '../screens';
 import { VendorStack } from './vendor-stack';
 import { ProfileStack } from './profile-stack';
 import { BankAccountLinkageStack } from './back-account-linkage-stack';
+import { getIsAuthenticated } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator();
 
