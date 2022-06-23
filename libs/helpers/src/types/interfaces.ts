@@ -65,3 +65,10 @@ export interface CollectionListItem {
 export interface RoutesListItem {
   address: string;
 }
+export interface UnpaidItemInvoice {
+  id: string;
+  amount: number;
+  invoiceNumber: string;
+  date: string;
+  days: number;
+}

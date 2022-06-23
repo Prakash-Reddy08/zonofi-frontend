@@ -44,6 +44,9 @@ export const colors = {
   charlestonGrey: {
     color: '#232630',
   },
+  davysGrey: {
+    color: '#52585D',
+  },
   mediumAquamarine: {
     color: '#64E6BA',
   },

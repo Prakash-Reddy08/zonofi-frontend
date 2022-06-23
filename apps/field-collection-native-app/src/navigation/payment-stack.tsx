@@ -29,11 +29,19 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
           ),
         }}
       />
-
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN}
         component={InvoiceSettlementScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => (
+            <Header
+              isChange={false}
+              navigation
+              isIcon={false}
+              isHeader={false}
+            />
+          ),
+        }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN}

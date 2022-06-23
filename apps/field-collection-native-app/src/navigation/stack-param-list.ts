@@ -2,7 +2,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
-  OtpScreen: { otp: string; mobileNumber: string };
+  OtpScreen: {mobileNumber: string };
   LoginScreen: undefined;
   OneTimePasswordLockScreen: undefined;
   MobileNumberChangeScreen: undefined;

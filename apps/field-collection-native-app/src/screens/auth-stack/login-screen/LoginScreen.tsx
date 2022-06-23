@@ -23,10 +23,9 @@ import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
-  const navigateToOtpScreen = (otp: string, mobileNumber: string) => {
+  const navigateToOtpScreen = (mobileNumber: string) => {
     navigation.navigate(FIELD_COLLECTION_ROUTES.OTP_SCREEN, {
-      otp: otp,
-      mobileNumber: mobileNumber,
+      mobileNumber: mobileNumber
     });
   };
 
@@ -43,8 +42,8 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
         </View>
 
         <LoginForm
-          navigateToOtpScreen={(otp, mobileNumber) =>
-            navigateToOtpScreen(otp, mobileNumber)
+          navigateToOtpScreen={(mobileNumber) =>
+            navigateToOtpScreen(mobileNumber)
           }
           navigateToOtpLockScreen={navigateToOtpLockScreen}
         />
