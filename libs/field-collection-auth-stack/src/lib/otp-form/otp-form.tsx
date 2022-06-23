@@ -47,7 +47,7 @@ const CELL_COUNT = 4;
 export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   mobileNumber,
   navigateToOtpLockScreen,
-  navigateToHomeScreen
+  navigateToHomeScreen,
 }) => {
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
@@ -65,59 +65,63 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
         setValue(sendOTPResponse?.data?.otp);
       }
       if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: sendOTPResponse?.data?.message,
-            responseStatus: 'Error',
-            type: ErrorVariants.WARNING,
-          })
+        InitializeToast(
+          sendOTPResponse?.data?.message,
+          ErrorVariants.WARNING,
+          'Warning'
         );
       }
     }
   }, [sendOTPResponse, value]);
 
   useEffect(() => {
-
     if (userData) {
       if (userData.isSuccess) {
-        if (userData.data.alertMessage && userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE && userData.data.attemptsLeft) {
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: variantToContent(ErrorVariants.WARNING).bodyText.replace(
-                'x',
-                userData.data.attemptsLeft.toString()
-              ),
-              responseStatus: variantToContent(ErrorVariants.WARNING)
-                .headerText,
-              type: ErrorVariants.WARNING,
-            })
+        if (
+          userData.data.alertMessage &&
+          userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE &&
+          userData.data.attemptsLeft
+        ) {
+          InitializeToast(
+            variantToContent(ErrorVariants.WARNING).bodyText.replace(
+              'x',
+              userData.data.attemptsLeft.toString()
+            ),
+            ErrorVariants.WARNING,
+            variantToContent(ErrorVariants.WARNING).headerText
           );
-        }else{
+        } else {
           navigateToHomeScreen();
-        }  
+        }
       } else if (
         userData.isError &&
-        userData.error.status === 422 
-        && userData.error.data 
-        && userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
+        userData.error.status === 422 &&
+        userData.error.data &&
+        userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
       ) {
+        //TODO : YET TO BE DONE
         navigateToOtpLockScreen();
         setIsValid(false);
-      }
-      else if(userData.isError){
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: userData.error.data.message.message,
-            responseStatus: 'Erro',
-            type: ErrorVariants.WARNING,
-          })
+      } else if (userData.isError) {
+        InitializeToast(
+          userData.error.data.message.message,
+          ErrorVariants.DANGER,
+          'Error'
         );
       }
     }
   }, [userData]);
+
+  const InitializeToast = ( errorMsg: string, errorType: ErrorVariants, responseStatus: string ) => {
+    dispatch(
+      showToast({
+        message: errorMsg,
+        type: errorType,
+        canDisplay: true,
+        responseStatus: responseStatus,
+      })
+    );
+  };
 
   useEffect(() => {
     const codearr = value?.split('');
@@ -199,7 +203,9 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             ref={ref}
             {...props}
             value={value}
-            onChangeText={setValue}
+            onChangeText={(code) => {
+              setValue(numberRegexCheck(code));
+            }}
             cellCount={CELL_COUNT}
             rootStyle={styles.codeFieldRoot}
             keyboardType='number-pad'
