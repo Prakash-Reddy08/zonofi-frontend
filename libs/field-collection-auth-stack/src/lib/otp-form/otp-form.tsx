@@ -38,6 +38,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 export interface OtpCardFormProps {
   mobileNumber: string;
   navigateToOtpLockScreen: () => void;
+  navigateToHomeScreen: () => void;
 }
 
 const THREE_MINUTES = 10;
@@ -46,6 +47,7 @@ const CELL_COUNT = 4;
 export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   mobileNumber,
   navigateToOtpLockScreen,
+  navigateToHomeScreen
 }) => {
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
@@ -72,19 +74,14 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           })
         );
       }
-    }else{
-      setValue('1234');
     }
   }, [sendOTPResponse, value]);
 
   useEffect(() => {
+
     if (userData) {
       if (userData.isSuccess) {
-        if (
-          userData.data.alertMessage &&
-          userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE &&
-          userData.data.attemptsLeft
-        ) {
+        if (userData.data.alertMessage && userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE && userData.data.attemptsLeft) {
           dispatch(
             showToast({
               canDisplay: true,
@@ -97,16 +94,27 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               type: ErrorVariants.WARNING,
             })
           );
-        }
+        }else{
+          navigateToHomeScreen();
+        }  
       } else if (
         userData.isError &&
-        //@ts-ignore
-        userData.error.status === 422 &&
-        userData.error.data &&
-        userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
+        userData.error.status === 422 
+        && userData.error.data 
+        && userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
       ) {
         navigateToOtpLockScreen();
         setIsValid(false);
+      }
+      else if(userData.isError){
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: userData.error.data.message.message,
+            responseStatus: 'Erro',
+            type: ErrorVariants.WARNING,
+          })
+        );
       }
     }
   }, [userData]);

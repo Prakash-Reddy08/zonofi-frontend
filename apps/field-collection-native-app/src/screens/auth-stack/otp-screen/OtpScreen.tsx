@@ -16,8 +16,10 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   const navigateToOtpLockScreen = () => {
     navigation.navigate(ROUTES.OTP_LOCK_SCREEN);
   };
-  const navigateToLoginScreen = () => {
-    navigation.navigate(ROUTES.LOGIN_SCREEN);
+  const navigateToHomeScreen = () => {
+    navigation.navigate(ROUTES.HOMESTACK, {
+      screen: ROUTES.HOME_SCREEN
+    })
   };
   console.log(route?.params?.mobileNumber, 'route?.params?.mobileNumber')
   return (
@@ -26,6 +28,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       <OtpCardForm
         mobileNumber={route?.params?.mobileNumber}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
+        navigateToHomeScreen ={navigateToHomeScreen}
       />
     </LinearBackgroundWrapper>
   );
