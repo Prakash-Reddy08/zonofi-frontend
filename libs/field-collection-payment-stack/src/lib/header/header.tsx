@@ -69,7 +69,7 @@ export const Header: React.FC<HeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.chineseBlack.color,
-    height: hp(10),
+    height: hp(9),
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',

@@ -29,16 +29,28 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
           ),
         }}
       />
-
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN}
         component={InvoiceSettlementScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => (
+            <Header
+              isChange={false}
+              navigation
+              isIcon={false}
+              isHeader={false}
+            />
+          ),
+        }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN}
         component={QRPaymentScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => (
+            <Header navigation={navigation} isHeader={false} isIcon={false} />
+          ),
+        }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN}
@@ -52,7 +64,11 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN}
         component={PaymentSuccessScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => (
+            <Header navigation={navigation} isHeader={false} />
+          ),
+        }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN}

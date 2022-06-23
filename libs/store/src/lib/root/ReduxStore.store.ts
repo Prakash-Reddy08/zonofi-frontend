@@ -16,7 +16,7 @@ import { zonoApi } from '../api';
 import { userAuthSlice } from '../user-auth';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
 import { invoiceSlice } from '../invoice/invoice-slice';
-import { paymentSlice } from '../payment/payment-slice';
+import { fieldCollectionUserAuthSlice } from '../field-collection-user-auth/user-slice';
 
 const persistConfig = {
   key: 'root',
@@ -26,6 +26,7 @@ const persistConfig = {
     userAuthSlice.name,
     customerInviteSlice.name,
     invoiceSlice.name,
+    fieldCollectionUserAuthSlice.name
   ],
 };
 
