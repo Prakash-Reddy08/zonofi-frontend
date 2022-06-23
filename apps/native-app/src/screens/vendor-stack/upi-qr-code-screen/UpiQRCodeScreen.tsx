@@ -66,7 +66,10 @@ export const UpiQRCodeScreen: React.FC<
         />
         <Text style={styles.expireText}>{Strings.QR_CODE_WILL_EXPIRE}</Text>
         <View>
-          <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
+          <Text style={styles.scanQR}>
+            {Strings.SCAN_QR_HURRY}
+            {Strings.PAY_BEFORE_TIMEOUT}
+          </Text>
           <View style={styles.svgs}>
             {svgList.map((SVG) => (
               <View style={styles.svgContainer}>

@@ -5,20 +5,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { SVGS, colors, fontConfig } from '@zonofi/design-system';
 import {
-  SVGS,
-  LinearBackgroundWrapper,
-  colors,
-  fontConfig,
-  Button,
-  ButtonVariants,
-} from '@zonofi/design-system';
-import { getQRCodeBase64, store } from '@zonofi/store';
-import {
-  BottomButtonsCard,
+  ButtonStack,
   ClearedInvoicesCard,
 } from '@zonofi/field-collection-payment-stack';
 import { Strings } from '@zonofi/helpers';
+import { GradientView } from '@zonofi/field-collection-design-system';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
@@ -32,19 +25,19 @@ export const QRPaymentScreen: React.FC<
     SVGS.BhimUpi,
   ];
   return (
-    <LinearBackgroundWrapper style={styles.container}>
+    <GradientView style={styles.container}>
       <ClearedInvoicesCard />
       <SVGS.QRCode height={hp(25)} width={wp(50)} />
       {/* <Image
-            source={{
-              uri: qrImage,
-              width: wp(50),
-              height: hp(30),
-            }}
-            style={styles.image}
-            resizeMode={'contain'}
-          /> */}
-      <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY.slice(0, 69)}</Text>
+        source={{
+          uri: '',
+          width: wp(50),
+          height: hp(30),
+        }}
+        style={styles.image}
+        resizeMode={'contain'}
+      /> */}
+      <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
       <View style={styles.svgs}>
         {svgList.map((SVG) => (
           <View style={styles.svgContainer}>
@@ -52,13 +45,13 @@ export const QRPaymentScreen: React.FC<
           </View>
         ))}
       </View>
-      <BottomButtonsCard
-        gradientButtonText={Strings.COMPLETED}
-        triggerGradientButton={() => void {}}
-        simpleButtonText={Strings.COLLECT_CASH_CHEQUE}
-        triggerSimpleButton={() => void {}}
+      <ButtonStack
+        primaryText={Strings.COMPLETED}
+        onPressPrimary={() => {}}
+        secondaryText={Strings.COLLECT_CASH_CHEQUE}
+        onPressSecondary={() => {}}
       />
-    </LinearBackgroundWrapper>
+    </GradientView>
   );
 };
 
@@ -78,9 +71,9 @@ const styles = StyleSheet.create({
   },
   svgContainer: { paddingHorizontal: wp(5) },
   container: {
-    alignItems: 'center',
-    height: hp(90),
     justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 0,
   },
   image: { marginVertical: -hp(12) },
 });

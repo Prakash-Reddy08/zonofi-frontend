@@ -1,45 +1,49 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 import {
-  Button,
-  ButtonVariants,
-  colors,
-  fontConfig,
-  LinearBackgroundWrapper,
-  SvgAsset,
-  SVGS,
-} from '@zonofi/design-system';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import {
-  BottomButtonsCard,
-  PaymentSummary,
+  ButtonStack,
+  TransactionDetailsCard,
 } from '@zonofi/field-collection-payment-stack';
-import { Strings } from '@zonofi/helpers';
+import { currencyFormat, Strings } from '@zonofi/helpers';
+import { colors, GradientView } from '@zonofi/field-collection-design-system';
+import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 
 export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
+  const MOCK_AMOUNT = 5000;
+  const MOCK_DATE_TIME = 'April 11, 2022 At 9:37 Am';
   return (
-    <LinearBackgroundWrapper style={styles.container}>
-      <PaymentSummary />
-      <BottomButtonsCard
-        gradientButtonText={Strings.COLLECT_PAYMENT}
-        triggerGradientButton={() => void {}}
-        simpleButtonText={Strings.RECORD_CHECKIN}
-        triggerSimpleButton={() => void {}}
+    <GradientView style={styles.container}>
+      <SvgAsset SVGComponent={SVGS.CircularTick} height={150} width={180} />
+      <Text style={styles.boldText}>{currencyFormat.format(MOCK_AMOUNT)}</Text>
+      <Text style={styles.lightText}>{MOCK_DATE_TIME}</Text>
+      <TransactionDetailsCard />
+      <ButtonStack
+        primaryText={Strings.COLLECT_PAYMENT}
+        onPressPrimary={() => void {}}
+        secondaryText={Strings.RECORD_CHECKIN}
+        onPressSecondary={() => void {}}
       />
-    </LinearBackgroundWrapper>
+    </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    alignItems: 'center',
-    height: hp(90),
     justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingBottom: 0,
+  },
+  boldText: {
+    ...fontConfig.default.circularStdBold,
+    fontSize: 42,
+    color: colors.white.color,
+  },
+  lightText: {
+    ...fontConfig.default.circularStdMedium,
+    fontSize: 14,
+    color: colors.white.color,
   },
 });

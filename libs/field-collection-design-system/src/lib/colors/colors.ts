@@ -57,10 +57,10 @@ export const colors = {
     firstColor: '#35B488',
     secondColor: '#25859B',
   },
-  riverBedGrey: {
+  independence: {
     color: '#4A4F60',
   },
-  blackRock: {
+  onyx: {
     color: '#34353E',
   },
 };

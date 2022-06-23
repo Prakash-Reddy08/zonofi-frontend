@@ -26,13 +26,13 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
       <Text style={styles.enteredFont}>{Strings.ENTERED_AMOUNT}</Text>
       <View style={styles.HDivider} />
       <View>
-        <Text style={styles.boldFont}>{Strings.CLEARED_INVOICES}</Text>
+        <Text style={styles.boldText}>{Strings.CLEARED_INVOICES}</Text>
         {MOCK_CLEARED_INVOICES.map((invoice, index) => (
           <View key={index} style={styles.invoiceRow}>
-            <Text style={styles.regularFont}>
+            <Text style={styles.lightText}>
               {`Invoices • ${invoice.invoiceNo}`}
             </Text>
-            <Text style={styles.regularFont}>
+            <Text style={styles.lightText}>
               {currencyFormat.format(invoice.amount)}
             </Text>
           </View>
@@ -47,10 +47,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charlestonGrey.color,
     width: wp(90),
     paddingHorizontal: wp(3),
-    paddingVertical: hp(3),
+    paddingVertical: hp(2),
     borderRadius: 10,
     alignItems: 'center',
-    marginVertical: hp(1),
   },
   amountFont: {
     ...fontConfig.default.circularStdBold,
@@ -63,12 +62,12 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   HDivider: {
-    backgroundColor: colors.riverBedGrey.color,
+    backgroundColor: colors.independence.color,
     height: 1,
     width: '100%',
     marginVertical: hp(2),
   },
-  boldFont: {
+  boldText: {
     ...fontConfig.default.circularStdBold,
     fontSize: 14,
     color: colors.white.color,
@@ -79,7 +78,7 @@ const styles = StyleSheet.create({
     width: wp(80),
     justifyContent: 'space-between',
   },
-  regularFont: {
+  lightText: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 14,
     color: colors.white.color,
