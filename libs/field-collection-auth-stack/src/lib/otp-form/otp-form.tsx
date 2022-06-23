@@ -112,7 +112,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
     }
   }, [userData]);
 
-  const InitializeToast = ( errorMsg: string, errorType: ErrorVariants, responseStatus: string ) => {
+  const InitializeToast = (
+    errorMsg: string,
+    errorType: ErrorVariants,
+    responseStatus: string
+  ) => {
     dispatch(
       showToast({
         message: errorMsg,
@@ -133,6 +137,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [value]);
 
   const resendOTPInput = () => {
+    InitializeToast(
+      variantToContent(ErrorVariants.SUCCESS).bodyText,
+      ErrorVariants.SUCCESS,
+      variantToContent(ErrorVariants.SUCCESS).headerText
+    );
     sendOtp({ mobile: `091${mobileNumber}`, loginType: '' });
     setValue('');
   };
