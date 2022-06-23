@@ -16,8 +16,6 @@ import { GradientView } from '@zonofi/field-collection-design-system';
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
-  // const qrImage = getQRCodeBase64(store.getState());
-
   const svgList = [
     SVGS.GooglePay,
     SVGS.PhonePeLogo,

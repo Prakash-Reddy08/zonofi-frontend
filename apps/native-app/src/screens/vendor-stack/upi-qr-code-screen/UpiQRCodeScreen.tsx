@@ -22,8 +22,6 @@ export const UpiQRCodeScreen: React.FC<
   const qrImage = getQRCodeBase64(store.getState());
   const paymentRequestId = route.params.paymentRequestId;
 
-  console.log(paymentRequestId, 'PAYMENTREQUEST');
-
   const svgList = [
     SVGS.GooglePay,
     SVGS.PhonePeLogo,
@@ -47,7 +45,6 @@ export const UpiQRCodeScreen: React.FC<
         />
         <UpiQrCodeVerificationCountdown
           navigate={(status) => {
-            console.log(status, 'STATUS');
             switch (status) {
               case PaymentRequestStatusEnum.SUCCESS:
                 navigation.navigate(ROUTES.PAYMENT_SUCCESS_SCREEN, {

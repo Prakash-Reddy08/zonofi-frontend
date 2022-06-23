@@ -39,11 +39,7 @@ export const Button: React.FC<ButtonProps> = ({
   switch (variant) {
     case FCButtonVariants.GRADIENT:
       return (
-        <TouchableOpacity
-          onPress={onPress}
-          disabled={disabled}
-          style={styles.marginV}
-        >
+        <TouchableOpacity onPress={onPress} disabled={disabled}>
           <LinearGradient
             colors={gradientColors}
             start={{ x: 0, y: 0.5 }}
@@ -56,11 +52,7 @@ export const Button: React.FC<ButtonProps> = ({
       );
     case FCButtonVariants.PLAIN:
       return (
-        <TouchableOpacity
-          onPress={onPress}
-          disabled={disabled}
-          style={styles.marginV}
-        >
+        <TouchableOpacity onPress={onPress} disabled={disabled}>
           <View style={style ? style : styles.plainContainer}>
             <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
           </View>
@@ -68,11 +60,7 @@ export const Button: React.FC<ButtonProps> = ({
       );
     default:
       return (
-        <TouchableOpacity
-          onPress={onPress}
-          disabled={disabled}
-          style={styles.marginV}
-        >
+        <TouchableOpacity onPress={onPress} disabled={disabled}>
           <View style={style ? style : styles.plainContainer}>
             <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
           </View>
@@ -94,5 +82,4 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: colors.charlestonGrey.color,
   },
-  marginV: { marginVertical: hp(0.5) },
 });

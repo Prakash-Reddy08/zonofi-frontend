@@ -7,6 +7,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors } from '@zonofi/field-collection-design-system';
+import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface ClearedInvoicesCardProps {}
@@ -20,11 +21,11 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
   ];
   return (
     <View style={styles.container}>
-      <Text style={styles.amountFont}>
+      <Text style={styles.boldText28}>
         {currencyFormat.format(MOCK_AMOUNT)}
       </Text>
-      <Text style={styles.enteredFont}>{Strings.ENTERED_AMOUNT}</Text>
-      <View style={styles.HDivider} />
+      <Text style={styles.lightText14}>{Strings.ENTERED_AMOUNT}</Text>
+      <Divider style={styles.divider} />
       <View>
         <Text style={styles.boldText}>{Strings.CLEARED_INVOICES}</Text>
         {MOCK_CLEARED_INVOICES.map((invoice, index) => (
@@ -45,27 +46,25 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
-    width: wp(90),
-    paddingHorizontal: wp(3),
+    paddingHorizontal: wp(5),
     paddingVertical: hp(2),
     borderRadius: 10,
     alignItems: 'center',
   },
-  amountFont: {
+  boldText28: {
     ...fontConfig.default.circularStdBold,
     fontSize: 28,
     color: colors.white.color,
   },
-  enteredFont: {
+  lightText14: {
     ...fontConfig.default.circularStdMedium,
     fontSize: 14,
     color: colors.white.color,
   },
-  HDivider: {
+  divider: {
     backgroundColor: colors.independence.color,
     height: 1,
-    width: '100%',
-    marginVertical: hp(2),
+    marginVertical: hp(1),
   },
   boldText: {
     ...fontConfig.default.circularStdBold,

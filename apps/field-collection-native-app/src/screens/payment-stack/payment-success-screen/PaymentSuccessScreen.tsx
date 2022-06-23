@@ -8,23 +8,29 @@ import {
 import { currencyFormat, Strings } from '@zonofi/helpers';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
+import moment from 'moment';
 
 export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
   const MOCK_AMOUNT = 5000;
-  const MOCK_DATE_TIME = 'April 11, 2022 At 9:37 Am';
+  const MOCK_DATE_TIME = '2022-06-08T04:55:01.000Z';
+
   return (
     <GradientView style={styles.container}>
       <SvgAsset SVGComponent={SVGS.CircularTick} height={150} width={180} />
       <Text style={styles.boldText}>{currencyFormat.format(MOCK_AMOUNT)}</Text>
-      <Text style={styles.lightText}>{MOCK_DATE_TIME}</Text>
+      <Text style={styles.lightText}>
+        {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
+          MOCK_DATE_TIME
+        ).format('hh:mm a')}`}
+      </Text>
       <TransactionDetailsCard />
       <ButtonStack
         primaryText={Strings.COLLECT_PAYMENT}
-        onPressPrimary={() => void {}}
+        onPressPrimary={() => {}}
         secondaryText={Strings.RECORD_CHECKIN}
-        onPressSecondary={() => void {}}
+        onPressSecondary={() => {}}
       />
     </GradientView>
   );

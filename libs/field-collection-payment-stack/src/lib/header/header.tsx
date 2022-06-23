@@ -59,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
             color={colors.white.color}
             size={20}
           />
-          <Text style={styles.iconFont}>{Strings.SHARE}</Text>
+          <Text style={styles.lightText}>{Strings.SHARE}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     flexDirection: 'row',
   },
-  iconFont: {
+  lightText: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 14,
     color: colors.white.color,

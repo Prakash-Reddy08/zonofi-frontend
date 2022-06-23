@@ -26,11 +26,13 @@ export const ButtonStack: React.FC<ButtonStackProps> = ({
         text={primaryText}
         onPress={onPressPrimary}
         variant={'gradient'}
+        style={styles.buttonStyle}
       />
       <Button
         text={secondaryText}
         onPress={onPressSecondary}
         variant={'plain'}
+        style={[styles.buttonStyle, styles.buttonColor]}
       />
     </View>
   );
@@ -39,9 +41,15 @@ export const ButtonStack: React.FC<ButtonStackProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkTintedGrey.color,
-    paddingVertical: hp(2),
+    paddingVertical: hp(1),
     width: wp(100),
     paddingHorizontal: wp(5),
     justifyContent: 'space-between',
   },
+  buttonStyle: {
+    marginVertical: hp(1),
+    paddingVertical: hp(2),
+    borderRadius: 10,
+  },
+  buttonColor: { backgroundColor: colors.charlestonGrey.color },
 });

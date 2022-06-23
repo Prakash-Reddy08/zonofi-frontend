@@ -1,13 +1,11 @@
-import { SvgAsset, SVGS, fontConfig } from '@zonofi/design-system';
+import { SVGS, fontConfig } from '@zonofi/design-system';
 import {
   colors,
   RoundedGradientIcon,
 } from '@zonofi/field-collection-design-system';
-import { currencyFormat, Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
@@ -85,7 +83,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: wp(2),
     paddingVertical: hp(1),
-    width: wp(90),
     marginTop: hp(3),
   },
   row: { flexDirection: 'row', padding: hp(2) },
