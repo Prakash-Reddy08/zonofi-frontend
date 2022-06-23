@@ -40,7 +40,9 @@ export const CollectionScreen: React.FC<
           });
         }}
       >
-        <Text style={{ color: 'white' }}> {'SHOWSS'}</Text>
+        <Text style={{ color: 'white' }}>
+          {FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
+        </Text>
       </TouchableOpacity>
     </View>
   );
