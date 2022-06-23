@@ -235,5 +235,6 @@
   "GET_MORE": "Get more on your first login in the app.",
   "LOT_MORE": "Lot more exciting rewards for you. Download App to learn more.",
   "CASHBACK_CREDITED": "Cashback credited to",
-  "INVALID_UPI": "Invalid UPI"
+  "INVALID_UPI": "Invalid UPI",
+  "OTP_MAX_LIMIT_MSG" : "You have reached the maximum number of OTP attempts. Kindly retry after 20 minutes"
 }

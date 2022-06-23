@@ -6,12 +6,13 @@ import {
   FloatingLabelInput,
 } from '@zonofi/design-system';
 import {
+  ErrorVariants,
   InputKeyboardType,
   mobileNumberValidate,
   Strings,
   valueRequired,
 } from '@zonofi/helpers';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import {
   widthPercentageToDP as wp,
@@ -21,10 +22,12 @@ import { View, Text, StyleSheet, Platform } from 'react-native';
 import { Checkbox } from 'react-native-paper';
 import { Linking } from 'react-native';
 import _ from 'lodash';
+import { showToast, useSendOTPMutation } from '@zonofi/store';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
-  navigateToOtpScreen: (otp: string, mobileNumber: string) => void;
+  navigateToOtpScreen: (mobileNumber: string) => void;
   navigateToOtpLockScreen: () => void;
 }
 
@@ -36,6 +39,41 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [checked, setChecked] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
+  const dispatch = useDispatch();
+
+  const [sendOTP, sendOTPResponse] = useSendOTPMutation();
+
+  useEffect(() => {
+    if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
+      if(!_.isUndefined(sendOTPResponse?.data?.otp)){
+        navigateToOtpScreen(mobileNumber);
+      }
+      if(sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG){
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: sendOTPResponse?.data?.message,
+            responseStatus: 'Error',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    }   
+    else if(sendOTPResponse?.isError 
+      && sendOTPResponse?.error?.data?.statusCode == 422
+      && sendOTPResponse?.error?.data?.message === `Team invite not found for requested mobile 091${mobileNumber}`
+      ){
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: sendOTPResponse?.error?.data?.message,
+            responseStatus: 'Error',
+            type: ErrorVariants.WARNING,
+          })
+        );
+    }
+  }, [sendOTPResponse]);
+
 
   const screenEffect = Platform.select({
     native: () => {
@@ -49,9 +87,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   screenEffect && screenEffect();
 
-  const sendOtp = () => {
-    navigateToOtpScreen('8956', mobileNumber);
-  };
   return (
     <View style={styles.container}>
       <View>
@@ -60,7 +95,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         </Text>
         <View style={styles.labelContentStyle}>
           <FloatingLabelInput
-            mode="flat"
+            mode='flat'
             label={Strings.MOBILE_NUMBER}
             prefixText={Strings.MOBILE_PREFIX}
             initialValue={mobileNumber}
@@ -98,7 +133,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }
                 style={styles.secondaryTextStyle}
               >
-                {' ' + Strings.TERMS_CONDITION + ' '}
+                {` ${Strings.TERMS_CONDITION } `}
               </Text>
               <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
             </Text>
@@ -124,7 +159,14 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                   colors.blackLinearGradient.secondcolor,
                 ]
           }
-          onPress={() => sendOtp()}
+         
+          onPress={() =>
+          
+            sendOTP({
+              
+              mobile: `091${mobileNumber}` 
+            })
+          }
         />
       </View>
     </View>

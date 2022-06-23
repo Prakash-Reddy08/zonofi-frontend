@@ -1,6 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { zonoApi } from '../api';
 import { customerInviteSlice } from '../customer-invite/customer-invite.slice';
+import { fieldCollectionUserAuthSlice } from '../field-collection-user-auth/user-slice';
 import { invoiceSlice } from '../invoice/invoice-slice';
 import { paymentSlice } from '../payment/payment-slice';
 import { toastSlice } from '../toast/toast.slice';
@@ -12,7 +13,8 @@ const appReducer = combineReducers({
   [customerInviteSlice.name]: customerInviteSlice.reducer,
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,
-  [toastSlice.name]: toastSlice.reducer
+  [toastSlice.name]: toastSlice.reducer,
+  [fieldCollectionUserAuthSlice.name] : fieldCollectionUserAuthSlice.reducer
 });
 
 export default appReducer;
