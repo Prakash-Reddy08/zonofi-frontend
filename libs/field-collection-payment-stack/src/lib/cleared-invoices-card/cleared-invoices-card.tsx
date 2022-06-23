@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp(3),
     borderRadius: 10,
     alignItems: 'center',
+    marginVertical: hp(1),
   },
   amountFont: {
     ...fontConfig.default.circularStdBold,

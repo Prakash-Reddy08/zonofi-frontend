@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   svgContainer: { paddingHorizontal: wp(5) },
   container: {
     alignItems: 'center',
-    height: hp(100),
+    height: hp(90),
     justifyContent: 'space-between',
   },
   image: { marginVertical: -hp(12) },

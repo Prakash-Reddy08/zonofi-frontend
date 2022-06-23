@@ -39,7 +39,7 @@ export const PaymentSuccessScreen: React.FC<
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    height: hp(100),
+    height: hp(90),
     justifyContent: 'space-between',
   },
 });

@@ -95,7 +95,7 @@ export const PaymentSummary: React.FC<PaymentSummaryProps> = ({}) => {
 };
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', paddingVertical: hp(8) },
+  container: { alignItems: 'center', paddingTop: hp(4) },
   amountFont: {
     ...fontConfig.default.circularStdBold,
     fontSize: 42,

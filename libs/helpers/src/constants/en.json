@@ -240,5 +240,6 @@
   "COMPLETED": "Completed",
   "COLLECT_CASH_CHEQUE": "Collect Cash or Cheque",
   "ACCOUNT": "A/C",
-  "MICR": "Bank MICR"
+  "MICR": "Bank MICR",
+  "SHARE": "Share"
 }
