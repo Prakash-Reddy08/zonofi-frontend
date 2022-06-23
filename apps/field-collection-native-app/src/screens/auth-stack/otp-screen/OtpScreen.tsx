@@ -21,7 +21,6 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
       screen: ROUTES.HOME_SCREEN
     })
   };
-  console.log(route?.params?.mobileNumber, 'route?.params?.mobileNumber')
   return (
     <LinearBackgroundWrapper headerShown={false}>
       <ZonoLogo align="fieldCollectionRow" />

@@ -17,6 +17,8 @@ import {
   getFieldCollectionUserAuthState as userState,
   useVerifyOTPMutation,
   useSendOTPMutation,
+  getFieldAgentOTP,
+  getFieldAgentId,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -54,25 +56,29 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [createUser, userData] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const dispatch = useDispatch();
-
-  const otpFromStore = useAppSelector((state) => userState(state).otp);
-  const teamInviteID = useAppSelector((state) => userState(state).teamInviteID);
-  const [value, setValue] = useState(otpFromStore);
+  const otpFromStore = useAppSelector((state) => getFieldAgentOTP(state));
+  const teamInviteID = useAppSelector((state) => getFieldAgentId(state));
+  const [value, setValue] = useState('');
 
   useEffect(() => {
-    if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
-      if (!_.isUndefined(sendOTPResponse?.data?.otp)) {
-        setValue(sendOTPResponse?.data?.otp);
-      }
-      if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
-        InitializeToast(
-          sendOTPResponse?.data?.message,
-          ErrorVariants.WARNING,
-          'Warning'
-        );
-      }
+    if (otpFromStore) {
+      setValue(otpFromStore);
     }
-  }, [sendOTPResponse, value]);
+  }, [otpFromStore]);
+
+  useEffect(() => {
+    if (
+      sendOTPResponse?.isSuccess &&
+      sendOTPResponse?.data &&
+      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
+    ) {
+      InitializeToast(
+        sendOTPResponse?.data?.message,
+        ErrorVariants.WARNING,
+        'Warning'
+      );
+    }
+  }, [sendOTPResponse]);
 
   useEffect(() => {
     if (userData) {

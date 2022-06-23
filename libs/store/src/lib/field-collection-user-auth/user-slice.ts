@@ -1,10 +1,10 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
-import { RootState } from "@zonofi/store";
-import _ from "lodash";
-import { fieldCollectionUserApi } from "./user-api";
-import { SendOTPResponse, UserToken, VerifyOTPResponse } from "./user-model";
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { RootState } from '@zonofi/store';
+import _ from 'lodash';
+import { fieldCollectionUserApi } from './user-api';
+import { SendOTPResponse, UserToken, VerifyOTPResponse } from './user-model';
 
-const FIELD_COLLECTION_USER_AUTH_FEATURE_KEY = "field-collection-user-Auth";
+const FIELD_COLLECTION_USER_AUTH_FEATURE_KEY = 'field-collection-user-Auth';
 
 interface UserauthState {
   userData?: VerifyOTPResponse;
@@ -13,13 +13,12 @@ interface UserauthState {
   token?: string;
   refreshToken?: string;
   otp: string;
-  teamInviteID? : string;
+  teamInviteID?: string;
 }
 
 const initialUserauthState: UserauthState = {
   isAuthenticated: false,
-  otp :''
-
+  otp: '',
 };
 
 export const fieldCollectionUserAuthSlice = createSlice({
@@ -31,7 +30,6 @@ export const fieldCollectionUserAuthSlice = createSlice({
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
-
     },
     onRefreshToken(state, action: PayloadAction<UserToken>) {
       state.refreshToken = action.payload.refreshToken;
@@ -46,13 +44,16 @@ export const fieldCollectionUserAuthSlice = createSlice({
     onSendOTPSuccesss(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
       state.teamInviteID = action?.payload?.teamInviteId;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
       fieldCollectionUserApi.endpoints.sendOTP.matchFulfilled,
       (state, action) => {
-        fieldCollectionUserAuthSlice.caseReducers.onSendOTPSuccesss(state, action);
+        fieldCollectionUserAuthSlice.caseReducers.onSendOTPSuccesss(
+          state,
+          action
+        );
       }
     );
     builder.addMatcher(
@@ -61,15 +62,29 @@ export const fieldCollectionUserAuthSlice = createSlice({
         fieldCollectionUserAuthSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-  }
+  },
 });
 
 export const {
-    onRefreshToken : refreshToken,
-    logOut : fieldCollectionLogOut,
-  } = fieldCollectionUserAuthSlice.actions;
+  onRefreshToken: refreshToken,
+  logOut: fieldCollectionLogOut,
+} = fieldCollectionUserAuthSlice.actions;
 
+export const getFieldCollectionUserAuthState = (
+  rootState: RootState
+): UserauthState => rootState[FIELD_COLLECTION_USER_AUTH_FEATURE_KEY];
 
-  export const getFieldCollectionUserAuthState 
-  = (rootState: RootState): UserauthState => rootState[FIELD_COLLECTION_USER_AUTH_FEATURE_KEY];
+export const getFieldAgentOTP = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.otp
+);
 
+export const getFieldAgentId = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.teamInviteID
+);
+
+export const isFieldAgentAuthenticated = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.isAuthenticated
+);
