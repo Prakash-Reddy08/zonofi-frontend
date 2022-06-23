@@ -44,7 +44,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [sendOTP, sendOTPResponse] = useSendOTPMutation();
 
   useEffect(() => {
-    debugger;
     if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
       if(!_.isUndefined(sendOTPResponse?.data?.otp)){
         navigateToOtpScreen(mobileNumber);

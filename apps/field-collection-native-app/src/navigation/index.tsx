@@ -11,17 +11,14 @@ import {
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { CollectionStack } from './collection-stack';
 import { PaymentStack } from './payment-stack';
-import { fieldCollectionLogOut, getFieldCollectionUserAuthState as userState } from '@zonofi/store';
-import { useDispatch } from 'react-redux';
+import { isFieldAgentAuthenticated } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator();
 
 
 export const RootNavigator = () => {
 
-  const isAuthenticated = useAppSelector(
-    (state) => userState(state).isAuthenticated
-  );
+  const isAuthenticated = useAppSelector((state) => isFieldAgentAuthenticated(state));
 
   return (
     <NavigationContainer
