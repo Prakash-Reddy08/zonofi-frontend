@@ -28,7 +28,7 @@ export interface LastLinkClicked{
     inviteId : string
 }
 
-export interface Address {
+export interface CustInviteAddress {
   neighborhood: string;
   suburb: string;
   apartment: string;
