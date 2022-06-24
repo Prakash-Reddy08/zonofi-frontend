@@ -8,8 +8,8 @@ import {
   getUserData,
   logOut,
   updatePayableAmount,
+  useLazyGetCustomerInviteDeatilsQuery,
 } from '@zonofi/store';
-import { useLazyGetCustomerInviteDeatilsQuery } from 'libs/store/src/lib/customer-invite/customer-invite-api';
 import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
@@ -21,9 +21,7 @@ interface CustomerInviteLoadingScreenProps {}
 
 const ANIMATION_DURATION = 2000;
 
-export const CustomerInviteLoadingScreen: React.FC<
-  CustomerInviteLoadingScreenProps
-> = () => {
+export const CustomerInviteLoadingScreen: React.FC<CustomerInviteLoadingScreenProps> = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const params = useParams();
@@ -56,7 +54,7 @@ export const CustomerInviteLoadingScreen: React.FC<
               amountToPay: 0,
               canPay: true,
             })
-          )
+          );
           invitedUserOperations(inviteId);
         } else {
           invitedUserOperations(inviteId);
@@ -88,13 +86,6 @@ export const CustomerInviteLoadingScreen: React.FC<
     console.log(sellerData);
     if (sellerData.isSuccess && sellerData.data) {
       if (isAuthenticated) {
-        // const phoneNumber = sellerData.data.buyer?.phone;
-        // const userMobileNumber = userData.mobile;
-        // if (phoneNumber === userMobileNumber) {
-        //   navigateToVendorScreen();
-        // } else {
-        //   dispatch(logOut());
-        // }
         navigateToVendorScreen();
       } else {
         const phoneNumber = sellerData.data.buyer?.phone;
@@ -124,7 +115,7 @@ export const CustomerInviteLoadingScreen: React.FC<
       }}
     >
       <FadeInView duration={ANIMATION_DURATION}>
-        <ZonoLogo align="column" />
+        <ZonoLogo align='column' />
       </FadeInView>
       {sellerData.isLoading && (
         <ActivityIndicator animating={true} color={colors.zonoWhite.color} />
