@@ -42,9 +42,9 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkTintedGrey.color,
     paddingVertical: hp(1),
-    width: wp(100),
     paddingHorizontal: wp(5),
     justifyContent: 'space-between',
+    margin: -wp(3),
   },
   buttonStyle: {
     marginVertical: hp(1),

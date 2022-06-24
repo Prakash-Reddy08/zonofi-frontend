@@ -25,8 +25,9 @@ export const QRPaymentScreen: React.FC<
   return (
     <GradientView style={styles.container}>
       <ClearedInvoicesCard />
-      <SVGS.QRCode height={hp(25)} width={wp(50)} />
-      {/* <Image
+      <View style={styles.center}>
+        <SVGS.QRCode height={hp(25)} width={wp(50)} />
+        {/* <Image
         source={{
           uri: '',
           width: wp(50),
@@ -35,13 +36,14 @@ export const QRPaymentScreen: React.FC<
         style={styles.image}
         resizeMode={'contain'}
       /> */}
-      <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
-      <View style={styles.svgs}>
-        {svgList.map((SVG) => (
-          <View style={styles.svgContainer}>
-            <SVG height={35} width={35} />
-          </View>
-        ))}
+        <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
+        <View style={styles.svgs}>
+          {svgList.map((SVG) => (
+            <View style={styles.svgContainer}>
+              <SVG height={35} width={35} />
+            </View>
+          ))}
+        </View>
       </View>
       <ButtonStack
         primaryText={Strings.COMPLETED}
@@ -70,8 +72,7 @@ const styles = StyleSheet.create({
   svgContainer: { paddingHorizontal: wp(5) },
   container: {
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 0,
   },
   image: { marginVertical: -hp(12) },
+  center: { alignItems: 'center' },
 });

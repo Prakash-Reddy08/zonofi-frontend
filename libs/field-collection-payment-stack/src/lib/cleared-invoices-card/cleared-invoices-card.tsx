@@ -21,10 +21,12 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
   ];
   return (
     <View style={styles.container}>
-      <Text style={styles.boldText28}>
-        {currencyFormat.format(MOCK_AMOUNT)}
-      </Text>
-      <Text style={styles.lightText14}>{Strings.ENTERED_AMOUNT}</Text>
+      <View style={styles.center}>
+        <Text style={styles.boldText28}>
+          {currencyFormat.format(MOCK_AMOUNT)}
+        </Text>
+        <Text style={styles.lightText14}>{Strings.ENTERED_AMOUNT}</Text>
+      </View>
       <Divider style={styles.divider} />
       <View>
         <Text style={styles.boldText}>{Strings.CLEARED_INVOICES}</Text>
@@ -49,7 +51,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(5),
     paddingVertical: hp(2),
     borderRadius: 10,
-    alignItems: 'center',
   },
   boldText28: {
     ...fontConfig.default.circularStdBold,
@@ -74,7 +75,6 @@ const styles = StyleSheet.create({
   },
   invoiceRow: {
     flexDirection: 'row',
-    width: wp(80),
     justifyContent: 'space-between',
   },
   lightText: {
@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     paddingVertical: hp(0.5),
   },
+  center: { alignItems: 'center' },
 });
 
 export default ClearedInvoicesCard;

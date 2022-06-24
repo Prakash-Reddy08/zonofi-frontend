@@ -1,6 +1,6 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import {
   ButtonStack,
   TransactionDetailsCard,
@@ -18,13 +18,17 @@ export const PaymentSuccessScreen: React.FC<
 
   return (
     <GradientView style={styles.container}>
-      <SvgAsset SVGComponent={SVGS.CircularTick} height={150} width={180} />
-      <Text style={styles.boldText}>{currencyFormat.format(MOCK_AMOUNT)}</Text>
-      <Text style={styles.lightText}>
-        {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
-          MOCK_DATE_TIME
-        ).format('hh:mm a')}`}
-      </Text>
+      <View style={styles.center}>
+        <SvgAsset SVGComponent={SVGS.CircularTick} height={150} width={180} />
+        <Text style={styles.boldText}>
+          {currencyFormat.format(MOCK_AMOUNT)}
+        </Text>
+        <Text style={styles.lightText}>
+          {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
+            MOCK_DATE_TIME
+          ).format('hh:mm a')}`}
+        </Text>
+      </View>
       <TransactionDetailsCard />
       <ButtonStack
         primaryText={Strings.COLLECT_PAYMENT}
@@ -39,8 +43,6 @@ export const PaymentSuccessScreen: React.FC<
 const styles = StyleSheet.create({
   container: {
     justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingBottom: 0,
   },
   boldText: {
     ...fontConfig.default.circularStdBold,
@@ -51,5 +53,8 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdMedium,
     fontSize: 14,
     color: colors.white.color,
+  },
+  center: {
+    alignItems: 'center',
   },
 });
