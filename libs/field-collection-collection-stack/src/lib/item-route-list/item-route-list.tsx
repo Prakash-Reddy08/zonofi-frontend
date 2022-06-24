@@ -64,8 +64,8 @@ export default ItemRouteList;
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#232630',
-    paddingVertical: hp('3%'),
+    backgroundColor: colors.charlestonGrey.color,
+    paddingVertical: hp('1.3%'),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
     marginVertical: hp(1),
@@ -93,10 +93,10 @@ const styles = StyleSheet.create({
     marginLeft: wp(2.2),
   },
   icon: {
-    height: hp(6),
-    width: hp(6),
+    height: hp(5),
+    width: hp(5),
     backgroundColor: colors.darkJungleBlack.color,
-    borderRadius: hp(6) / 2,
+    borderRadius: hp(5) / 2,
     justifyContent: 'center',
     alignItems: 'center',
   },
