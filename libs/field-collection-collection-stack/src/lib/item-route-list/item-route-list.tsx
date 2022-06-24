@@ -3,7 +3,6 @@ import { colors } from '@zonofi/field-collection-design-system';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { Checkbox } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -35,7 +34,11 @@ export const ItemRouteList: React.FC<ItemRouteListProps> = ({
               name="location"
               size={24}
               type="evilicon"
-              color={colors.white.color}
+              color={
+                isSelected(id)
+                  ? colors.mediumAquamarine.color
+                  : colors.white.color
+              }
             />
           </View>
           <Text
@@ -65,10 +68,10 @@ export default ItemRouteList;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
-    paddingVertical: hp('1.3%'),
+    paddingVertical: hp(2),
     paddingHorizontal: wp('3%'),
     borderRadius: 10,
-    marginVertical: hp(1),
+    marginVertical: hp(0.7),
     justifyContent: 'space-between',
     flexDirection: 'row',
     alignItems: 'center',

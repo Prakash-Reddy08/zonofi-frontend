@@ -1,8 +1,7 @@
-import { Button, ButtonVariants, colors } from '@zonofi/design-system';
-import { RoutesListItem, Strings } from '@zonofi/helpers';
+import { RoutesListItem } from '@zonofi/helpers';
 import React, { useState } from 'react';
 
-import { View, Text, FlatList } from 'react-native';
+import { FlatList } from 'react-native';
 import ItemRouteList from '../item-route-list/item-route-list';
 
 /* eslint-disable-next-line */
@@ -16,7 +15,7 @@ export const RouteList: React.FC<RouteListProps> = ({ routesList }) => {
   return (
     <FlatList
       data={routesList}
-      keyExtractor={(item, index) => `key-${item?.id}`}
+      keyExtractor={(item) => `key-${item?.id}`}
       renderItem={({ item }) => (
         <ItemRouteList
           key={item.id}
