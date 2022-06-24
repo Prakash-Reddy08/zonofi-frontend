@@ -9,6 +9,7 @@ import {
   HomeScreen,
   LoginScreen,
   OtpScreen,
+  RoutesScreen,
   SettingsScreen,
 } from '../screens';
 import {
@@ -75,8 +76,8 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
-        component={CollectionScreen}
+        name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
+        component={RoutesScreen}
         options={{
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (

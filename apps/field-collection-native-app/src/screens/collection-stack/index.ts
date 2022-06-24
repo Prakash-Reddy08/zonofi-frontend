@@ -1,2 +1,2 @@
 export * from './invoice-details-screen/InvoiceDetailsScreen';
-export * from './routes-screen/RoutesScreen';
+export * from './collection-screen/CollectionScreen';

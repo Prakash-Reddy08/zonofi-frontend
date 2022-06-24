@@ -2,7 +2,7 @@ import { RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 
 export type AuthStackParamList = {
-  OtpScreen: {mobileNumber: string };
+  OtpScreen: { mobileNumber: string };
   LoginScreen: undefined;
   OneTimePasswordLockScreen: undefined;
   MobileNumberChangeScreen: undefined;
@@ -21,7 +21,7 @@ export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
 export type BottomNavigationStackParamList = {
   HomeScreen: undefined;
   DayBookScreen: undefined;
-  CollectionScreen: undefined;
+  RoutesScreen: undefined;
   SettingsScreen: undefined;
 };
 export type BottomNavigationStackNavProps<
@@ -33,7 +33,7 @@ export type BottomNavigationStackNavProps<
 
 export type CollectionStackParamList = {
   InvoiceDetailsScreen: undefined;
-  RoutesScreen: undefined;
+  CollectionScreen: undefined;
 };
 
 export type CollectionStackNavProps<T extends keyof CollectionStackParamList> =

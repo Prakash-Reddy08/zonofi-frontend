@@ -11,46 +11,24 @@ export interface RouteListProps {
 }
 
 export const RouteList: React.FC<RouteListProps> = ({ routesList }) => {
-  const [route, setRoute] = useState({
-    status: false,
-    selectedRoute: '',
-  });
+  const [selectedId, setSelectedId] = useState('');
 
   return (
-    <>
-      <FlatList
-        data={routesList}
-        keyExtractor={(item, index) => `key-${item?.address}`}
-        renderItem={({ item }) => (
-          <ItemRouteList
-            address={item.address}
-            setRoute={setRoute}
-            route={route}
-          />
-        )}
-      />
-      <View>
-        <Button
-          text={
-            Strings.CONTINUE[0].toLocaleUpperCase() +
-            Strings.CONTINUE.slice(1).toLocaleLowerCase()
-          }
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={
-            route.status
-              ? [
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]
-              : [
-                  colors.blackLinearGradient.firstcolor,
-                  colors.blackLinearGradient.secondcolor,
-                ]
-          }
-          onPress={() => console.log('click')}
+    <FlatList
+      data={routesList}
+      keyExtractor={(item, index) => `key-${item?.id}`}
+      renderItem={({ item }) => (
+        <ItemRouteList
+          key={item.id}
+          onPress={() => {
+            setSelectedId(item.id);
+          }}
+          id={item.id}
+          address={item.address}
+          selectedId={selectedId}
         />
-      </View>
-    </>
+      )}
+    />
   );
 };
 

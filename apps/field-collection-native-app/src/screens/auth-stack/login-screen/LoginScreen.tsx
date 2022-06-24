@@ -1,12 +1,7 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { ScrollView, StyleSheet, View, Text, Linking } from 'react-native';
-import {
-  CheckIn,
-  Collect,
-  LoginForm,
-  SelectRoute,
-} from '@zonofi/field-collection-auth-stack';
+import { LoginForm } from '@zonofi/field-collection-auth-stack';
 import {
   colors,
   fontConfig,
@@ -25,7 +20,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 }) => {
   const navigateToOtpScreen = (mobileNumber: string) => {
     navigation.navigate(FIELD_COLLECTION_ROUTES.OTP_SCREEN, {
-      mobileNumber: mobileNumber
+      mobileNumber: mobileNumber,
     });
   };
 
@@ -35,8 +30,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
 
   return (
     <LinearBackgroundWrapper>
-      <CheckIn />
-      {/* <ScrollView style={styles.container}>
+      <ScrollView style={styles.container}>
         <View style={styles.logoContainer}>
           <ZonoLogo align="fieldCollectionColumn" />
         </View>
@@ -47,7 +41,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
           }
           navigateToOtpLockScreen={navigateToOtpLockScreen}
         />
-      </ScrollView> */}
+      </ScrollView>
     </LinearBackgroundWrapper>
   );
 };
