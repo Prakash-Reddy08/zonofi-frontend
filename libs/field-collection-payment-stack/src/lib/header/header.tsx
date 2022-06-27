@@ -59,6 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
             color={colors.white.color}
             size={20}
           />
+          <Text style={styles.lightText}>{Strings.SHARE}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -100,5 +101,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 6,
+    flexDirection: 'row',
+  },
+  lightText: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 14,
+    color: colors.white.color,
+    paddingLeft: wp(1),
   },
 });

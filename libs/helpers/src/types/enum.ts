@@ -89,32 +89,42 @@ export enum BrowserType {
 
 export enum PaymentMedium {
   CASH = 'Cash',
-  CHEQUE = 'Cheque'
+  CHEQUE = 'Cheque',
 }
 
 export enum SummaryCardType {
   CHECKIN = 'check-in',
-  CASH = 'cash'
+  CASH = 'cash',
 }
 
 export enum InvoiceDetailsCardType {
   NOW = 'now',
-  NEXT = 'next'
+  NEXT = 'next',
 }
 
 export enum FCButtonVariants {
   PLAIN = 'plain',
-  GRADIENT = 'gradient'
+  GRADIENT = 'gradient',
 }
 
 export enum FCInputFormKeys {
   AMOUNT = 'amount',
   CHQNUMBER = 'cheque-number',
   CHQDAY = 'cheque-day',
-  BANK_BRANCH_NAME = 'bank-branch-name'
+  BANK_BRANCH_NAME = 'bank-branch-name',
 }
 
 export enum ManualTabs {
   CHQ = 'Cheque',
-  CASH = 'Cash'
+  CASH = 'Cash',
+}
+
+export enum PaymentType {
+  UPI = 'upi',
+  BANK = 'bank',
+}
+
+export enum PaymentSource {
+  FROM = 'from',
+  TO = 'to',
 }
