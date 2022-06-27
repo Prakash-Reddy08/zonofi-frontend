@@ -1,4 +1,7 @@
-import { HomeStackNavProps } from '../../../navigation';
+import {
+  BottomNavigationStackNavProps,
+  HomeStackNavProps,
+} from '../../../navigation';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -9,8 +12,11 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { RouteList } from '@zonofi/field-collection-collection-stack';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
 
-export const RoutesScreen: React.FC<HomeStackNavProps<'RoutesScreen'>> = () => {
+export const RoutesScreen: React.FC<
+  BottomNavigationStackNavProps<'RoutesScreen'>
+> = ({ navigation }) => {
   let routesList = [
     { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
     { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
@@ -22,12 +28,20 @@ export const RoutesScreen: React.FC<HomeStackNavProps<'RoutesScreen'>> = () => {
     { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
   ];
 
+  const navigateToCollectionScreen = () => {
+    setTimeout(() => {
+      navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
+        screen: FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN,
+      });
+    }, 200);
+  };
+
   return (
     <LinearGradient
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList routesList={routesList} />
+      <RouteList routesList={routesList} onPress={navigateToCollectionScreen} />
     </LinearGradient>
   );
 };

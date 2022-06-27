@@ -7,9 +7,13 @@ import ItemRouteList from '../item-route-list/item-route-list';
 /* eslint-disable-next-line */
 export interface RouteListProps {
   routesList: RoutesListItem[];
+  onPress: () => void;
 }
 
-export const RouteList: React.FC<RouteListProps> = ({ routesList }) => {
+export const RouteList: React.FC<RouteListProps> = ({
+  routesList,
+  onPress,
+}) => {
   const [selectedId, setSelectedId] = useState('');
 
   return (
@@ -21,6 +25,7 @@ export const RouteList: React.FC<RouteListProps> = ({ routesList }) => {
           key={item.id}
           onPress={() => {
             setSelectedId(item.id);
+            onPress();
           }}
           id={item.id}
           address={item.address}

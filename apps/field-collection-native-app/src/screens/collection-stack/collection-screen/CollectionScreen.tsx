@@ -1,4 +1,7 @@
-import { BottomNavigationStackNavProps } from '../../../navigation';
+import {
+  BottomNavigationStackNavProps,
+  CollectionStackNavProps,
+} from '../../../navigation';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
@@ -11,7 +14,7 @@ import {
 import { CollectionList } from '@zonofi/field-collection-collection-stack';
 
 export const CollectionScreen: React.FC<
-  BottomNavigationStackNavProps<'CollectionScreen'>
+  CollectionStackNavProps<'CollectionScreen'>
 > = () => {
   const list = [
     {
