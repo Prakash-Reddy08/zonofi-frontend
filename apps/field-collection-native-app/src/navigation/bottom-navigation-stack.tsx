@@ -25,6 +25,7 @@ import {
 import { Header } from '@zonofi/field-collection-home-stack';
 import { HomeStack } from './home-stack';
 import { CollectionStack } from './collection-stack';
+import { RouteHeader } from '@zonofi/field-collection-collection-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -79,6 +80,7 @@ export const BottomNavigationStack: React.FC<
         name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
         component={RoutesScreen}
         options={{
+          header: ({ navigation }) => <RouteHeader />,
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (
             <Icon
