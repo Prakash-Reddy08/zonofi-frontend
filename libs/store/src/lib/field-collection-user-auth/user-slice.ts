@@ -18,7 +18,7 @@ interface UserauthState {
 
 const initialUserauthState: UserauthState = {
   isAuthenticated: false,
-  otp: '',
+  otp: ''
 };
 
 export const fieldCollectionUserAuthSlice = createSlice({
@@ -44,7 +44,7 @@ export const fieldCollectionUserAuthSlice = createSlice({
     onSendOTPSuccesss(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
       state.teamInviteID = action?.payload?.teamInviteId;
-    },
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -62,13 +62,11 @@ export const fieldCollectionUserAuthSlice = createSlice({
         fieldCollectionUserAuthSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-  },
+  }
 });
 
-export const {
-  onRefreshToken: refreshToken,
-  logOut: fieldCollectionLogOut,
-} = fieldCollectionUserAuthSlice.actions;
+export const { onRefreshToken: refreshToken, logOut: fieldCollectionLogOut } =
+  fieldCollectionUserAuthSlice.actions;
 
 export const getFieldCollectionUserAuthState = (
   rootState: RootState
@@ -87,4 +85,9 @@ export const getFieldAgentId = createSelector(
 export const isFieldAgentAuthenticated = createSelector(
   getFieldCollectionUserAuthState,
   (state) => state.isAuthenticated
+);
+
+export const getFCSenderWorkspaceId = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.userData?.senderWorkspace.id
 );

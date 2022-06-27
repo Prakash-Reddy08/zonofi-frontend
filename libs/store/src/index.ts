@@ -1,3 +1,4 @@
+export * from './lib/field-collection-invoice';
 export * from './lib/toast/toast.slice';
 export * from './lib/customer-invite';
 export * from './lib/root/ReduxStore.store';

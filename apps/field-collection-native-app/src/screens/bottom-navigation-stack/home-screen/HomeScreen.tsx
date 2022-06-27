@@ -37,9 +37,10 @@ import {
   GeneralInfoGradientCard,
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
+import { useLazyAggregatedInvoiceDetailsQuery } from '@zonofi/store';
 
 export const HomeScreen: React.FC<
-  BottomNavigationStackNavProps<'HomeScreen'>
+  BottomNavigationStackNavProps<'HomeStack'>
 > = () => {
   const API_MOCK_DATA = {
     seller_name: 'Maxima Electricals',
@@ -48,7 +49,9 @@ export const HomeScreen: React.FC<
     customers: '60',
   };
 
+  const [getInvoiceDetails, response] = useLazyAggregatedInvoiceDetailsQuery();
   const [loading, setLoading] = React.useState(true);
+
   setTimeout(() => {
     setLoading(false);
   }, 500);
@@ -74,9 +77,9 @@ export const HomeScreen: React.FC<
     >
       <ScrollView>
         <GeneralInfoGradientCard
-          customers={API_MOCK_DATA.customers}
-          invoices={API_MOCK_DATA.invoices}
-          outstandingAmount={API_MOCK_DATA.outstanding_amount}
+          customers={response.data.customerCount}
+          invoices={response.data.invoiceCount}
+          outstandingAmount={response.data.total}
           isLoading={loading}
           sellerName={API_MOCK_DATA.seller_name}
         />
