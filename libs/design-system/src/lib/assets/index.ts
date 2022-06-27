@@ -39,6 +39,7 @@ import BhimUpi from './svgs/bhim_upi.svg';
 import CircularTick from './svgs/tick-circle.svg';
 import QRCode from './svgs/qrcode.svg';
 import SbiLogo from './svgs/sbilogo.svg';
+import CheckIn from './svgs/check-in.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -78,6 +79,7 @@ export const SVGS = {
   CircularTick: CircularTick,
   QRCode: QRCode,
   SbiLogo: SbiLogo,
+  CheckIn: CheckIn,
 };
 
 export const PNGS = {
