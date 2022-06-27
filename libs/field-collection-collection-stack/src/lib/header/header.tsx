@@ -13,6 +13,8 @@ import {
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
+  header?: string;
+  subHeader?: string;
   navigation: any;
   iconName: string;
   iconType: IconType;
@@ -29,21 +31,23 @@ export const Header: React.FC<HeaderProps> = ({
   iconName,
   iconType,
   onPress,
+  header,
+  subHeader,
+  changeOnPress,
 }) => {
-  const MOCK_DATA = {
-    sellerName: 'Amaresh Interiors',
-    sellerAddress: 'Banjara Hills Road No.11',
-  };
   return (
     <View style={styles.container}>
       <View style={styles.left}>
         <BackButton marginRight={wp(2)} />
         <View>
-          <Text style={styles.sellerName}>{MOCK_DATA.sellerName}</Text>
+          {header && <Text style={styles.header}>{header}</Text>}
           <View style={styles.flexRow}>
-            <Text style={styles.sellerAddress}>{MOCK_DATA.sellerAddress}</Text>
+            {subHeader && <Text style={styles.subHeader}>{subHeader}</Text>}
             {isChange && (
-              <TouchableOpacity style={styles.changeContainer}>
+              <TouchableOpacity
+                onPress={changeOnPress}
+                style={styles.changeContainer}
+              >
                 <Text style={styles.changes}>{Strings.CHANGES}</Text>
                 <Icon
                   name={'arrow-circle-right'}
@@ -82,12 +86,12 @@ const styles = StyleSheet.create({
   },
   flexRow: { flexDirection: 'row' },
   left: { flexDirection: 'row', alignItems: 'center' },
-  sellerName: {
+  header: {
     ...fontConfig.default.circularStdBold,
     fontSize: 24,
     color: colors.white.color,
   },
-  sellerAddress: {
+  subHeader: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 12,
     color: colors.white.color,

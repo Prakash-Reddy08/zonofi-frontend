@@ -1,5 +1,5 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
-import React, {  } from 'react';
+import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Strings } from '@zonofi/helpers';
 import { LoginForm } from '@zonofi/auth-stack';
@@ -9,7 +9,7 @@ import {
   LinearBackgroundWrapper,
   SVGS,
 } from '@zonofi/design-system';
-import { heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
