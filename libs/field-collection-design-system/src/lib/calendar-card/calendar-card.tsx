@@ -13,9 +13,13 @@ import {
 import moment from 'moment';
 
 /* eslint-disable-next-line */
-export interface CalendarCardProps {}
+export interface CalendarCardProps {
+  getCurrentDate: (date: string) => void;
+}
 
-export const CalendarCard: React.FC<CalendarCardProps> = () => {
+export const CalendarCard: React.FC<CalendarCardProps> = ({
+  getCurrentDate,
+}) => {
   const daysInMonth = moment().daysInMonth();
   const startOfMonth = moment().startOf('month');
 
@@ -44,6 +48,9 @@ export const CalendarCard: React.FC<CalendarCardProps> = () => {
 
   const month = moment().format('MMMM, YYYY');
 
+  const selectedMonth = moment().format('MM');
+  const selectedYear = moment().format('YYYY');
+
   const today = moment().format('DD');
 
   return (
@@ -65,6 +72,9 @@ export const CalendarCard: React.FC<CalendarCardProps> = () => {
         focusDay={today}
         height={hp(15)}
         width={wp(100)}
+        getCurrentDay={(currentDay) => {
+          getCurrentDate(`${selectedYear}-${selectedMonth}-${currentDay}`);
+        }}
       />
     </View>
   );

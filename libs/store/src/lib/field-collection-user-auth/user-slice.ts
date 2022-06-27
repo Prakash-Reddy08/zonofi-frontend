@@ -1,4 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { AppType } from '@zonofi/helpers';
 import { RootState } from '@zonofi/store';
 import _ from 'lodash';
 import { fieldCollectionUserApi } from './user-api';
@@ -14,11 +15,13 @@ interface UserauthState {
   refreshToken?: string;
   otp: string;
   teamInviteID?: string;
+  appType?: AppType;
 }
 
 const initialUserauthState: UserauthState = {
   isAuthenticated: false,
-  otp: ''
+  otp: '',
+  appType: undefined
 };
 
 export const fieldCollectionUserAuthSlice = createSlice({
@@ -30,6 +33,7 @@ export const fieldCollectionUserAuthSlice = createSlice({
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
+      state.appType = AppType.FIELD_COLLECTION;
     },
     onRefreshToken(state, action: PayloadAction<UserToken>) {
       state.refreshToken = action.payload.refreshToken;
@@ -65,21 +69,43 @@ export const fieldCollectionUserAuthSlice = createSlice({
   }
 });
 
-export const { onRefreshToken: refreshToken, logOut: fieldCollectionLogOut } =
-  fieldCollectionUserAuthSlice.actions;
+export const {
+  onRefreshToken: fieldCollectionRefreshToken,
+  logOut: fieldCollectionLogOut
+} = fieldCollectionUserAuthSlice.actions;
 
 export const getFieldCollectionUserAuthState = (
   rootState: RootState
 ): UserauthState => rootState[FIELD_COLLECTION_USER_AUTH_FEATURE_KEY];
+
+export const getFCToken = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.token
+);
+
+export const getFCRefreshToken = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.refreshToken
+);
+
+export const getFCAppType = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.appType
+);
 
 export const getFieldAgentOTP = createSelector(
   getFieldCollectionUserAuthState,
   (state) => state.otp
 );
 
-export const getFieldAgentId = createSelector(
+export const getFCTeamInviteId = createSelector(
   getFieldCollectionUserAuthState,
   (state) => state.teamInviteID
+);
+
+export const getTeamMember = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.userData
 );
 
 export const isFieldAgentAuthenticated = createSelector(

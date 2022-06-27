@@ -1,60 +1,45 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { BottomNavigationStackNavProps } from '../../../navigation';
-import {
-  Dimensions,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  CalendarCard,
-  CalendarCarousel,
-  colors,
-  GradientBorderCard,
-  IconInfoCard,
-  ShimmerText,
-} from '@zonofi/field-collection-design-system';
+import { CalendarCard, colors } from '@zonofi/field-collection-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { fontConfig, ShimmerPlaceHolder } from '@zonofi/design-system';
-import { Divider, List } from 'react-native-paper';
-import {
-  CalendarCarouselObject,
-  PaymentMedium,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/helpers';
-import Icon from 'react-native-easy-icon';
-import Carousel from 'react-native-reanimated-carousel';
-import moment from 'moment';
-import Animated from 'react-native-reanimated';
+import { fontConfig } from '@zonofi/design-system';
+import { PaymentMedium, useAppSelector } from '@zonofi/helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
-import { useLazyAggregatedInvoiceDetailsQuery } from '@zonofi/store';
+import {
+  FCUserInvoiceDetailsResponse,
+  getTeamMember,
+  useLazyAggregatedInvoiceDetailsQuery,
+} from '@zonofi/store';
+import _ from 'lodash';
+import moment from 'moment';
 
 export const HomeScreen: React.FC<
-  BottomNavigationStackNavProps<'HomeStack'>
+  BottomNavigationStackNavProps<'HomeScreen'>
 > = () => {
-  const API_MOCK_DATA = {
-    seller_name: 'Maxima Electricals',
-    outstanding_amount: '38,000',
-    invoices: '140',
-    customers: '60',
-  };
-
+  const teamMember = useAppSelector((state) => getTeamMember(state));
   const [getInvoiceDetails, response] = useLazyAggregatedInvoiceDetailsQuery();
-  const [loading, setLoading] = React.useState(true);
+  const [selectedDate, setSelectedDate] = React.useState(
+    moment().format('YYYY-MM-DD')
+  );
 
-  setTimeout(() => {
-    setLoading(false);
-  }, 500);
+  React.useEffect(() => {
+    if (teamMember.teamInviteId) {
+      getInvoiceDetails({
+        teamMemberId: teamMember.teamInviteId,
+        endDate: selectedDate,
+        startDate: selectedDate,
+        workspaceId: teamMember.senderWorkspace.id,
+      });
+    }
+  }, [teamMember, selectedDate]);
 
   const AccordionListData = [
     {
@@ -67,6 +52,14 @@ export const HomeScreen: React.FC<
     },
   ];
 
+  const checkUndefined = (data: FCUserInvoiceDetailsResponse) => {
+    if (!_.isUndefined(data)) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
   return (
     <LinearGradient
       colors={[
@@ -77,13 +70,23 @@ export const HomeScreen: React.FC<
     >
       <ScrollView>
         <GeneralInfoGradientCard
-          customers={response.data.customerCount}
-          invoices={response.data.invoiceCount}
-          outstandingAmount={response.data.total}
-          isLoading={loading}
-          sellerName={API_MOCK_DATA.seller_name}
+          customers={
+            checkUndefined(response.data) ? response.data.customerCount : 0
+          }
+          invoices={
+            checkUndefined(response.data) ? response.data.invoiceCount : 0
+          }
+          outstandingAmount={
+            checkUndefined(response.data) ? response.data.total : 0
+          }
+          isLoading={response.isFetching}
+          sellerName={teamMember.senderWorkspace.spaceName}
         />
-        <CalendarCard />
+        <CalendarCard
+          getCurrentDate={(date) => {
+            setSelectedDate(date);
+          }}
+        />
         <SummaryCard list={AccordionListData} type="cash" amount={12400} />
         <SummaryCard list={AccordionListData} type="check-in" shops={23} />
       </ScrollView>
