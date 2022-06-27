@@ -1,6 +1,6 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, Text, Linking } from 'react-native';
 import { LoginForm } from '@zonofi/field-collection-auth-stack';
 import {
   colors,
@@ -9,15 +9,18 @@ import {
   SVGS,
   ZonoLogo,
 } from '@zonofi/design-system';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
   const navigateToOtpScreen = (mobileNumber: string) => {
     navigation.navigate(FIELD_COLLECTION_ROUTES.OTP_SCREEN, {
-      mobileNumber: mobileNumber
+      mobileNumber: mobileNumber,
     });
   };
 

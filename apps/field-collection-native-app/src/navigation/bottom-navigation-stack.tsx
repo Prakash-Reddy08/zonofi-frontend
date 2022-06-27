@@ -9,6 +9,7 @@ import {
   HomeScreen,
   LoginScreen,
   OtpScreen,
+  RoutesScreen,
   SettingsScreen,
 } from '../screens';
 import {
@@ -24,6 +25,7 @@ import {
 import { Header } from '@zonofi/field-collection-home-stack';
 import { HomeStack } from './home-stack';
 import { CollectionStack } from './collection-stack';
+import { RouteHeader } from '@zonofi/field-collection-collection-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -57,10 +59,12 @@ export const BottomNavigationStack: React.FC<
       }}
     >
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.HOMESTACK}
-        component={HomeStack}
+        name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
+        component={HomeScreen}
         options={{
-          headerShown: false,
+          header: ({ navigation }) => (
+            <Header user="Mahesh" navigation={navigation} />
+          ),
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => (
             <Icon
@@ -73,9 +77,10 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
-        component={CollectionScreen}
+        name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
+        component={RoutesScreen}
         options={{
+          header: ({ navigation }) => <RouteHeader />,
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (
             <Icon
