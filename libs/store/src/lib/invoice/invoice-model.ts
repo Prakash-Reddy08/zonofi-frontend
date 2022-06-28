@@ -213,7 +213,7 @@ export interface SellerWorksapce {
   spaceName: string;
 }
 
-export interface FCUserInvoiceDetailsResponse {
+export interface AggregatedInvoiceDetailsResponse {
   paid: number;
   unpaid: number;
   overdue: number;
@@ -224,12 +224,22 @@ export interface FCUserInvoiceDetailsResponse {
   responseStatus: string;
 }
 
-export interface FCUserInvoiceDetailsRequestParams {
+export interface AggregatedInvoiceDetailsRequestParams {
   workspaceId: string;
   teamMemberId: string;
   customerGroupId?: string;
   startDate: string;
   endDate: string;
+}
+
+export interface CustomerRoutesResponse {
+  customerGroupName: string;
+  customerGroupId: string;
+}
+
+export interface CustomerRoutesParams {
+  workspaceId: string;
+  inviteId: string;
 }
 
 export type InvoiceRootState = ReturnType<typeof store.getState>;

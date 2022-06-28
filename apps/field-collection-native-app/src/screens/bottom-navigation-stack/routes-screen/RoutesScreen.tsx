@@ -17,17 +17,6 @@ import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
 export const RoutesScreen: React.FC<
   BottomNavigationStackNavProps<'RoutesScreen'>
 > = ({ navigation }) => {
-  let routesList = [
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-    { address: 'Banjara Hills Road No.11', id: `1-${Math.random() * 100}` },
-  ];
-
   const navigateToCollectionScreen = () => {
     setTimeout(() => {
       navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
@@ -41,7 +30,7 @@ export const RoutesScreen: React.FC<
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList routesList={routesList} onPress={navigateToCollectionScreen} />
+      <RouteList onPress={navigateToCollectionScreen} />
     </LinearGradient>
   );
 };
