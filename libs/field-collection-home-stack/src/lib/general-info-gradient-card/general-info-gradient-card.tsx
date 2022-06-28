@@ -19,9 +19,9 @@ import {
 /* eslint-disable-next-line */
 export interface GeneralInfoGradientCardProps {
   sellerName: string;
-  outstandingAmount: string;
-  invoices: string;
-  customers: string;
+  outstandingAmount: number;
+  invoices: number;
+  customers: number;
   isLoading: boolean;
 }
 
@@ -35,6 +35,9 @@ export const GeneralInfoGradientCard: React.FC<
     if (!isLoading) {
       ref1.current?.show();
       ref2.current?.show();
+    } else {
+      ref1.current?.hide();
+      ref2.current?.hide();
     }
   }, [isLoading]);
 
@@ -53,7 +56,10 @@ export const GeneralInfoGradientCard: React.FC<
         <View style={styles.flexColumn}>
           <ShimmerText
             ref={ref2}
-            text={Strings.AMOUNT_RUPPES.replace('X', outstandingAmount)}
+            text={Strings.AMOUNT_RUPPES.replace(
+              'X',
+              outstandingAmount.toLocaleString()
+            )}
             textStyle={styles.outstandingAmount}
           />
           <Text style={styles.totalOutStandingAmount}>
@@ -73,17 +79,19 @@ export const GeneralInfoGradientCard: React.FC<
       <Divider style={styles.divider} />
       <View style={styles.infoContainer}>
         <IconInfoCard
-          header={invoices}
+          header={invoices.toLocaleString()}
           subheader={Strings.NUMBER_INVOICES}
           iconName="document-text-outline"
           iconType="ionicon"
+          isLoading={isLoading}
         />
         <Divider style={styles.verticalDivider} />
         <IconInfoCard
-          header={customers}
+          header={customers.toLocaleString()}
           subheader={Strings.NUMBER_CUSTOMERS}
           iconName="user-o"
           iconType="font-awesome"
+          isLoading={isLoading}
         />
       </View>
     </GradientBorderCard>
@@ -94,10 +102,6 @@ const styles = StyleSheet.create({
   container: { flex: 1, flexDirection: 'column', paddingHorizontal: wp(3) },
   cardContainer: {
     flexDirection: 'column',
-    // backgroundColor: colors.charlestonGrey.color,
-    // paddingHorizontal: wp(4),
-    // paddingVertical: hp(2),
-    // borderRadius: 10,
   },
   sellerName: {
     ...fontConfig.default.circularStdBold,

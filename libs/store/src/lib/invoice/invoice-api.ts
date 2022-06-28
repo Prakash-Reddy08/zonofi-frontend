@@ -11,64 +11,104 @@ import {
   SellerInvoiceResponse,
   BuyerPartyBookAccountResponse,
   BuyerPartyBookAccountRequest,
+  FCUserInvoiceDetailsResponse,
+  FCUserInvoiceDetailsRequestParams
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getPatyBookAccount: builder.mutation<PartyAccountBookResponse, PartyAccountBookRequest>({
-      query(PartyAccountBookRequest : PartyAccountBookRequest) {
+    getPatyBookAccount: builder.mutation<
+      PartyAccountBookResponse,
+      PartyAccountBookRequest
+    >({
+      query(PartyAccountBookRequest: PartyAccountBookRequest) {
         return {
           url: `invoiceservice/partyAccountBook/balanceBySeller`,
           method: 'GET',
-          params: PartyAccountBookRequest,
-        }
+          params: PartyAccountBookRequest
+        };
       }
     }),
-    getInvoiceDetailsBySeller: builder.mutation<ListInvoices, InvoiceBysellerRequest>({
+    getInvoiceDetailsBySeller: builder.mutation<
+      ListInvoices,
+      InvoiceBysellerRequest
+    >({
       query(InvoiceBysellerRequest: InvoiceBysellerRequest) {
         return {
           url: `invoiceservice/invoiceBySeller`,
           method: 'GET',
-          params: InvoiceBysellerRequest,
-        }
+          params: InvoiceBysellerRequest
+        };
       }
     }),
     getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
-      providesTags: ['WorkSpaceDetails'],
+      providesTags: ['WorkSpaceDetails']
     }),
     workSpaceDetailsById: builder.mutation<workspaceDetails, string>({
       query: (workSpaceId) => `workspaces/${workSpaceId}`
     }),
-    getInvoiceById: builder.mutation<InvoiceResponse, {invoiceId : string, includePayment : boolean}>({
+    getInvoiceById: builder.mutation<
+      InvoiceResponse,
+      { invoiceId: string; includePayment: boolean }
+    >({
       query(arg) {
         return {
           url: `invoiceservice/invoice/${arg.invoiceId}`,
           method: 'GET',
-          params: { includePayment: arg.includePayment },
-        }
+          params: { includePayment: arg.includePayment }
+        };
       }
     }),
-    getInvoiceBySeller: builder.mutation<SellerInvoiceResponse, SellerInvoiceRequest>({
+    getInvoiceBySeller: builder.mutation<
+      SellerInvoiceResponse,
+      SellerInvoiceRequest
+    >({
       query(SellerInvoiceRequest: SellerInvoiceRequest) {
         return {
           url: `invoiceservice/invoice/balanceSellerwise`,
           method: 'GET',
-          params: SellerInvoiceRequest,
-        }
+          params: SellerInvoiceRequest
+        };
       }
     }),
-    getPartyAccountBookDataByBuyerId: builder.mutation<BuyerPartyBookAccountResponse, BuyerPartyBookAccountRequest>({
+    getPartyAccountBookDataByBuyerId: builder.mutation<
+      BuyerPartyBookAccountResponse,
+      BuyerPartyBookAccountRequest
+    >({
       query(BuyerPartyBookAccountRequest: BuyerPartyBookAccountRequest) {
         return {
           url: `invoiceservice/partyAccountBook/balance`,
           method: 'GET',
-          params: BuyerPartyBookAccountRequest,
-        }
+          params: BuyerPartyBookAccountRequest
+        };
       }
     }),
+    aggregatedInvoiceDetails: builder.query<
+      FCUserInvoiceDetailsResponse,
+      FCUserInvoiceDetailsRequestParams
+    >({
+      query: (params) => {
+        return {
+          url: `invoiceservice/invoices/aggregated/${params.workspaceId}`,
+          params: params.customerGroupId
+            ? {
+                teamMemberId: params.teamMemberId,
+                customerGroupId: params.customerGroupId,
+                startDate: params.startDate,
+                endDate: params.endDate
+              }
+            : {
+                teamMemberId: params.teamMemberId,
+                startDate: params.startDate,
+                endDate: params.endDate
+              },
+          method: 'GET'
+        };
+      }
+    })
   }),
-  overrideExisting: true,
+  overrideExisting: true
 });
 
 export const {
@@ -79,5 +119,6 @@ export const {
   useGetInvoiceBySellerMutation,
   useGetPartyAccountBookDataByBuyerIdMutation,
   useGetInvoiceDetailsBySellerMutation,
-  useWorkSpaceDetailsByIdMutation
+  useWorkSpaceDetailsByIdMutation,
+  useLazyAggregatedInvoiceDetailsQuery
 } = invoiceApi;

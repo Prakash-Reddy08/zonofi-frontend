@@ -29,8 +29,15 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
 
   return (
     <View style={styles.cardStyle}>
-      <Text style={styles.paymentStyle}>{Strings.PAYMENT_DETAILS.toLocaleUpperCase()}</Text>
-      <GradientText text={workSpaceDetails.data?.businessDetails?.companyName || workSpaceDetails.data?.spaceName  } />
+      <Text style={styles.paymentStyle}>
+        {Strings.PAYMENT_DETAILS.toLocaleUpperCase()}
+      </Text>
+      <GradientText
+        text={
+          workSpaceDetails.data?.businessDetails?.companyName ||
+          workSpaceDetails.data?.spaceName
+        }
+      />
       <View style={styles.infoViewStyle}>
         <View style={styles.detailsViewStyle}>
           <Text style={[styles.fontStyle, styles.businessMobile]}>
@@ -65,16 +72,7 @@ export const VendorInfoCard: React.FC<VendorInfoCardProps> = ({}) => {
               .join(', ')}
           </Text>
         </View>
-        <View style={styles.buttonViewStyle}>
-          {/* <Button
-            variant={ButtonVariants.color_filled_action}
-            text={Strings.EDIT.toLocaleUpperCase()}
-            onPress={() => console.log('edit')}
-            style={styles.editButtonStyle}
-            textStyle={styles.editButtonTextStyle}
-            fontSize={12}
-          /> */}
-        </View>
+        <View style={styles.buttonViewStyle}></View>
       </View>
       <View style={styles.HDivider} />
     </View>
@@ -116,18 +114,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingBottom: hp('1%'),
-    paddingTop:hp(1)
+    paddingTop: hp(1),
   },
   detailsViewStyle: { flexDirection: 'column', width: wp('60%') },
   buttonViewStyle: {
     alignSelf: 'flex-end',
   },
-  paymentStyle:{
-    fontSize:12,
-    color:colors.zonoWhite.color,
+  paymentStyle: {
+    fontSize: 12,
+    color: colors.zonoWhite.color,
     fontFamily: fontConfig.default.circularStdBold.fontFamily,
     fontWeight: fontConfig.default.circularStdBold.fontWeight,
     letterSpacing: 1,
-    paddingBottom:hp(1)
-  }
+    paddingBottom: hp(1),
+  },
 });

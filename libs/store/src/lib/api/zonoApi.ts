@@ -4,7 +4,7 @@ import {
   FetchArgs,
   fetchBaseQuery,
   FetchBaseQueryError,
-  FetchBaseQueryMeta,
+  FetchBaseQueryMeta
 } from '@reduxjs/toolkit/query/react';
 
 // eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
@@ -14,9 +14,16 @@ import {
   getRefreshToken,
   onRefreshToken,
   logOut,
+  getAppType,
+  getFCAppType,
+  getFCToken,
+  getFCRefreshToken,
+  fieldCollectionRefreshToken,
+  fieldCollectionLogOut
 } from '@zonofi/store';
 
-import { getConfigValue } from '@zonofi/helpers';
+import { AppType, getConfigValue } from '@zonofi/helpers';
+import _ from 'lodash';
 export const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 interface RefreshTokenResponse {
@@ -24,16 +31,26 @@ interface RefreshTokenResponse {
   token: string;
 }
 
+const getType = () => {
+  if (!_.isUndefined(getAppType(store.getState()))) {
+    return true;
+  } else {
+    return false;
+  }
+};
+
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('REQUEST_BASE_URL'),
   prepareHeaders: (headers) => {
-    const accessToken = getToken(store.getState());
+    const accessToken = getType()
+      ? getToken(store.getState())
+      : getFCToken(store.getState());
 
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
-  },
+  }
 });
 
 export const baseQueryWithReauth: BaseQueryFn<
@@ -44,9 +61,13 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-
-  const refreshToken = getRefreshToken(store.getState());
-  const accessToken = getToken(store.getState());
+  const type = getType();
+  const refreshToken = type
+    ? getRefreshToken(store.getState())
+    : getFCRefreshToken(store.getState());
+  const accessToken = type
+    ? getToken(store.getState())
+    : getFCToken(store.getState());
 
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
@@ -55,8 +76,8 @@ export const baseQueryWithReauth: BaseQueryFn<
         method: 'POST',
         body: {
           refreshToken: refreshToken,
-          token: accessToken,
-        },
+          token: accessToken
+        }
       },
       api,
       extraOptions
@@ -64,10 +85,13 @@ export const baseQueryWithReauth: BaseQueryFn<
     if (refreshResult.data) {
       //@ts-ignore
       const tokens: RefreshTokenResponse = refreshResult.data;
-      api.dispatch(onRefreshToken(tokens));
+
+      type
+        ? api.dispatch(onRefreshToken(tokens))
+        : api.dispatch(fieldCollectionRefreshToken(tokens));
       result = await baseQuery(args, api, extraOptions);
     } else {
-      api.dispatch(logOut());
+      type ? api.dispatch(logOut()) : api.dispatch(fieldCollectionLogOut());
     }
   }
   return result;
@@ -89,5 +113,5 @@ export const zonoApi = createApi({
     'UPIAccount',
     'Rewards',
     'Profile'
-  ],
+  ]
 });

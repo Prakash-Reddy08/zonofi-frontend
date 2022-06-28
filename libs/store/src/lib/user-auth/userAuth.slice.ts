@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SendOtpResponse, userApi, UserTokens } from '.';
 import { RootState, UserAuthResponse } from './userAuth.interface';
 import _ from 'lodash';
+import { AppType } from '@zonofi/helpers';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -43,11 +44,12 @@ export const initialUserauthState: UserauthState = {
     systemLastName: '',
     token: '',
     userType: '',
+    appType: undefined
   },
   error: '',
   isAuthenticated: false,
   token: '',
-  refreshToken: '',
+  refreshToken: ''
 };
 
 export const userAuthSlice = createSlice({
@@ -63,6 +65,7 @@ export const userAuthSlice = createSlice({
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
       state.changeRequest = false;
+      state.userData.appType = AppType.ZONOFI;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -84,7 +87,7 @@ export const userAuthSlice = createSlice({
     },
     enableChangeRequest(state, action: PayloadAction<void>) {
       state.changeRequest = true;
-    },
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -99,7 +102,7 @@ export const userAuthSlice = createSlice({
         userAuthSlice.caseReducers.saveOtp(state, action);
       }
     );
-  },
+  }
 });
 
 export const userauthReducer = userAuthSlice.reducer;
@@ -109,7 +112,7 @@ export const {
   onRefreshToken,
   logOut,
   updatelastViewedNewInvoiceDate,
-  enableChangeRequest,
+  enableChangeRequest
 } = userAuthSlice.actions;
 
 export const getUserauthState = (rootState: RootState): UserauthState =>
@@ -141,6 +144,11 @@ export const getLastViewedNewInvoiceDate = createSelector(
 export const getChangeRequest = createSelector(
   getUserauthState,
   (state) => state.changeRequest
+);
+
+export const getAppType = createSelector(
+  getUserauthState,
+  (state) => state.userData.appType
 );
 
 export const getOtp = createSelector(getUserauthState, (state) => state.otp);

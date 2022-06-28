@@ -21,7 +21,6 @@ export const UpiQRCodeScreen: React.FC<
   const FIVE_MINUTES = 300;
   const qrImage = getQRCodeBase64(store.getState());
   const paymentRequestId = route.params.paymentRequestId;
-
   const svgList = [
     SVGS.GooglePay,
     SVGS.PhonePeLogo,
