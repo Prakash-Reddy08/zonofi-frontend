@@ -1,6 +1,7 @@
 import { fontConfig } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { colors, ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerTextRefObject, Strings } from '@zonofi/helpers';
+import moment from 'moment';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -10,10 +11,10 @@ import {
 
 /* eslint-disable-next-line */
 export interface ItemCollectionListProps {
-  amount: string;
+  amount: number;
   name: string;
-  lastPaidDate: string;
-  dueDate: string;
+  lastPaidDate: string | undefined;
+  dueDate: string | undefined;
 }
 
 export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
@@ -22,29 +23,79 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
   lastPaidDate,
   dueDate,
 }) => {
+  const [show, setShow] = React.useState(false);
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const ref3 = React.useRef<ShimmerTextRefObject>(null);
+  const ref4 = React.useRef<ShimmerTextRefObject>(null);
+  const diff = moment().diff(moment(dueDate), 'days');
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      ref4.current?.show();
+      if (diff > 0) {
+        setShow(true);
+      }
+    }, 800);
+  }, []);
+
   return (
     <TouchableOpacity style={styles.container}>
       <View style={styles.sectionStyle}>
         <View style={styles.columnLeft}>
-          <Text numberOfLines={3} style={[styles.outstandingTextStyle]}>
-            {name}
-          </Text>
-          <Text style={[styles.text]}>
-            {Strings.LAST_PAID_ON.replace('X', lastPaidDate)}
-          </Text>
+          <ShimmerText
+            ref={ref1}
+            width={wp(30)}
+            text={name}
+            numberOfLines={1}
+            ellipsizeMode={'tail'}
+            textStyle={[styles.outstandingTextStyle]}
+            shimmerStyle={{ marginVertical: hp(0.5) }}
+          />
+
+          {lastPaidDate && (
+            <ShimmerText
+              ref={ref2}
+              width={wp(45)}
+              text={Strings.LAST_PAID_ON.replace(
+                'X',
+                moment(lastPaidDate).format('Do MMMM')
+              )}
+              textStyle={[styles.text]}
+              shimmerStyle={{ marginVertical: hp(0.5) }}
+            />
+          )}
         </View>
-        <View style={styles.columnRight}>
+        <View style={{ alignItems: 'flex-end' }}>
           <View style={styles.amountContainer}>
-            <View style={styles.overdueContainer}>
-              <Text style={styles.overdue}>{Strings.OVERDUE}</Text>
-            </View>
-            <Text numberOfLines={7} style={[styles.outstandingTextStyle]}>
-              {Strings.AMOUNT_RUPPES.replace('X', amount)}
-            </Text>
+            {show && (
+              <View style={styles.overdueContainer}>
+                <Text style={styles.overdue}>{Strings.OVERDUE}</Text>
+              </View>
+            )}
+            <ShimmerText
+              ref={ref3}
+              text={Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())}
+              width={wp(30)}
+              textStyle={[styles.outstandingTextStyle]}
+              shimmerStyle={{ marginVertical: hp(0.5) }}
+            />
           </View>
-          <Text style={[styles.text]}>
-            {Strings.FC_DUE_DATE.replace('X', dueDate)}
-          </Text>
+          {dueDate && (
+            <ShimmerText
+              ref={ref4}
+              width={wp(30)}
+              text={Strings.FC_DUE_DATE.replace(
+                'X',
+                moment(dueDate).format('Do MMMM')
+              )}
+              textStyle={[styles.text]}
+              shimmerStyle={{ marginVertical: hp(0.5) }}
+            />
+          )}
         </View>
       </View>
     </TouchableOpacity>
@@ -57,14 +108,17 @@ const styles = StyleSheet.create({
   },
   overdueContainer: {
     justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: wp(1),
+    height: hp(2),
     backgroundColor: colors.frenchRaspberry.color,
     borderRadius: 4,
     marginRight: wp(1),
   },
   amountContainer: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
+    alignItems: 'center',
+    // flexWrap: 'wrap',
   },
   text: {
     fontSize: 14,
@@ -109,11 +163,7 @@ const styles = StyleSheet.create({
     borderColor: 'red',
     borderWidth: 1,
   },
-  columnRight: {
-    alignContent: 'flex-end',
-    width: wp('38%'),
-    alignItems: 'flex-end',
-  },
+
   cardShimmerStyle: {
     borderRadius: 10,
     height: hp('1.5%'),
@@ -150,7 +200,7 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
     paddingVertical: hp('3%'),
-    paddingHorizontal: wp('3%'),
+    paddingHorizontal: wp('2%'),
     borderRadius: 10,
     marginVertical: hp(1),
   },

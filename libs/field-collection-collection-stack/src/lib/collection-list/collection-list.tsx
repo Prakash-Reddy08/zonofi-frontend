@@ -1,25 +1,61 @@
-import { CollectionListItem } from '@zonofi/helpers';
+import { LoadingSpinner } from '@zonofi/design-system';
+import { useAppSelector } from '@zonofi/helpers';
+import {
+  getSelectedCustomerGroup,
+  getTeamMember,
+  store,
+  useLazyGetCustomerGroupByIdQuery,
+} from '@zonofi/store';
+import _ from 'lodash';
 import React from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, Text } from 'react-native';
 import { ItemCollectionList } from '../item-collection-list/item-collection-list';
 
-export interface CollectionListProps {
-  list: CollectionListItem[];
-}
+export interface CollectionListProps {}
 
-export const CollectionList: React.FC<CollectionListProps> = ({ list }) => {
-  return (
+export const CollectionList: React.FC<CollectionListProps> = () => {
+  const [fetch, response] = useLazyGetCustomerGroupByIdQuery();
+  const customerGroup = useAppSelector((state) =>
+    getSelectedCustomerGroup(state)
+  );
+  const teamMember = getTeamMember(store.getState());
+
+  React.useEffect(() => {
+    if (customerGroup && teamMember) {
+      if (
+        customerGroup.customerGroupId &&
+        teamMember.teamInviteId &&
+        teamMember.senderWorkspace.id
+      ) {
+        fetch({
+          customerGroupId: customerGroup.customerGroupId,
+          teamMemberId: teamMember.teamInviteId,
+          sellerWorkspaceId: teamMember.senderWorkspace.id,
+          includeDueInvoice: true,
+          includeLastPayment: true,
+        });
+      }
+    }
+  }, [customerGroup, teamMember]);
+
+  return response.isFetching ? (
+    <LoadingSpinner size={'large'} />
+  ) : !_.isEmpty(response.data?.customers) ? (
     <FlatList
-      data={list}
-      keyExtractor={(item) => `key-${item.amount}`}
-      renderItem={({ item }) => (
-        <ItemCollectionList
-          amount={item.amount}
-          dueDate={item.dueDate}
-          lastPaidDate={item.lastPaidDate}
-          name={item.name}
-        />
-      )}
+      data={response.data?.customers}
+      keyExtractor={(item) => `key-${item.phone}`}
+      renderItem={({ item }) =>
+        item.overdueAmount !== 0 ? (
+          <ItemCollectionList
+            amount={item.overdueAmount}
+            dueDate={item.dueInvoice?.dueDate}
+            lastPaidDate={item.lastPayment?.paymentDate}
+            name={item.companyName}
+          />
+        ) : null
+      }
     />
+  ) : (
+    <Text></Text>
   );
 };
