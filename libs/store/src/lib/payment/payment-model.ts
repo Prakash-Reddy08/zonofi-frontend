@@ -1,4 +1,3 @@
-
 import { ErrorVariants } from '@zonofi/helpers';
 import { Invoice } from '../invoice';
 import { store } from '../root/ReduxStore.store';
@@ -10,11 +9,11 @@ export interface Order {
   note: string;
 }
 
-export interface Toast{
-  message : string, 
-  type: ErrorVariants, 
-  canDisplay: boolean, 
-  responseStatus: string
+export interface Toast {
+  message: string;
+  type: ErrorVariants;
+  canDisplay: boolean;
+  responseStatus: string;
 }
 export interface Customer {
   name: string;
@@ -43,27 +42,27 @@ export interface CreatePaymentResponseWeb {
 }
 
 export interface CreateCFOrderRequest {
-  order_token: string
-  payment_method: Method
+  order_token: string;
+  payment_method: Method;
 }
 
 export interface Method {
-  upi: Upi
+  upi: Upi;
 }
 
 export interface CreateCFOrderResponse {
-  payment_method: string
-  channel: string
-  action: string
-  data: Data
-  cf_payment_id: number
+  payment_method: string;
+  channel: string;
+  action: string;
+  data: Data;
+  cf_payment_id: number;
 }
 
 export interface Data {
-  url: any
-  payload: any
-  content_type: any
-  method: any
+  url: any;
+  payload: any;
+  content_type: any;
+  method: any;
 }
 
 export interface CreatePaymentRequest {
@@ -71,10 +70,11 @@ export interface CreatePaymentRequest {
   inviteId?: string;
   amountPaid: number;
   currencyCode: string;
-  paymentProvider?: string,
-  generateQr? : boolean
+  paymentProvider?: string;
+  generateQr?: boolean;
   env?: string;
-  virtualVpaId?:string;
+  virtualVpaId?: string;
+  docNumberToClear?: string[];
 }
 
 export interface SellerDetails {
@@ -85,7 +85,6 @@ export interface BuyerDetails {
   id: string;
   name: string;
 }
-
 
 export interface RequestPayload {
   orderId: string;
@@ -130,7 +129,6 @@ export interface PaymentHistory {
   statusCode: number;
   responseStatus: string;
 }
-
 
 export interface OrderMeta {
   notify_url: string;
@@ -211,13 +209,12 @@ export interface Netbanking {
 
 export interface PaymentMethod {
   netbanking: Netbanking;
-  card :  Card;
-  upi : Upi
-  wallet  : wallet
-
+  card: Card;
+  upi: Upi;
+  wallet: wallet;
 }
 export interface wallet {
-  wallet_name : string
+  wallet_name: string;
 }
 export interface Upi {
   upi_id: string;
@@ -262,7 +259,7 @@ export interface PaymentResponse {
   data: Data;
   type: string;
   event_time: Date;
-  remitterVpa?: string
+  remitterVpa?: string;
 }
 
 export interface PaymentTransaction {
@@ -312,5 +309,5 @@ export interface UPIIdResponse {
 export type PaymentRootState = ReturnType<typeof store.getState>;
 
 export interface PaymentSlice {
-  qrImage?: string
+  qrImage?: string;
 }
