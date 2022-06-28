@@ -30,7 +30,7 @@ export interface ButtonProps {
   gradientColors?: (string | number)[];
   textStyle?: StyleProp<TextStyle>;
   fontSize?: number;
-  disabled?:boolean
+  disabled?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -41,7 +41,7 @@ export const Button: React.FC<ButtonProps> = ({
   gradientColors,
   textStyle,
   fontSize,
-  disabled
+  disabled,
 }) => {
   switch (variant) {
     case ButtonVariants.outlined_action:
@@ -68,7 +68,7 @@ export const Button: React.FC<ButtonProps> = ({
                 color: 'white',
               },
               fontConfig.default.mulishBold,
-              textStyle
+              textStyle,
             ]}
           >
             {text}
@@ -77,37 +77,38 @@ export const Button: React.FC<ButtonProps> = ({
       );
     case ButtonVariants.color_filled_action:
       return (
-        <TouchableOpacity 
-        disabled={disabled}
+        <TouchableOpacity
+          disabled={disabled}
+          // >
+          //   <TouchableRipple
+          onPress={onPress}
+          // rippleColor={colors.rippleEffectColor.color}
+          // borderless
+          style={[
+            {
+              paddingVertical: hp(2),
+              marginVertical: hp(1),
+              marginHorizontal: wp('2%'),
+              backgroundColor: colors.secondaryButtonBackgroundColor.color,
+              borderRadius: 10,
+            },
+            style,
+          ]}
         >
-          <TouchableRipple
-            onPress={onPress}
-            rippleColor={colors.rippleEffectColor.color}
-            borderless
+          <Text
             style={[
               {
-                paddingVertical: hp('1.5%'),
-                paddingHorizontal: wp('2%'),
-                backgroundColor: colors.secondaryButtonBackgroundColor.color,
-                borderRadius: 10,
+                alignSelf: 'center',
+                fontSize: !_.isUndefined(fontSize) ? fontSize : 18,
+                color: colors.zonoWhite.color,
               },
-              style,
+              fontConfig.default.mulishBold,
+              textStyle,
             ]}
           >
-            <Text
-              style={[
-                {
-                  alignSelf: 'center',
-                  fontSize: !_.isUndefined(fontSize) ? fontSize : 18,
-                  color: colors.zonoWhite.color,
-                },
-                fontConfig.default.mulishBold,
-                textStyle,
-              ]}
-            >
-              {text}
-            </Text>
-          </TouchableRipple>
+            {text}
+          </Text>
+          {/* </TouchableRipple> */}
         </TouchableOpacity>
       );
     case ButtonVariants.gradient_filled_action:
@@ -131,11 +132,11 @@ export const Button: React.FC<ButtonProps> = ({
                 : ['black', 'white']
             }
             style={[
-              { width: '100%', borderRadius: 10, 
-              
-            },
+              { width: '100%', borderRadius: 10 },
               style,
-              isNative() ? {paddingVertical: hp(1)}: {paddingVertical: hp(0)}
+              isNative()
+                ? { paddingVertical: hp(1) }
+                : { paddingVertical: hp(0) },
             ]}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 1 }}

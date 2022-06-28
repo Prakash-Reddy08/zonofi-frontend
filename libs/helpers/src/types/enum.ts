@@ -123,3 +123,13 @@ export enum AppType {
   ZONOFI = 'zonofi',
   FIELD_COLLECTION = 'fc'
 }
+
+export enum PaymentType {
+  UPI = 'upi',
+  BANK = 'bank'
+}
+
+export enum PaymentSource {
+  FROM = 'from',
+  TO = 'to'
+}

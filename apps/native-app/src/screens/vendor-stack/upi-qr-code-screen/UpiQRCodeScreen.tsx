@@ -7,12 +7,10 @@ import {
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import Config from 'react-native-config';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import CountDown from 'react-native-countdown-component';
 import { PaymentRequestStatusEnum, ROUTES, Strings } from '@zonofi/helpers';
 import { UpiQrCodeVerificationCountdown } from '@zonofi/vendor-stack';
 import { getQRCodeBase64, store } from '@zonofi/store';
@@ -64,7 +62,10 @@ export const UpiQRCodeScreen: React.FC<
         />
         <Text style={styles.expireText}>{Strings.QR_CODE_WILL_EXPIRE}</Text>
         <View>
-          <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
+          <Text style={styles.scanQR}>
+            {Strings.SCAN_QR_HURRY}
+            {Strings.PAY_BEFORE_TIMEOUT}
+          </Text>
           <View style={styles.svgs}>
             {svgList.map((SVG) => (
               <View style={styles.svgContainer}>

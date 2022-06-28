@@ -36,6 +36,9 @@ import PaytmLogo from './svgs/paytm.svg';
 import PhonePeLogo from './svgs/phone_pe.svg';
 import GooglePay from './svgs/google_pay.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
+import CircularTick from './svgs/tick-circle.svg';
+import QRCode from './svgs/qrcode.svg';
+import SbiLogo from './svgs/sbilogo.svg';
 import CheckIn from './svgs/check-in.svg';
 
 export const SVGS = {
@@ -73,6 +76,9 @@ export const SVGS = {
   BhimUpi: BhimUpi,
   GooglePay: GooglePay,
   PhonePeLogo: PhonePeLogo,
+  CircularTick: CircularTick,
+  QRCode: QRCode,
+  SbiLogo: SbiLogo,
   CheckIn: CheckIn,
 };
 

@@ -57,7 +57,6 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
     <View style={styles.container}>
       <TouchableOpacity style={styles.monthContainer}>
         <Text style={styles.month}>{month}</Text>
-
         <Icon
           name="chevron-down"
           type="entypo"

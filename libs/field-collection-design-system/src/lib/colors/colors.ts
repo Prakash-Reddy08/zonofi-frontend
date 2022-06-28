@@ -60,4 +60,10 @@ export const colors = {
     firstColor: '#35B488',
     secondColor: '#25859B',
   },
+  independence: {
+    color: '#4A4F60',
+  },
+  onyx: {
+    color: '#34353E',
+  },
 };

@@ -15,10 +15,10 @@ import { isFieldAgentAuthenticated } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator();
 
-
 export const RootNavigator = () => {
-
-  const isAuthenticated = useAppSelector((state) => isFieldAgentAuthenticated(state));
+  const isAuthenticated = useAppSelector((state) =>
+    isFieldAgentAuthenticated(state)
+  );
 
   return (
     <NavigationContainer

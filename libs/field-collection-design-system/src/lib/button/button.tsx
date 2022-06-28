@@ -13,6 +13,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 
 /* eslint-disable-next-line */
