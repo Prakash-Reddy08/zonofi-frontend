@@ -3,7 +3,7 @@ import { ShimmerTextRefObject } from '@zonofi/helpers';
 import React, { forwardRef, Ref } from 'react';
 import { colors } from '../colors/colors';
 
-import { View, Text, StyleProp, TextStyle, StyleSheet } from 'react-native';
+import { Text, StyleProp, TextStyle, StyleSheet } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
@@ -11,11 +11,19 @@ export interface ShimmerTextProps {
   textStyle?: StyleProp<TextStyle>;
   text: string;
   width?: number;
+  ellipsizeMode?: 'head' | 'tail' | 'middle' | 'clip' | undefined;
+  numberOfLines?: number;
 }
 
 export const ShimmerText = forwardRef(
   (props: ShimmerTextProps, ref: Ref<ShimmerTextRefObject>) => {
-    const { textStyle = styles.text, text, width } = props;
+    const {
+      textStyle = styles.text,
+      text,
+      width,
+      ellipsizeMode,
+      numberOfLines,
+    } = props;
     const [isVisible, setIsVisible] = React.useState(false);
 
     React.useImperativeHandle(ref, () => ({ show, hide }));
@@ -32,7 +40,13 @@ export const ShimmerText = forwardRef(
         shimmerStyle={{ marginVertical: hp(1.5), borderRadius: 7 }}
         visible={isVisible}
       >
-        <Text style={textStyle}>{text}</Text>
+        <Text
+          ellipsizeMode={ellipsizeMode}
+          numberOfLines={numberOfLines}
+          style={textStyle}
+        >
+          {text}
+        </Text>
       </ShimmerPlaceHolder>
     );
   }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../../navigation';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { CalendarCard, colors } from '@zonofi/field-collection-design-system';
 import {
@@ -8,27 +8,41 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import { PaymentMedium, useAppSelector } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  PaymentMedium,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
+import BottomSheet from '@gorhom/bottom-sheet';
+import { Header } from '@zonofi/field-collection-home-stack';
 import {
-  FCUserInvoiceDetailsResponse,
+  AggregatedInvoiceDetailsResponse,
+  getSelectedCustomerGroup,
   getTeamMember,
   useLazyAggregatedInvoiceDetailsQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
+import { RouteList } from '@zonofi/field-collection-collection-stack';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
-> = () => {
+> = ({ navigation }) => {
   const teamMember = useAppSelector((state) => getTeamMember(state));
+  const customerGroup = useAppSelector((state) =>
+    getSelectedCustomerGroup(state)
+  );
   const [getInvoiceDetails, response] = useLazyAggregatedInvoiceDetailsQuery();
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
+  const bottomSheetRef = React.useRef<BottomSheet>(null);
+  const snapPoints = React.useMemo(() => ['1%', '60%'], []);
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
@@ -37,9 +51,26 @@ export const HomeScreen: React.FC<
         endDate: selectedDate,
         startDate: selectedDate,
         workspaceId: teamMember.senderWorkspace.id,
+        customerGroupId: customerGroup
+          ? customerGroup.customerGroupId
+          : undefined,
       });
     }
-  }, [teamMember, selectedDate]);
+  }, [teamMember, selectedDate, customerGroup]);
+
+  React.useLayoutEffect(() => {
+    navigation.setOptions({
+      header: ({ navigation }) => (
+        <Header
+          user="Mahesh"
+          navigation={navigation}
+          onPress={() => {
+            bottomSheetRef.current.expand();
+          }}
+        />
+      ),
+    });
+  }, [navigation]);
 
   const AccordionListData = [
     {
@@ -52,7 +83,7 @@ export const HomeScreen: React.FC<
     },
   ];
 
-  const checkUndefined = (data: FCUserInvoiceDetailsResponse) => {
+  const checkUndefined = (data: AggregatedInvoiceDetailsResponse) => {
     if (!_.isUndefined(data)) {
       return true;
     } else {
@@ -90,6 +121,22 @@ export const HomeScreen: React.FC<
         <SummaryCard list={AccordionListData} type="cash" amount={12400} />
         <SummaryCard list={AccordionListData} type="check-in" shops={23} />
       </ScrollView>
+      <BottomSheet
+        ref={bottomSheetRef}
+        snapPoints={snapPoints}
+        backgroundStyle={styles.bottomSheetBackground}
+        handleIndicatorStyle={styles.handleIndicator}
+        index={0}
+      >
+        <View style={styles.bottomSheetContainer}>
+          <Text style={styles.text}>{Strings.ROUTES}</Text>
+          <RouteList
+            onPress={() => {
+              bottomSheetRef.current.close();
+            }}
+          />
+        </View>
+      </BottomSheet>
     </LinearGradient>
   );
 };
@@ -143,5 +190,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.slateGrey.color,
     width: 0.4,
     height: hp(15),
+  },
+  bottomSheetContainer: {
+    backgroundColor: colors.darkTintedGrey.color,
+    flex: 1,
+    paddingHorizontal: wp(5),
+  },
+  handleIndicator: { backgroundColor: colors.white.color },
+
+  bottomSheetBackground: {
+    backgroundColor: colors.darkTintedGrey.color,
+    borderRadius: 0,
+  },
+  text: {
+    ...fontConfig.default.circularStdBold,
+    fontSize: 24,
+    color: colors.white.color,
   },
 });

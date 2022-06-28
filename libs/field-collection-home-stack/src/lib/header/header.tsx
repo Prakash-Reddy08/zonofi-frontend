@@ -14,16 +14,21 @@ import {
 export interface HeaderProps {
   user: string;
   navigation: any;
+  onPress?: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ user, navigation }) => {
+export const Header: React.FC<HeaderProps> = ({
+  user,
+  navigation,
+  onPress,
+}) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.userContainer}>
         <SvgAsset SVGComponent={SVGS.UserIcon} height={28} width={28} />
         <Text style={styles.userName}>{user}</Text>
       </TouchableOpacity>
-      <TouchableOpacity style={styles.routesContainer}>
+      <TouchableOpacity style={styles.routesContainer} onPress={onPress}>
         <Icon
           name="route"
           type="font-awesome5"
