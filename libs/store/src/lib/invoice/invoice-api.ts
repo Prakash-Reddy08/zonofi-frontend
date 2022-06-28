@@ -11,8 +11,8 @@ import {
   SellerInvoiceResponse,
   BuyerPartyBookAccountResponse,
   BuyerPartyBookAccountRequest,
-  FCUserInvoiceDetailsResponse,
-  FCUserInvoiceDetailsRequestParams
+  AggregatedInvoiceDetailsResponse,
+  AggregatedInvoiceDetailsRequestParams
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -85,8 +85,8 @@ export const invoiceApi = zonoApi.injectEndpoints({
       }
     }),
     aggregatedInvoiceDetails: builder.query<
-      FCUserInvoiceDetailsResponse,
-      FCUserInvoiceDetailsRequestParams
+      AggregatedInvoiceDetailsResponse,
+      AggregatedInvoiceDetailsRequestParams
     >({
       query: (params) => {
         return {

@@ -213,7 +213,7 @@ export interface SellerWorksapce {
   spaceName: string;
 }
 
-export interface FCUserInvoiceDetailsResponse {
+export interface AggregatedInvoiceDetailsResponse {
   paid: number;
   unpaid: number;
   overdue: number;
@@ -224,7 +224,7 @@ export interface FCUserInvoiceDetailsResponse {
   responseStatus: string;
 }
 
-export interface FCUserInvoiceDetailsRequestParams {
+export interface AggregatedInvoiceDetailsRequestParams {
   workspaceId: string;
   teamMemberId: string;
   customerGroupId?: string;
