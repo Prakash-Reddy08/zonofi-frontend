@@ -1,3 +1,4 @@
+import { AppType } from '@zonofi/helpers';
 import { store } from '../root/ReduxStore.store';
 
 export interface UserAuthResponse {
@@ -21,6 +22,7 @@ export interface UserAuthResponse {
   token: string;
   userType: string;
   workspace?: Workspace;
+  appType?: AppType;
 }
 
 export interface Workspace {
@@ -39,8 +41,6 @@ export interface Workspace {
   isoCountryCode: string;
 }
 
-
-
 export interface SendOtpResponse {
   status: string;
   attemptsLeft: number;
@@ -50,9 +50,8 @@ export interface SendOtpResponse {
 
 export interface UserTokens {
   token: string;
-  refreshToken:string;
+  refreshToken: string;
 }
-
 
 export interface RewardNotification {
   userId: string;

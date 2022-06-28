@@ -48,7 +48,7 @@ export const DownloadCard: React.FC<DownloadCardProps> = ({
               <Button
                 variant={ButtonVariants.color_filled_action}
                 text={Strings.DOWNLOAD_APP.toLocaleUpperCase()}
-                onPress={() => console.log('Download App')}
+                onPress={() => {}}
                 style={styles.downloadButtonStyle}
                 textStyle={{
                   fontSize: 14,
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp('2%'),
     paddingHorizontal: wp('1.5%'),
     borderRadius: 10,
-    marginTop:wp(4)
+    marginTop: wp(4),
   },
   outspacingStyle: { paddingTop: hp('0%') },
   spacingStyle: {

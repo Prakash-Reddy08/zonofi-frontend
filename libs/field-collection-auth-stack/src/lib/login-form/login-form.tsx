@@ -45,10 +45,10 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   useEffect(() => {
     if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
-      if(!_.isUndefined(sendOTPResponse?.data?.otp)){
+      if (!_.isUndefined(sendOTPResponse?.data?.otp)) {
         navigateToOtpScreen(mobileNumber);
       }
-      if(sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG){
+      if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
         dispatch(
           showToast({
             canDisplay: true,
@@ -58,22 +58,22 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           })
         );
       }
-    }   
-    else if(sendOTPResponse?.isError 
-      && sendOTPResponse?.error?.data?.statusCode == 422
-      && sendOTPResponse?.error?.data?.message === `Team invite not found for requested mobile 091${mobileNumber}`
-      ){
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: sendOTPResponse?.error?.data?.message,
-            responseStatus: 'Error',
-            type: ErrorVariants.WARNING,
-          })
-        );
+    } else if (
+      sendOTPResponse?.isError &&
+      sendOTPResponse?.error?.data?.statusCode == 422 &&
+      sendOTPResponse?.error?.data?.message ===
+        `Team invite not found for requested mobile 091${mobileNumber}`
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          message: sendOTPResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
     }
   }, [sendOTPResponse]);
-
 
   const screenEffect = Platform.select({
     native: () => {
@@ -95,7 +95,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         </Text>
         <View style={styles.labelContentStyle}>
           <FloatingLabelInput
-            mode='flat'
+            mode="flat"
             label={Strings.MOBILE_NUMBER}
             prefixText={Strings.MOBILE_PREFIX}
             initialValue={mobileNumber}
@@ -133,7 +133,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
                 }
                 style={styles.secondaryTextStyle}
               >
-                {` ${Strings.TERMS_CONDITION } `}
+                {` ${Strings.TERMS_CONDITION} `}
               </Text>
               <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
             </Text>
@@ -161,7 +161,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
           }
           onPress={() =>
             sendOTP({
-              mobile: `091${mobileNumber}` 
+              mobile: `091${mobileNumber}`,
             })
           }
         />
