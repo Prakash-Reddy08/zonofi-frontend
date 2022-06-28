@@ -21,7 +21,9 @@ interface CustomerInviteLoadingScreenProps {}
 
 const ANIMATION_DURATION = 2000;
 
-export const CustomerInviteLoadingScreen: React.FC<CustomerInviteLoadingScreenProps> = () => {
+export const CustomerInviteLoadingScreen: React.FC<
+  CustomerInviteLoadingScreenProps
+> = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const params = useParams();
@@ -83,7 +85,6 @@ export const CustomerInviteLoadingScreen: React.FC<CustomerInviteLoadingScreenPr
   };
 
   const checkAuth = () => {
-    console.log(sellerData);
     if (sellerData.isSuccess && sellerData.data) {
       if (isAuthenticated) {
         navigateToVendorScreen();
@@ -115,7 +116,7 @@ export const CustomerInviteLoadingScreen: React.FC<CustomerInviteLoadingScreenPr
       }}
     >
       <FadeInView duration={ANIMATION_DURATION}>
-        <ZonoLogo align='column' />
+        <ZonoLogo align="column" />
       </FadeInView>
       {sellerData.isLoading && (
         <ActivityIndicator animating={true} color={colors.zonoWhite.color} />

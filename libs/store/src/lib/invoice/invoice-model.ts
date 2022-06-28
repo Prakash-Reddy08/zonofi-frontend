@@ -16,7 +16,7 @@ export enum InvoiceStatus {
   due = 'due',
   unpaid = 'unpaid',
   paid = 'paid',
-  new = 'new',
+  new = 'new'
 }
 
 export enum InvoiceStatusCode {
@@ -25,7 +25,7 @@ export enum InvoiceStatusCode {
   unpaid = 'UD',
   paid = 'PD',
   new = 'N',
-  partiallyPaid = 'PP',
+  partiallyPaid = 'PP'
 }
 
 export interface BusinessDetails {
@@ -57,7 +57,7 @@ export interface IsoCode {
 export interface PaymentDetails {
   amountToPay: number;
   canPay?: boolean;
-  selectedUPIOption?: SelectedUPIApp
+  selectedUPIOption?: SelectedUPIApp;
 }
 
 export interface workspaceDetails {
@@ -212,4 +212,24 @@ export interface SellerWorksapce {
   id: string;
   spaceName: string;
 }
+
+export interface FCUserInvoiceDetailsResponse {
+  paid: number;
+  unpaid: number;
+  overdue: number;
+  total: number;
+  invoiceCount: number;
+  customerCount: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface FCUserInvoiceDetailsRequestParams {
+  workspaceId: string;
+  teamMemberId: string;
+  customerGroupId?: string;
+  startDate: string;
+  endDate: string;
+}
+
 export type InvoiceRootState = ReturnType<typeof store.getState>;
