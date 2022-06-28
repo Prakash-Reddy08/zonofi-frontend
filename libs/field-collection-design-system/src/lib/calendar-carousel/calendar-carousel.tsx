@@ -28,13 +28,7 @@ export const CalendarCarousel: React.FC<CalendarCarouselProps> = ({
 
   const currentIndex = carouselRef.current?.getCurrentIndex();
 
-  React.useEffect(() => {
-    const focusedIndex = days.findIndex((val) => val.date === focusDay);
-    carouselRef.current?.scrollTo({
-      index: focusedIndex,
-      animated: true,
-    });
-  }, [carouselRef]);
+  const focusedIndex = days.findIndex((val) => val.date === focusDay);
 
   const onSnapToItem = (index: number) => {
     const day = days[index];
@@ -49,6 +43,7 @@ export const CalendarCarousel: React.FC<CalendarCarouselProps> = ({
       width={PAGE_WIDTH / count}
       height={height}
       data={days}
+      defaultIndex={focusedIndex}
       onSnapToItem={onSnapToItem}
       renderItem={({ item, index, animationValue }) => {
         return (
