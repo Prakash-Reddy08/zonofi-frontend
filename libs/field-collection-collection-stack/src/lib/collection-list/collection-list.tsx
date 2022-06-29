@@ -1,5 +1,6 @@
-import { LoadingSpinner } from '@zonofi/design-system';
-import { useAppSelector } from '@zonofi/helpers';
+import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
+import { colors } from '@zonofi/field-collection-design-system';
+import { Strings, useAppSelector } from '@zonofi/helpers';
 import {
   getSelectedCustomerGroup,
   getTeamMember,
@@ -8,7 +9,7 @@ import {
 } from '@zonofi/store';
 import _ from 'lodash';
 import React from 'react';
-import { FlatList, Text } from 'react-native';
+import { FlatList, StyleSheet, Text } from 'react-native';
 import { ItemCollectionList } from '../item-collection-list/item-collection-list';
 
 export interface CollectionListProps {}
@@ -56,6 +57,14 @@ export const CollectionList: React.FC<CollectionListProps> = () => {
       }
     />
   ) : (
-    <Text></Text>
+    <Text style={styles.text}>{Strings.NO_ROUTES}</Text>
   );
 };
+
+const styles = StyleSheet.create({
+  text: {
+    ...fontConfig.default.circularStdBold,
+    fontSize: 24,
+    color: colors.white.color,
+  },
+});
