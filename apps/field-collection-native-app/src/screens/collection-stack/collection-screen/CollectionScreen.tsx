@@ -5,7 +5,11 @@ import {
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
-import { Strings, useAppSelector } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import { fontConfig } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
@@ -16,7 +20,7 @@ import { getSelectedCustomerGroup } from '@zonofi/store';
 
 export const CollectionScreen: React.FC<
   CollectionStackNavProps<'CollectionScreen'>
-> = () => {
+> = ({ navigation }) => {
   const customerGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
@@ -29,7 +33,11 @@ export const CollectionScreen: React.FC<
           customerGroup.customerGroupName
         )}
       </Text>
-      <CollectionList />
+      <CollectionList
+        onPress={() => {
+          navigation.navigate(FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN);
+        }}
+      />
     </GradientView>
   );
 };

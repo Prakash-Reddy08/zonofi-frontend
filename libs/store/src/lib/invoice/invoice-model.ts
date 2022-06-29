@@ -398,4 +398,9 @@ export interface DueInvoice {
   linkedWorkspacesId: string;
 }
 
+export interface UnpaidInvoiceItem {
+  docNumber: string;
+  invoiceAmount: number;
+}
+
 export type InvoiceRootState = ReturnType<typeof store.getState>;

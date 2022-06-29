@@ -8,6 +8,8 @@ import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ToastComponent } from '@zonofi/design-system';
+import { LogBox } from 'react-native';
+import { Strings } from '@zonofi/helpers';
 
 const theme = {
   ...DefaultTheme,
@@ -18,19 +20,20 @@ const theme = {
 };
 
 const App = () => {
+  LogBox.ignoreLogs([Strings.LOG_BOX_LINEAR_GRADIENT_WARN]);
   return (
     <Provider store={store}>
-        <PersistGate loading={null} persistor={persistor}>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <BottomSheetModalProvider>
-              <ThemeProvider theme={theme}>
-                <RootNavigator />
-              </ThemeProvider>
-            </BottomSheetModalProvider>
-          </GestureHandlerRootView>
-        </PersistGate>
-        <ToastComponent/>
-      </Provider>
+      <PersistGate loading={null} persistor={persistor}>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <BottomSheetModalProvider>
+            <ThemeProvider theme={theme}>
+              <RootNavigator />
+            </ThemeProvider>
+          </BottomSheetModalProvider>
+        </GestureHandlerRootView>
+      </PersistGate>
+      <ToastComponent />
+    </Provider>
   );
 };
 

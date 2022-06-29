@@ -16,7 +16,7 @@ export const DayBookScreen: React.FC<
           dispatch(fieldCollectionLogOut());
         }}
       >
-        <Text style={{ color: 'BLACK' }}>{Strings.LOG_OUT}</Text>
+        <Text style={{ color: 'black' }}>{Strings.LOG_OUT}</Text>
       </TouchableOpacity>
     </View>
   );

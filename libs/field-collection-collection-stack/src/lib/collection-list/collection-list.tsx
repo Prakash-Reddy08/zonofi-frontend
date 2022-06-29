@@ -4,22 +4,27 @@ import { Strings, useAppSelector } from '@zonofi/helpers';
 import {
   getSelectedCustomerGroup,
   getTeamMember,
+  selectCustomerInfo,
   store,
   useLazyGetCustomerGroupByIdQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import React from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
+import { useDispatch } from 'react-redux';
 import { ItemCollectionList } from '../item-collection-list/item-collection-list';
 
-export interface CollectionListProps {}
+export interface CollectionListProps {
+  onPress: () => void;
+}
 
-export const CollectionList: React.FC<CollectionListProps> = () => {
+export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   const [fetch, response] = useLazyGetCustomerGroupByIdQuery();
   const customerGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
   const teamMember = getTeamMember(store.getState());
+  const dispatch = useDispatch();
 
   React.useEffect(() => {
     if (customerGroup && teamMember) {
@@ -52,6 +57,10 @@ export const CollectionList: React.FC<CollectionListProps> = () => {
             dueDate={item.dueInvoice?.dueDate}
             lastPaidDate={item.lastPayment?.paymentDate}
             name={item.companyName}
+            onPress={() => {
+              dispatch(selectCustomerInfo(item));
+              onPress();
+            }}
           />
         ) : null
       }
