@@ -2,8 +2,13 @@ import React from 'react';
 import { CollectionScreen, InvoiceDetailsScreen } from '../screens';
 import { CollectionStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import { Header } from '@zonofi/field-collection-collection-stack';
+import { getSelectedCustomerGroup } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator<CollectionStackParamList>();
 type CollectionStackProps = {};
@@ -34,21 +39,27 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
         component={CollectionScreen}
         options={{
-          header: ({ navigation }) => (
-            <Header
-              header={Strings.COLLECT}
-              subHeader={MOCK_DATA.sellerAddress}
-              navigation={navigation}
-              iconType={'antdesign'}
-              iconName={'search1'}
-              isChange={true}
-              changeOnPress={() => {
-                if (navigation.canGoBack) {
-                  navigation.goBack();
-                }
-              }}
-            />
-          ),
+          header: ({ navigation }) => {
+            const customerGroup = useAppSelector((state) =>
+              getSelectedCustomerGroup(state)
+            );
+
+            return (
+              <Header
+                header={Strings.COLLECT}
+                subHeader={customerGroup.customerGroupName}
+                navigation={navigation}
+                iconType={'antdesign'}
+                iconName={'search1'}
+                isChange={true}
+                changeOnPress={() => {
+                  if (navigation.canGoBack) {
+                    navigation.goBack();
+                  }
+                }}
+              />
+            );
+          },
         }}
       />
     </Stack.Navigator>

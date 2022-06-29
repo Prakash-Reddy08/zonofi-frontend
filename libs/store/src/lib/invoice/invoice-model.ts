@@ -242,4 +242,89 @@ export interface CustomerRoutesParams {
   inviteId: string;
 }
 
+export interface CustomerGroupParams {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+  customerGroupId: string;
+  includeLastPayment: boolean;
+  includeDueInvoice: boolean;
+}
+
+export interface CustomerGroupResponse {
+  customers?: CustomersEntity[] | null;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface CustomersEntity {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  companyName: string;
+  address: string;
+  city: string;
+  phone: string;
+  email: string;
+  outStandingBalance: number;
+  overdueAmount: number;
+  lastPayment?: LastPayment | null;
+  dueInvoice?: DueInvoice | null;
+}
+export interface LastPayment {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: string | null;
+  proofOfPayment?: null;
+  approvedBy?: null;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: string | null;
+  instrumentDate?: string | null;
+  bankName?: string | null;
+  bankAccountNumber?: string | null;
+  bankReference?: string | null;
+  channel?: null;
+  cardNumber?: null;
+  cardNetwork?: null;
+  cardType?: null;
+  bankCode?: null;
+  upiId?: string | null;
+  narration?: null;
+  source: string;
+  teamMemberId?: string | null;
+}
+export interface DueInvoice {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}
+
 export type InvoiceRootState = ReturnType<typeof store.getState>;

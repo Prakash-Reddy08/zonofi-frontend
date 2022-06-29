@@ -14,7 +14,9 @@ import {
   AggregatedInvoiceDetailsResponse,
   AggregatedInvoiceDetailsRequestParams,
   CustomerRoutesResponse,
-  CustomerRoutesParams
+  CustomerRoutesParams,
+  CustomerGroupResponse,
+  CustomerGroupParams
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -123,8 +125,23 @@ export const invoiceApi = zonoApi.injectEndpoints({
           method: 'GET'
         };
       }
+    }),
+    getCustomerGroupById: builder.query<
+      CustomerGroupResponse,
+      CustomerGroupParams
+    >({
+      query: (params) => {
+        return {
+          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          params: {
+            ...params
+          },
+          method: 'GET'
+        };
+      }
     })
   }),
+
   overrideExisting: true
 });
 
@@ -139,5 +156,7 @@ export const {
   useWorkSpaceDetailsByIdMutation,
   useLazyAggregatedInvoiceDetailsQuery,
   useLazyGetCustomerRoutesQuery,
-  useGetCustomerRoutesQuery
+  useGetCustomerRoutesQuery,
+  useLazyGetCustomerGroupByIdQuery,
+  useGetCustomerGroupByIdQuery
 } = invoiceApi;
