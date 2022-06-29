@@ -46,6 +46,9 @@ export const isUpiAppCheck = (app: SelectedUPIApp | undefined) => {
   }
 };
 
+export const getDefaultOnNull = (value?: string) =>  value ? value : '';
+
+
 export const getBrowserType = () => {
   let isMobileBrowser = false;
   if ('maxTouchPoints' in navigator) {

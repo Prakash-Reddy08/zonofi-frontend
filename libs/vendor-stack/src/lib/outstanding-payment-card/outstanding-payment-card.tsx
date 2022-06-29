@@ -95,7 +95,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       partyAccountDataByBuyerId?.isSuccess &&
       partyAccountDataByBuyerId?.data
     ) {
-      console.warn(partyAccountDataByBuyerId?.data);
       setCanViewVendorData(true);
       if (partyAccountDataByBuyerId?.data?.overDueAmount)
         setCanViewOverDueSection(true);

@@ -97,15 +97,13 @@ export const getFieldAgentOTP = createSelector(
   getFieldCollectionUserAuthState,
   (state) => state.otp
 );
-
-export const getFCTeamInviteId = createSelector(
-  getFieldCollectionUserAuthState,
-  (state) => state.teamInviteID
-);
-
 export const getTeamMember = createSelector(
   getFieldCollectionUserAuthState,
   (state) => state.userData
+);
+export const getTeamMemberID = createSelector(
+  getFieldCollectionUserAuthState,
+  (state) => state.teamInviteID
 );
 
 export const isFieldAgentAuthenticated = createSelector(
@@ -113,7 +111,3 @@ export const isFieldAgentAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-export const getFCSenderWorkspaceId = createSelector(
-  getFieldCollectionUserAuthState,
-  (state) => state.userData?.senderWorkspace.id
-);

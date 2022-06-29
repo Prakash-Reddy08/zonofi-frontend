@@ -1,135 +1,144 @@
 export enum InputErrorType {
-  ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
-  NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
-  VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
-  VALUE_REQUIRED = 'VALUE_REQUIRED'
+  ONLY_DIGITS_ALLOWED = "ONLY_DIGITS_ALLOWED",
+  NO_SPECIAL_CHARACTERS = "NO_SPECIAL_CHARACTERS",
+  VALID_MOBILE_NUMBER = "VALID_MOBILE_NUMBER",
+  VALUE_REQUIRED = "VALUE_REQUIRED",
 }
 
 export enum InputKeyboardType {
-  TEXT = 'default',
-  NUMBER = 'numeric',
-  EMAIL = 'email-address',
-  PHONE = 'phone-pad'
+  TEXT = "default",
+  NUMBER = "numeric",
+  EMAIL = "email-address",
+  PHONE = "phone-pad",
 }
 export enum TxnStatus {
-  CANCELLED = 'CANCELLED',
-  SUCCESS = 'SUCCESS',
-  FAILED = 'FAILED'
+  CANCELLED = "CANCELLED",
+  SUCCESS = "SUCCESS",
+  FAILED = "FAILED",
 }
 export enum PaymentMode {
-  credit_card = 'credit_card',
-  net_banking = 'net_banking',
-  upi = 'upi',
-  wallet = 'wallet'
+  credit_card = "credit_card",
+  net_banking = "net_banking",
+  upi = "upi",
+  wallet = "wallet",
 }
 
 export enum ErrorVariants {
-  DANGER = 'DANGER',
-  SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING'
+  DANGER = "DANGER",
+  SUCCESS = "SUCCESS",
+  WARNING = "WARNING",
 }
 
 export enum PaymentRequestStatusEnum {
-  PENDING = 'P',
-  FAILED = 'F',
-  SUCCESS = 'S',
-  CANCELLED = 'C'
+  PENDING = "P",
+  FAILED = "F",
+  SUCCESS = "S",
+  CANCELLED = "C",
 }
 
 export enum TransactionStatus {
-  CANCELLED = 'CANCELLED',
-  SUCCESS = 'SUCCESS',
-  FAILED = 'FAILED'
+  CANCELLED = "CANCELLED",
+  SUCCESS = "SUCCESS",
+  FAILED = "FAILED",
 }
 
 export enum OtpStatus {
-  INCORRECT_OTP = 'INCORRECT OTP',
-  WARNING_OTP = 'OTP ATTEMPTS',
-  OTP_RESENT = 'OTP RESENT'
+  INCORRECT_OTP = "INCORRECT OTP",
+  WARNING_OTP = "OTP ATTEMPTS",
+  OTP_RESENT = "OTP RESENT",
 }
 export enum RewardEntity {
-  COINS = 'COINS',
-  CASHBACK = 'CASHBACK'
+  COINS = "COINS",
+  CASHBACK = "CASHBACK",
 }
 
 export enum UrlParamKeys {
-  PAYMENT_REQUEST_ID = 'paymentRequestId',
-  PAYMENT_APP = 'app',
-  ORDER_ID = 'order_id'
+  PAYMENT_REQUEST_ID = "paymentRequestId",
+  PAYMENT_APP = "app",
+  ORDER_ID = "order_id",
 }
 
 export enum PaymentMode {
-  UPI = 'UPI',
-  NET_BANKING = 'NB',
-  CARD = 'CC',
-  OTHERS = 'OTHERS'
+  UPI = "UPI",
+  NET_BANKING = "NB",
+  CARD = "CC",
+  OTHERS = "OTHERS",
+  CHEQUE = "CHQ",
+  DEMAND_DRAFT = "DD",
+  BANK_TRANSFER = "BNTR",
+  ONLINE = "ONLINE",
+  CASH = "CASH",
+  WALLET = "WALLET",
+  CREDIT_CARD = "CREDIT_CARD",
+  TRANSFER = "TF",
+  CREDIT_NOTE = "CN",
 }
 
 export enum SelectedUPIApp {
-  GPAY = 'gpay',
-  PHONEPE = 'phonepe',
-  PAYTM = 'paytm',
-  OTHERS = 'others'
+  GPAY = "gpay",
+  PHONEPE = "phonepe",
+  PAYTM = "paytm",
+  OTHERS = "others",
 }
 
 export enum PaymentProvider {
-  CASHFREE = 'CF',
-  CFAUTOCOLLECT = 'CFAUTOCOLLECT'
+  CASHFREE = "CF",
+  CFAUTOCOLLECT = "CFAUTOCOLLECT",
 }
 
 export enum PaymentOptionsRoute {
-  QR = 'qr',
-  TIMER = 'timer'
+  QR = "qr",
+  TIMER = "timer",
 }
 
 export enum BrowserType {
-  MOBILE = 'mobile',
-  DESKTOP = 'desktop'
+  MOBILE = "mobile",
+  DESKTOP = "desktop",
 }
 
 export enum PaymentMedium {
-  CASH = 'Cash',
-  CHEQUE = 'Cheque'
+  CASH = "Cash",
+  CHEQUE = "Cheque",
 }
 
 export enum SummaryCardType {
-  CHECKIN = 'check-in',
-  CASH = 'cash'
+  CHECKIN = "check-in",
+  CASH = "cash",
 }
 
 export enum InvoiceDetailsCardType {
-  NOW = 'now',
-  NEXT = 'next'
+  NOW = "now",
+  NEXT = "next",
 }
 
 export enum FCButtonVariants {
-  PLAIN = 'plain',
-  GRADIENT = 'gradient'
+  PLAIN = "plain",
+  GRADIENT = "gradient",
 }
 
-export enum FCInputFormKeys {
-  AMOUNT = 'amount',
-  CHQNUMBER = 'cheque-number',
-  CHQDAY = 'cheque-day',
-  BANK_BRANCH_NAME = 'bank-branch-name'
+export enum RecordPaymentInputFormKeys {
+  AMOUNT = "amount",
+  CHQNUMBER = "cheque-number",
+  CHQDAY = "cheque-day",
+  BANK_BRANCH_NAME = "bank-branch-name",
 }
 
 export enum ManualTabs {
-  CHQ = 'Cheque',
-  CASH = 'Cash'
+  CHQ = "Cheque",
+  CASH = "Cash",
 }
 
 export enum AppType {
-  ZONOFI = 'zonofi',
-  FIELD_COLLECTION = 'fc'
+  ZONOFI = "zonofi",
+  FIELD_COLLECTION = "fc",
 }
 
 export enum PaymentType {
-  UPI = 'upi',
-  BANK = 'bank'
+  UPI = "upi",
+  BANK = "bank",
 }
 
 export enum PaymentSource {
-  FROM = 'from',
-  TO = 'to'
+  FROM = "from",
+  TO = "to",
 }

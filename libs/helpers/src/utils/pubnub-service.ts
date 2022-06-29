@@ -14,7 +14,6 @@ export function usePubNubService() {
     try {
       const listener = {
         message: (event: any) => {
-          console.warn(event, "pubNubEvent");
           if (event.message.pn_gcm.android.data)
             setRewardNotification(event.message.pn_gcm.android.data);
         },
@@ -29,7 +28,6 @@ export function usePubNubService() {
         pubNub.unsubscribeAll();
       };
     } catch (error) {
-      console.warn(error, "pubNubServiceError");
       return;
     }
   }, []);

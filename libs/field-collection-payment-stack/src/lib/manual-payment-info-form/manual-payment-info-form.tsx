@@ -3,15 +3,26 @@ import {
   fontConfig,
   InputForm,
 } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
+import { Button, colors } from '@zonofi/field-collection-design-system';
 import {
-  FCInputFormKeys,
+  FormValue,
+  getDefaultOnNull,
+  getValueFromKey,
   InputKeyboardType,
   Inputs,
   ManualTabs,
+  PaymentMode,
+  RecordPaymentInputFormKeys,
   Strings,
+  useAppSelector,
+  valueRequired,
 } from '@zonofi/helpers';
-import React from 'react';
+import { getTeamMember, useRecordPaymentMutation } from '@zonofi/store';
+import React, {
+  forwardRef,
+  useEffect,
+  useState,
+} from 'react';
 
 import {
   View,
@@ -35,210 +46,274 @@ import {
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface ManualPaymentInfoFormProps {}
+export interface ManualPaymentInfoFormProps {
+  setIsValid: (valid: boolean) => void;
+  navigateToPaymentSuccessScreen: () => void;
+}
 
-export const ManualPaymentInfoForm: React.FC<
-  ManualPaymentInfoFormProps
-> = () => {
-  const primaryTab = useSharedValue(1);
-  const secondaryTab = useSharedValue(0);
-  const card = useSharedValue(0);
-  const tabs = [ManualTabs.CASH, ManualTabs.CHQ];
+export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwardRef(
+  ({ setIsValid, navigateToPaymentSuccessScreen}, ref) => {
+    const primaryTab = useSharedValue(1);
+    const secondaryTab = useSharedValue(0);
+    const card = useSharedValue(0);
+    const tabs = [ManualTabs.CASH, ManualTabs.CHQ];
+    const [post, response] = useRecordPaymentMutation();
+    const [mode, setMode] = useState(ManualTabs.CASH);
 
-  const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
-  const AnimatedView = Animated.createAnimatedComponent(View);
-  const sliderRef = React.useRef(null);
-  const H1 = hp(47);
-  const H2 = hp(77);
+    const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+    const AnimatedView = Animated.createAnimatedComponent(View);
+    const sliderRef = React.useRef(null);
+    const H1 = hp(47);
+    const H2 = hp(77);
+    const teamMember = useAppSelector(getTeamMember);
 
-  const increaseHeight = () => {
-    card.value = withTiming(1, {
-      duration: 500,
-      easing: Easing.linear,
-    });
-  };
-
-  const decreaseHeight = () => {
-    card.value = withTiming(0, {
-      duration: 500,
-      easing: Easing.linear,
-    });
-  };
-
-  const togglePrimaryTab = () => {
-    primaryTab.value = withTiming(1, {
-      duration: 500,
-      easing: Easing.linear,
-    });
-    secondaryTab.value = withTiming(0, {
-      duration: 500,
-      easing: Easing.linear,
-    });
-  };
-
-  const toggleSecondaryTab = () => {
-    secondaryTab.value = withTiming(1, {
-      duration: 500,
-      easing: Easing.linear,
-    });
-    primaryTab.value = withTiming(0, {
-      duration: 500,
-      easing: Easing.linear,
-    });
-  };
-
-  const primaryTabStyle = useAnimatedStyle(() => {
-    const backgroundColor = interpolateColor(
-      primaryTab.value,
-      [0, 1],
-      ['transparent', colors.zomp.color]
-    );
-    return {
-      backgroundColor,
+    const increaseHeight = () => {
+      card.value = withTiming(1, {
+        duration: 500,
+        easing: Easing.linear,
+      });
     };
-  }, [primaryTab]);
 
-  const secondaryTabStyle = useAnimatedStyle(() => {
-    const backgroundColor = interpolateColor(
-      secondaryTab.value,
-      [0, 1],
-      ['transparent', colors.zomp.color]
-    );
-    return {
-      backgroundColor,
+    const decreaseHeight = () => {
+      card.value = withTiming(0, {
+        duration: 500,
+        easing: Easing.linear,
+      });
     };
-  }, [secondaryTab]);
 
-  const cardStyle = useAnimatedStyle(() => {
-    const height = interpolate(card.value, [0, 1], [H1, H2]);
-    return {
-      height,
+    const togglePrimaryTab = () => {
+      primaryTab.value = withTiming(1, {
+        duration: 500,
+        easing: Easing.linear,
+      });
+      secondaryTab.value = withTiming(0, {
+        duration: 500,
+        easing: Easing.linear,
+      });
     };
-  }, [card]);
 
-  const onNextClick = (index: number) => {
-    sliderRef?.current.scrollTo({
-      x: wp(100) * index,
-      y: 0,
-      animated: true,
-    });
-  };
+    const toggleSecondaryTab = () => {
+      secondaryTab.value = withTiming(1, {
+        duration: 500,
+        easing: Easing.linear,
+      });
+      primaryTab.value = withTiming(0, {
+        duration: 500,
+        easing: Easing.linear,
+      });
+    };
 
-  const onMomentumScrollEnd = (nativeEvent: NativeScrollEvent) => {
-    const position = nativeEvent.contentOffset.x;
-    const index = Math.round(position / wp(100));
-    if (index === 0) {
+    const primaryTabStyle = useAnimatedStyle(() => {
+      const backgroundColor = interpolateColor(
+        primaryTab.value,
+        [0, 1],
+        ['transparent', colors.zomp.color]
+      );
+      return {
+        backgroundColor,
+      };
+    }, [primaryTab]);
+
+    const secondaryTabStyle = useAnimatedStyle(() => {
+      const backgroundColor = interpolateColor(
+        secondaryTab.value,
+        [0, 1],
+        ['transparent', colors.zomp.color]
+      );
+      return {
+        backgroundColor,
+      };
+    }, [secondaryTab]);
+
+    const cardStyle = useAnimatedStyle(() => {
+      const height = interpolate(card.value, [0, 1], [H1, H2]);
+      return {
+        height,
+      };
+    }, [card]);
+
+    const onNextClick = (index: number) => {
+      setTimeout(() => {
+        sliderRef?.current.scrollTo({
+          x: wp(100) * index,
+          y: 0,
+          animated: true,
+        });
+      }, 2);
+    };
+
+    const onMomentumScrollEnd = (nativeEvent: NativeScrollEvent) => {
+      const position = nativeEvent.contentOffset.x;
+      const index = Math.round(position / wp(100));
+      if (index === 0) {
+        togglePrimaryTab();
+        decreaseHeight();
+      } else {
+        toggleSecondaryTab();
+        increaseHeight();
+      }
+    };
+    React.useImperativeHandle(ref, () => ({ handlePayment }));
+
+    const [formValues, setFormValues] = useState<FormValue[]>([]);
+    const [formValid, setFormValid] = useState(false);
+
+    useEffect(() => {
+      if (mode === ManualTabs.CHQ) setIsValid(formValid);
+      else setIsValid(true);
+    }, [formValid, mode]);
+
+    const handlePayment = () => {
+      console.log('clicked');
+      navigateToPaymentSuccessScreen();
+      post({
+        sellerWorkspaceId: '',
+        inviteId: '',
+        paymentDate: '',
+        paymentMode: ManualTabs.CASH ? PaymentMode.CASH : PaymentMode.CHEQUE,
+        amountPaid: 1,
+        currencyCode: 'INR',
+        instrumentNumber:
+          mode === ManualTabs.CHQ
+            ? getValueFromKey(RecordPaymentInputFormKeys.CHQNUMBER, formValues)
+                ?.value
+            : '',
+        instrumentDate:
+          mode === ManualTabs.CHQ
+            ? getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
+                ?.value
+            : '',
+        bankName:
+          mode === ManualTabs.CHQ
+            ? getValueFromKey(
+                RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
+                formValues
+              )?.value
+            : '',
+        invoice: [
+          {
+            docNumber: '',
+          },
+        ],
+        automatedInvoiceClearance: false,
+        teamMemberId: getDefaultOnNull(teamMember?.teamInviteId),
+      });
+    };
+
+    const InputFormValues: Inputs[] = [
+      {
+        key: RecordPaymentInputFormKeys.CHQNUMBER,
+        label: Strings.CHEQUE_NUMBER,
+        initialValue: '',
+        validationRules: [valueRequired],
+        backgroundColor: colors.chineseBlack.color,
+      },
+      {
+        key: RecordPaymentInputFormKeys.CHQDAY,
+        label: Strings.CHEQUE_DATE,
+        initialValue: '',
+        validationRules: [valueRequired],
+        backgroundColor: colors.chineseBlack.color,
+      },
+      {
+        key: RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
+        label: Strings.BANK_BRANCH_NAME,
+        initialValue: '',
+        validationRules: [valueRequired],
+        backgroundColor: colors.chineseBlack.color,
+      },
+    ];
+
+    const onPrimaryTab = () => {
       togglePrimaryTab();
+      onNextClick(0);
       decreaseHeight();
-    } else {
+      setMode(ManualTabs.CASH);
+    };
+
+    const onSecondaryTab = () => {
       toggleSecondaryTab();
+      onNextClick(1);
       increaseHeight();
-    }
-  };
+      setMode(ManualTabs.CHQ);
+    };
 
-  const InputFormValues: Inputs[] = [
-    {
-      key: FCInputFormKeys.CHQNUMBER,
-      label: Strings.CHEQUE_NUMBER,
-      initialValue: '',
-      validationRules: [],
-      backgroundColor: colors.chineseBlack.color,
-    },
-    {
-      key: FCInputFormKeys.CHQDAY,
-      label: Strings.CHEQUE_DATE,
-      initialValue: '',
-      validationRules: [],
-      backgroundColor: colors.chineseBlack.color,
-    },
-    {
-      key: FCInputFormKeys.BANK_BRANCH_NAME,
-      label: Strings.BANK_BRANCH_NAME,
-      initialValue: '',
-      validationRules: [],
-      backgroundColor: colors.chineseBlack.color,
-    },
-  ];
-
-  const onPrimaryTab = () => {
-    togglePrimaryTab();
-    onNextClick(0);
-    decreaseHeight();
-  };
-
-  const onSecondaryTab = () => {
-    toggleSecondaryTab();
-    onNextClick(1);
-    increaseHeight();
-  };
-
-  return (
-    <AnimatedView style={[styles.card, cardStyle]}>
-      <Text style={styles.cardHeader}>{Strings.SELECT_CASH_OR_CHQ}</Text>
-      <View style={styles.tabsContainer}>
-        <AnimatedPressable
-          style={[styles.primaryTab, primaryTabStyle]}
-          onPress={onPrimaryTab}
+    return (
+      <AnimatedView style={[styles.card, cardStyle]}>
+        <Text style={styles.cardHeader}>{Strings.SELECT_CASH_OR_CHQ}</Text>
+        <View style={styles.tabsContainer}>
+          <AnimatedPressable
+            style={[styles.primaryTab, primaryTabStyle]}
+            onPress={onPrimaryTab}
+          >
+            <Text style={styles.tabText}>{Strings.CASH_PAMNT}</Text>
+          </AnimatedPressable>
+          <AnimatedPressable
+            style={[styles.secondaryTab, secondaryTabStyle]}
+            onPress={onSecondaryTab}
+          >
+            <Text style={styles.tabText}>{Strings.CHQ}</Text>
+          </AnimatedPressable>
+        </View>
+        <ScrollView
+          horizontal
+          ref={sliderRef}
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={wp(100) - wp(2)}
+          onMomentumScrollEnd={({ nativeEvent }) => {
+            onMomentumScrollEnd(nativeEvent);
+          }}
         >
-          <Text style={styles.tabText}>{Strings.CASH_PAMNT}</Text>
-        </AnimatedPressable>
-        <AnimatedPressable
-          style={[styles.secondaryTab, secondaryTabStyle]}
-          onPress={onSecondaryTab}
-        >
-          <Text style={styles.tabText}>{Strings.CHQ}</Text>
-        </AnimatedPressable>
-      </View>
-      <ScrollView
-        horizontal
-        ref={sliderRef}
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={wp(100) - wp(2)}
-        onMomentumScrollEnd={({ nativeEvent }) => {
-          onMomentumScrollEnd(nativeEvent);
-        }}
-      >
-        {tabs.map((value) => {
-          return (
-            <View key={value} style={styles.form}>
-              <FloatingLabelInput
-                mode="flat"
-                label={Strings.AMOUNT}
-                prefixText={Strings.RUPEE_SIGN}
-                disabled={true}
-                initialValue={'5,000'}
-                outlineColor={colors.chineseBlack.color}
-                validationRules={[]}
-                keyboardType={InputKeyboardType.PHONE}
-                backgroundColor={colors.chineseBlack.color}
-              />
-
-              {value === ManualTabs.CHQ && (
-                <InputForm
-                  inputs={InputFormValues}
-                  onValuesChanged={(values) => {}}
+          {tabs.map((value) => {
+            return (
+              <View key={value} style={styles.form}>
+                <FloatingLabelInput
+                  mode='flat'
+                  label={Strings.AMOUNT}
+                  prefixText={Strings.RUPEE_SIGN}
+                  disabled={true}
+                  initialValue={'5,000'}
+                  outlineColor={colors.chineseBlack.color}
+                  validationRules={[valueRequired]}
+                  keyboardType={InputKeyboardType.PHONE}
+                  backgroundColor={colors.chineseBlack.color}
                 />
-              )}
 
-              <FloatingLabelInput
-                mode="flat"
-                label={Strings.NOTE}
-                placeholder={''}
-                initialValue={''}
-                outlineColor={colors.chineseBlack.color}
-                validationRules={[]}
-                keyboardType={InputKeyboardType.TEXT}
-                backgroundColor={colors.chineseBlack.color}
-                height={hp(20)}
-                multiline={true}
-              />
-            </View>
-          );
-        })}
-      </ScrollView>
-    </AnimatedView>
-  );
-};
+                {value === ManualTabs.CHQ && (
+                  <InputForm
+                    inputs={InputFormValues}
+                    onValuesChanged={(values) => {}}
+                    // onValuesChanged={(values) => {
+                    //   setFormValues(values);
+                    //   setFormValid(
+                    //     values.every((element) => {
+                    //       return element.isValid;
+                    //     })
+                    //   );
+                    // }}
+                  />
+                )}
+
+                <FloatingLabelInput
+                  mode='flat'
+                  label={Strings.NOTE}
+                  placeholder={''}
+                  initialValue={''}
+                  outlineColor={colors.chineseBlack.color}
+                  validationRules={[]}
+                  keyboardType={InputKeyboardType.TEXT}
+                  backgroundColor={colors.chineseBlack.color}
+                  height={hp(20)}
+                  multiline={true}
+                />
+              </View>
+            );
+          })}
+        </ScrollView>
+      </AnimatedView>
+    );
+  }
+);
 
 const styles = StyleSheet.create({
   card: {
@@ -279,4 +354,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   form: { padding: hp(1.5) },
+  button: {
+    paddingVertical: hp(3),
+    borderRadius: 10,
+    marginVertical: hp(2),
+  },
 });
