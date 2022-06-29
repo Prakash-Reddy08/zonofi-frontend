@@ -1,7 +1,8 @@
 import { fontConfig } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
+import { colors, ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerTextRefObject } from '@zonofi/helpers';
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {
   widthPercentageToDP as wp,
@@ -14,6 +15,7 @@ export interface ItemRouteListProps {
   id: string;
   selectedId: string;
   onPress: () => void;
+  isLoading: boolean;
 }
 
 export const ItemRouteList: React.FC<ItemRouteListProps> = ({
@@ -21,10 +23,20 @@ export const ItemRouteList: React.FC<ItemRouteListProps> = ({
   address,
   id,
   onPress,
+  isLoading,
 }) => {
   const isSelected = (id: string) => {
     return id === selectedId;
   };
+
+  const ref = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      ref.current?.show();
+    }, 500);
+  }, [isLoading]);
+
   return (
     <TouchableOpacity style={styles.container} onPress={onPress}>
       <View style={styles.flexRow}>
@@ -41,13 +53,13 @@ export const ItemRouteList: React.FC<ItemRouteListProps> = ({
               }
             />
           </View>
-          <Text
+          <ShimmerText
+            text={address}
+            textStyle={isSelected(id) ? styles.highlightedText : styles.text}
             numberOfLines={1}
             ellipsizeMode="tail"
-            style={isSelected(id) ? styles.highlightedText : styles.text}
-          >
-            {address}
-          </Text>
+            ref={ref}
+          />
         </View>
       </View>
 
