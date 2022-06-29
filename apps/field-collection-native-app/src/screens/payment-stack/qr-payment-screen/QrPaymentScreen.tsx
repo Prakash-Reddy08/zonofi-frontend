@@ -35,7 +35,9 @@ export const QRPaymentScreen: React.FC<
   );
 
   React.useEffect(() => {
-    getPaymentRequest();
+    if (paymentResponse.isSuccess) {
+      getPaymentRequest();
+    }
   }, [paymentResponse]);
 
   return (
