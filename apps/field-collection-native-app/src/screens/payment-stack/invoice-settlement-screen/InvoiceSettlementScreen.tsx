@@ -1,38 +1,20 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  Button,
-  colors,
-  GradientView,
-} from '@zonofi/field-collection-design-system';
+import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { fontConfig } from '@zonofi/design-system';
 import moment from 'moment';
 import _ from 'lodash';
 import {
+  PaymentCollectionButton,
   RetailerInfoCard,
   UnpaidInvoiceList,
 } from '@zonofi/field-collection-payment-stack';
-import {
-  ErrorVariants,
-  FIELD_COLLECTION_ROUTES,
-  PaymentMode,
-  PaymentProvider,
-  Strings,
-} from '@zonofi/helpers';
-import {
-  getCustomerInvite,
-  store,
-  useCreatePaymentWithOutTokenMutation,
-  getPaymentDetails,
-  addQRImage,
-  showToast,
-} from '@zonofi/store';
-import { useSelector, useDispatch } from 'react-redux';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
@@ -90,68 +72,11 @@ export const InvoiceSettlementScreen: React.FC<
     ['desc']
   );
 
-  const customerInviteData = getCustomerInvite(store.getState());
-  const [appPaymentState, setAppPaymentState] = useState({
-    appId: '',
-    mode: '',
-    orderId: '',
-    paymentMode: '',
-  });
-  const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
-    useCreatePaymentWithOutTokenMutation();
-  const paymentData = useSelector((state) =>
-    getPaymentDetails(store.getState())
-  );
-  const dispatch = useDispatch();
-  const onCollectPayment = () => {
-    setAppPaymentState((appPaymentState) => ({
-      ...appPaymentState,
-      mode: PaymentMode.UPI,
-    }));
-    if (customerInviteData && customerInviteData.seller) {
-      createPaymentWithoutToken({
-        CreatePaymentRequest: {
-          sellerWorkspaceId: '22e26c32-f77a-4f33-b3f9-d3732dc91c2e',
-          inviteId: 'db5d5876-68a8-467d-a051-d4c0d4ea164e',
-          amountPaid: 100,
-          // sellerWorkspaceId: customerInviteData?.seller?.workspaceId,
-          // inviteId: customerInviteData?.inviteId,
-          // amountPaid: paymentData?.amountToPay,
-          currencyCode: 'INR',
-          generateQr: true,
-          paymentProvider: PaymentProvider.CFAUTOCOLLECT,
-          docNumberToClear: ['CF_AUTO_01', 'CF_AUTO_02'],
-        },
-      });
-    }
+  const navigateToQRPaymentScreen = (paymentRequestId: string) => {
+    navigation.navigate(FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN, {
+      paymentRequestId: paymentRequestId,
+    });
   };
-
-  React.useEffect(() => {
-    if (
-      createPaymentWithoutTokenResponse.isSuccess &&
-      !_.isUndefined(createPaymentWithoutTokenResponse.data)
-    ) {
-      if (createPaymentWithoutTokenResponse.data.qrImage) {
-        dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
-        navigation.navigate(FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN, {
-          paymentRequestId:
-            createPaymentWithoutTokenResponse.data.paymentRequestId,
-        });
-      }
-    } else if (
-      createPaymentWithoutTokenResponse.isError &&
-      createPaymentWithoutTokenResponse?.error
-    )
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: createPaymentWithoutTokenResponse?.error?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.DANGER,
-        })
-      );
-  }, [createPaymentWithoutTokenResponse]);
 
   return (
     <GradientView>
@@ -178,11 +103,7 @@ export const InvoiceSettlementScreen: React.FC<
           {Strings.SELECT_INVOICE_SETTLE}
         </Text>
         <UnpaidInvoiceList enteredAmount={5000} list={sortedList} />
-        <Button
-          variant="gradient"
-          text={Strings.COLLECT_PAYMENT}
-          onPress={onCollectPayment}
-        />
+        <PaymentCollectionButton navigate={navigateToQRPaymentScreen} />
       </View>
     </GradientView>
   );

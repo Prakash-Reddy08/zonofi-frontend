@@ -1,10 +1,10 @@
 import { render } from '@testing-library/react';
 
-import QrCodePayment from './qr-code-payment';
+import QrPayment from './qr-code-payment';
 
-describe('QrCodePayment', () => {
+describe('QrPayment', () => {
   it('should render successfully', () => {
-    const { baseElement } = render(<QrCodePayment />);
+    const { baseElement } = render(<QrPayment />);
     expect(baseElement).toBeTruthy();
   });
 });

@@ -1,33 +1,19 @@
 import { fontConfig, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import {
-  getQRCodeBase64,
-  store,
-  addQRImage,
-  getCustomerInvite,
-  getPaymentDetails,
-  showToast,
-  useCreatePaymentWithOutTokenMutation,
-} from '@zonofi/store';
-import React, { useState } from 'react';
+import { getQRCodeBase64, store } from '@zonofi/store';
+import React from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  ErrorVariants,
-  PaymentMode,
-  PaymentProvider,
-  Strings,
-} from '@zonofi/helpers';
-import { useDispatch, useSelector } from 'react-redux';
+import { Strings } from '@zonofi/helpers';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
-export interface QrCodePaymentProps {}
+export interface QrPaymentProps {}
 
-export const QrCodePayment: React.FC<QrCodePaymentProps> = () => {
+export const QrPayment: React.FC<QrPaymentProps> = () => {
   const svgList = [
     SVGS.GooglePay,
     SVGS.PhonePeLogo,

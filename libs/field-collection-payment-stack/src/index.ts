@@ -1,4 +1,5 @@
-export * from './lib/qr-code-payment/qr-code-payment';
+export * from './lib/payment-collection-button/payment-collection-button';
+export * from './lib/qr-payment/qr-payment';
 export * from './lib/user-account-details/user-account-details';
 export * from './lib/transation-details-card/transaction-details-card';
 export * from './lib/button-stack/button-stack';

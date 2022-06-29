@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import {
   ButtonStack,
   ClearedInvoicesCard,
-  QrCodePayment,
+  QrPayment,
 } from '@zonofi/field-collection-payment-stack';
 import {
   FIELD_COLLECTION_ROUTES,
@@ -37,12 +37,11 @@ export const QRPaymentScreen: React.FC<
   React.useEffect(() => {
     getPaymentRequest();
   }, [paymentResponse]);
-  console.log(paymentResponse);
 
   return (
     <GradientView style={styles.container}>
       <ClearedInvoicesCard />
-      <QrCodePayment />
+      <QrPayment />
       <ButtonStack
         primaryText={Strings.COMPLETED}
         onPressPrimary={() => getPaymentRequest()}
