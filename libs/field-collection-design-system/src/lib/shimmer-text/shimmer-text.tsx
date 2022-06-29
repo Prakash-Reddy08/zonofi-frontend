@@ -45,10 +45,7 @@ export const ShimmerText = forwardRef(
     return (
       <ShimmerPlaceHolder
         width={width}
-        shimmerStyle={[
-          { marginVertical: hp(1.5), borderRadius: 7 },
-          shimmerStyle,
-        ]}
+        shimmerStyle={[styles.shimmer, shimmerStyle]}
         visible={isVisible}
       >
         <Text
@@ -69,4 +66,5 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: colors.white.color,
   },
+  shimmer: { marginVertical: hp(1.5), borderRadius: 7 },
 });
