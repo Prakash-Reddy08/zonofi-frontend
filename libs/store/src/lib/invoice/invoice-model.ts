@@ -2,14 +2,85 @@ import { SelectedUPIApp } from '@zonofi/helpers';
 import { store } from '../root/ReduxStore.store';
 
 export interface PartyAccountBookResponse {
-  outStandingBalance: number;
-  buyerWorkspaceId: string;
-  sellerWorkspaceId: string;
-  overDueAmount: number;
-  statusCode: number;
-  responseStatus: string;
+  customers: Customer[]
+  totalRecords: number
+  startRecord: number
+  endRecord: number
+  statusCode: number
+  responseStatus: string
 }
 
+
+ export interface Customer {
+  sellerWorkspaceId: string
+  inviteId: string
+  buyerWorkspaceId: string
+  companyName: string
+  address: string
+  city: string
+  phone: string
+  email: string
+  outStandingBalance: number
+  overdueAmount: number
+  lastPayment: LastPayment
+  dueInvoice: DueInvoice
+}
+ interface LastPayment {
+  id: string
+  createdDate: string
+  updatedDate: string
+  sellerWorkspaceId: string
+  buyerWorkspaceId: string
+  inviteId: string
+  paymentDate: string
+  amountPaid: number
+  allocatedAmount: number
+  currencyCode: string
+  status: string
+  paymentType: string
+  paymentMode: string
+  paymentProvider?: string
+  proofOfPayment: string
+  approvedBy: string
+  createdBy: string
+  paymentRefCode: string
+  instrumentNumber?: string
+  instrumentDate?: string
+  bankName?: string
+  bankAccountNumber?: string
+  bankReference?: string
+  channel: string
+  cardNumber: string
+  cardNetwork: string
+  cardType: string
+  bankCode: string
+  upiId?: string
+  narration: string
+  source: string
+  teamMemberId?: string
+}
+
+interface DueInvoice {
+  id: string
+  createdDate: string
+  updatedDate: string
+  referenceInvoiceNumber: string
+  supTyp: string
+  invoiceDate: string
+  dueDate: string
+  invoiceAmount: number
+  paidAmount: number
+  irn: string
+  customerName: string
+  docType: string
+  gstin: string
+  docNumber: string
+  status: string
+  invoiceStatus: string
+  workspaceId: string
+  inviteId: string
+  linkedWorkspacesId: string
+}
 export enum InvoiceStatus {
   all = 'all',
   overdue = 'overdue',
@@ -325,6 +396,11 @@ export interface DueInvoice {
   workspaceId: string;
   inviteId: string;
   linkedWorkspacesId: string;
+}
+
+export interface UnpaidInvoiceItem {
+  docNumber: string;
+  invoiceAmount: number;
 }
 
 export type InvoiceRootState = ReturnType<typeof store.getState>;

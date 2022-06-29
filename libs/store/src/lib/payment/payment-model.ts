@@ -15,7 +15,7 @@ export interface Toast {
   canDisplay: boolean;
   responseStatus: string;
 }
-export interface Customer {
+interface Customer {
   name: string;
   phone: string;
   email: string;

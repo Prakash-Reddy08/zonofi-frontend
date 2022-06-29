@@ -24,11 +24,14 @@ import {
   AggregatedInvoiceDetailsResponse,
   getSelectedCustomerGroup,
   getTeamMember,
+  selectCustomerGroup,
   useLazyAggregatedInvoiceDetailsQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
 import { RouteList } from '@zonofi/field-collection-collection-stack';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { useDispatch } from 'react-redux';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -43,6 +46,7 @@ export const HomeScreen: React.FC<
   );
   const bottomSheetRef = React.useRef<BottomSheet>(null);
   const snapPoints = React.useMemo(() => ['1%', '60%'], []);
+  const dispatch = useDispatch();
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
@@ -91,6 +95,15 @@ export const HomeScreen: React.FC<
     }
   };
 
+  const unselectRoute = () => {
+    dispatch(
+      selectCustomerGroup({
+        customerGroupId: '',
+        customerGroupName: '',
+      })
+    );
+  };
+
   return (
     <LinearGradient
       colors={[
@@ -129,7 +142,12 @@ export const HomeScreen: React.FC<
         index={0}
       >
         <View style={styles.bottomSheetContainer}>
-          <Text style={styles.text}>{Strings.ROUTES}</Text>
+          <View style={styles.flexRowEnd}>
+            <Text style={styles.text}>{Strings.ROUTES}</Text>
+            <TouchableOpacity style={styles.unselect} onPress={unselectRoute}>
+              <Text style={styles.changes}>{Strings.UNSELECT_ROUTE}</Text>
+            </TouchableOpacity>
+          </View>
           <RouteList
             onPress={() => {
               bottomSheetRef.current.close();
@@ -197,7 +215,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(5),
   },
   handleIndicator: { backgroundColor: colors.white.color },
-
   bottomSheetBackground: {
     backgroundColor: colors.darkTintedGrey.color,
     borderRadius: 0,
@@ -207,4 +224,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
     color: colors.white.color,
   },
+  changes: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 12,
+    color: colors.mediumAquamarine.color,
+  },
+  unselect: { marginBottom: hp(0.4), marginLeft: wp(1) },
+  flexRowEnd: { flexDirection: 'row', alignItems: 'flex-end' },
 });

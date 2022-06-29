@@ -38,10 +38,10 @@ export const RoundedGradientIcon: React.FC<RoundedGradientIconProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    width: wp(13.4),
-    height: hp(7.5),
+    width: wp(14),
+    height: wp(14),
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 50,
+    borderRadius: wp(14) / 2,
   },
 });
