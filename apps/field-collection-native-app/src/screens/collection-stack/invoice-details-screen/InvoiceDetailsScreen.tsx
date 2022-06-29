@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { CollectionStackNavProps } from '../../../navigation';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   colors,
   Button,
@@ -15,26 +14,47 @@ import {
 import moment from 'moment';
 import BottomSheet from '@gorhom/bottom-sheet';
 import { fontConfig } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
-import { InvoiceDetailsCard } from '@zonofi/field-collection-collection-stack';
+import {
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
+import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
+import { getSelectedCustomerInfo } from '@zonofi/store';
+import _ from 'lodash';
 
 export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
 > = ({ route, navigation }) => {
   const snapPoints = React.useMemo(() => ['16%', '25%'], []);
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
+  const navigateToPaymentScreen = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
+    });
+  };
 
   return (
     <GradientView>
       <View style={styles.infoCardContainer}>
         <IconInfoCard
-          header={'₹12,400'}
+          header={Strings.AMOUNT_RUPPES.replace(
+            'X',
+            customerInfo
+              ? customerInfo.outStandingBalance.toLocaleString()
+              : '0'
+          )}
           subheader={Strings.TOTAL_OUTSTANDING}
           iconName="document-text-outline"
           iconType="ionicon"
           containerStyle={[styles.infoCard, styles.marginR10]}
         />
         <IconInfoCard
-          header={'₹3,200'}
+          header={Strings.AMOUNT_RUPPES.replace(
+            'X',
+            customerInfo ? customerInfo.overdueAmount.toLocaleString() : '0'
+          )}
           headerColor={colors.frenchRaspberry.color}
           subheader={Strings.OVER_DUE}
           iconName="document-text-outline"
@@ -44,27 +64,20 @@ export const InvoiceDetailsScreen: React.FC<
       </View>
       <View style={styles.pastInvoiceContainer}>
         <Text style={styles.lastPaidInvoice}>
-          {Strings.LAST_PAID_INVOICE.replace('X', moment().format('Do MMM'))
-            .replace('Y', '4000')
-            .replace('Z', '112225567')}
+          {Strings.LAST_PAID_INVOICE.replace(
+            'X',
+            moment(customerInfo.lastPayment.paymentDate).format('Do MMM')
+          )
+            .replace('Y', customerInfo.lastPayment.amountPaid.toLocaleString())
+            .replace('Z', customerInfo.dueInvoice.referenceInvoiceNumber)}
         </Text>
         <TouchableOpacity style={styles.viewContainer}>
           <Text style={styles.view}>{Strings.VIEW}</Text>
         </TouchableOpacity>
       </View>
-      <InvoiceDetailsCard
-        dueDays={5}
-        invoiceAmount={'4,000'}
-        invoiceDate={moment().format('Do MMM YY')}
-        invoiceNumber={'112225567'}
-        type="now"
-      />
-      <InvoiceDetailsCard
-        dueDays={5}
-        invoiceAmount={'4,000'}
-        invoiceDate={moment().format('Do MMM YY')}
-        invoiceNumber={'112225567'}
-        type="next"
+      <UnpaidInvoiceCardList
+        customerInfo={customerInfo}
+        navigate={navigateToPaymentScreen}
       />
       <BottomSheet
         snapPoints={snapPoints}

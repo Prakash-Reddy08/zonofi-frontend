@@ -15,6 +15,7 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import {
+  Customer,
   getCustomerInvite,
   store,
   updatePayableAmount,
@@ -44,9 +45,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [canViewOutstandingBalance, setCanViewOutstandingBalance] = useState(
-    false
-  );
+  const [customer, setCustomer] = useState<Customer>();
   const [
     getPartyAccountData,
     partyAccountData,
@@ -81,14 +80,16 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 
   useEffect(() => {
     if (partyAccountData?.isSuccess && partyAccountData.data) {
+      const customerData = partyAccountData?.data.customers?.find(
+        (x) => (x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId)
+      );
+      setCustomer(customerData);
       setCanViewVendorData(true);
-      if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
+      if (customer?.overdueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
-      if (partyAccountData?.data?.outStandingBalance)
-        setCanViewOutstandingBalance(true);
-      else setCanViewOutstandingBalance(false);
+     
     }
-  }, [partyAccountData]);
+  }, [partyAccountData,customer]);
 
   useEffect(() => {
     if (
@@ -99,9 +100,6 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       if (partyAccountDataByBuyerId?.data?.overDueAmount)
         setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
-      if (partyAccountData?.data?.outStandingBalance)
-        setCanViewOutstandingBalance(true);
-      else setCanViewOutstandingBalance(false);
     }
   }, [partyAccountDataByBuyerId]);
 
@@ -167,14 +165,15 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   };
 
   const handleUpdatePaymentAndNavigate = () => {
-    let amountToPay = partyAccountData?.data?.overDueAmount;
+    let amountToPay = customer?.overdueAmount;
     if (
-     !_.isUndefined(amountToPay) && !amountToPay &&
-     !_.isUndefined(partyAccountData?.data?.outStandingBalance) &&
-      partyAccountData?.data?.outStandingBalance 
+      !_.isUndefined(amountToPay) &&
+      !amountToPay &&
+      !_.isUndefined(customer?.outStandingBalance) &&
+      customer?.outStandingBalance
     ) {
-      amountToPay = partyAccountData?.data?.outStandingBalance;
-    } 
+      amountToPay = customer?.outStandingBalance;
+    }
 
     dispatch(
       updatePayableAmount({
@@ -203,9 +202,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
               shimmerStyle={styles.cashShimmerStyle}
             >
               <Text style={styles.outstandingBalanceStyle}>
-                {currencyFormat.format(
-                  Number(partyAccountData?.data?.outStandingBalance)
-                )}
+                {currencyFormat.format(Number(customer?.outStandingBalance))}
               </Text>
             </ShimmerPlaceHolder>
           </View>
@@ -213,7 +210,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
             visible={canViewVendorData}
             shimmerStyle={styles.textlineShimmerStyle}
           >
-            {partyAccountData?.data?.outStandingBalance && (
+            {customer?.outStandingBalance && (
               <Text style={styles.messageStyle}>
                 {`${Strings.HOME_REWARD_MSG.slice(0, 6)} `}
                 <View style={styles.coinAlignmentStyle}>
@@ -224,7 +221,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   />
                 </View>{' '}
                 {`${getZcoins(
-                  partyAccountData?.data?.outStandingBalance
+                  customer?.outStandingBalance
                 )} ${Strings.HOME_REWARD_MSG.slice(7)}`}
               </Text>
             )}
@@ -257,7 +254,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                 >
                   <Text style={styles.outstandingBalanceStyle}>
                     {currencyFormat.format(
-                      Number(partyAccountData?.data?.outStandingBalance)
+                      Number(customer?.outStandingBalance)
                     )}
                   </Text>
                 </ShimmerPlaceHolder>
@@ -267,8 +264,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   visible={canViewVendorData}
                   shimmerStyle={styles.textShimmerStyle}
                 >
-                  {partyAccountData?.data?.outStandingBalance &&
-                  partyAccountData?.data?.outStandingBalance > 0 ? (
+                  {customer?.outStandingBalance &&
+                  customer?.outStandingBalance > 0 ? (
                     <Text style={styles.messageStyle}>
                       {Strings.UNLOCK}{' '}
                       <View style={styles.coinAlignmentStyle}>
@@ -278,9 +275,9 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                           width={16}
                         />
                       </View>{' '}
-                      {`${getZcoins(
-                        partyAccountData?.data?.outStandingBalance
-                      )} ${Strings.COINS}`}
+                      {`${getZcoins(customer?.outStandingBalance)} ${
+                        Strings.COINS
+                      }`}
                     </Text>
                   ) : null}
                 </ShimmerPlaceHolder>
@@ -302,9 +299,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                     shimmerStyle={styles.subOverDueTextShimmerStyle}
                   >
                     <Text style={styles.overDueBalanceStyle}>
-                      {currencyFormat.format(
-                        Number(partyAccountData?.data?.overDueAmount)
-                      )}
+                      {currencyFormat.format(Number(customer?.overdueAmount))}
                     </Text>
                   </ShimmerPlaceHolder>
                 </View>
@@ -314,8 +309,8 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
                   visible={canViewVendorData}
                   shimmerStyle={styles.buttonShimmerStyle}
                 >
-                  {partyAccountData?.data?.outStandingBalance &&
-                    partyAccountData?.data?.outStandingBalance > 0 && (
+                  {customer?.outStandingBalance &&
+                    customer?.outStandingBalance > 0 && (
                       <Button
                         text={Strings.PAY_NOW.toLocaleUpperCase()}
                         variant={ButtonVariants.gradient_filled_action}

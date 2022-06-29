@@ -8,14 +8,13 @@ import {
   useAppSelector,
 } from '@zonofi/helpers';
 import { Header } from '@zonofi/field-collection-collection-stack';
-import { getSelectedCustomerGroup } from '@zonofi/store';
+import {
+  getSelectedCustomerGroup,
+  getSelectedCustomerInfo,
+} from '@zonofi/store';
 
 const Stack = createNativeStackNavigator<CollectionStackParamList>();
 type CollectionStackProps = {};
-const MOCK_DATA = {
-  sellerName: 'Amaresh Interiors',
-  sellerAddress: 'Banjara Hills Road No.11',
-};
 
 export const CollectionStack: React.FC<CollectionStackProps> = () => {
   return (
@@ -24,15 +23,18 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN}
         component={InvoiceDetailsScreen}
         options={{
-          header: ({ navigation }) => (
-            <Header
-              header={MOCK_DATA.sellerName}
-              subHeader={MOCK_DATA.sellerAddress}
-              navigation={navigation}
-              iconType={'entypo'}
-              iconName={'share'}
-            />
-          ),
+          header: ({ navigation }) => {
+            const customerDetails = useAppSelector(getSelectedCustomerInfo);
+            return (
+              <Header
+                header={customerDetails?.companyName}
+                subHeader={customerDetails?.address}
+                navigation={navigation}
+                iconType={'entypo'}
+                iconName={'share'}
+              />
+            );
+          },
         }}
       />
       <Stack.Screen

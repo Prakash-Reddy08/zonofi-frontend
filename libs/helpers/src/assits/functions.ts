@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import Strings from '../constants/strings';
 import { BrowserType, SelectedUPIApp } from '../types/enum';
 import { FormValue } from '../types/interfaces';
@@ -54,13 +55,13 @@ export const getBrowserType = () => {
   if ('maxTouchPoints' in navigator) {
     isMobileBrowser = navigator.maxTouchPoints > 0;
   } else {
-    var mQ = matchMedia('(pointer:coarse)');
+    const mQ = matchMedia('(pointer:coarse)');
     if (mQ && mQ.media === '(pointer:coarse)') {
       isMobileBrowser = !!mQ.matches;
     } else if ('orientation' in window) {
       isMobileBrowser = true;
     } else {
-      var UA = navigator.userAgent;
+      const UA = navigator.userAgent;
       isMobileBrowser =
         /\b(BlackBerry|iPhone|IEMobile)\b/i.test(UA) ||
         /\b(Android|Windows Phone|iPad)\b/i.test(UA);
@@ -71,4 +72,8 @@ export const getBrowserType = () => {
   } else {
     return BrowserType.DESKTOP;
   }
+};
+
+export const areNil = (args: any[]) => {
+  return _.some(args, (val) => _.isNil(val));
 };

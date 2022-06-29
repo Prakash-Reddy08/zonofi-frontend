@@ -15,6 +15,7 @@ import {
   store,
   useGetPatyBookAccountMutation,
   updatePayableAmount,
+  Customer,
 } from '@zonofi/store';
 import React, {
   useCallback,
@@ -42,9 +43,9 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
 
-  const [getPartyAccountData, partyAccountData] =
-    useGetPatyBookAccountMutation();
+  const [getPartyAccountData, partyAccountData] = useGetPatyBookAccountMutation();
   const dispatch = useDispatch();
+  const [customer, setCustomer] = useState<Customer>();
 
   useEffect(() => {
     if (
@@ -60,16 +61,20 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
 
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
+      const customerData = partyAccountData?.data.customers?.find(
+        (x) => (x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId)
+      );
+      setCustomer(customerData);
       setCanViewVendorData(true);
-      if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
+      if (customer?.overdueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
-  }, [partyAccountData]);
+  }, [partyAccountData, customer]);
 
   const getAmountToPay = () => {
-    let amountToPay = partyAccountData?.data?.overDueAmount;
-    if (amountToPay == 0 && partyAccountData?.data?.outStandingBalance) {
-      amountToPay = partyAccountData?.data?.outStandingBalance;
+    let amountToPay = customer?.overdueAmount;
+    if (amountToPay == 0 && customer?.outStandingBalance) {
+      amountToPay = customer?.outStandingBalance;
     }
     if (amountToPay) {
       dispatch(
@@ -111,7 +116,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
               >
                 <Text style={styles.overDueBalanceStyle}>
                   {currencyFormat.format(
-                    Number(partyAccountData?.data?.overDueAmount)
+                    Number(customer?.overdueAmount)
                   )}
                 </Text>
               </ShimmerPlaceHolder>
@@ -124,12 +129,12 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
         >
           <GradientText
             text={currencyFormat.format(
-              Number(partyAccountData?.data?.outStandingBalance)
+              Number(customer?.outStandingBalance)
             )}
             size={35}
           />
         </ShimmerPlaceHolder>
-        {partyAccountData?.data?.outStandingBalance ? (
+        {customer?.outStandingBalance ? (
           <ShimmerPlaceHolder
             visible={canViewVendorData}
             shimmerStyle={styles.textShimmerStyle}
@@ -138,7 +143,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
               <Text style={styles.messageStyle}>
                 {`${Strings.UNLOCK} `}
                 <SvgAsset SVGComponent={SVGS.ZonoCoin} height={16} width={16} />
-                {` ${getZcoins(partyAccountData?.data?.outStandingBalance)} ${
+                {` ${getZcoins(customer?.outStandingBalance)} ${
                   Strings.COINS
                 }`}
               </Text>
