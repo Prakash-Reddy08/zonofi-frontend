@@ -4,8 +4,10 @@ import _ from 'lodash';
 import { invoiceApi } from './invoice-api';
 import {
   CustomerRoutesResponse,
+  CustomersEntity,
   InvoiceRootState,
-  PaymentDetails
+  PaymentDetails,
+  UnpaidInvoiceItem
 } from './invoice-model';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';
@@ -13,6 +15,8 @@ export const INVOICE_FEATURE_KEY = 'invoiceData';
 export interface InvoiceState {
   paymentDetails: PaymentDetails;
   customerGroup: CustomerRoutesResponse;
+  customerInfo: CustomersEntity | undefined;
+  unpaidInvoiceItems: UnpaidInvoiceItem[];
 }
 
 export const initialInvoiceState: InvoiceState = {
@@ -24,7 +28,9 @@ export const initialInvoiceState: InvoiceState = {
   customerGroup: {
     customerGroupId: '',
     customerGroupName: ''
-  }
+  },
+  customerInfo: undefined,
+  unpaidInvoiceItems: []
 };
 
 export const invoiceSlice = createSlice({
@@ -39,6 +45,15 @@ export const invoiceSlice = createSlice({
     },
     selectCustomerGroup(state, action: PayloadAction<CustomerRoutesResponse>) {
       state.customerGroup = action.payload;
+    },
+    selectCustomerInfo(state, action: PayloadAction<CustomersEntity>) {
+      state.customerInfo = action.payload;
+    },
+    selectUnpaidInvoiceItems(
+      state,
+      action: PayloadAction<UnpaidInvoiceItem[]>
+    ) {
+      state.unpaidInvoiceItems = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -61,7 +76,9 @@ export const invoiceReducer = invoiceSlice.reducer;
 export const {
   updatePayableAmount,
   updateSelectedUPIApp,
-  selectCustomerGroup
+  selectCustomerGroup,
+  selectCustomerInfo,
+  selectUnpaidInvoiceItems
 } = invoiceSlice.actions;
 
 export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
@@ -75,4 +92,14 @@ export const getPaymentDetails = createSelector(
 export const getSelectedCustomerGroup = createSelector(
   getPaymentState,
   (state) => state.customerGroup
+);
+
+export const getSelectedCustomerInfo = createSelector(
+  getPaymentState,
+  (state) => state.customerInfo
+);
+
+export const getUnpaidInvoiceItemArray = createSelector(
+  getPaymentState,
+  (state) => state.unpaidInvoiceItems
 );

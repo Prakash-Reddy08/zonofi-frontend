@@ -15,6 +15,7 @@ export interface ItemCollectionListProps {
   name: string;
   lastPaidDate: string | undefined;
   dueDate: string | undefined;
+  onPress: () => void;
 }
 
 export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
@@ -22,6 +23,7 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
   name,
   lastPaidDate,
   dueDate,
+  onPress,
 }) => {
   const [show, setShow] = React.useState(false);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
@@ -43,7 +45,7 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
   }, []);
 
   return (
-    <TouchableOpacity style={styles.container}>
+    <TouchableOpacity style={styles.container} onPress={onPress}>
       <View style={styles.section}>
         <View style={styles.left}>
           <ShimmerText

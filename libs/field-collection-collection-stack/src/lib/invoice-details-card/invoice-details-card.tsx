@@ -40,72 +40,74 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
     }
   };
   return (
-    <GradientBorderCard
-      firstColor={colors.redVioletLinearGradient.firstColor}
-      secondColor={colors.redVioletLinearGradient.secondColor}
-      borderRadius={10}
-      borderWidth={isTypeNow() ? 1.5 : 0}
-      innerCardStyle={styles.column}
-      outerCardStyle={{ marginVertical: hp(1) }}
-    >
-      <View style={styles.topContainer}>
-        <View style={styles.row}>
-          <RoundedGradientIcon
-            colors={Object.values(colors.mintTealBlueLinearGradient)}
-            iconDetails={{
-              iconColor: colors.white.color,
-              iconName: 'coins',
-              iconSize: 15,
-              iconType: 'font-awesome5',
-            }}
-          />
-          <View style={styles.amountInfoContainer}>
-            <View
-              style={[
-                {
-                  backgroundColor: isTypeNow()
-                    ? colors.mediumAquamarine.color
-                    : colors.jakarta.color,
-                },
-                styles.tagContainer,
-              ]}
-            >
-              <Text style={styles.tag}>
-                {isTypeNow() ? Strings.BE_PAID_NOW : Strings.NEXT_PAYMENT}
+    <TouchableOpacity disabled={!isTypeNow()} onPress={onPress}>
+      <GradientBorderCard
+        firstColor={colors.redVioletLinearGradient.firstColor}
+        secondColor={colors.redVioletLinearGradient.secondColor}
+        borderRadius={10}
+        borderWidth={isTypeNow() ? 1.5 : 0}
+        innerCardStyle={styles.column}
+        outerCardStyle={{ marginVertical: hp(1) }}
+      >
+        <View style={styles.topContainer}>
+          <View style={styles.row}>
+            <RoundedGradientIcon
+              colors={Object.values(colors.mintTealBlueLinearGradient)}
+              iconDetails={{
+                iconColor: colors.white.color,
+                iconName: 'coins',
+                iconSize: 15,
+                iconType: 'font-awesome5',
+              }}
+            />
+            <View style={styles.amountInfoContainer}>
+              <View
+                style={[
+                  {
+                    backgroundColor: isTypeNow()
+                      ? colors.mediumAquamarine.color
+                      : colors.jakarta.color,
+                  },
+                  styles.tagContainer,
+                ]}
+              >
+                <Text style={styles.tag}>
+                  {isTypeNow() ? Strings.BE_PAID_NOW : Strings.NEXT_PAYMENT}
+                </Text>
+              </View>
+              <Text style={styles.amount}>
+                {Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
               </Text>
             </View>
-            <Text style={styles.amount}>
-              {Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
+          </View>
+          <TouchableOpacity disabled={!isTypeNow()}>
+            <Icon
+              name="arrow-circle-right"
+              type="font-awesome"
+              color={isTypeNow() ? colors.white.color : colors.arsenic.color}
+              size={40}
+            />
+          </TouchableOpacity>
+        </View>
+        <Divider style={styles.divider} />
+        <View style={styles.bottomContainer}>
+          <View style={styles.column}>
+            <Text style={styles.header}>{Strings.INVOICE_DATE}</Text>
+            <Text style={styles.subheader}>{invoiceDate}</Text>
+          </View>
+          <View style={styles.column}>
+            <Text style={styles.header}>{Strings.INVOICE_SHORT_NUMBER}</Text>
+            <Text style={styles.subheader}>{invoiceNumber}</Text>
+          </View>
+          <View style={styles.column}>
+            <Text style={styles.header}>{Strings.OVER_DUE_IN}</Text>
+            <Text style={styles.subheader}>
+              {Strings.DAYS.replace('X', dueDays)}
             </Text>
           </View>
         </View>
-        <TouchableOpacity onPress={onPress} disabled={!isTypeNow()}>
-          <Icon
-            name="arrow-circle-right"
-            type="font-awesome"
-            color={isTypeNow() ? colors.white.color : colors.arsenic.color}
-            size={40}
-          />
-        </TouchableOpacity>
-      </View>
-      <Divider style={styles.divider} />
-      <View style={styles.bottomContainer}>
-        <View style={styles.column}>
-          <Text style={styles.header}>{Strings.INVOICE_DATE}</Text>
-          <Text style={styles.subheader}>{invoiceDate}</Text>
-        </View>
-        <View style={styles.column}>
-          <Text style={styles.header}>{Strings.INVOICE_SHORT_NUMBER}</Text>
-          <Text style={styles.subheader}>{invoiceNumber}</Text>
-        </View>
-        <View style={styles.column}>
-          <Text style={styles.header}>{Strings.OVER_DUE_IN}</Text>
-          <Text style={styles.subheader}>
-            {Strings.DAYS.replace('X', dueDays)}
-          </Text>
-        </View>
-      </View>
-    </GradientBorderCard>
+      </GradientBorderCard>
+    </TouchableOpacity>
   );
 };
 
