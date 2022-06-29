@@ -13,6 +13,7 @@ import {
   amountValidate,
   PaymentRequestStatusEnum,
   ErrorVariants,
+  useAppSelector,
 } from '@zonofi/helpers';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -29,6 +30,7 @@ import {
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
   showToast,
+  Customer,
 } from '@zonofi/store';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -50,14 +52,19 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const MASK_PATTERN = '999999999999999999999';
   const [paymentFormData, setpaymentFormData] = useState<PaymentFormData[]>([]);
   const custInviteData = getCustomerInvite(store.getState());
-  const paymentData = useSelector((state) => getPaymentDetails(store.getState()));
+  const paymentData = useAppSelector((state) =>
+    getPaymentDetails(state)
+  );
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
   const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
 
   const dispatch = useDispatch();
-  const [getPartyAccountData, partyAccountData] =
-    useGetPatyBookAccountMutation();
+  const [
+    getPartyAccountData,
+    partyAccountData,
+  ] = useGetPatyBookAccountMutation();
+
 
   useEffect(() => {
     if (paymentRequestId) {
@@ -68,15 +75,16 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   useEffect(() => {
     if (getPaymentResponse.isSuccess && getPaymentResponse.data) {
       if (
-        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS 
-        
+        getPaymentResponse.data?.status !== PaymentRequestStatusEnum.SUCCESS
       ) {
-       dispatch(showToast({
-        message: Strings.PAYMENT_FAILURE_MESSAGE,
-        type: ErrorVariants.DANGER,
-        canDisplay: true,
-        responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-      }))
+        dispatch(
+          showToast({
+            message: Strings.PAYMENT_FAILURE_MESSAGE,
+            type: ErrorVariants.DANGER,
+            canDisplay: true,
+            responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+          })
+        );
       }
     }
   }, [getPaymentResponse]);
@@ -93,8 +101,10 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
     }
   }, [custInviteData]);
 
-  const [getWorkSpaceData, workSpaceDetails] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [
+    getWorkSpaceData,
+    workSpaceDetails,
+  ] = useLazyGetWorkSpaceDetailsByIdQuery();
 
   useEffect(() => {
     if (custInviteData.seller?.workspaceId) {
@@ -105,7 +115,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   useEffect(() => {
     if (value) {
       const selectedData = paymentFormData.find((x) => x.id == value);
-      selectedData && setSelectedAmount(selectedData.dataValue);
+      selectedData && setSelectedAmount(selectedData?.dataValue);
     }
   }, [value]);
 
@@ -115,37 +125,40 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
         updatePayableAmount({
           amountToPay: Number(selectedAmount),
           canPay: parseFloat(selectedAmount) > 0,
-        }) 
+        })
       );
     }
   }, [selectedAmount]);
 
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
-      const paymentData: PaymentFormData[] =
-        partyAccountData?.data?.overDueAmount === 0
-          ? [
-              {
-                headerText: Strings.TOTAL_DUE,
-                dataValue:
-                  partyAccountData?.data?.outStandingBalance.toString(),
-                id: Math.random().toString(),
-              },
-            ]
-          : [
-              {
-                headerText: Strings.OVERDUE_AMOUNT,
-                dataValue: partyAccountData?.data?.overDueAmount.toString(),
-                id: Math.random().toString(),
-              },
-              {
-                headerText: Strings.TOTAL_DUE,
-                dataValue:
-                  partyAccountData?.data?.outStandingBalance.toString(),
-                id: Math.random().toString(),
-              },
-            ];
-      setpaymentFormData(paymentData);
+      const customerData = partyAccountData?.data.customers?.find(
+        (x) => (x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId)
+      );
+      if (!_.isUndefined(customerData)) {
+        const paymentData: PaymentFormData[] =
+        customerData?.overdueAmount === 0
+            ? [
+                {
+                  headerText: Strings.TOTAL_DUE,
+                  dataValue: customerData?.outStandingBalance?.toString(),
+                  id: Math.random().toString(),
+                },
+              ]
+            : [
+                {
+                  headerText: Strings.OVERDUE_AMOUNT,
+                  dataValue: customerData?.overdueAmount?.toString(),
+                  id: Math.random().toString(),
+                },
+                {
+                  headerText: Strings.TOTAL_DUE,
+                  dataValue: customerData?.outStandingBalance?.toString(),
+                  id: Math.random().toString(),
+                },
+              ];
+        setpaymentFormData(paymentData);
+      }
     }
   }, [partyAccountData]);
 
