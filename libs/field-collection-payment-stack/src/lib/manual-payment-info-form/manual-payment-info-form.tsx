@@ -17,7 +17,9 @@ import {
   useAppSelector,
   valueRequired,
 } from '@zonofi/helpers';
-import { getTeamMember, useRecordPaymentMutation } from '@zonofi/store';
+import { getSelectedCustomerInfo, getTeamMember, getUnpaidInvoiceItemArray, useRecordPaymentMutation } from '@zonofi/store';
+import _ from 'lodash';
+import moment from 'moment';
 import React, {
   forwardRef,
   useEffect,
@@ -47,18 +49,20 @@ import {
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoFormProps {
-  setIsValid: (valid: boolean) => void;
-  navigateToPaymentSuccessScreen: () => void;
+  navigateToPaymentSuccessScreen: (paymentId: string) => void;
 }
 
 export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwardRef(
-  ({ setIsValid, navigateToPaymentSuccessScreen}, ref) => {
+  ({  navigateToPaymentSuccessScreen}, ref) => {
     const primaryTab = useSharedValue(1);
     const secondaryTab = useSharedValue(0);
     const card = useSharedValue(0);
     const tabs = [ManualTabs.CASH, ManualTabs.CHQ];
     const [post, response] = useRecordPaymentMutation();
     const [mode, setMode] = useState(ManualTabs.CASH);
+    const [formValues, setFormValues] = useState<FormValue[]>([]);
+    const [formValid, setFormValid] = useState(false);
+  
 
     const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
     const AnimatedView = Animated.createAnimatedComponent(View);
@@ -66,6 +70,12 @@ export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwa
     const H1 = hp(47);
     const H2 = hp(77);
     const teamMember = useAppSelector(getTeamMember);
+    const selectedCustomerInfo = useAppSelector(getSelectedCustomerInfo);
+
+    const isFormValid = () =>{
+      return formValid;
+    }
+
 
     const increaseHeight = () => {
       card.value = withTiming(1, {
@@ -139,7 +149,7 @@ export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwa
           y: 0,
           animated: true,
         });
-      }, 2);
+      }, 20);
     };
 
     const onMomentumScrollEnd = (nativeEvent: NativeScrollEvent) => {
@@ -153,51 +163,63 @@ export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwa
         increaseHeight();
       }
     };
-    React.useImperativeHandle(ref, () => ({ handlePayment }));
+    React.useImperativeHandle(ref, () => ({ handlePayment, isFormValid }));
 
-    const [formValues, setFormValues] = useState<FormValue[]>([]);
-    const [formValid, setFormValid] = useState(false);
+    const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
+    const totalAmount = !_.isEmpty(clearedInvoices)
+    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
+    : 0;
+
+    //TODO: Change the Logic 
+    useEffect(() => {
+      if (mode === ManualTabs.CHQ) 
+        setIsValid(true);
+      else 
+        setIsValid(true);
+    }, [mode]);
 
     useEffect(() => {
-      if (mode === ManualTabs.CHQ) setIsValid(formValid);
-      else setIsValid(true);
-    }, [formValid, mode]);
+      if(response?.isSuccess && response?.data){
+        navigateToPaymentSuccessScreen('');
+      }
+      //else dispatch
+    },
+    [response])
 
     const handlePayment = () => {
-      console.log('clicked');
-      navigateToPaymentSuccessScreen();
-      post({
-        sellerWorkspaceId: '',
-        inviteId: '',
-        paymentDate: '',
-        paymentMode: ManualTabs.CASH ? PaymentMode.CASH : PaymentMode.CHEQUE,
-        amountPaid: 1,
-        currencyCode: 'INR',
-        instrumentNumber:
-          mode === ManualTabs.CHQ
-            ? getValueFromKey(RecordPaymentInputFormKeys.CHQNUMBER, formValues)
-                ?.value
-            : '',
-        instrumentDate:
-          mode === ManualTabs.CHQ
-            ? getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
-                ?.value
-            : '',
-        bankName:
-          mode === ManualTabs.CHQ
-            ? getValueFromKey(
-                RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
-                formValues
-              )?.value
-            : '',
-        invoice: [
-          {
-            docNumber: '',
-          },
-        ],
-        automatedInvoiceClearance: false,
-        teamMemberId: getDefaultOnNull(teamMember?.teamInviteId),
-      });
+
+
+      if(teamMember?.senderWorkspace?.id && selectedCustomerInfo?.inviteId){
+        post({
+          sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+          inviteId: selectedCustomerInfo?.inviteId,
+          paymentDate: moment().format('YYYY-MM-DD'),
+          paymentMode: ManualTabs.CASH ? PaymentMode.CASH : PaymentMode.CHEQUE,
+          amountPaid: totalAmount,
+          currencyCode: 'INR',
+          instrumentNumber:
+            mode === ManualTabs.CHQ
+              ? getValueFromKey(RecordPaymentInputFormKeys.CHQNUMBER, formValues)
+                  ?.value
+              : '',
+          instrumentDate:
+            mode === ManualTabs.CHQ
+              ? getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
+                  ?.value
+              : '',
+          bankName:
+            mode === ManualTabs.CHQ
+              ? getValueFromKey(
+                  RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
+                  formValues
+                )?.value
+              : '',
+          invoice: clearedInvoices.map((x) => {return { docNumber: x.docNumber}}),
+          automatedInvoiceClearance: false,
+          teamMemberId: getDefaultOnNull(teamMember?.teamInviteId),
+        });
+      }
+     
     };
 
     const InputFormValues: Inputs[] = [
@@ -272,7 +294,7 @@ export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwa
                   label={Strings.AMOUNT}
                   prefixText={Strings.RUPEE_SIGN}
                   disabled={true}
-                  initialValue={'5,000'}
+                  initialValue={totalAmount.toString()}
                   outlineColor={colors.chineseBlack.color}
                   validationRules={[valueRequired]}
                   keyboardType={InputKeyboardType.PHONE}
@@ -282,15 +304,15 @@ export const ManualPaymentInfoForm: React.FC<ManualPaymentInfoFormProps> = forwa
                 {value === ManualTabs.CHQ && (
                   <InputForm
                     inputs={InputFormValues}
-                    onValuesChanged={(values) => {}}
-                    // onValuesChanged={(values) => {
-                    //   setFormValues(values);
-                    //   setFormValid(
-                    //     values.every((element) => {
-                    //       return element.isValid;
-                    //     })
-                    //   );
-                    // }}
+                    // onValuesChanged={(values) => {}}
+                    onValuesChanged={(values) => {
+                      setFormValues(values);
+                      setFormValid(
+                        values.every((element) => {
+                          return element.isValid;
+                        })
+                      );
+                    }}
                   />
                 )}
 

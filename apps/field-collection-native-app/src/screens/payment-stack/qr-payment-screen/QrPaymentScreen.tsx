@@ -10,12 +10,18 @@ import {
   ButtonStack,
   ClearedInvoicesCard,
 } from '@zonofi/field-collection-payment-stack';
-import { Strings } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import { GradientView } from '@zonofi/field-collection-design-system';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
+
+  const navigateToManualPaymenyScreen = () => {
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
+    });
+  };
   const svgList = [
     SVGS.GooglePay,
     SVGS.PhonePeLogo,
@@ -49,7 +55,7 @@ export const QRPaymentScreen: React.FC<
         primaryText={Strings.COMPLETED}
         onPressPrimary={() => {}}
         secondaryText={Strings.COLLECT_CASH_CHEQUE}
-        onPressSecondary={() => {}}
+        onPressSecondary={navigateToManualPaymenyScreen}
       />
     </GradientView>
   );

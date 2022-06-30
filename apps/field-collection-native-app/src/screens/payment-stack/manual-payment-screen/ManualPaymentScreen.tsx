@@ -19,17 +19,20 @@ export const ManualPaymentScreen: React.FC<PaymentStackNavProps<
 >> = ({ navigation }) => {
   const childRef = React.useRef(null);
 
-  const navigateToPaymentSuccessScreen = () => {
+  const navigateToPaymentSuccessScreen = (paymentId: string) => {
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
       screen: FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN,
+      params: {
+        paymentID: paymentId,
+      },
     });
   };
 
   const handleRecordPayment = () => {
     childRef.current.handlePayment();
   };
-  const [isValid, setIsValid] = useState(false);
-  console.log(isValid);
+
+ 
   return (
     <GradientView>
       <ScrollView>
@@ -37,14 +40,16 @@ export const ManualPaymentScreen: React.FC<PaymentStackNavProps<
           <ClearedInvoicesCard />
         </View>
         <ManualPaymentInfoForm
-          navigateToPaymentSuccessScreen={navigateToPaymentSuccessScreen}
-          setIsValid={setIsValid}
+          navigateToPaymentSuccessScreen={(paymentId) => {
+            navigateToPaymentSuccessScreen(paymentId);
+          }}
+        
           ref={childRef}
         />
         <Button
           text={Strings.COLLECT_PAYMENT}
-          variant={isValid ? 'gradient' : 'plain'}
-          disabled={!isValid}
+          variant={childRef.current.isFormValid() ? 'gradient' : 'plain'}
+          disabled={!childRef.current.isFormValid()}
           style={styles.button}
           onPress={handleRecordPayment}
         />

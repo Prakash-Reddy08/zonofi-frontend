@@ -46,7 +46,9 @@ export type PaymentStackParamList = {
   PaymentInputScreen: undefined;
   InvoiceSettlementScreen: undefined;
   QRPaymentScreen: undefined;
-  PaymentSuccessScreen: undefined;
+  PaymentSuccessScreen: {
+    paymentID: string
+  };
   ManualPaymentScreen: undefined;
   CheckInSuccessScreen: undefined;
 };
