@@ -48,7 +48,7 @@ export const QRPaymentScreen: React.FC<
         primaryText={Strings.COMPLETED}
         onPressPrimary={() => getPaymentRequest()}
         secondaryText={Strings.COLLECT_CASH_CHEQUE}
-        onPressSecondary={() => {}}
+        onPressSecondary={navigateToManualPaymenyScreen}
       />
     </GradientView>
   );

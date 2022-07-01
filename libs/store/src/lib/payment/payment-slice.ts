@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import _ from 'lodash';
-import { PaymentRootState, PaymentSlice } from './payment-model';
+import { RootState } from '@zonofi/helpers';
+import { PaymentSlice } from './payment-model';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
@@ -27,7 +27,7 @@ export const paymentReducer = paymentSlice.reducer;
 
 export const { addQRImage } = paymentSlice.actions;
 
-export const getPaymentSliceState = (rootState: PaymentRootState): PaymentState =>
+export const getPaymentSliceState = (rootState: RootState): PaymentState =>
   rootState[PAYMENT_FEATURE_KEY];
 
 export const getQRCodeBase64 = createSelector(
