@@ -19,26 +19,23 @@ export interface PaymentCollectionButtonProps {
 export const PaymentCollectionButton: React.FC<
   PaymentCollectionButtonProps
 > = ({ navigate }) => {
-  const customerInviteData = getCustomerInvite(store.getState());
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
   const dispatch = useDispatch();
 
   const onCollectPayment = () => {
-    if (customerInviteData && customerInviteData.seller) {
-      createPaymentWithoutToken({
-        CreatePaymentRequest: {
-          // Hardcoded currently
-          sellerWorkspaceId: '22e26c32-f77a-4f33-b3f9-d3732dc91c2e',
-          inviteId: 'db5d5876-68a8-467d-a051-d4c0d4ea164e',
-          amountPaid: 100,
-          currencyCode: 'INR',
-          generateQr: true,
-          paymentProvider: PaymentProvider.CFAUTOCOLLECT,
-          docNumberToClear: ['CF_AUTO_01', 'CF_AUTO_02'],
-        },
-      });
-    }
+    // Hardcoded currently
+    createPaymentWithoutToken({
+      CreatePaymentRequest: {
+        sellerWorkspaceId: '22e26c32-f77a-4f33-b3f9-d3732dc91c2e',
+        inviteId: 'db5d5876-68a8-467d-a051-d4c0d4ea164e',
+        amountPaid: 100,
+        currencyCode: 'INR',
+        generateQr: true,
+        paymentProvider: PaymentProvider.CFAUTOCOLLECT,
+        docNumberToClear: ['CF_AUTO_01', 'CF_AUTO_02'],
+      },
+    });
   };
 
   React.useEffect(() => {
