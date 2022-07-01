@@ -4,8 +4,13 @@ import {
   colors,
   GradientBorderCard,
   RoundedGradientIcon,
+  ShimmerText,
 } from '@zonofi/field-collection-design-system';
-import { InvoiceDetailsCardType, Strings } from '@zonofi/helpers';
+import {
+  InvoiceDetailsCardType,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -22,6 +27,7 @@ export interface InvoiceDetailsCardProps {
   invoiceNumber: string;
   dueDays: number;
   onPress?: () => void;
+  isLoading?: boolean;
 }
 
 export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
@@ -31,7 +37,9 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   invoiceNumber,
   dueDays,
   onPress,
+  isLoading = false,
 }) => {
+  const ref = React.useRef<ShimmerTextRefObject>(null);
   const isTypeNow = () => {
     if (type === InvoiceDetailsCardType.NOW) {
       return true;
@@ -39,6 +47,13 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
       return false;
     }
   };
+  React.useEffect(() => {
+    if (!isLoading) {
+      ref.current?.show();
+    } else {
+      ref.current?.hide();
+    }
+  }, [isLoading]);
   return (
     <TouchableOpacity disabled={!isTypeNow()} onPress={onPress}>
       <GradientBorderCard
@@ -75,9 +90,17 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
                   {isTypeNow() ? Strings.BE_PAID_NOW : Strings.NEXT_PAYMENT}
                 </Text>
               </View>
-              <Text style={styles.amount}>
-                {Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
-              </Text>
+              {isTypeNow() ? (
+                <ShimmerText
+                  ref={ref}
+                  text={Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
+                  textStyle={styles.amount}
+                />
+              ) : (
+                <Text style={styles.amount}>
+                  {Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
+                </Text>
+              )}
             </View>
           </View>
           <TouchableOpacity disabled={!isTypeNow()}>

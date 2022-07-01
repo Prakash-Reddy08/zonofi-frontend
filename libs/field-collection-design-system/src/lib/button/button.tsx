@@ -1,5 +1,5 @@
 import { fontConfig } from '@zonofi/design-system';
-import { FCButtonVariants } from '@zonofi/helpers';
+import { FCButtonVariants, ShimmerTextRefObject } from '@zonofi/helpers';
 import _ from 'lodash';
 import React from 'react';
 
@@ -15,6 +15,7 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
+import { ShimmerText } from '../shimmer-text/shimmer-text';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {
@@ -25,6 +26,8 @@ export interface ButtonProps {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  isLoading?: boolean;
+  // isShimmerEffect?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -35,7 +38,19 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   style,
   textStyle,
+  isLoading = false,
+  // isShimmerEffect = false,
 }) => {
+  const refLinearGradient = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    if (isLoading) {
+      refLinearGradient.current?.hide();
+    } else {
+      refLinearGradient.current?.show();
+    }
+  }, [isLoading]);
+
   switch (variant) {
     case FCButtonVariants.GRADIENT:
       return (
@@ -46,7 +61,14 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            {
+              <ShimmerText
+                textStyle={textStyle ? textStyle : styles.text}
+                text={text}
+                shimmerStyle={{ marginVertical: 0 }}
+                ref={refLinearGradient}
+              />
+            }
           </LinearGradient>
         </TouchableOpacity>
       );

@@ -45,9 +45,9 @@ export type CollectionStackNavProps<T extends keyof CollectionStackParamList> =
 export type PaymentStackParamList = {
   PaymentInputScreen: undefined;
   InvoiceSettlementScreen: undefined;
-  QRPaymentScreen: undefined;
+  QRPaymentScreen: { paymentRequestId: string };
   PaymentSuccessScreen: {
-    paymentID: string
+    paymentID: string;
   };
   ManualPaymentScreen: undefined;
   CheckInSuccessScreen: undefined;

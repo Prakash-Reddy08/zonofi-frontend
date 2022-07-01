@@ -18,20 +18,23 @@ import {
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
+  useCreatePayment,
 } from '@zonofi/helpers';
 import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
 import _ from 'lodash';
+import { PaymentCollectionButton } from '@zonofi/field-collection-payment-stack';
 
 export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
 > = ({ route, navigation }) => {
   const snapPoints = React.useMemo(() => ['16%', '25%'], []);
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
-  const navigateToPaymentScreen = () => {
+  const navigateToPaymentScreen = (id: string) => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
       screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
+      params: { paymentRequestId: id },
     });
   };
 
@@ -86,7 +89,8 @@ export const InvoiceDetailsScreen: React.FC<
         index={0}
       >
         <View style={styles.bottomSheetContainer}>
-          <Button text={Strings.COLLECT_PAYMENT} variant="gradient" />
+          {/* <Button text={Strings.COLLECT_PAYMENT} variant="gradient" /> */}
+          <PaymentCollectionButton navigate={() => {}} />
           <Button text={Strings.RECORD_CHECKIN} variant="plain" />
         </View>
       </BottomSheet>

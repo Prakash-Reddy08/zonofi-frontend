@@ -67,6 +67,7 @@ export interface Data {
 
 export interface CreatePaymentRequest {
   sellerWorkspaceId?: string;
+  buyerWorkspaceId?: string;
   inviteId?: string;
   amountPaid: number;
   currencyCode: string;

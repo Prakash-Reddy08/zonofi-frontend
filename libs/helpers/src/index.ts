@@ -18,3 +18,4 @@ export * from './utils/navigation-service';
 export * from './hooks/usePaymentVerificationTimer';
 export * from './hooks/useReduxHooks';
 export * from './hooks/usePaymentVerificationStatus';
+export * from './hooks/useCreatePayment';

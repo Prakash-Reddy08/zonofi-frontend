@@ -34,7 +34,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   headerColor = colors.white.color,
   iconColor = colors.white.color,
   containerStyle,
-  isLoading,
+  isLoading = false,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
 

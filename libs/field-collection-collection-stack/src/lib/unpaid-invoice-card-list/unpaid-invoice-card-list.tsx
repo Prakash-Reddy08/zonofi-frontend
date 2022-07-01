@@ -1,6 +1,6 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { areNil, Strings } from '@zonofi/helpers';
+import { areNil, Strings, useCreatePayment } from '@zonofi/helpers';
 import {
   CustomersEntity,
   selectUnpaidInvoiceItems,
@@ -17,7 +17,7 @@ import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
   customerInfo: CustomersEntity;
-  navigate: () => void;
+  navigate: (paymentRequestId: string) => void;
 }
 
 export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
@@ -31,9 +31,13 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     customerInfo.lastPayment,
     customerInfo.lastPayment?.buyerWorkspaceId,
     customerInfo.sellerWorkspaceId,
+    customerInfo.inviteId,
   ];
 
+  const { onCollectPayment, isLoading } = useCreatePayment(navigate);
+
   React.useEffect(() => {
+    console.log(customerInfo, 'CUST');
     if (!areNil(args)) {
       fetch({
         buyerWorkspaceId: customerInfo?.lastPayment?.buyerWorkspaceId,
@@ -44,8 +48,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   }, [customerInfo]);
 
   const onItemPress = (docNumber: string, invoiceAmount: number) => {
-    dispatch(selectUnpaidInvoiceItems([{ docNumber, invoiceAmount }]));
-    navigate();
+    onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
   };
 
   return response.isLoading ? (
@@ -54,6 +57,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     <View>
       {response?.data?.invoices.slice(0, 2).map((value, index) => (
         <InvoiceDetailsCard
+          key={value.id}
           dueDays={5}
           invoiceAmount={value.invoiceAmount.toLocaleString()}
           invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
@@ -62,6 +66,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
           onPress={() => {
             onItemPress(value.referenceInvoiceNumber, value.invoiceAmount);
           }}
+          isLoading={isLoading}
         />
       ))}
     </View>
