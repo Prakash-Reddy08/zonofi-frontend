@@ -145,6 +145,7 @@
   "CHOOSE_ANOTHER_OPTION": "Choose another payment option",
   "SEL_ROUTES": "Select Routes",
   "COLLECT_PAYMENT": "Collect Payment",
+  "COLLECTING_PAYMENT": "Collecting Payment...",
   "RECORD_CHECKIN": "Record Check in",
   "CASH_COLLECTION": "Cash Collection",
   "CHEQUES_COLLECTION": "Cheques Collection",
@@ -258,5 +259,7 @@
   "SELECTED_ROUTES": "Select Routes",
   "DONE": "Done",
   "CHECKED_IN": "Checked In",
-  "OTP_MAX_LIMIT_MSG": "You have reached the maximum number of OTP attempts. Kindly retry after 20 minutes"
+  "OTP_MAX_LIMIT_MSG": "You have reached the maximum number of OTP attempts. Kindly retry after 20 minutes",
+  "PENDING": "pending",
+  "PAYMENT_PENDING": "Payment is still pending"
 }

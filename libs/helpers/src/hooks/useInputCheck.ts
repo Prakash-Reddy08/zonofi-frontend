@@ -54,7 +54,7 @@ export const useInput = () => {
       }
     } else {
       checkResult = {
-        success: true,
+        success: true
       };
       result.push(checkResult);
     }
@@ -69,6 +69,6 @@ export const useInput = () => {
   };
 
   return {
-    checkValue,
+    checkValue
   };
 };

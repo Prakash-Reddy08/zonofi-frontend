@@ -10,6 +10,7 @@ import {
   emailValidate,
   ErrorVariants,
   FormValue,
+  getDefaultOnNull,
   getValueFromKey,
   gstinValidate,
   InputKeyboardType,
@@ -184,9 +185,6 @@ export const ProfileForm: React.FC<ProfileFormProps> = () => {
     }
   }, [updateUserResponse, updateWorkspaceDetailsResponse]);
 
-  const getDefaultOnNull = (value?: string) => {
-    return value ? value : '';
-  };
 
   const handleUpdate = () => {
     const fullName = getValueFromKey(InputFormKeys.FULL_NAME, formValues)

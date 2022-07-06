@@ -15,6 +15,7 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface ShimmerTextProps {
   textStyle?: StyleProp<TextStyle>;
+  shimmerColors?: string[];
   text: string;
   width?: number;
   ellipsizeMode?: 'head' | 'tail' | 'middle' | 'clip' | undefined;
@@ -31,6 +32,7 @@ export const ShimmerText = forwardRef(
       ellipsizeMode,
       numberOfLines,
       shimmerStyle,
+      shimmerColors,
     } = props;
     const [isVisible, setIsVisible] = React.useState(false);
 
@@ -47,6 +49,7 @@ export const ShimmerText = forwardRef(
         width={width}
         shimmerStyle={[styles.shimmer, shimmerStyle]}
         visible={isVisible}
+        shimmerColors={shimmerColors}
       >
         <Text
           ellipsizeMode={ellipsizeMode}

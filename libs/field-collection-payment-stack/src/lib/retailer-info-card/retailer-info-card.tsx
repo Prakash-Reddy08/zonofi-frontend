@@ -3,6 +3,7 @@ import {
   colors,
   GradientBorderCard,
 } from '@zonofi/field-collection-design-system';
+import _ from 'lodash';
 import React from 'react';
 
 import { View, Text, StyleSheet } from 'react-native';
@@ -14,9 +15,9 @@ import {
 
 /* eslint-disable-next-line */
 export interface RetailerInfoCardProps {
-  retailerName: string;
-  retailerAdd: string;
-  mobileNumber: string;
+  retailerName: string | undefined;
+  retailerAdd: string | undefined;
+  mobileNumber: string | undefined;
 }
 
 export const RetailerInfoCard: React.FC<RetailerInfoCardProps> = ({
@@ -33,31 +34,40 @@ export const RetailerInfoCard: React.FC<RetailerInfoCardProps> = ({
       innerCardStyle={styles.innerCard}
       outerCardStyle={styles.outerCard}
     >
-      <Text style={styles.sellerName}>{retailerName}</Text>
+      <Text style={styles.sellerName}>
+        {_.startCase(_.camelCase(retailerName))}
+      </Text>
 
-      <View style={[styles.rowAlignCenter, styles.marginV2]}>
-        <View style={styles.icon}>
-          <Icon
-            name="location"
-            type="evilicon"
-            color={colors.white.color}
-            size={12}
-          />
+      {!!retailerAdd && (
+        <View style={[styles.rowAlignCenter, styles.marginV2]}>
+          <View style={styles.icon}>
+            <Icon
+              name="location"
+              type="evilicon"
+              color={colors.white.color}
+              size={12}
+            />
+          </View>
+          <Text style={styles.lightText}>{retailerAdd}</Text>
         </View>
-        <Text style={styles.lightText}>{retailerAdd}</Text>
-      </View>
+      )}
 
-      <View style={styles.rowAlignCenter}>
-        <View style={styles.icon}>
-          <Icon
-            name="phone"
-            type="feather"
-            color={colors.white.color}
-            size={12}
-          />
+      {!!mobileNumber && (
+        <View style={styles.rowAlignCenter}>
+          <View style={styles.icon}>
+            <Icon
+              name="phone"
+              type="feather"
+              color={colors.white.color}
+              size={12}
+            />
+          </View>
+          <Text style={styles.lightText}>{`+91 ${mobileNumber?.replace(
+            '091',
+            ''
+          )}`}</Text>
         </View>
-        <Text style={styles.lightText}>{`+91 ${mobileNumber}`}</Text>
-      </View>
+      )}
     </GradientBorderCard>
   );
 };

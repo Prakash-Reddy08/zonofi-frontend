@@ -52,8 +52,8 @@ export const HomeScreen: React.FC<
     if (teamMember.teamInviteId) {
       getInvoiceDetails({
         teamMemberId: teamMember.teamInviteId,
-        endDate: selectedDate,
-        startDate: selectedDate,
+        endDate: `${selectedDate} 23:59:59`,
+        startDate: `${selectedDate} 00:00:00`,
         workspaceId: teamMember.senderWorkspace.id,
         customerGroupId: customerGroup
           ? customerGroup.customerGroupId
@@ -149,6 +149,7 @@ export const HomeScreen: React.FC<
             </TouchableOpacity>
           </View>
           <RouteList
+            isBottomSheet={true}
             onPress={() => {
               bottomSheetRef.current.close();
             }}

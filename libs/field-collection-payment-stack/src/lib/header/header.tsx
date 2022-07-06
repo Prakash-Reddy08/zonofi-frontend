@@ -1,6 +1,7 @@
 import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/helpers';
+import _ from 'lodash';
 import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -18,6 +19,8 @@ export interface HeaderProps {
   iconType?: IconType;
   isChange?: boolean;
   isHeader?: boolean;
+  header?: string;
+  subHeader?: string;
   changeOnPress?: () => void;
   onPress?: () => void;
   isIcon?: boolean;
@@ -28,26 +31,34 @@ export const Header: React.FC<HeaderProps> = ({
   isChange = false,
   isIcon = true,
   isHeader = true,
+  header,
+  subHeader,
   iconName,
   iconType,
   onPress,
 }) => {
-  const MOCK_DATA = {
-    sellerName: 'Amaresh Interiors',
-    sellerAddress: 'Banjara Hills Road No.11',
-  };
   return (
     <View style={styles.container}>
       <View style={styles.left}>
         <BackButton marginRight={wp(2)} />
         {isHeader && (
           <View>
-            <Text style={styles.sellerName}>{MOCK_DATA.sellerName}</Text>
-            <View style={styles.flexRow}>
-              <Text style={styles.sellerAddress}>
-                {MOCK_DATA.sellerAddress}
+            {!_.isUndefined(header) && (
+              <Text
+                style={styles.header}
+                ellipsizeMode={'tail'}
+                numberOfLines={1}
+              >
+                {_.startCase(_.camelCase(header))}
               </Text>
-            </View>
+            )}
+            {!_.isUndefined(subHeader) && (
+              <View style={styles.flexRow}>
+                <Text style={styles.subHeader}>
+                  {_.startCase(_.camelCase(subHeader))}
+                </Text>
+              </View>
+            )}
           </View>
         )}
       </View>
@@ -78,12 +89,12 @@ const styles = StyleSheet.create({
   },
   flexRow: { flexDirection: 'row' },
   left: { flexDirection: 'row', alignItems: 'center' },
-  sellerName: {
+  header: {
     ...fontConfig.default.circularStdBold,
     fontSize: 24,
     color: colors.white.color,
   },
-  sellerAddress: {
+  subHeader: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 12,
     color: colors.white.color,

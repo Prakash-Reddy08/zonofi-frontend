@@ -2,8 +2,16 @@ import { SVGS, fontConfig } from '@zonofi/design-system';
 import {
   colors,
   RoundedGradientIcon,
+  ShimmerText,
 } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import {
+  PaymentMode,
+  ShimmerTextRefObject,
+  Strings,
+  useGetTransactionDetails,
+} from '@zonofi/helpers';
+import { getSelectedCustomerInfo, store } from '@zonofi/store';
+import _ from 'lodash';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -14,42 +22,94 @@ import {
 import UserAccountDetails from '../user-account-details/user-account-details';
 
 /* eslint-disable-next-line */
-export interface TransactionDetailsCardProps {}
+export interface TransactionDetailsCardProps {
+  paymentRequestId: string;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const TransactionDetailsCard: React.FC<
-  TransactionDetailsCardProps
-> = () => {
-  const MOCK_PAYMENT_DATA = {
-    from: 'Amaresh Interiors, Banjara Hills',
-    upi: 'amaresh223456@oksb',
-    to: 'Maxima Electricals',
-    account: '18899000304567',
-    micr: 'SBI10004567',
-    transactionId: '12345678907865478',
-    paymentId: 'BHGTY99088',
-  };
+export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
+  paymentRequestId,
+}) => {
+  const customerInfo = getSelectedCustomerInfo(store.getState());
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+
+  const {
+    isBuyerLoading,
+    isPaymentLoading,
+    isSellerLoading,
+    getBuyerDataAPI,
+    getSellerDataAPI,
+    getPaymentDetails,
+    getSellerBankAccount,
+    getTransactionDetailsAPI,
+  } = useGetTransactionDetails(() => {});
+
+  React.useEffect(() => {
+    if (customerInfo) {
+      getBuyerDataAPI(customerInfo);
+      getSellerDataAPI(customerInfo);
+    }
+  }, [customerInfo]);
+
+  React.useEffect(() => {
+    if (paymentRequestId) {
+      getTransactionDetailsAPI(paymentRequestId);
+    }
+  }, [paymentRequestId]);
+
+  React.useEffect(() => {
+    if (isPaymentLoading) {
+      ref1.current?.hide();
+      ref2.current?.hide();
+    } else {
+      ref1.current?.show();
+      ref2.current?.show();
+    }
+  }, [isPaymentLoading]);
+
+  const sellerData = getSellerBankAccount();
+  const paymentBuyerDetails = getPaymentDetails();
+
   return (
     <View style={styles.container}>
-      <UserAccountDetails
-        source={'from'}
-        type={'upi'}
-        name={MOCK_PAYMENT_DATA.from}
-        upi={{
-          id: MOCK_PAYMENT_DATA.upi,
-          logo: SVGS.GooglePay,
-        }}
-      />
+      {paymentBuyerDetails.paymentMode === PaymentMode.upi ? (
+        <UserAccountDetails
+          source={'from'}
+          type={'upi'}
+          name={paymentBuyerDetails?.customerName}
+          upi={{
+            id:
+              paymentBuyerDetails.paymentMode === PaymentMode.upi
+                ? paymentBuyerDetails.upi ?? ''
+                : '',
+            logo: SVGS.GooglePay,
+          }}
+          loading={isPaymentLoading}
+        />
+      ) : (
+        <UserAccountDetails
+          source={'from'}
+          type={'manual'}
+          name={
+            paymentBuyerDetails.paymentMode === PaymentMode.none
+              ? paymentBuyerDetails.customerName
+              : ''
+          }
+          loading={isBuyerLoading}
+        />
+      )}
       <Divider style={styles.divider} />
       <UserAccountDetails
         source="to"
         type="bank"
-        name={MOCK_PAYMENT_DATA.to}
+        name={sellerData.sellerName ?? ''}
         account={{
-          number: MOCK_PAYMENT_DATA.account,
-          micr: MOCK_PAYMENT_DATA.micr,
+          number: sellerData.bankAccountNumber ?? '',
+          micr: sellerData.bankMICR ?? '',
           logo: SVGS.SbiLogo,
         }}
+        loading={isSellerLoading}
       />
       <Divider style={styles.divider} />
       <View style={styles.row}>
@@ -65,12 +125,24 @@ export const TransactionDetailsCard: React.FC<
           />
         </View>
         <View style={styles.marginL10}>
-          <Text style={styles.boldText}>
-            {`${Strings.TRANSACTION_ID}: ${MOCK_PAYMENT_DATA.transactionId}`}
-          </Text>
-          <Text style={styles.boldText}>
-            {`${Strings.PAYMENT_ID}: ${MOCK_PAYMENT_DATA.paymentId}`}
-          </Text>
+          {isPaymentLoading ||
+            (!_.isNil(paymentBuyerDetails.transactionId) && (
+              <ShimmerText
+                text={`${Strings.TRANSACTION_ID}: ${paymentBuyerDetails?.transactionId}`}
+                textStyle={styles.boldText}
+                ref={ref1}
+                shimmerStyle={{ marginVertical: wp(0.5) }}
+              />
+            ))}
+
+          {!_.isNil(paymentBuyerDetails.paymentId) && (
+            <ShimmerText
+              text={`${Strings.PAYMENT_ID}: ${paymentBuyerDetails?.paymentId}`}
+              textStyle={styles.boldText}
+              ref={ref2}
+              shimmerStyle={{ marginVertical: wp(0.5) }}
+            />
+          )}
         </View>
       </View>
     </View>

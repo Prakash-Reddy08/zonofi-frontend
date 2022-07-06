@@ -1,78 +1,68 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { Text, View, StyleSheet, Image } from 'react-native';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
-import { SVGS, colors, fontConfig } from '@zonofi/design-system';
+import { StyleSheet } from 'react-native';
 import {
   ButtonStack,
   ClearedInvoicesCard,
+  QrPayment,
 } from '@zonofi/field-collection-payment-stack';
-import { Strings } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  PaymentRequestStatusEnum,
+  Strings,
+  usePaymentVerificationStatus,
+} from '@zonofi/helpers';
 import { GradientView } from '@zonofi/field-collection-design-system';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
-  const svgList = [
-    SVGS.GooglePay,
-    SVGS.PhonePeLogo,
-    SVGS.PaytmLogo,
-    SVGS.BhimUpi,
-  ];
+  const paymentRequestId = route?.params?.paymentRequestId;
+
+  const navigate = (status: string) => {
+    switch (status) {
+      case PaymentRequestStatusEnum.SUCCESS:
+        //@ts-ignore
+        navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN, {
+          orderId: paymentRequestId,
+        });
+      default:
+        break;
+    }
+  };
+  const { paymentResponse, getPaymentRequest } = usePaymentVerificationStatus(
+    navigate,
+    paymentRequestId
+  );
+
+  React.useEffect(() => {
+    if (paymentResponse.isSuccess) {
+      getPaymentRequest();
+    }
+  }, [paymentResponse]);
+
   return (
     <GradientView style={styles.container}>
       <ClearedInvoicesCard />
-      <View style={styles.center}>
-        <SVGS.QRCode height={hp(25)} width={wp(50)} />
-        {/* <Image
-        source={{
-          uri: '',
-          width: wp(50),
-          height: hp(30),
-        }}
-        style={styles.image}
-        resizeMode={'contain'}
-      /> */}
-        <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
-        <View style={styles.svgs}>
-          {svgList.map((SVG) => (
-            <View style={styles.svgContainer}>
-              <SVG height={35} width={35} />
-            </View>
-          ))}
-        </View>
-      </View>
+      <QrPayment />
       <ButtonStack
         primaryText={Strings.COMPLETED}
-        onPressPrimary={() => {}}
+        onPressPrimary={() => getPaymentRequest()}
         secondaryText={Strings.COLLECT_CASH_CHEQUE}
-        onPressSecondary={() => {}}
+        onPressSecondary={() => {
+          //@ts-ignore
+          navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+            screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
+            params: { paymentRequestId: paymentRequestId },
+          });
+        }}
       />
     </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
-  scanQR: {
-    color: colors.zonoWhite.color,
-    ...fontConfig.default.circularStdRegular,
-    fontSize: 14,
-    textAlign: 'center',
-    paddingHorizontal: wp(5),
-    paddingTop: hp(2),
-  },
-  svgs: {
-    flexDirection: 'row',
-    marginVertical: hp(3),
-    alignSelf: 'center',
-  },
-  svgContainer: { paddingHorizontal: wp(5) },
   container: {
     justifyContent: 'space-between',
   },
-  image: { marginVertical: -hp(12) },
-  center: { alignItems: 'center' },
 });
