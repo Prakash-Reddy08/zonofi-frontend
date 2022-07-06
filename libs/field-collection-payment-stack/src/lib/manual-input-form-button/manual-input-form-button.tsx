@@ -89,20 +89,27 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
 
   return getMode() ? (
     <Button
-      text={Strings.COLLECT_PAYMENT}
+      text={
+        !response.isLoading
+          ? Strings.COLLECT_PAYMENT
+          : Strings.COLLECTING_PAYMENT
+      }
       variant={isValid ? 'gradient' : 'plain'}
       disabled={!isValid}
       style={styles.button}
       onPress={handlePayment}
-      isLoading={response.isLoading}
     />
   ) : (
     <Button
-      text={Strings.COLLECT_PAYMENT}
+      text={
+        !response.isLoading
+          ? Strings.COLLECT_PAYMENT
+          : Strings.COLLECTING_PAYMENT
+      }
       variant="gradient"
+      disabled={response.isLoading}
       style={styles.button}
       onPress={handlePayment}
-      isLoading={response.isLoading}
     />
   );
 };

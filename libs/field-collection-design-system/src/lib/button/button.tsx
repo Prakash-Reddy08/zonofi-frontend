@@ -1,5 +1,5 @@
 import { fontConfig } from '@zonofi/design-system';
-import { FCButtonVariants, ShimmerTextRefObject } from '@zonofi/helpers';
+import { FCButtonVariants } from '@zonofi/helpers';
 import _ from 'lodash';
 import React from 'react';
 
@@ -13,12 +13,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
-import { ShimmerText } from '../shimmer-text/shimmer-text';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {
@@ -40,23 +35,7 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   style,
   textStyle,
-  isLoading = false,
 }) => {
-  const refLinearGradient = React.useRef<ShimmerTextRefObject>(null);
-  const [loading, setLoading] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!loading) {
-      refLinearGradient.current?.show();
-    } else {
-      refLinearGradient.current?.hide();
-    }
-  }, [loading]);
-
-  React.useEffect(() => {
-    setLoading(isLoading);
-  }, [isLoading]);
-
   switch (variant) {
     case FCButtonVariants.GRADIENT:
       return (
@@ -67,20 +46,7 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            {
-              <ShimmerText
-                textStyle={textStyle ? textStyle : styles.text}
-                text={text}
-                shimmerStyle={{
-                  marginVertical: 0,
-                  alignSelf: 'center',
-                  height: hp(4),
-                }}
-                ref={refLinearGradient}
-                shimmerColors={Object.values(colors.mintTealBlueLinearGradient)}
-                width={wp(40)}
-              />
-            }
+            <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
           </LinearGradient>
         </TouchableOpacity>
       );
