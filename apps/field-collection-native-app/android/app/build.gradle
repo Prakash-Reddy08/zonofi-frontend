@@ -155,7 +155,9 @@ android {
     ndkVersion rootProject.ext.ndkVersion
 
     compileSdkVersion rootProject.ext.compileSdkVersion
-
+    dexOptions {
+        javaMaxHeapSize "4G"
+    }
     defaultConfig {
         applicationId "com.fieldcollectionnativeapp"
         minSdkVersion rootProject.ext.minSdkVersion
