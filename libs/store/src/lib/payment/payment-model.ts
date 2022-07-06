@@ -1,4 +1,3 @@
-
 import { ErrorVariants } from '@zonofi/helpers';
 import { Invoice } from '../invoice';
 import { store } from '../root/ReduxStore.store';
@@ -10,13 +9,13 @@ export interface Order {
   note: string;
 }
 
-export interface Toast{
-  message : string, 
-  type: ErrorVariants, 
-  canDisplay: boolean, 
-  responseStatus: string
+export interface Toast {
+  message: string;
+  type: ErrorVariants;
+  canDisplay: boolean;
+  responseStatus: string;
 }
-export interface Customer {
+interface Customer {
   name: string;
   phone: string;
   email: string;
@@ -43,38 +42,40 @@ export interface CreatePaymentResponseWeb {
 }
 
 export interface CreateCFOrderRequest {
-  order_token: string
-  payment_method: Method
+  order_token: string;
+  payment_method: Method;
 }
 
 export interface Method {
-  upi: Upi
+  upi: Upi;
 }
 
 export interface CreateCFOrderResponse {
-  payment_method: string
-  channel: string
-  action: string
-  data: Data
-  cf_payment_id: number
+  payment_method: string;
+  channel: string;
+  action: string;
+  data: Data;
+  cf_payment_id: number;
 }
 
 export interface Data {
-  url: any
-  payload: any
-  content_type: any
-  method: any
+  url: any;
+  payload: any;
+  content_type: any;
+  method: any;
 }
 
 export interface CreatePaymentRequest {
   sellerWorkspaceId?: string;
+  buyerWorkspaceId?: string;
   inviteId?: string;
   amountPaid: number;
   currencyCode: string;
-  paymentProvider?: string,
-  generateQr? : boolean
+  paymentProvider?: string;
+  generateQr?: boolean;
   env?: string;
-  virtualVpaId?:string;
+  virtualVpaId?: string;
+  docNumberToClear?: string[];
 }
 
 export interface SellerDetails {
@@ -85,7 +86,6 @@ export interface BuyerDetails {
   id: string;
   name: string;
 }
-
 
 export interface RequestPayload {
   orderId: string;
@@ -130,7 +130,6 @@ export interface PaymentHistory {
   statusCode: number;
   responseStatus: string;
 }
-
 
 export interface OrderMeta {
   notify_url: string;
@@ -211,13 +210,12 @@ export interface Netbanking {
 
 export interface PaymentMethod {
   netbanking: Netbanking;
-  card :  Card;
-  upi : Upi
-  wallet  : wallet
-
+  card: Card;
+  upi: Upi;
+  wallet: wallet;
 }
 export interface wallet {
-  wallet_name : string
+  wallet_name: string;
 }
 export interface Upi {
   upi_id: string;
@@ -262,7 +260,7 @@ export interface PaymentResponse {
   data: Data;
   type: string;
   event_time: Date;
-  remitterVpa?: string
+  remitterVpa?: string;
 }
 
 export interface PaymentTransaction {
@@ -309,8 +307,85 @@ export interface UPIIdResponse {
   responseStatus: string;
 }
 
-export type PaymentRootState = ReturnType<typeof store.getState>;
+export interface RecordPaymentRequest {
+  sellerWorkspaceId: string
+  inviteId: string
+  amountPaid: number
+  currencyCode: string
+  automatedInvoiceClearance: boolean
+  invoice: Invoice[]
+  paymentMode: string
+  paymentRefCode?: string
+  paymentDate: string
+  instrumentNumber?: string
+  instrumentDate?: string
+  bankName?: string
+  bankAccountNumber?: string
+  bankReference?: string
+  narration?: string
+  source?: string
+  teamMemberId: string
+}
+export interface RecordPaymentResponse {
+  id: string
+  createdDate: string
+  updatedDate: string
+  sellerWorkspaceId: string
+  buyerWorkspaceId: string
+  inviteId: string
+  paymentDate: string
+  amountPaid: number
+  allocatedAmount: number
+  currencyCode: string
+  status: string
+  paymentType: string
+  paymentMode: string
+  paymentProvider: string
+  proofOfPayment: string
+  approvedBy: string
+  createdBy: string
+  paymentRefCode: string
+  instrumentNumber: string
+  instrumentDate: string
+  bankName: string
+  bankAccountNumber: string
+  bankReference: string
+  channel: string
+  cardNumber: string
+  cardNetwork: string
+  cardType: string
+  bankCode: string
+  upiId: string
+  narration: string
+  source: string
+  teamMemberId: string
+  invoices: Invoice[]
+  statusCode: number
+  responseStatus: string
+}
+interface Invoice {
+  docNumber?: string
+  invoiceId?: string
+  amountCleared?: number
+  createdDate?: string
+  updatedDate?: string
+  referenceInvoiceNumber?: string
+  supTyp?: string
+  invoiceDate?: string
+  dueDate?: string
+  invoiceAmount?: number
+  paidAmount?: number
+  irn?: string
+  customerName?: string
+  docType?: string
+  gstin?: string
+  status?: string
+  invoiceStatus?: string
+  workspaceId?: string
+  inviteId?: string
+  linkedWorkspacesId?: string
+}
 
 export interface PaymentSlice {
-  qrImage?: string
+  qrImage?: string;
 }

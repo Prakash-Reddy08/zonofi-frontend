@@ -14,12 +14,12 @@ import {
 
 import {
   showToast,
-  getFieldCollectionUserAuthState as userState,
   useVerifyOTPMutation,
   useSendOTPMutation,
   getFieldAgentOTP,
-  getFieldAgentId,
-  useLazyGetCustomerInviteDeatilsQuery,
+  getTeamMember,
+  getTeamMemberID,
+  useLazyGetCustomerInviteDeatilsQuery
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -57,10 +57,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [createUser, userData] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const dispatch = useDispatch();
-  const otpFromStore = useAppSelector((state) => getFieldAgentOTP(state));
-  const teamInviteID = useAppSelector((state) => getFieldAgentId(state));
+  const otpFromStore = useAppSelector(getFieldAgentOTP);
+  const teamMemberID = useAppSelector(getTeamMemberID);
+  const [fetchSeller, sellerResponse] = useLazyGetCustomerInviteDeatilsQuery();
+
   const [value, setValue] = useState('');
-  const [getSellerData, sellerData] = useLazyGetCustomerInviteDeatilsQuery();
 
   useEffect(() => {
     if (otpFromStore) {
@@ -69,10 +70,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [otpFromStore]);
 
   useEffect(() => {
-    if (teamInviteID) {
-      getSellerData(teamInviteID);
-    }
-  }, [teamInviteID]);
+    if(teamMemberID)
+    fetchSeller(teamMemberID);
+  }, [teamMemberID])
+  
 
   useEffect(() => {
     if (
@@ -208,7 +209,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             paddingBottom: 30,
           }}
         >
-          {sellerData && sellerData?.data?.seller?.name}
+          {sellerResponse && sellerResponse?.data?.seller.name}
         </Text>
         <View style={styles.mobileDetailsContainer}>
           <Text style={styles.codeSentTextStyle}>
@@ -231,8 +232,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             }}
             cellCount={CELL_COUNT}
             rootStyle={styles.codeFieldRoot}
-            keyboardType='number-pad'
-            textContentType='oneTimeCode'
+            keyboardType="number-pad"
+            textContentType="oneTimeCode"
             renderCell={({ index, symbol, isFocused }) => (
               <Text
                 key={index}
@@ -258,7 +259,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               <View style={styles.resendCodeAlignment}>
                 <Text style={styles.resendCodeText}>{Strings.RESEND_CODE}</Text>
                 <Icon
-                  name='reload'
+                  name="reload"
                   color={colors.christmasBrightGreen.color}
                   size={18}
                 />
@@ -290,7 +291,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           style={styles.continueButton}
           variant={ButtonVariants.gradient_filled_action}
           gradientColors={
-            !isOTPInputEmpty && isValid
+            !isOTPInputEmpty && isValid && teamMemberID
               ? [
                   colors.teritiaryButtonBackgroundColor.firstcolor,
                   colors.teritiaryButtonBackgroundColor.secondcolor,
@@ -305,11 +306,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               !isOTPInputEmpty &&
                 isValid &&
                 value &&
-                teamInviteID &&
+                teamMemberID &&
                 createUser({
                   mobile: `091${mobileNumber}`,
                   otp: value,
-                  inviteId: teamInviteID,
+                  inviteId: teamMemberID,
                 });
           }}
         />

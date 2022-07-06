@@ -1,104 +1,67 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  Button,
-  colors,
-  GradientBorderCard,
-  GradientView,
-} from '@zonofi/field-collection-design-system';
+import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { fontConfig } from '@zonofi/design-system';
-import Icon from 'react-native-easy-icon';
-import { Strings } from '@zonofi/helpers';
-import moment from 'moment';
 import _ from 'lodash';
 import {
+  ButtonInvoiceScreen,
   RetailerInfoCard,
   UnpaidInvoiceList,
 } from '@zonofi/field-collection-payment-stack';
+import {
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
+import { getSelectedCustomerInfo } from '@zonofi/store';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
 > = ({ route, navigation }) => {
-  const MOCK_DATA = {
-    sellerName: 'Amaresh Interiors',
-    sellerAdd: 'Banjara Hills, Road No.11',
-    mobileNumber: '8889990000',
-    amount: 5000,
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
+
+  const navigateToPaymentScreen = (id: string) => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
+      params: { paymentRequestId: id },
+    });
   };
 
-  const LIST = [
-    {
-      id: '1',
-      amount: 2000,
-      invoiceNumber: '112225567',
-      date: moment(),
-      days: 20,
-    },
-    {
-      id: '2',
-      amount: 2000,
-      invoiceNumber: '112225567',
-      date: moment().subtract(1, 'days'),
-      days: 20,
-    },
-    {
-      id: '3',
-      amount: 2000,
-      invoiceNumber: '112225567',
-      date: moment().subtract(2, 'days'),
-      days: 20,
-    },
-    {
-      id: '4',
-      amount: 1000,
-      invoiceNumber: '112225567',
-      date: moment(),
-      days: 20,
-    },
-    {
-      id: '5',
-      amount: 6000,
-      invoiceNumber: '112225567',
-      date: moment().subtract(3, 'days'),
-      days: 20,
-    },
-  ];
-
-  const sortedList = _.orderBy(
-    LIST,
-    (val) => {
-      return moment(val.date).format('YYYYMMDD');
-    },
-    ['desc']
-  );
+  const navigateToPaymentInputScreen = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN,
+    });
+  };
 
   return (
     <GradientView>
       <RetailerInfoCard
-        mobileNumber={MOCK_DATA.mobileNumber}
-        retailerAdd={MOCK_DATA.sellerAdd}
-        retailerName={MOCK_DATA.sellerName}
+        mobileNumber={customerInfo?.phone}
+        retailerAdd={customerInfo?.address}
+        retailerName={customerInfo?.companyName}
       />
 
       <View style={styles.enteredAmountContainer}>
         <View style={styles.flexColumn}>
           <Text style={styles.amount}>
-            {Strings.AMOUNT_RUPPES.replace('X', '5,000')}
+            {Strings.AMOUNT_RUPPES.replace(
+              'X',
+              parseFloat(route?.params?.amount).toLocaleString()
+            )}
           </Text>
           <Text style={styles.lightText}>{Strings.ENTERED_AMOUNT}</Text>
         </View>
-        <TouchableOpacity style={styles.change}>
+        <TouchableOpacity
+          style={styles.change}
+          onPress={navigateToPaymentInputScreen}
+        >
           <Text style={styles.lightText}>{Strings.CHANGE}</Text>
         </TouchableOpacity>
       </View>
@@ -107,8 +70,11 @@ export const InvoiceSettlementScreen: React.FC<
         <Text style={styles.settledInvoice}>
           {Strings.SELECT_INVOICE_SETTLE}
         </Text>
-        <UnpaidInvoiceList enteredAmount={5000} list={sortedList} />
-        <Button variant="gradient" text={Strings.COLLECT_PAYMENT} />
+        <UnpaidInvoiceList
+          enteredAmount={parseInt(route?.params?.amount)}
+          customerInfo={customerInfo}
+        />
+        <ButtonInvoiceScreen navigate={navigateToPaymentScreen} />
       </View>
     </GradientView>
   );

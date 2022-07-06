@@ -59,6 +59,7 @@ export const InputForm: React.FC<InputFormProps> = ({
               }
             : undefined
         }
+        maskType={value.maskType}
         keyboardType={value.inputKeyBoardType}
         maxLength={value.maxLength}
         disabled={value.disabled ? value.disabled : false}

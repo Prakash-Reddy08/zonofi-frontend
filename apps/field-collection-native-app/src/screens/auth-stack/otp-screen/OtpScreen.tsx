@@ -10,9 +10,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   navigation,
   route,
 }) => {
-  const navigateToMobileNumberChangeScreen = () => {
-    navigation.navigate(ROUTES.MOBILE_NUMBER_CHANGE_SCREEN);
-  };
+
   const navigateToOtpLockScreen = () => {
     navigation.navigate(ROUTES.OTP_LOCK_SCREEN);
   };

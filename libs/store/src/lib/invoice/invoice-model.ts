@@ -2,10 +2,10 @@ import { SelectedUPIApp } from '@zonofi/helpers';
 import { store } from '../root/ReduxStore.store';
 
 export interface PartyAccountBookResponse {
-  outStandingBalance: number;
-  buyerWorkspaceId: string;
-  sellerWorkspaceId: string;
-  overDueAmount: number;
+  customers: CustomersEntity[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
   statusCode: number;
   responseStatus: string;
 }
@@ -16,7 +16,7 @@ export enum InvoiceStatus {
   due = 'due',
   unpaid = 'unpaid',
   paid = 'paid',
-  new = 'new',
+  new = 'new'
 }
 
 export enum InvoiceStatusCode {
@@ -25,7 +25,7 @@ export enum InvoiceStatusCode {
   unpaid = 'UD',
   paid = 'PD',
   new = 'N',
-  partiallyPaid = 'PP',
+  partiallyPaid = 'PP'
 }
 
 export interface BusinessDetails {
@@ -57,7 +57,7 @@ export interface IsoCode {
 export interface PaymentDetails {
   amountToPay: number;
   canPay?: boolean;
-  selectedUPIOption?: SelectedUPIApp
+  selectedUPIOption?: SelectedUPIApp;
 }
 
 export interface workspaceDetails {
@@ -89,6 +89,7 @@ export interface Address {
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId?: string;
   buyerWorkspaceId?: string;
+  inviteId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
@@ -212,4 +213,124 @@ export interface SellerWorksapce {
   id: string;
   spaceName: string;
 }
+
+export interface AggregatedInvoiceDetailsResponse {
+  paid: number;
+  unpaid: number;
+  overdue: number;
+  total: number;
+  invoiceCount: number;
+  customerCount: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface AggregatedInvoiceDetailsRequestParams {
+  workspaceId: string;
+  teamMemberId: string;
+  customerGroupId?: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface CustomerRoutesResponse {
+  customerGroupName: string;
+  customerGroupId: string;
+}
+
+export interface CustomerRoutesParams {
+  workspaceId: string;
+  inviteId: string;
+}
+
+export interface CustomerGroupParams {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+  customerGroupId: string;
+  includeLastPayment: boolean;
+  includeDueInvoice: boolean;
+}
+
+export interface CustomerGroupResponse {
+  customers?: CustomersEntity[] | null;
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface CustomersEntity {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  companyName: string;
+  address: string;
+  city: string;
+  phone: string;
+  email: string;
+  outStandingBalance: number;
+  overdueAmount: number;
+  lastPayment?: LastPayment | null;
+  dueInvoice?: DueInvoice | null;
+}
+export interface LastPayment {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: string | null;
+  proofOfPayment?: null;
+  approvedBy?: null;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: string | null;
+  instrumentDate?: string | null;
+  bankName?: string | null;
+  bankAccountNumber?: string | null;
+  bankReference?: string | null;
+  channel?: null;
+  cardNumber?: null;
+  cardNetwork?: null;
+  cardType?: null;
+  bankCode?: null;
+  upiId?: string | null;
+  narration?: null;
+  source: string;
+  teamMemberId?: string | null;
+}
+export interface DueInvoice {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}
+
+export interface UnpaidInvoiceItem {
+  docNumber: string;
+  invoiceAmount: number;
+}
+
 export type InvoiceRootState = ReturnType<typeof store.getState>;

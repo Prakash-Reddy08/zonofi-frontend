@@ -1,57 +1,80 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import { BottomNavigationStackNavProps } from '../../../navigation';
-import {
-  Dimensions,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {
-  CalendarCard,
-  CalendarCarousel,
-  colors,
-  GradientBorderCard,
-  IconInfoCard,
-  ShimmerText,
-} from '@zonofi/field-collection-design-system';
+import { CalendarCard, colors } from '@zonofi/field-collection-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { fontConfig, ShimmerPlaceHolder } from '@zonofi/design-system';
-import { Divider, List } from 'react-native-paper';
+import { fontConfig } from '@zonofi/design-system';
 import {
-  CalendarCarouselObject,
+  FIELD_COLLECTION_ROUTES,
   PaymentMedium,
-  ShimmerTextRefObject,
   Strings,
+  useAppSelector,
 } from '@zonofi/helpers';
-import Icon from 'react-native-easy-icon';
-import Carousel from 'react-native-reanimated-carousel';
-import moment from 'moment';
-import Animated from 'react-native-reanimated';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
+import BottomSheet from '@gorhom/bottom-sheet';
+import { Header } from '@zonofi/field-collection-home-stack';
+import {
+  AggregatedInvoiceDetailsResponse,
+  getSelectedCustomerGroup,
+  getTeamMember,
+  selectCustomerGroup,
+  useLazyAggregatedInvoiceDetailsQuery,
+} from '@zonofi/store';
+import _ from 'lodash';
+import moment from 'moment';
+import { RouteList } from '@zonofi/field-collection-collection-stack';
+import { TouchableOpacity } from 'react-native-gesture-handler';
+import { useDispatch } from 'react-redux';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
-> = () => {
-  const API_MOCK_DATA = {
-    seller_name: 'Maxima Electricals',
-    outstanding_amount: '38,000',
-    invoices: '140',
-    customers: '60',
-  };
+> = ({ navigation }) => {
+  const teamMember = useAppSelector((state) => getTeamMember(state));
+  const customerGroup = useAppSelector((state) =>
+    getSelectedCustomerGroup(state)
+  );
+  const [getInvoiceDetails, response] = useLazyAggregatedInvoiceDetailsQuery();
+  const [selectedDate, setSelectedDate] = React.useState(
+    moment().format('YYYY-MM-DD')
+  );
+  const bottomSheetRef = React.useRef<BottomSheet>(null);
+  const snapPoints = React.useMemo(() => ['1%', '60%'], []);
+  const dispatch = useDispatch();
 
-  const [loading, setLoading] = React.useState(true);
-  setTimeout(() => {
-    setLoading(false);
-  }, 500);
+  React.useEffect(() => {
+    if (teamMember.teamInviteId) {
+      getInvoiceDetails({
+        teamMemberId: teamMember.teamInviteId,
+        endDate: `${selectedDate} 23:59:59`,
+        startDate: `${selectedDate} 00:00:00`,
+        workspaceId: teamMember.senderWorkspace.id,
+        customerGroupId: customerGroup
+          ? customerGroup.customerGroupId
+          : undefined,
+      });
+    }
+  }, [teamMember, selectedDate, customerGroup]);
+
+  React.useLayoutEffect(() => {
+    navigation.setOptions({
+      header: ({ navigation }) => (
+        <Header
+          user="Mahesh"
+          navigation={navigation}
+          onPress={() => {
+            bottomSheetRef.current.expand();
+          }}
+        />
+      ),
+    });
+  }, [navigation]);
 
   const AccordionListData = [
     {
@@ -64,6 +87,23 @@ export const HomeScreen: React.FC<
     },
   ];
 
+  const checkUndefined = (data: AggregatedInvoiceDetailsResponse) => {
+    if (!_.isUndefined(data)) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
+  const unselectRoute = () => {
+    dispatch(
+      selectCustomerGroup({
+        customerGroupId: '',
+        customerGroupName: '',
+      })
+    );
+  };
+
   return (
     <LinearGradient
       colors={[
@@ -74,16 +114,48 @@ export const HomeScreen: React.FC<
     >
       <ScrollView>
         <GeneralInfoGradientCard
-          customers={API_MOCK_DATA.customers}
-          invoices={API_MOCK_DATA.invoices}
-          outstandingAmount={API_MOCK_DATA.outstanding_amount}
-          isLoading={loading}
-          sellerName={API_MOCK_DATA.seller_name}
+          customers={
+            checkUndefined(response.data) ? response.data.customerCount : 0
+          }
+          invoices={
+            checkUndefined(response.data) ? response.data.invoiceCount : 0
+          }
+          outstandingAmount={
+            checkUndefined(response.data) ? response.data.total : 0
+          }
+          isLoading={response.isFetching}
+          sellerName={teamMember.senderWorkspace.spaceName}
         />
-        <CalendarCard />
+        <CalendarCard
+          getCurrentDate={(date) => {
+            setSelectedDate(date);
+          }}
+        />
         <SummaryCard list={AccordionListData} type="cash" amount={12400} />
         <SummaryCard list={AccordionListData} type="check-in" shops={23} />
       </ScrollView>
+      <BottomSheet
+        ref={bottomSheetRef}
+        snapPoints={snapPoints}
+        backgroundStyle={styles.bottomSheetBackground}
+        handleIndicatorStyle={styles.handleIndicator}
+        index={0}
+      >
+        <View style={styles.bottomSheetContainer}>
+          <View style={styles.flexRowEnd}>
+            <Text style={styles.text}>{Strings.ROUTES}</Text>
+            <TouchableOpacity style={styles.unselect} onPress={unselectRoute}>
+              <Text style={styles.changes}>{Strings.UNSELECT_ROUTE}</Text>
+            </TouchableOpacity>
+          </View>
+          <RouteList
+            isBottomSheet={true}
+            onPress={() => {
+              bottomSheetRef.current.close();
+            }}
+          />
+        </View>
+      </BottomSheet>
     </LinearGradient>
   );
 };
@@ -138,4 +210,26 @@ const styles = StyleSheet.create({
     width: 0.4,
     height: hp(15),
   },
+  bottomSheetContainer: {
+    backgroundColor: colors.darkTintedGrey.color,
+    flex: 1,
+    paddingHorizontal: wp(5),
+  },
+  handleIndicator: { backgroundColor: colors.white.color },
+  bottomSheetBackground: {
+    backgroundColor: colors.darkTintedGrey.color,
+    borderRadius: 0,
+  },
+  text: {
+    ...fontConfig.default.circularStdBold,
+    fontSize: 24,
+    color: colors.white.color,
+  },
+  changes: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 12,
+    color: colors.mediumAquamarine.color,
+  },
+  unselect: { marginBottom: hp(0.4), marginLeft: wp(1) },
+  flexRowEnd: { flexDirection: 'row', alignItems: 'flex-end' },
 });

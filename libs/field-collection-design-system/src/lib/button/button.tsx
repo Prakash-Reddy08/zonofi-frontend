@@ -24,6 +24,7 @@ export interface ButtonProps {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
+  isLoading?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({

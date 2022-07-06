@@ -11,25 +11,42 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { InputKeyboardType, Strings } from '@zonofi/helpers';
+import {
+  currencyFormat,
+  FIELD_COLLECTION_ROUTES,
+  InputKeyboardType,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import { FloatingLabelInput, fontConfig } from '@zonofi/design-system';
+import { getSelectedCustomerInfo, store } from '@zonofi/store';
 
 export const PaymentInputScreen: React.FC<
   PaymentStackNavProps<'PaymentInputScreen'>
 > = ({ route, navigation }) => {
+  const [amount, setAmount] = React.useState('');
+  const customerInfo = getSelectedCustomerInfo(store.getState());
   return (
     <GradientView style={styles.container}>
       <View>
         <View style={styles.infoCardContainer}>
           <IconInfoCard
-            header={'₹12,400'}
+            header={Strings.AMOUNT_RUPPES.replace(
+              'X',
+              customerInfo
+                ? customerInfo.outStandingBalance.toLocaleString()
+                : '0'
+            )}
             subheader={Strings.TOTAL_OUTSTANDING}
             iconName="document-text-outline"
             iconType="ionicon"
             containerStyle={[styles.infoCard, styles.marginR10]}
           />
           <IconInfoCard
-            header={'₹3,200'}
+            header={Strings.AMOUNT_RUPPES.replace(
+              'X',
+              customerInfo ? customerInfo.overdueAmount.toLocaleString() : '0'
+            )}
             headerColor={colors.frenchRaspberry.color}
             subheader={Strings.OVER_DUE}
             iconName="document-text-outline"
@@ -44,15 +61,27 @@ export const PaymentInputScreen: React.FC<
             mode="flat"
             label={Strings.AMOUNT}
             prefixText={Strings.RUPEE_SIGN}
-            initialValue={''}
+            initialValue={amount}
             outlineColor={colors.chineseBlack.color}
             validationRules={[]}
             keyboardType={InputKeyboardType.PHONE}
+            onChangeText={(text) => {
+              setAmount(text);
+            }}
           />
         </View>
       </View>
 
-      <Button text={Strings.CONTINUE} variant="gradient" />
+      <Button
+        text={Strings.CONTINUE}
+        variant="gradient"
+        onPress={() => {
+          navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,
+            params: { amount: amount },
+          });
+        }}
+      />
     </GradientView>
   );
 };

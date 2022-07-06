@@ -9,7 +9,7 @@ import {
   persistStore,
   PURGE,
   REGISTER,
-  REHYDRATE,
+  REHYDRATE
 } from 'redux-persist';
 import { configureStore } from '@reduxjs/toolkit';
 import { zonoApi } from '../api';
@@ -27,7 +27,7 @@ const persistConfig = {
     customerInviteSlice.name,
     invoiceSlice.name,
     fieldCollectionUserAuthSlice.name
-  ],
+  ]
 };
 
 const rootReducer = (state: any, action: any) => {
@@ -40,10 +40,9 @@ const reduxStore = configureStore({
   reducer: pReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
-      },
-    }).concat(zonoApi.middleware),
+      immutableCheck: false,
+      serializableCheck: false
+    }).concat(zonoApi.middleware)
 });
 
 export const persistor = persistStore(reduxStore);

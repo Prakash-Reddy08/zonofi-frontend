@@ -2,60 +2,61 @@ export enum InputErrorType {
   ONLY_DIGITS_ALLOWED = 'ONLY_DIGITS_ALLOWED',
   NO_SPECIAL_CHARACTERS = 'NO_SPECIAL_CHARACTERS',
   VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
-  VALUE_REQUIRED = 'VALUE_REQUIRED',
+  VALUE_REQUIRED = 'VALUE_REQUIRED'
 }
 
 export enum InputKeyboardType {
   TEXT = 'default',
   NUMBER = 'numeric',
   EMAIL = 'email-address',
-  PHONE = 'phone-pad',
+  PHONE = 'phone-pad'
 }
 export enum TxnStatus {
   CANCELLED = 'CANCELLED',
   SUCCESS = 'SUCCESS',
-  FAILED = 'FAILED',
+  FAILED = 'FAILED'
 }
 export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',
   upi = 'upi',
   wallet = 'wallet',
+  none = 'none'
 }
 
 export enum ErrorVariants {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING',
+  WARNING = 'WARNING'
 }
 
 export enum PaymentRequestStatusEnum {
   PENDING = 'P',
   FAILED = 'F',
   SUCCESS = 'S',
-  CANCELLED = 'C',
+  CANCELLED = 'C'
 }
 
 export enum TransactionStatus {
   CANCELLED = 'CANCELLED',
   SUCCESS = 'SUCCESS',
-  FAILED = 'FAILED',
+  FAILED = 'FAILED'
 }
 
 export enum OtpStatus {
   INCORRECT_OTP = 'INCORRECT OTP',
   WARNING_OTP = 'OTP ATTEMPTS',
-  OTP_RESENT = 'OTP RESENT',
+  OTP_RESENT = 'OTP RESENT'
 }
 export enum RewardEntity {
   COINS = 'COINS',
-  CASHBACK = 'CASHBACK',
+  CASHBACK = 'CASHBACK'
 }
 
 export enum UrlParamKeys {
   PAYMENT_REQUEST_ID = 'paymentRequestId',
   PAYMENT_APP = 'app',
-  ORDER_ID = 'order_id',
+  ORDER_ID = 'order_id'
 }
 
 export enum PaymentMode {
@@ -63,28 +64,37 @@ export enum PaymentMode {
   NET_BANKING = 'NB',
   CARD = 'CC',
   OTHERS = 'OTHERS',
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  WALLET = 'WALLET',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN'
 }
 
 export enum SelectedUPIApp {
   GPAY = 'gpay',
   PHONEPE = 'phonepe',
   PAYTM = 'paytm',
-  OTHERS = 'others',
+  OTHERS = 'others'
 }
 
 export enum PaymentProvider {
   CASHFREE = 'CF',
-  CFAUTOCOLLECT = 'CFAUTOCOLLECT',
+  CFAUTOCOLLECT = 'CFAUTOCOLLECT'
 }
 
 export enum PaymentOptionsRoute {
   QR = 'qr',
-  TIMER = 'timer',
+  TIMER = 'timer'
 }
 
 export enum BrowserType {
   MOBILE = 'mobile',
-  DESKTOP = 'desktop',
+  DESKTOP = 'desktop'
 }
 
 export enum PaymentMedium {
@@ -107,7 +117,7 @@ export enum FCButtonVariants {
   GRADIENT = 'gradient'
 }
 
-export enum FCInputFormKeys {
+export enum RecordPaymentInputFormKeys {
   AMOUNT = 'amount',
   CHQNUMBER = 'cheque-number',
   CHQDAY = 'cheque-day',
@@ -117,4 +127,19 @@ export enum FCInputFormKeys {
 export enum ManualTabs {
   CHQ = 'Cheque',
   CASH = 'Cash'
+}
+
+export enum AppType {
+  ZONOFI = 'zonofi',
+  FIELD_COLLECTION = 'fc'
+}
+
+export enum PaymentType {
+  UPI = 'upi',
+  BANK = 'bank'
+}
+
+export enum PaymentSource {
+  FROM = 'from',
+  TO = 'to'
 }

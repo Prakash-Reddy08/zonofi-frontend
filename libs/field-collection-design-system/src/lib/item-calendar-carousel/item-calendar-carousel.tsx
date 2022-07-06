@@ -100,8 +100,6 @@ export const ItemCalendarCarousel: React.FC<ItemCalendarCarouselProps> = ({
     translateY.value = withTiming(0, { duration: 250 });
   }, [translateY]);
 
-
-
   return (
     <Pressable
       onPress={onPress}
@@ -140,9 +138,12 @@ export const ItemCalendarCarousel: React.FC<ItemCalendarCarouselProps> = ({
           {item.day}
         </Text>
       </Animated.View>
-      {index !== currentIndex &&  (
+      {index !== currentIndex && (
         <AnimatedDivider
-          style={[{ backgroundColor: colors.arsenic.color, width: 1 }, dividerHeight]}
+          style={[
+            { backgroundColor: colors.arsenic.color, width: 1 },
+            dividerHeight,
+          ]}
         />
       )}
     </Pressable>

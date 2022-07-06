@@ -2,28 +2,20 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { colors } from '@zonofi/field-collection-design-system';
 import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
 import {
-  CollectionScreen,
   DayBookScreen,
   HomeScreen,
-  LoginScreen,
-  OtpScreen,
+  RoutesScreen,
   SettingsScreen,
 } from '../screens';
-import {
-  AuthStackParamList,
-  BottomNavigationStackParamList,
-} from './stack-param-list';
+import { BottomNavigationStackParamList } from './stack-param-list';
 import Icon from 'react-native-easy-icon';
-import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Header } from '@zonofi/field-collection-home-stack';
-import { HomeStack } from './home-stack';
-import { CollectionStack } from './collection-stack';
+import { RouteHeader } from '@zonofi/field-collection-collection-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -57,10 +49,9 @@ export const BottomNavigationStack: React.FC<
       }}
     >
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.HOMESTACK}
-        component={HomeStack}
+        name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
+        component={HomeScreen}
         options={{
-          headerShown: false,
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) => (
             <Icon
@@ -73,9 +64,10 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
-        component={CollectionScreen}
+        name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
+        component={RoutesScreen}
         options={{
+          header: ({ navigation }) => <RouteHeader />,
           tabBarLabel: Strings.COLLECT,
           tabBarIcon: ({ focused }) => (
             <Icon

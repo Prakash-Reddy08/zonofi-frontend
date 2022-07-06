@@ -3,15 +3,33 @@ import {
   fontConfig,
   InputForm,
 } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
+import { Button, colors } from '@zonofi/field-collection-design-system';
 import {
-  FCInputFormKeys,
+  FormValue,
+  getDefaultOnNull,
+  getValueFromKey,
   InputKeyboardType,
   Inputs,
+  ManualPaymentFormItemRef,
+  ManualPaymentFormRef,
   ManualTabs,
+  PaymentMode,
+  RecordPaymentInputFormKeys,
   Strings,
+  useAppSelector,
+  valueRequired,
 } from '@zonofi/helpers';
-import React from 'react';
+import {
+  getSelectedCustomerInfo,
+  getTeamMember,
+  getUnpaidInvoiceItemArray,
+  updateFormValid,
+  useRecordPaymentMutation,
+  updateManualPaymentSelectedTab,
+} from '@zonofi/store';
+import _ from 'lodash';
+import moment from 'moment';
+import React, { forwardRef, Ref, useEffect, useState } from 'react';
 
 import {
   View,
@@ -33,6 +51,9 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
+import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import { ManualInputFormFields } from '../manual-input-form-fields/manual-input-form-fields';
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoFormProps {}
@@ -44,12 +65,16 @@ export const ManualPaymentInfoForm: React.FC<
   const secondaryTab = useSharedValue(0);
   const card = useSharedValue(0);
   const tabs = [ManualTabs.CASH, ManualTabs.CHQ];
-
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const AnimatedView = Animated.createAnimatedComponent(View);
   const sliderRef = React.useRef(null);
   const H1 = hp(47);
-  const H2 = hp(77);
+  const H2 = hp(80);
+  const dispatch = useDispatch();
+  const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
+  const totalAmount = !_.isEmpty(clearedInvoices)
+    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
+    : 0;
 
   const increaseHeight = () => {
     card.value = withTiming(1, {
@@ -117,59 +142,39 @@ export const ManualPaymentInfoForm: React.FC<
   }, [card]);
 
   const onNextClick = (index: number) => {
-    sliderRef?.current.scrollTo({
-      x: wp(100) * index,
-      y: 0,
-      animated: true,
-    });
+    setTimeout(() => {
+      //@ts-ignore
+      sliderRef?.current.scrollTo({
+        index: index,
+        animated: true,
+      });
+    }, 20);
   };
 
-  const onMomentumScrollEnd = (nativeEvent: NativeScrollEvent) => {
-    const position = nativeEvent.contentOffset.x;
-    const index = Math.round(position / wp(100));
+  const onMomentumScrollEnd = (index: number) => {
     if (index === 0) {
       togglePrimaryTab();
       decreaseHeight();
+      dispatch(updateManualPaymentSelectedTab(ManualTabs.CASH));
     } else {
       toggleSecondaryTab();
       increaseHeight();
+      dispatch(updateManualPaymentSelectedTab(ManualTabs.CHQ));
     }
   };
-
-  const InputFormValues: Inputs[] = [
-    {
-      key: FCInputFormKeys.CHQNUMBER,
-      label: Strings.CHEQUE_NUMBER,
-      initialValue: '',
-      validationRules: [],
-      backgroundColor: colors.chineseBlack.color,
-    },
-    {
-      key: FCInputFormKeys.CHQDAY,
-      label: Strings.CHEQUE_DATE,
-      initialValue: '',
-      validationRules: [],
-      backgroundColor: colors.chineseBlack.color,
-    },
-    {
-      key: FCInputFormKeys.BANK_BRANCH_NAME,
-      label: Strings.BANK_BRANCH_NAME,
-      initialValue: '',
-      validationRules: [],
-      backgroundColor: colors.chineseBlack.color,
-    },
-  ];
 
   const onPrimaryTab = () => {
     togglePrimaryTab();
     onNextClick(0);
     decreaseHeight();
+    dispatch(updateManualPaymentSelectedTab(ManualTabs.CASH));
   };
 
   const onSecondaryTab = () => {
     toggleSecondaryTab();
     onNextClick(1);
     increaseHeight();
+    dispatch(updateManualPaymentSelectedTab(ManualTabs.CHQ));
   };
 
   return (
@@ -189,53 +194,19 @@ export const ManualPaymentInfoForm: React.FC<
           <Text style={styles.tabText}>{Strings.CHQ}</Text>
         </AnimatedPressable>
       </View>
-      <ScrollView
-        horizontal
+
+      <Carousel
         ref={sliderRef}
-        showsHorizontalScrollIndicator={false}
-        snapToInterval={wp(100) - wp(2)}
-        onMomentumScrollEnd={({ nativeEvent }) => {
-          onMomentumScrollEnd(nativeEvent);
-        }}
-      >
-        {tabs.map((value) => {
-          return (
-            <View key={value} style={styles.form}>
-              <FloatingLabelInput
-                mode="flat"
-                label={Strings.AMOUNT}
-                prefixText={Strings.RUPEE_SIGN}
-                disabled={true}
-                initialValue={'5,000'}
-                outlineColor={colors.chineseBlack.color}
-                validationRules={[]}
-                keyboardType={InputKeyboardType.PHONE}
-                backgroundColor={colors.chineseBlack.color}
-              />
-
-              {value === ManualTabs.CHQ && (
-                <InputForm
-                  inputs={InputFormValues}
-                  onValuesChanged={(values) => {}}
-                />
-              )}
-
-              <FloatingLabelInput
-                mode="flat"
-                label={Strings.NOTE}
-                placeholder={''}
-                initialValue={''}
-                outlineColor={colors.chineseBlack.color}
-                validationRules={[]}
-                keyboardType={InputKeyboardType.TEXT}
-                backgroundColor={colors.chineseBlack.color}
-                height={hp(20)}
-                multiline={true}
-              />
-            </View>
-          );
-        })}
-      </ScrollView>
+        vertical={false}
+        width={wp(90)}
+        loop={false}
+        onSnapToItem={(index) => onMomentumScrollEnd(index)}
+        data={tabs}
+        pagingEnabled
+        renderItem={({ index }) => (
+          <ManualInputFormFields index={index} totalAmount={totalAmount} />
+        )}
+      />
     </AnimatedView>
   );
 };
@@ -279,4 +250,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   form: { padding: hp(1.5) },
+  button: {
+    paddingVertical: hp(3),
+    borderRadius: 10,
+    marginVertical: hp(2),
+  },
 });

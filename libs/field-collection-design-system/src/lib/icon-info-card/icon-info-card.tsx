@@ -22,6 +22,7 @@ export interface IconInfoCardProps {
   iconType: IconType;
   iconColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  isLoading?: boolean;
 }
 
 export const IconInfoCard: React.FC<IconInfoCardProps> = ({
@@ -33,12 +34,17 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   headerColor = colors.white.color,
   iconColor = colors.white.color,
   containerStyle,
+  isLoading = false,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
-  setTimeout(() => {
-    ref.current?.show();
-  }, 500);
 
+  React.useEffect(() => {
+    if (!isLoading) {
+      ref.current?.show();
+    } else {
+      ref.current?.hide();
+    }
+  }, [isLoading]);
   return (
     <View style={[styles.container, containerStyle]}>
       <View style={styles.header}>

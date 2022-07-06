@@ -11,8 +11,9 @@ import {
 } from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
 import { Header } from '@zonofi/field-collection-payment-stack';
+import { getSelectedCustomerInfo } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
@@ -24,9 +25,18 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN}
         component={PaymentInputScreen}
         options={{
-          header: ({ navigation }) => (
-            <Header navigation={navigation} isIcon={false} />
-          ),
+          header: ({ navigation }) => {
+            const customerDetails = useAppSelector(getSelectedCustomerInfo);
+
+            return (
+              <Header
+                header={customerDetails?.companyName}
+                subHeader={customerDetails?.address}
+                navigation={navigation}
+                isIcon={false}
+              />
+            );
+          },
         }}
       />
       <Stack.Screen
@@ -46,7 +56,11 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN}
         component={QRPaymentScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => (
+            <Header navigation={navigation} isHeader={false} isIcon={false} />
+          ),
+        }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN}
@@ -60,7 +74,11 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN}
         component={PaymentSuccessScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => (
+            <Header navigation={navigation} isHeader={false} />
+          ),
+        }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN}

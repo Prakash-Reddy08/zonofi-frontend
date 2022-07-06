@@ -1,8 +1,16 @@
 import { fontConfig } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import {
+  colors,
+  ShimmerText,
+  ShimmerView,
+} from '@zonofi/field-collection-design-system';
+import {
+  ShimmerRefObject,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/helpers';
 import moment from 'moment';
-import React from 'react';
+import React, { memo } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -23,7 +31,7 @@ export interface UnpaidInvoiceItemProps {
   onPress: () => void;
 }
 
-export const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
+const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
   id,
   enteredAmount,
   selectedIds,
@@ -33,6 +41,24 @@ export const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
   days,
   onPress,
 }) => {
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const ref3 = React.useRef<ShimmerTextRefObject>(null);
+  const ref4 = React.useRef<ShimmerTextRefObject>(null);
+  const viewRef = React.useRef<ShimmerRefObject>(null);
+  const [disabled, setDisabled] = React.useState(true);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      ref4.current?.show();
+      viewRef.current?.show();
+      setDisabled(false);
+    }, 1000);
+  }, []);
+
   return (
     <TouchableOpacity
       key={id}
@@ -43,10 +69,10 @@ export const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
           opacity: amount > enteredAmount ? 0.5 : 1,
         },
       ]}
-      disabled={amount > enteredAmount}
+      disabled={disabled ? disabled : amount > enteredAmount}
     >
       <View style={styles.rowCenterAlign}>
-        <View
+        <ShimmerView
           style={[
             styles.checkbox,
             {
@@ -55,6 +81,9 @@ export const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
                 : colors.transparent.color,
             },
           ]}
+          ref={viewRef}
+          width={wp(6.5)}
+          shimmerStyle={styles.shimmerView}
         >
           <Icon
             name="check"
@@ -62,25 +91,42 @@ export const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
             color={colors.charlestonGrey.color}
             size={15}
           />
-        </View>
+        </ShimmerView>
         <View>
-          <Text style={styles.amount}>
-            {Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())}
-          </Text>
-          <Text style={styles.lightText}>
-            {Strings.INVOICE_NUM.replace('X', invoiceNumber)}
-          </Text>
+          <ShimmerText
+            ref={ref1}
+            shimmerStyle={styles.shimmer30}
+            textStyle={styles.amount}
+            text={Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())}
+          />
+
+          <ShimmerText
+            ref={ref2}
+            shimmerStyle={styles.shimmer40}
+            textStyle={styles.lightText}
+            text={Strings.INVOICE_NUM.replace('X', invoiceNumber)}
+          />
         </View>
       </View>
       <View>
-        <Text style={styles.lightText}>{moment(date).format('Do MMM YY')}</Text>
-        <Text style={styles.lightText}>
-          {Strings.DUE_DAYS.replace('X', days.toString())}
-        </Text>
+        <ShimmerText
+          ref={ref3}
+          shimmerStyle={styles.shimmer20}
+          textStyle={styles.lightText}
+          text={moment(date).format('Do MMM YY')}
+        />
+        <ShimmerText
+          ref={ref4}
+          shimmerStyle={styles.shimmer20}
+          textStyle={styles.lightText}
+          text={Strings.DUE_DAYS.replace('X', days.toString())}
+        />
       </View>
     </TouchableOpacity>
   );
 };
+
+export default memo(UnpaidInvoiceItem);
 
 const styles = StyleSheet.create({
   container: {
@@ -114,4 +160,17 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.white.color,
   },
+  shimmer30: {
+    width: wp(30),
+    marginVertical: hp(0.5),
+  },
+  shimmer20: {
+    width: wp(20),
+    marginVertical: hp(0.5),
+  },
+  shimmer40: {
+    width: wp(40),
+    marginVertical: hp(0.5),
+  },
+  shimmerView: { height: hp(3.5), marginRight: wp(5.3) },
 });
