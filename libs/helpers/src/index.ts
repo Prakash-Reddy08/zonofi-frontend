@@ -19,3 +19,5 @@ export * from './hooks/usePaymentVerificationTimer';
 export * from './hooks/useReduxHooks';
 export * from './hooks/usePaymentVerificationStatus';
 export * from './hooks/useCreatePayment';
+export * from './hooks/useGetTransactionDetails';
+export * from './hooks/usePagination';

@@ -22,7 +22,7 @@ export const usePaymentVerificationStatus = (
             canDisplay: true,
             message: Strings.PAYMENT_PENDING,
             responseStatus: Strings.PENDING.toLocaleUpperCase(),
-            type: ErrorVariants.WARNING,
+            type: ErrorVariants.WARNING
           })
         );
         break;
@@ -32,7 +32,7 @@ export const usePaymentVerificationStatus = (
             canDisplay: true,
             message: Strings.PAYMENT_FAILURE_MESSAGE,
             responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-            type: ErrorVariants.DANGER,
+            type: ErrorVariants.DANGER
           })
         );
         break;
@@ -48,7 +48,7 @@ export const usePaymentVerificationStatus = (
           canDisplay: true,
           message: Strings.PAYMENT_FAILURE_MESSAGE,
           responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-          type: ErrorVariants.DANGER,
+          type: ErrorVariants.DANGER
         })
       );
     } else {
@@ -60,6 +60,6 @@ export const usePaymentVerificationStatus = (
 
   return {
     getPaymentRequest,
-    paymentResponse,
+    paymentResponse
   };
 };

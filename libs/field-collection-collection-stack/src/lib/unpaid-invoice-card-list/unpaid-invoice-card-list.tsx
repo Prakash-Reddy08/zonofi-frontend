@@ -9,10 +9,14 @@ import {
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
-
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
+import { QrPayment } from '@zonofi/field-collection-payment-stack';
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -37,7 +41,6 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   const { onCollectPayment, isLoading } = useCreatePayment(navigate);
 
   React.useEffect(() => {
-    console.log(customerInfo, 'CUST');
     if (!areNil(args)) {
       fetch({
         buyerWorkspaceId: customerInfo?.lastPayment?.buyerWorkspaceId,
@@ -71,7 +74,9 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
       ))}
     </View>
   ) : (
-    <Text style={styles.text}>{Strings.NO_UNPAID_INVOICES}</Text>
+    <View style={styles.view}>
+      <Text style={styles.text}>{Strings.NO_ROUTES}</Text>
+    </View>
   );
 };
 
@@ -80,5 +85,14 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdBold,
     fontSize: 24,
     color: colors.white.color,
+  },
+  view: {
+    backgroundColor: colors.charlestonGrey.color,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: wp(4),
+    paddingVertical: hp(4),
+    borderRadius: 10,
+    marginVertical: hp(2),
   },
 });

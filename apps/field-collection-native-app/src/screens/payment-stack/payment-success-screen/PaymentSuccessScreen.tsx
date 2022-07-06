@@ -9,19 +9,33 @@ import { currencyFormat, Strings } from '@zonofi/helpers';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import moment from 'moment';
+import { getUnpaidInvoiceItemArray, store } from '@zonofi/store';
+import _ from 'lodash';
 
 export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
   const MOCK_AMOUNT = 5000;
   const MOCK_DATE_TIME = '2022-06-08T04:55:01.000Z';
+  const id = route.params.paymentID;
+
+  const clearedInvoices = getUnpaidInvoiceItemArray(store.getState());
+
+  const totalAmount = !_.isEmpty(clearedInvoices)
+    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
+    : 0;
 
   return (
     <GradientView style={styles.container}>
       <View style={styles.center}>
-        <SvgAsset SVGComponent={SVGS.CircularTick} height={150} width={180} />
+        <SvgAsset
+          SVGComponent={SVGS.CircularTick}
+          style={{ marginLeft: -8 }}
+          height={90}
+          width={100}
+        />
         <Text style={styles.boldText}>
-          {currencyFormat.format(MOCK_AMOUNT)}
+          {currencyFormat.format(totalAmount)}
         </Text>
         <Text style={styles.lightText}>
           {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
@@ -29,7 +43,7 @@ export const PaymentSuccessScreen: React.FC<
           ).format('hh:mm a')}`}
         </Text>
       </View>
-      <TransactionDetailsCard />
+      <TransactionDetailsCard paymentRequestId={id} />
       <ButtonStack
         primaryText={Strings.COLLECT_PAYMENT}
         onPressPrimary={() => {}}

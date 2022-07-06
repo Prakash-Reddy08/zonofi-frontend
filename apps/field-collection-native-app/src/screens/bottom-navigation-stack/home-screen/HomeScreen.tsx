@@ -149,6 +149,7 @@ export const HomeScreen: React.FC<
             </TouchableOpacity>
           </View>
           <RouteList
+            isBottomSheet={true}
             onPress={() => {
               bottomSheetRef.current.close();
             }}

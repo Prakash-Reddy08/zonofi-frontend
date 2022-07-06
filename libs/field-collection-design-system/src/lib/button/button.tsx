@@ -13,7 +13,10 @@ import {
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { ShimmerText } from '../shimmer-text/shimmer-text';
 
@@ -27,7 +30,6 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
-  // isShimmerEffect?: boolean;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -39,16 +41,20 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   isLoading = false,
-  // isShimmerEffect = false,
 }) => {
   const refLinearGradient = React.useRef<ShimmerTextRefObject>(null);
+  const [loading, setLoading] = React.useState(false);
 
   React.useEffect(() => {
-    if (isLoading) {
-      refLinearGradient.current?.hide();
-    } else {
+    if (!loading) {
       refLinearGradient.current?.show();
+    } else {
+      refLinearGradient.current?.hide();
     }
+  }, [loading]);
+
+  React.useEffect(() => {
+    setLoading(isLoading);
   }, [isLoading]);
 
   switch (variant) {
@@ -65,8 +71,14 @@ export const Button: React.FC<ButtonProps> = ({
               <ShimmerText
                 textStyle={textStyle ? textStyle : styles.text}
                 text={text}
-                shimmerStyle={{ marginVertical: 0 }}
+                shimmerStyle={{
+                  marginVertical: 0,
+                  alignSelf: 'center',
+                  height: hp(4),
+                }}
                 ref={refLinearGradient}
+                shimmerColors={Object.values(colors.mintTealBlueLinearGradient)}
+                width={wp(40)}
               />
             }
           </LinearGradient>

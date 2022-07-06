@@ -18,12 +18,10 @@ import {
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
-  useCreatePayment,
 } from '@zonofi/helpers';
 import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
 import _ from 'lodash';
-import { PaymentCollectionButton } from '@zonofi/field-collection-payment-stack';
 
 export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
@@ -35,6 +33,13 @@ export const InvoiceDetailsScreen: React.FC<
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
       screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
       params: { paymentRequestId: id },
+    });
+  };
+
+  const navigateToPaymentInputScreen = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN,
     });
   };
 
@@ -69,10 +74,13 @@ export const InvoiceDetailsScreen: React.FC<
         <Text style={styles.lastPaidInvoice}>
           {Strings.LAST_PAID_INVOICE.replace(
             'X',
-            moment(customerInfo.lastPayment.paymentDate).format('Do MMM')
+            moment(customerInfo?.lastPayment?.paymentDate).format('Do MMM')
           )
-            .replace('Y', customerInfo.lastPayment.amountPaid.toLocaleString())
-            .replace('Z', customerInfo.dueInvoice.referenceInvoiceNumber)}
+            .replace(
+              'Y',
+              customerInfo?.lastPayment?.amountPaid.toLocaleString()
+            )
+            .replace('Z', customerInfo?.dueInvoice?.referenceInvoiceNumber)}
         </Text>
         <TouchableOpacity style={styles.viewContainer}>
           <Text style={styles.view}>{Strings.VIEW}</Text>
@@ -89,8 +97,11 @@ export const InvoiceDetailsScreen: React.FC<
         index={0}
       >
         <View style={styles.bottomSheetContainer}>
-          {/* <Button text={Strings.COLLECT_PAYMENT} variant="gradient" /> */}
-          <PaymentCollectionButton navigate={() => {}} />
+          <Button
+            text={Strings.COLLECT_PAYMENT}
+            variant="gradient"
+            onPress={navigateToPaymentInputScreen}
+          />
           <Button text={Strings.RECORD_CHECKIN} variant="plain" />
         </View>
       </BottomSheet>

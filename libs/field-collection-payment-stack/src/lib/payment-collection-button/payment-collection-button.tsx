@@ -18,7 +18,7 @@ import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface PaymentCollectionButtonProps {
-  navigate: (paymentRequestId: string) => void;
+  navigate: () => void;
 }
 
 export const PaymentCollectionButton: React.FC<
@@ -75,7 +75,8 @@ export const PaymentCollectionButton: React.FC<
       variant="gradient"
       text={Strings.COLLECT_PAYMENT}
       onPress={() => {
-        onCollectPayment(true);
+        // onCollectPayment(true);
+        navigate();
       }}
     />
   );

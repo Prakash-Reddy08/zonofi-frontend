@@ -38,7 +38,6 @@ export const useCreatePayment = (
 
   React.useEffect(() => {
     setIsLoading(createPaymentWithoutTokenResponse.isLoading)
-    console.log(createPaymentWithoutTokenResponse, 'ERROR')
     if (
       createPaymentWithoutTokenResponse.isSuccess &&
       !areNil([createPaymentWithoutTokenResponse.data,createPaymentWithoutTokenResponse.data?.qrImage,createPaymentWithoutTokenResponse.data.paymentRequestId])

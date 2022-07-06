@@ -22,6 +22,7 @@ export const QRPaymentScreen: React.FC<
   const navigate = (status: string) => {
     switch (status) {
       case PaymentRequestStatusEnum.SUCCESS:
+        //@ts-ignore
         navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN, {
           orderId: paymentRequestId,
         });
@@ -48,7 +49,13 @@ export const QRPaymentScreen: React.FC<
         primaryText={Strings.COMPLETED}
         onPressPrimary={() => getPaymentRequest()}
         secondaryText={Strings.COLLECT_CASH_CHEQUE}
-        onPressSecondary={navigateToManualPaymenyScreen}
+        onPressSecondary={() => {
+          //@ts-ignore
+          navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+            screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
+            params: { paymentRequestId: paymentRequestId },
+          });
+        }}
       />
     </GradientView>
   );

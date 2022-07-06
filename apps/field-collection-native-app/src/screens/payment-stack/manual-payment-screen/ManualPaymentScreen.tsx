@@ -1,25 +1,28 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  Button,
-  colors,
-  GradientView,
-} from '@zonofi/field-collection-design-system';
+import React from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  ManualPaymentFormRef,
+  ManualTabs,
+} from '@zonofi/helpers';
 import {
   ClearedInvoicesCard,
+  ManualInputFormButton,
   ManualPaymentInfoForm,
 } from '@zonofi/field-collection-payment-stack';
+import _ from 'lodash';
 
-export const ManualPaymentScreen: React.FC<PaymentStackNavProps<
-  'ManualPaymentScreen'
->> = ({ navigation }) => {
-  const childRef = React.useRef(null);
+export const ManualPaymentScreen: React.FC<
+  PaymentStackNavProps<'ManualPaymentScreen'>
+> = ({ navigation, route }) => {
+  const paymentRequestId = route?.params?.paymentRequestId;
 
   const navigateToPaymentSuccessScreen = (paymentId: string) => {
+    //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
       screen: FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN,
       params: {
@@ -28,30 +31,19 @@ export const ManualPaymentScreen: React.FC<PaymentStackNavProps<
     });
   };
 
-  const handleRecordPayment = () => {
-    childRef.current.handlePayment();
-  };
-
- 
   return (
     <GradientView>
       <ScrollView>
         <View style={styles.card}>
           <ClearedInvoicesCard />
         </View>
-        <ManualPaymentInfoForm
-          navigateToPaymentSuccessScreen={(paymentId) => {
-            navigateToPaymentSuccessScreen(paymentId);
+        <ManualPaymentInfoForm />
+        <ManualInputFormButton
+          navigate={() => {
+            if (paymentRequestId) {
+              navigateToPaymentSuccessScreen(paymentRequestId);
+            }
           }}
-        
-          ref={childRef}
-        />
-        <Button
-          text={Strings.COLLECT_PAYMENT}
-          variant={childRef.current.isFormValid() ? 'gradient' : 'plain'}
-          disabled={!childRef.current.isFormValid()}
-          style={styles.button}
-          onPress={handleRecordPayment}
         />
       </ScrollView>
     </GradientView>

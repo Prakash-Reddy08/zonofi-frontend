@@ -1,3 +1,4 @@
+export * from './lib/shimmer-view/shimmer-view';
 export * from './lib/gradient-view/gradient-view';
 export * from './lib/button/button';
 export * from './lib/calendar-card/calendar-card';

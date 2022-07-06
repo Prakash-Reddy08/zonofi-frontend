@@ -26,7 +26,10 @@ export const ShimmerPlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
   duration,
   width,
   shimmerStyle,
-  shimmerColors,
+  shimmerColors = [
+    colors.containerColor.color,
+    colors.cardBackgrounds.darkgrey70opacity,
+  ],
   contentStyle,
 }) => {
   const ShimmerPlaceholder = createShimmerPlaceholder(LinearGradient);
@@ -36,10 +39,7 @@ export const ShimmerPlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
       visible={visible}
       duration={duration}
       width={width}
-      shimmerColors={[
-        colors.containerColor.color,
-        colors.cardBackgrounds.darkgrey70opacity,
-      ]}
+      shimmerColors={shimmerColors}
       shimmerStyle={shimmerStyle}
       contentStyle={contentStyle}
     >

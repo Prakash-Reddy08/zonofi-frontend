@@ -1,20 +1,68 @@
-import { UnpaidItemInvoice } from '@zonofi/helpers';
+import { LoadingSpinner } from '@zonofi/design-system';
+import { areNil, UnpaidItemInvoice, usePagination } from '@zonofi/helpers';
+import {
+  CustomersEntity,
+  selectUnpaidInvoiceItems,
+  UnpaidInvoiceItem as UnpaidInvoiceItemType,
+  useGetInvoiceDetailsBySellerMutation,
+} from '@zonofi/store';
+import _ from 'lodash';
 import React from 'react';
 
-import { FlatList } from 'react-native';
-import { UnpaidInvoiceItem } from '../unpaid-invoice-item/unpaid-invoice-item';
+import { FlatList, Text } from 'react-native';
+import { useDispatch } from 'react-redux';
+import UnpaidInvoiceItem from '../unpaid-invoice-item/unpaid-invoice-item';
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceListProps {
-  list: UnpaidItemInvoice[];
   enteredAmount: number;
+  customerInfo: CustomersEntity;
 }
 
 export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
-  list,
   enteredAmount,
+  customerInfo,
 }) => {
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+
+  const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
+  const [list, setList] = React.useState<UnpaidItemInvoice[]>([]);
+  const dispatch = useDispatch();
+  const { config, paginate, pageNo, nextPage, stopPagination } =
+    usePagination();
+
+  const args = [
+    customerInfo,
+    customerInfo.lastPayment,
+    customerInfo.lastPayment?.buyerWorkspaceId,
+    customerInfo.sellerWorkspaceId,
+    customerInfo.inviteId,
+  ];
+
+  React.useEffect(() => {
+    if (!areNil(args)) {
+      fetch({
+        buyerWorkspaceId: customerInfo?.lastPayment?.buyerWorkspaceId,
+        sellerWorkspaceId: customerInfo?.sellerWorkspaceId,
+        invoiceStatus: 'UD',
+        sortBy: 'DATE',
+        pageNo: pageNo,
+      });
+    }
+  }, [customerInfo, pageNo]);
+
+  React.useEffect(() => {
+    const selectedItems = list.filter((value) => {
+      return selectedIds.includes(value.id);
+    });
+    const unpaidInvoices: UnpaidInvoiceItemType[] = selectedItems.map((val) => {
+      return {
+        docNumber: val.invoiceNumber,
+        invoiceAmount: val.amount,
+      };
+    });
+    dispatch(selectUnpaidInvoiceItems(unpaidInvoices));
+  }, [selectedIds]);
 
   const onUnpaidInvoiceItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
@@ -35,10 +83,9 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     }
   };
 
-  const selectInvoices = () => {
+  const selectInvoices = (list: UnpaidItemInvoice[]) => {
     let sum = 0;
     const selectedIds: string[] = [];
-
     list.every((value) => {
       if (sum + value.amount === enteredAmount) {
         sum = sum + value.amount;
@@ -56,16 +103,50 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     return selectedIds;
   };
 
-  React.useEffect(() => {
-    const ids = selectInvoices();
-    setSelectedIds(ids);
-  }, []);
+  const parseData = () => {
+    if (response.data?.invoices) {
+      const moreItems: UnpaidItemInvoice[] = response.data?.invoices.map(
+        (value) => {
+          return {
+            amount: value.invoiceAmount,
+            date: value.invoiceDate,
+            days: 5,
+            id: value.referenceInvoiceNumber,
+            invoiceNumber: value.referenceInvoiceNumber,
+          };
+        }
+      );
+      setList([...list, ...moreItems]);
+      if (pageNo === 1) {
+        const ids = selectInvoices(moreItems);
+        setSelectedIds(ids);
+      }
+    }
+  };
 
-  return (
+  React.useEffect(() => {
+    paginate(response, response.data?.invoices, parseData);
+  }, [response]);
+
+  return config.loading && pageNo === 1 ? (
+    <LoadingSpinner size={'large'} />
+  ) : !_.isEmpty(list) ? (
     <FlatList
       data={list}
       extraData={selectedIds}
+      removeClippedSubviews={true}
+      initialNumToRender={10}
       keyExtractor={(item) => item.id}
+      ListFooterComponent={() =>
+        config.paginatedLoading ? <LoadingSpinner size={'small'} /> : null
+      }
+      onEndReached={() => {
+        if (!config.noMoreData) {
+          nextPage();
+        } else {
+          stopPagination();
+        }
+      }}
       renderItem={({ item }) => (
         <UnpaidInvoiceItem
           amount={item.amount}
@@ -81,5 +162,7 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
         />
       )}
     />
+  ) : (
+    <Text></Text>
   );
 };
