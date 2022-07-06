@@ -22,4 +22,4 @@ jobs:
         uses: actions/upload-artifact@v1
         with:
           name: app-development-release.apk
-          path: apps/field-collection-native-app/android/app/build/outputs/apk/development/release/app-development-release.apk
+          path: apps/field-collection-native-app/android/app/build/outputs/apk/development/release/
