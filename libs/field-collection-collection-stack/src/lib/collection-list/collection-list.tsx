@@ -51,7 +51,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
       data={response.data?.customers}
       keyExtractor={(item) => `key-${item.phone}`}
       renderItem={({ item }) =>
-        item.overdueAmount !== 0 ? (
+        item.outStandingBalance !== 0 ? (
           <ItemCollectionList
             amount={item.overdueAmount}
             dueDate={item.dueInvoice?.dueDate}
