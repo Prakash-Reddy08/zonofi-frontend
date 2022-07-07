@@ -26,6 +26,8 @@ import {
   getTeamMember,
   selectCustomerGroup,
   useLazyAggregatedInvoiceDetailsQuery,
+  useLazyGetPaymentsByTeamMemberQuery,
+  useLazyGetVisitsQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -47,20 +49,44 @@ export const HomeScreen: React.FC<
   const bottomSheetRef = React.useRef<BottomSheet>(null);
   const snapPoints = React.useMemo(() => ['1%', '60%'], []);
   const dispatch = useDispatch();
+  const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+  const [fetchPayments, paymentsResponse] =
+    useLazyGetPaymentsByTeamMemberQuery();
+
+  React.useEffect(() => {
+    if (teamMember.teamInviteId) {
+      fetchVisits({
+        userId: teamMember.teamInviteId,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      });
+
+      fetchPayments({
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      });
+    }
+  }, [teamMember, selectedDate]);
+
+
+  React.useEffect(() => {
+    console.log(paymentsResponse?.data?.totalAmount, 'paymentsResponse')
+    console.log(visitResponse?.data?.length, 'visits')
+  },[paymentsResponse, visitResponse])
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
       getInvoiceDetails({
         teamMemberId: teamMember.teamInviteId,
-        endDate: `${selectedDate} 23:59:59`,
-        startDate: `${selectedDate} 00:00:00`,
         workspaceId: teamMember.senderWorkspace.id,
         customerGroupId: customerGroup
           ? customerGroup.customerGroupId
           : undefined,
       });
     }
-  }, [teamMember, selectedDate, customerGroup]);
+  }, [teamMember, customerGroup]);
 
   React.useLayoutEffect(() => {
     navigation.setOptions({
@@ -131,8 +157,12 @@ export const HomeScreen: React.FC<
             setSelectedDate(date);
           }}
         />
-        <SummaryCard list={AccordionListData} type="cash" amount={12400} />
-        <SummaryCard list={AccordionListData} type="check-in" shops={23} />
+        {/* TODO 
+           Need to change the AccordinData - wioll do once we get for checkins
+           
+        */}
+        <SummaryCard list={AccordionListData} type="cash" amount={paymentsResponse?.data?.totalAmount} />
+        <SummaryCard list={AccordionListData} type="check-in" shops={visitResponse?.data?.length} />
       </ScrollView>
       <BottomSheet
         ref={bottomSheetRef}

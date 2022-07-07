@@ -229,8 +229,8 @@ export interface AggregatedInvoiceDetailsRequestParams {
   workspaceId: string;
   teamMemberId: string;
   customerGroupId?: string;
-  startDate: string;
-  endDate: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface CustomerRoutesResponse {

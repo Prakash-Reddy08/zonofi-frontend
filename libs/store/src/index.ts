@@ -11,3 +11,4 @@ export * from './lib/bank-account';
 export * from './lib/reward';
 export * from './lib/profile';
 export * from './lib/field-collection-user-auth';
+export * from './lib/visits';
