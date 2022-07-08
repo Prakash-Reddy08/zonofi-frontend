@@ -28,12 +28,9 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   customerInfo,
   navigate,
 }) => {
-  const dispatch = useDispatch();
   const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
   const args = [
     customerInfo,
-    customerInfo.lastPayment,
-    customerInfo.lastPayment?.buyerWorkspaceId,
     customerInfo.sellerWorkspaceId,
     customerInfo.inviteId,
   ];
@@ -43,7 +40,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   React.useEffect(() => {
     if (!areNil(args)) {
       fetch({
-        buyerWorkspaceId: customerInfo?.lastPayment?.buyerWorkspaceId,
+        inviteId: customerInfo?.inviteId,
         sellerWorkspaceId: customerInfo?.sellerWorkspaceId,
         invoiceStatus: 'UD',
       });
@@ -62,7 +59,10 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
         <InvoiceDetailsCard
           key={value.id}
           dueDays={5}
-          invoiceAmount={value.invoiceAmount.toLocaleString()}
+          invoiceAmount={_.subtract(
+            value.invoiceAmount,
+            value.paidAmount
+          ).toLocaleString()}
           invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
           invoiceNumber={value.referenceInvoiceNumber}
           type={index === 0 ? 'now' : 'next'}

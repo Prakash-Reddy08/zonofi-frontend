@@ -1,4 +1,4 @@
-import { ErrorVariants } from '@zonofi/helpers';
+import { ErrorVariants, PaymentMedium } from '@zonofi/helpers';
 import { Invoice } from '../invoice';
 import { store } from '../root/ReduxStore.store';
 
@@ -388,4 +388,21 @@ interface Invoice {
 
 export interface PaymentSlice {
   qrImage?: string;
+}
+export interface FieldCollectionPayments {
+  payments: PaymentMode[]
+  totalAmount: number
+  statusCode: number
+  responseStatus: string
+}
+
+export interface FieldCollectionPaymentRequestParams {
+  teamMemberId: string
+  sellerWorkspaceId: string
+  startDate: string
+  endDate: string
+}
+interface PaymentMode {
+  paymentMode:  PaymentMedium
+  amount: number
 }

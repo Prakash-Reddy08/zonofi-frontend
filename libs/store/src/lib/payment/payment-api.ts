@@ -1,20 +1,22 @@
-import { CreatePaymentResponseWeb } from ".";
-import { zonoApi } from "../api";
+import { CreatePaymentResponseWeb } from '.';
+import { zonoApi } from '../api';
 import {
   CreateCFOrderRequest,
   CreateCFOrderResponse,
   CreatePaymentRequest,
   CreatePaymentResponse,
+  FieldCollectionPaymentRequestParams,
+  FieldCollectionPayments,
   GetPaymentResponse,
   PaymentHistory,
   RecordPaymentRequest,
   RecordPaymentResponse,
   UPIIdResponse,
-} from "./payment-model";
-import axios from "axios";
-import { getToken } from "../user-auth";
-import { store } from "../root/ReduxStore.store";
-import { getConfigValue } from "@zonofi/helpers";
+} from './payment-model';
+import axios from 'axios';
+import { getToken } from '../user-auth';
+import { store } from '../root/ReduxStore.store';
+import { getConfigValue } from '@zonofi/helpers';
 
 export const paymentApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -24,12 +26,12 @@ export const paymentApi = zonoApi.injectEndpoints({
     >({
       query: (CreatePaymentRequest) => {
         return {
-          url: "invoiceservice/payments/paymentrequest/token",
+          url: 'invoiceservice/payments/paymentrequest/token',
           body: CreatePaymentRequest,
-          method: "POST",
+          method: 'POST',
         };
       },
-      invalidatesTags: ["Payment"],
+      invalidatesTags: ['Payment'],
     }),
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponseWeb,
@@ -38,34 +40,34 @@ export const paymentApi = zonoApi.injectEndpoints({
       query: (arg) => {
         const { CreatePaymentRequest, env } = arg;
         return {
-          url: "invoiceservice/payments/paymentrequest",
+          url: 'invoiceservice/payments/paymentrequest',
           body: CreatePaymentRequest,
           params: { env },
-          method: "POST",
+          method: 'POST',
         };
       },
-      invalidatesTags: ["Payment"],
+      invalidatesTags: ['Payment'],
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
         url: `invoiceservice/payments/paymentrequest`,
-        method: "GET",
+        method: 'GET',
         params: { paymentRequestId: id },
       }),
-      providesTags: ["Payment"],
+      providesTags: ['Payment'],
     }),
     getUPIId: builder.query<UPIIdResponse, string>({
       query: (id) => ({
         url: `invoiceservice/party/vaccount`,
-        method: "GET",
+        method: 'GET',
         params: { inviteId: id },
       }),
-      providesTags: ["Payment"],
+      providesTags: ['Payment'],
     }),
     getPaymentHistory: builder.query<PaymentHistory, string>({
       query: (id) => ({
         url: `invoiceservice/payments`,
-        method: "GET",
+        method: 'GET',
         params: { sellerWorkspaceId: id },
       }),
     }),
@@ -75,9 +77,9 @@ export const paymentApi = zonoApi.injectEndpoints({
     >({
       query: (CreateCFOrderRequest) => {
         return {
-          url: "https://api.cashfree.com/pg/orders/pay",
+          url: 'https://api.cashfree.com/pg/orders/pay',
           body: CreateCFOrderRequest,
-          method: "POST",
+          method: 'POST',
         };
       },
     }),
@@ -87,11 +89,20 @@ export const paymentApi = zonoApi.injectEndpoints({
     >({
       query: (RecordPaymentRequest) => {
         return {
-          url: "invoiceservice/payments",
+          url: 'invoiceservice/payments',
           body: RecordPaymentRequest,
-          method: "POST",
+          method: 'POST',
         };
       },
+    }),
+    getPaymentsByTeamMember: builder.query<
+    FieldCollectionPayments, FieldCollectionPaymentRequestParams
+    >({
+      query: (FieldCollectionPaymentRequestParams) => ({
+        url: `invoiceservice/reports/payments/summary`,
+        method: 'GET',
+        params: FieldCollectionPaymentRequestParams,
+      })
     }),
   }),
 
@@ -100,15 +111,15 @@ export const paymentApi = zonoApi.injectEndpoints({
 
 export const downloadRecieptOnWeb = (paymentId: string) => {
   const accessToken = getToken(store.getState());
-  const baseUrl = getConfigValue("REQUEST_BASE_URL");
+  const baseUrl = getConfigValue('REQUEST_BASE_URL');
   axios
     .get(
       `${baseUrl}invoiceservice/payments/download-receipt?paymentId=${paymentId}`,
       {
-        responseType: "blob",
+        responseType: 'blob',
         headers: {
-          "Content-Type": "application/json",
-          Accept: "application/pdf",
+          'Content-Type': 'application/json',
+          Accept: 'application/pdf',
           Authorization: `Bearer ${accessToken}`,
         },
       }
@@ -116,10 +127,10 @@ export const downloadRecieptOnWeb = (paymentId: string) => {
     .then((response) => {
       const URL = window.URL || window.webkitURL;
       const url = window.URL.createObjectURL(response.data);
-      const link = document.createElement("a");
-      link.target = "_blank";
+      const link = document.createElement('a');
+      link.target = '_blank';
       link.href = url;
-      link.setAttribute("download", `${paymentId}_Reciept.pdf`);
+      link.setAttribute('download', `${paymentId}_Reciept.pdf`);
       document.body.appendChild(link);
       link.click();
       link?.parentNode?.removeChild(link);
@@ -134,5 +145,6 @@ export const {
   useLazyGetPaymentHistoryQuery,
   useLazyGetUPIIdQuery,
   useCreateCFOrderMutation,
-  useRecordPaymentMutation
+  useRecordPaymentMutation,
+  useLazyGetPaymentsByTeamMemberQuery
 } = paymentApi;

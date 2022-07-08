@@ -70,22 +70,24 @@ export const InvoiceDetailsScreen: React.FC<
           containerStyle={styles.infoCard}
         />
       </View>
-      <View style={styles.pastInvoiceContainer}>
-        <Text style={styles.lastPaidInvoice}>
-          {Strings.LAST_PAID_INVOICE.replace(
-            'X',
-            moment(customerInfo?.lastPayment?.paymentDate).format('Do MMM')
-          )
-            .replace(
-              'Y',
-              customerInfo?.lastPayment?.amountPaid.toLocaleString()
+      {customerInfo?.lastPayment?.paymentDate && (
+        <View style={styles.pastInvoiceContainer}>
+          <Text style={styles.lastPaidInvoice}>
+            {Strings.LAST_PAID_INVOICE.replace(
+              'X',
+              moment(customerInfo?.lastPayment?.paymentDate).format('Do MMM')
             )
-            .replace('Z', customerInfo?.dueInvoice?.referenceInvoiceNumber)}
-        </Text>
-        <TouchableOpacity style={styles.viewContainer}>
-          <Text style={styles.view}>{Strings.VIEW}</Text>
-        </TouchableOpacity>
-      </View>
+              .replace(
+                'Y',
+                customerInfo?.lastPayment?.amountPaid.toLocaleString()
+              )
+              .replace('Z', customerInfo?.dueInvoice?.referenceInvoiceNumber)}
+          </Text>
+          <TouchableOpacity style={styles.viewContainer}>
+            <Text style={styles.view}>{Strings.VIEW}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
       <UnpaidInvoiceCardList
         customerInfo={customerInfo}
         navigate={navigateToPaymentScreen}
