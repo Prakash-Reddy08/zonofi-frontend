@@ -1,4 +1,4 @@
-import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
+import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/helpers';
 import _ from 'lodash';
@@ -22,6 +22,7 @@ export interface HeaderProps {
   isChange?: boolean;
   changeOnPress?: () => void;
   onPress?: () => void;
+  onBackPress?: () => void;
   isIcon?: boolean;
 }
 
@@ -32,41 +33,62 @@ export const Header: React.FC<HeaderProps> = ({
   iconName,
   iconType,
   onPress,
+  onBackPress,
   header,
   subHeader,
   changeOnPress,
 }) => {
+  const onBackButtonPress = () => {
+    if (_.isUndefined(onBackPress)) {
+      if (navigation.canGoBack) {
+        navigation.goBack();
+      }
+    } else {
+      onBackPress();
+    }
+  };
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        <BackButton marginRight={wp(2)} />
+        <TouchableOpacity
+          style={styles.buttonStyle}
+          onPress={onBackButtonPress}
+        >
+          <Icon
+            name="chevron-left"
+            type="entypo"
+            color={colors.white.color}
+            size={25}
+          />
+        </TouchableOpacity>
         <View>
           {!_.isUndefined(header) && (
-            <Text style={styles.header}>
+            <Text ellipsizeMode="tail" numberOfLines={1} style={styles.header}>
               {_.startCase(_.camelCase(header))}
             </Text>
           )}
-          <View style={styles.flexRow}>
-            {!_.isUndefined(subHeader) && (
+          {!_.isUndefined(subHeader) && (
+            <View style={styles.flexRow}>
               <Text style={styles.subHeader}>
                 {_.startCase(_.camelCase(subHeader))}
               </Text>
-            )}
-            {isChange && (
-              <TouchableOpacity
-                onPress={changeOnPress}
-                style={styles.changeContainer}
-              >
-                <Text style={styles.changes}>{Strings.CHANGES}</Text>
-                <Icon
-                  name={'arrow-circle-right'}
-                  type={'font-awesome5'}
-                  color={colors.mediumAquamarine.color}
-                  size={12}
-                />
-              </TouchableOpacity>
-            )}
-          </View>
+
+              {isChange && (
+                <TouchableOpacity
+                  onPress={changeOnPress}
+                  style={styles.changeContainer}
+                >
+                  <Text style={styles.changes}>{Strings.CHANGES}</Text>
+                  <Icon
+                    name={'arrow-circle-right'}
+                    type={'font-awesome5'}
+                    color={colors.mediumAquamarine.color}
+                    size={12}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
+          )}
         </View>
       </View>
       {isIcon && (
@@ -75,7 +97,7 @@ export const Header: React.FC<HeaderProps> = ({
             name={iconName}
             type={iconType}
             color={colors.white.color}
-            size={20}
+            size={18}
           />
         </TouchableOpacity>
       )}
@@ -94,11 +116,15 @@ const styles = StyleSheet.create({
     paddingBottom: hp(1),
   },
   flexRow: { flexDirection: 'row' },
-  left: { flexDirection: 'row', alignItems: 'center' },
+  left: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   header: {
     ...fontConfig.default.circularStdBold,
     fontSize: 24,
     color: colors.white.color,
+    width: wp(60),
   },
   subHeader: {
     ...fontConfig.default.circularStdRegular,
@@ -118,5 +144,17 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 6,
+  },
+  buttonStyle: {
+    backgroundColor: DColors.zonoBlack.color,
+    borderColor: DColors.backButtonBorder.color,
+    borderStyle: 'solid',
+    borderWidth: 0.5,
+    height: 30,
+    width: 30,
+    borderRadius: 30 / 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: wp(2),
   },
 });

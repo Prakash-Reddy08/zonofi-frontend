@@ -55,7 +55,9 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   };
 
   return response.isLoading ? (
-    <LoadingSpinner size={'large'} />
+    <View style={{ marginTop: hp(20) }}>
+      <LoadingSpinner size={'large'} />
+    </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
     <View>
       {response?.data?.invoices.slice(0, 2).map((value, index) => (

@@ -1,7 +1,4 @@
-import {
-  BottomNavigationStackNavProps,
-  HomeStackNavProps,
-} from '../../../navigation';
+import { BottomNavigationStackNavProps } from '../../../navigation';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';

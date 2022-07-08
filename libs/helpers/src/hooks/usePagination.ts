@@ -28,7 +28,12 @@ export const usePagination = () => {
         if (!_.isEmpty(data)) {
           parseData();
         } else {
-          setConfig({ ...config, noMoreData: true });
+          const updated = {
+            ...config,
+            paginatedLoading: false,
+            noMoreData: true
+          };
+          setConfig(updated);
         }
       } else if (response.isError) {
         setConfig({ ...config, loading: false, paginatedLoading: false });
@@ -41,7 +46,11 @@ export const usePagination = () => {
   };
 
   const stopPagination = () => {
-    setConfig({ ...config, paginatedLoading: false });
+    const updated = {
+      ...config,
+      paginatedLoading: false
+    };
+    setConfig(updated);
   };
   return {
     paginate,

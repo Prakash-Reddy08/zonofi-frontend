@@ -48,7 +48,7 @@ export const GeneralInfoGradientCard: React.FC<
       borderRadius={10}
       borderWidth={1.5}
       innerCardStyle={styles.cardContainer}
-      outerCardStyle={{ marginVertical: hp(3) }}
+      outerCardStyle={styles.outerCard}
     >
       <ShimmerText ref={ref1} text={sellerName} textStyle={styles.sellerName} />
       <Divider style={styles.divider} />
@@ -84,6 +84,7 @@ export const GeneralInfoGradientCard: React.FC<
           iconName="document-text-outline"
           iconType="ionicon"
           isLoading={isLoading}
+          iconContainerStyle={{ marginLeft: -wp(1) }}
         />
         <Divider style={styles.verticalDivider} />
         <IconInfoCard
@@ -143,5 +144,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.slateGrey.color,
     width: 0.4,
     height: hp(15),
+    marginBottom: -hp(1.2),
   },
+  outerCard: { marginTop: hp(3), marginBottom: hp(2) },
 });

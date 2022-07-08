@@ -2,7 +2,7 @@ import { fontConfig } from '@zonofi/design-system';
 import { Strings } from '@zonofi/helpers';
 import React from 'react';
 
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider, List } from 'react-native-paper';
 import {
@@ -15,11 +15,13 @@ import { colors } from '../colors/colors';
 export interface ExpandableCardProps {
   left: React.ReactNode;
   list: React.ReactNode[];
+  sectionStyle?: StyleProp<ViewStyle>;
 }
 
 export const ExpandableCard: React.FC<ExpandableCardProps> = ({
   left,
   list,
+  sectionStyle,
 }) => {
   const [expanded, setExpanded] = React.useState(false);
   const accordionStyleProps = expanded
@@ -32,7 +34,7 @@ export const ExpandableCard: React.FC<ExpandableCardProps> = ({
         borderBottomRightRadius: 10,
       } as const);
   return (
-    <List.Section style={{ marginTop: hp(1.5) }}>
+    <List.Section style={sectionStyle}>
       <List.Accordion
         title=""
         expanded={expanded}
@@ -80,7 +82,6 @@ const styles = StyleSheet.create({
   listAccordionRightContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: hp(10),
   },
   showText: {
     ...fontConfig.default.circularStdRegular,

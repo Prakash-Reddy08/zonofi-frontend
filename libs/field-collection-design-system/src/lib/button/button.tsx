@@ -25,6 +25,7 @@ export interface ButtonProps {
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
+  outerStyle?: StyleProp<ViewStyle>;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -35,24 +36,33 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   style,
   textStyle,
+  outerStyle,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
       return (
-        <TouchableOpacity onPress={onPress} disabled={disabled}>
+        <TouchableOpacity
+          onPress={onPress}
+          disabled={disabled}
+          style={outerStyle}
+        >
           <LinearGradient
             colors={gradientColors}
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
           </LinearGradient>
         </TouchableOpacity>
       );
     case FCButtonVariants.PLAIN:
       return (
-        <TouchableOpacity onPress={onPress} disabled={disabled}>
+        <TouchableOpacity
+          onPress={onPress}
+          disabled={disabled}
+          style={outerStyle}
+        >
           <View style={style ? style : styles.plainContainer}>
             <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
           </View>
@@ -60,7 +70,11 @@ export const Button: React.FC<ButtonProps> = ({
       );
     default:
       return (
-        <TouchableOpacity onPress={onPress} disabled={disabled}>
+        <TouchableOpacity
+          onPress={onPress}
+          disabled={disabled}
+          style={outerStyle}
+        >
           <View style={style ? style : styles.plainContainer}>
             <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
           </View>

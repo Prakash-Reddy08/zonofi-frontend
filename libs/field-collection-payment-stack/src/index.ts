@@ -1,3 +1,4 @@
+export * from './lib/invoice-info-icon-card-group/invoice-info-icon-card-group';
 export * from './lib/invoice-screen-button/invoice-screen-button';
 export * from './lib/manual-input-form-button/manual-input-form-button';
 export * from './lib/manual-input-form-fields/manual-input-form-fields';

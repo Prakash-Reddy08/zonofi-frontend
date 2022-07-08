@@ -68,7 +68,7 @@ export const ManualPaymentInfoForm: React.FC<
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const AnimatedView = Animated.createAnimatedComponent(View);
   const sliderRef = React.useRef(null);
-  const H1 = hp(47);
+  const H1 = hp(50);
   const H2 = hp(80);
   const dispatch = useDispatch();
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
@@ -206,6 +206,9 @@ export const ManualPaymentInfoForm: React.FC<
         renderItem={({ index }) => (
           <ManualInputFormFields index={index} totalAmount={totalAmount} />
         )}
+        panGestureHandlerProps={{
+          activeOffsetX: [-10, 10],
+        }}
       />
     </AnimatedView>
   );

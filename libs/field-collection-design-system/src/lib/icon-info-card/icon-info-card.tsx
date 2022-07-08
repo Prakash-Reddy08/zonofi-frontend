@@ -22,6 +22,7 @@ export interface IconInfoCardProps {
   iconType: IconType;
   iconColor?: string;
   containerStyle?: StyleProp<ViewStyle>;
+  iconContainerStyle?: StyleProp<ViewStyle>;
   isLoading?: boolean;
 }
 
@@ -34,6 +35,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   headerColor = colors.white.color,
   iconColor = colors.white.color,
   containerStyle,
+  iconContainerStyle,
   isLoading = false,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
@@ -65,7 +67,7 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
           {subheader}
         </Text>
       </View>
-      <View style={styles.iconContainer}>
+      <View style={[styles.iconContainer, iconContainerStyle]}>
         <Icon
           name={iconName}
           type={iconType}
@@ -85,12 +87,14 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'column', marginTop: hp(6) },
   subheader: { ...fontConfig.default.circularStdMedium, fontSize: 14 },
   iconContainer: {
-    paddingHorizontal: hp(1.2),
-    paddingVertical: hp(1.2),
+    height: hp(7),
+    width: hp(7),
     marginTop: hp(1),
     backgroundColor: colors.darkJungleBlack.color,
     alignSelf: 'flex-start',
-    borderRadius: 50,
+    borderRadius: hp(7) / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   icon: { marginRight: -2 },
   text: { ...fontConfig.default.circularStdBold, fontSize: 22 },

@@ -1,5 +1,9 @@
 import React from 'react';
-import { CollectionScreen, InvoiceDetailsScreen } from '../screens';
+import {
+  CollectionScreen,
+  InvoiceDetailsScreen,
+  RoutesScreen,
+} from '../screens';
 import { CollectionStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {
@@ -7,7 +11,7 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
-import { Header } from '@zonofi/field-collection-collection-stack';
+import { Header, RouteHeader } from '@zonofi/field-collection-collection-stack';
 import {
   getSelectedCustomerGroup,
   getSelectedCustomerInfo,
@@ -38,6 +42,13 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         }}
       />
       <Stack.Screen
+        name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
+        component={RoutesScreen}
+        options={{
+          header: ({ navigation }) => <RouteHeader />,
+        }}
+      />
+      <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
         component={CollectionScreen}
         options={{
@@ -54,10 +65,18 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
                 iconType={'antdesign'}
                 iconName={'search1'}
                 isChange={true}
+                onBackPress={() => {
+                  navigation.navigate(
+                    FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
+                    {
+                      screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
+                    }
+                  );
+                }}
                 changeOnPress={() => {
-                  if (navigation.canGoBack) {
-                    navigation.goBack();
-                  }
+                  navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
+                    screen: FIELD_COLLECTION_ROUTES.ROUTES_SCREEN,
+                  });
                 }}
               />
             );

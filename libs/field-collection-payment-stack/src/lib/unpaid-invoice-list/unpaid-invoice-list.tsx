@@ -135,11 +135,12 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       data={list}
       extraData={selectedIds}
       removeClippedSubviews={true}
-      initialNumToRender={10}
+      initialNumToRender={5}
       keyExtractor={(item) => item.id}
       ListFooterComponent={() =>
         config.paginatedLoading ? <LoadingSpinner size={'small'} /> : null
       }
+      onEndReachedThreshold={0.001}
       onEndReached={() => {
         if (!config.noMoreData) {
           nextPage();

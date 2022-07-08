@@ -22,7 +22,7 @@ export const RouteHeader: React.FC<RouteHeaderProps> = ({}) => {
           name="search1"
           type="antdesign"
           color={colors.white.color}
-          size={22}
+          size={18}
         />
       </TouchableOpacity>
     </View>
