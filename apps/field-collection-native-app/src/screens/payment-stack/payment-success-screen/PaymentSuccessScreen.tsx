@@ -24,7 +24,7 @@ export const PaymentSuccessScreen: React.FC<
   const teamMember = useAppSelector(getTeamMember);
   const customer = useAppSelector(getSelectedCustomerInfo);
 
-  const RecordCheckin =() =>{
+  const recordCheckIn = () =>{
     if(teamMember && customer){
       post({
         userId: teamMember?.teamInviteId,
@@ -71,7 +71,7 @@ export const PaymentSuccessScreen: React.FC<
         primaryText={Strings.COLLECT_PAYMENT}
         onPressPrimary={() => {}}
         secondaryText={Strings.RECORD_CHECKIN}
-        onPressSecondary={RecordCheckin}
+        onPressSecondary={recordCheckIn}
       />
     </GradientView>
   );
