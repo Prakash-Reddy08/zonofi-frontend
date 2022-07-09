@@ -1,8 +1,18 @@
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
-import { PaymentSource, PaymentType, Strings } from '@zonofi/helpers';
+import {
+  colors,
+  RoundedGradientIcon,
+  ShimmerText,
+} from '@zonofi/field-collection-design-system';
+import {
+  PaymentSource,
+  PaymentType,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/helpers';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -11,10 +21,12 @@ import {
 /* eslint-disable-next-line */
 export interface UserAccountDetailsProps {
   source: 'from' | 'to';
-  type: 'upi' | 'bank';
+  type: 'upi' | 'bank' | 'manual';
+  customerName?: string;
   name?: string;
   upi?: { id: string; logo: string };
   account?: { number: string; micr: string; logo: string };
+  loading?: boolean;
 }
 
 export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
@@ -23,62 +35,105 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
   name,
   upi,
   account,
+  loading = false,
 }) => {
+  const nameRef = React.useRef<ShimmerTextRefObject>(null);
+  const upiRef = React.useRef<ShimmerTextRefObject>(null);
+  const accountRef = React.useRef<ShimmerTextRefObject>(null);
+  const micrRef = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    if (type === 'upi') {
+      !loading ? upiRef.current?.show() : upiRef.current?.hide();
+    } else {
+      if (!loading) {
+        nameRef.current?.show();
+        accountRef.current?.show();
+        micrRef.current?.show();
+      } else {
+        nameRef.current?.hide();
+        accountRef.current?.hide();
+        micrRef.current?.hide();
+      }
+    }
+  }, [loading]);
+
   switch (type) {
     case PaymentType.UPI:
       return (
         <View style={styles.row}>
-          <View style={styles.image}>
-            {upi?.logo && (
-              <SvgAsset SVGComponent={upi?.logo} height={35} width={35} />
-            )}
-          </View>
+          <RoundedGradientIcon
+            iconDetails={{
+              iconName: 'money-check-alt',
+              iconType: 'font-awesome5',
+              iconColor: colors.white.color,
+              iconSize: 15,
+            }}
+            colors={Object.values(colors.mintTealBlueLinearGradient)}
+          />
           <View style={styles.marginL10}>
-            <Text style={styles.boldText}>
-              {`${source === 'from' ? Strings.FROM : Strings.TO}: ${name}`}
-            </Text>
-            <Text style={styles.lightText}>{upi?.id}</Text>
+            <ShimmerText
+              text={`${source === 'from' ? Strings.FROM : Strings.TO}: ${name}`}
+              textStyle={styles.boldText}
+              ref={nameRef}
+            />
+            <ShimmerText
+              text={upi?.id ?? ''}
+              textStyle={styles.lightText}
+              ref={upiRef}
+            />
           </View>
         </View>
       );
     case PaymentType.BANK:
       return (
         <View style={styles.row}>
-          <View style={styles.image}>
-            {account?.logo && (
-              <SvgAsset SVGComponent={account?.logo} height={35} width={35} />
-            )}
-          </View>
+          <RoundedGradientIcon
+            iconDetails={{
+              iconName: 'bank',
+              iconType: 'font-awesome',
+              iconColor: colors.white.color,
+              iconSize: 15,
+            }}
+            colors={Object.values(colors.mintTealBlueLinearGradient)}
+          />
           <View style={styles.marginL10}>
             <Text style={styles.boldText}>
               {`${
                 source === PaymentSource.FROM ? Strings.FROM : Strings.TO
               }: ${name}`}
             </Text>
-            <Text
-              style={styles.lightText}
-            >{`${Strings.ACCOUNT}: ${account?.number}`}</Text>
-            <Text
-              style={styles.lightText}
-            >{`${Strings.MICR}: ${account?.micr}`}</Text>
+            <ShimmerText
+              text={`${Strings.ACCOUNT}: ${account?.number}`}
+              textStyle={styles.lightText}
+              ref={accountRef}
+            />
+            <ShimmerText
+              text={`${Strings.MICR}: ${account?.micr}`}
+              textStyle={styles.lightText}
+              ref={micrRef}
+            />
           </View>
         </View>
       );
     default:
       return (
         <View style={styles.row}>
-          <View style={styles.image}>
-            {upi?.logo && (
-              <SvgAsset SVGComponent={upi?.logo} height={35} width={35} />
-            )}
-          </View>
+          <RoundedGradientIcon
+            iconDetails={{
+              iconName: 'money-check-alt',
+              iconType: 'font-awesome5',
+              iconColor: colors.white.color,
+              iconSize: 15,
+            }}
+            colors={Object.values(colors.mintTealBlueLinearGradient)}
+          />
           <View style={styles.marginL10}>
-            <Text style={styles.boldText}>
-              {`${
-                source === PaymentSource.FROM ? Strings.FROM : Strings.TO
-              }: ${name}`}
-            </Text>
-            <Text style={styles.lightText}>{upi?.id}</Text>
+            <ShimmerText
+              text={`${source === 'from' ? Strings.FROM : Strings.TO}: ${name}`}
+              textStyle={styles.boldText}
+              ref={nameRef}
+            />
           </View>
         </View>
       );
@@ -100,6 +155,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.white.color,
   },
-  marginL10: { marginLeft: wp(10) },
+  marginL10: { marginLeft: wp(5) },
 });
 export default UserAccountDetails;

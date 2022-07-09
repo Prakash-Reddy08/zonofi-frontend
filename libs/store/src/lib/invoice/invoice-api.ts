@@ -11,8 +11,12 @@ import {
   SellerInvoiceResponse,
   BuyerPartyBookAccountResponse,
   BuyerPartyBookAccountRequest,
-  FCUserInvoiceDetailsResponse,
-  FCUserInvoiceDetailsRequestParams
+  AggregatedInvoiceDetailsResponse,
+  AggregatedInvoiceDetailsRequestParams,
+  CustomerRoutesResponse,
+  CustomerRoutesParams,
+  CustomerGroupResponse,
+  CustomerGroupParams
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -85,8 +89,8 @@ export const invoiceApi = zonoApi.injectEndpoints({
       }
     }),
     aggregatedInvoiceDetails: builder.query<
-      FCUserInvoiceDetailsResponse,
-      FCUserInvoiceDetailsRequestParams
+      AggregatedInvoiceDetailsResponse,
+      AggregatedInvoiceDetailsRequestParams
     >({
       query: (params) => {
         return {
@@ -106,8 +110,38 @@ export const invoiceApi = zonoApi.injectEndpoints({
           method: 'GET'
         };
       }
+    }),
+    getCustomerRoutes: builder.query<
+      CustomerRoutesResponse[],
+      CustomerRoutesParams
+    >({
+      query: (params) => {
+        return {
+          url: `teams/groups/${params.workspaceId}`,
+          params: {
+            hierarchy: 'route',
+            inviteId: params.inviteId
+          },
+          method: 'GET'
+        };
+      }
+    }),
+    getCustomerGroupById: builder.query<
+      CustomerGroupResponse,
+      CustomerGroupParams
+    >({
+      query: (params) => {
+        return {
+          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          params: {
+            ...params
+          },
+          method: 'GET'
+        };
+      }
     })
   }),
+
   overrideExisting: true
 });
 
@@ -120,5 +154,9 @@ export const {
   useGetPartyAccountBookDataByBuyerIdMutation,
   useGetInvoiceDetailsBySellerMutation,
   useWorkSpaceDetailsByIdMutation,
-  useLazyAggregatedInvoiceDetailsQuery
+  useLazyAggregatedInvoiceDetailsQuery,
+  useLazyGetCustomerRoutesQuery,
+  useGetCustomerRoutesQuery,
+  useLazyGetCustomerGroupByIdQuery,
+  useGetCustomerGroupByIdQuery
 } = invoiceApi;

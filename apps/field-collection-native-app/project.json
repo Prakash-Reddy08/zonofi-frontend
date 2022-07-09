@@ -38,7 +38,9 @@
         "apps/field-collection-native-app/android/app/build/outputs/bundle",
         "apps/field-collection-native-app/android/app/build/outputs/apk"
       ],
-      "options": {}
+      "options": {
+        "apk": true
+      }
     },
     "bundle-android": {
       "executor": "@nrwl/react-native:bundle",

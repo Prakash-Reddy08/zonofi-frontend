@@ -20,7 +20,8 @@ export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',
   upi = 'upi',
-  wallet = 'wallet'
+  wallet = 'wallet',
+  none = 'none'
 }
 
 export enum ErrorVariants {
@@ -62,7 +63,16 @@ export enum PaymentMode {
   UPI = 'UPI',
   NET_BANKING = 'NB',
   CARD = 'CC',
-  OTHERS = 'OTHERS'
+  OTHERS = 'OTHERS',
+  CHEQUE = 'CHQ',
+  DEMAND_DRAFT = 'DD',
+  BANK_TRANSFER = 'BNTR',
+  ONLINE = 'ONLINE',
+  CASH = 'CASH',
+  WALLET = 'WALLET',
+  CREDIT_CARD = 'CREDIT_CARD',
+  TRANSFER = 'TF',
+  CREDIT_NOTE = 'CN'
 }
 
 export enum SelectedUPIApp {
@@ -107,7 +117,7 @@ export enum FCButtonVariants {
   GRADIENT = 'gradient'
 }
 
-export enum FCInputFormKeys {
+export enum RecordPaymentInputFormKeys {
   AMOUNT = 'amount',
   CHQNUMBER = 'cheque-number',
   CHQDAY = 'cheque-day',

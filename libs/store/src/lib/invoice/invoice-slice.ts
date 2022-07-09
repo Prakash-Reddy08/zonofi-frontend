@@ -2,19 +2,35 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SelectedUPIApp } from '@zonofi/helpers';
 import _ from 'lodash';
 import { invoiceApi } from './invoice-api';
-import { InvoiceRootState, PaymentDetails } from './invoice-model';
+import {
+  CustomerRoutesResponse,
+  CustomersEntity,
+  InvoiceRootState,
+  PaymentDetails,
+  UnpaidInvoiceItem
+} from './invoice-model';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';
 
 export interface InvoiceState {
   paymentDetails: PaymentDetails;
+  customerGroup: CustomerRoutesResponse;
+  customerInfo: CustomersEntity | undefined;
+  unpaidInvoiceItems: UnpaidInvoiceItem[];
 }
+
 export const initialInvoiceState: InvoiceState = {
   paymentDetails: {
     amountToPay: 0,
     canPay: true,
-    selectedUPIOption: SelectedUPIApp.OTHERS,
+    selectedUPIOption: SelectedUPIApp.OTHERS
   },
+  customerGroup: {
+    customerGroupId: '',
+    customerGroupName: ''
+  },
+  customerInfo: undefined,
+  unpaidInvoiceItems: []
 };
 
 export const invoiceSlice = createSlice({
@@ -27,6 +43,18 @@ export const invoiceSlice = createSlice({
     updateSelectedUPIApp(state, action: PayloadAction<SelectedUPIApp>) {
       state.paymentDetails.selectedUPIOption = action.payload;
     },
+    selectCustomerGroup(state, action: PayloadAction<CustomerRoutesResponse>) {
+      state.customerGroup = action.payload;
+    },
+    selectCustomerInfo(state, action: PayloadAction<CustomersEntity>) {
+      state.customerInfo = action.payload;
+    },
+    selectUnpaidInvoiceItems(
+      state,
+      action: PayloadAction<UnpaidInvoiceItem[]>
+    ) {
+      state.unpaidInvoiceItems = action.payload;
+    }
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -36,16 +64,22 @@ export const invoiceSlice = createSlice({
           amountToPay: Number(
             (Math.round(action?.payload?.invoiceAmount * 100) / 100).toFixed(2)
           ),
-          canPay: action.payload.invoiceStatus !== 'PD',
+          canPay: action.payload.invoiceStatus !== 'PD'
         };
       }
     );
-  },
+  }
 });
 
 export const invoiceReducer = invoiceSlice.reducer;
 
-export const { updatePayableAmount,updateSelectedUPIApp } = invoiceSlice.actions;
+export const {
+  updatePayableAmount,
+  updateSelectedUPIApp,
+  selectCustomerGroup,
+  selectCustomerInfo,
+  selectUnpaidInvoiceItems
+} = invoiceSlice.actions;
 
 export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
   rootState[INVOICE_FEATURE_KEY];
@@ -53,4 +87,19 @@ export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
 export const getPaymentDetails = createSelector(
   getPaymentState,
   (state) => state.paymentDetails
+);
+
+export const getSelectedCustomerGroup = createSelector(
+  getPaymentState,
+  (state) => state.customerGroup
+);
+
+export const getSelectedCustomerInfo = createSelector(
+  getPaymentState,
+  (state) => state.customerInfo
+);
+
+export const getUnpaidInvoiceItemArray = createSelector(
+  getPaymentState,
+  (state) => state.unpaidInvoiceItems
 );

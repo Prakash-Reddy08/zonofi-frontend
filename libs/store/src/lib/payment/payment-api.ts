@@ -5,8 +5,12 @@ import {
   CreateCFOrderResponse,
   CreatePaymentRequest,
   CreatePaymentResponse,
+  FieldCollectionPaymentRequestParams,
+  FieldCollectionPayments,
   GetPaymentResponse,
   PaymentHistory,
+  RecordPaymentRequest,
+  RecordPaymentResponse,
   UPIIdResponse,
 } from './payment-model';
 import axios from 'axios';
@@ -67,19 +71,42 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: { sellerWorkspaceId: id },
       }),
     }),
-    createCFOrder: builder.mutation<CreateCFOrderResponse, CreateCFOrderRequest>({
-    query: (CreateCFOrderRequest) => {
-      return {
-        url: 'https://api.cashfree.com/pg/orders/pay',
-        body: CreateCFOrderRequest,
-        method: 'POST',
-      };
-    },
-    invalidatesTags: ['Payment'],
+    createCFOrder: builder.mutation<
+      CreateCFOrderResponse,
+      CreateCFOrderRequest
+    >({
+      query: (CreateCFOrderRequest) => {
+        return {
+          url: 'https://api.cashfree.com/pg/orders/pay',
+          body: CreateCFOrderRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    RecordPayment: builder.mutation<
+      RecordPaymentResponse,
+      RecordPaymentRequest
+    >({
+      query: (RecordPaymentRequest) => {
+        return {
+          url: 'invoiceservice/payments',
+          body: RecordPaymentRequest,
+          method: 'POST',
+        };
+      },
+    }),
+    getPaymentsByTeamMember: builder.query<
+    FieldCollectionPayments, FieldCollectionPaymentRequestParams
+    >({
+      query: (FieldCollectionPaymentRequestParams) => ({
+        url: `invoiceservice/reports/payments/summary`,
+        method: 'GET',
+        params: FieldCollectionPaymentRequestParams,
+      })
+    }),
   }),
-  }),
-  
-  overrideExisting: false,
+
+  overrideExisting: true,
 });
 
 export const downloadRecieptOnWeb = (paymentId: string) => {
@@ -117,5 +144,7 @@ export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentHistoryQuery,
   useLazyGetUPIIdQuery,
-  useCreateCFOrderMutation
+  useCreateCFOrderMutation,
+  useRecordPaymentMutation,
+  useLazyGetPaymentsByTeamMemberQuery
 } = paymentApi;

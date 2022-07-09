@@ -28,6 +28,7 @@ export interface Inputs {
   validationRules?: ValidationRule[];
   initialValue?: string;
   mask?: string;
+  maskType?: string;
   label: string;
   mode?: string;
   key?: string;
@@ -50,6 +51,10 @@ export interface ShimmerTextRefObject {
   hide: () => void;
 }
 
+export interface ShimmerRefObject {
+  show: () => void;
+  hide: () => void;
+}
 export interface CalendarCarouselObject {
   date: string;
   day: string;

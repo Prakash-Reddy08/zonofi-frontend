@@ -1,6 +1,7 @@
 import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/helpers';
+import _ from 'lodash';
 import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -40,9 +41,17 @@ export const Header: React.FC<HeaderProps> = ({
       <View style={styles.left}>
         <BackButton marginRight={wp(2)} />
         <View>
-          {header && <Text style={styles.header}>{header}</Text>}
+          {!_.isUndefined(header) && (
+            <Text style={styles.header}>
+              {_.startCase(_.camelCase(header))}
+            </Text>
+          )}
           <View style={styles.flexRow}>
-            {subHeader && <Text style={styles.subHeader}>{subHeader}</Text>}
+            {!_.isUndefined(subHeader) && (
+              <Text style={styles.subHeader}>
+                {_.startCase(_.camelCase(subHeader))}
+              </Text>
+            )}
             {isChange && (
               <TouchableOpacity
                 onPress={changeOnPress}

@@ -1,33 +1,49 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  Button,
-  colors,
-  GradientView,
-} from '@zonofi/field-collection-design-system';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
-import { ManualPaymentInfoForm } from '@zonofi/field-collection-payment-stack';
+import {
+  FIELD_COLLECTION_ROUTES,
+  ManualPaymentFormRef,
+  ManualTabs,
+} from '@zonofi/helpers';
+import {
+  ClearedInvoicesCard,
+  ManualInputFormButton,
+  ManualPaymentInfoForm,
+} from '@zonofi/field-collection-payment-stack';
+import _ from 'lodash';
 
 export const ManualPaymentScreen: React.FC<
   PaymentStackNavProps<'ManualPaymentScreen'>
-> = () => {
+> = ({ navigation, route }) => {
+  const paymentRequestId = route?.params?.paymentRequestId;
+
+  const navigateToPaymentSuccessScreen = (paymentId: string) => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN,
+      params: {
+        paymentID: paymentId,
+      },
+    });
+  };
+
   return (
     <GradientView>
       <ScrollView>
         <View style={styles.card}>
-          <Text style={styles.amount}>
-            {Strings.AMOUNT_RUPPES.replace('X', '5,000')}
-          </Text>
-          <Text style={styles.enteredAmount}>{Strings.ENTERED_AMOUNT}</Text>
+          <ClearedInvoicesCard />
         </View>
         <ManualPaymentInfoForm />
-        <Button
-          text={Strings.COLLECT_PAYMENT}
-          variant="gradient"
-          style={styles.button}
+        <ManualInputFormButton
+          navigate={() => {
+            if (paymentRequestId) {
+              navigateToPaymentSuccessScreen(paymentRequestId);
+            }
+          }}
         />
       </ScrollView>
     </GradientView>

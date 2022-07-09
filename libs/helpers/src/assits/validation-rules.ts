@@ -2,7 +2,7 @@
 import {
   ValidationResult,
   ValidationRule,
-  InputErrorType,
+  InputErrorType
 } from '@zonofi/helpers';
 
 export const onlyDigits: ValidationRule = (
@@ -133,4 +133,30 @@ export const emailValidate: ValidationRule = (
     }
   }
   return { success: true };
+};
+
+export const dateValidation: ValidationRule = (
+  value: string,
+  error = 'Please enter valid date'
+): ValidationResult => {
+  const reg =
+    /^(((0[1-9])|([12][0-9])|(3[01]))\/((0[0-9])|(1[012]))\/((20[012]\d|19\d\d)|(1\d|2[0123])))$/;
+  if (value) {
+    if (reg.test(value) === false) {
+      return { success: false, error };
+    }
+  }
+  return { success: true };
+};
+
+export const chequeNumberValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter a valid cheque number'
+): ValidationResult => {
+  const reg = /^[0-9]{6}$/;
+  if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
 };

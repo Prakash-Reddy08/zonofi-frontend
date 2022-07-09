@@ -18,7 +18,8 @@ import {
   useSendOTPMutation,
   getFieldAgentOTP,
   getTeamMember,
-  getFCTeamInviteId,
+  getTeamMemberID,
+  useLazyGetCustomerInviteDeatilsQuery
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -56,9 +57,10 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const [createUser, userData] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const dispatch = useDispatch();
-  const otpFromStore = useAppSelector((state) => getFieldAgentOTP(state));
-  const teamMember = useAppSelector((state) => getTeamMember(state));
-  const teamInviteId = useAppSelector((state) => getFCTeamInviteId(state));
+  const otpFromStore = useAppSelector(getFieldAgentOTP);
+  const teamMemberID = useAppSelector(getTeamMemberID);
+  const [fetchSeller, sellerResponse] = useLazyGetCustomerInviteDeatilsQuery();
+
   const [value, setValue] = useState('');
 
   useEffect(() => {
@@ -66,6 +68,12 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
       setValue(otpFromStore);
     }
   }, [otpFromStore]);
+
+  useEffect(() => {
+    if(teamMemberID)
+    fetchSeller(teamMemberID);
+  }, [teamMemberID])
+  
 
   useEffect(() => {
     if (
@@ -201,7 +209,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
             paddingBottom: 30,
           }}
         >
-          {teamMember && teamMember?.senderWorkspace?.spaceName}
+          {sellerResponse && sellerResponse?.data?.seller.name}
         </Text>
         <View style={styles.mobileDetailsContainer}>
           <Text style={styles.codeSentTextStyle}>
@@ -283,7 +291,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           style={styles.continueButton}
           variant={ButtonVariants.gradient_filled_action}
           gradientColors={
-            !isOTPInputEmpty && isValid && teamInviteId
+            !isOTPInputEmpty && isValid && teamMemberID
               ? [
                   colors.teritiaryButtonBackgroundColor.firstcolor,
                   colors.teritiaryButtonBackgroundColor.secondcolor,
@@ -298,11 +306,11 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
               !isOTPInputEmpty &&
                 isValid &&
                 value &&
-                teamInviteId &&
+                teamMemberID &&
                 createUser({
                   mobile: `091${mobileNumber}`,
                   otp: value,
-                  inviteId: teamInviteId,
+                  inviteId: teamMemberID,
                 });
           }}
         />
