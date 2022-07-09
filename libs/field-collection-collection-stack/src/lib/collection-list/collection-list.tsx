@@ -66,7 +66,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
       }
     />
   ) : (
-    <Text style={styles.text}>{Strings.NO_INVOICES}</Text>
+    <Text style={styles.text}>{Strings.NO_ROUTES}</Text>
   );
 };
 

@@ -262,5 +262,7 @@
   "OTP_MAX_LIMIT_MSG": "You have reached the maximum number of OTP attempts. Kindly retry after 20 minutes",
   "PENDING": "pending",
   "PAYMENT_PENDING": "Payment is still pending",
-  "NO_INVOICES": "There are no invoices at the moment"
+  "NO_INVOICES": "There are no invoices at the moment",
+  "COMPLETED_CHECKIN": "You Have Completed The",
+  "CHECK_IN": "Check-In"
 }
