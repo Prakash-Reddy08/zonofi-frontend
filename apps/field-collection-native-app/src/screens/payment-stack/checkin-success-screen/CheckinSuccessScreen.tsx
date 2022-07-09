@@ -22,12 +22,7 @@ export const CheckinSuccessScreen: React.FC<
 > = ({ route, navigation }) => {
 
   const customer = useAppSelector(getSelectedCustomerInfo);
-  FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK
 
-  const clearedInvoices = getUnpaidInvoiceItemArray(store.getState())
-  // const data = {
-  //   date: 'April 11, 2022 At 9:37 Am',
-  // };
   return (
     <GradientView>
       <View style={styles.container}>
