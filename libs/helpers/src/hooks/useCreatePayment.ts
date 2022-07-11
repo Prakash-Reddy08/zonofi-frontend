@@ -22,7 +22,6 @@ export const useCreatePayment = (
       createPaymentWithoutToken({
         CreatePaymentRequest: {
           sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-          //buyerWorkspaceId: customerInfo?.lastPayment?.buyerWorkspaceId,
           inviteId: customerInfo?.inviteId,
           amountPaid: amount,
           currencyCode: 'INR',

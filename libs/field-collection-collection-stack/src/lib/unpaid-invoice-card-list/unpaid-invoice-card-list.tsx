@@ -75,7 +75,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     </View>
   ) : (
     <View style={styles.view}>
-      <Text style={styles.text}>{Strings.NO_ROUTES}</Text>
+      <Text style={styles.text}>{Strings.NO_INVOICES}</Text>
     </View>
   );
 };

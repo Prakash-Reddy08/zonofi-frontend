@@ -70,12 +70,6 @@ export const HomeScreen: React.FC<
     }
   }, [teamMember, selectedDate]);
 
-
-  React.useEffect(() => {
-    console.log(paymentsResponse?.data?.totalAmount, 'paymentsResponse')
-    console.log(visitResponse?.data?.length, 'visits')
-  },[paymentsResponse, visitResponse])
-
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
       getInvoiceDetails({

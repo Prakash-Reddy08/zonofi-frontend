@@ -64,7 +64,6 @@ export const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoiceId }) => {
   useEffect(() => {
     if (getInvoiceResponse?.isSuccess && getInvoiceResponse?.data) {
       setInvoiceData(getInvoiceResponse?.data);
-      console.warn(invoiceData?.payments);
       setCanViewVendorInvoiceData(true);
       setCanViewPaymentHistory(true);
     }
