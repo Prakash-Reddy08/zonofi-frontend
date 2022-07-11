@@ -152,12 +152,18 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
           </View>
           <View style={styles.column}>
             <Text style={styles.header}>{Strings.OVER_DUE_IN}</Text>
-            <ShimmerText
-              ref={ref3}
-              text={Strings.DAYS.replace('X', dueDays)}
-              textStyle={styles.subheader}
-              width={wp(15)}
-            />
+            {isTypeNow() ? (
+              <ShimmerText
+                ref={ref3}
+                text={Strings.DAYS.replace('X', dueDays)}
+                textStyle={styles.subheader}
+                width={wp(15)}
+              />
+            ) : (
+              <Text style={styles.subheader}>
+                {Strings.DAYS.replace('X', dueDays)}
+              </Text>
+            )}
           </View>
         </View>
       </GradientBorderCard>

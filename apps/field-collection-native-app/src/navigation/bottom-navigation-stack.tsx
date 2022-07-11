@@ -172,7 +172,7 @@ export const BottomNavigationStack: React.FC<
 const styles = StyleSheet.create({
   tabBarStyle: {
     backgroundColor: 'rgba(17, 19, 25, 1)',
-    height: hp(10),
+    height: hp(11),
     alignItems: 'center',
     justifyContent: 'center',
   },
