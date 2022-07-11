@@ -13,6 +13,7 @@ import {
 } from 'react-native-responsive-screen';
 import { RouteList } from '@zonofi/field-collection-collection-stack';
 import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import { Searchbar } from 'react-native-paper';
 
 export const RoutesScreen: React.FC<
   BottomNavigationStackNavProps<'RoutesScreen'>
@@ -24,13 +25,23 @@ export const RoutesScreen: React.FC<
       });
     }, 200);
   };
+  const [searchQuery, setSearchQuery] = React.useState('');
 
+  const onChangeSearch = (query: React.SetStateAction<string>) => setSearchQuery(query);
   return (
     <LinearGradient
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList onPress={navigateToCollectionScreen} />
+      <Searchbar
+        placeholder="Search routes"
+        onChangeText={onChangeSearch}
+        value={searchQuery}
+        style={styles.searchStyle}
+        iconColor='#ffffff'
+        theme={{colors: {placeholder: '#ffffff',text:'#ffffff',primary:'#ffffff' }}}
+      />
+      <RouteList onPress={navigateToCollectionScreen} query={searchQuery}/>
     </LinearGradient>
   );
 };
@@ -43,4 +54,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     marginVertical: hp(2),
   },
+  searchStyle:{
+    backgroundColor:colors.charlestonGrey.color,
+    paddingVertical:hp(1),
+    borderRadius:10,
+    marginBottom:hp(1)
+  }
 });

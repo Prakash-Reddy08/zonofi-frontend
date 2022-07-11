@@ -16,16 +16,18 @@ import { ItemCollectionList } from '../item-collection-list/item-collection-list
 
 export interface CollectionListProps {
   onPress: () => void;
+  query?:string;
 }
 
-export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
+export const CollectionList: React.FC<CollectionListProps> = ({ onPress,query }) => {
   const [fetch, response] = useLazyGetCustomerGroupByIdQuery();
   const customerGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
   const teamMember = getTeamMember(store.getState());
   const dispatch = useDispatch();
-
+  const filteredCustomers = !_.isUndefined(query) ? response?.data?.customers?.filter((x) =>x.companyName.toLowerCase().includes(query.trim().toLowerCase())):response.data?.customers
+  console.warn(response?.data?.customers)
   React.useEffect(() => {
     if (customerGroup && teamMember) {
       if (
@@ -48,7 +50,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
     <LoadingSpinner size={'large'} />
   ) : !_.isEmpty(response.data?.customers) ? (
     <FlatList
-      data={response.data?.customers}
+      data={filteredCustomers}
       keyExtractor={(item) => `key-${item.phone}`}
       renderItem={({ item }) =>
         item.outStandingBalance !== 0 ? (

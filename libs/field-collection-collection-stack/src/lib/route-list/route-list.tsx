@@ -3,6 +3,7 @@ import { colors } from '@zonofi/field-collection-design-system';
 import { Strings, useAppSelector } from '@zonofi/helpers';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
+  CustomerRoutesResponse,
   getSelectedCustomerGroup,
   getTeamMember,
   selectCustomerGroup,
@@ -23,11 +24,13 @@ import {
 export interface RouteListProps {
   onPress: () => void;
   isBottomSheet?: boolean;
+  query?:string;
 }
 
 export const RouteList: React.FC<RouteListProps> = ({
   onPress,
   isBottomSheet = false,
+  query,
 }) => {
   const selectedGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
@@ -36,7 +39,7 @@ export const RouteList: React.FC<RouteListProps> = ({
 
   const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const dispatch = useDispatch();
-
+  const filteredCustomers = !_.isUndefined(query) ? response?.data?.filter((x) =>x.customerGroupName.toLowerCase().includes(query.trim().toLowerCase())):response.data
   React.useEffect(() => {
     if (teamMember) {
       if (teamMember.teamInviteId && teamMember.senderWorkspace.id) {
@@ -47,6 +50,7 @@ export const RouteList: React.FC<RouteListProps> = ({
       }
     }
   }, [teamMember]);
+// console.warn(query);
 
   return response.isLoading ? (
     <LoadingSpinner size={'large'} />
@@ -72,7 +76,7 @@ export const RouteList: React.FC<RouteListProps> = ({
       />
     ) : (
       <FlatList
-        data={response.data}
+        data={filteredCustomers}
         extraData={selectedGroup}
         keyExtractor={(item) => `key-${item.customerGroupId}`}
         renderItem={({ item }) => (

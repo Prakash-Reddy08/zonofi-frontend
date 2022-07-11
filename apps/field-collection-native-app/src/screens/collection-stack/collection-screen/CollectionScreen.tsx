@@ -17,6 +17,7 @@ import {
 } from 'react-native-responsive-screen';
 import { CollectionList } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerGroup } from '@zonofi/store';
+import { Searchbar } from 'react-native-paper';
 
 export const CollectionScreen: React.FC<
   CollectionStackNavProps<'CollectionScreen'>
@@ -24,9 +25,25 @@ export const CollectionScreen: React.FC<
   const customerGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
-
+  const [searchQuery, setSearchQuery] = React.useState('');
+  const onChangeSearch = (query: React.SetStateAction<string>) =>
+    setSearchQuery(query);
   return (
     <GradientView>
+      <Searchbar
+        placeholder="Search customer"
+        onChangeText={onChangeSearch}
+        value={searchQuery}
+        style={styles.searchStyle}
+        iconColor="#ffffff"
+        theme={{
+          colors: {
+            placeholder: '#ffffff',
+            text: '#ffffff',
+            primary: '#ffffff',
+          },
+        }}
+      />
       <Text style={styles.addressText}>
         {Strings.LIST_OF_CUSTOMERS.replace(
           'X',
@@ -37,6 +54,7 @@ export const CollectionScreen: React.FC<
         onPress={() => {
           navigation.navigate(FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN);
         }}
+        query={searchQuery}
       />
     </GradientView>
   );
@@ -47,5 +65,11 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 14,
     marginVertical: hp(2),
+  },
+  searchStyle: {
+    backgroundColor: colors.charlestonGrey.color,
+    paddingVertical: hp(1),
+    borderRadius: 10,
+    marginBottom: hp(1),
   },
 });

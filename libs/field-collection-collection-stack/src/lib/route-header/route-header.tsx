@@ -5,15 +5,19 @@ import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { Searchbar } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface RouteHeaderProps {}
+export interface RouteHeaderProps {
+}
 
-export const RouteHeader: React.FC<RouteHeaderProps> = ({}) => {
+export const RouteHeader: React.FC<RouteHeaderProps> = ({
+}) => {
+
   return (
     <View style={styles.container}>
       <Text style={styles.text}>{Strings.SEL_ROUTES}</Text>
