@@ -55,7 +55,7 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
             text={_.startCase(_.camelCase(name))}
             numberOfLines={1}
             ellipsizeMode={'tail'}
-            textStyle={[styles.boldText]}
+            textStyle={[styles.mediumText]}
             shimmerStyle={styles.marginV}
           />
 
@@ -143,6 +143,11 @@ const styles = StyleSheet.create({
   },
   boldText: {
     ...fontConfig.default.circularStdBold,
+    color: 'white',
+    fontSize: 18,
+  },
+  mediumText: {
+    ...fontConfig.default.circularStdMedium,
     color: 'white',
     fontSize: 18,
   },
