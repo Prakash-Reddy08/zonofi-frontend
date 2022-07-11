@@ -42,7 +42,9 @@ export const QRPaymentScreen: React.FC<
   }, [paymentResponse]);
 
   return (
-    <GradientView style={styles.container}>
+    <GradientView
+      style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
+    >
       <ScrollView>
         <ClearedInvoicesCard />
         <QrPayment />

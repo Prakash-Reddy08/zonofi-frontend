@@ -95,7 +95,7 @@ export const HomeScreen: React.FC<
       ]}
       style={styles.container}
     >
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <GeneralInfoGradientCard
           customers={
             checkUndefined(response.data) ? response.data.customerCount : 0
@@ -119,12 +119,14 @@ export const HomeScreen: React.FC<
           type="cash"
           amount={paymentsResponse?.data?.totalAmount}
           cardStyle={styles.firstSummaryCard}
+          isLoading={visitResponse.isFetching}
         />
         <SummaryCard
           list={AccordionListData}
           type="check-in"
           shops={visitResponse?.data?.length}
           cardStyle={styles.secondSummaryCard}
+          isLoading={visitResponse.isFetching}
         />
       </ScrollView>
     </LinearGradient>
