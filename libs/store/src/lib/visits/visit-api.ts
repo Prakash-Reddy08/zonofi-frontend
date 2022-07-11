@@ -20,6 +20,7 @@ export const visitApi = zonoApi.injectEndpoints({
       invalidatesTags: ['Visits']
     }),
   }),
+  overrideExisting: true
   
 });
 

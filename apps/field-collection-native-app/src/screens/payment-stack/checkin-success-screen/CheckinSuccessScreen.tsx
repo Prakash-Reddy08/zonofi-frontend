@@ -6,7 +6,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { fontConfig, SVGS } from '@zonofi/design-system';
-import { Strings, useAppSelector } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings, useAppSelector } from '@zonofi/helpers';
 import {
   Button,
   colors,

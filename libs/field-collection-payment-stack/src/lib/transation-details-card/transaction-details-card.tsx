@@ -35,10 +35,8 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
 
   const {
-    isBuyerLoading,
     isPaymentLoading,
     isSellerLoading,
-    getBuyerDataAPI,
     getSellerDataAPI,
     getPaymentDetails,
     getSellerBankAccount,
@@ -47,7 +45,6 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
 
   React.useEffect(() => {
     if (customerInfo) {
-      getBuyerDataAPI(customerInfo);
       getSellerDataAPI(customerInfo);
     }
   }, [customerInfo]);
@@ -96,7 +93,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
               ? paymentBuyerDetails.customerName
               : ''
           }
-          loading={isBuyerLoading}
+          loading={isPaymentLoading}
         />
       )}
       <Divider style={styles.divider} />
@@ -129,7 +126,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
             <ShimmerText
               text={`${
                 Strings.TRANSACTION_ID
-              }: ${'paymentBuyerDetails?.transactionId'}`}
+              }: ${paymentBuyerDetails?.transactionId}`}
               textStyle={styles.boldText}
               ref={ref1}
               shimmerStyle={{ marginVertical: wp(0.5) }}
@@ -140,7 +137,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
             <ShimmerText
               text={`${
                 Strings.PAYMENT_ID
-              }: ${'paymentBuyerDetails?.paymentId'}`}
+              }: ${paymentBuyerDetails?.paymentId}`}
               textStyle={styles.boldText}
               ref={ref2}
               shimmerStyle={{ marginVertical: wp(0.5) }}

@@ -12,7 +12,6 @@ import {
 } from '@zonofi/helpers';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -132,6 +131,11 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
             <ShimmerText
               text={`${source === 'from' ? Strings.FROM : Strings.TO}: ${name}`}
               textStyle={styles.boldText}
+              ref={nameRef}
+            />
+             <ShimmerText
+              text={'Paid In cash'}
+              textStyle={styles.lightText}
               ref={nameRef}
             />
           </View>

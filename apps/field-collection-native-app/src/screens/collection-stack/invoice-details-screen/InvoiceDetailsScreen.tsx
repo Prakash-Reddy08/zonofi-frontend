@@ -51,7 +51,7 @@ export const InvoiceDetailsScreen: React.FC<
     <GradientView>
       <ScrollView contentContainerStyle={styles.scrollViewContainer}>
         <InvoiceInfoIconCardGroup />
-        <View style={styles.pastInvoiceContainer}>
+        { customerInfo?.lastPayment?.paymentDate && <View style={styles.pastInvoiceContainer}>
           <Text style={styles.lastPaidInvoice}>
             {Strings.LAST_PAID_INVOICE.replace(
               'X',
@@ -66,7 +66,7 @@ export const InvoiceDetailsScreen: React.FC<
           <TouchableOpacity style={styles.viewContainer}>
             <Text style={styles.view}>{Strings.VIEW}</Text>
           </TouchableOpacity>
-        </View>
+        </View>}
         <UnpaidInvoiceCardList
           customerInfo={customerInfo}
           navigate={navigateToPaymentScreen}
