@@ -1,6 +1,6 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import {
   ButtonStack,
   ClearedInvoicesCard,
@@ -43,20 +43,22 @@ export const QRPaymentScreen: React.FC<
 
   return (
     <GradientView style={styles.container}>
-      <ClearedInvoicesCard />
-      <QrPayment />
-      <ButtonStack
-        primaryText={Strings.COMPLETED}
-        onPressPrimary={() => getPaymentRequest()}
-        secondaryText={Strings.COLLECT_CASH_CHEQUE}
-        onPressSecondary={() => {
-          //@ts-ignore
-          navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-            screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
-            params: { paymentRequestId: paymentRequestId },
-          });
-        }}
-      />
+      <ScrollView>
+        <ClearedInvoicesCard />
+        <QrPayment />
+        <ButtonStack
+          primaryText={Strings.COMPLETED}
+          onPressPrimary={() => getPaymentRequest()}
+          secondaryText={Strings.COLLECT_CASH_CHEQUE}
+          onPressSecondary={() => {
+            //@ts-ignore
+            navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+              screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
+              params: { paymentRequestId: paymentRequestId },
+            });
+          }}
+        />
+      </ScrollView>
     </GradientView>
   );
 };

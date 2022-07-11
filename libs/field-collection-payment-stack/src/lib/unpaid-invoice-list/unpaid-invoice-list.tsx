@@ -30,14 +30,13 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
   const dispatch = useDispatch();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
-    
 
   const args = [
     customerInfo,
     customerInfo?.inviteId,
-    customerInfo.sellerWorkspaceId
+    customerInfo.sellerWorkspaceId,
   ];
- 
+
   React.useEffect(() => {
     if (!areNil(args)) {
       fetch({
@@ -134,12 +133,12 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       data={list}
       extraData={selectedIds}
       removeClippedSubviews={true}
-      initialNumToRender={10}
+      initialNumToRender={5}
       keyExtractor={(item) => item.id}
       ListFooterComponent={() =>
         config.paginatedLoading ? <LoadingSpinner size={'small'} /> : null
       }
-      
+      onEndReachedThreshold={0.001}
       onEndReached={() => {
         if (!config.noMoreData) {
           nextPage();

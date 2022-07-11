@@ -66,6 +66,7 @@ export const InputForm: React.FC<InputFormProps> = ({
         autoCapitalize={value.autoCapitalized}
         pasteDisabled={value.pasteDisabled}
         backgroundColor={value.backgroundColor}
+        cursorHidden={value.cursorHidden}
       />
     );
   });

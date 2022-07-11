@@ -1,6 +1,6 @@
 import React from 'react';
 import { BottomNavigationStackNavProps } from '../../../navigation';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { CalendarCard, colors } from '@zonofi/field-collection-design-system';
 import {
@@ -8,32 +8,21 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import {
-  FIELD_COLLECTION_ROUTES,
-  PaymentMedium,
-  Strings,
-  useAppSelector,
-} from '@zonofi/helpers';
+import { PaymentMedium, useAppSelector } from '@zonofi/helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
-import BottomSheet from '@gorhom/bottom-sheet';
-import { Header } from '@zonofi/field-collection-home-stack';
 import {
   AggregatedInvoiceDetailsResponse,
   getSelectedCustomerGroup,
   getTeamMember,
-  selectCustomerGroup,
   useLazyAggregatedInvoiceDetailsQuery,
   useLazyGetPaymentsByTeamMemberQuery,
   useLazyGetVisitsQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
-import { RouteList } from '@zonofi/field-collection-collection-stack';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import { useDispatch } from 'react-redux';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -46,9 +35,6 @@ export const HomeScreen: React.FC<
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const bottomSheetRef = React.useRef<BottomSheet>(null);
-  const snapPoints = React.useMemo(() => ['1%', '60%'], []);
-  const dispatch = useDispatch();
   const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPayments, paymentsResponse] =
     useLazyGetPaymentsByTeamMemberQuery();
@@ -82,28 +68,14 @@ export const HomeScreen: React.FC<
     }
   }, [teamMember, customerGroup]);
 
-  React.useLayoutEffect(() => {
-    navigation.setOptions({
-      header: ({ navigation }) => (
-        <Header
-          user="Mahesh"
-          navigation={navigation}
-          onPress={() => {
-            bottomSheetRef.current.expand();
-          }}
-        />
-      ),
-    });
-  }, [navigation]);
-
   const AccordionListData = [
     {
       type: PaymentMedium.CASH,
-      amount: '6,500',
+      amount: 6500,
     },
     {
       type: PaymentMedium.CHEQUE,
-      amount: '5,900',
+      amount: 5900,
     },
   ];
 
@@ -113,15 +85,6 @@ export const HomeScreen: React.FC<
     } else {
       return false;
     }
-  };
-
-  const unselectRoute = () => {
-    dispatch(
-      selectCustomerGroup({
-        customerGroupId: '',
-        customerGroupName: '',
-      })
-    );
   };
 
   return (
@@ -151,35 +114,19 @@ export const HomeScreen: React.FC<
             setSelectedDate(date);
           }}
         />
-        {/* TODO 
-           Need to change the AccordinData - wioll do once we get for checkins
-           
-        */}
-        <SummaryCard list={AccordionListData} type="cash" amount={paymentsResponse?.data?.totalAmount} />
-        <SummaryCard list={AccordionListData} type="check-in" shops={visitResponse?.data?.length} />
+        <SummaryCard
+          list={AccordionListData}
+          type="cash"
+          amount={paymentsResponse?.data?.totalAmount}
+          cardStyle={styles.firstSummaryCard}
+        />
+        <SummaryCard
+          list={AccordionListData}
+          type="check-in"
+          shops={visitResponse?.data?.length}
+          cardStyle={styles.secondSummaryCard}
+        />
       </ScrollView>
-      <BottomSheet
-        ref={bottomSheetRef}
-        snapPoints={snapPoints}
-        backgroundStyle={styles.bottomSheetBackground}
-        handleIndicatorStyle={styles.handleIndicator}
-        index={0}
-      >
-        <View style={styles.bottomSheetContainer}>
-          <View style={styles.flexRowEnd}>
-            <Text style={styles.text}>{Strings.ROUTES}</Text>
-            <TouchableOpacity style={styles.unselect} onPress={unselectRoute}>
-              <Text style={styles.changes}>{Strings.UNSELECT_ROUTE}</Text>
-            </TouchableOpacity>
-          </View>
-          <RouteList
-            isBottomSheet={true}
-            onPress={() => {
-              bottomSheetRef.current.close();
-            }}
-          />
-        </View>
-      </BottomSheet>
     </LinearGradient>
   );
 };
@@ -256,4 +203,6 @@ const styles = StyleSheet.create({
   },
   unselect: { marginBottom: hp(0.4), marginLeft: wp(1) },
   flexRowEnd: { flexDirection: 'row', alignItems: 'flex-end' },
+  firstSummaryCard: { marginTop: hp(1.5), marginBottom: 0 },
+  secondSummaryCard: { marginTop: hp(1.5), marginBottom: hp(2) },
 });

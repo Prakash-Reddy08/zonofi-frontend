@@ -14,6 +14,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import { GradientView } from '@zonofi/field-collection-design-system';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
@@ -29,20 +30,18 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   };
 
   return (
-    <LinearBackgroundWrapper>
-      <ScrollView style={styles.container}>
-        <View style={styles.logoContainer}>
-          <ZonoLogo align="fieldCollectionColumn" />
-        </View>
+    <GradientView>
+      <View style={styles.logoContainer}>
+        <ZonoLogo align="fieldCollectionColumn" />
+      </View>
 
-        <LoginForm
-          navigateToOtpScreen={(mobileNumber) =>
-            navigateToOtpScreen(mobileNumber)
-          }
-          navigateToOtpLockScreen={navigateToOtpLockScreen}
-        />
-      </ScrollView>
-    </LinearBackgroundWrapper>
+      <LoginForm
+        navigateToOtpScreen={(mobileNumber) =>
+          navigateToOtpScreen(mobileNumber)
+        }
+        navigateToOtpLockScreen={navigateToOtpLockScreen}
+      />
+    </GradientView>
   );
 };
 
@@ -51,8 +50,6 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: hp('15%'),
-    marginBottom: hp('4%'),
     color: colors.blackLinearGradient.secondcolor,
   },
   logoText: {
@@ -64,12 +61,4 @@ const styles = StyleSheet.create({
     letterSpacing: 3,
     paddingTop: hp('1%'),
   },
-
-  rectangle: {
-    height: 103,
-    width: 103,
-    backgroundColor: colors.blackLinearGradient.secondcolor,
-    borderRadius: 33,
-  },
-  container: { flex: 1, width: '100%' },
 });

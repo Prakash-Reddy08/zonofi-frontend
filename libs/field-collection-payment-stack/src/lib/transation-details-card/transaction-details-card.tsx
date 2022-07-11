@@ -125,19 +125,22 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
           />
         </View>
         <View style={styles.marginL10}>
-          {isPaymentLoading ||
-            (!_.isNil(paymentBuyerDetails.transactionId) && (
-              <ShimmerText
-                text={`${Strings.TRANSACTION_ID}: ${paymentBuyerDetails?.transactionId}`}
-                textStyle={styles.boldText}
-                ref={ref1}
-                shimmerStyle={{ marginVertical: wp(0.5) }}
-              />
-            ))}
+          {!_.isNil(paymentBuyerDetails.transactionId) && (
+            <ShimmerText
+              text={`${
+                Strings.TRANSACTION_ID
+              }: ${'paymentBuyerDetails?.transactionId'}`}
+              textStyle={styles.boldText}
+              ref={ref1}
+              shimmerStyle={{ marginVertical: wp(0.5) }}
+            />
+          )}
 
           {!_.isNil(paymentBuyerDetails.paymentId) && (
             <ShimmerText
-              text={`${Strings.PAYMENT_ID}: ${paymentBuyerDetails?.paymentId}`}
+              text={`${
+                Strings.PAYMENT_ID
+              }: ${'paymentBuyerDetails?.paymentId'}`}
               textStyle={styles.boldText}
               ref={ref2}
               shimmerStyle={{ marginVertical: wp(0.5) }}
@@ -156,6 +159,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(2),
     paddingVertical: hp(1),
     marginTop: hp(3),
+    marginBottom: hp(3),
   },
   row: { flexDirection: 'row', padding: hp(2) },
   image: {

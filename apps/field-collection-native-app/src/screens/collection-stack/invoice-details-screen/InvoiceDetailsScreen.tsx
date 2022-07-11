@@ -1,10 +1,15 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { CollectionStackNavProps } from '../../../navigation';
 import {
   colors,
   Button,
-  IconInfoCard,
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import {
@@ -12,7 +17,6 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import moment from 'moment';
-import BottomSheet from '@gorhom/bottom-sheet';
 import { fontConfig } from '@zonofi/design-system';
 import {
   FIELD_COLLECTION_ROUTES,
@@ -22,11 +26,11 @@ import {
 import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
 import _ from 'lodash';
+import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
 
 export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
 > = ({ route, navigation }) => {
-  const snapPoints = React.useMemo(() => ['16%', '25%'], []);
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const navigateToPaymentScreen = (id: string) => {
     //@ts-ignore
@@ -45,32 +49,8 @@ export const InvoiceDetailsScreen: React.FC<
 
   return (
     <GradientView>
-      <View style={styles.infoCardContainer}>
-        <IconInfoCard
-          header={Strings.AMOUNT_RUPPES.replace(
-            'X',
-            customerInfo
-              ? customerInfo.outStandingBalance.toLocaleString()
-              : '0'
-          )}
-          subheader={Strings.TOTAL_OUTSTANDING}
-          iconName="document-text-outline"
-          iconType="ionicon"
-          containerStyle={[styles.infoCard, styles.marginR10]}
-        />
-        <IconInfoCard
-          header={Strings.AMOUNT_RUPPES.replace(
-            'X',
-            customerInfo ? customerInfo.overdueAmount.toLocaleString() : '0'
-          )}
-          headerColor={colors.frenchRaspberry.color}
-          subheader={Strings.OVER_DUE}
-          iconName="document-text-outline"
-          iconType="ionicon"
-          containerStyle={styles.infoCard}
-        />
-      </View>
-      {customerInfo?.lastPayment?.paymentDate && (
+      <ScrollView contentContainerStyle={styles.scrollViewContainer}>
+        <InvoiceInfoIconCardGroup />
         <View style={styles.pastInvoiceContainer}>
           <Text style={styles.lastPaidInvoice}>
             {Strings.LAST_PAID_INVOICE.replace(
@@ -87,32 +67,34 @@ export const InvoiceDetailsScreen: React.FC<
             <Text style={styles.view}>{Strings.VIEW}</Text>
           </TouchableOpacity>
         </View>
-      )}
-      <UnpaidInvoiceCardList
-        customerInfo={customerInfo}
-        navigate={navigateToPaymentScreen}
-      />
-      <BottomSheet
-        snapPoints={snapPoints}
-        backgroundStyle={styles.bottomSheetBackground}
-        handleIndicatorStyle={styles.handleIndicator}
-        index={0}
-      >
-        <View style={styles.bottomSheetContainer}>
+        <UnpaidInvoiceCardList
+          customerInfo={customerInfo}
+          navigate={navigateToPaymentScreen}
+        />
+
+        <View style={styles.buttonGroup}>
           <Button
             text={Strings.COLLECT_PAYMENT}
             variant="gradient"
             onPress={navigateToPaymentInputScreen}
+            outerStyle={{ marginVertical: hp(2) }}
           />
           <Button text={Strings.RECORD_CHECKIN} variant="plain" />
         </View>
-      </BottomSheet>
+      </ScrollView>
     </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1, flexDirection: 'column', padding: wp(3) },
+  buttonGroup: {
+    flexDirection: 'column',
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    left: 0,
+  },
   bottomSheetContainer: {
     backgroundColor: colors.darkTintedGrey.color,
     flexDirection: 'column',
@@ -137,7 +119,7 @@ const styles = StyleSheet.create({
   viewContainer: {
     backgroundColor: colors.arsenic.color,
     paddingHorizontal: wp(8),
-    paddingVertical: hp(1.2),
+    paddingVertical: hp(1),
     borderRadius: 6,
   },
   view: {
@@ -153,14 +135,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: hp(1.5),
   },
-  infoCard: {
-    backgroundColor: colors.charlestonGrey.color,
-    paddingVertical: hp(2),
-    paddingHorizontal: wp(3),
-    borderRadius: 10,
-    flex: 1,
-    justifyContent: 'space-between',
-  },
-  marginR10: { marginRight: wp(2) },
   handleIndicator: { backgroundColor: colors.white.color },
+  scrollViewContainer: { height: hp(100) - hp(5) },
 });

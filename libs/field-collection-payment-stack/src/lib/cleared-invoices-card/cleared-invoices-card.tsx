@@ -33,7 +33,17 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
       <Divider style={styles.divider} />
       <View style={{ flex: 1 }}>
         <Text style={styles.boldText}>{Strings.CLEARED_INVOICES}</Text>
-        <FlatList
+        {clearedInvoices.map((item, index) => (
+          <View key={index} style={styles.invoiceRow}>
+            <Text style={styles.lightText}>
+              {`Invoices • ${item.docNumber}`}
+            </Text>
+            <Text style={styles.lightText}>
+              {currencyFormat.format(item.invoiceAmount)}
+            </Text>
+          </View>
+        ))}
+        {/* <FlatList
           data={clearedInvoices}
           showsVerticalScrollIndicator
           indicatorStyle="white"
@@ -49,7 +59,7 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
               </View>
             );
           }}
-        />
+        /> */}
       </View>
     </View>
   );

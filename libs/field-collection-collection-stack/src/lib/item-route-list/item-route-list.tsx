@@ -80,8 +80,8 @@ export default ItemRouteList;
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
-    paddingVertical: hp(2),
-    paddingHorizontal: wp('3%'),
+    paddingVertical: hp(1.5),
+    paddingHorizontal: wp(4),
     borderRadius: 10,
     marginVertical: hp(0.7),
     justifyContent: 'space-between',

@@ -54,6 +54,11 @@ export const invoiceSlice = createSlice({
       action: PayloadAction<UnpaidInvoiceItem[]>
     ) {
       state.unpaidInvoiceItems = action.payload;
+    },
+    resetRoutesData(state, action: PayloadAction<void>) {
+      state.unpaidInvoiceItems = initialInvoiceState.unpaidInvoiceItems;
+      state.customerGroup = initialInvoiceState.customerGroup;
+      state.customerInfo = initialInvoiceState.customerInfo;
     }
   },
   extraReducers: (builder) => {
@@ -78,7 +83,8 @@ export const {
   updateSelectedUPIApp,
   selectCustomerGroup,
   selectCustomerInfo,
-  selectUnpaidInvoiceItems
+  selectUnpaidInvoiceItems,
+  resetRoutesData
 } = invoiceSlice.actions;
 
 export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>

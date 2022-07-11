@@ -77,7 +77,7 @@ export const ItemCalendarCarousel: React.FC<ItemCalendarCarouselProps> = ({
     const fontSize = interpolate(
       animationValue.value,
       [-1, -0.4, 0, 0.4, 1],
-      [18, 20, 25, 20, 18]
+      [17, 19, 25, 19, 17]
     );
 
     const color = interpolateColor(
@@ -113,7 +113,7 @@ export const ItemCalendarCarousel: React.FC<ItemCalendarCarouselProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             borderRadius: 7,
-            height: hp(10),
+            height: hp(8),
             width: wp(15),
             marginTop: 10,
           },
@@ -141,7 +141,10 @@ export const ItemCalendarCarousel: React.FC<ItemCalendarCarouselProps> = ({
       {index !== currentIndex && (
         <AnimatedDivider
           style={[
-            { backgroundColor: colors.arsenic.color, width: 1 },
+            {
+              backgroundColor: colors.arsenic.color,
+              width: 1,
+            },
             dividerHeight,
           ]}
         />

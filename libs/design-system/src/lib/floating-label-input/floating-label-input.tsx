@@ -52,6 +52,8 @@ export interface FloatingLabelInputProps {
   height?: number;
   multiline?: boolean;
   backgroundColor?: string;
+  cursorHidden?: boolean;
+  cursorColor?: string;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -80,6 +82,8 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   pasteDisabled = false,
   height,
   multiline = false,
+  cursorHidden = true,
+  cursorColor = colors.zonoWhite.color,
   backgroundColor = 'transparent',
 }) => {
   const [value, setValue] = useState('');
@@ -127,6 +131,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             onFocus={() => setFocus(true)}
             label={<Text style={[styles.labelStyle, labelStyle]}>{label}</Text>}
             multiline={multiline}
+            selectionColor={cursorColor}
             theme={{
               colors: {
                 primary: 'transparent',
@@ -135,11 +140,12 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                 background: 'transparent',
                 placeholder: 'rgba(255, 255, 255, 0.5)',
               },
+
               fonts: {
                 regular: styles.inputFontStyle,
               },
             }}
-            caretHidden={true}
+            caretHidden={cursorHidden}
             onKeyPress={(event) => {
               if (pasteDisabled) {
                 if (

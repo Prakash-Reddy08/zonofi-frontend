@@ -53,7 +53,7 @@ export const ItemSummaryCard: React.FC<ItemSummaryCardProps> = ({
       )}
       right={() => (
         <Text style={styles.amount}>
-          {Strings.AMOUNT_RUPPES.replace('X', amount)}
+          {Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())}
         </Text>
       )}
     />

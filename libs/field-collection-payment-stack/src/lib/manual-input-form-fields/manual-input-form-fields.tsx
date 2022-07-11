@@ -39,6 +39,7 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
       inputKeyBoardType: InputKeyboardType.PHONE,
       maxLength: 6,
       backgroundColor: colors.chineseBlack.color,
+      cursorHidden: false,
     },
     {
       key: RecordPaymentInputFormKeys.CHQDAY,
@@ -49,6 +50,7 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
       maskType: 'datetime',
       validationRules: [dateValidation],
       backgroundColor: colors.chineseBlack.color,
+      cursorHidden: false,
     },
     {
       key: RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
@@ -56,6 +58,7 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
       initialValue: '',
       validationRules: [valueRequired],
       backgroundColor: colors.chineseBlack.color,
+      cursorHidden: false,
     },
   ];
 
@@ -98,8 +101,9 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
         validationRules={[]}
         keyboardType={InputKeyboardType.TEXT}
         backgroundColor={colors.chineseBlack.color}
-        height={hp(20)}
+        height={hp(12)}
         multiline={true}
+        cursorHidden={false}
       />
     </View>
   ) : (
@@ -125,8 +129,9 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
         validationRules={[]}
         keyboardType={InputKeyboardType.TEXT}
         backgroundColor={colors.chineseBlack.color}
-        height={hp(20)}
+        height={hp(12)}
         multiline={true}
+        cursorHidden={false}
       />
     </View>
   );

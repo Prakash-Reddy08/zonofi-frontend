@@ -1,6 +1,7 @@
 import { fontConfig } from '@zonofi/design-system';
 import { colors, ShimmerText } from '@zonofi/field-collection-design-system';
 import { ShimmerTextRefObject, Strings } from '@zonofi/helpers';
+import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -51,10 +52,10 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
           <ShimmerText
             ref={ref1}
             width={wp(30)}
-            text={name}
+            text={_.startCase(_.camelCase(name))}
             numberOfLines={1}
             ellipsizeMode={'tail'}
-            textStyle={[styles.boldText]}
+            textStyle={[styles.mediumText]}
             shimmerStyle={styles.marginV}
           />
 
@@ -107,10 +108,10 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
-    paddingVertical: hp('3%'),
-    paddingHorizontal: wp('2%'),
+    paddingVertical: hp(2.2),
+    paddingHorizontal: wp(4),
     borderRadius: 10,
-    marginVertical: hp(1),
+    marginBottom: hp(1),
   },
   section: {
     flexDirection: 'row',
@@ -142,6 +143,11 @@ const styles = StyleSheet.create({
   },
   boldText: {
     ...fontConfig.default.circularStdBold,
+    color: 'white',
+    fontSize: 18,
+  },
+  mediumText: {
+    ...fontConfig.default.circularStdMedium,
     color: 'white',
     fontSize: 18,
   },

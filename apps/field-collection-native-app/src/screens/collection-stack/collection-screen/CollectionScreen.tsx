@@ -1,7 +1,4 @@
-import {
-  BottomNavigationStackNavProps,
-  CollectionStackNavProps,
-} from '../../../navigation';
+import { CollectionStackNavProps } from '../../../navigation';
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
@@ -35,7 +32,9 @@ export const CollectionScreen: React.FC<
       </Text>
       <CollectionList
         onPress={() => {
-          navigation.navigate(FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN);
+          navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
+            screen: FIELD_COLLECTION_ROUTES.INVOICE_DETAILS_SCREEN,
+          });
         }}
       />
     </GradientView>

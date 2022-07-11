@@ -1,44 +1,14 @@
+import { fontConfig } from '@zonofi/design-system';
+import { colors } from '@zonofi/field-collection-design-system';
+import { ManualTabs, Strings, useAppSelector } from '@zonofi/helpers';
 import {
-  FloatingLabelInput,
-  fontConfig,
-  InputForm,
-} from '@zonofi/design-system';
-import { Button, colors } from '@zonofi/field-collection-design-system';
-import {
-  FormValue,
-  getDefaultOnNull,
-  getValueFromKey,
-  InputKeyboardType,
-  Inputs,
-  ManualPaymentFormItemRef,
-  ManualPaymentFormRef,
-  ManualTabs,
-  PaymentMode,
-  RecordPaymentInputFormKeys,
-  Strings,
-  useAppSelector,
-  valueRequired,
-} from '@zonofi/helpers';
-import {
-  getSelectedCustomerInfo,
-  getTeamMember,
   getUnpaidInvoiceItemArray,
-  updateFormValid,
-  useRecordPaymentMutation,
   updateManualPaymentSelectedTab,
 } from '@zonofi/store';
 import _ from 'lodash';
-import moment from 'moment';
-import React, { forwardRef, Ref, useEffect, useState } from 'react';
+import React from 'react';
 
-import {
-  View,
-  Text,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  NativeScrollEvent,
-} from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -52,7 +22,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-import Carousel, { ICarouselInstance } from 'react-native-reanimated-carousel';
+import Carousel from 'react-native-reanimated-carousel';
 import { ManualInputFormFields } from '../manual-input-form-fields/manual-input-form-fields';
 
 /* eslint-disable-next-line */
@@ -68,7 +38,7 @@ export const ManualPaymentInfoForm: React.FC<
   const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
   const AnimatedView = Animated.createAnimatedComponent(View);
   const sliderRef = React.useRef(null);
-  const H1 = hp(47);
+  const H1 = hp(44);
   const H2 = hp(80);
   const dispatch = useDispatch();
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
@@ -151,18 +121,6 @@ export const ManualPaymentInfoForm: React.FC<
     }, 20);
   };
 
-  const onMomentumScrollEnd = (index: number) => {
-    if (index === 0) {
-      togglePrimaryTab();
-      decreaseHeight();
-      dispatch(updateManualPaymentSelectedTab(ManualTabs.CASH));
-    } else {
-      toggleSecondaryTab();
-      increaseHeight();
-      dispatch(updateManualPaymentSelectedTab(ManualTabs.CHQ));
-    }
-  };
-
   const onPrimaryTab = () => {
     togglePrimaryTab();
     onNextClick(0);
@@ -200,7 +158,7 @@ export const ManualPaymentInfoForm: React.FC<
         vertical={false}
         width={wp(90)}
         loop={false}
-        onSnapToItem={(index) => onMomentumScrollEnd(index)}
+        enabled={false}
         data={tabs}
         pagingEnabled
         renderItem={({ index }) => (

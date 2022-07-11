@@ -3,8 +3,9 @@ import {
   ButtonVariants,
   colors,
   fontConfig,
-  Button,
+  // Button,
 } from '@zonofi/design-system';
+import { Button } from '@zonofi/field-collection-design-system';
 import {
   ErrorVariants,
   OtpStatus,
@@ -19,7 +20,7 @@ import {
   getFieldAgentOTP,
   getTeamMember,
   getTeamMemberID,
-  useLazyGetCustomerInviteDeatilsQuery
+  useLazyGetCustomerInviteDeatilsQuery,
 } from '@zonofi/store';
 import {
   widthPercentageToDP as wp,
@@ -70,10 +71,8 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   }, [otpFromStore]);
 
   useEffect(() => {
-    if(teamMemberID)
-    fetchSeller(teamMemberID);
-  }, [teamMemberID])
-  
+    if (teamMemberID) fetchSeller(teamMemberID);
+  }, [teamMemberID]);
 
   useEffect(() => {
     if (
@@ -285,42 +284,26 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
           )}
         </View>
       </View>
-      <View style={styles.buttonContainer}>
-        <Button
-          text={Strings.CONFIRM_OTP}
-          style={styles.continueButton}
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={
-            !isOTPInputEmpty && isValid && teamMemberID
-              ? [
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]
-              : [
-                  colors.blackLinearGradient.firstcolor,
-                  colors.blackLinearGradient.secondcolor,
-                ]
-          }
-          onPress={() => {
-            if (mobileNumber)
-              !isOTPInputEmpty &&
-                isValid &&
-                value &&
-                teamMemberID &&
-                createUser({
-                  mobile: `091${mobileNumber}`,
-                  otp: value,
-                  inviteId: teamMemberID,
-                });
-          }}
-        />
-      </View>
+      <Button
+        disabled={isOTPInputEmpty && !(isValid && value && teamMemberID)}
+        variant={
+          !isOTPInputEmpty && isValid && teamMemberID ? 'gradient' : 'plain'
+        }
+        text={Strings.CONFIRM_OTP}
+        onPress={() => {
+          createUser({
+            mobile: `091${mobileNumber}`,
+            otp: value,
+            inviteId: teamMemberID,
+          });
+        }}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'space-between' },
+  container: { flex: 1, justifyContent: 'space-between' },
   alignCenter: { alignItems: 'center' },
   mobileDetailsContainer: { flexDirection: 'column', alignItems: 'center' },
   codeSentTextStyle: {
@@ -370,7 +353,6 @@ const styles = StyleSheet.create({
     fontFamily: fontConfig.default.circularStdMedium.fontFamily,
     fontSize: 28,
   },
-  otpInputBoxesFocusedStyles: { borderColor: colors.zonoWhite.color },
   resendCodeText: {
     fontFamily: fontConfig.default.circularStdLight.fontFamily,
     color: colors.christmasBrightGreen.color,
@@ -422,7 +404,7 @@ const styles = StyleSheet.create({
     paddingTop: 10,
   },
   focusCell: {
-    borderColor: colors.zonoWhite.color,
+    borderColor: colors.zonoGreen.color,
   },
   resendCodeAlignment: {
     flexDirection: 'row',

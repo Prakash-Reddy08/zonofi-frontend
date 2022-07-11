@@ -7,16 +7,20 @@ import {
 import { PaymentMedium, Strings, SummaryCardType } from '@zonofi/helpers';
 import React from 'react';
 
-import { View, Text, StyleSheet } from 'react-native';
-import { widthPercentageToDP as wp, heightPercentageToDP as hp} from 'react-native-responsive-screen';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import { ItemSummaryCard } from '../item-summary-card/item-summary-card';
 
 /* eslint-disable-next-line */
 export interface SummaryCardProps {
   type: 'check-in' | 'cash';
-  list: { type: PaymentMedium; amount: string }[];
+  list: { type: PaymentMedium; amount: number }[];
   amount?: number;
   shops?: number;
+  cardStyle?: StyleProp<ViewStyle>;
 }
 
 export const SummaryCard: React.FC<SummaryCardProps> = ({
@@ -24,9 +28,11 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   list,
   amount,
   shops,
+  cardStyle,
 }) => {
   return (
     <ExpandableCard
+      sectionStyle={cardStyle}
       left={
         <View>
           <Text style={styles.header}>
