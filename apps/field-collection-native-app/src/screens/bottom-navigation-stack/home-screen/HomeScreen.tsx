@@ -18,6 +18,8 @@ import {
   getSelectedCustomerGroup,
   getTeamMember,
   useLazyAggregatedInvoiceDetailsQuery,
+  useLazyGetPaymentsByTeamMemberQuery,
+  useLazyGetVisitsQuery,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -33,20 +35,38 @@ export const HomeScreen: React.FC<
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
+  const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+  const [fetchPayments, paymentsResponse] =
+    useLazyGetPaymentsByTeamMemberQuery();
+
+  React.useEffect(() => {
+    if (teamMember.teamInviteId) {
+      fetchVisits({
+        userId: teamMember.teamInviteId,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      });
+
+      fetchPayments({
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      });
+    }
+  }, [teamMember, selectedDate]);
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
       getInvoiceDetails({
         teamMemberId: teamMember.teamInviteId,
-        endDate: `${selectedDate} 23:59:59`,
-        startDate: `${selectedDate} 00:00:00`,
         workspaceId: teamMember.senderWorkspace.id,
         customerGroupId: customerGroup
           ? customerGroup.customerGroupId
           : undefined,
       });
     }
-  }, [teamMember, selectedDate, customerGroup]);
+  }, [teamMember, customerGroup]);
 
   const AccordionListData = [
     {
@@ -97,13 +117,13 @@ export const HomeScreen: React.FC<
         <SummaryCard
           list={AccordionListData}
           type="cash"
-          amount={12400}
+          amount={paymentsResponse?.data?.totalAmount}
           cardStyle={styles.firstSummaryCard}
         />
         <SummaryCard
           list={AccordionListData}
           type="check-in"
-          shops={23}
+          shops={visitResponse?.data?.length}
           cardStyle={styles.secondSummaryCard}
         />
       </ScrollView>
