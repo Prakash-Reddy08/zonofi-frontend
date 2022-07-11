@@ -58,5 +58,5 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   marginR10: { marginRight: wp(2) },
-  marginL2: { marginLeft: -wp(2) },
+  marginL2: { marginLeft: -wp(5) },
 });

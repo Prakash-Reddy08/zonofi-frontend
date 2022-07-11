@@ -3,6 +3,7 @@ import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import { ROUTES } from '@zonofi/helpers';
 import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
 import { OtpCardForm } from '@zonofi/field-collection-auth-stack';
+import { GradientView } from '@zonofi/field-collection-design-system';
 
 interface OtpScreen {}
 
@@ -10,23 +11,22 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   navigation,
   route,
 }) => {
-
   const navigateToOtpLockScreen = () => {
     navigation.navigate(ROUTES.OTP_LOCK_SCREEN);
   };
   const navigateToHomeScreen = () => {
     navigation.navigate(ROUTES.HOMESTACK, {
-      screen: ROUTES.HOME_SCREEN
-    })
+      screen: ROUTES.HOME_SCREEN,
+    });
   };
   return (
-    <LinearBackgroundWrapper headerShown={false}>
+    <GradientView>
       <ZonoLogo align="fieldCollectionRow" />
       <OtpCardForm
         mobileNumber={route?.params?.mobileNumber}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
-        navigateToHomeScreen ={navigateToHomeScreen}
+        navigateToHomeScreen={navigateToHomeScreen}
       />
-    </LinearBackgroundWrapper>
+    </GradientView>
   );
 };

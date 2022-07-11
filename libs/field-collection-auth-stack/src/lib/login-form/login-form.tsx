@@ -2,9 +2,9 @@ import {
   ButtonVariants,
   colors,
   fontConfig,
-  Button,
   FloatingLabelInput,
 } from '@zonofi/design-system';
+import { Button } from '@zonofi/field-collection-design-system';
 import {
   ErrorVariants,
   InputKeyboardType,
@@ -60,13 +60,18 @@ export const LoginForm: React.FC<LoginFormProps> = ({
       }
     } else if (
       sendOTPResponse?.isError &&
+      //@ts-ignore
       sendOTPResponse?.error?.data?.statusCode == 422 &&
+      //@ts-ignore
+
       sendOTPResponse?.error?.data?.message ===
         `Team invite not found for requested mobile 091${mobileNumber}`
     ) {
       dispatch(
         showToast({
           canDisplay: true,
+          //@ts-ignore
+
           message: sendOTPResponse?.error?.data?.message,
           responseStatus: 'Error',
           type: ErrorVariants.WARNING,
@@ -104,7 +109,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             mask={{
               mask: MASK_PATTERN,
             }}
-            inputStyle={[styles.inputTextStyle]}
             keyboardType={InputKeyboardType.PHONE}
             maxLength={10}
             onChangeText={(value) => {
@@ -113,75 +117,52 @@ export const LoginForm: React.FC<LoginFormProps> = ({
             onValidate={(isValid) => {
               setIsValid(isValid);
             }}
+            cursorHidden={false}
           />
         </View>
-        <View>
-          <View style={styles.termsConditionContainer}>
-            <Checkbox
-              color={colors.termscolor.green}
-              uncheckedColor={colors.containerColor.color}
-              status={checked ? 'checked' : 'unchecked'}
-              onPress={() => {
-                setChecked(!checked);
-              }}
-            />
-            <Text style={styles.checkBoxStyling}>
-              <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
-              <Text
-                onPress={() =>
-                  Linking.openURL('https://www.zonoapp.com/terms-of-use.html')
-                }
-                style={styles.secondaryTextStyle}
-              >
-                {` ${Strings.TERMS_CONDITION} `}
-              </Text>
-              <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
+
+        <View style={styles.termsConditionContainer}>
+          <Checkbox
+            color={colors.termscolor.green}
+            uncheckedColor={colors.containerColor.color}
+            status={checked ? 'checked' : 'unchecked'}
+            onPress={() => {
+              setChecked(!checked);
+            }}
+          />
+          <Text>
+            <Text style={[styles.acceptTextStyle]}>{Strings.I_ACCEPT}</Text>
+            <Text
+              onPress={() =>
+                Linking.openURL('https://www.zonoapp.com/terms-of-use.html')
+              }
+              style={styles.secondaryTextStyle}
+            >
+              {` ${Strings.TERMS_CONDITION} `}
             </Text>
-          </View>
+            <Text style={styles.primaryTextStyle}>{Strings.OF_ZONO}</Text>
+          </Text>
         </View>
       </View>
-      <View style={styles.buttonContainer}>
-        <Button
-          disabled={!(isValid && checked)}
-          text={
-            Strings.CONTINUE[0].toLocaleUpperCase() +
-            Strings.CONTINUE.slice(1).toLocaleLowerCase()
-          }
-          variant={ButtonVariants.gradient_filled_action}
-          gradientColors={
-            isValid && checked
-              ? [
-                  colors.teritiaryButtonBackgroundColor.firstcolor,
-                  colors.teritiaryButtonBackgroundColor.secondcolor,
-                ]
-              : [
-                  colors.blackLinearGradient.firstcolor,
-                  colors.blackLinearGradient.secondcolor,
-                ]
-          }
-          onPress={() =>
-            sendOTP({
-              mobile: `091${mobileNumber}`,
-            })
-          }
-        />
-      </View>
+      <Button
+        variant={isValid && checked ? 'gradient' : 'plain'}
+        text={Strings.CONTINUE}
+        disabled={!(isValid && checked)}
+        onPress={() =>
+          sendOTP({
+            mobile: `091${mobileNumber}`,
+          })
+        }
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  buttonContainer: {
-    marginBottom: hp('10%'),
-  },
   termsConditionContainer: {
     flexDirection: 'row',
-  },
-  inputTextStyle: {
-    color: colors.zonoWhite.color,
-    fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    borderColor: colors.zonoRosePink.color,
-    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'flex-start',
   },
   primaryTextStyle: {
     color: colors.zonoWhite.color,
@@ -202,19 +183,9 @@ const styles = StyleSheet.create({
   },
   container: {
     justifyContent: 'space-between',
-    paddingHorizontal: wp('5%'),
-    height: hp(60),
+    flex: 1,
   },
   labelContentStyle: {
     paddingBottom: 20,
-  },
-  checkBoxStyling: {
-    flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
-    paddingRight: 40,
-    paddingTop: 8,
-    flexDirection: 'row',
-    paddingBottom: 140,
   },
 });

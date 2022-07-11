@@ -1,6 +1,6 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   ButtonStack,
   TransactionDetailsCard,
@@ -27,29 +27,31 @@ export const PaymentSuccessScreen: React.FC<
 
   return (
     <GradientView style={styles.container}>
-      <View style={styles.center}>
-        <SvgAsset
-          SVGComponent={SVGS.CircularTick}
-          style={{ marginLeft: -8 }}
-          height={90}
-          width={100}
+      <ScrollView>
+        <View style={styles.center}>
+          <SvgAsset
+            SVGComponent={SVGS.CircularTick}
+            style={{ marginLeft: -8 }}
+            height={90}
+            width={100}
+          />
+          <Text style={styles.boldText}>
+            {currencyFormat.format(totalAmount)}
+          </Text>
+          <Text style={styles.lightText}>
+            {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
+              MOCK_DATE_TIME
+            ).format('hh:mm a')}`}
+          </Text>
+        </View>
+        <TransactionDetailsCard paymentRequestId={id} />
+        <ButtonStack
+          primaryText={Strings.COLLECT_PAYMENT}
+          onPressPrimary={() => {}}
+          secondaryText={Strings.RECORD_CHECKIN}
+          onPressSecondary={() => {}}
         />
-        <Text style={styles.boldText}>
-          {currencyFormat.format(totalAmount)}
-        </Text>
-        <Text style={styles.lightText}>
-          {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
-            MOCK_DATE_TIME
-          ).format('hh:mm a')}`}
-        </Text>
-      </View>
-      <TransactionDetailsCard paymentRequestId={id} />
-      <ButtonStack
-        primaryText={Strings.COLLECT_PAYMENT}
-        onPressPrimary={() => {}}
-        secondaryText={Strings.RECORD_CHECKIN}
-        onPressSecondary={() => {}}
-      />
+      </ScrollView>
     </GradientView>
   );
 };

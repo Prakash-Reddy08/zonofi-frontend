@@ -1,5 +1,5 @@
 import React from 'react';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig, ShimmerPlaceHolder } from '@zonofi/design-system';
 import {
   colors,
   GradientBorderCard,
@@ -40,6 +40,10 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   isLoading = false,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const ref3 = React.useRef<ShimmerTextRefObject>(null);
+
   const isTypeNow = () => {
     if (type === InvoiceDetailsCardType.NOW) {
       return true;
@@ -50,8 +54,14 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   React.useEffect(() => {
     if (!isLoading) {
       ref.current?.show();
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
     } else {
       ref.current?.hide();
+      ref1.current?.hide();
+      ref2.current?.hide();
+      ref3.current?.hide();
     }
   }, [isLoading]);
   return (
@@ -116,17 +126,38 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
         <View style={styles.bottomContainer}>
           <View style={styles.column}>
             <Text style={styles.header}>{Strings.INVOICE_DATE}</Text>
-            <Text style={styles.subheader}>{invoiceDate}</Text>
+            {isTypeNow() ? (
+              <ShimmerText
+                ref={ref1}
+                text={invoiceDate}
+                textStyle={styles.subheader}
+                width={wp(15)}
+              />
+            ) : (
+              <Text style={styles.subheader}>{invoiceDate}</Text>
+            )}
           </View>
           <View style={styles.column}>
             <Text style={styles.header}>{Strings.INVOICE_SHORT_NUMBER}</Text>
-            <Text style={styles.subheader}>{invoiceNumber}</Text>
+            {isTypeNow() ? (
+              <ShimmerText
+                ref={ref2}
+                text={invoiceNumber}
+                textStyle={styles.subheader}
+                width={wp(15)}
+              />
+            ) : (
+              <Text style={styles.subheader}>{invoiceNumber}</Text>
+            )}
           </View>
           <View style={styles.column}>
             <Text style={styles.header}>{Strings.OVER_DUE_IN}</Text>
-            <Text style={styles.subheader}>
-              {Strings.DAYS.replace('X', dueDays)}
-            </Text>
+            <ShimmerText
+              ref={ref3}
+              text={Strings.DAYS.replace('X', dueDays)}
+              textStyle={styles.subheader}
+              width={wp(15)}
+            />
           </View>
         </View>
       </GradientBorderCard>
@@ -149,8 +180,8 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   tagContainer: {
-    paddingHorizontal: wp(2.5),
-    paddingVertical: hp(0.5),
+    width: wp(30),
+    height: hp(3),
     borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',

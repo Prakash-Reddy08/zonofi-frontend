@@ -60,6 +60,6 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   svgContainer: { paddingHorizontal: wp(5) },
-  image: { marginVertical: -hp(12) },
+  image: { marginVertical: -hp(9) },
   center: { alignItems: 'center' },
 });

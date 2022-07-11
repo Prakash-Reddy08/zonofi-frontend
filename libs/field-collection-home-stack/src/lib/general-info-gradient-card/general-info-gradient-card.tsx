@@ -85,6 +85,7 @@ export const GeneralInfoGradientCard: React.FC<
           iconType="ionicon"
           isLoading={isLoading}
           iconContainerStyle={{ marginLeft: -wp(1) }}
+          containerStyle={{ flex: 1, paddingRight: wp(3) }}
         />
         <Divider style={styles.verticalDivider} />
         <IconInfoCard
@@ -93,6 +94,7 @@ export const GeneralInfoGradientCard: React.FC<
           iconName="user-o"
           iconType="font-awesome"
           isLoading={isLoading}
+          containerStyle={{ flex: 1, paddingLeft: wp(3) }}
         />
       </View>
     </GradientBorderCard>
@@ -139,7 +141,10 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     paddingRight: wp(1),
   },
-  infoContainer: { flexDirection: 'row', justifyContent: 'space-between' },
+  infoContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
   verticalDivider: {
     backgroundColor: colors.slateGrey.color,
     width: 0.4,

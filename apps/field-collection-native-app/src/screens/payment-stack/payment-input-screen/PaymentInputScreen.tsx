@@ -15,6 +15,7 @@ import {
   currencyFormat,
   FIELD_COLLECTION_ROUTES,
   InputKeyboardType,
+  onlyDigits,
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
@@ -39,11 +40,12 @@ export const PaymentInputScreen: React.FC<
             prefixText={Strings.RUPEE_SIGN}
             initialValue={amount}
             outlineColor={colors.chineseBlack.color}
-            validationRules={[]}
+            validationRules={[onlyDigits]}
             keyboardType={InputKeyboardType.PHONE}
             onChangeText={(text) => {
               setAmount(text);
             }}
+            cursorHidden={false}
           />
         </View>
       </View>

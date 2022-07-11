@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
   buttonGroup: {
     flexDirection: 'column',
     position: 'absolute',
-    bottom: 10,
+    bottom: 0,
     right: 0,
     left: 0,
   },
@@ -136,5 +136,5 @@ const styles = StyleSheet.create({
     marginTop: hp(1.5),
   },
   handleIndicator: { backgroundColor: colors.white.color },
-  scrollViewContainer: { height: hp(100) - hp(7) },
+  scrollViewContainer: { height: hp(100) - hp(5) },
 });
