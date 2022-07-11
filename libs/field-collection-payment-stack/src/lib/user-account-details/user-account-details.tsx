@@ -133,11 +133,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
               textStyle={styles.boldText}
               ref={nameRef}
             />
-             <ShimmerText
-              text={'Paid In cash'}
-              textStyle={styles.lightText}
-              ref={nameRef}
-            />
+            <Text style={styles.lightText}>{'Paid In cash'}</Text>
           </View>
         </View>
       );

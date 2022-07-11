@@ -73,7 +73,7 @@ export const BottomNavigationStack: React.FC<
           ),
         }}
       />
-      {customerGroup.customerGroupId ? (
+      {customerGroup?.customerGroupId ? (
         <Tab.Screen
           name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
           component={CollectionScreen}
