@@ -48,6 +48,7 @@ export const ItemSummaryCard: React.FC<ItemSummaryCardProps> = ({
               type === PaymentMedium.CASH ? 'font-awesome5' : 'simple-line-icon'
             }
             color={colors.white.color}
+            size={15}
           />
         </View>
       )}

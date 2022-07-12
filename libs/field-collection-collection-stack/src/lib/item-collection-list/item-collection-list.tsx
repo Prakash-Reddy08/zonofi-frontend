@@ -58,7 +58,6 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
             textStyle={[styles.mediumText]}
             shimmerStyle={styles.marginV}
           />
-
           {lastPaidDate && (
             <ShimmerText
               ref={ref2}
@@ -155,6 +154,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     ...fontConfig.default.circularStdRegular,
     color: colors.white.color,
+    marginTop: hp(1),
   },
   marginV: {
     marginVertical: hp(0.5),
