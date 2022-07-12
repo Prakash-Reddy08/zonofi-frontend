@@ -49,7 +49,10 @@ export const InvoiceDetailsScreen: React.FC<
 
   return (
     <GradientView>
-      <ScrollView contentContainerStyle={styles.scrollViewContainer}>
+      <ScrollView
+        contentContainerStyle={styles.scrollViewContainer}
+        showsVerticalScrollIndicator={false}
+      >
         <InvoiceInfoIconCardGroup />
         <View style={styles.pastInvoiceContainer}>
           <Text style={styles.lastPaidInvoice}>
@@ -63,10 +66,8 @@ export const InvoiceDetailsScreen: React.FC<
               )
               .replace('Z', customerInfo?.dueInvoice?.referenceInvoiceNumber)}
           </Text>
-          <TouchableOpacity style={styles.viewContainer}>
-            <Text style={styles.view}>{Strings.VIEW}</Text>
-          </TouchableOpacity>
         </View>
+        <Text style={styles.regular16}>{Strings.UNPAID_INVOICES}</Text>
         <UnpaidInvoiceCardList
           customerInfo={customerInfo}
           navigate={navigateToPaymentScreen}
@@ -129,6 +130,7 @@ const styles = StyleSheet.create({
   },
   pastInvoiceContainer: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     backgroundColor: colors.charlestonGrey.color,
     paddingHorizontal: wp(5),
     paddingVertical: hp(2),
@@ -136,5 +138,11 @@ const styles = StyleSheet.create({
     marginTop: hp(1.5),
   },
   handleIndicator: { backgroundColor: colors.white.color },
-  scrollViewContainer: { height: hp(100) - hp(5) },
+  scrollViewContainer: { height: hp(105) },
+  regular16: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 16,
+    color: colors.white.color,
+    marginVertical: hp(2),
+  },
 });

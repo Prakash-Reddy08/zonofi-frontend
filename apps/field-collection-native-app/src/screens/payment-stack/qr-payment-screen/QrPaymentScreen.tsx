@@ -13,6 +13,7 @@ import {
   usePaymentVerificationStatus,
 } from '@zonofi/helpers';
 import { GradientView } from '@zonofi/field-collection-design-system';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
@@ -46,7 +47,7 @@ export const QRPaymentScreen: React.FC<
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
       <ScrollView>
-        <ClearedInvoicesCard />
+        <ClearedInvoicesCard containerStyle={styles.marginW3} />
         <QrPayment />
         <ButtonStack
           primaryText={Strings.COMPLETED}
@@ -68,5 +69,8 @@ export const QRPaymentScreen: React.FC<
 const styles = StyleSheet.create({
   container: {
     justifyContent: 'space-between',
+  },
+  marginW3: {
+    margin: wp(3),
   },
 });
