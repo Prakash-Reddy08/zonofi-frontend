@@ -4,8 +4,9 @@ import {
   store,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
-  useLazyGetWorkSpaceDetailsByIdQuery
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/store';
+
 import _ from 'lodash';
 import React from 'react';
 import { useDispatch } from 'react-redux';
@@ -32,8 +33,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     useLazyGetPaymentQuery();
   const [fetchSellerData, sellerDataResponse] =
     useLazyGetWorkSpaceDetailsByIdQuery();
-  const [fetchBuyerData, buyerDataResponse] =
-    useLazyGetWorkSpaceDetailsByIdQuery();
   const [fetchSellerBankAccount, sellerBankAccountResponse] =
     useLazyGetBankAccountsQuery();
 
@@ -42,37 +41,23 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       fetchSellerData(customerInfo?.sellerWorkspaceId);
       fetchSellerBankAccount({
         id: customerInfo?.sellerWorkspaceId,
-        isUsedForCashBack: false
+        isUsedForCashBack: false,
       });
     }
   };
 
-  const getBuyerDataAPI = (customerInfo: CustomersEntity) => {
-    if (
-      !areNil([
-        customerInfo,
-        customerInfo?.lastPayment,
-        customerInfo?.lastPayment?.buyerWorkspaceId
-      ])
-    ) {
-      fetchBuyerData(customerInfo?.lastPayment?.buyerWorkspaceId);
-    }
-  };
-
-  const getTransactionDetailsAPI = (id: string | undefined) => {
-    if (id) {
-      fetchPaymentDetails(id);
-    }
+  const getTransactionDetailsAPI = (id: string) => {
+    fetchPaymentDetails(id);
   };
 
   const getPaymentDetails = () => {
     let config: TransactionConfig = {
-      paymentMode: PaymentMode.none
+      paymentMode: PaymentMode.none,
     };
     if (
       !areNil([
         paymentDetailsResponse.data,
-        paymentDetailsResponse.data?.paymentMode
+        paymentDetailsResponse.data?.paymentMode,
       ])
     ) {
       const paymentMode = paymentDetailsResponse.data?.paymentMode;
@@ -82,7 +67,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
         paymentDetailsResponse.data?.paymentTransaction.paymentRefCode;
 
       switch (paymentMode?.toLocaleLowerCase()) {
-        case PaymentMode.credit_card:
+        case PaymentMode.credit_card: {
           const cardDetails =
             paymentDetailsResponse?.data?.paymentResponse.data?.payment
               ?.payment_method.card;
@@ -91,20 +76,24 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             cardNumber: cardDetails?.card_number,
             paymentMode: PaymentMode.credit_card,
             paymentId: paymentID,
-            transactionId: transactionID
+            transactionId: transactionID,
           };
           return config;
-        case PaymentMode.net_banking:
+        }
+
+        case PaymentMode.net_banking: {
           const netbankDetails =
             paymentDetailsResponse?.data?.paymentResponse.data?.payment
               ?.payment_method.netbanking;
           config = {
             paymentMode: PaymentMode.net_banking,
             netbankCode: netbankDetails?.netbanking_bank_code,
-            netbankName: netbankDetails?.netbanking_bank_name
+            netbankName: netbankDetails?.netbanking_bank_name,
           };
           return config;
-        case PaymentMode.upi:
+        }
+
+        case PaymentMode.upi: {
           const upiDetails =
             paymentDetailsResponse?.data?.paymentResponse.data?.payment
               ?.payment_method.upi;
@@ -112,21 +101,23 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             upi:
               upiDetails?.upi_id ||
               paymentDetailsResponse?.data?.paymentResponse?.remitterVpa,
-            paymentMode: PaymentMode.upi
+            paymentMode: PaymentMode.upi,
           };
           return config;
+        }
+
         case PaymentMode.wallet:
           config = {
             walletName: 'walletDetails?.wallet_name',
-            paymentMode: PaymentMode.wallet
+            paymentMode: PaymentMode.wallet,
           };
           return config;
         default:
           config = {
-            customerName: buyerDataResponse?.data?.spaceName ?? '',
+            customerName: customerInfo?.companyName ?? '',
             paymentMode: PaymentMode.none,
             paymentId: paymentID,
-            transactionId: transactionID
+            transactionId: transactionID,
           };
           return config;
       }
@@ -140,7 +131,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       !areNil([
         sellerBankAccountResponse?.data,
         sellerBankAccountResponse?.data?.bankAccounts[0],
-        sellerDataResponse.data
+        sellerDataResponse.data,
       ])
     ) {
       return {
@@ -151,25 +142,23 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
           sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber ??
           undefined,
         bankMICR:
-          sellerBankAccountResponse?.data?.bankAccounts[0].micr ?? undefined
+          sellerBankAccountResponse?.data?.bankAccounts[0].micr ?? undefined,
       };
     } else {
       return {
         sellerName: undefined,
         bankAccountNumber: undefined,
-        bankMICR: undefined
+        bankMICR: undefined,
       };
     }
   };
 
   return {
     isPaymentLoading: paymentDetailsResponse.isFetching,
-    isBuyerLoading: buyerDataResponse.isFetching,
     isSellerLoading: sellerDataResponse.isFetching,
-    getBuyerDataAPI,
     getSellerDataAPI,
     getTransactionDetailsAPI,
     getPaymentDetails,
-    getSellerBankAccount
+    getSellerBankAccount,
   };
 };

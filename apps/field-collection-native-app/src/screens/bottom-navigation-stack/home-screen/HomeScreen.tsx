@@ -104,7 +104,7 @@ export const HomeScreen: React.FC<
             checkUndefined(response.data) ? response.data.invoiceCount : 0
           }
           outstandingAmount={
-            checkUndefined(response.data) ? response.data.total : 0
+            checkUndefined(response.data) ? response.data.unpaid : 0
           }
           isLoading={response.isFetching}
           sellerName={teamMember.senderWorkspace.spaceName}

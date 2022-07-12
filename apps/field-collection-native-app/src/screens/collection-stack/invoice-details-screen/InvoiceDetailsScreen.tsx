@@ -54,19 +54,27 @@ export const InvoiceDetailsScreen: React.FC<
         showsVerticalScrollIndicator={false}
       >
         <InvoiceInfoIconCardGroup />
-        <View style={styles.pastInvoiceContainer}>
-          <Text style={styles.lastPaidInvoice}>
-            {Strings.LAST_PAID_INVOICE.replace(
-              'X',
-              moment(customerInfo?.lastPayment?.paymentDate).format('Do MMM')
-            )
-              .replace(
-                'Y',
-                customerInfo?.lastPayment?.amountPaid.toLocaleString()
-              )
-              .replace('Z', customerInfo?.dueInvoice?.referenceInvoiceNumber)}
-          </Text>
-        </View>
+        {customerInfo?.lastPayment?.paymentDate &&
+          customerInfo.lastPayment.amountPaid && (
+            <View style={styles.pastInvoiceContainer}>
+              <Text style={styles.lastPaidInvoice}>
+                {Strings.LAST_PAID_INVOICE.replace(
+                  'X',
+                  moment(customerInfo?.lastPayment?.paymentDate).format(
+                    'Do MMM'
+                  )
+                )
+                  .replace(
+                    'Y',
+                    customerInfo?.lastPayment?.amountPaid.toLocaleString()
+                  )
+                  .replace(
+                    'Z',
+                    customerInfo?.dueInvoice?.referenceInvoiceNumber
+                  )}
+              </Text>
+            </View>
+          )}
         <Text style={styles.regular16}>{Strings.UNPAID_INVOICES}</Text>
         <UnpaidInvoiceCardList
           customerInfo={customerInfo}

@@ -81,7 +81,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
         invoice: clearedInvoices.map((x) => {
           return { docNumber: x.docNumber };
         }),
-        automatedInvoiceClearance: false,
+        automatedInvoiceClearance: true,
         teamMemberId: getDefaultOnNull(teamMember?.teamInviteId),
       });
     }

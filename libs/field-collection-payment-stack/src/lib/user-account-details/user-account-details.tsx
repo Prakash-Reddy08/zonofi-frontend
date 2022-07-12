@@ -12,7 +12,6 @@ import {
 } from '@zonofi/helpers';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -134,6 +133,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
               textStyle={styles.boldText}
               ref={nameRef}
             />
+            <Text style={styles.lightText}>{'Paid In cash'}</Text>
           </View>
         </View>
       );
