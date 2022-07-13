@@ -69,7 +69,10 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
           invoiceNumber={value.referenceInvoiceNumber}
           type={index === 0 ? 'now' : 'next'}
           onPress={() => {
-            onItemPress(value.referenceInvoiceNumber, value.invoiceAmount);
+            onItemPress(value.referenceInvoiceNumber, _.subtract(
+              value.invoiceAmount,
+              value.paidAmount
+            ));
           }}
           isLoading={isLoading}
         />

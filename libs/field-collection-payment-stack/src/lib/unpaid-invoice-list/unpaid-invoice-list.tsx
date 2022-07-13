@@ -117,10 +117,10 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       const moreItems: UnpaidItemInvoice[] = response.data?.invoices.map(
         (value) => {
           return {
-            amount: value.invoiceAmount,
+            amount: (value.invoiceAmount - value.paidAmount),
             date: value.invoiceDate,
             days: 5,
-            id: value.referenceInvoiceNumber,
+            id: value.id,
             invoiceNumber: value.referenceInvoiceNumber,
           };
         }

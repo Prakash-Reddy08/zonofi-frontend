@@ -1,5 +1,6 @@
 import { addQRImage, getCustomerInvite, getSelectedCustomerInfo, getTeamMember, getUnpaidInvoiceItemArray, selectUnpaidInvoiceItems, showToast, store, UnpaidInvoiceItem, useCreatePaymentWithOutTokenMutation, useLazyGetPaymentQuery } from '@zonofi/store';
 import _ from 'lodash';
+import moment from 'moment';
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { areNil } from '../assits/functions';
@@ -28,7 +29,7 @@ export const useCreatePayment = (
           generateQr: generateQr,
           paymentProvider: PaymentProvider.CFAUTOCOLLECT,
           docNumberToClear: invoices.map((val) => val.docNumber),
-          env:'LOCAL'
+          paymentDate:  moment().format('YYYY-MM-DD hh:mm:ss')
         },
       });
       dispatch(selectUnpaidInvoiceItems(invoices));
