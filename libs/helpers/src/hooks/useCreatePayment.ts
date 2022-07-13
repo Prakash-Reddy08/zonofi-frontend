@@ -29,7 +29,6 @@ export const useCreatePayment = (
           generateQr: generateQr,
           paymentProvider: PaymentProvider.CFAUTOCOLLECT,
           docNumberToClear: invoices.map((val) => val.docNumber),
-          paymentDate:  moment().format('YYYY-MM-DD hh:mm:ss')
         },
       });
       dispatch(selectUnpaidInvoiceItems(invoices));
