@@ -16,16 +16,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { RouteHeader } from '@zonofi/field-collection-collection-stack';
+import {
+  CollectionHeader,
+  RouteHeader,
+} from '@zonofi/field-collection-collection-stack';
 import { StyleSheet } from 'react-native';
 import { Header } from '@zonofi/field-collection-home-stack';
-import { Header as CollectionHeader } from '@zonofi/field-collection-collection-stack';
-import {
-  getSelectedCustomerGroup,
-  getSelectedCustomerInfo,
-  getTeamMember,
-  store,
-} from '@zonofi/store';
+import { getSelectedCustomerGroup, getTeamMember, store } from '@zonofi/store';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -88,32 +85,7 @@ export const BottomNavigationStack: React.FC<
               />
             ),
             header: ({ navigation }) => {
-              return (
-                <CollectionHeader
-                  header={Strings.COLLECT}
-                  subHeader={customerGroup.customerGroupName}
-                  navigation={navigation}
-                  iconType={'antdesign'}
-                  iconName={'search1'}
-                  isChange={true}
-                  onBackPress={() => {
-                    navigation.navigate(
-                      FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
-                      {
-                        screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
-                      }
-                    );
-                  }}
-                  changeOnPress={() => {
-                    navigation.navigate(
-                      FIELD_COLLECTION_ROUTES.COLLECTIONSTACK,
-                      {
-                        screen: FIELD_COLLECTION_ROUTES.ROUTES_SCREEN,
-                      }
-                    );
-                  }}
-                />
-              );
+              return <CollectionHeader navigation={navigation} />;
             },
           }}
         />
