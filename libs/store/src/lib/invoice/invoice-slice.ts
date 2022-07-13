@@ -17,6 +17,7 @@ export interface InvoiceState {
   customerGroup: CustomerRoutesResponse;
   customerInfo: CustomersEntity | undefined;
   unpaidInvoiceItems: UnpaidInvoiceItem[];
+  filterText: string;
 }
 
 export const initialInvoiceState: InvoiceState = {
@@ -30,7 +31,8 @@ export const initialInvoiceState: InvoiceState = {
     customerGroupName: ''
   },
   customerInfo: undefined,
-  unpaidInvoiceItems: []
+  unpaidInvoiceItems: [],
+  filterText: ''
 };
 
 export const invoiceSlice = createSlice({
@@ -59,6 +61,9 @@ export const invoiceSlice = createSlice({
       state.unpaidInvoiceItems = initialInvoiceState.unpaidInvoiceItems;
       state.customerGroup = initialInvoiceState.customerGroup;
       state.customerInfo = initialInvoiceState.customerInfo;
+    },
+    filterList(state, action: PayloadAction<string>) {
+      state.filterText = action.payload;
     }
   },
   extraReducers: (builder) => {
@@ -84,7 +89,8 @@ export const {
   selectCustomerGroup,
   selectCustomerInfo,
   selectUnpaidInvoiceItems,
-  resetRoutesData
+  resetRoutesData,
+  filterList
 } = invoiceSlice.actions;
 
 export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
@@ -108,4 +114,9 @@ export const getSelectedCustomerInfo = createSelector(
 export const getUnpaidInvoiceItemArray = createSelector(
   getPaymentState,
   (state) => state.unpaidInvoiceItems
+);
+
+export const getFilterText = createSelector(
+  getPaymentState,
+  (state) => state.filterText
 );

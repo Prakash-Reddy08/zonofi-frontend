@@ -6,16 +6,13 @@ import {
 } from '../screens';
 import { CollectionStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
 import {
-  FIELD_COLLECTION_ROUTES,
-  Strings,
-  useAppSelector,
-} from '@zonofi/helpers';
-import { Header, RouteHeader } from '@zonofi/field-collection-collection-stack';
-import {
-  getSelectedCustomerGroup,
-  getSelectedCustomerInfo,
-} from '@zonofi/store';
+  CollectionHeader,
+  Header,
+  RouteHeader,
+} from '@zonofi/field-collection-collection-stack';
+import { getSelectedCustomerInfo } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator<CollectionStackParamList>();
 type CollectionStackProps = {};
@@ -53,33 +50,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         component={CollectionScreen}
         options={{
           header: ({ navigation }) => {
-            const customerGroup = useAppSelector((state) =>
-              getSelectedCustomerGroup(state)
-            );
-
-            return (
-              <Header
-                header={Strings.COLLECT}
-                subHeader={customerGroup.customerGroupName}
-                navigation={navigation}
-                iconType={'antdesign'}
-                iconName={'search1'}
-                isChange={true}
-                onBackPress={() => {
-                  navigation.navigate(
-                    FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
-                    {
-                      screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
-                    }
-                  );
-                }}
-                changeOnPress={() => {
-                  navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
-                    screen: FIELD_COLLECTION_ROUTES.ROUTES_SCREEN,
-                  });
-                }}
-              />
-            );
+            return <CollectionHeader navigation={navigation} />;
           },
         }}
       />

@@ -56,7 +56,9 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     const unpaidInvoices: UnpaidInvoiceItemType[] = selectedItems.map((val) => {
       return {
         docNumber: val.invoiceNumber,
-        invoiceAmount: val.amount,
+        invoiceAmount: checkAboveEnteredAmount(selectedItems)
+          ? enteredAmount
+          : val.amount,
       };
     });
     dispatch(selectUnpaidInvoiceItems(unpaidInvoices));
@@ -117,7 +119,7 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       const moreItems: UnpaidItemInvoice[] = response.data?.invoices.map(
         (value) => {
           return {
-            amount: (value.invoiceAmount - value.paidAmount),
+            amount: value.invoiceAmount - value.paidAmount,
             date: value.invoiceDate,
             days: 5,
             id: value.id,

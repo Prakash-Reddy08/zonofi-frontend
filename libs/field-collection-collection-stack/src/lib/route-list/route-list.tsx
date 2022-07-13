@@ -1,8 +1,9 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings, useAppSelector } from '@zonofi/helpers';
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import {
+  CustomerRoutesResponse,
+  getFilterText,
   getSelectedCustomerGroup,
   getTeamMember,
   selectCustomerGroup,
@@ -25,17 +26,34 @@ export interface RouteListProps {
   isBottomSheet?: boolean;
 }
 
-export const RouteList: React.FC<RouteListProps> = ({
-  onPress,
-  isBottomSheet = false,
-}) => {
+export const RouteList: React.FC<RouteListProps> = ({ onPress }) => {
   const selectedGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
   const teamMember = useAppSelector((state) => getTeamMember(state));
+  const filterText = useAppSelector(getFilterText);
+  const [list, setList] = React.useState<{
+    list: CustomerRoutesResponse[];
+    filterList: CustomerRoutesResponse[];
+  }>({
+    list: [],
+    filterList: [],
+  });
 
   const [fetch, response] = useLazyGetCustomerRoutesQuery();
   const dispatch = useDispatch();
+
+  React.useEffect(() => {
+    if (Boolean(filterText)) {
+      const temp = [...list.list];
+      const filtered = temp.filter((item) =>
+        item.customerGroupName.startsWith(filterText)
+      );
+      setList({ ...list, filterList: filtered });
+    } else {
+      setList({ ...list, filterList: list.list });
+    }
+  }, [filterText]);
 
   React.useEffect(() => {
     if (teamMember) {
@@ -48,48 +66,44 @@ export const RouteList: React.FC<RouteListProps> = ({
     }
   }, [teamMember]);
 
+  React.useEffect(() => {
+    if (response.isSuccess) {
+      if (!_.isUndefined(response.data)) {
+        const data: CustomerRoutesResponse[] = response.data.map((val) => {
+          return {
+            customerGroupId: val.customerGroupId,
+            customerGroupName: val.customerGroupName.toLowerCase(),
+          };
+        });
+        setList({
+          list: data,
+          filterList: data,
+        });
+      }
+    }
+  }, [response.data]);
+
   return response.isLoading ? (
     <LoadingSpinner size={'large'} />
   ) : !_.isEmpty(response.data) ? (
-    isBottomSheet ? (
-      <BottomSheetFlatList
-        data={response.data}
-        extraData={selectedGroup}
-        keyExtractor={(item) => `key-${item.customerGroupId}`}
-        renderItem={({ item }) => (
-          <ItemRouteList
-            key={item.customerGroupId}
-            onPress={() => {
-              dispatch(selectCustomerGroup(item));
-              onPress();
-            }}
-            isLoading={response.isFetching}
-            id={item.customerGroupId}
-            address={item.customerGroupName}
-            selectedId={selectedGroup ? selectedGroup.customerGroupId : ''}
-          />
-        )}
-      />
-    ) : (
-      <FlatList
-        data={response.data}
-        extraData={selectedGroup}
-        keyExtractor={(item) => `key-${item.customerGroupId}`}
-        renderItem={({ item }) => (
-          <ItemRouteList
-            key={item.customerGroupId}
-            onPress={() => {
-              dispatch(selectCustomerGroup(item));
-              onPress();
-            }}
-            isLoading={response.isFetching}
-            id={item.customerGroupId}
-            address={item.customerGroupName}
-            selectedId={selectedGroup ? selectedGroup.customerGroupId : ''}
-          />
-        )}
-      />
-    )
+    <FlatList
+      data={list.filterList}
+      extraData={selectedGroup}
+      keyExtractor={(item) => `key-${item.customerGroupId}`}
+      renderItem={({ item }) => (
+        <ItemRouteList
+          key={item.customerGroupId}
+          onPress={() => {
+            dispatch(selectCustomerGroup(item));
+            onPress();
+          }}
+          isLoading={response.isFetching}
+          id={item.customerGroupId}
+          address={_.startCase(_.camelCase(item.customerGroupName))}
+          selectedId={selectedGroup ? selectedGroup.customerGroupId : ''}
+        />
+      )}
+    />
   ) : (
     <View style={styles.view}>
       <Text style={styles.text}>{Strings.NO_ROUTES}</Text>

@@ -1,43 +1,50 @@
 import { fontConfig } from '@zonofi/design-system';
-import { colors } from '@zonofi/field-collection-design-system';
+import { colors, SearchBar } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/helpers';
+import { selectCustomerGroup } from '@zonofi/store';
 import React from 'react';
 
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface RouteHeaderProps {}
 
 export const RouteHeader: React.FC<RouteHeaderProps> = ({}) => {
+  const dispatch = useDispatch();
+  const unselect = () => {
+    dispatch(
+      selectCustomerGroup({
+        customerGroupId: '',
+        customerGroupName: '',
+      })
+    );
+  };
   return (
-    <View style={styles.container}>
-      <Text style={styles.text}>{Strings.SEL_ROUTES}</Text>
-      <TouchableOpacity style={styles.buttonContainer}>
-        <Icon
-          name="search1"
-          type="antdesign"
-          color={colors.white.color}
-          size={18}
-        />
-      </TouchableOpacity>
+    <View style={{ backgroundColor: colors.chineseBlack.color }}>
+      <SearchBar
+        left={
+          <View style={styles.container}>
+            <Text style={styles.text}>{Strings.SEL_ROUTES}</Text>
+            <TouchableOpacity onPress={unselect} style={styles.touchable}>
+              <Text style={styles.lightText}>{Strings.UNSELECT_ROUTE}</Text>
+            </TouchableOpacity>
+          </View>
+        }
+        placeholder={Strings.SEARCH_ROUTES}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.chineseBlack.color,
-    height: hp(8),
     flexDirection: 'row',
     alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    paddingHorizontal: wp(3),
-    paddingBottom: hp(1),
   },
   text: {
     ...fontConfig.default.circularStdBold,
@@ -45,6 +52,12 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     paddingLeft: wp(2),
   },
+  lightText: {
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 14,
+    color: colors.mediumAquamarine.color,
+  },
+  touchable: { paddingBottom: hp(0.4), paddingLeft: wp(1.5) },
   buttonContainer: {
     paddingHorizontal: hp(2),
     paddingVertical: hp(1),
