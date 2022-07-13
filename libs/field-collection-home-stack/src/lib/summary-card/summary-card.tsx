@@ -3,8 +3,15 @@ import {
   colors,
   ExpandableCard,
   RoundedGradientIcon,
+  ShimmerText,
+  ShimmerView,
 } from '@zonofi/field-collection-design-system';
-import { PaymentMedium, Strings, SummaryCardType } from '@zonofi/helpers';
+import {
+  PaymentMedium,
+  ShimmerTextRefObject,
+  Strings,
+  SummaryCardType,
+} from '@zonofi/helpers';
 import React from 'react';
 
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
@@ -21,6 +28,7 @@ export interface SummaryCardProps {
   amount?: number;
   shops?: number;
   cardStyle?: StyleProp<ViewStyle>;
+  isLoading?: boolean;
 }
 
 export const SummaryCard: React.FC<SummaryCardProps> = ({
@@ -29,7 +37,23 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
   amount,
   shops,
   cardStyle,
+  isLoading = false,
 }) => {
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    if (isLoading) {
+      ref1.current?.hide();
+      ref2.current?.hide();
+    } else {
+      setTimeout(() => {
+        ref1.current?.show();
+        ref2.current?.show();
+      }, 500);
+    }
+  }, [isLoading]);
+
   return (
     <ExpandableCard
       sectionStyle={cardStyle}
@@ -49,20 +73,30 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
               iconDetails={{
                 iconColor: colors.white.color,
                 iconName: type === SummaryCardType.CASH ? 'coins' : 'home',
-                iconSize: 15,
+                iconSize: 20,
                 iconType:
                   type === SummaryCardType.CASH ? 'font-awesome5' : 'antdesign',
               }}
             />
             {type === SummaryCardType.CHECKIN ? (
-              <Text style={styles.subheaderCheckIn}>
-                <Text style={styles.shop}>{`${shops} `}</Text>
-                {Strings.SHOPS}
-              </Text>
+              <ShimmerView
+                ref={ref1}
+                width={wp(30)}
+                shimmerStyle={styles.shimmerStyle}
+              >
+                <Text style={styles.subheaderCheckIn}>
+                  <Text style={styles.shop}>{`${shops} `}</Text>
+                  {Strings.SHOPS}
+                </Text>
+              </ShimmerView>
             ) : (
-              <Text style={styles.subheader}>
-                {Strings.AMOUNT_RUPPES.replace('X', amount?.toString())}
-              </Text>
+              <ShimmerText
+                textStyle={styles.subheader}
+                text={Strings.AMOUNT_RUPPES.replace('X', amount?.toString())}
+                ref={ref2}
+                width={wp(30)}
+                shimmerStyle={styles.shimmerStyle}
+              />
             )}
           </View>
         </View>
@@ -102,4 +136,5 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdRegular,
     fontSize: 34,
   },
+  shimmerStyle: { height: hp(4), marginLeft: wp(3) },
 });

@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   flexColumn: { flexDirection: 'column' },
   outstandingAmount: {
-    ...fontConfig.default.circularStdBold,
+    ...fontConfig.default.circularStdRegular,
     fontSize: 40,
     color: colors.white.color,
   },

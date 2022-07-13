@@ -82,6 +82,9 @@ const styles = StyleSheet.create({
   listAccordionRightContainer: {
     flexDirection: 'row',
     alignItems: 'center',
+    position: 'absolute',
+    top: 25,
+    right: -4,
   },
   showText: {
     ...fontConfig.default.circularStdRegular,

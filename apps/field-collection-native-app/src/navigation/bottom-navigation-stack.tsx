@@ -144,9 +144,12 @@ export const BottomNavigationStack: React.FC<
 const styles = StyleSheet.create({
   tabBarStyle: {
     backgroundColor: 'rgba(17, 19, 25, 1)',
-    height: hp(11),
+    height: hp(12),
     alignItems: 'center',
     justifyContent: 'center',
+    borderStyle: 'solid',
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(17, 19, 25, 1)',
   },
   tabBarLabelStyle: {
     ...fontConfig.default.circularStdBold,
@@ -158,5 +161,6 @@ const styles = StyleSheet.create({
     maxWidth: wp(19),
     paddingVertical: hp(1.5),
     marginHorizontal: wp(2),
+    marginVertical: hp(1),
   },
 });

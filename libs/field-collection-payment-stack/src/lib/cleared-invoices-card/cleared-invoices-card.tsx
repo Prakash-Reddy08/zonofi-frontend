@@ -1,7 +1,7 @@
 import { fontConfig } from '@zonofi/design-system';
 import { currencyFormat, Strings, useAppSelector } from '@zonofi/helpers';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -13,17 +13,21 @@ import _ from 'lodash';
 import { FlatList } from 'react-native-gesture-handler';
 
 /* eslint-disable-next-line */
-export interface ClearedInvoicesCardProps {}
+export interface ClearedInvoicesCardProps {
+  containerStyle?: StyleProp<ViewStyle>;
+}
 
 // eslint-disable-next-line no-empty-pattern
-export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
+export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
+  containerStyle,
+}) => {
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
 
   const totalAmount = !_.isEmpty(clearedInvoices)
     ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
     : 0;
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, containerStyle]}>
       <View style={styles.center}>
         <Text style={styles.boldText28}>
           {currencyFormat.format(totalAmount)}
@@ -43,23 +47,6 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({}) => {
             </Text>
           </View>
         ))}
-        {/* <FlatList
-          data={clearedInvoices}
-          showsVerticalScrollIndicator
-          indicatorStyle="white"
-          renderItem={({ item, index }) => {
-            return (
-              <View key={index} style={styles.invoiceRow}>
-                <Text style={styles.lightText}>
-                  {`Invoices • ${item.docNumber}`}
-                </Text>
-                <Text style={styles.lightText}>
-                  {currencyFormat.format(item.invoiceAmount)}
-                </Text>
-              </View>
-            );
-          }}
-        /> */}
       </View>
     </View>
   );

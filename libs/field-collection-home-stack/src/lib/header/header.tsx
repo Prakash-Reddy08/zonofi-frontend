@@ -44,7 +44,7 @@ export const Header: React.FC<HeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.chineseBlack.color,
-    height: hp(10),
+    height: hp(8),
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
@@ -71,5 +71,6 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdRegular,
     fontSize: 14,
     color: colors.white.color,
+    paddingLeft: wp(2),
   },
 });

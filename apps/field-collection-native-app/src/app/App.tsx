@@ -8,7 +8,7 @@ import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ToastComponent } from '@zonofi/design-system';
-import { LogBox } from 'react-native';
+import { LogBox, StatusBar } from 'react-native';
 import { Strings } from '@zonofi/helpers';
 
 const theme = {
@@ -21,6 +21,12 @@ const theme = {
 
 const App = () => {
   LogBox.ignoreLogs([Strings.LOG_BOX_LINEAR_GRADIENT_WARN]);
+
+  React.useEffect(() => {
+    StatusBar.setBarStyle('light-content', true);
+    StatusBar.setBackgroundColor('black', true);
+  }, []);
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>

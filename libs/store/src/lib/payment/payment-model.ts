@@ -76,6 +76,7 @@ export interface CreatePaymentRequest {
   env?: string;
   virtualVpaId?: string;
   docNumberToClear?: string[];
+  paymentDate?: string;
 }
 
 export interface SellerDetails {

@@ -101,23 +101,39 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     return selectedIds;
   };
 
+  const checkAboveEnteredAmount = (list: UnpaidItemInvoice[]) => {
+    const check = list.every((value) => {
+      if (value.amount > enteredAmount) {
+        return true;
+      } else {
+        return false;
+      }
+    });
+    return check;
+  };
+
   const parseData = () => {
     if (response.data?.invoices) {
       const moreItems: UnpaidItemInvoice[] = response.data?.invoices.map(
         (value) => {
           return {
-            amount: value.invoiceAmount,
+            amount: (value.invoiceAmount - value.paidAmount),
             date: value.invoiceDate,
             days: 5,
-            id: value.referenceInvoiceNumber,
+            id: value.id,
             invoiceNumber: value.referenceInvoiceNumber,
           };
         }
       );
       setList([...list, ...moreItems]);
       if (pageNo === 1) {
-        const ids = selectInvoices(moreItems);
-        setSelectedIds(ids);
+        const check = checkAboveEnteredAmount(moreItems);
+        if (check) {
+          setSelectedIds([moreItems[0].id]);
+        } else {
+          const ids = selectInvoices(moreItems);
+          setSelectedIds(ids);
+        }
       }
     }
   };
