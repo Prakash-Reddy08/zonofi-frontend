@@ -77,6 +77,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           <TouchableOpacity
             onPress={() => {
               setShow(false);
+              dispatch(filterList(''));
             }}
           >
             <Icon

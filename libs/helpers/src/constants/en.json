@@ -235,6 +235,8 @@
   "PROFILE_UPDATE_SUCESS_MSG": "Profile Got Updated Successfully",
   "UPDATED": "updated",
   "SOMETHING_WENT_ERROR": "Something Went Wrong",
+  "SUCCESS": "Success",
+  "RECORD_CHECKIN_SUCCESS": "Record checked-in successfully",
   "QR_CODE": "Generate QR Code",
   "QR_CODE_DESC": "Generate a new QR code &\n Pay the amount",
   "CARDS": "Credit and Debit Cards",

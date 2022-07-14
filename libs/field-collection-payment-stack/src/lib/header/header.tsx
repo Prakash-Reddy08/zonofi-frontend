@@ -42,7 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
       <View style={styles.left}>
         <BackButton marginRight={wp(2)} />
         {isHeader && (
-          <View>
+          <View style={{ width: wp(70) }}>
             {!_.isUndefined(header) && (
               <Text
                 style={styles.header}

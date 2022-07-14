@@ -5,28 +5,27 @@ import {
   Button,
   colors,
   GradientView,
-  IconInfoCard,
 } from '@zonofi/field-collection-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
-  currencyFormat,
   FIELD_COLLECTION_ROUTES,
   InputKeyboardType,
   onlyDigits,
+  overDueAmountValidate,
   Strings,
-  useAppSelector,
+  valueRequired,
 } from '@zonofi/helpers';
 import { FloatingLabelInput, fontConfig } from '@zonofi/design-system';
-import { getSelectedCustomerInfo, store } from '@zonofi/store';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
 
 export const PaymentInputScreen: React.FC<
   PaymentStackNavProps<'PaymentInputScreen'>
 > = ({ route, navigation }) => {
   const [amount, setAmount] = React.useState('');
+  const [isValid, setIsValid] = React.useState(false);
   return (
     <GradientView style={styles.container}>
       <View>
@@ -40,11 +39,12 @@ export const PaymentInputScreen: React.FC<
             prefixText={Strings.RUPEE_SIGN}
             initialValue={amount}
             outlineColor={colors.chineseBlack.color}
-            validationRules={[onlyDigits]}
+            validationRules={[valueRequired, onlyDigits, overDueAmountValidate]}
             keyboardType={InputKeyboardType.PHONE}
             onChangeText={(text) => {
               setAmount(text);
             }}
+            onValidate={(isValid) => setIsValid(isValid)}
             cursorHidden={false}
           />
         </View>
@@ -52,7 +52,8 @@ export const PaymentInputScreen: React.FC<
 
       <Button
         text={Strings.CONTINUE}
-        variant="gradient"
+        variant={isValid ? 'gradient' : 'plain'}
+        disabled={!isValid}
         onPress={() => {
           navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
             screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,

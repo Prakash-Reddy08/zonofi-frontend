@@ -2,7 +2,8 @@ import { fontConfig } from '@zonofi/design-system';
 import { colors, ShimmerText } from '@zonofi/field-collection-design-system';
 import { ShimmerTextRefObject } from '@zonofi/helpers';
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 import Icon from 'react-native-easy-icon';
 import {
   widthPercentageToDP as wp,
