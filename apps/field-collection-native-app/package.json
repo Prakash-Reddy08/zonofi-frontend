@@ -42,6 +42,7 @@
     "@react-navigation/bottom-tabs": "*",
     "react-native-easy-icon": "*",
     "moment": "*",
-    "react-native-reanimated-carousel": "*"
+    "react-native-reanimated-carousel": "*",
+    "react-native-geolocation-service": "*"
   }
 }

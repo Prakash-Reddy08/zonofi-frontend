@@ -4,7 +4,7 @@ import {
   store,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
-  useLazyGetWorkSpaceDetailsByIdQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery
 } from '@zonofi/store';
 
 import _ from 'lodash';
@@ -41,7 +41,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       fetchSellerData(customerInfo?.sellerWorkspaceId);
       fetchSellerBankAccount({
         id: customerInfo?.sellerWorkspaceId,
-        isUsedForCashBack: false,
+        isUsedForCashBack: false
       });
     }
   };
@@ -52,12 +52,14 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
 
   const getPaymentDetails = () => {
     let config: TransactionConfig = {
-      paymentMode: PaymentMode.none,
+      paymentMode: PaymentMode.none
     };
     if (
+      !_.isUndefined(paymentDetailsResponse) &&
+      !_.isUndefined(paymentDetailsResponse.data) &&
       !areNil([
         paymentDetailsResponse.data,
-        paymentDetailsResponse.data?.paymentMode,
+        paymentDetailsResponse.data?.paymentMode
       ])
     ) {
       const paymentMode = paymentDetailsResponse.data?.paymentMode;
@@ -76,7 +78,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             cardNumber: cardDetails?.card_number,
             paymentMode: PaymentMode.credit_card,
             paymentId: paymentID,
-            transactionId: transactionID,
+            transactionId: transactionID
           };
           return config;
         }
@@ -88,7 +90,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
           config = {
             paymentMode: PaymentMode.net_banking,
             netbankCode: netbankDetails?.netbanking_bank_code,
-            netbankName: netbankDetails?.netbanking_bank_name,
+            netbankName: netbankDetails?.netbanking_bank_name
           };
           return config;
         }
@@ -101,7 +103,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             upi:
               upiDetails?.upi_id ||
               paymentDetailsResponse?.data?.paymentResponse?.remitterVpa,
-            paymentMode: PaymentMode.upi,
+            paymentMode: PaymentMode.upi
           };
           return config;
         }
@@ -109,7 +111,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
         case PaymentMode.wallet:
           config = {
             walletName: 'walletDetails?.wallet_name',
-            paymentMode: PaymentMode.wallet,
+            paymentMode: PaymentMode.wallet
           };
           return config;
         default:
@@ -117,7 +119,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             customerName: customerInfo?.companyName ?? '',
             paymentMode: PaymentMode.none,
             paymentId: paymentID,
-            transactionId: transactionID,
+            transactionId: transactionID
           };
           return config;
       }
@@ -131,7 +133,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       !areNil([
         sellerBankAccountResponse?.data,
         sellerBankAccountResponse?.data?.bankAccounts[0],
-        sellerDataResponse.data,
+        sellerDataResponse.data
       ])
     ) {
       return {
@@ -142,13 +144,13 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
           sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber ??
           undefined,
         bankMICR:
-          sellerBankAccountResponse?.data?.bankAccounts[0].micr ?? undefined,
+          sellerBankAccountResponse?.data?.bankAccounts[0].micr ?? undefined
       };
     } else {
       return {
         sellerName: undefined,
         bankAccountNumber: undefined,
-        bankMICR: undefined,
+        bankMICR: undefined
       };
     }
   };
@@ -159,6 +161,6 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     getSellerDataAPI,
     getTransactionDetailsAPI,
     getPaymentDetails,
-    getSellerBankAccount,
+    getSellerBankAccount
   };
 };

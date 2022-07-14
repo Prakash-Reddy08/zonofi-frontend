@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CollectionStackNavProps } from '../../../navigation';
 import {
   colors,
@@ -23,7 +17,10 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
-import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
+import {
+  RecordCheckInButton,
+  UnpaidInvoiceCardList,
+} from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
@@ -32,6 +29,7 @@ export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
 > = ({ route, navigation }) => {
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
+
   const navigateToPaymentScreen = (id: string) => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
@@ -88,7 +86,7 @@ export const InvoiceDetailsScreen: React.FC<
             onPress={navigateToPaymentInputScreen}
             outerStyle={{ marginVertical: hp(2) }}
           />
-          <Button text={Strings.RECORD_CHECKIN} variant="plain" />
+          <RecordCheckInButton />
         </View>
       </ScrollView>
     </GradientView>

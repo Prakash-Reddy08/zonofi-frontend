@@ -4,6 +4,7 @@ import {
   ValidationRule,
   InputErrorType
 } from '@zonofi/helpers';
+import { getSelectedCustomerInfo, store } from '@zonofi/store';
 
 export const onlyDigits: ValidationRule = (
   value: string,
@@ -155,6 +156,19 @@ export const chequeNumberValidate: ValidationRule = (
 ): ValidationResult => {
   const reg = /^[0-9]{6}$/;
   if (reg.test(value) === false) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};
+
+export const overDueAmountValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter a amount less than overdue amount'
+): ValidationResult => {
+  const customerInfo = getSelectedCustomerInfo(store.getState());
+  const overDueAmount = customerInfo ? customerInfo?.overdueAmount : 0;
+  if (parseFloat(value) > overDueAmount) {
     return { success: false, error };
   } else {
     return { success: true };

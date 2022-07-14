@@ -5,11 +5,19 @@ import {
   ShimmerText,
 } from '@zonofi/field-collection-design-system';
 import {
+  getValueFromKey,
+  ManualTabs,
   PaymentSource,
   PaymentType,
+  RecordPaymentInputFormKeys,
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/helpers';
+import {
+  getManualFormSelectedTab,
+  getManualPaymentForm,
+  store,
+} from '@zonofi/store';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import {
@@ -40,6 +48,10 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
   const upiRef = React.useRef<ShimmerTextRefObject>(null);
   const accountRef = React.useRef<ShimmerTextRefObject>(null);
   const micrRef = React.useRef<ShimmerTextRefObject>(null);
+  const chequeNumberRef = React.useRef<ShimmerTextRefObject>(null);
+  const chequeDateRef = React.useRef<ShimmerTextRefObject>(null);
+  const selectedTab = getManualFormSelectedTab(store.getState());
+  const formValues = getManualPaymentForm(store.getState());
 
   React.useEffect(() => {
     if (type === 'upi') {
@@ -55,6 +67,11 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
         micrRef.current?.hide();
       }
     }
+
+    setTimeout(() => {
+      chequeNumberRef.current?.show();
+      chequeDateRef.current?.show();
+    }, 500);
   }, [loading]);
 
   switch (type) {
@@ -133,7 +150,32 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
               textStyle={styles.boldText}
               ref={nameRef}
             />
-            <Text style={styles.lightText}>{'Paid In cash'}</Text>
+            {selectedTab === ManualTabs.CASH ? (
+              <Text style={styles.lightText}>{'Paid In cash'}</Text>
+            ) : (
+              <View>
+                <ShimmerText
+                  text={`${Strings.CHEQUE_NUMBER}: ${
+                    getValueFromKey(
+                      RecordPaymentInputFormKeys.CHQNUMBER,
+                      formValues
+                    )?.value
+                  }`}
+                  textStyle={styles.lightText}
+                  ref={chequeNumberRef}
+                />
+                <ShimmerText
+                  text={`${Strings.CHEQUE_DATE}: ${
+                    getValueFromKey(
+                      RecordPaymentInputFormKeys.CHQDAY,
+                      formValues
+                    )?.value
+                  }`}
+                  textStyle={styles.lightText}
+                  ref={chequeDateRef}
+                />
+              </View>
+            )}
           </View>
         </View>
       );
