@@ -1,5 +1,9 @@
 import { Button } from '@zonofi/field-collection-design-system';
-import { ErrorVariants, Strings } from '@zonofi/helpers';
+import {
+  ErrorVariants,
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+} from '@zonofi/helpers';
 import Geolocation from 'react-native-geolocation-service';
 import React from 'react';
 
@@ -15,9 +19,13 @@ import { useDispatch } from 'react-redux';
 import moment from 'moment';
 
 /* eslint-disable-next-line */
-export interface RecordCheckInButtonProps {}
+export interface RecordCheckInButtonProps {
+  navigation: any;
+}
 
-export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = () => {
+export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
+  navigation,
+}) => {
   const customerInfo = getSelectedCustomerInfo(store.getState());
 
   const teamMember = getTeamMember(store.getState());
@@ -26,14 +34,9 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = () => {
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          message: Strings.SUCCESS,
-          responseStatus: Strings.RECORD_CHECKIN_SUCCESS,
-          type: ErrorVariants.SUCCESS,
-        })
-      );
+      navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+        screen: FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN,
+      });
     }
   }, [response]);
 

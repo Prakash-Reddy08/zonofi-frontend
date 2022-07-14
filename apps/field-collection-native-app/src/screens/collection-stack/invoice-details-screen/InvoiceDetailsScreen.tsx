@@ -86,7 +86,7 @@ export const InvoiceDetailsScreen: React.FC<
             onPress={navigateToPaymentInputScreen}
             outerStyle={{ marginVertical: hp(2) }}
           />
-          <RecordCheckInButton />
+          <RecordCheckInButton navigation={navigation} />
         </View>
       </ScrollView>
     </GradientView>
