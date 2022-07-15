@@ -67,35 +67,35 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
 
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
-
   return (
     <View style={styles.container}>
-      {paymentBuyerDetails.paymentMode === PaymentMode.upi ? (
-        <UserAccountDetails
-          source={'from'}
-          type={'upi'}
-          name={paymentBuyerDetails?.customerName}
-          upi={{
-            id:
-              paymentBuyerDetails.paymentMode === PaymentMode.upi
-                ? paymentBuyerDetails.upi ?? ''
-                : '',
-            logo: SVGS.GooglePay,
-          }}
-          loading={isPaymentLoading}
-        />
-      ) : (
-        <UserAccountDetails
-          source={'from'}
-          type={'manual'}
-          name={
-            paymentBuyerDetails.paymentMode === PaymentMode.none
-              ? paymentBuyerDetails.customerName
-              : ''
-          }
-          loading={isPaymentLoading}
-        />
-      )}
+      {paymentBuyerDetails &&
+        (paymentBuyerDetails.paymentMode === PaymentMode.upi ? (
+          <UserAccountDetails
+            source={'from'}
+            type={'upi'}
+            name={paymentBuyerDetails?.customerName}
+            upi={{
+              id:
+                paymentBuyerDetails.paymentMode === PaymentMode.upi
+                  ? paymentBuyerDetails.upi ?? ''
+                  : '',
+              logo: SVGS.GooglePay,
+            }}
+            loading={isPaymentLoading}
+          />
+        ) : (
+          <UserAccountDetails
+            source={'from'}
+            type={'manual'}
+            name={
+              paymentBuyerDetails.paymentMode === PaymentMode.none
+                ? paymentBuyerDetails.customerName
+                : ''
+            }
+            loading={isPaymentLoading}
+          />
+        ))}
       <Divider style={styles.divider} />
       <UserAccountDetails
         source="to"
@@ -124,9 +124,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
         <View style={styles.marginL10}>
           {!_.isNil(paymentBuyerDetails.transactionId) && (
             <ShimmerText
-              text={`${
-                Strings.TRANSACTION_ID
-              }: ${paymentBuyerDetails?.transactionId}`}
+              text={`${Strings.TRANSACTION_ID}: ${paymentBuyerDetails?.transactionId}`}
               textStyle={styles.boldText}
               ref={ref1}
               shimmerStyle={{ marginVertical: wp(0.5) }}
@@ -135,9 +133,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
 
           {!_.isNil(paymentBuyerDetails.paymentId) && (
             <ShimmerText
-              text={`${
-                Strings.PAYMENT_ID
-              }: ${paymentBuyerDetails?.paymentId}`}
+              text={`${Strings.PAYMENT_ID}: ${paymentBuyerDetails?.paymentId}`}
               textStyle={styles.boldText}
               ref={ref2}
               shimmerStyle={{ marginVertical: wp(0.5) }}

@@ -27,7 +27,6 @@ interface TransactionConfig {
 }
 
 export const useGetTransactionDetails = (navigate: (param: string) => void) => {
-  const dispatch = useDispatch();
   const customerInfo = getSelectedCustomerInfo(store.getState());
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetPaymentQuery();
@@ -55,18 +54,19 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       paymentMode: PaymentMode.none
     };
     if (
-      !_.isUndefined(paymentDetailsResponse) &&
-      !_.isUndefined(paymentDetailsResponse.data) &&
       !areNil([
+        paymentDetailsResponse,
         paymentDetailsResponse.data,
         paymentDetailsResponse.data?.paymentMode
       ])
     ) {
-      const paymentMode = paymentDetailsResponse.data?.paymentMode;
+      const paymentMode = paymentDetailsResponse?.data?.paymentMode
+        ? paymentDetailsResponse?.data?.paymentMode
+        : PaymentMode.none;
       const transactionID =
-        paymentDetailsResponse.data?.paymentTransaction.bankReference;
+        paymentDetailsResponse?.data?.paymentTransaction?.bankReference;
       const paymentID =
-        paymentDetailsResponse.data?.paymentTransaction.paymentRefCode;
+        paymentDetailsResponse?.data?.paymentTransaction?.paymentRefCode;
 
       switch (paymentMode?.toLocaleLowerCase()) {
         case PaymentMode.credit_card: {
@@ -131,7 +131,9 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
   const getSellerBankAccount = () => {
     if (
       !areNil([
+        sellerBankAccountResponse,
         sellerBankAccountResponse?.data,
+        sellerBankAccountResponse?.data?.bankAccounts,
         sellerBankAccountResponse?.data?.bankAccounts[0],
         sellerDataResponse.data
       ])
