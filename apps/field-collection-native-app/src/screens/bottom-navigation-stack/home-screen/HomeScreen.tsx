@@ -97,15 +97,9 @@ export const HomeScreen: React.FC<
     >
       <ScrollView showsVerticalScrollIndicator={false}>
         <GeneralInfoGradientCard
-          customers={
-            checkUndefined(response.data) ? response.data.customerCount : 0
-          }
-          invoices={
-            checkUndefined(response.data) ? response.data.invoiceCount : 0
-          }
-          outstandingAmount={
-            checkUndefined(response.data) ? response.data.unpaid : 0
-          }
+          customers={response.data ? response.data.customerCount : 0}
+          invoices={response.data ? response?.data?.invoiceCount : 0}
+          outstandingAmount={response.data ? response?.data?.unpaid : 0}
           isLoading={response.isFetching}
           sellerName={teamMember.senderWorkspace.spaceName}
         />
