@@ -89,6 +89,7 @@ export const RouteList: React.FC<RouteListProps> = ({ onPress }) => {
     <FlatList
       data={list.filterList}
       extraData={selectedGroup}
+      removeClippedSubviews={true}
       keyExtractor={(item) => `key-${item.customerGroupId}`}
       renderItem={({ item }) => (
         <ItemRouteList
