@@ -3,7 +3,6 @@ import { colors } from '@zonofi/field-collection-design-system';
 import { areNil, Strings, useCreatePayment } from '@zonofi/helpers';
 import {
   CustomersEntity,
-  selectUnpaidInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -14,9 +13,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import { useDispatch } from 'react-redux';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
-import { QrPayment } from '@zonofi/field-collection-payment-stack';
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -51,6 +48,14 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
   };
 
+  const formatDueDays = (inputDate: string) => {
+    if (inputDate) {
+      const diff = moment().diff(moment(inputDate), 'days');
+      return diff;
+    }
+    return;
+  };
+
   return response.isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
@@ -60,7 +65,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
       {response?.data?.invoices.slice(0, 2).map((value, index) => (
         <InvoiceDetailsCard
           key={value.id}
-          dueDays={5}
+          dueDays={formatDueDays(value.dueDate)}
           invoiceAmount={_.subtract(
             value.invoiceAmount,
             value.paidAmount
@@ -69,10 +74,10 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
           invoiceNumber={value.referenceInvoiceNumber}
           type={index === 0 ? 'now' : 'next'}
           onPress={() => {
-            onItemPress(value.referenceInvoiceNumber, _.subtract(
-              value.invoiceAmount,
-              value.paidAmount
-            ));
+            onItemPress(
+              value.referenceInvoiceNumber,
+              _.subtract(value.invoiceAmount, value.paidAmount)
+            );
           }}
           isLoading={isLoading}
         />
