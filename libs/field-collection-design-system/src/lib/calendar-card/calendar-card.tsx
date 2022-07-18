@@ -20,7 +20,6 @@ export interface CalendarCardProps {
 export const CalendarCard: React.FC<CalendarCardProps> = ({
   getCurrentDate,
 }) => {
-  const [show, setShow] = React.useState(true);
   const daysInMonth = moment().daysInMonth();
   const startOfMonth = moment().startOf('month');
   const [days, setDays] = React.useState<CalendarCarouselObject[]>([]);
@@ -28,10 +27,8 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
   const selectedMonth = moment().format('MM');
   const selectedYear = moment().format('YYYY');
   const today = moment().format('DD');
-
-  const toggle = () => {
-    setShow(!show);
-  };
+  const dayRef = React.useRef(today);
+  const [show, setShow] = React.useState({ show: true, currentDay: today });
 
   const getAllDays = () => {
     let days: string[] = [];
@@ -54,29 +51,38 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
     setDays(list);
   }, []);
 
+  const toggle = () => {
+    if (show.show) {
+      setShow({ currentDay: dayRef.current, show: false });
+    } else {
+      setShow({ ...show, show: true });
+    }
+  };
+
   return (
     <View style={styles.container}>
       <TouchableOpacity
-        style={[styles.monthContainer, { marginBottom: show ? 0 : hp(2) }]}
+        style={[styles.monthContainer, { marginBottom: show.show ? 0 : hp(2) }]}
         onPress={toggle}
       >
         <Text style={styles.month}>{month}</Text>
         <Icon
-          name={`chevron-${show ? 'up' : 'down'}`}
+          name={`chevron-${show.show ? 'up' : 'down'}`}
           type="entypo"
           color="white"
           size={15}
           style={{ paddingLeft: wp(1) }}
         />
       </TouchableOpacity>
-      {show && (
+      {show.show && (
         <CalendarCarousel
           count={7}
           days={days}
-          focusDay={today}
+          focusDay={show.currentDay}
           height={hp(12)}
           width={wp(100)}
           getCurrentDay={(currentDay) => {
+            dayRef.current = currentDay;
             getCurrentDate(`${selectedYear}-${selectedMonth}-${currentDay}`);
           }}
         />
