@@ -4,20 +4,21 @@ import { colors } from '../colors/colors';
 import { filterList } from '@zonofi/store';
 
 import {
-  View,
   TouchableOpacity,
   StyleSheet,
   TextInput,
   StyleProp,
   TextStyle,
+  Dimensions,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Animated, {
   Easing,
-  FadeIn,
-  FadeOut,
-  SlideInRight,
-  SlideOutRight,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 import {
   heightPercentageToDP as hp,
@@ -44,19 +45,50 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   const [show, setShow] = React.useState(false);
   const dispatch = useDispatch();
 
+  const offset = useSharedValue(1);
+
+  const offset1 = useSharedValue(1);
+
+  const WIDHT = Dimensions.get('screen').width;
+
+  const animatedStyles = useAnimatedStyle(() => {
+    return {
+      transform: [
+        {
+          translateX: withSpring(offset.value * WIDHT),
+        },
+      ],
+    };
+  });
+
+  const animatedStyles1 = useAnimatedStyle(() => {
+    const opacity = interpolate(offset1.value, [1, 0], [1, 0]);
+    return {
+      opacity: opacity,
+    };
+  }, [offset]);
+
+  const setTrue = () => {
+    setShow(true);
+  };
+
   return (
-    <View style={{ backgroundColor: colors.chineseBlack.color }}>
+    <React.Fragment>
       {!show && (
-        <Animated.View
-          exiting={FadeOut.easing(Easing.linear).delay(200)}
-          entering={FadeIn.easing(Easing.linear).delay(200)}
-          style={styles.container}
-        >
+        <Animated.View style={[styles.container, animatedStyles1]}>
           {left}
           <TouchableOpacity
             style={styles.buttonContainer}
             onPress={() => {
-              setShow(true);
+              offset1.value = withTiming(0, {
+                duration: 500,
+                easing: Easing.linear,
+              });
+              setTrue();
+              offset.value = withTiming(0, {
+                duration: 500,
+                easing: Easing.linear,
+              });
             }}
           >
             <Icon
@@ -69,14 +101,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         </Animated.View>
       )}
       {show && (
-        <Animated.View
-          entering={SlideInRight.easing(Easing.linear).delay(500).springify()}
-          exiting={SlideOutRight.easing(Easing.linear).delay(500).springify()}
-          style={styles.searchBar}
-        >
+        <Animated.View style={[styles.searchBar, animatedStyles]}>
           <TouchableOpacity
             onPress={() => {
+              offset.value = withTiming(1, {
+                duration: 500,
+                easing: Easing.linear,
+              });
               setShow(false);
+              offset1.value = withTiming(1, {
+                duration: 500,
+                easing: Easing.linear,
+              });
               dispatch(filterList(''));
             }}
           >
@@ -99,7 +135,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           }
         </Animated.View>
       )}
-    </View>
+    </React.Fragment>
   );
 };
 
@@ -112,6 +148,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: wp(3),
     paddingBottom: hp(1),
+    width: wp(100),
   },
   buttonContainer: {
     paddingHorizontal: hp(2),

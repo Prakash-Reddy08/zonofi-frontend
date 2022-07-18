@@ -11,7 +11,6 @@ import React from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { IconType } from 'react-native-easy-icon/src/Icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
