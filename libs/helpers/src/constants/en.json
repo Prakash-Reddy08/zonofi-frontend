@@ -269,5 +269,6 @@
   "PAYMENT_PENDING": "Payment is still pending",
   "NO_INVOICES": "There are no invoices at the moment",
   "COMPLETED_CHECKIN": "You Have Completed The",
-  "CHECK_IN": "Check-In"
+  "CHECK_IN": "Check-In",
+  "TOTAL_PENDING_INVOICE": "Total Pending Invoice"
 }

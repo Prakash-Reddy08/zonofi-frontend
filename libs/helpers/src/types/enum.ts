@@ -143,3 +143,9 @@ export enum PaymentSource {
   FROM = 'from',
   TO = 'to'
 }
+
+export enum DayBookSummaryCardType {
+  COLLECTION = 'Collection',
+  CHECKINS = 'Check-Ins',
+  TOTALPENDINGINVOICE ='Total Pending Invoice'
+}

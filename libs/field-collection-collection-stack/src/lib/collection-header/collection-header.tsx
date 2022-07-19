@@ -8,7 +8,6 @@ import {
 import { getSelectedCustomerGroup } from '@zonofi/store';
 import _ from 'lodash';
 import React from 'react';
-
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import {

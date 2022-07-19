@@ -19,13 +19,14 @@ import { colors } from '../colors/colors';
 export interface ButtonProps {
   variant: 'gradient' | 'plain';
   gradientColors?: string[];
-  text: string;
+  text: string | React.ReactChild;
   onPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
+  Icon?: React.ReactChild;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -37,6 +38,7 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   outerStyle,
+  Icon,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
@@ -64,7 +66,14 @@ export const Button: React.FC<ButtonProps> = ({
           style={outerStyle}
         >
           <View style={style ? style : styles.plainContainer}>
-            <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            {Icon ? (
+              <View style={styles.alignmentStyle}>
+                {Icon}
+                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+              </View>
+            ) : (
+              <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            )}
           </View>
         </TouchableOpacity>
       );
@@ -96,4 +105,12 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: colors.charlestonGrey.color,
   },
+  alignmentStyle: {
+    flexDirection: 'row',
+    // alignItems:'center',
+    justifyContent:'center',
+  },
+  iconAlignment:{
+    alignSelf:'center'
+  }
 });
