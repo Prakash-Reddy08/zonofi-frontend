@@ -19,7 +19,7 @@ import { colors } from '../colors/colors';
 export interface ButtonProps {
   variant: 'gradient' | 'plain';
   gradientColors?: string[];
-  text: string | React.ReactChild;
+  text: string;
   onPress?: () => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -107,10 +107,6 @@ const styles = StyleSheet.create({
   },
   alignmentStyle: {
     flexDirection: 'row',
-    // alignItems:'center',
     justifyContent:'center',
   },
-  iconAlignment:{
-    alignSelf:'center'
-  }
 });
