@@ -30,13 +30,14 @@ export const ROUTES = {
   UPI_OPTIONS_SCREEN: 'UpiOptionsScreen',
   DOWNLOAD_RECEIPT_SCREEN: 'DownloadReceiptScreen',
   UPI_QR_CODE_SCREEN: 'UpiQRCodeScreen',
-  UPI_VERIFICATION_TIMER_SCREEN: 'UpiPaymentVerificationTimerScreen',
+  UPI_VERIFICATION_TIMER_SCREEN: 'UpiPaymentVerificationTimerScreen'
 };
 
 export const FIELD_COLLECTION_ROUTES = {
   AUTHSTACK: 'AuthStack',
   HOMESTACK: 'HomeStack',
   COLLECTIONSTACK: 'CollectionStack',
+  DAYBOOKSTACK: 'DaybookStack',
   PAYMENTSTACK: 'PaymentStack',
   OTP_SCREEN: 'OtpScreen',
   LOGIN_SCREEN: 'LoginScreen',
@@ -44,6 +45,7 @@ export const FIELD_COLLECTION_ROUTES = {
   BOTTOM_NAVIGATION_STACK: 'BottomNavigationStack',
   ROUTES_SCREEN: 'RoutesScreen',
   DAY_BOOK_SCREEN: 'DayBookScreen',
+  DAYBOOK_COLLECTION_REPORT_SCREEN: 'CollectionReportScreen',
   COLLECTION_SCREEN: 'CollectionScreen',
   SETTINGS_SCREEN: 'SettingsScreen',
   PAYMENT_INPUT_SCREEN: 'PaymentInputScreen',
@@ -51,8 +53,8 @@ export const FIELD_COLLECTION_ROUTES = {
   QR_PAYMENT_SCREEN: 'QRPaymentScreen',
   PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
   MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
-  CHECKIN_SUCCESS_SCREEN:'CheckInSuccessScreen',
-  INVOICE_DETAILS_SCREEN:'InvoiceDetailsScreen'
+  CHECKIN_SUCCESS_SCREEN: 'CheckInSuccessScreen',
+  INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen'
 };
 
 export const WEBROUTES = {
@@ -74,5 +76,5 @@ export const WEBROUTES = {
   DOWNLOAD_RECEIPT: '/download-receipt',
   UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
   UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
-  UPI_QR_CODE_SCREEN: '/scan-qr',
+  UPI_QR_CODE_SCREEN: '/scan-qr'
 };

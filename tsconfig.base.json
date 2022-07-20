@@ -24,6 +24,9 @@
       "@zonofi/field-collection-collection-stack": [
         "libs/field-collection-collection-stack/src/index.ts"
       ],
+      "@zonofi/field-collection-daybook-stack": [
+        "libs/field-collection-daybook-stack/src/index.ts"
+      ],
       "@zonofi/field-collection-design-system": [
         "libs/field-collection-design-system/src/index.ts"
       ],
