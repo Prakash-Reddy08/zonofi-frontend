@@ -43,6 +43,7 @@
     "react-native-easy-icon": "*",
     "moment": "*",
     "react-native-reanimated-carousel": "*",
-    "react-native-geolocation-service": "*"
+    "react-native-geolocation-service": "*",
+    "prop-types": "*"
   }
 }

@@ -26,6 +26,7 @@ export interface ButtonProps {
   textStyle?: StyleProp<TextStyle>;
   isLoading?: boolean;
   outerStyle?: StyleProp<ViewStyle>;
+  Icon?: React.ReactChild;
 }
 
 export const Button: React.FC<ButtonProps> = ({
@@ -37,6 +38,7 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   outerStyle,
+  Icon,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
@@ -64,7 +66,14 @@ export const Button: React.FC<ButtonProps> = ({
           style={outerStyle}
         >
           <View style={style ? style : styles.plainContainer}>
-            <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            {Icon ? (
+              <View style={styles.alignmentStyle}>
+                {Icon}
+                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+              </View>
+            ) : (
+              <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            )}
           </View>
         </TouchableOpacity>
       );
@@ -95,5 +104,9 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     borderRadius: 10,
     backgroundColor: colors.charlestonGrey.color,
+  },
+  alignmentStyle: {
+    flexDirection: 'row',
+    justifyContent:'center',
   },
 });
