@@ -1,43 +1,28 @@
 import React from 'react';
-import { BottomNavigationStackNavProps } from '../../../navigation';
+import { DayBookStackNavProps } from '../../../navigation';
 import { View, StyleSheet } from 'react-native';
-import { DayBookSummaryCardType, Strings } from '@zonofi/helpers';
+import { DayBookSummaryCardType, FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import {
   CalendarCard,
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import { ScrollView } from 'react-native-gesture-handler';
 import moment from 'moment';
-import { DayBookSummaryCard } from '@zonofi/field-collection-home-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
 
 export const DayBookScreen: React.FC<
-  BottomNavigationStackNavProps<'DayBookScreen'>
-> = () => {
+  DayBookStackNavProps<'DayBookScreen'>
+> = ({navigation}) => {
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const daybookList = [
-    {
-      header: Strings.COLLECTION,
-      amount: 12400,
-      type: DayBookSummaryCardType.COLLECTION,
-    },
-    {
-      header: Strings.CHECK_INS,
-      amount: 12400,
-      type: DayBookSummaryCardType.CHECKINS,
-    },
-    {
-      header: Strings.TOTAL_PENDING_INVOICE,
-      amount: 12400,
-      type: DayBookSummaryCardType.PENDINGINVOICE,
-    },
-  ];
-
+  const navigateToReportScreen=()=>{ 
+    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN)
+  };
   return (
     <GradientView style={styles.container}>
       <ScrollView>
@@ -48,15 +33,22 @@ export const DayBookScreen: React.FC<
             }}
           />
         </View>
-        {daybookList.map((item, index) => {
-          return (
-            <DayBookSummaryCard
-              type={item.type}
-              amount={item.amount}
-              header={item.header}
-            />
-          );
-        })}
+        <DayBookSummaryCard
+          type={DayBookSummaryCardType.COLLECTION}
+          amount={12400}
+          header={Strings.COLLECTION}
+          onPress={navigateToReportScreen}
+        />
+        <DayBookSummaryCard
+          type={DayBookSummaryCardType.CHECKINS}
+          amount={12400}
+          header={Strings.CHECK_INS}
+        />
+        <DayBookSummaryCard
+          type={DayBookSummaryCardType.PENDINGINVOICE}
+          amount={12400}
+          header={Strings.TOTAL_PENDING_INVOICE}
+        />
       </ScrollView>
     </GradientView>
   );

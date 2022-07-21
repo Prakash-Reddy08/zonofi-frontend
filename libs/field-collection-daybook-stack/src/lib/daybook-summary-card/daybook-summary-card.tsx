@@ -66,10 +66,9 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
     }
   }, [isLoading]);
   return (
-    <TouchableOpacity style={styles.container} onPress={onPress}>
-      <View style={styles.totalViewStyle}>
-        <View style={styles.alignmentStyle}>
-          <View style={styles.subAlignmentstyle}>
+    <View style={styles.container}>
+        <View style={styles.topContainer}>
+          <View style={styles.flexRow}>
             <RoundedGradientIcon
               colors={Object.values(colors.mintTealBlueLinearGradient)}
               iconDetails={{
@@ -79,7 +78,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
                 iconType: getIcon(type).iconType,
               }}
             />
-            <View style={styles.alignStyle}>
+            <View style={styles.amountContainer}>
               <Text style={styles.header}>{header}</Text>
               <ShimmerText
                 textStyle={styles.subheader}
@@ -90,7 +89,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
               />
             </View>
           </View>
-          <View style={styles.iconOpacity}>
+          <View style={styles.iconButtonRow}>
             <TouchableOpacity style={styles.iconButton}>
               <Icon
                 type="feather"
@@ -109,37 +108,31 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-        <View style={styles.dividerViewStyle}>
-          <Divider style={styles.dividerStyle} />
-        </View>
-        <TouchableOpacity>
-          <View style={styles.flexRowCenter}>
+          <Divider style={styles.divider} />
+        <TouchableOpacity style={styles.flexRowCenter} onPress={onPress}>
             <Text style={styles.regular14}>{Strings.VIEW_DETAILS}</Text>
-            <View style={styles.icon}>
+            <View>
               <Icon
-                type="evilicon"
-                name="arrow-right"
+                type="font-awesome"
+                name="arrow-circle-right"
                 color="#64E6BA"
-                size={18}
+                size={15}
+                style={styles.icon}
               />
             </View>
-          </View>
         </TouchableOpacity>
       </View>
-    </TouchableOpacity>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
-    paddingVertical: hp(1.5),
+    paddingVertical: hp(2),
     paddingHorizontal: wp(4),
     borderRadius: 10,
     marginVertical: hp(0.7),
-    justifyContent: 'space-between',
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: 'column',
   },
   header: {
     ...fontConfig.default.circularStdRegular,
@@ -152,42 +145,24 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   shimmerStyle: { height: hp(4), marginLeft: wp(3) },
-  alignmentStyle: { flexDirection: 'row', justifyContent: 'space-between' },
-  subAlignmentstyle: { flexDirection: 'row' },
-  buttonStyle: {
-    backgroundColor: colors.arsenic.color,
-    paddingVertical: 10,
-    borderRadius: 6,
-    width: wp(10),
-    marginLeft: wp(3),
-    marginTop: hp(1),
-  },
-  buttonTextStyle: {
-    ...fontConfig.default.circularStdRegular,
-    fontSize: 14,
-    color: colors.white.color,
-    textAlign: 'center',
-    paddingLeft: 3,
-  },
-  viewStyle: {
-    flexDirection: 'row',
-  },
-  totalViewStyle: { flexDirection: 'column' },
+  topContainer: { flexDirection: 'row', justifyContent: 'space-between', },
+  flexRow: { flexDirection: 'row' },
+  flexColumn: { flexDirection: 'column' },
   regular14: {
     color: colors.mediumAquamarine.color,
     ...fontConfig.default.circularStdRegular,
     fontSize: 14,
   },
-  alignStyle: { paddingLeft: wp(3) },
-  dividerStyle: {
+  amountContainer: { paddingLeft: wp(3),paddingTop:hp(1) },
+  divider: {
     backgroundColor: colors.arsenic.color,
     height: 1.5,
-    width: wp(86),
+    marginVertical: hp(2)
   },
-  dividerViewStyle: { marginVertical: hp(2) },
+
   flexRowCenter: { flexDirection: 'row', justifyContent: 'center' },
-  icon: { paddingTop: hp(0.5), paddingLeft: wp(1) },
+  icon: { paddingTop: hp(0.2), paddingLeft: wp(2) },
   iconButton: {  alignItems: 'center', justifyContent: 'center', backgroundColor: colors.arsenic.color, borderRadius: 6,height:hp(5),width:wp(10) },
   buttonMargin: { marginHorizontal: wp(2) },
-  iconOpacity: { flexDirection: 'row', justifyContent: 'space-between', marginTop: hp(1), width: wp(22) }
+  iconButtonRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: hp(1), width: wp(22) }
 });
