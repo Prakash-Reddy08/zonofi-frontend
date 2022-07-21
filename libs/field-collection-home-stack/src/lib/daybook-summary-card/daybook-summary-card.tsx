@@ -1,6 +1,5 @@
 import { fontConfig } from '@zonofi/design-system';
 import {
-  Button,
   colors,
   RoundedGradientIcon,
   ShimmerText,
@@ -11,7 +10,7 @@ import {
   Strings,
 } from '@zonofi/helpers';
 import React from 'react';
-import { View, Text, StyleSheet} from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
@@ -22,18 +21,18 @@ import {
 } from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface DayBookSummaryCardProps {
-  type: 'collection' | 'check-ins' | 'Total Pending Invoice';
+  type: 'collection' | 'check-ins' | 'pending-invoice';
   amount: number;
   isLoading?: boolean;
   onPress?: () => void;
-  headerText: string;
+  header: string;
 }
 export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
   type,
   amount,
   onPress,
   isLoading = false,
-  headerText,
+  header,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const getIcon = (
@@ -63,9 +62,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
     if (isLoading) {
       ref1.current?.hide();
     } else {
-      setTimeout(() => {
         ref1.current?.show();
-      }, 500);
     }
   }, [isLoading]);
   return (
@@ -83,7 +80,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
               }}
             />
             <View style={styles.alignStyle}>
-              <Text style={styles.header}>{headerText}</Text>
+              <Text style={styles.header}>{header}</Text>
               <ShimmerText
                 textStyle={styles.subheader}
                 text={Strings.AMOUNT_RUPPES.replace('X', amount)}
@@ -93,51 +90,41 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
               />
             </View>
           </View>
-          <View style={styles.viewStyle}>
-            <Button
-              variant={'plain'}
-              Icon={
-                <Icon
-                  type="feather"
-                  name="download"
-                  color="#FFFFFF"
-                  size={14}
-                />
-              }
-              text={''}
-              style={styles.buttonStyle}
-              textStyle={styles.buttonTextStyle}
-            />
-            <Button
-              variant={'plain'}
-              Icon={
-                <Icon
-                  type="evilicon"
-                  name="share-google"
-                  color="#FFFFFF"
-                  size={18}
-                />
-              }
-              text={''}
-              style={styles.buttonStyle}
-              textStyle={styles.buttonTextStyle}
-            />
+          <View style={styles.iconOpacity}>
+            <TouchableOpacity style={styles.iconButton}>
+              <Icon
+                type="feather"
+                name="download"
+                color="#FFFFFF"
+                size={11}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconButton}>
+              <Icon
+                type="evilicon"
+                name="share-google"
+                color="#FFFFFF"
+                size={14}
+              />
+            </TouchableOpacity>
           </View>
         </View>
         <View style={styles.dividerViewStyle}>
           <Divider style={styles.dividerStyle} />
         </View>
-        <View style={styles.textViewStyle}>
-          <Text style={styles.textStyle}>{Strings.VIEW_DETAILS}</Text>
-          <View style={styles.iconViewStyle}>
-            <Icon
-              type="evilicon"
-              name="arrow-right"
-              color="#64E6BA"
-              size={18}
-            />
+        <TouchableOpacity>
+          <View style={styles.flexRowCenter}>
+            <Text style={styles.regular14}>{Strings.VIEW_DETAILS}</Text>
+            <View style={styles.icon}>
+              <Icon
+                type="evilicon"
+                name="arrow-right"
+                color="#64E6BA"
+                size={18}
+              />
+            </View>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
@@ -186,7 +173,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
   },
   totalViewStyle: { flexDirection: 'column' },
-  textStyle: { textAlign: 'center', color: colors.mediumAquamarine.color },
+  regular14: {
+    color: colors.mediumAquamarine.color,
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 14,
+  },
   alignStyle: { paddingLeft: wp(3) },
   dividerStyle: {
     backgroundColor: colors.arsenic.color,
@@ -194,6 +185,9 @@ const styles = StyleSheet.create({
     width: wp(86),
   },
   dividerViewStyle: { marginVertical: hp(2) },
-  textViewStyle: { flexDirection: 'row', justifyContent: 'center' },
-  iconViewStyle: { paddingTop: hp(0.5), paddingLeft: wp(1) },
+  flexRowCenter: { flexDirection: 'row', justifyContent: 'center' },
+  icon: { paddingTop: hp(0.5), paddingLeft: wp(1) },
+  iconButton: { padding: hp(2), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.arsenic.color, borderRadius: 6 },
+  buttonMargin: { marginHorizontal: wp(2) },
+  iconOpacity: { flexDirection: 'row', justifyContent: 'space-between', marginTop: hp(1), width: wp(24) }
 });

@@ -2,7 +2,6 @@ import React from 'react';
 import { BottomNavigationStackNavProps } from '../../../navigation';
 import { View, StyleSheet } from 'react-native';
 import { DayBookSummaryCardType, Strings } from '@zonofi/helpers';
-import { useDispatch } from 'react-redux';
 import {
   CalendarCard,
   GradientView,
@@ -18,32 +17,31 @@ import {
 export const DayBookScreen: React.FC<
   BottomNavigationStackNavProps<'DayBookScreen'>
 > = () => {
-  const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
   const daybookList = [
     {
-      headerText: Strings.COLLECTION,
+      header: Strings.COLLECTION,
       amount: 12400,
       type: DayBookSummaryCardType.COLLECTION,
     },
     {
-      headerText: Strings.CHECK_INS,
+      header: Strings.CHECK_INS,
       amount: 12400,
       type: DayBookSummaryCardType.CHECKINS,
     },
     {
-      headerText: Strings.TOTAL_PENDING_INVOICE,
+      header: Strings.TOTAL_PENDING_INVOICE,
       amount: 12400,
-      type: DayBookSummaryCardType.TOTALPENDINGINVOICE,
+      type: DayBookSummaryCardType.PENDINGINVOICE,
     },
   ];
 
   return (
     <GradientView style={styles.container}>
       <ScrollView>
-        <View style={styles.spacingStyle}>
+        <View style={styles.calendarContainer}>
           <CalendarCard
             getCurrentDate={(date) => {
               setSelectedDate(date);
@@ -55,7 +53,7 @@ export const DayBookScreen: React.FC<
             <DayBookSummaryCard
               type={item.type}
               amount={item.amount}
-              headerText={item.headerText}
+              header={item.header}
             />
           );
         })}
@@ -66,5 +64,5 @@ export const DayBookScreen: React.FC<
 
 const styles = StyleSheet.create({
   container: { justifyContent: 'space-between' },
-  spacingStyle: { marginVertical: wp(4) },
+  calendarContainer: { marginVertical: wp(4) },
 });

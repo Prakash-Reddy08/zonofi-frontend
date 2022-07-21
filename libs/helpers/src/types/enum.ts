@@ -145,7 +145,7 @@ export enum PaymentSource {
 }
 
 export enum DayBookSummaryCardType {
-  COLLECTION = 'Collection',
-  CHECKINS = 'Check-Ins',
-  TOTALPENDINGINVOICE ='Total Pending Invoice'
+  COLLECTION = 'collection',
+  CHECKINS = 'check-ins',
+  PENDINGINVOICE ='pending-invoice'
 }
