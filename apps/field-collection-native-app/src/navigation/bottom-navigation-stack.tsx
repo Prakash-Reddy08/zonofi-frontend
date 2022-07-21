@@ -23,6 +23,7 @@ import {
 import { StyleSheet } from 'react-native';
 import { Header } from '@zonofi/field-collection-home-stack';
 import { getSelectedCustomerGroup, getTeamMember, store } from '@zonofi/store';
+import { DayBookStack } from './daybook-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -108,10 +109,11 @@ export const BottomNavigationStack: React.FC<
         />
       )}
       <Tab.Screen
-        name={FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN}
-        component={DayBookScreen}
+        name={FIELD_COLLECTION_ROUTES.DAYBOOKSTACK}
+        component={DayBookStack}
         options={{
           tabBarLabel: Strings.DAYBOOK,
+          headerShown: false,
           tabBarIcon: ({ focused }) => (
             <Icon
               name="notebook"

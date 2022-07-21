@@ -42,6 +42,16 @@ export type CollectionStackNavProps<T extends keyof CollectionStackParamList> =
     route: RouteProp<CollectionStackParamList, T>;
   };
 
+export type DayBookStackParamList = {
+  DayBookScreen: undefined;
+  CollectionReportScreen: undefined;
+};
+
+export type DayBookStackNavProps<T extends keyof DayBookStackParamList> = {
+  navigation: NativeStackNavigationProp<DayBookStackParamList, T>;
+  route: RouteProp<DayBookStackParamList, T>;
+};
+
 export type PaymentStackParamList = {
   PaymentInputScreen: undefined;
   InvoiceSettlementScreen: {
