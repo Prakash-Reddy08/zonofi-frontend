@@ -46,8 +46,8 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
         };
       case DayBookSummaryCardType.CHECKINS:
         return {
-          iconType: 'font-awesome5',
-          iconName: 'store',
+          iconType: 'material',
+          iconName: 'storefront',
         };
 
       default:
@@ -96,7 +96,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
                 type="feather"
                 name="download"
                 color="#FFFFFF"
-                size={11}
+                size={16}
               />
             </TouchableOpacity>
             <TouchableOpacity style={styles.iconButton}>
@@ -104,7 +104,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
                 type="evilicon"
                 name="share-google"
                 color="#FFFFFF"
-                size={14}
+                size={20}
               />
             </TouchableOpacity>
           </View>
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   dividerViewStyle: { marginVertical: hp(2) },
   flexRowCenter: { flexDirection: 'row', justifyContent: 'center' },
   icon: { paddingTop: hp(0.5), paddingLeft: wp(1) },
-  iconButton: { padding: hp(2), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.arsenic.color, borderRadius: 6 },
+  iconButton: {  alignItems: 'center', justifyContent: 'center', backgroundColor: colors.arsenic.color, borderRadius: 6,height:hp(5),width:wp(10) },
   buttonMargin: { marginHorizontal: wp(2) },
-  iconOpacity: { flexDirection: 'row', justifyContent: 'space-between', marginTop: hp(1), width: wp(24) }
+  iconOpacity: { flexDirection: 'row', justifyContent: 'space-between', marginTop: hp(1), width: wp(22) }
 });
