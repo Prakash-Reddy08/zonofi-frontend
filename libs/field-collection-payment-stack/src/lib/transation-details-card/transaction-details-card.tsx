@@ -33,7 +33,6 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
   const customerInfo = getSelectedCustomerInfo(store.getState());
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
-
   const {
     isPaymentLoading,
     isSellerLoading,
@@ -74,7 +73,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
           <UserAccountDetails
             source={'from'}
             type={'upi'}
-            name={paymentBuyerDetails?.customerName}
+            name={paymentBuyerDetails?.customerName || customerInfo?.companyName}
             upi={{
               id:
                 paymentBuyerDetails.paymentMode === PaymentMode.upi

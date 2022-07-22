@@ -19,13 +19,12 @@ export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
   const paymentRequestId = route?.params?.paymentRequestId;
-
   const navigate = (status: string) => {
     switch (status) {
       case PaymentRequestStatusEnum.SUCCESS:
         //@ts-ignore
         navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN, {
-          orderId: paymentRequestId,
+          paymentID: paymentRequestId,
         });
       default:
         break;

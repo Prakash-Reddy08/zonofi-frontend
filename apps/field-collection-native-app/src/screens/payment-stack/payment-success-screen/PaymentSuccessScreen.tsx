@@ -23,7 +23,6 @@ export const PaymentSuccessScreen: React.FC<
 > = ({ route, navigation }) => {
   const MOCK_DATE_TIME = '2022-06-08T04:55:01.000Z';
   const id = route.params.paymentID;
-
   const clearedInvoices = getUnpaidInvoiceItemArray(store.getState());
   const totalAmount = !_.isEmpty(clearedInvoices)
     ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
@@ -51,6 +50,7 @@ export const PaymentSuccessScreen: React.FC<
         <TransactionDetailsCard paymentRequestId={id} />
         <View style={styles.buttonContainer}>
           <Button
+            disabled= {true}
             text={Strings.COLLECT_PAYMENT}
             onPress={() => {}}
             variant={'gradient'}

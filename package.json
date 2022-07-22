@@ -22,7 +22,9 @@
     "android:fc:dev": "nx run-android field-collection-native-app --variant=developmentdebug",
     "android:fc:dev-release": "nx run-android field-collection-native-app --variant=developmentrelease",
     "android:fc:prod": "nx run-android field-collection-native-app --variant=productiondebug",
-    "android:fc:prod-release": "nx run-android field-collection-native-app --variant=productionrelease"
+    "android:fc:prod-release": "nx run-android field-collection-native-app --variant=productionrelease",
+    "android:fc:prod-debug": "nx run-android field-collection-native-app --variant=productiondebug"
+    
   },
   "private": true,
   "dependencies": {

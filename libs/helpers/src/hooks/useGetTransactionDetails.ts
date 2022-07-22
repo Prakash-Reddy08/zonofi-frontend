@@ -103,7 +103,9 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             upi:
               upiDetails?.upi_id ||
               paymentDetailsResponse?.data?.paymentResponse?.remitterVpa,
-            paymentMode: PaymentMode.upi
+            paymentMode: PaymentMode.upi,
+            transactionId: transactionID,
+            paymentId: paymentID
           };
           return config;
         }
