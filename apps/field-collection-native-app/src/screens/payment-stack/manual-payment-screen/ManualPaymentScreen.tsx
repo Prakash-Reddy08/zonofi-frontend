@@ -19,7 +19,6 @@ import _ from 'lodash';
 export const ManualPaymentScreen: React.FC<
   PaymentStackNavProps<'ManualPaymentScreen'>
 > = ({ navigation, route }) => {
-  const paymentRequestId = route?.params?.paymentRequestId;
 
   const navigateToPaymentSuccessScreen = (paymentId: string) => {
     //@ts-ignore
@@ -39,11 +38,7 @@ export const ManualPaymentScreen: React.FC<
         </View>
         <ManualPaymentInfoForm />
         <ManualInputFormButton
-          navigate={() => {
-            if (paymentRequestId) {
-              navigateToPaymentSuccessScreen(paymentRequestId);
-            }
-          }}
+          navigate={navigateToPaymentSuccessScreen}
         />
       </ScrollView>
     </GradientView>

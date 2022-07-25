@@ -10,8 +10,13 @@ import {
   Strings,
   useGetTransactionDetails,
 } from '@zonofi/helpers';
-import { getSelectedCustomerInfo, store } from '@zonofi/store';
+import {
+  getOfflinePaymentDetails,
+  getSelectedCustomerInfo,
+  store,
+} from '@zonofi/store';
 import _ from 'lodash';
+import moment from 'moment';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -66,81 +71,112 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
 
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
-  return (
-    <View style={styles.container}>
-      {paymentBuyerDetails &&
-        (paymentBuyerDetails.paymentMode === PaymentMode.upi ? (
-          <UserAccountDetails
-            source={'from'}
-            type={'upi'}
-            name={paymentBuyerDetails?.customerName || customerInfo?.companyName}
-            upi={{
-              id:
-                paymentBuyerDetails.paymentMode === PaymentMode.upi
-                  ? paymentBuyerDetails.upi ?? ''
-                  : '',
-              logo: SVGS.GooglePay,
-            }}
-            loading={isPaymentLoading}
-          />
-        ) : (
-          <UserAccountDetails
-            source={'from'}
-            type={'manual'}
-            name={
-              paymentBuyerDetails.paymentMode === PaymentMode.none
-                ? paymentBuyerDetails.customerName
-                : ''
-            }
-            loading={isPaymentLoading}
-          />
-        ))}
-      <Divider style={styles.divider} />
-      <UserAccountDetails
-        source="to"
-        type="bank"
-        name={sellerData.sellerName ?? ''}
-        account={{
-          number: sellerData.bankAccountNumber ?? '',
-          micr: sellerData.bankMICR ?? '',
-          logo: SVGS.SbiLogo,
-        }}
-        loading={isSellerLoading}
-      />
-      <Divider style={styles.divider} />
-      <View style={styles.row}>
-        <View style={styles.image}>
-          <RoundedGradientIcon
-            iconDetails={{
-              iconName: 'coins',
-              iconType: 'font-awesome5',
-              iconColor: colors.white.color,
-              iconSize: 15,
-            }}
-            colors={Object.values(colors.mintTealBlueLinearGradient)}
-          />
-        </View>
-        <View style={styles.marginL10}>
-          {!_.isNil(paymentBuyerDetails.transactionId) && (
-            <ShimmerText
-              text={`${Strings.TRANSACTION_ID}: ${paymentBuyerDetails?.transactionId}`}
-              textStyle={styles.boldText}
-              ref={ref1}
-              shimmerStyle={{ marginVertical: wp(0.5) }}
-            />
-          )}
+  const offlinePaymentDetails = getOfflinePaymentDetails(store.getState());
 
-          {!_.isNil(paymentBuyerDetails.paymentId) && (
-            <ShimmerText
-              text={`${Strings.PAYMENT_ID}: ${paymentBuyerDetails?.paymentId}`}
-              textStyle={styles.boldText}
-              ref={ref2}
-              shimmerStyle={{ marginVertical: wp(0.5) }}
+  return (
+    <>
+      <View style={styles.center}>
+        <Text style={styles.lightText}>
+          {paymentBuyerDetails.paymentMode === PaymentMode.upi
+            ? moment(paymentBuyerDetails?.paymentDate).format(
+                'MMMM DD, YYYY [at] hh:mm A'
+              )
+            : moment(offlinePaymentDetails?.paymentDate).format(
+                'MMMM DD, YYYY [at] hh:mm A'
+              )}
+        </Text>
+      </View>
+      <View style={styles.container}>
+        {paymentBuyerDetails &&
+          (paymentBuyerDetails.paymentMode === PaymentMode.upi ? (
+            <UserAccountDetails
+              source={'from'}
+              type={'upi'}
+              name={
+                paymentBuyerDetails?.customerName || customerInfo?.companyName
+              }
+              upi={{
+                id:
+                  paymentBuyerDetails.paymentMode === PaymentMode.upi
+                    ? paymentBuyerDetails.upi ?? ''
+                    : '',
+                logo: SVGS.GooglePay,
+              }}
+              loading={isPaymentLoading}
             />
-          )}
+          ) : (
+            <UserAccountDetails
+              source={'from'}
+              type={'manual'}
+              name={
+                paymentBuyerDetails.paymentMode === PaymentMode.none
+                  ? paymentBuyerDetails.customerName ||
+                    customerInfo?.companyName
+                  : ''
+              }
+              loading={isPaymentLoading}
+            />
+          ))}
+        <Divider style={styles.divider} />
+        <UserAccountDetails
+          source="to"
+          type="bank"
+          name={sellerData.sellerName ?? ''}
+          account={{
+            number: sellerData.bankAccountNumber ?? '',
+            micr: sellerData.bankMICR ?? '',
+            logo: SVGS.SbiLogo,
+          }}
+          loading={isSellerLoading}
+        />
+        <Divider style={styles.divider} />
+        <View style={styles.row}>
+          <View style={styles.image}>
+            <RoundedGradientIcon
+              iconDetails={{
+                iconName: 'coins',
+                iconType: 'font-awesome5',
+                iconColor: colors.white.color,
+                iconSize: 15,
+              }}
+              colors={Object.values(colors.mintTealBlueLinearGradient)}
+            />
+          </View>
+          <View style={styles.marginL10}>
+            {paymentBuyerDetails &&
+            paymentBuyerDetails.paymentMode === PaymentMode.upi ? (
+              <>
+                {!_.isNil(paymentBuyerDetails.transactionId) && (
+                  <ShimmerText
+                    text={`${Strings.TRANSACTION_ID}: ${paymentBuyerDetails?.transactionId}`}
+                    textStyle={styles.boldText}
+                    ref={ref1}
+                    shimmerStyle={{ marginVertical: wp(0.5) }}
+                  />
+                )}
+                {!_.isNil(paymentBuyerDetails.paymentId) && (
+                  <ShimmerText
+                    text={`${Strings.PAYMENT_ID}: ${paymentBuyerDetails?.paymentId}`}
+                    textStyle={styles.boldText}
+                    ref={ref2}
+                    shimmerStyle={{ marginVertical: wp(0.5) }}
+                  />
+                )}
+              </>
+            ) : (
+              !_.isNil(offlinePaymentDetails?.paymentId) && (
+                <ShimmerText
+                  text={`${Strings.PAYMENT_ID}: ${offlinePaymentDetails?.paymentId}`}
+                  textStyle={styles.boldText}
+                  ref={ref2}
+                  shimmerStyle={{ marginVertical: wp(0.5) }}
+                />
+              )
+            )}
+          </View>
         </View>
       </View>
-    </View>
+    </>
   );
 };
 
@@ -167,6 +203,9 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdRegular,
     fontSize: 14,
     color: colors.white.color,
+  },
+  center: {
+    alignItems: 'center',
   },
   divider: {
     backgroundColor: colors.onyx.color,

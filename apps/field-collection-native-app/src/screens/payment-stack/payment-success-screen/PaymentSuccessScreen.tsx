@@ -21,7 +21,6 @@ import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
-  const MOCK_DATE_TIME = '2022-06-08T04:55:01.000Z';
   const id = route.params.paymentID;
   const clearedInvoices = getUnpaidInvoiceItemArray(store.getState());
   const totalAmount = !_.isEmpty(clearedInvoices)
@@ -40,11 +39,6 @@ export const PaymentSuccessScreen: React.FC<
           />
           <Text style={styles.boldText}>
             {currencyFormat.format(totalAmount)}
-          </Text>
-          <Text style={styles.lightText}>
-            {`${moment(MOCK_DATE_TIME).format('MMMM DD, YYYY')} at ${moment(
-              MOCK_DATE_TIME
-            ).format('hh:mm a')}`}
           </Text>
         </View>
         <TransactionDetailsCard paymentRequestId={id} />

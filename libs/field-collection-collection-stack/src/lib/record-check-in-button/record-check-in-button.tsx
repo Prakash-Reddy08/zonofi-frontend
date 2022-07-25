@@ -30,7 +30,6 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
 
   const teamMember = getTeamMember(store.getState());
   const [post, response] = useRecordVisitMutation();
-  const dispatch = useDispatch();
 
   React.useEffect(() => {
     if (response.isSuccess) {

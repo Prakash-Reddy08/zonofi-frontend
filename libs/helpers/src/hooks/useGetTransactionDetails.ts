@@ -24,6 +24,7 @@ interface TransactionConfig {
   upi?: string;
   walletName?: string;
   customerName?: string;
+  paymentDate?: Date;
 }
 
 export const useGetTransactionDetails = (navigate: (param: string) => void) => {
@@ -51,7 +52,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
 
   const getPaymentDetails = () => {
     let config: TransactionConfig = {
-      paymentMode: PaymentMode.none
+      paymentMode: PaymentMode.none 
     };
     if (
       !areNil([
@@ -67,6 +68,8 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
         paymentDetailsResponse?.data?.paymentTransaction?.bankReference;
       const paymentID =
         paymentDetailsResponse?.data?.paymentTransaction?.paymentRefCode;
+      const paymentDate = 
+        paymentDetailsResponse?.data?.paymentTransaction?.paymentDate;
 
       switch (paymentMode?.toLocaleLowerCase()) {
         case PaymentMode.credit_card: {
@@ -78,7 +81,8 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             cardNumber: cardDetails?.card_number,
             paymentMode: PaymentMode.credit_card,
             paymentId: paymentID,
-            transactionId: transactionID
+            transactionId: transactionID,
+            paymentDate: paymentDate,
           };
           return config;
         }
@@ -90,7 +94,8 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
           config = {
             paymentMode: PaymentMode.net_banking,
             netbankCode: netbankDetails?.netbanking_bank_code,
-            netbankName: netbankDetails?.netbanking_bank_name
+            netbankName: netbankDetails?.netbanking_bank_name,
+            paymentDate: paymentDate,
           };
           return config;
         }
@@ -105,7 +110,8 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
               paymentDetailsResponse?.data?.paymentResponse?.remitterVpa,
             paymentMode: PaymentMode.upi,
             transactionId: transactionID,
-            paymentId: paymentID
+            paymentId: paymentID,
+            paymentDate: paymentDate,
           };
           return config;
         }
@@ -121,8 +127,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
             customerName: customerInfo?.companyName ?? '',
             paymentMode: PaymentMode.none,
             paymentId: paymentID,
-            transactionId: transactionID
-          };
+            transactionId: transactionID,          };
           return config;
       }
     } else {

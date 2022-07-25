@@ -407,3 +407,8 @@ interface PaymentMode {
   paymentMode:  PaymentMedium
   amount: number
 }
+
+export interface OfflinePaymentDetails{
+  paymentDate: string
+  paymentId: string
+}

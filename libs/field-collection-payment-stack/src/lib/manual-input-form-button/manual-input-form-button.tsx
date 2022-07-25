@@ -19,10 +19,12 @@ import {
   getTeamMember,
   getUnpaidInvoiceItemArray,
   store,
+  updateOfflinePaymentDetails,
   useRecordPaymentMutation,
 } from '@zonofi/store';
 import moment from 'moment';
 import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 
 interface ManualInputFormButtonProps {
   navigate: () => void;
@@ -37,9 +39,13 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
   const teamMember = getTeamMember(store.getState());
   const selectedCustomerInfo = getSelectedCustomerInfo(store.getState());
   const [post, response] = useRecordPaymentMutation();
-
+  const dispatch = useDispatch();
   React.useEffect(() => {
-    if (response.isSuccess) {
+    if (response.isSuccess && !_.isUndefined(response?.data?.id)) {
+      dispatch(updateOfflinePaymentDetails({
+        paymentDate : response?.data?.paymentDate,
+        paymentId: response?.data?.paymentRefCode
+      }))
       navigate();
     }
   }, [response]);

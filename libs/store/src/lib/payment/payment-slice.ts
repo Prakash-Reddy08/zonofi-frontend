@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FormValue, ManualTabs, RootState } from '@zonofi/helpers';
-import { PaymentSlice } from './payment-model';
+import { OfflinePaymentDetails, PaymentSlice } from './payment-model';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
@@ -9,6 +9,7 @@ export interface PaymentState {
   manualPaymentFormValid: boolean;
   manualPaymentForm: FormValue[];
   manualPaymentSelectedTab: ManualTabs;
+  offlinePaymentDetails: OfflinePaymentDetails;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
@@ -16,7 +17,11 @@ export const initialPaymentState: PaymentState = {
   },
   manualPaymentFormValid: false,
   manualPaymentSelectedTab: ManualTabs.CASH,
-  manualPaymentForm: []
+  manualPaymentForm: [],
+  offlinePaymentDetails:{
+    paymentDate: '',
+    paymentId: ''
+  }
 };
 
 export const paymentSlice = createSlice({
@@ -34,7 +39,10 @@ export const paymentSlice = createSlice({
     },
     updateManualPaymentSelectedTab(state, action: PayloadAction<ManualTabs>) {
       state.manualPaymentSelectedTab = action.payload;
-    }
+    },
+    updateOfflinePaymentDetails(state, action: PayloadAction<OfflinePaymentDetails>) {
+      state.offlinePaymentDetails = action.payload;
+    },
   }
 });
 
@@ -44,7 +52,8 @@ export const {
   addQRImage,
   updateFormValid,
   updateManualPaymentForm,
-  updateManualPaymentSelectedTab
+  updateManualPaymentSelectedTab,
+  updateOfflinePaymentDetails
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -68,4 +77,9 @@ export const getManualPaymentForm = createSelector(
 export const getManualFormSelectedTab = createSelector(
   getPaymentSliceState,
   (state) => state.manualPaymentSelectedTab
+);
+
+export const getOfflinePaymentDetails= createSelector(
+  getPaymentSliceState,
+  (state) => state.offlinePaymentDetails
 );
