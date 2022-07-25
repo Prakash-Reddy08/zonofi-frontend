@@ -309,101 +309,170 @@ export interface UPIIdResponse {
 }
 
 export interface RecordPaymentRequest {
-  sellerWorkspaceId: string
-  inviteId: string
-  amountPaid: number
-  currencyCode: string
-  automatedInvoiceClearance: boolean
-  invoice: Invoice[]
-  paymentMode: string
-  paymentRefCode?: string
-  paymentDate: string
-  instrumentNumber?: string
-  instrumentDate?: string
-  bankName?: string
-  bankAccountNumber?: string
-  bankReference?: string
-  narration?: string
-  source?: string
-  teamMemberId: string
+  sellerWorkspaceId: string;
+  inviteId: string;
+  amountPaid: number;
+  currencyCode: string;
+  automatedInvoiceClearance: boolean;
+  invoice: Invoice[];
+  paymentMode: string;
+  paymentRefCode?: string;
+  paymentDate: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  narration?: string;
+  source?: string;
+  teamMemberId: string;
 }
 export interface RecordPaymentResponse {
-  id: string
-  createdDate: string
-  updatedDate: string
-  sellerWorkspaceId: string
-  buyerWorkspaceId: string
-  inviteId: string
-  paymentDate: string
-  amountPaid: number
-  allocatedAmount: number
-  currencyCode: string
-  status: string
-  paymentType: string
-  paymentMode: string
-  paymentProvider: string
-  proofOfPayment: string
-  approvedBy: string
-  createdBy: string
-  paymentRefCode: string
-  instrumentNumber: string
-  instrumentDate: string
-  bankName: string
-  bankAccountNumber: string
-  bankReference: string
-  channel: string
-  cardNumber: string
-  cardNetwork: string
-  cardType: string
-  bankCode: string
-  upiId: string
-  narration: string
-  source: string
-  teamMemberId: string
-  invoices: Invoice[]
-  statusCode: number
-  responseStatus: string
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: string;
+  proofOfPayment: string;
+  approvedBy: string;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  bankCode: string;
+  upiId: string;
+  narration: string;
+  source: string;
+  teamMemberId: string;
+  invoices: Invoices[];
+  statusCode: number;
+  responseStatus: string;
 }
-interface Invoice {
-  docNumber?: string
-  invoiceId?: string
-  amountCleared?: number
-  createdDate?: string
-  updatedDate?: string
-  referenceInvoiceNumber?: string
-  supTyp?: string
-  invoiceDate?: string
-  dueDate?: string
-  invoiceAmount?: number
-  paidAmount?: number
-  irn?: string
-  customerName?: string
-  docType?: string
-  gstin?: string
-  status?: string
-  invoiceStatus?: string
-  workspaceId?: string
-  inviteId?: string
-  linkedWorkspacesId?: string
+interface Invoices {
+  docNumber?: string;
+  invoiceId?: string;
+  amountCleared?: number;
+  createdDate?: string;
+  updatedDate?: string;
+  referenceInvoiceNumber?: string;
+  supTyp?: string;
+  invoiceDate?: string;
+  dueDate?: string;
+  invoiceAmount?: number;
+  paidAmount?: number;
+  irn?: string;
+  customerName?: string;
+  docType?: string;
+  gstin?: string;
+  status?: string;
+  invoiceStatus?: string;
+  workspaceId?: string;
+  inviteId?: string;
+  linkedWorkspacesId?: string;
 }
 
 export interface PaymentSlice {
   qrImage?: string;
 }
 export interface FieldCollectionPayments {
-  payments: PaymentMode[]
-  totalAmount: number
-  statusCode: number
-  responseStatus: string
+  payments: PaymentMode[];
+  totalAmount: number;
+  statusCode: number;
+  responseStatus: string;
 }
 
 export interface FieldCollectionPaymentRequestParams {
-  teamMemberId: string
-  sellerWorkspaceId: string
-  startDate: string
-  endDate: string
+  teamMemberId: string;
+  sellerWorkspaceId: string;
+  startDate: string;
+  endDate: string;
 }
 interface PaymentMode {
-  paymentMode:  PaymentMedium
-  amount: number
+  paymentMode: PaymentMedium;
+  amount: number;
+}
+
+export interface PaymentCollectionReportsRequestParams {
+  sellerWorkspaceId: string;
+  pageSize: number;
+  pageNo: number;
+  endDate: string;
+  startDate: string;
+  teamMemberId: string;
+}
+
+export interface PaymentCollectionReportsResponse {
+  payments?: PaymentsEntity[] | null;
+  total: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface PaymentsEntity {
+  id: string;
+  paymentRequestId?: null;
+  customerName: string;
+  customerCode: string;
+  paymentDate: string;
+  paymentRefCode: string;
+  amountPaid: number;
+  paymentType: string;
+  paymentMode: string;
+  upiId?: null;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  status: string;
+  createdDate: string;
+  updatedDate: string;
+  currencyCode: string;
+  instrumentNumber: string;
+  instrumentDate?: null;
+  bankName: string;
+  bankAccountNumber?: null;
+  narration?: null;
+  teamMemberId: string;
+  teamMemberName: string;
+  source: string;
+  invoices?: InvoicesEntity[] | null;
+}
+export interface InvoicesEntity {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: null;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration?: null;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+  amountCleared: number;
 }

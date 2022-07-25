@@ -8,10 +8,12 @@ import {
   FieldCollectionPaymentRequestParams,
   FieldCollectionPayments,
   GetPaymentResponse,
+  PaymentCollectionReportsRequestParams,
+  PaymentCollectionReportsResponse,
   PaymentHistory,
   RecordPaymentRequest,
   RecordPaymentResponse,
-  UPIIdResponse,
+  UPIIdResponse
 } from './payment-model';
 import axios from 'axios';
 import { getToken } from '../user-auth';
@@ -28,10 +30,10 @@ export const paymentApi = zonoApi.injectEndpoints({
         return {
           url: 'invoiceservice/payments/paymentrequest/token',
           body: CreatePaymentRequest,
-          method: 'POST',
+          method: 'POST'
         };
       },
-      invalidatesTags: ['Payment'],
+      invalidatesTags: ['Payment']
     }),
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponseWeb,
@@ -43,33 +45,33 @@ export const paymentApi = zonoApi.injectEndpoints({
           url: 'invoiceservice/payments/paymentrequest',
           body: CreatePaymentRequest,
           params: { env },
-          method: 'POST',
+          method: 'POST'
         };
       },
-      invalidatesTags: ['Payment'],
+      invalidatesTags: ['Payment']
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
         url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
-        params: { paymentRequestId: id },
+        params: { paymentRequestId: id }
       }),
-      providesTags: ['Payment'],
+      providesTags: ['Payment']
     }),
     getUPIId: builder.query<UPIIdResponse, string>({
       query: (id) => ({
         url: `invoiceservice/party/vaccount`,
         method: 'GET',
-        params: { inviteId: id },
+        params: { inviteId: id }
       }),
-      providesTags: ['Payment'],
+      providesTags: ['Payment']
     }),
     getPaymentHistory: builder.query<PaymentHistory, string>({
       query: (id) => ({
         url: `invoiceservice/payments`,
         method: 'GET',
-        params: { sellerWorkspaceId: id },
-      }),
+        params: { sellerWorkspaceId: id }
+      })
     }),
     createCFOrder: builder.mutation<
       CreateCFOrderResponse,
@@ -79,9 +81,9 @@ export const paymentApi = zonoApi.injectEndpoints({
         return {
           url: 'https://api.cashfree.com/pg/orders/pay',
           body: CreateCFOrderRequest,
-          method: 'POST',
+          method: 'POST'
         };
-      },
+      }
     }),
     RecordPayment: builder.mutation<
       RecordPaymentResponse,
@@ -91,22 +93,33 @@ export const paymentApi = zonoApi.injectEndpoints({
         return {
           url: 'invoiceservice/payments',
           body: RecordPaymentRequest,
-          method: 'POST',
+          method: 'POST'
         };
-      },
+      }
     }),
     getPaymentsByTeamMember: builder.query<
-    FieldCollectionPayments, FieldCollectionPaymentRequestParams
+      FieldCollectionPayments,
+      FieldCollectionPaymentRequestParams
     >({
       query: (FieldCollectionPaymentRequestParams) => ({
         url: `invoiceservice/reports/payments/summary`,
         method: 'GET',
-        params: FieldCollectionPaymentRequestParams,
+        params: FieldCollectionPaymentRequestParams
       })
     }),
+    getPaymentsReports: builder.query<
+      PaymentCollectionReportsResponse,
+      PaymentCollectionReportsRequestParams
+    >({
+      query: (FieldCollectionPaymentRequestParams) => ({
+        url: `invoiceservice/reports/payments`,
+        method: 'GET',
+        params: FieldCollectionPaymentRequestParams
+      })
+    })
   }),
 
-  overrideExisting: true,
+  overrideExisting: true
 });
 
 export const downloadRecieptOnWeb = (paymentId: string) => {
@@ -120,8 +133,8 @@ export const downloadRecieptOnWeb = (paymentId: string) => {
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/pdf',
-          Authorization: `Bearer ${accessToken}`,
-        },
+          Authorization: `Bearer ${accessToken}`
+        }
       }
     )
     .then((response) => {
@@ -146,5 +159,6 @@ export const {
   useLazyGetUPIIdQuery,
   useCreateCFOrderMutation,
   useRecordPaymentMutation,
-  useLazyGetPaymentsByTeamMemberQuery
+  useLazyGetPaymentsByTeamMemberQuery,
+  useLazyGetPaymentsReportsQuery
 } = paymentApi;
