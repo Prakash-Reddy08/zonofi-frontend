@@ -13,7 +13,7 @@ import { PaymentStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
 import { Header } from '@zonofi/field-collection-payment-stack';
-import { getSelectedCustomerInfo } from '@zonofi/store';
+import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
 
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
@@ -27,7 +27,6 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         options={{
           header: ({ navigation }) => {
             const customerDetails = useAppSelector(getSelectedCustomerInfo);
-
             return (
               <Header
                 header={customerDetails?.companyName}
@@ -57,9 +56,16 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN}
         component={QRPaymentScreen}
         options={{
-          header: ({ navigation }) => (
-            <Header navigation={navigation} isHeader={false} isIcon={false} />
-          ),
+          header: ({ navigation }) => {
+            const teamMember = useAppSelector((state) => getTeamMember(state));
+            return (
+              <Header
+                header={teamMember.senderWorkspace.spaceName}
+                navigation={navigation}
+                isIcon={false}
+              />
+            );
+          },
         }}
       />
       <Stack.Screen
@@ -76,7 +82,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         component={PaymentSuccessScreen}
         options={{
           header: ({ navigation }) => (
-            <Header navigation={navigation} isHeader={false} />
+            <Header navigation={navigation} isHeader={false} isIcon={false} />
           ),
         }}
       />

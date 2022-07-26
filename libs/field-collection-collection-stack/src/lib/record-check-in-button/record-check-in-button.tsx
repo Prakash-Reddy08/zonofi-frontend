@@ -73,6 +73,10 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
   };
 
   return (
-    <Button text={Strings.RECORD_CHECKIN} variant="plain" onPress={getLatLng} />
+    <Button
+      text={Strings.RECORD_CHECKIN}
+      variant="gradient"
+      onPress={getLatLng}
+    />
   );
 };

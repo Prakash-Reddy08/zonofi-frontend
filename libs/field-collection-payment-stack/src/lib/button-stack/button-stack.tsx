@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     paddingVertical: hp(1),
     paddingHorizontal: wp(5),
     justifyContent: 'space-between',
-    margin: -wp(3),
+    marginBottom: -wp(3),
   },
   buttonStyle: {
     marginVertical: hp(1),
