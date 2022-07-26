@@ -13,7 +13,6 @@ import {
 import {
   getOfflinePaymentDetails,
   getSelectedCustomerInfo,
-  getUnpaidInvoiceItemArray,
   store,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -73,10 +72,7 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
   const offlinePaymentDetails = getOfflinePaymentDetails(store.getState());
-  const clearedInvoices = getUnpaidInvoiceItemArray(store.getState());
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+
   return (
     <>
       <View style={styles.center}>

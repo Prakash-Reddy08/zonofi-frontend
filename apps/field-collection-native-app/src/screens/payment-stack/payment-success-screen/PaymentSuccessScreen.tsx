@@ -53,13 +53,6 @@ export const PaymentSuccessScreen: React.FC<
           <TransactionDetailsCard paymentRequestId={id} />
         </View>
         <View style={styles.buttonContainer}>
-          {/* <Button
-            disabled= {true}
-            text={Strings.COLLECT_PAYMENT}
-            onPress={() => {}}
-            variant={'gradient'}
-          />
-          <View style={styles.H1} /> */}
           <RecordCheckInButton navigation={navigation} />
         </View>
       </ScrollView>
