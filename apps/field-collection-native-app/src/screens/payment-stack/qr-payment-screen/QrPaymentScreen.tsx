@@ -1,6 +1,6 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   ButtonStack,
   ClearedInvoicesCard,
@@ -12,8 +12,15 @@ import {
   Strings,
   usePaymentVerificationStatus,
 } from '@zonofi/helpers';
-import { GradientView } from '@zonofi/field-collection-design-system';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  colors,
+  GradientView,
+  Button,
+} from '@zonofi/field-collection-design-system';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
@@ -34,32 +41,42 @@ export const QRPaymentScreen: React.FC<
     navigate,
     paymentRequestId
   );
+  const FIVE_SECONDS = 5000;
 
   React.useEffect(() => {
-    if (paymentResponse.isSuccess) {
+    const timer = setInterval(() => {
       getPaymentRequest();
-    }
-  }, [paymentResponse]);
+    }, FIVE_SECONDS);
+
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <GradientView
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
-      <ScrollView>
+      <ScrollView
+        style={{ height: hp(91) }}
+        contentContainerStyle={[
+          styles.container,
+          { paddingHorizontal: 0, paddingVertical: 0, minHeight: hp(87) },
+        ]}
+      >
         <ClearedInvoicesCard containerStyle={styles.marginW3} />
         <QrPayment />
-        <ButtonStack
-          primaryText={Strings.COMPLETED}
-          onPressPrimary={() => getPaymentRequest()}
-          secondaryText={Strings.COLLECT_CASH_CHEQUE}
-          onPressSecondary={() => {
-            //@ts-ignore
-            navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-              screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
-              params: { paymentRequestId: paymentRequestId },
-            });
-          }}
-        />
+        <View style={styles.buttonContainer}>
+          <Button
+            text={Strings.COLLECT_CASH_CHEQUE}
+            onPress={() => {
+              //@ts-ignore
+              navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+                screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
+                params: { paymentRequestId: paymentRequestId },
+              });
+            }}
+            variant={'gradient'}
+          />
+        </View>
       </ScrollView>
     </GradientView>
   );
@@ -71,5 +88,11 @@ const styles = StyleSheet.create({
   },
   marginW3: {
     margin: wp(3),
+  },
+  buttonContainer: {
+    backgroundColor: colors.darkTintedGrey.color,
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(5),
+    justifyContent: 'space-between',
   },
 });

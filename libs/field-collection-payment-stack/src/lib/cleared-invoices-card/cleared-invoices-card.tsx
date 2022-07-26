@@ -26,6 +26,7 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
   const totalAmount = !_.isEmpty(clearedInvoices)
     ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
     : 0;
+
   return (
     <View style={[styles.container, containerStyle]}>
       <View style={styles.center}>
@@ -58,7 +59,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(5),
     paddingVertical: hp(2),
     borderRadius: 10,
-    flex: 1,
     marginBottom: wp(2),
   },
   boldText28: {

@@ -28,28 +28,31 @@ export const PaymentSuccessScreen: React.FC<
     : 0;
 
   return (
-    <GradientView style={styles.container}>
-      <ScrollView>
-        <View style={styles.center}>
-          <SvgAsset
-            SVGComponent={SVGS.CircularTick}
-            style={{ marginLeft: -8 }}
-            height={90}
-            width={100}
-          />
-          <Text style={styles.boldText}>
-            {currencyFormat.format(totalAmount)}
-          </Text>
+    <GradientView
+      style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
+    >
+      <ScrollView
+        style={{ height: hp(91) }}
+        contentContainerStyle={[
+          styles.container,
+          { paddingHorizontal: 0, paddingVertical: 0, minHeight: hp(85) },
+        ]}
+      >
+        <View style={styles.marginW3}>
+          <View style={styles.center}>
+            <SvgAsset
+              SVGComponent={SVGS.CircularTick}
+              style={{ marginLeft: -8 }}
+              height={150}
+              width={180}
+            />
+            <Text style={styles.boldText}>
+              {currencyFormat.format(totalAmount)}
+            </Text>
+          </View>
+          <TransactionDetailsCard paymentRequestId={id} />
         </View>
-        <TransactionDetailsCard paymentRequestId={id} />
         <View style={styles.buttonContainer}>
-          <Button
-            disabled= {true}
-            text={Strings.COLLECT_PAYMENT}
-            onPress={() => {}}
-            variant={'gradient'}
-          />
-          <View style={styles.H1} />
           <RecordCheckInButton navigation={navigation} />
         </View>
       </ScrollView>
@@ -86,4 +89,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   H1: { height: hp(1) },
+  marginW3: {
+    margin: wp(3),
+  },
 });
