@@ -67,7 +67,7 @@ export const GeneralInfoGradientCard: React.FC<
             {Strings.TOTAL_OUTSTANDING_AMOUNT}
           </Text>
         </View>
-        <TouchableOpacity onPress={navigate} style={styles.sideContainer}>
+        {/* <TouchableOpacity onPress={navigate} style={styles.sideContainer}>
           <Text style={styles.viewAll}>{Strings.VIEW_ALL}</Text>
           <Icon
             name="arrow-circle-right"
@@ -75,7 +75,7 @@ export const GeneralInfoGradientCard: React.FC<
             color="white"
             size={12}
           />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       <Divider style={styles.divider} />
       <View style={styles.infoContainer}>

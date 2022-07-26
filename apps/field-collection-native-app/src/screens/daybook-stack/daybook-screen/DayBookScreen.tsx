@@ -38,19 +38,18 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
     });
   };
 
-  const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+  // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPayments, paymentsResponse] =
     useLazyGetPaymentsByTeamMemberQuery();
   const teamMember = useAppSelector((state) => getTeamMember(state));
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
-      fetchVisits({
-        userId: teamMember.teamInviteId,
-        startDate: `${selectedDate} 00:00:00`,
-        endDate: `${selectedDate} 23:59:59`,
-      });
-
+      // fetchVisits({
+      //   userId: teamMember.teamInviteId,
+      //   startDate: `${selectedDate} 00:00:00`,
+      //   endDate: `${selectedDate} 23:59:59`,
+      // });
       fetchPayments({
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
@@ -76,7 +75,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           onPress={navigateToReportScreen}
           isLoading={paymentsResponse.isFetching}
         />
-        <DayBookSummaryCard
+        {/* <DayBookSummaryCard
           type={DayBookSummaryCardType.CHECKINS}
           amount={visitResponse?.data?.length}
           header={Strings.CHECK_INS}
@@ -86,7 +85,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           type={DayBookSummaryCardType.PENDINGINVOICE}
           amount={12400}
           header={Strings.TOTAL_PENDING_INVOICE}
-        />
+        /> */}
       </ScrollView>
     </GradientView>
   );
