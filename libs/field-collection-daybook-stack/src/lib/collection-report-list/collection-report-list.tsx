@@ -1,7 +1,7 @@
 import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { Strings, usePagination } from '@zonofi/helpers';
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
@@ -9,53 +9,93 @@ import {
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import { ItemCollectionReportList } from '../item-collection-report-list/item-collection-report-list';
+import {
+  getTeamMember,
+  InvoicesEntity,
+  store,
+  useLazyGetPaymentsReportsQuery,
+} from '@zonofi/store';
 
 interface CollectionReportList {}
+
+interface PaymentListItem {
+  retailerName: string;
+  invoiceNumber: string;
+  invoiceDate: string;
+  amount: number;
+  paymentType: string;
+}
 export const CollectionReportList: React.FC<CollectionReportList> = ({}) => {
-  const [isLoading, setisLoading] = React.useState(true);
+  const [list, setList] = React.useState<PaymentListItem[]>([]);
+  const teamMember = getTeamMember(store.getState());
+  const [fetch, response] = useLazyGetPaymentsReportsQuery();
+  const { config, paginate, pageNo, nextPage, stopPagination } =
+    usePagination();
 
   React.useEffect(() => {
-    setTimeout(() => {
-      setisLoading(false);
-    }, 300);
-  }, []);
+    if (
+      teamMember &&
+      teamMember?.senderWorkspace.id &&
+      teamMember.teamInviteId
+    ) {
+      fetch({
+        sellerWorkspaceId: teamMember?.senderWorkspace.id,
+        teamMemberId: teamMember.teamInviteId,
+        endDate: '2022-07-25 23:59:59',
+        startDate: '2022-07-15 00:00:00',
+        pageNo: pageNo,
+        pageSize: 5,
+      });
+    }
+  }, [pageNo]);
 
-  const INVOICE_LIST = [
-    {
-      retailerName: 'Amaresh Interiors',
-      invoiceNumber: 'INV00012',
-      invoiceDate: '2022-07-17T07:20:43+00:00',
-      amount: 15500,
-      paymentType: 'online',
-    },
-    {
-      retailerName: 'Mahesh Agencies',
-      invoiceNumber: 'INV00013',
-      invoiceDate: '2022-07-20T07:20:43+00:00',
-      amount: 11500,
-      paymentType: 'online',
-    },
-    {
-      retailerName: 'Ganga Stores',
-      invoiceNumber: 'INV00013',
-      invoiceDate: '2022-06-20T07:20:43+00:00',
-      amount: 10000,
-      paymentType: 'cash',
-    },
-    {
-      retailerName: 'Rupesh Brothers',
-      invoiceNumber: 'INV00015',
-      invoiceDate: '2022-06-27T07:20:43+00:00',
-      amount: 15000,
-      paymentType: 'cash',
-    },
-  ];
+  React.useEffect(() => {
+    paginate(response, response.data?.payments, parseData);
+  }, [response]);
 
-  return isLoading ? (
+  const parseData = () => {
+    if (response.data?.payments) {
+      const invoices = _.flatMap(response.data.payments, (val) => {
+        return val.invoices;
+      });
+      const filteredArray: InvoicesEntity[] = [];
+
+      invoices.forEach((element) => {
+        if (!_.isNil(element)) {
+          filteredArray.push(element);
+        }
+      });
+      if (!_.isEmpty(filteredArray)) {
+        const parsedList: PaymentListItem[] = filteredArray.map((val) => {
+          return {
+            retailerName: val.customerName,
+            amount: val.paidAmount,
+            invoiceDate: val.invoiceDate,
+            invoiceNumber: val.referenceInvoiceNumber,
+            paymentType: 'cash',
+          };
+        });
+        setList([...list, ...parsedList]);
+      }
+    }
+  };
+
+  return config.loading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
-  ) : !_.isEmpty(INVOICE_LIST) ? (
+  ) : !_.isEmpty(list) ? (
     <FlatList
-      data={INVOICE_LIST}
+      data={list}
+      ListFooterComponent={() =>
+        config.paginatedLoading ? <LoadingSpinner size={'small'} /> : null
+      }
+      onEndReachedThreshold={0.001}
+      onEndReached={() => {
+        if (!config.noMoreData) {
+          nextPage();
+        } else {
+          stopPagination();
+        }
+      }}
       renderItem={({ item }) => (
         <ItemCollectionReportList
           amount={item.amount}

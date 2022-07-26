@@ -15,6 +15,11 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { AmountCollectedInfoBox } from '../amount-collected-info-box/amount-collected-info-box';
 import { fontConfig } from '@zonofi/design-system';
+import {
+  getTeamMember,
+  store,
+  useLazyGetPaymentsByTeamMemberQuery,
+} from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface TotalCollectionInfoCardProps {}
@@ -24,6 +29,8 @@ export const TotalCollectionInfoCard: React.FC<
 > = () => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const [isLoading, setIsLoading] = React.useState(true);
+  const [fetch, response] = useLazyGetPaymentsByTeamMemberQuery();
+  const teamMember = getTeamMember(store.getState());
   const DUMMY_DATA = {
     totalCollectionAmount: 39000,
     online: 32490,
@@ -32,11 +39,26 @@ export const TotalCollectionInfoCard: React.FC<
   };
 
   React.useEffect(() => {
-    setTimeout(() => {
+    if (!isLoading) {
       ref1?.current?.show();
       setIsLoading(false);
-    }, 800);
+    } else {
+      ref1?.current?.hide();
+      setIsLoading(true);
+    }
+  }, [response.isLoading]);
+
+  React.useEffect(() => {
+    if (teamMember && teamMember?.senderWorkspace?.id) {
+      fetch({
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDate: '2022-07-15 00:00:00',
+        endDate: '2022-07-25 23:59:59',
+      });
+    }
   }, []);
+
   return (
     <GradientBorderCard
       firstColor={colors.redVioletLinearGradient.firstColor}
