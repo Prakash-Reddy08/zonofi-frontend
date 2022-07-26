@@ -22,6 +22,36 @@ export const formatDueDays = (inputDate: string) => {
   }
   return;
 };
+export const formatDueDay = (inputDate: string) => {
+  const currentDate = new Date();
+  if (inputDate) {
+    const difference = new Date(inputDate).getTime() - currentDate.getTime();
+    if (difference > 0) {
+      const diff = _.ceil(difference / divisors.days);
+      if (diff === 1) return 'Due Today';
+      if (diff === 2) return 'Due Tomorrow';
+      return `Due ${diff - 1} days`;
+    } else {
+      return `Not Due`;
+    }
+  }
+  return '';
+};
+export const getOverDueDays = (inputDate: string) => {
+  const currentDate = new Date();
+  if (inputDate) {
+    const difference = new Date(inputDate).getTime() - currentDate.getTime();
+    if (difference > 0) {
+      const diff = _.ceil(difference / divisors.days);
+      if (diff === 1) return 'Today';
+      if (diff === 2) return 'Tomorrow';
+      return `${diff - 1} days`;
+    } else {
+      return `Not Due`;
+    }
+  }
+  return;
+};
 
 export const getDaysDifference = (date1?: string, date2?: string) => {
   if (date1 && date2) {

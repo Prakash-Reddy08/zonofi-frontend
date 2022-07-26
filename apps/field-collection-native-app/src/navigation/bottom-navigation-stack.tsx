@@ -49,6 +49,7 @@ export const BottomNavigationStack: React.FC<
         name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
         component={HomeScreen}
         options={{
+          unmountOnBlur : true,
           tabBarLabel: Strings.HOME,
           header: ({ navigation }) => (
             <Header
@@ -114,6 +115,7 @@ export const BottomNavigationStack: React.FC<
         options={{
           tabBarLabel: Strings.DAYBOOK,
           headerShown: false,
+          unmountOnBlur : true,
           tabBarIcon: ({ focused }) => (
             <Icon
               name="notebook"

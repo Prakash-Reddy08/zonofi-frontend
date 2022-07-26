@@ -1,6 +1,6 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { areNil, Strings, useCreatePayment } from '@zonofi/helpers';
+import { areNil, getOverDueDays, Strings, useCreatePayment } from '@zonofi/helpers';
 import {
   CustomersEntity,
   useGetInvoiceDetailsBySellerMutation,
@@ -65,7 +65,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
       {response?.data?.invoices.slice(0, 2).map((value, index) => (
         <InvoiceDetailsCard
           key={value.id}
-          dueDays={formatDueDays(value.dueDate)}
+          dueDays={getOverDueDays(value.dueDate)}
           invoiceAmount={_.subtract(
             value.invoiceAmount,
             value.paidAmount

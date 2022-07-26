@@ -1,9 +1,19 @@
 import React from 'react'
 import { BottomNavigationStackNavProps } from '../../../navigation'
-import { View } from 'react-native'
+import { TouchableOpacity, View, Text } from 'react-native'
+import { useDispatch } from 'react-redux'
+import { fieldCollectionLogOut } from '@zonofi/store'
 
 export const SettingsScreen:React.FC<BottomNavigationStackNavProps<'SettingsScreen'>> = () => {
+  const dispatch = useDispatch();
   return (
-    <View></View>
+    <View>
+       <TouchableOpacity onPress={() => {
+         dispatch(fieldCollectionLogOut());
+       }}>
+          <Text>{'logOut'}</Text>
+          
+        </TouchableOpacity>
+    </View>
   )
 }

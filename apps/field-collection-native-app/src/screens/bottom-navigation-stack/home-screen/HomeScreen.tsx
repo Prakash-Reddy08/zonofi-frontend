@@ -8,7 +8,10 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import { PaymentMedium, useAppSelector } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  useAppSelector,
+} from '@zonofi/helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
@@ -38,6 +41,12 @@ export const HomeScreen: React.FC<
   const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPayments, paymentsResponse] =
     useLazyGetPaymentsByTeamMemberQuery();
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,
+    });
+  };
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
@@ -68,25 +77,6 @@ export const HomeScreen: React.FC<
     }
   }, [teamMember, customerGroup]);
 
-  const AccordionListData = [
-    {
-      type: PaymentMedium.CASH,
-      amount: 6500,
-    },
-    {
-      type: PaymentMedium.CHEQUE,
-      amount: 5900,
-    },
-  ];
-
-  const checkUndefined = (data: AggregatedInvoiceDetailsResponse) => {
-    if (!_.isUndefined(data)) {
-      return true;
-    } else {
-      return false;
-    }
-  };
-
   return (
     <LinearGradient
       colors={[
@@ -102,6 +92,7 @@ export const HomeScreen: React.FC<
           outstandingAmount={response.data ? response?.data?.unpaid : 0}
           isLoading={response.isFetching}
           sellerName={teamMember.senderWorkspace.spaceName}
+          navigate={navigate}
         />
         <CalendarCard
           getCurrentDate={(date) => {
@@ -109,14 +100,16 @@ export const HomeScreen: React.FC<
           }}
         />
         <SummaryCard
-          list={AccordionListData}
+          list={paymentsResponse?.data?.payments?.map((x) => ({
+            type: x.paymentMode,
+            amount: x.amount,
+          }))}
           type="cash"
           amount={paymentsResponse?.data?.totalAmount}
           cardStyle={styles.firstSummaryCard}
           isLoading={visitResponse.isFetching}
         />
         <SummaryCard
-          list={AccordionListData}
           type="check-in"
           shops={visitResponse?.data?.length}
           cardStyle={styles.secondSummaryCard}

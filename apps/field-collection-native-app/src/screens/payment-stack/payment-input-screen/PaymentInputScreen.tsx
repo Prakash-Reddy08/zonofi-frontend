@@ -39,7 +39,7 @@ export const PaymentInputScreen: React.FC<
             prefixText={Strings.RUPEE_SIGN}
             initialValue={amount}
             outlineColor={colors.chineseBlack.color}
-            validationRules={[valueRequired, onlyDigits, overDueAmountValidate]}
+            validationRules={[valueRequired, onlyDigits]}
             keyboardType={InputKeyboardType.PHONE}
             onChangeText={(text) => {
               setAmount(text);
