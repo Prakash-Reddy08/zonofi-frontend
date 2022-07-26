@@ -98,8 +98,9 @@ export enum BrowserType {
 }
 
 export enum PaymentMedium {
-  CASH = 'Cash',
-  CHEQUE = 'Cheque'
+  CASH = 'CASH',
+  CHEQUE = 'CHQ',
+  ONLINE = 'ONLINE'
 }
 
 export enum SummaryCardType {

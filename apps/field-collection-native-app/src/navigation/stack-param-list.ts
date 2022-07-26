@@ -44,7 +44,9 @@ export type CollectionStackNavProps<T extends keyof CollectionStackParamList> =
 
 export type DayBookStackParamList = {
   DayBookScreen: undefined;
-  CollectionReportScreen: undefined;
+  CollectionReportScreen: {
+    selectedDate: string;
+  };
 };
 
 export type DayBookStackNavProps<T extends keyof DayBookStackParamList> = {

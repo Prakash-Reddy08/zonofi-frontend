@@ -9,11 +9,12 @@ import {
 
 export const CollectionReportScreen: React.FC<
   DayBookStackNavProps<'CollectionReportScreen'>
-> = ({ navigation }) => {
+> = ({ route, navigation }) => {
+  const selectedDate = route?.params?.selectedDate;
   return (
     <GradientView>
-      <TotalCollectionInfoCard />
-      <CollectionReportList />
+      <TotalCollectionInfoCard selectedDate={selectedDate} />
+      <CollectionReportList selectedDate={selectedDate} />
     </GradientView>
   );
 };

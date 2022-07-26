@@ -1,7 +1,12 @@
 import React from 'react';
 import { DayBookStackNavProps } from '../../../navigation';
 import { View, StyleSheet } from 'react-native';
-import { DayBookSummaryCardType, FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import {
+  DayBookSummaryCardType,
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import {
   CalendarCard,
   GradientView,
@@ -13,16 +18,47 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
+import {
+  getTeamMember,
+  useLazyGetPaymentsByTeamMemberQuery,
+  useLazyGetVisitsQuery,
+} from '@zonofi/store';
 
-export const DayBookScreen: React.FC<
-  DayBookStackNavProps<'DayBookScreen'>
-> = ({navigation}) => {
+export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
+  navigation,
+}) => {
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const navigateToReportScreen=()=>{ 
-    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN)
+  const navigateToReportScreen = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN,
+      params: { date: selectedDate },
+    });
   };
+
+  const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+  const [fetchPayments, paymentsResponse] =
+    useLazyGetPaymentsByTeamMemberQuery();
+  const teamMember = useAppSelector((state) => getTeamMember(state));
+
+  React.useEffect(() => {
+    if (teamMember.teamInviteId) {
+      fetchVisits({
+        userId: teamMember.teamInviteId,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      });
+
+      fetchPayments({
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      });
+    }
+  }, [teamMember, selectedDate]);
   return (
     <GradientView style={styles.container}>
       <ScrollView>
@@ -35,14 +71,16 @@ export const DayBookScreen: React.FC<
         </View>
         <DayBookSummaryCard
           type={DayBookSummaryCardType.COLLECTION}
-          amount={12400}
+          amount={paymentsResponse?.data?.totalAmount}
           header={Strings.COLLECTION}
           onPress={navigateToReportScreen}
+          isLoading={paymentsResponse.isFetching}
         />
         <DayBookSummaryCard
           type={DayBookSummaryCardType.CHECKINS}
-          amount={12400}
+          amount={visitResponse?.data?.length}
           header={Strings.CHECK_INS}
+          isLoading={visitResponse.isFetching}
         />
         <DayBookSummaryCard
           type={DayBookSummaryCardType.PENDINGINVOICE}

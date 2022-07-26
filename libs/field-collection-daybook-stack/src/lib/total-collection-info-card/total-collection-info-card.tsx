@@ -4,7 +4,7 @@ import {
   RoundedGradientIcon,
   ShimmerText,
 } from '@zonofi/field-collection-design-system';
-import { ShimmerTextRefObject, Strings } from '@zonofi/helpers';
+import { PaymentMedium, ShimmerTextRefObject, Strings } from '@zonofi/helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -20,23 +20,20 @@ import {
   store,
   useLazyGetPaymentsByTeamMemberQuery,
 } from '@zonofi/store';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
-export interface TotalCollectionInfoCardProps {}
+export interface TotalCollectionInfoCardProps {
+  selectedDate: string
+}
 
 export const TotalCollectionInfoCard: React.FC<
   TotalCollectionInfoCardProps
-> = () => {
+> = ({selectedDate}) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
-  const [isLoading, setIsLoading] = React.useState(true);
+  const [isLoading, setIsLoading] = React.useState(false);
   const [fetch, response] = useLazyGetPaymentsByTeamMemberQuery();
   const teamMember = getTeamMember(store.getState());
-  const DUMMY_DATA = {
-    totalCollectionAmount: 39000,
-    online: 32490,
-    cash: 54900,
-    cheque: 32490,
-  };
 
   React.useEffect(() => {
     if (!isLoading) {
@@ -53,8 +50,8 @@ export const TotalCollectionInfoCard: React.FC<
       fetch({
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDate: '2022-07-15 00:00:00',
-        endDate: '2022-07-25 23:59:59',
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
       });
     }
   }, []);
@@ -74,7 +71,7 @@ export const TotalCollectionInfoCard: React.FC<
             ref={ref1}
             text={Strings.AMOUNT_RUPPES.replace(
               'X',
-              DUMMY_DATA.totalCollectionAmount.toLocaleString()
+              response?.data?.totalAmount?.toLocaleString()
             )}
             textStyle={styles.regular40}
           />
@@ -93,17 +90,17 @@ export const TotalCollectionInfoCard: React.FC<
       <Divider style={styles.divider} />
       <View style={styles.amountInfoContainer}>
         <AmountCollectedInfoBox
-          amount={DUMMY_DATA.online}
+          amount={_.sumBy(response?.data?.payments?.filter((x) => x.paymentMode === PaymentMedium.ONLINE), 'amount')}
           isLoading={isLoading}
           paymentMethod="online"
         />
         <AmountCollectedInfoBox
-          amount={DUMMY_DATA.cash}
+          amount={_.sumBy(response?.data?.payments?.filter((x) => x.paymentMode === PaymentMedium.CASH), 'amount')}
           isLoading={isLoading}
           paymentMethod="cash"
         />
         <AmountCollectedInfoBox
-          amount={DUMMY_DATA.cheque}
+          amount={_.sumBy(response?.data?.payments?.filter((x) => x.paymentMode === PaymentMedium.CHEQUE), 'amount')}
           isLoading={isLoading}
           paymentMethod="cheque"
         />

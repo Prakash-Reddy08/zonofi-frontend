@@ -16,7 +16,9 @@ import {
   useLazyGetPaymentsReportsQuery,
 } from '@zonofi/store';
 
-interface CollectionReportList {}
+interface CollectionReportListProps {
+  selectedDate: string;
+}
 
 interface PaymentListItem {
   retailerName: string;
@@ -25,13 +27,14 @@ interface PaymentListItem {
   amount: number;
   paymentType: string;
 }
-export const CollectionReportList: React.FC<CollectionReportList> = ({}) => {
+export const CollectionReportList: React.FC<CollectionReportListProps> = ({
+  selectedDate
+}) => {
   const [list, setList] = React.useState<PaymentListItem[]>([]);
   const teamMember = getTeamMember(store.getState());
   const [fetch, response] = useLazyGetPaymentsReportsQuery();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
-
   React.useEffect(() => {
     if (
       teamMember &&
@@ -41,8 +44,8 @@ export const CollectionReportList: React.FC<CollectionReportList> = ({}) => {
       fetch({
         sellerWorkspaceId: teamMember?.senderWorkspace.id,
         teamMemberId: teamMember.teamInviteId,
-        endDate: '2022-07-25 23:59:59',
-        startDate: '2022-07-15 00:00:00',
+        endDate: `${selectedDate} 23:59:59`,
+        startDate: `${selectedDate} 00:00:00`,
         pageNo: pageNo,
         pageSize: 5,
       });
