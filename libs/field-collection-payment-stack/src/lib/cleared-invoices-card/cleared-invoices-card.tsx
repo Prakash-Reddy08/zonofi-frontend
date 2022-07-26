@@ -59,7 +59,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(5),
     paddingVertical: hp(2),
     borderRadius: 10,
-    // flex: 1,
     marginBottom: wp(2),
   },
   boldText28: {

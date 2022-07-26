@@ -1,11 +1,10 @@
-import { SVGS, fontConfig, SvgAsset } from '@zonofi/design-system';
+import { SVGS, fontConfig } from '@zonofi/design-system';
 import {
   colors,
   RoundedGradientIcon,
   ShimmerText,
 } from '@zonofi/field-collection-design-system';
 import {
-  currencyFormat,
   PaymentMode,
   ShimmerTextRefObject,
   Strings,
@@ -81,15 +80,6 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
   return (
     <>
       <View style={styles.center}>
-        {/* <SvgAsset
-          SVGComponent={SVGS.CircularTick}
-          style={{ marginLeft: -8 }}
-          height={150}
-          width={180}
-        />
-        <Text style={styles.boldText42}>
-          {currencyFormat.format(totalAmount)}
-        </Text> */}
         <Text style={styles.lightText}>
           {paymentBuyerDetails.paymentMode === PaymentMode.upi
             ? moment(paymentBuyerDetails?.paymentDate).format(
@@ -226,11 +216,6 @@ const styles = StyleSheet.create({
     height: 1,
   },
   marginL10: { marginLeft: wp(5) },
-  boldText42: {
-    ...fontConfig.default.circularStdBold,
-    fontSize: 42,
-    color: colors.white.color,
-  },
 });
 
 export default TransactionDetailsCard;
