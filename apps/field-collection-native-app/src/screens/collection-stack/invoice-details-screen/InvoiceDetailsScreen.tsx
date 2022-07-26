@@ -78,8 +78,8 @@ export const InvoiceDetailsScreen: React.FC<
           customerInfo={customerInfo}
           navigate={navigateToPaymentScreen}
         />
-
-        <View style={styles.buttonGroup}>
+      </ScrollView>
+      <View style={styles.buttonGroup}>
           <Button
             text={Strings.COLLECT_PAYMENT}
             variant="gradient"
@@ -88,7 +88,6 @@ export const InvoiceDetailsScreen: React.FC<
           />
           <RecordCheckInButton navigation={navigation} />
         </View>
-      </ScrollView>
     </GradientView>
   );
 };
@@ -101,6 +100,11 @@ const styles = StyleSheet.create({
     bottom: 0,
     right: 0,
     left: 0,
+    backgroundColor: colors.darkTintedGrey.color,
+    paddingBottom: hp(3),
+    paddingTop:hp(1),
+    paddingHorizontal: wp(5),
+    justifyContent: 'space-between',
   },
   bottomSheetContainer: {
     backgroundColor: colors.darkTintedGrey.color,

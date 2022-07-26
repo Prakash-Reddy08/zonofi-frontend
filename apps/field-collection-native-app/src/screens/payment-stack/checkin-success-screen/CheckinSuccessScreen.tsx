@@ -31,7 +31,8 @@ export const CheckinSuccessScreen: React.FC<
         </View>
         <View>
           <Text style={styles.checkInTextStyles}>{Strings.CHECKED_IN}</Text>
-          <Text style={styles.dateTextStyles}>{moment().utc().format('MMMM ddd, YYYY [at] hh:mm A')}</Text>
+          <Text style={styles.dateTextStyles}>{moment().utc().format('MMMM DD, YYYY [At] hh:mm A')}</Text>
+          {/* <Text style={styles.dateTextStyles}>{moment().utc().format('MMMM ddd, YYYY [at] hh:mm A')}</Text> */}
           <Text style={styles.completedTextStyles}>
             {Strings.COMPLETED_CHECKIN}
           </Text>
@@ -45,7 +46,7 @@ export const CheckinSuccessScreen: React.FC<
             </Text>
           </Text>
 
-          <View style={styles.sectionSecondStyles}>
+          {/* <View style={styles.sectionSecondStyles}>
             <View style={[styles.iconContainerViewLocation]}>
               <View style={styles.icon}>
                 <Icon
@@ -63,8 +64,8 @@ export const CheckinSuccessScreen: React.FC<
             >
               {customer?.address}
             </Text>
-          </View>
-          <View style={styles.subContainerStyles}>
+          </View> */}
+          {/* <View style={styles.subContainerStyles}>
             <View style={styles.iconContainerView}>
               <View style={styles.icon}>
                 <Icon
@@ -78,7 +79,7 @@ export const CheckinSuccessScreen: React.FC<
             <Text style={styles.numberTextStyles}>
               {`+91 ${customer?.phone}`}
             </Text>
-          </View>
+          </View> */}
         </View>
       </View>
 

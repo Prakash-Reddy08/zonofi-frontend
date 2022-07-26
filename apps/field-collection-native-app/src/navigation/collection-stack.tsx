@@ -31,6 +31,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
                 header={customerDetails?.companyName}
                 subHeader={customerDetails?.address}
                 navigation={navigation}
+                isIcon={false}
                 iconType={'entypo'}
                 iconName={'share'}
               />
