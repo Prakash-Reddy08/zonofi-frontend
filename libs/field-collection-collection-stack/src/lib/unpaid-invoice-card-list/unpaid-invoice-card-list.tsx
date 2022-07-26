@@ -1,6 +1,11 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { areNil, getOverDueDays, Strings, useCreatePayment } from '@zonofi/helpers';
+import {
+  areNil,
+  getOverDueDays,
+  Strings,
+  useCreatePayment,
+} from '@zonofi/helpers';
 import {
   CustomersEntity,
   useGetInvoiceDetailsBySellerMutation,
@@ -62,26 +67,28 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
     <View>
-      {response?.data?.invoices.slice(0, 2).map((value, index) => (
-        <InvoiceDetailsCard
-          key={value.id}
-          dueDays={getOverDueDays(value.dueDate)}
-          invoiceAmount={_.subtract(
-            value.invoiceAmount,
-            value.paidAmount
-          ).toLocaleString()}
-          invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
-          invoiceNumber={value.referenceInvoiceNumber}
-          type={index === 0 ? 'now' : 'next'}
-          onPress={() => {
-            onItemPress(
-              value.referenceInvoiceNumber,
-              _.subtract(value.invoiceAmount, value.paidAmount)
-            );
-          }}
-          isLoading={isLoading}
-        />
-      ))}
+      {_.orderBy(response.data?.invoices, 'dueDate', 'desc')?.map(
+        (value, index) => (
+          <InvoiceDetailsCard
+            key={value.id}
+            dueDays={getOverDueDays(value.dueDate)}
+            invoiceAmount={_.subtract(
+              value.invoiceAmount,
+              value.paidAmount
+            ).toLocaleString()}
+            invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
+            invoiceNumber={value.referenceInvoiceNumber}
+            type={index === 0 ? 'now' : 'next'}
+            onPress={() => {
+              onItemPress(
+                value.referenceInvoiceNumber,
+                _.subtract(value.invoiceAmount, value.paidAmount)
+              );
+            }}
+            isLoading={isLoading}
+          />
+        )
+      )}
     </View>
   ) : (
     <View style={styles.view}>

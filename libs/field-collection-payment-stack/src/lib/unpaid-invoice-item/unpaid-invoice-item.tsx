@@ -65,11 +65,11 @@ const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
       onPress={onPress}
       style={[
         styles.container,
-        {
-          opacity: amount > enteredAmount ? 0.5 : 1,
-        },
+        // {
+        //   opacity: amount > enteredAmount ? 0.5 : 1,
+        // },
       ]}
-      disabled={disabled ? disabled : amount > enteredAmount}
+      //disabled={disabled ? disabled : amount > enteredAmount}
     >
       <View style={styles.rowCenterAlign}>
         <ShimmerView

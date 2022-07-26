@@ -152,7 +152,9 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
             )}
           </View>
           <View style={styles.column}>
-            <Text style={styles.header}>{Strings.OVER_DUE_BY}</Text>
+            {dueDays !== 'Not Due' && (
+              <Text style={styles.header}>{Strings.OVER_DUE_BY}</Text>
+            )}
             {isTypeNow() ? (
               !_.isUndefined(dueDays) && (
                 <ShimmerText
@@ -163,9 +165,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
                 />
               )
             ) : (
-              <Text style={styles.subheader}>
-               {dueDays}
-              </Text>
+              <Text style={styles.subheader}>{dueDays}</Text>
             )}
           </View>
         </View>

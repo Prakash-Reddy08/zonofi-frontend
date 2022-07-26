@@ -1,5 +1,10 @@
 import { LoadingSpinner } from '@zonofi/design-system';
-import { areNil, formatDueDay, UnpaidItemInvoice, usePagination } from '@zonofi/helpers';
+import {
+  areNil,
+  formatDueDay,
+  UnpaidItemInvoice,
+  usePagination,
+} from '@zonofi/helpers';
 import {
   CustomersEntity,
   selectUnpaidInvoiceItems,
@@ -56,9 +61,7 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     const unpaidInvoices: UnpaidInvoiceItemType[] = selectedItems.map((val) => {
       return {
         docNumber: val.invoiceNumber,
-        invoiceAmount: checkAboveEnteredAmount(selectedItems)
-          ? enteredAmount
-          : val.amount,
+        invoiceAmount: enteredAmount,
       };
     });
     dispatch(selectUnpaidInvoiceItems(unpaidInvoices));
@@ -94,6 +97,11 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       } else if (sum + value.amount < enteredAmount) {
         sum = sum + value.amount;
         selectedIds.push(value.id);
+        
+      } else if (sum + value.amount > enteredAmount) {
+        sum = sum + value.amount;
+        selectedIds.push(value.id);
+        return false;
       }
        else if (sum === enteredAmount) {
         return false;
@@ -117,27 +125,22 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
 
   const parseData = () => {
     if (response.data?.invoices) {
-      const moreItems: UnpaidItemInvoice[] = response.data?.invoices?.map(
-        (value) => {
-          return {
-            amount: value.invoiceAmount - value.paidAmount,
-            date: value.invoiceDate,
-            days: formatDueDay(value.dueDate),
-            id: value.id,
-            invoiceNumber: value.referenceInvoiceNumber,
-          };
-        }
-      );
+      const moreItems: UnpaidItemInvoice[] = _.orderBy(
+        response.data?.invoices,
+        'dueDate',
+        'desc'
+      )?.map((value) => {
+        return {
+          amount: value.invoiceAmount - value.paidAmount,
+          date: value.invoiceDate,
+          days: formatDueDay(value.dueDate),
+          id: value.id,
+          invoiceNumber: value.referenceInvoiceNumber,
+        };
+      });
       setList([...list, ...moreItems]);
-      if (pageNo === 1) {
-        const check = checkAboveEnteredAmount(moreItems);
-        if (check) {
-          setSelectedIds([moreItems[0].id]);
-        } else {
-          const ids = selectInvoices(moreItems);
-          setSelectedIds(ids);
-        }
-      }
+      const ids = selectInvoices(moreItems);
+      setSelectedIds(ids);
     }
   };
 
