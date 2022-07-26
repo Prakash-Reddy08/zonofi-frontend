@@ -34,7 +34,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
       screen: FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN,
-      params: { date: selectedDate },
+      params: { selectedDate: selectedDate },
     });
   };
 
