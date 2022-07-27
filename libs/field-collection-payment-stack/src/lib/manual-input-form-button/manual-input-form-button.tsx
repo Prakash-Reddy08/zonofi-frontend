@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Button } from '@zonofi/field-collection-design-system';
+import { Button, colors } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   getDefaultOnNull,
@@ -43,10 +43,12 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
   const dispatch = useDispatch();
   React.useEffect(() => {
     if (response.isSuccess && !_.isUndefined(response?.data?.id)) {
-      dispatch(updateOfflinePaymentDetails({
-        paymentDate : response?.data?.paymentDate,
-        paymentId: response?.data?.paymentRefCode
-      }))
+      dispatch(
+        updateOfflinePaymentDetails({
+          paymentDate: response?.data?.paymentDate,
+          paymentId: response?.data?.paymentRefCode,
+        })
+      );
       navigate();
     }
   }, [response]);
@@ -101,7 +103,10 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
       }
       variant={isValid ? 'gradient' : 'plain'}
       disabled={!isValid}
-      style={styles.button}
+      style={[
+        styles.button,
+        !isValid && { backgroundColor: colors.charlestonGrey.color },
+      ]}
       onPress={handlePayment}
     />
   ) : (

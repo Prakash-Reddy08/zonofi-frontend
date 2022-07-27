@@ -28,31 +28,23 @@ export const PaymentSuccessScreen: React.FC<
     <GradientView
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
-      <ScrollView
-        style={{ height: hp(91) }}
-        contentContainerStyle={[
-          styles.container,
-          { paddingHorizontal: 0, paddingVertical: 0, minHeight: hp(85) },
-        ]}
-      >
-        <View style={styles.marginW3}>
-          <View style={styles.center}>
-            <SvgAsset
-              SVGComponent={SVGS.CircularTick}
-              style={{ marginLeft: -8 }}
-              height={150}
-              width={180}
-            />
-            <Text style={styles.boldText}>
-              {currencyFormat.format(totalAmount)}
-            </Text>
-          </View>
-          <TransactionDetailsCard paymentRequestId={id} />
+      <ScrollView contentContainerStyle={styles.marginW3}>
+        <View style={styles.center}>
+          <SvgAsset
+            SVGComponent={SVGS.CircularTick}
+            style={{ marginLeft: -8 }}
+            height={150}
+            width={180}
+          />
+          <Text style={styles.boldText}>
+            {currencyFormat.format(totalAmount)}
+          </Text>
         </View>
-        <View style={styles.buttonContainer}>
-          <RecordCheckInButton navigation={navigation} />
-        </View>
+        <TransactionDetailsCard paymentRequestId={id} />
       </ScrollView>
+      <View style={styles.buttonContainer}>
+        <RecordCheckInButton navigation={navigation} />
+      </View>
     </GradientView>
   );
 };
