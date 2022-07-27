@@ -10,20 +10,18 @@ import {
 } from '@zonofi/helpers';
 import {
   CustomersEntity,
-  getUnpaidInvoiceItemArray,
-  selectUnpaidInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
-import { useDispatch } from 'react-redux';
+
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -35,7 +33,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   customerInfo,
   navigate,
 }) => {
-  const dispatch = useDispatch();
+
   const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
   const args = [
     customerInfo,
@@ -43,12 +41,8 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     customerInfo.inviteId,
   ];
 
-  useEffect(() => {
-    dispatch(selectUnpaidInvoiceItems([]));
-  }, []);
-
   const { onCollectPayment, isLoading } = useCreatePayment(navigate);
-  const unpaidInvoiceItems = useAppSelector(getUnpaidInvoiceItemArray);
+  const [selectedItem, setSelectedItem] = useState('');
 
   React.useEffect(() => {
     if (!areNil(args)) {
@@ -61,9 +55,9 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   }, [customerInfo]);
 
   const onItemPress = (docNumber: string, invoiceAmount: number) => {
+    setSelectedItem(docNumber);
     onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
   };
-
   return response.isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
@@ -82,14 +76,13 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
             invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
             invoiceNumber={value.referenceInvoiceNumber}
             type={
-              _.isEmpty(unpaidInvoiceItems) && index === 0
+              _.isEmpty(selectedItem) && index === 0
                 ? InvoiceDetailsCardType.NOW
-                : unpaidInvoiceItems.find(
-                    (x) => x.docNumber === value.docNumber
-                  )
+                : selectedItem === value.docNumber
                 ? InvoiceDetailsCardType.NOW
                 : InvoiceDetailsCardType.NEXT
             }
+            toBePaidNow ={index === 0}
             onPress={() => {
               onItemPress(
                 value.referenceInvoiceNumber,

@@ -29,6 +29,7 @@ export interface InvoiceDetailsCardProps {
   dueDays: string | undefined;
   onPress?: () => void;
   isLoading?: boolean;
+  toBePaidNow?:boolean;
 }
 
 export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
@@ -39,6 +40,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   dueDays,
   onPress,
   isLoading = false,
+  toBePaidNow
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
@@ -87,7 +89,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
               }}
             />
             <View style={styles.amountInfoContainer}>
-              {isTypeNow() && (
+              {toBePaidNow && (
                 <View style={styles.tagContainer}>
                   <Text style={styles.tag}>{Strings.BE_PAID_NOW}</Text>
                 </View>
