@@ -46,7 +46,7 @@ export const InvoiceDetailsScreen: React.FC<
   };
 
   return (
-    <GradientView>
+    <GradientView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollViewContainer}
         showsVerticalScrollIndicator={false}
@@ -80,45 +80,28 @@ export const InvoiceDetailsScreen: React.FC<
         />
       </ScrollView>
       <View style={styles.buttonGroup}>
-          <Button
-            text={Strings.COLLECT_PAYMENT}
-            variant="gradient"
-            onPress={navigateToPaymentInputScreen}
-            outerStyle={{ marginVertical: hp(2) }}
-          />
-          {/* <RecordCheckInButton navigation={navigation} /> */}
-        </View>
+        <Button
+          text={Strings.COLLECT_PAYMENT}
+          variant="gradient"
+          onPress={navigateToPaymentInputScreen}
+          outerStyle={{ marginVertical: hp(2) }}
+        />
+        {/* <RecordCheckInButton navigation={navigation} /> */}
+      </View>
     </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'column', padding: wp(3) },
-  buttonGroup: {
-    flexDirection: 'column',
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    left: 0,
-    backgroundColor: colors.darkTintedGrey.color,
-    paddingBottom: hp(3),
-    paddingTop:hp(1),
-    paddingHorizontal: wp(5),
+  container: {
+    paddingHorizontal: 0,
+    paddingVertical: 0,
     justifyContent: 'space-between',
   },
-  bottomSheetContainer: {
+  buttonGroup: {
     backgroundColor: colors.darkTintedGrey.color,
-    flexDirection: 'column',
-    flex: 1,
-    justifyContent: 'space-evenly',
-    paddingHorizontal: wp(3),
-  },
-  bottomSheetBackground: {
-    backgroundColor: colors.darkTintedGrey.color,
-    borderRadius: 0,
-  },
-  infoCardContainer: {
-    flexDirection: 'row',
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(5),
     justifyContent: 'space-between',
   },
   lastPaidInvoice: {
@@ -126,17 +109,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.white.color,
     flexShrink: 1,
-  },
-  viewContainer: {
-    backgroundColor: colors.arsenic.color,
-    paddingHorizontal: wp(8),
-    paddingVertical: hp(1),
-    borderRadius: 6,
-  },
-  view: {
-    ...fontConfig.default.circularStdRegular,
-    fontSize: 14,
-    color: colors.white.color,
   },
   pastInvoiceContainer: {
     flexDirection: 'row',
@@ -147,8 +119,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: hp(1.5),
   },
-  handleIndicator: { backgroundColor: colors.white.color },
-  scrollViewContainer: { height: hp(105) },
+  scrollViewContainer: {
+    marginHorizontal: wp(3),
+  },
   regular16: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 16,
