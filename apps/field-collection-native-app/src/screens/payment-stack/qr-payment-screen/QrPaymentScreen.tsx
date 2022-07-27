@@ -54,29 +54,23 @@ export const QRPaymentScreen: React.FC<
     <GradientView
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
-      <ScrollView
-        style={{ height: hp(91) }}
-        contentContainerStyle={[
-          styles.container,
-          { paddingHorizontal: 0, paddingVertical: 0, minHeight: hp(87) },
-        ]}
-      >
+      <ScrollView>
         <ClearedInvoicesCard containerStyle={styles.marginW3} />
         <QrPayment />
-        <View style={styles.buttonContainer}>
-          <Button
-            text={Strings.COLLECT_CASH_CHEQUE}
-            onPress={() => {
-              //@ts-ignore
-              navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-                screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
-                params: { paymentRequestId: paymentRequestId },
-              });
-            }}
-            variant={'gradient'}
-          />
-        </View>
       </ScrollView>
+      <View style={styles.buttonContainer}>
+        <Button
+          text={Strings.COLLECT_CASH_CHEQUE}
+          onPress={() => {
+            //@ts-ignore
+            navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+              screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
+              params: { paymentRequestId: paymentRequestId },
+            });
+          }}
+          variant={'gradient'}
+        />
+      </View>
     </GradientView>
   );
 };
