@@ -3,12 +3,14 @@ import { colors } from '@zonofi/field-collection-design-system';
 import {
   areNil,
   getOverDueDays,
+  InvoiceDetailsCardType,
   Strings,
+  useAppSelector,
   useCreatePayment,
 } from '@zonofi/helpers';
 import {
   CustomersEntity,
-  updateAmountPaid,
+  getUnpaidInvoiceItemArray,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -20,7 +22,6 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
-import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -40,7 +41,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   ];
 
   const { onCollectPayment, isLoading } = useCreatePayment(navigate);
-  const dispatch = useDispatch();
+  const unpaidInvoiceItems = useAppSelector(getUnpaidInvoiceItemArray);
 
   React.useEffect(() => {
     if (!areNil(args)) {
@@ -53,7 +54,6 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   }, [customerInfo]);
 
   const onItemPress = (docNumber: string, invoiceAmount: number) => {
-    dispatch(updateAmountPaid(invoiceAmount));
     onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
   };
 
@@ -63,28 +63,30 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
     <View>
-      {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map(
-        (value, index) => (
-          <InvoiceDetailsCard
-            key={value.id}
-            dueDays={getOverDueDays(value.dueDate)}
-            invoiceAmount={_.subtract(
-              value.invoiceAmount,
-              value.paidAmount
-            ).toLocaleString()}
-            invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
-            invoiceNumber={value.referenceInvoiceNumber}
-            type={index === 0 ? 'now' : 'next'}
-            onPress={() => {
-              onItemPress(
-                value.referenceInvoiceNumber,
-                _.subtract(value.invoiceAmount, value.paidAmount)
-              );
-            }}
-            isLoading={isLoading}
-          />
-        )
-      )}
+      {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map((value) => (
+        <InvoiceDetailsCard
+          key={value.id}
+          dueDays={getOverDueDays(value.dueDate)}
+          invoiceAmount={_.subtract(
+            value.invoiceAmount,
+            value.paidAmount
+          ).toLocaleString()}
+          invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
+          invoiceNumber={value.referenceInvoiceNumber}
+          type={
+            unpaidInvoiceItems.find((x) => x.docNumber === value.docNumber)
+              ? InvoiceDetailsCardType.NOW
+              : InvoiceDetailsCardType.NEXT
+          }
+          onPress={() => {
+            onItemPress(
+              value.referenceInvoiceNumber,
+              _.subtract(value.invoiceAmount, value.paidAmount)
+            );
+          }}
+          isLoading={isLoading}
+        />
+      ))}
     </View>
   ) : (
     <View style={styles.view}>

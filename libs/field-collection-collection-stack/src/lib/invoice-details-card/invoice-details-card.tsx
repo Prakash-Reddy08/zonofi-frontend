@@ -66,7 +66,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
     }
   }, [isLoading]);
   return (
-    <TouchableOpacity disabled={!isTypeNow()} onPress={onPress}>
+    <TouchableOpacity onPress={onPress}>
       <GradientBorderCard
         firstColor={colors.redVioletLinearGradient.firstColor}
         secondColor={colors.redVioletLinearGradient.secondColor}
@@ -87,20 +87,11 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
               }}
             />
             <View style={styles.amountInfoContainer}>
-              <View
-                style={[
-                  {
-                    backgroundColor: isTypeNow()
-                      ? colors.mediumAquamarine.color
-                      : colors.jakarta.color,
-                  },
-                  styles.tagContainer,
-                ]}
-              >
-                <Text style={styles.tag}>
-                  {isTypeNow() ? Strings.BE_PAID_NOW : Strings.NEXT_PAYMENT}
-                </Text>
-              </View>
+              {isTypeNow() && (
+                <View style={styles.tagContainer}>
+                  <Text style={styles.tag}>{Strings.BE_PAID_NOW}</Text>
+                </View>
+              )}
               {isTypeNow() ? (
                 <ShimmerText
                   ref={ref}
@@ -114,11 +105,11 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
               )}
             </View>
           </View>
-          <TouchableOpacity disabled={!isTypeNow()}>
+          <TouchableOpacity>
             <Icon
               name="arrow-circle-right"
               type="font-awesome"
-              color={isTypeNow() ? colors.white.color : colors.arsenic.color}
+              color={colors.white.color}
               size={40}
             />
           </TouchableOpacity>
@@ -194,6 +185,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: colors.mediumAquamarine.color,
   },
   tag: {
     ...fontConfig.default.circularStdRegular,
