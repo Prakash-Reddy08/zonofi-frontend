@@ -2,7 +2,6 @@ import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import {
-  ButtonStack,
   ClearedInvoicesCard,
   QrPayment,
 } from '@zonofi/field-collection-payment-stack';
@@ -45,9 +44,7 @@ export const QRPaymentScreen: React.FC<
 
   React.useEffect(() => {
     const timer = setInterval(() => {
-      if(paymentResponse?.data?.status !== 'S'){
-        getPaymentRequest();
-      }
+      getPaymentRequest();
     }, FIVE_SECONDS);
 
     return () => clearInterval(timer);

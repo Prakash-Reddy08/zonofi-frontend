@@ -33,17 +33,15 @@ export const ItemSummaryCard: React.FC<ItemSummaryCardProps> = ({
           borderBottomLeftRadius: index === array.length - 1 ? 10 : 0,
         },
       ]}
-      title={() => (
-        <Text style={styles.header}>
-          {getPaymentType(type)}
-        </Text>
-      )}
+      title={() => <Text style={styles.header}>{getPaymentType(type)}</Text>}
       left={(props) => (
         <View style={styles.leftContainer}>
           <Icon
             name={getIconType(type)}
-            type= {
-              type === PaymentMedium.CHEQUE ? 'simple-line-icon' : 'font-awesome5'
+            type={
+              type === PaymentMedium.CHEQUE
+                ? 'simple-line-icon'
+                : 'font-awesome5'
             }
             color={colors.white.color}
             size={15}
@@ -63,34 +61,36 @@ const getPaymentType = (type: PaymentMedium) => {
   let paymntType = '';
   switch (type) {
     case PaymentMedium.CASH:
-      paymntType=  Strings.CASH_COLLECTION
+      paymntType = Strings.CASH_COLLECTION;
       break;
-      case PaymentMedium.CHEQUE:
-        paymntType = Strings.CHEQUES_COLLECTION
-        break;
+    case PaymentMedium.CHEQUE:
+      paymntType = Strings.CHEQUES_COLLECTION;
+      break;
+    case PaymentMedium.UPI:
+      paymntType = Strings.UPI_COLLECTION;
+      break;
     default:
-      paymntType = Strings.ONLINE_COLLECTION
+      paymntType = Strings.ONLINE_COLLECTION;
       break;
   }
   return paymntType;
-}
-
+};
 
 const getIconType = (type: PaymentMedium) => {
   let iconType = '';
   switch (type) {
     case PaymentMedium.CASH:
-      iconType=  'coins'
+      iconType = 'coins';
       break;
-      case PaymentMedium.CHEQUE:
-        iconType = 'note'
-        break;
+    case PaymentMedium.CHEQUE:
+      iconType = 'note';
+      break;
     default:
-      iconType = 'qrcode'
+      iconType = 'qrcode';
       break;
   }
   return iconType;
-}
+};
 
 const styles = StyleSheet.create({
   container: { backgroundColor: colors.charlestonGrey.color },

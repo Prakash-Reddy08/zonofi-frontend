@@ -15,16 +15,9 @@ export const usePaymentVerificationStatus = (
       case PaymentRequestStatusEnum.SUCCESS:
         navigate(PaymentRequestStatusEnum.SUCCESS);
         break;
-      // case PaymentRequestStatusEnum.PENDING:
-      //   dispatch(
-      //     showToast({
-      //       canDisplay: true,
-      //       message: Strings.PAYMENT_PENDING,
-      //       responseStatus: Strings.PENDING.toLocaleUpperCase(),
-      //       type: ErrorVariants.WARNING
-      //     })
-      //   );
-      //   break;
+      case PaymentRequestStatusEnum.PENDING:
+        getPayment(id);
+        break;
       default:
         // dispatch(
         //   showToast({

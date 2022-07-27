@@ -100,7 +100,8 @@ export enum BrowserType {
 export enum PaymentMedium {
   CASH = 'CASH',
   CHEQUE = 'CHQ',
-  ONLINE = 'ONLINE'
+  ONLINE = 'ONLINE',
+  UPI = 'UPI'
 }
 
 export enum SummaryCardType {
