@@ -4,9 +4,9 @@ import moment from 'moment';
 import React from 'react';
 import { useDispatch } from 'react-redux';
 import { areNil } from '../assits/functions';
-import Strings from '../constants/strings';
-import { ErrorVariants, PaymentProvider, PaymentRequestStatusEnum } from '../types/enum';
-import { useAppSelector } from './useReduxHooks';
+
+import { ErrorVariants, PaymentProvider } from '../types/enum';
+
 
 export const useCreatePayment = (
   navigate: (param:string) => void,
@@ -29,6 +29,7 @@ export const useCreatePayment = (
           generateQr: generateQr,
           paymentProvider: PaymentProvider.CFAUTOCOLLECT,
           docNumberToClear: invoices.map((val) => val.docNumber),
+          teamMemberId: teamMember?.teamInviteId
         },
       });
       dispatch(selectUnpaidInvoiceItems(invoices));

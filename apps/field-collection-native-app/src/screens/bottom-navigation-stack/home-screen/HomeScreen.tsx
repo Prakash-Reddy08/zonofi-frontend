@@ -20,9 +20,9 @@ import {
   AggregatedInvoiceDetailsResponse,
   getSelectedCustomerGroup,
   getTeamMember,
-  useLazyAggregatedInvoiceDetailsQuery,
-  useLazyGetPaymentsByTeamMemberQuery,
-  useLazyGetVisitsQuery,
+  useAggregatedInvoiceDetailsMutation,
+  useGetPaymentsByTeamMemberMutation,
+  useGetVisitsMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -34,20 +34,20 @@ export const HomeScreen: React.FC<
   const customerGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
-  const [getInvoiceDetails, response] = useLazyAggregatedInvoiceDetailsQuery();
+  const [getInvoiceDetails, response] = useAggregatedInvoiceDetailsMutation();
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+
+  const [fetchVisits, visitResponse] = useGetVisitsMutation();
   const [fetchPayments, paymentsResponse] =
-    useLazyGetPaymentsByTeamMemberQuery();
+  useGetPaymentsByTeamMemberMutation();
   const navigate = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
       screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,
     });
   };
-
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
       fetchVisits({
@@ -90,7 +90,7 @@ export const HomeScreen: React.FC<
           customers={response.data ? response.data.customerCount : 0}
           invoices={response.data ? response?.data?.invoiceCount : 0}
           outstandingAmount={response.data ? response?.data?.unpaid : 0}
-          isLoading={response.isFetching}
+          isLoading={response.isLoading}
           sellerName={teamMember.senderWorkspace.spaceName}
           navigate={navigate}
         />
@@ -107,13 +107,13 @@ export const HomeScreen: React.FC<
           type="cash"
           amount={paymentsResponse?.data?.totalAmount}
           cardStyle={styles.firstSummaryCard}
-          isLoading={visitResponse.isFetching}
+          isLoading={paymentsResponse.isLoading}
         />
         <SummaryCard
           type="check-in"
           shops={visitResponse?.data?.length}
           cardStyle={styles.secondSummaryCard}
-          isLoading={visitResponse.isFetching}
+          isLoading={visitResponse.isLoading}
         />
       </ScrollView>
     </LinearGradient>

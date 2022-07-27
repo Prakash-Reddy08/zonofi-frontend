@@ -97,7 +97,7 @@ export const paymentApi = zonoApi.injectEndpoints({
         };
       }
     }),
-    getPaymentsByTeamMember: builder.query<
+    getPaymentsByTeamMember: builder.mutation<
       FieldCollectionPayments,
       FieldCollectionPaymentRequestParams
     >({
@@ -107,7 +107,7 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: FieldCollectionPaymentRequestParams
       })
     }),
-    getPaymentsReports: builder.query<
+    getPaymentsReports: builder.mutation<
       PaymentCollectionReportsResponse,
       PaymentCollectionReportsRequestParams
     >({
@@ -159,6 +159,6 @@ export const {
   useLazyGetUPIIdQuery,
   useCreateCFOrderMutation,
   useRecordPaymentMutation,
-  useLazyGetPaymentsByTeamMemberQuery,
-  useLazyGetPaymentsReportsQuery
+  useGetPaymentsByTeamMemberMutation,
+  useGetPaymentsReportsMutation
 } = paymentApi;

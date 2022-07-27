@@ -13,6 +13,7 @@ import {
 import {
   FIELD_COLLECTION_ROUTES,
   InputKeyboardType,
+  minAmountValidate,
   onlyDigits,
   overDueAmountValidate,
   Strings,
@@ -20,12 +21,15 @@ import {
 } from '@zonofi/helpers';
 import { FloatingLabelInput, fontConfig } from '@zonofi/design-system';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
+import { updateAmountPaid } from '@zonofi/store';
+import { useDispatch } from 'react-redux';
 
 export const PaymentInputScreen: React.FC<
   PaymentStackNavProps<'PaymentInputScreen'>
 > = ({ route, navigation }) => {
   const [amount, setAmount] = React.useState('');
   const [isValid, setIsValid] = React.useState(false);
+  const dispatch = useDispatch();
   return (
     <GradientView style={styles.container}>
       <View>
@@ -39,7 +43,7 @@ export const PaymentInputScreen: React.FC<
             prefixText={Strings.RUPEE_SIGN}
             initialValue={amount}
             outlineColor={colors.chineseBlack.color}
-            validationRules={[valueRequired, onlyDigits]}
+            validationRules={[valueRequired, onlyDigits, minAmountValidate]}
             keyboardType={InputKeyboardType.PHONE}
             onChangeText={(text) => {
               setAmount(text);
@@ -55,9 +59,10 @@ export const PaymentInputScreen: React.FC<
         variant={isValid ? 'gradient' : 'plain'}
         disabled={!isValid}
         onPress={() => {
+          dispatch(updateAmountPaid(parseFloat(amount)));
+          //@ts-ignore
           navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,
-            params: { amount: amount },
+            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN
           });
         }}
       />

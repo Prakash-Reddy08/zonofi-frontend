@@ -25,12 +25,10 @@ export const formatDueDays = (inputDate: string) => {
 export const formatDueDay = (inputDate: string) => {
   const currentDate = new Date();
   if (inputDate) {
-    const difference = new Date(inputDate).getTime() - currentDate.getTime();
+    const difference = currentDate.getTime() - new Date(inputDate).getTime();
     if (difference > 0) {
       const diff = _.ceil(difference / divisors.days);
-      if (diff === 1) return 'Due Today';
-      if (diff === 2) return 'Due Tomorrow';
-      return `Due ${diff - 1} days`;
+      return diff === 1 ? `Due By ${diff} day`:  `Due By ${diff} days`;
     } else {
       return `Not Due`;
     }
@@ -40,12 +38,10 @@ export const formatDueDay = (inputDate: string) => {
 export const getOverDueDays = (inputDate: string) => {
   const currentDate = new Date();
   if (inputDate) {
-    const difference = new Date(inputDate).getTime() - currentDate.getTime();
+    const difference =  currentDate.getTime() - new Date(inputDate).getTime();
     if (difference > 0) {
       const diff = _.ceil(difference / divisors.days);
-      if (diff === 1) return 'Today';
-      if (diff === 2) return 'Tomorrow';
-      return `${diff - 1} days`;
+      return diff === 1 ? `${diff} day`:  `${diff} days`;
     } else {
       return `Not Due`;
     }

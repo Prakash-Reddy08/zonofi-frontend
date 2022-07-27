@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@zonofi/field-collection-design-system';
 import _ from 'lodash';
 import { Strings, useAppSelector, useCreatePayment } from '@zonofi/helpers';
-import { getUnpaidInvoiceItemArray } from '@zonofi/store';
+import { getAmountPaid, getUnpaidInvoiceItemArray } from '@zonofi/store';
 
 interface ButtonProps {
   navigate: (id: string) => void;
@@ -10,9 +10,7 @@ interface ButtonProps {
 export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({ navigate }) => {
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
 
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
 
   const { onCollectPayment, isLoading } = useCreatePayment(navigate);
 

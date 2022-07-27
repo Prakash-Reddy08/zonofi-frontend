@@ -2,6 +2,7 @@ import { fontConfig } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { ManualTabs, Strings, useAppSelector } from '@zonofi/helpers';
 import {
+  getAmountPaid,
   getUnpaidInvoiceItemArray,
   updateManualPaymentSelectedTab,
 } from '@zonofi/store';
@@ -41,10 +42,7 @@ export const ManualPaymentInfoForm: React.FC<
   const H1 = hp(44);
   const H2 = hp(80);
   const dispatch = useDispatch();
-  const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
 
   const increaseHeight = () => {
     card.value = withTiming(1, {

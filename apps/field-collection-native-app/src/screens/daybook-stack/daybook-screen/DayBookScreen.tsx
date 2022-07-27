@@ -20,8 +20,7 @@ import {
 import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
 import {
   getTeamMember,
-  useLazyGetPaymentsByTeamMemberQuery,
-  useLazyGetVisitsQuery,
+  useGetPaymentsByTeamMemberMutation,
 } from '@zonofi/store';
 
 export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
@@ -40,7 +39,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
 
   // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPayments, paymentsResponse] =
-    useLazyGetPaymentsByTeamMemberQuery();
+  useGetPaymentsByTeamMemberMutation();
   const teamMember = useAppSelector((state) => getTeamMember(state));
 
   React.useEffect(() => {
@@ -56,6 +55,13 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
         startDate: `${selectedDate} 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
       });
+
+      console.log({
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
+      })
     }
   }, [teamMember, selectedDate]);
   return (
@@ -73,7 +79,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           amount={paymentsResponse?.data?.totalAmount}
           header={Strings.COLLECTION}
           onPress={navigateToReportScreen}
-          isLoading={paymentsResponse.isFetching}
+          isLoading={paymentsResponse.isLoading}
         />
         {/* <DayBookSummaryCard
           type={DayBookSummaryCardType.CHECKINS}

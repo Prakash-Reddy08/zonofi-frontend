@@ -12,6 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/helpers';
 import {
+  getAmountPaid,
   getManualFormSelectedTab,
   getManualFormValid,
   getManualPaymentForm,
@@ -54,9 +55,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
     return selectedTab === ManualTabs.CHQ ? true : false;
   };
 
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
 
   const handlePayment = () => {
     if (teamMember?.senderWorkspace.id && selectedCustomerInfo?.inviteId) {

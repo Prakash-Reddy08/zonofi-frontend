@@ -13,7 +13,7 @@ import {
   getTeamMember,
   InvoicesEntity,
   store,
-  useLazyGetPaymentsReportsQuery,
+  useGetPaymentsReportsMutation,
 } from '@zonofi/store';
 
 interface CollectionReportListProps {
@@ -32,7 +32,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
 }) => {
   const [list, setList] = React.useState<PaymentListItem[]>([]);
   const teamMember = getTeamMember(store.getState());
-  const [fetch, response] = useLazyGetPaymentsReportsQuery();
+  const [fetch, response] = useGetPaymentsReportsMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   React.useEffect(() => {

@@ -6,7 +6,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { currencyFormat, Strings } from '@zonofi/helpers';
+import { currencyFormat, Strings, useAppSelector } from '@zonofi/helpers';
 import {
   Button,
   colors,
@@ -14,7 +14,7 @@ import {
 } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import moment from 'moment';
-import { getUnpaidInvoiceItemArray, store } from '@zonofi/store';
+import { getAmountPaid, getUnpaidInvoiceItemArray, store } from '@zonofi/store';
 import _ from 'lodash';
 import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 
@@ -22,10 +22,7 @@ export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
   const id = route.params.paymentID;
-  const clearedInvoices = getUnpaidInvoiceItemArray(store.getState());
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
 
   return (
     <GradientView

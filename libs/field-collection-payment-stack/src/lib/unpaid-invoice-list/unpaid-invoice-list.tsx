@@ -58,10 +58,13 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     const selectedItems = list.filter((value) => {
       return selectedIds.includes(value.id);
     });
+    let sum = 0;
     const unpaidInvoices: UnpaidInvoiceItemType[] = selectedItems.map((val) => {
+      sum = sum + val.amount;
       return {
         docNumber: val.invoiceNumber,
-        invoiceAmount: enteredAmount,
+        invoiceAmount:
+          enteredAmount > sum ? val.amount : enteredAmount - (sum - val.amount),
       };
     });
     dispatch(selectUnpaidInvoiceItems(unpaidInvoices));
@@ -77,12 +80,7 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       const selectedItems = list.filter((value) => {
         return updated.includes(value.id);
       });
-      const sum = selectedItems
-        .map((val) => val.amount)
-        .reduce((p, c) => p + c);
-      if (sum <= enteredAmount) {
-        setSelectedIds(updated);
-      }
+      setSelectedIds(selectInvoices(selectedItems));
     }
   };
 
@@ -97,13 +95,11 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       } else if (sum + value.amount < enteredAmount) {
         sum = sum + value.amount;
         selectedIds.push(value.id);
-        
       } else if (sum + value.amount > enteredAmount) {
         sum = sum + value.amount;
         selectedIds.push(value.id);
         return false;
-      }
-       else if (sum === enteredAmount) {
+      } else if (sum === enteredAmount) {
         return false;
       }
 
@@ -112,23 +108,13 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     return selectedIds;
   };
 
-  const checkAboveEnteredAmount = (list: UnpaidItemInvoice[]) => {
-    const check = list.every((value) => {
-      if (value.amount > enteredAmount) {
-        return true;
-      } else {
-        return false;
-      }
-    });
-    return check;
-  };
 
   const parseData = () => {
     if (response.data?.invoices) {
       const moreItems: UnpaidItemInvoice[] = _.orderBy(
         response.data?.invoices,
         'dueDate',
-        'desc'
+        'asc'
       )?.map((value) => {
         return {
           amount: value.invoiceAmount - value.paidAmount,

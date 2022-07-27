@@ -18,7 +18,7 @@ import { fontConfig } from '@zonofi/design-system';
 import {
   getTeamMember,
   store,
-  useLazyGetPaymentsByTeamMemberQuery,
+  useGetPaymentsByTeamMemberMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 
@@ -32,7 +32,7 @@ export const TotalCollectionInfoCard: React.FC<
 > = ({selectedDate}) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [fetch, response] = useLazyGetPaymentsByTeamMemberQuery();
+  const [fetch, response] = useGetPaymentsByTeamMemberMutation();
   const teamMember = getTeamMember(store.getState());
 
   React.useEffect(() => {

@@ -18,12 +18,13 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
-import { getSelectedCustomerInfo } from '@zonofi/store';
+import { getAmountPaid, getSelectedCustomerInfo } from '@zonofi/store';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
 > = ({ route, navigation }) => {
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
+  const totalAmount = useAppSelector(getAmountPaid);
 
   const navigateToPaymentScreen = (id: string) => {
     //@ts-ignore
@@ -53,7 +54,7 @@ export const InvoiceSettlementScreen: React.FC<
           <Text style={styles.amount}>
             {Strings.AMOUNT_RUPPES.replace(
               'X',
-              parseFloat(route?.params?.amount).toLocaleString()
+              totalAmount.toLocaleString()
             )}
           </Text>
           <Text style={styles.lightText}>{Strings.ENTERED_AMOUNT}</Text>
@@ -71,7 +72,7 @@ export const InvoiceSettlementScreen: React.FC<
           {Strings.SELECT_INVOICE_SETTLE}
         </Text>
         <UnpaidInvoiceList
-          enteredAmount={parseInt(route?.params?.amount)}
+          enteredAmount={totalAmount}
           customerInfo={customerInfo}
         />
         <ButtonInvoiceScreen navigate={navigateToPaymentScreen} />

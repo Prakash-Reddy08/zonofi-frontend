@@ -56,9 +56,7 @@ export type DayBookStackNavProps<T extends keyof DayBookStackParamList> = {
 
 export type PaymentStackParamList = {
   PaymentInputScreen: undefined;
-  InvoiceSettlementScreen: {
-    amount: string;
-  };
+  InvoiceSettlementScreen: undefined;
   QRPaymentScreen: { paymentRequestId: string };
   PaymentSuccessScreen: {
     paymentID: string;

@@ -45,11 +45,13 @@ export const QRPaymentScreen: React.FC<
 
   React.useEffect(() => {
     const timer = setInterval(() => {
-      getPaymentRequest();
+      if(paymentResponse?.data?.status !== 'S'){
+        getPaymentRequest();
+      }
     }, FIVE_SECONDS);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [paymentResponse]);
 
   return (
     <GradientView

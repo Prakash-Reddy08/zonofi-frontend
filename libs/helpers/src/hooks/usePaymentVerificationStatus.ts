@@ -1,5 +1,4 @@
 import { showToast, useLazyGetPaymentQuery } from '@zonofi/store';
-import React from 'react';
 import { useDispatch } from 'react-redux';
 import Strings from '../constants/strings';
 import { ErrorVariants, PaymentRequestStatusEnum } from '../types/enum';
@@ -16,25 +15,25 @@ export const usePaymentVerificationStatus = (
       case PaymentRequestStatusEnum.SUCCESS:
         navigate(PaymentRequestStatusEnum.SUCCESS);
         break;
-      case PaymentRequestStatusEnum.PENDING:
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.PAYMENT_PENDING,
-            responseStatus: Strings.PENDING.toLocaleUpperCase(),
-            type: ErrorVariants.WARNING
-          })
-        );
-        break;
+      // case PaymentRequestStatusEnum.PENDING:
+      //   dispatch(
+      //     showToast({
+      //       canDisplay: true,
+      //       message: Strings.PAYMENT_PENDING,
+      //       responseStatus: Strings.PENDING.toLocaleUpperCase(),
+      //       type: ErrorVariants.WARNING
+      //     })
+      //   );
+      //   break;
       default:
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.PAYMENT_FAILURE_MESSAGE,
-            responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-            type: ErrorVariants.DANGER
-          })
-        );
+        // dispatch(
+        //   showToast({
+        //     canDisplay: true,
+        //     message: Strings.PAYMENT_FAILURE_MESSAGE,
+        //     responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+        //     type: ErrorVariants.DANGER
+        //   })
+        // );
         break;
     }
   };

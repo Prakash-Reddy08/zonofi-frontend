@@ -77,6 +77,7 @@ export const BottomNavigationStack: React.FC<
           name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
           component={CollectionScreen}
           options={{
+            unmountOnBlur : true,
             tabBarLabel: Strings.COLLECT,
             tabBarIcon: ({ focused }) => (
               <Icon
@@ -96,6 +97,7 @@ export const BottomNavigationStack: React.FC<
           name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
           component={RoutesScreen}
           options={{
+            unmountOnBlur : true,
             header: ({ navigation }) => <RouteHeader />,
             tabBarLabel: Strings.COLLECT,
             tabBarIcon: ({ focused }) => (

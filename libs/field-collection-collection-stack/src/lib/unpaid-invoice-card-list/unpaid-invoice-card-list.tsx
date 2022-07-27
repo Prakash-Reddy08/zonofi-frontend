@@ -8,6 +8,7 @@ import {
 } from '@zonofi/helpers';
 import {
   CustomersEntity,
+  updateAmountPaid,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -19,6 +20,7 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -38,6 +40,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   ];
 
   const { onCollectPayment, isLoading } = useCreatePayment(navigate);
+  const dispatch = useDispatch();
 
   React.useEffect(() => {
     if (!areNil(args)) {
@@ -50,15 +53,8 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   }, [customerInfo]);
 
   const onItemPress = (docNumber: string, invoiceAmount: number) => {
+    dispatch(updateAmountPaid(invoiceAmount));
     onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
-  };
-
-  const formatDueDays = (inputDate: string) => {
-    if (inputDate) {
-      const diff = moment().diff(moment(inputDate), 'days');
-      return diff;
-    }
-    return;
   };
 
   return response.isLoading ? (
@@ -67,7 +63,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
     <View>
-      {_.orderBy(response.data?.invoices, 'dueDate', 'desc')?.map(
+      {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map(
         (value, index) => (
           <InvoiceDetailsCard
             key={value.id}
