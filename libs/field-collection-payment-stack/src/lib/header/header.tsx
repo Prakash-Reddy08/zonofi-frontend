@@ -1,6 +1,6 @@
 import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { shareFile, Strings } from '@zonofi/helpers';
 import _ from 'lodash';
 import React from 'react';
 
@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </View>
       {isIcon && (
-        <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => {shareFile('',`invoiceservice/payments/download-receipt?paymentId=${'paymentId'}`)}}>
           <Icon
             name={iconName ? iconName : 'share'}
             type={iconType ? iconType : 'entypo'}

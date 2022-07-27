@@ -1,6 +1,6 @@
 import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import _ from 'lodash';
 import React from 'react';
 
@@ -11,7 +11,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-
+import { getSelectedCustomerInfo, getTeamMember, store } from '@zonofi/store';
 /* eslint-disable-next-line */
 export interface HeaderProps {
   header?: string;
@@ -38,6 +38,9 @@ export const Header: React.FC<HeaderProps> = ({
   subHeader,
   changeOnPress,
 }) => {
+  const teamMember = useAppSelector(getTeamMember);
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
+
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -92,7 +95,15 @@ export const Header: React.FC<HeaderProps> = ({
         </View>
       </View>
       {isIcon && (
-        <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => {
+            shareFile(
+              `${customerInfo?.companyName}_ledger`,
+              `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=2022-01-01 00:00:00&endDate=2022-12-31 23:59:59`
+            );
+          }}
+        >
           <Icon
             name={iconName}
             type={iconType}

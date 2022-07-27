@@ -82,7 +82,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         component={PaymentSuccessScreen}
         options={{
           header: ({ navigation }) => (
-            <Header navigation={navigation} isHeader={false} isIcon={false} />
+            <Header navigation={navigation} isHeader={false} isIcon={true} />
           ),
         }}
       />

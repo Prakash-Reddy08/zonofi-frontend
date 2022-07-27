@@ -33,8 +33,6 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
     invoices: UnpaidInvoiceItem[],
     generateQr: boolean
   ) => {
-    dispatch(selectUnpaidInvoiceItems(invoices));
-    dispatch(updateAmountPaid(amount));
     if (
       !areNil([
         teamMember,
@@ -54,6 +52,8 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
           teamMemberId: teamMember?.teamInviteId,
         },
       });
+      dispatch(selectUnpaidInvoiceItems(invoices));
+      dispatch(updateAmountPaid(amount));
     }
   };
 
