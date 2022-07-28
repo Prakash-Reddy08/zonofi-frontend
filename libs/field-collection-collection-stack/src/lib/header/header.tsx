@@ -2,7 +2,7 @@ import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import _ from 'lodash';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -12,6 +12,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { getSelectedCustomerInfo, getTeamMember, store } from '@zonofi/store';
+import moment from 'moment';
 /* eslint-disable-next-line */
 export interface HeaderProps {
   header?: string;
@@ -40,6 +41,43 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const teamMember = useAppSelector(getTeamMember);
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
+  const [financialYearDates, setFinancialYearDates] = useState({
+    thisFiscalStart: '',
+    thisFiscalEnd: '',
+  });
+
+  const getCurrentFinancialYearDates = () => {
+    let thisFiscalStart: string, thisFiscalEnd: string;
+    if (moment().quarter() >= 2) {
+      thisFiscalStart = moment()
+        .month('April')
+        .startOf('month')
+        .format('YYYY-MM-DD');
+      thisFiscalEnd = moment()
+        .add(1, 'year')
+        .month('March')
+        .endOf('month')
+        .format('YYYY-MM-DD');
+    } else {
+      thisFiscalStart = moment()
+        .subtract(1, 'year')
+        .month('April')
+        .startOf('month')
+        .format('YYYY-MM-DD');
+      thisFiscalEnd = moment()
+        .month('March')
+        .endOf('month')
+        .format('YYYY-MM-DD');
+    }
+    return {
+      thisFiscalStart,
+      thisFiscalEnd,
+    };
+  };
+
+  useEffect(() => {
+    setFinancialYearDates(getCurrentFinancialYearDates());
+  }, []);
 
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
@@ -100,7 +138,7 @@ export const Header: React.FC<HeaderProps> = ({
           onPress={() => {
             shareFile(
               `${customerInfo?.companyName?.trim()}_ledger`,
-              `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=2022-01-01 00:00:00&endDate=2022-12-31 23:59:59`
+              `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`
             );
           }}
         >

@@ -14,11 +14,10 @@ import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
 export const RoutesScreen: React.FC<
   BottomNavigationStackNavProps<'RoutesScreen'>
 > = ({ navigation, route }) => {
-  const navigationPath = route.params?.navigation;
 
   const navigateToCollectionScreen = () => {
     setTimeout(() => {
-      if (navigationPath && navigationPath === 'home') {
+      if (route.params?.screen && route.params?.screen === 'home') {
         //@ts-ignore
         navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK, {
           screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,

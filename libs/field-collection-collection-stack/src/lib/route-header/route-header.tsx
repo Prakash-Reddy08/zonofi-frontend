@@ -1,6 +1,6 @@
 import { fontConfig } from '@zonofi/design-system';
 import { colors, SearchBar } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import { selectCustomerGroup } from '@zonofi/store';
 import React from 'react';
 
@@ -12,9 +12,13 @@ import {
 import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface RouteHeaderProps {}
+export interface RouteHeaderProps {
+  navigation : any; 
+}
 
-export const RouteHeader: React.FC<RouteHeaderProps> = ({}) => {
+export const RouteHeader: React.FC<RouteHeaderProps> = ({
+  navigation
+}) => {
   const dispatch = useDispatch();
   const unselect = () => {
     dispatch(
@@ -23,6 +27,9 @@ export const RouteHeader: React.FC<RouteHeaderProps> = ({}) => {
         customerGroupName: '',
       })
     );
+    navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK, {
+      screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
+    });;
   };
   return (
     <View style={{ backgroundColor: colors.chineseBlack.color }}>

@@ -59,7 +59,7 @@ export const BottomNavigationStack: React.FC<
                 navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
                   screen: FIELD_COLLECTION_ROUTES.ROUTES_SCREEN,
                   params:{
-                    navigation : 'home'
+                    screen : 'home'
                   }
                 });
               }}
@@ -101,7 +101,9 @@ export const BottomNavigationStack: React.FC<
           component={RoutesScreen}
           options={{
             unmountOnBlur : true,
-            header: ({ navigation }) => <RouteHeader />,
+            header: ({ navigation }) => {
+              return <RouteHeader navigation={navigation} />
+            },
             tabBarLabel: Strings.COLLECT,
             tabBarIcon: ({ focused }) => (
               <Icon

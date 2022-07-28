@@ -43,7 +43,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
         component={RoutesScreen}
         options={{
-          header: ({ navigation }) => <RouteHeader />,
+          header: ({ navigation }) => <RouteHeader navigation={navigation}/>,
         }}
       />
       <Stack.Screen

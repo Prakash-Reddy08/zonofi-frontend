@@ -308,6 +308,7 @@ export interface LastPayment {
   narration?: null;
   source: string;
   teamMemberId?: string | null;
+  docNumber?: string;
 }
 export interface DueInvoice {
   id: string;

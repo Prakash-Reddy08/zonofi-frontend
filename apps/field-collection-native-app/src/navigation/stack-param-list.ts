@@ -22,7 +22,7 @@ export type BottomNavigationStackParamList = {
   HomeScreen: undefined;
   DayBookScreen: undefined;
   RoutesScreen: {
-    navigation: string
+    screen: string
   };
   SettingsScreen: undefined;
 };

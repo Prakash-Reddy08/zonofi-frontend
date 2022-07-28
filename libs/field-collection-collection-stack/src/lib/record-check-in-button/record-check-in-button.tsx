@@ -48,14 +48,6 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
         lng: longitude.toString(),
         visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
       });
-
-      console.log({
-        userId: teamMember?.teamInviteId,
-        customerId: customerInfo?.inviteId,
-        lat: latitude.toString(),
-        lng: longitude.toString(),
-        visitedDateTime: moment().format('YYYY-MM-DD HH:mm:ss'),
-      }, 'REquestttttttttt')
     }
   };
 
