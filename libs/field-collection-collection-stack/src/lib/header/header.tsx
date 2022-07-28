@@ -99,7 +99,7 @@ export const Header: React.FC<HeaderProps> = ({
           style={styles.iconContainer}
           onPress={() => {
             shareFile(
-              `${customerInfo?.companyName}_ledger`,
+              `${customerInfo?.companyName?.trim()}_ledger`,
               `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=2022-01-01 00:00:00&endDate=2022-12-31 23:59:59`
             );
           }}

@@ -58,6 +58,9 @@ export const BottomNavigationStack: React.FC<
               onPress={() => {
                 navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
                   screen: FIELD_COLLECTION_ROUTES.ROUTES_SCREEN,
+                  params:{
+                    navigation : 'home'
+                  }
                 });
               }}
             />

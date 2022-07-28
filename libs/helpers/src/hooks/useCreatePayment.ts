@@ -7,6 +7,7 @@ import {
   store,
   UnpaidInvoiceItem,
   updateAmountPaid,
+  updatePaymentRequestId,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -50,6 +51,7 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
       });
       dispatch(selectUnpaidInvoiceItems(invoices));
       dispatch(updateAmountPaid(amount));
+      
     }
   };
 
@@ -65,7 +67,9 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
     ) {
       if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
+        dispatch(updatePaymentRequestId(createPaymentWithoutTokenResponse.data.paymentRequestId));
         navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
+       
       }
     } else if (createPaymentWithoutTokenResponse.isError) {
       dispatch(
@@ -77,7 +81,7 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
           type: ErrorVariants.DANGER,
         })
       );
-      dispatch(dispatch(selectUnpaidInvoiceItems([])));
+      dispatch(selectUnpaidInvoiceItems([]));
     }
   }, [createPaymentWithoutTokenResponse]);
 

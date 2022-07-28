@@ -21,7 +21,9 @@ export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
 export type BottomNavigationStackParamList = {
   HomeScreen: undefined;
   DayBookScreen: undefined;
-  RoutesScreen: undefined;
+  RoutesScreen: {
+    navigation: string
+  };
   SettingsScreen: undefined;
 };
 export type BottomNavigationStackNavProps<

@@ -11,6 +11,7 @@ export interface PaymentState {
   manualPaymentSelectedTab: ManualTabs;
   offlinePaymentDetails: OfflinePaymentDetails;
   amountPaid: number;
+  PaymentRequestId: string;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
@@ -23,7 +24,8 @@ export const initialPaymentState: PaymentState = {
     paymentDate: '',
     paymentId: ''
   },
-  amountPaid: 0
+  amountPaid: 0,
+  PaymentRequestId: ''
 };
 
 export const paymentSlice = createSlice({
@@ -47,6 +49,9 @@ export const paymentSlice = createSlice({
     },
     updateAmountPaid(state, action: PayloadAction<number>){
       state.amountPaid = action.payload;
+    },
+    updatePaymentRequestId(state, action: PayloadAction<string>){
+      state.PaymentRequestId = action.payload;
     }
   }
 });
@@ -59,7 +64,8 @@ export const {
   updateManualPaymentForm,
   updateManualPaymentSelectedTab,
   updateOfflinePaymentDetails,
-  updateAmountPaid
+  updateAmountPaid,
+  updatePaymentRequestId
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -92,4 +98,9 @@ export const getManualFormSelectedTab = createSelector(
 export const getOfflinePaymentDetails= createSelector(
   getPaymentSliceState,
   (state) => state.offlinePaymentDetails
+);
+
+export const getPaymentRequestId= createSelector(
+  getPaymentSliceState,
+  (state) => state.PaymentRequestId
 );

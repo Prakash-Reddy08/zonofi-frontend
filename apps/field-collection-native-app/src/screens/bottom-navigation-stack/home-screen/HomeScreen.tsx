@@ -8,10 +8,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import {
-  FIELD_COLLECTION_ROUTES,
-  useAppSelector,
-} from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
@@ -41,7 +38,7 @@ export const HomeScreen: React.FC<
 
   const [fetchVisits, visitResponse] = useGetVisitsMutation();
   const [fetchPayments, paymentsResponse] =
-  useGetPaymentsByTeamMemberMutation();
+    useGetPaymentsByTeamMemberMutation();
   const navigate = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
@@ -49,7 +46,7 @@ export const HomeScreen: React.FC<
     });
   };
   React.useEffect(() => {
-    if (teamMember.teamInviteId) {
+    if (teamMember?.teamInviteId) {
       fetchVisits({
         userId: teamMember.teamInviteId,
         startDate: `${selectedDate} 00:00:00`,
@@ -57,7 +54,7 @@ export const HomeScreen: React.FC<
       });
 
       fetchPayments({
-        teamMemberId: teamMember.teamInviteId,
+        teamMemberId: teamMember?.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
         startDate: `${selectedDate} 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
@@ -87,8 +84,16 @@ export const HomeScreen: React.FC<
     >
       <ScrollView showsVerticalScrollIndicator={false}>
         <GeneralInfoGradientCard
-          customers={response.data ? response.data.customerCount : 0}
-          invoices={response.data ? response?.data?.invoiceCount : 0}
+          customers={
+            response.data?.unpaidCustomerCount
+              ? response.data.unpaidCustomerCount
+              : 0
+          }
+          invoices={
+            response.data?.unpaidInvoiceCount
+              ? response?.data?.unpaidInvoiceCount
+              : 0
+          }
           outstandingAmount={response.data ? response?.data?.unpaid : 0}
           isLoading={response.isLoading}
           sellerName={teamMember.senderWorkspace.spaceName}
@@ -105,13 +110,15 @@ export const HomeScreen: React.FC<
             amount: x.amount,
           }))}
           type="cash"
-          amount={paymentsResponse?.data?.totalAmount}
+          amount={
+            paymentsResponse?.data ? paymentsResponse?.data?.totalAmount : 0
+          }
           cardStyle={styles.firstSummaryCard}
           isLoading={paymentsResponse.isLoading}
         />
         <SummaryCard
           type="check-in"
-          shops={visitResponse?.data?.length}
+          shops={visitResponse?.data ? visitResponse?.data?.length : 0}
           cardStyle={styles.secondSummaryCard}
           isLoading={visitResponse.isLoading}
         />

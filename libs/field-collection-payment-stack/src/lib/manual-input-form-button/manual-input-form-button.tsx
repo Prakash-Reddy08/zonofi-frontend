@@ -21,6 +21,7 @@ import {
   getUnpaidInvoiceItemArray,
   store,
   updateOfflinePaymentDetails,
+  updatePaymentRequestId,
   useRecordPaymentMutation,
 } from '@zonofi/store';
 import moment from 'moment';
@@ -49,6 +50,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
           paymentId: response?.data?.paymentRefCode,
         })
       );
+      dispatch(updatePaymentRequestId(response?.data?.id));
       navigate();
     }
   }, [response]);

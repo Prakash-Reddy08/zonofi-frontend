@@ -221,6 +221,8 @@ export interface AggregatedInvoiceDetailsResponse {
   total: number;
   invoiceCount: number;
   customerCount: number;
+  unpaidCustomerCount: number;
+  unpaidInvoiceCount: number;
   statusCode: number;
   responseStatus: string;
 }
@@ -249,6 +251,7 @@ export interface CustomerGroupParams {
   customerGroupId: string;
   includeLastPayment: boolean;
   includeDueInvoice: boolean;
+  searchKey?: string;
 }
 
 export interface CustomerGroupResponse {

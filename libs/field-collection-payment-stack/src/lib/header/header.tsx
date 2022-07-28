@@ -1,6 +1,7 @@
 import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { shareFile, Strings } from '@zonofi/helpers';
+import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
+import { getPaymentRequestId } from '@zonofi/store';
 import _ from 'lodash';
 import React from 'react';
 
@@ -37,6 +38,7 @@ export const Header: React.FC<HeaderProps> = ({
   iconType,
   onPress,
 }) => {
+  const paymentId = useAppSelector(getPaymentRequestId);
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -63,7 +65,7 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </View>
       {isIcon && (
-        <TouchableOpacity style={styles.iconContainer} onPress={() => {shareFile('',`invoiceservice/payments/download-receipt?paymentId=${'paymentId'}`)}}>
+        <TouchableOpacity style={styles.iconContainer} onPress={() => {shareFile(paymentId,`invoiceservice/payments/download-receipt?paymentId=${paymentId}`)}}>
           <Icon
             name={iconName ? iconName : 'share'}
             type={iconType ? iconType : 'entypo'}

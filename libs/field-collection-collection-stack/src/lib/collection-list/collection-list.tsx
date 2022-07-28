@@ -2,13 +2,16 @@ import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings, useAppSelector } from '@zonofi/helpers';
 import {
+  CustomerGroupResponse,
+  CustomersEntity,
+  getFilterText,
   getSelectedCustomerGroup,
   getTeamMember,
   selectCustomerInfo,
   store,
   useLazyGetCustomerGroupByIdQuery,
 } from '@zonofi/store';
-import _ from 'lodash';
+import _, { filter } from 'lodash';
 import React from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 import { useDispatch } from 'react-redux';
@@ -20,35 +23,51 @@ export interface CollectionListProps {
 
 export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   const [fetch, response] = useLazyGetCustomerGroupByIdQuery();
+  const [fetchFilteredCustomers, filteredCustomersResponse] =
+    useLazyGetCustomerGroupByIdQuery();
   const customerGroup = useAppSelector((state) =>
     getSelectedCustomerGroup(state)
   );
+
   const teamMember = getTeamMember(store.getState());
   const dispatch = useDispatch();
+  const filterText = useAppSelector(getFilterText);
 
   React.useEffect(() => {
     if (customerGroup && teamMember) {
-      if (
-        customerGroup.customerGroupId &&
-        teamMember.teamInviteId &&
-        teamMember.senderWorkspace.id
-      ) {
-        fetch({
-          customerGroupId: customerGroup.customerGroupId,
-          teamMemberId: teamMember.teamInviteId,
-          sellerWorkspaceId: teamMember.senderWorkspace.id,
-          includeDueInvoice: true,
-          includeLastPayment: true,
-        });
-      }
+      fetch({
+        customerGroupId: customerGroup.customerGroupId,
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember.senderWorkspace.id,
+        includeDueInvoice: true,
+        includeLastPayment: true,
+      });
     }
+   
   }, [customerGroup, teamMember]);
+
+  React.useEffect(() => {
+    if (Boolean(filterText) && teamMember && filterText?.length > 2) {
+      fetchFilteredCustomers({
+        customerGroupId: customerGroup.customerGroupId,
+        teamMemberId: teamMember.teamInviteId,
+        sellerWorkspaceId: teamMember.senderWorkspace.id,
+        includeDueInvoice: true,
+        includeLastPayment: true,
+        searchKey: filterText,
+      });
+    }
+  }, [filterText]);
 
   return response.isFetching ? (
     <LoadingSpinner size={'large'} />
   ) : !_.isEmpty(response.data?.customers) ? (
     <FlatList
-      data={response.data?.customers}
+      data={
+        filterText?.length > 2
+          ? filteredCustomersResponse?.data?.customers
+          : response?.data?.customers
+      }
       keyExtractor={(item) => `key-${item.phone}`}
       renderItem={({ item }) =>
         item.outStandingBalance !== 0 ? (
