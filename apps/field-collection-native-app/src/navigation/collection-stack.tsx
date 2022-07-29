@@ -18,6 +18,7 @@ const Stack = createNativeStackNavigator<CollectionStackParamList>();
 type CollectionStackProps = {};
 
 export const CollectionStack: React.FC<CollectionStackProps> = () => {
+  const customerDetails = useAppSelector(getSelectedCustomerInfo);
   return (
     <Stack.Navigator>
       <Stack.Screen
@@ -25,7 +26,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         component={InvoiceDetailsScreen}
         options={{
           header: ({ navigation }) => {
-            const customerDetails = useAppSelector(getSelectedCustomerInfo);
+            
             return (
               <Header
                 header={customerDetails?.companyName}

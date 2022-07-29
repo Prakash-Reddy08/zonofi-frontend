@@ -27,18 +27,15 @@ import moment from 'moment';
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
-  const teamMember = useAppSelector((state) => getTeamMember(state));
-  const customerGroup = useAppSelector((state) =>
-    getSelectedCustomerGroup(state)
-  );
+  const teamMember = useAppSelector(getTeamMember);
+  const customerGroup = useAppSelector(getSelectedCustomerGroup);
   const [getInvoiceDetails, response] = useAggregatedInvoiceDetailsMutation();
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
 
   const [fetchVisits, visitResponse] = useGetVisitsMutation();
-  const [fetchPayments, paymentsResponse] =
-    useGetPaymentsByTeamMemberMutation();
+  const [fetchPayments, paymentsResponse] = useGetPaymentsByTeamMemberMutation();
   const navigate = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
@@ -63,7 +60,7 @@ export const HomeScreen: React.FC<
   }, [teamMember, selectedDate]);
 
   React.useEffect(() => {
-    if (teamMember.teamInviteId) {
+    if (teamMember?.teamInviteId) {
       getInvoiceDetails({
         teamMemberId: teamMember.teamInviteId,
         workspaceId: teamMember.senderWorkspace.id,
@@ -86,7 +83,7 @@ export const HomeScreen: React.FC<
         <GeneralInfoGradientCard
           customers={
             response.data?.unpaidCustomerCount
-              ? response.data.unpaidCustomerCount
+              ? response.data?.unpaidCustomerCount
               : 0
           }
           invoices={

@@ -14,7 +14,7 @@ import {
   valueRequired,
 } from '@zonofi/helpers';
 import { updateFormValid, updateManualPaymentForm } from '@zonofi/store';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
@@ -28,7 +28,15 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
   index,
   totalAmount,
 }) => {
+
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    // Just to Reset Values on load
+    dispatch(updateFormValid(false));
+    dispatch(updateManualPaymentForm([]))
+  },[])
+
   const InputFormValues: Inputs[] = [
     {
       key: RecordPaymentInputFormKeys.CHQNUMBER,

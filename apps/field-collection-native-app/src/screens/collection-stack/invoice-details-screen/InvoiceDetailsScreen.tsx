@@ -68,7 +68,7 @@ export const InvoiceDetailsScreen: React.FC<
                   )
                   .replace(
                     'Z',
-                    customerInfo?.dueInvoice?.referenceInvoiceNumber
+                    customerInfo?.lastPayment?.docNumber
                   )}
               </Text>
             </View>

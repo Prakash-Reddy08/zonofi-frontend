@@ -6,22 +6,43 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { fontConfig, SVGS } from '@zonofi/design-system';
-import { FIELD_COLLECTION_ROUTES, Strings, useAppSelector } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import {
   Button,
   colors,
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import Icon from 'react-native-easy-icon';
-import { getSelectedCustomerInfo, getUnpaidInvoiceItemArray, store } from '@zonofi/store';
+import {
+  getSelectedCustomerInfo,
+  getTeamMember,
+  getUnpaidInvoiceItemArray,
+  store,
+  useGetVisitsMutation,
+} from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
 
 export const CheckinSuccessScreen: React.FC<
   PaymentStackNavProps<'CheckInSuccessScreen'>
 > = ({ route, navigation }) => {
-
   const customer = useAppSelector(getSelectedCustomerInfo);
+  const [fetchVisits, visitResponse] = useGetVisitsMutation();
+  const teamMember = useAppSelector(getTeamMember);
+
+  React.useEffect(() => {
+    if (teamMember?.teamInviteId) {
+      fetchVisits({
+        userId: teamMember.teamInviteId,
+        startDate: `${moment().format('YYYY-MM-DD')} 00:00:00`,
+        endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
+      });
+    }
+  }, [teamMember]);
 
   return (
     <GradientView>
@@ -31,7 +52,12 @@ export const CheckinSuccessScreen: React.FC<
         </View>
         <View>
           <Text style={styles.checkInTextStyles}>{Strings.CHECKED_IN}</Text>
-          <Text style={styles.dateTextStyles}>{moment().utc().format('MMMM DD, YYYY [At] hh:mm A')}</Text>
+          <Text style={styles.dateTextStyles}>
+            {visitResponse?.data &&
+              moment(_.first(visitResponse?.data)?.updatedDate).format(
+                'MMMM DD, YYYY [At] hh:mm A'
+              )}
+          </Text>
           {/* <Text style={styles.dateTextStyles}>{moment().utc().format('MMMM ddd, YYYY [at] hh:mm A')}</Text> */}
           <Text style={styles.completedTextStyles}>
             {Strings.COMPLETED_CHECKIN}
@@ -88,9 +114,12 @@ export const CheckinSuccessScreen: React.FC<
           text={Strings.DONE}
           variant="gradient"
           onPress={() => {
-            navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK, {
-              screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
-            })
+            navigation.navigate(
+              FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
+              {
+                screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
+              }
+            );
           }}
         />
       </View>
