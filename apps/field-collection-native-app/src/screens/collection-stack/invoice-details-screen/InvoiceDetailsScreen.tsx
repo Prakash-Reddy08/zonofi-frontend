@@ -53,7 +53,7 @@ export const InvoiceDetailsScreen: React.FC<
       >
         <InvoiceInfoIconCardGroup />
         {customerInfo?.lastPayment?.paymentDate &&
-          customerInfo.lastPayment.amountPaid && (
+          customerInfo.lastPayment.amountPaid && customerInfo?.lastPaidInvoice &&(
             <View style={styles.pastInvoiceContainer}>
               <Text style={styles.lastPaidInvoice}>
                 {Strings.LAST_PAID_INVOICE.replace(
@@ -68,7 +68,7 @@ export const InvoiceDetailsScreen: React.FC<
                   )
                   .replace(
                     'Z',
-                    customerInfo?.lastPayment?.docNumber
+                    customerInfo?.lastPaidInvoice?.docNumber
                   )}
               </Text>
             </View>

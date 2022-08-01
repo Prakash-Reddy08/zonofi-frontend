@@ -54,7 +54,7 @@ export const CheckinSuccessScreen: React.FC<
           <Text style={styles.checkInTextStyles}>{Strings.CHECKED_IN}</Text>
           <Text style={styles.dateTextStyles}>
             {visitResponse?.data &&
-              moment(_.first(visitResponse?.data)?.updatedDate).format(
+              moment(_.first(visitResponse?.data)?.visitedDateTime).format(
                 'MMMM DD, YYYY [At] hh:mm A'
               )}
           </Text>
