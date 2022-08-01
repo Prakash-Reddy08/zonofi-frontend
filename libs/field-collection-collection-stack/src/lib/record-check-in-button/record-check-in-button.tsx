@@ -42,10 +42,10 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
     ) {
       dispatch(
         showToast({
-          message: response?.error?.data?.message,
+          message: response?.error?.data?.subCode,
           type: ErrorVariants?.WARNING,
           canDisplay: true,
-          responseStatus: response?.error?.data?.subCode,
+          responseStatus: response?.error?.data?.message,
         })
       );
     }

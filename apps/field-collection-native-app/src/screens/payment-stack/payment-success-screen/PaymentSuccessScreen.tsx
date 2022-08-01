@@ -6,15 +6,19 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { currencyFormat, Strings, useAppSelector } from '@zonofi/helpers';
+import {
+  currencyFormat,
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import {
   Button,
   colors,
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
-import moment from 'moment';
-import { getAmountPaid, getUnpaidInvoiceItemArray, store } from '@zonofi/store';
+import { getAmountPaid } from '@zonofi/store';
 import _ from 'lodash';
 import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 
@@ -43,15 +47,21 @@ export const PaymentSuccessScreen: React.FC<
         <TransactionDetailsCard paymentRequestId={id} />
       </ScrollView>
       <View style={styles.buttonContainer}>
-          <Button
-            disabled= {true}
-            text={Strings.GO_TO_HOME}
-            onPress={() => {}}
-            variant={'gradient'}
-          />
-          <View style={styles.H1} />
-          <RecordCheckInButton navigation={navigation} />
-        </View>
+        <Button
+          text={Strings.GO_TO_HOME}
+          onPress={() => {
+            //@ts-ignore
+            navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
+              {
+                screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
+              }
+            );
+          }}
+          variant={'gradient'}
+        />
+        <View style={styles.H1} />
+        <RecordCheckInButton navigation={navigation} />
+      </View>
     </GradientView>
   );
 };
