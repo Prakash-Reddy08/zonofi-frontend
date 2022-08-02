@@ -80,11 +80,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN}
         component={PaymentSuccessScreen}
-        options={{
-          header: ({ navigation }) => (
-            <Header navigation={navigation} isHeader={false} isIcon={true} />
-          ),
-        }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name={FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN}

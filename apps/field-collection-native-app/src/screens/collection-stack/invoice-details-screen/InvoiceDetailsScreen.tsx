@@ -18,7 +18,6 @@ import {
   useAppSelector,
 } from '@zonofi/helpers';
 import {
-  RecordCheckInButton,
   UnpaidInvoiceCardList,
 } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
@@ -86,7 +85,6 @@ export const InvoiceDetailsScreen: React.FC<
           onPress={navigateToPaymentInputScreen}
           outerStyle={{ marginVertical: hp(2) }}
         />
-        {/* <RecordCheckInButton navigation={navigation} /> */}
       </View>
     </GradientView>
   );

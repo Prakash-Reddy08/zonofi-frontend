@@ -1,20 +1,22 @@
 import { BottomNavigationStackNavProps } from '../../../navigation';
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '@zonofi/field-collection-design-system';
+import { colors, Button } from '@zonofi/field-collection-design-system';
 import { fontConfig } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { RouteList } from '@zonofi/field-collection-collection-stack';
-import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
+import { getSelectedCustomerGroup } from '@zonofi/store';
+import _ from 'lodash';
 
 export const RoutesScreen: React.FC<
   BottomNavigationStackNavProps<'RoutesScreen'>
 > = ({ navigation, route }) => {
-
+  const selectedGroup = useAppSelector(getSelectedCustomerGroup);
   const navigateToCollectionScreen = () => {
     setTimeout(() => {
       if (route.params?.screen && route.params?.screen === 'home') {
@@ -36,7 +38,18 @@ export const RoutesScreen: React.FC<
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList onPress={navigateToCollectionScreen} />
+      <ScrollView>
+        <RouteList />
+      </ScrollView>
+      <View style={styles.buttonGroup}>
+        <Button
+          text={'Continue'}
+          variant={selectedGroup?.customerGroupId ? 'gradient' : 'plain'}
+          disabled={_.isEmpty(selectedGroup?.customerGroupId)}
+          onPress={navigateToCollectionScreen}
+          outerStyle={{ marginVertical: hp(2) }}
+        />
+      </View>
     </LinearGradient>
   );
 };
@@ -48,5 +61,11 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 14,
     marginVertical: hp(2),
+  },
+  buttonGroup: {
+    backgroundColor: colors.darkTintedGrey.color,
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(5),
+    justifyContent: 'space-between',
   },
 });

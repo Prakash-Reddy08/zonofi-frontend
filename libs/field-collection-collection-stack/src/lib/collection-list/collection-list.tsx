@@ -2,8 +2,6 @@ import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings, useAppSelector } from '@zonofi/helpers';
 import {
-  CustomerGroupResponse,
-  CustomersEntity,
   getFilterText,
   getSelectedCustomerGroup,
   getTeamMember,
@@ -11,11 +9,12 @@ import {
   store,
   useLazyGetCustomerGroupByIdQuery,
 } from '@zonofi/store';
-import _, { filter } from 'lodash';
-import React from 'react';
+import _ from 'lodash';
+import React, { useState } from 'react';
 import { FlatList, StyleSheet, Text } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { ItemCollectionList } from '../item-collection-list/item-collection-list';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export interface CollectionListProps {
   onPress: () => void;
@@ -25,13 +24,12 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   const [fetch, response] = useLazyGetCustomerGroupByIdQuery();
   const [fetchFilteredCustomers, filteredCustomersResponse] =
     useLazyGetCustomerGroupByIdQuery();
-  const customerGroup = useAppSelector((state) =>
-    getSelectedCustomerGroup(state)
-  );
+  const customerGroup = useAppSelector(getSelectedCustomerGroup);
 
   const teamMember = getTeamMember(store.getState());
   const dispatch = useDispatch();
   const filterText = useAppSelector(getFilterText);
+  const [showHeaderText, setShowHeadertext] = useState(false);
 
   React.useEffect(() => {
     if (customerGroup && teamMember) {
@@ -43,7 +41,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
         includeLastPayment: true,
       });
     }
-   
   }, [customerGroup, teamMember]);
 
   React.useEffect(() => {
@@ -59,18 +56,39 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
     }
   }, [filterText]);
 
+  const canViewList = () => {
+    if (filterText?.length > 2) {
+      return !_.isEmpty(
+        filteredCustomersResponse?.data?.customers?.filter(
+          (x) => x.outStandingBalance != 0
+        )
+      );
+    } else
+      return !_.isEmpty(
+        response.data?.customers?.filter((x) => x.outStandingBalance != 0)
+      );
+  };
+
   return response.isFetching ? (
     <LoadingSpinner size={'large'} />
-  ) : !_.isEmpty(response.data?.customers) ? (
-    <FlatList
-      data={
-        filterText?.length > 2
-          ? filteredCustomersResponse?.data?.customers
-          : response?.data?.customers
-      }
-      keyExtractor={(item) => `key-${item.phone}`}
-      renderItem={({ item }) =>
-        item.outStandingBalance !== 0 ? (
+  ) : canViewList() ? (
+    <>
+      <Text style={styles.addressText}>
+        {Strings.LIST_OF_CUSTOMERS.replace(
+          'X',
+          customerGroup.customerGroupName
+        )}
+      </Text>
+      <FlatList
+        data={
+          filterText?.length > 2
+            ? filteredCustomersResponse?.data?.customers?.filter(
+                (x) => x.outStandingBalance != 0
+              )
+            : response.data?.customers?.filter((x) => x.outStandingBalance != 0)
+        }
+        keyExtractor={(item) => `key-${item.phone}`}
+        renderItem={({ item }) => (
           <ItemCollectionList
             amount={item.outStandingBalance}
             dueDate={item.dueInvoice?.dueDate}
@@ -81,11 +99,11 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
               onPress();
             }}
           />
-        ) : null
-      }
-    />
+        )}
+      />
+    </>
   ) : (
-    <Text style={styles.text}>{Strings.NO_ROUTES}</Text>
+    <Text style={styles.text}>{Strings.NO_CUSTOMERS}</Text>
   );
 };
 
@@ -94,5 +112,11 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdBold,
     fontSize: 24,
     color: colors.white.color,
+  },
+  addressText: {
+    ...fontConfig.default.circularStdRegular,
+    color: colors.white.color,
+    fontSize: 14,
+    marginVertical: hp(2),
   },
 });

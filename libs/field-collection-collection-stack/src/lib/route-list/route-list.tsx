@@ -22,14 +22,11 @@ import {
 
 /* eslint-disable-next-line */
 export interface RouteListProps {
-  onPress: () => void;
   isBottomSheet?: boolean;
 }
 
-export const RouteList: React.FC<RouteListProps> = ({ onPress }) => {
-  const selectedGroup = useAppSelector((state) =>
-    getSelectedCustomerGroup(state)
-  );
+export const RouteList: React.FC<RouteListProps> = ({ }) => {
+  const selectedGroup = useAppSelector(getSelectedCustomerGroup);
   const teamMember = useAppSelector((state) => getTeamMember(state));
   const filterText = useAppSelector(getFilterText);
   const [list, setList] = React.useState<{
@@ -95,13 +92,19 @@ export const RouteList: React.FC<RouteListProps> = ({ onPress }) => {
         <ItemRouteList
           key={item.customerGroupId}
           onPress={() => {
-            dispatch(selectCustomerGroup(item));
-            onPress();
+            selectedGroup?.customerGroupId !== item.customerGroupId
+              ? dispatch(selectCustomerGroup(item))
+              : dispatch(
+                  selectCustomerGroup({
+                    customerGroupId: '',
+                    customerGroupName: '',
+                  })
+                );
           }}
           isLoading={response.isFetching}
           id={item.customerGroupId}
           address={_.startCase(_.camelCase(item.customerGroupName))}
-          selectedId={selectedGroup ? selectedGroup.customerGroupId : ''}
+          selectedId={selectedGroup?.customerGroupId}
         />
       )}
     />
