@@ -35,7 +35,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
   navigate,
 }) => {
   const isValid = useAppSelector(getManualFormValid);
-  const formValues = getManualPaymentForm(store.getState());
+  const formValues = useAppSelector(getManualPaymentForm);
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
   const selectedTab = useAppSelector(getManualFormSelectedTab);
   const teamMember = getTeamMember(store.getState());
@@ -71,17 +71,17 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
         amountPaid: totalAmount,
         currencyCode: 'INR',
         instrumentNumber:
-          getMode() && _.isEmpty(formValues)
+          getMode() && !_.isEmpty(formValues)
             ? getValueFromKey(RecordPaymentInputFormKeys.CHQNUMBER, formValues)
                 ?.value
             : '',
         instrumentDate:
-          getMode() && _.isEmpty(formValues)
+          getMode() && !_.isEmpty(formValues)
             ? getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
                 ?.value
             : '',
         bankName:
-          getMode() && _.isEmpty(formValues)
+          getMode() && !_.isEmpty(formValues)
             ? getValueFromKey(
                 RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
                 formValues
