@@ -15,7 +15,11 @@ const requestPermission = async () => {
   }
 };
 
-export const shareFile = (fileName: string, link: string) => {
+export const shareFile = (
+  fileName: string,
+  link: string,
+  setLoading: (state: boolean) => void
+) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   const accessToken = getFCToken(store.getState());
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
@@ -40,6 +44,7 @@ export const shareFile = (fileName: string, link: string) => {
     .then(async (res) => {
       const base64 = await res.base64();
       const base64Data = `data:application/pdf;base64,` + base64;
+      setLoading(false);
       Share.open({ url: base64Data });
     });
 };

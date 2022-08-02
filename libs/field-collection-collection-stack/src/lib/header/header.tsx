@@ -3,7 +3,6 @@ import { colors } from '@zonofi/field-collection-design-system';
 import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -11,8 +10,10 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getSelectedCustomerInfo, getTeamMember, store } from '@zonofi/store';
+import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
 import moment from 'moment';
+import { ActivityIndicator } from 'react-native-paper';
+
 /* eslint-disable-next-line */
 export interface HeaderProps {
   header?: string;
@@ -79,6 +80,17 @@ export const Header: React.FC<HeaderProps> = ({
     setFinancialYearDates(getCurrentFinancialYearDates());
   }, []);
 
+  const [loading, setLoading] = useState(false);
+
+  const onShare = () => {
+    setLoading(true);
+    shareFile(
+      `${customerInfo?.companyName?.trim()}_ledger`,
+      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
+      setLoading
+    );
+  };
+
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -135,19 +147,18 @@ export const Header: React.FC<HeaderProps> = ({
       {isIcon && (
         <TouchableOpacity
           style={styles.iconContainer}
-          onPress={() => {
-            shareFile(
-              `${customerInfo?.companyName?.trim()}_ledger`,
-              `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`
-            );
-          }}
+          onPress={() => onShare()}
         >
-          <Icon
-            name={iconName}
-            type={iconType}
-            color={colors.white.color}
-            size={18}
-          />
+          {loading ? (
+            <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
+          ) : (
+            <Icon
+              name={iconName}
+              type={iconType}
+              color={colors.white.color}
+              size={18}
+            />
+          )}
         </TouchableOpacity>
       )}
     </View>

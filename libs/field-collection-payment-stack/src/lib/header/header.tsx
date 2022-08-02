@@ -1,13 +1,17 @@
-import { BackButton, fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
+import {
+  BackButton,
+  fontConfig,
+  colors as DColors,
+} from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import { getPaymentRequestId } from '@zonofi/store';
 import _ from 'lodash';
-import React from 'react';
-
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
+import { ActivityIndicator } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -39,6 +43,17 @@ export const Header: React.FC<HeaderProps> = ({
   onPress,
 }) => {
   const paymentId = useAppSelector(getPaymentRequestId);
+  const [loading, setLoading] = useState(false);
+
+  const onShare = () => {
+    setLoading(true);
+    shareFile(
+      paymentId,
+      `invoiceservice/payments/download-receipt?paymentId=${paymentId}`,
+      setLoading
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -65,14 +80,23 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </View>
       {isIcon && (
-        <TouchableOpacity style={styles.iconContainer} onPress={() => {shareFile(paymentId,`invoiceservice/payments/download-receipt?paymentId=${paymentId}`)}}>
-          <Icon
-            name={iconName ? iconName : 'share'}
-            type={iconType ? iconType : 'entypo'}
-            color={colors.white.color}
-            size={20}
-          />
-          <Text style={styles.lightText}>{Strings.SHARE}</Text>
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => onShare()}
+        >
+          {loading ? (
+            <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
+          ) : (
+            <>
+              <Icon
+                name={iconName ? iconName : 'share'}
+                type={iconType ? iconType : 'entypo'}
+                color={colors.white.color}
+                size={20}
+              />
+              <Text style={styles.lightText}>{Strings.SHARE}</Text>
+            </>
+          )}
         </TouchableOpacity>
       )}
     </View>
@@ -115,6 +139,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 6,
     flexDirection: 'row',
+    minWidth: wp(20),
   },
   lightText: {
     ...fontConfig.default.circularStdRegular,
