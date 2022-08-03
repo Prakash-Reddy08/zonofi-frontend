@@ -118,17 +118,19 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
             />
           ))}
         <Divider style={styles.divider} />
-        <UserAccountDetails
-          source="to"
-          type="bank"
-          name={sellerData.sellerName ?? ''}
-          account={{
-            number: sellerData.bankAccountNumber ?? '',
-            micr: sellerData.bankMICR ?? '',
-            logo: SVGS.SbiLogo,
-          }}
-          loading={isSellerLoading}
-        />
+        {paymentBuyerDetails.paymentMode === PaymentMode.upi && (
+          <UserAccountDetails
+            source="to"
+            type="bank"
+            name={sellerData.sellerName ?? ''}
+            account={{
+              number: sellerData.bankAccountNumber ?? '',
+              micr: sellerData.bankMICR ?? '',
+              logo: SVGS.SbiLogo,
+            }}
+            loading={isSellerLoading}
+          />
+        )}
         <Divider style={styles.divider} />
         <View style={styles.row}>
           <View style={styles.image}>

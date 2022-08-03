@@ -7,9 +7,6 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery
 } from '@zonofi/store';
 
-import _ from 'lodash';
-import React from 'react';
-import { useDispatch } from 'react-redux';
 import { areNil } from '../assits/functions';
 import { PaymentMode } from '../types/enum';
 

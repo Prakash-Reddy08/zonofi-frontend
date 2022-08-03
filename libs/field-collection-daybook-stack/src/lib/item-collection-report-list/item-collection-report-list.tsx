@@ -10,7 +10,7 @@ import {
 } from 'react-native-responsive-screen';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ShimmerTextRefObject, Strings } from '@zonofi/helpers';
+import { PaymentMedium, ShimmerTextRefObject, Strings } from '@zonofi/helpers';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 
@@ -19,12 +19,12 @@ interface CollectionReportListItemProps {
   amount: number;
   invoiceNumber: string;
   date: string;
-  type: string;
+  mode: string;
 }
 
 export const ItemCollectionReportList: React.FC<
   CollectionReportListItemProps
-> = ({ amount, date, invoiceNumber, name, type }) => {
+> = ({ amount, date, invoiceNumber, name, mode }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
@@ -74,7 +74,7 @@ export const ItemCollectionReportList: React.FC<
           shimmerStyle={styles.width20}
         />
 
-        {type === 'online' ? (
+        {mode === PaymentMedium?.UPI ? (
           <ShimmerView
             ref={ref4}
             style={styles.paymentMethodContainer}
@@ -90,7 +90,7 @@ export const ItemCollectionReportList: React.FC<
             style={styles.paymentMethodContainer}
             shimmerStyle={styles.width15}
           >
-            <Text style={styles.regular12}>{Strings.CASH}</Text>
+            <Text style={styles.regular12}>{mode === PaymentMedium.CASH ?  Strings.CASH : Strings.CHEQUE }</Text>
           </ShimmerView>
         )}
       </View>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings, usePagination } from '@zonofi/helpers';
+import { getDefaultOnNull, Strings, usePagination } from '@zonofi/helpers';
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
@@ -25,10 +25,10 @@ interface PaymentListItem {
   invoiceNumber: string;
   invoiceDate: string;
   amount: number;
-  paymentType: string;
+  paymentMode: string;
 }
 export const CollectionReportList: React.FC<CollectionReportListProps> = ({
-  selectedDate
+  selectedDate,
 }) => {
   const [list, setList] = React.useState<PaymentListItem[]>([]);
   const teamMember = getTeamMember(store.getState());
@@ -62,7 +62,6 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
         return val.invoices;
       });
       const filteredArray: InvoicesEntity[] = [];
-
       invoices.forEach((element) => {
         if (!_.isNil(element)) {
           filteredArray.push(element);
@@ -70,12 +69,15 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
       });
       if (!_.isEmpty(filteredArray)) {
         const parsedList: PaymentListItem[] = filteredArray.map((val) => {
+          const payment = response?.data?.payments?.find((x) =>
+            x.invoices?.find((y) => y.docNumber === val.docNumber)
+          );
           return {
             retailerName: val.customerName,
-            amount: val.paidAmount,
-            invoiceDate: val.invoiceDate,
+            amount: val.amountCleared,
+            invoiceDate: getDefaultOnNull(payment?.paymentDate),
             invoiceNumber: val.referenceInvoiceNumber,
-            paymentType: 'cash',
+            paymentMode: getDefaultOnNull(payment?.paymentMode),
           };
         });
         setList([...list, ...parsedList]);
@@ -105,7 +107,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
           date={item.invoiceDate}
           invoiceNumber={item.invoiceNumber}
           name={item.retailerName}
-          type={item.paymentType}
+          mode={item.paymentMode}
         />
       )}
     />
