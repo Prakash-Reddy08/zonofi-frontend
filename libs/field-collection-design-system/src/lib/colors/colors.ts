@@ -67,4 +67,5 @@ export const colors = {
     color: '#34353E',
   },
   darkElectricBlue: { color: '#65697C' },
+  uclaBlue: { color: '#5B678F' },
 };

@@ -286,5 +286,6 @@
   "LOGOUT_HEADING": "log out ?",
   "ASK_LOGOUT": "Are sure you want to log out ?",
   "NO_CANCEL": "No, Cancel",
-  "YES_LOGOUT": "Yes, Log out"
+  "YES_LOGOUT": "Yes, Log out",
+  "APP_VERSION": "App Version"
 }
