@@ -24,6 +24,7 @@ import { StyleSheet } from 'react-native';
 import { Header } from '@zonofi/field-collection-home-stack';
 import { getSelectedCustomerGroup, getTeamMember, store } from '@zonofi/store';
 import { DayBookStack } from './daybook-stack';
+import { SettingsHeader } from '@zonofi/field-collection-settings-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -49,7 +50,7 @@ export const BottomNavigationStack: React.FC<
         name={FIELD_COLLECTION_ROUTES.HOME_SCREEN}
         component={HomeScreen}
         options={{
-          unmountOnBlur : true,
+          unmountOnBlur: true,
           tabBarLabel: Strings.HOME,
           header: ({ navigation }) => (
             <Header
@@ -58,9 +59,9 @@ export const BottomNavigationStack: React.FC<
               onPress={() => {
                 navigation.navigate(FIELD_COLLECTION_ROUTES.COLLECTIONSTACK, {
                   screen: FIELD_COLLECTION_ROUTES.ROUTES_SCREEN,
-                  params:{
-                    screen : 'home'
-                  }
+                  params: {
+                    screen: 'home',
+                  },
                 });
               }}
             />
@@ -80,7 +81,7 @@ export const BottomNavigationStack: React.FC<
           name={FIELD_COLLECTION_ROUTES.COLLECTION_SCREEN}
           component={CollectionScreen}
           options={{
-            unmountOnBlur : true,
+            unmountOnBlur: true,
             tabBarLabel: Strings.COLLECT,
             tabBarIcon: ({ focused }) => (
               <Icon
@@ -100,9 +101,9 @@ export const BottomNavigationStack: React.FC<
           name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
           component={RoutesScreen}
           options={{
-            unmountOnBlur : true,
+            unmountOnBlur: true,
             header: ({ navigation }) => {
-              return <RouteHeader navigation={navigation} />
+              return <RouteHeader navigation={navigation} />;
             },
             tabBarLabel: Strings.COLLECT,
             tabBarIcon: ({ focused }) => (
@@ -122,7 +123,7 @@ export const BottomNavigationStack: React.FC<
         options={{
           tabBarLabel: Strings.DAYBOOK,
           headerShown: false,
-          unmountOnBlur : true,
+          unmountOnBlur: true,
           tabBarIcon: ({ focused }) => (
             <Icon
               name="notebook"
@@ -146,6 +147,17 @@ export const BottomNavigationStack: React.FC<
               size={25}
             />
           ),
+          header: ({ navigation }) => {
+            return (
+              <SettingsHeader
+                navigation={navigation}
+                isIcon={true}
+                iconType={'entypo'}
+                iconName={'share'}
+                header={Strings.PROFILE}
+              />
+            );
+          },
         }}
       />
     </Tab.Navigator>

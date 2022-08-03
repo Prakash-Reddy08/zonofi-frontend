@@ -1,25 +1,18 @@
-import React from 'react'
-import { BottomNavigationStackNavProps } from '../../../navigation'
-import { TouchableOpacity, View, Text } from 'react-native'
-import { useDispatch } from 'react-redux'
-import { fieldCollectionLogOut, selectCustomerGroup } from '@zonofi/store'
+import React from 'react';
+import { BottomNavigationStackNavProps } from '../../../navigation';
+import { GradientView } from '@zonofi/field-collection-design-system';
+import {
+  LogoutCard,
+  ProfileInfoCard,
+} from '@zonofi/field-collection-settings-stack';
 
-export const SettingsScreen:React.FC<BottomNavigationStackNavProps<'SettingsScreen'>> = () => {
-  const dispatch = useDispatch();
+export const SettingsScreen: React.FC<
+  BottomNavigationStackNavProps<'SettingsScreen'>
+> = () => {
   return (
-    <View>
-       <TouchableOpacity onPress={() => {
-         dispatch(
-          selectCustomerGroup({
-            customerGroupId: '',
-            customerGroupName: '',
-          })
-        );
-         dispatch(fieldCollectionLogOut());
-       }}>
-          <Text>{'logOut'}</Text>
-          
-        </TouchableOpacity>
-    </View>
-  )
-}
+    <GradientView>
+      <ProfileInfoCard />
+      <LogoutCard />
+    </GradientView>
+  );
+};

@@ -36,6 +36,9 @@
       "@zonofi/field-collection-payment-stack": [
         "libs/field-collection-payment-stack/src/index.ts"
       ],
+      "@zonofi/field-collection-settings-stack": [
+        "libs/field-collection-settings-stack/src/index.ts"
+      ],
       "@zonofi/helpers": ["libs/helpers/src/index.ts"],
       "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],
       "@zonofi/onboarding-stack": ["libs/onboarding-stack/src/index.ts"],

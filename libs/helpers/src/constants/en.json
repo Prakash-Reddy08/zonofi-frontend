@@ -281,5 +281,9 @@
   "COMPLETED_CHECKIN": "You Have Completed The",
   "CHECK_IN": "Check-In",
   "TOTAL_PENDING_INVOICE": "Total Pending Invoice",
-  "VIEW_DETAILS": "View Details"
+  "VIEW_DETAILS": "View Details",
+  "LOGOUT_HEADING": "log out ?",
+  "ASK_LOGOUT": "Are sure you want to log out ?",
+  "NO_CANCEL": "No, Cancel",
+  "YES_LOGOUT": "Yes, Log out"
 }
