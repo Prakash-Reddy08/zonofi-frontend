@@ -29,6 +29,7 @@ export interface HeaderProps {
   changeOnPress?: () => void;
   onPress?: () => void;
   isIcon?: boolean;
+  backButton?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -41,6 +42,7 @@ export const Header: React.FC<HeaderProps> = ({
   iconName,
   iconType,
   onPress,
+  backButton =true,
 }) => {
   const paymentId = useAppSelector(getPaymentRequestId);
   const [loading, setLoading] = useState(false);
@@ -57,7 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        <BackButton marginRight={wp(2)} />
+        { backButton && <BackButton marginRight={wp(2)} />}
         {isHeader && (
           <View style={{ width: wp(70) }}>
             {!_.isUndefined(header) && (

@@ -19,14 +19,14 @@ export const usePaymentVerificationStatus = (
         getPayment(id);
         break;
       default:
-        // dispatch(
-        //   showToast({
-        //     canDisplay: true,
-        //     message: Strings.PAYMENT_FAILURE_MESSAGE,
-        //     responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-        //     type: ErrorVariants.DANGER
-        //   })
-        // );
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.PAYMENT_FAILURE_MESSAGE,
+            responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+            type: ErrorVariants.DANGER
+          })
+        );
         break;
     }
   };

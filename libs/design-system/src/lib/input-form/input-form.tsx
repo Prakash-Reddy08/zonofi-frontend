@@ -1,7 +1,7 @@
-import React, { Fragment, useState } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { FormValue, Inputs } from '@zonofi/helpers';
 import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
-
+import _ from 'lodash';
 interface InputFormProps {
   inputs: Inputs[];
   onValuesChanged(values: FormValue[]): void;
@@ -18,8 +18,7 @@ export const InputForm: React.FC<InputFormProps> = ({
         formValues.push({
           key: value.key,
           value: undefined,
-          //@ts-ignore
-          isValid: value.validationRules?.length > 0 ? false : true,
+          isValid: _.isEmpty(value.validationRules),
         });
       }
     });
@@ -28,7 +27,7 @@ export const InputForm: React.FC<InputFormProps> = ({
 
   const [values, setValues] = useState<FormValue[]>(defaultFormValues());
 
-  const updateValue = (isValid: boolean, value: any, key: string) => {
+  const updateValue = (isValid: boolean, value: any, key?: string) => {
     const formValues = values;
     if (key) {
       const index = formValues.findIndex((value1) => value1.key === key);
@@ -38,7 +37,6 @@ export const InputForm: React.FC<InputFormProps> = ({
       onValuesChanged(formValues);
     }
   };
-
   const InputComponents = inputs.map((value) => {
     return (
       <FloatingLabelInput
@@ -47,7 +45,6 @@ export const InputForm: React.FC<InputFormProps> = ({
         initialValue={value.initialValue ? value.initialValue : ''}
         outlineColor={value.outlineColor}
         onValidate={(isValid, result) => {
-          //@ts-ignore
           updateValue(isValid, result, value.key);
         }}
         validationRules={value.validationRules ? value.validationRules : []}

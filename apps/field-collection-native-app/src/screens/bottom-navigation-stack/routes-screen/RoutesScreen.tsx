@@ -38,14 +38,11 @@ export const RoutesScreen: React.FC<
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <ScrollView>
-        <RouteList />
-      </ScrollView>
+      <RouteList />
       <View style={styles.buttonGroup}>
         <Button
           text={'Continue'}
-          variant={selectedGroup?.customerGroupId ? 'gradient' : 'plain'}
-          disabled={_.isEmpty(selectedGroup?.customerGroupId)}
+          variant={'gradient'}
           onPress={navigateToCollectionScreen}
           outerStyle={{ marginVertical: hp(2) }}
         />

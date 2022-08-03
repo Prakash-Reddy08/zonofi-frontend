@@ -154,7 +154,7 @@ export const chequeNumberValidate: ValidationRule = (
   value: string,
   error = 'Please enter a valid cheque number'
 ): ValidationResult => {
-  const reg = /^[0-9]{9,18}$/;
+  const reg = /^[0-9]{6}$/;
   if (reg.test(value) === false) {
     return { success: false, error };
   } else {

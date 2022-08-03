@@ -89,7 +89,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
             />
           </View>
         </View>
-        <View style={styles.iconButtonRow}>
+        {/* <View style={styles.iconButtonRow}>
           <TouchableOpacity style={styles.iconButton}>
             <Icon type="feather" name="download" color="#FFFFFF" size={16} />
           </TouchableOpacity>
@@ -101,7 +101,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
               size={20}
             />
           </TouchableOpacity>
-        </View>
+        </View> */}
       </View>
       <Divider style={styles.divider} />
       <TouchableOpacity style={styles.flexRowCenter} onPress={onPress}>

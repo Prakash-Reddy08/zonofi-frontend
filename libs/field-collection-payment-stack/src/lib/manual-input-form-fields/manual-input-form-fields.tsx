@@ -14,6 +14,7 @@ import {
   valueRequired,
 } from '@zonofi/helpers';
 import { updateFormValid, updateManualPaymentForm } from '@zonofi/store';
+import { cloneDeep } from 'lodash';
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -28,14 +29,12 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
   index,
   totalAmount,
 }) => {
-
   const dispatch = useDispatch();
 
   useEffect(() => {
-    // Just to Reset Values on load
     dispatch(updateFormValid(false));
-    dispatch(updateManualPaymentForm([]))
-  },[])
+  }, [])
+  
 
   const InputFormValues: Inputs[] = [
     {
@@ -87,12 +86,11 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
         <InputForm
           inputs={InputFormValues}
           onValuesChanged={(values) => {
-            values.map((v) => v?.isValid).reduce((p, c) => p && c) &&
-              dispatch(updateManualPaymentForm(values));
+            dispatch(updateManualPaymentForm(cloneDeep(values)));
             dispatch(
               updateFormValid(
                 values.every((element) => {
-                  return element.isValid;
+                  return element?.isValid;
                 })
               )
             );
