@@ -15,7 +15,7 @@ import {
 } from '@zonofi/helpers';
 import { updateFormValid, updateManualPaymentForm } from '@zonofi/store';
 import { cloneDeep } from 'lodash';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
@@ -30,12 +30,6 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
   totalAmount,
 }) => {
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    dispatch(updateFormValid(false));
-  }, [])
-  
-
   const InputFormValues: Inputs[] = [
     {
       key: RecordPaymentInputFormKeys.CHQNUMBER,

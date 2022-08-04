@@ -51,7 +51,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
         pageSize: 5,
       });
     }
-  }, [pageNo]);
+  }, [pageNo,selectedDate]);
 
   React.useEffect(() => {
     paginate(response, response.data?.payments, parseData);

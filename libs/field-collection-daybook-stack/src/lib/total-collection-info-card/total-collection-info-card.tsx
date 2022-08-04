@@ -54,7 +54,7 @@ export const TotalCollectionInfoCard: React.FC<
         endDate: `${selectedDate} 23:59:59`,
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <GradientBorderCard
