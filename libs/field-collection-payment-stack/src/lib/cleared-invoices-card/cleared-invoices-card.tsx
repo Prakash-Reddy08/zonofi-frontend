@@ -8,7 +8,7 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Divider } from 'react-native-paper';
-import { getUnpaidInvoiceItemArray } from '@zonofi/store';
+import { getAmountPaid, getUnpaidInvoiceItemArray } from '@zonofi/store';
 import _ from 'lodash';
 import { FlatList } from 'react-native-gesture-handler';
 
@@ -22,10 +22,7 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
   containerStyle,
 }) => {
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
-
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
   return (
     <View style={[styles.container, containerStyle]}>
       <View style={styles.center}>
@@ -58,7 +55,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(5),
     paddingVertical: hp(2),
     borderRadius: 10,
-    flex: 1,
     marginBottom: wp(2),
   },
   boldText28: {

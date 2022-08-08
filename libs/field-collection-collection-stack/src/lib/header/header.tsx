@@ -1,9 +1,8 @@
 import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import _ from 'lodash';
-import React from 'react';
-
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -11,6 +10,9 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
+import moment from 'moment';
+import { ActivityIndicator } from 'react-native-paper';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -38,6 +40,57 @@ export const Header: React.FC<HeaderProps> = ({
   subHeader,
   changeOnPress,
 }) => {
+  const teamMember = useAppSelector(getTeamMember);
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
+  const [financialYearDates, setFinancialYearDates] = useState({
+    thisFiscalStart: '',
+    thisFiscalEnd: '',
+  });
+
+  const getCurrentFinancialYearDates = () => {
+    let thisFiscalStart: string, thisFiscalEnd: string;
+    if (moment().quarter() >= 2) {
+      thisFiscalStart = moment()
+        .month('April')
+        .startOf('month')
+        .format('YYYY-MM-DD');
+      thisFiscalEnd = moment()
+        .add(1, 'year')
+        .month('March')
+        .endOf('month')
+        .format('YYYY-MM-DD');
+    } else {
+      thisFiscalStart = moment()
+        .subtract(1, 'year')
+        .month('April')
+        .startOf('month')
+        .format('YYYY-MM-DD');
+      thisFiscalEnd = moment()
+        .month('March')
+        .endOf('month')
+        .format('YYYY-MM-DD');
+    }
+    return {
+      thisFiscalStart,
+      thisFiscalEnd,
+    };
+  };
+
+  useEffect(() => {
+    setFinancialYearDates(getCurrentFinancialYearDates());
+  }, []);
+
+  const [loading, setLoading] = useState(false);
+
+  const onShare = () => {
+    setLoading(true);
+    shareFile(
+      `${customerInfo?.companyName?.trim()}_ledger`,
+      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
+      setLoading
+    );
+  };
+
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -92,13 +145,20 @@ export const Header: React.FC<HeaderProps> = ({
         </View>
       </View>
       {isIcon && (
-        <TouchableOpacity style={styles.iconContainer} onPress={onPress}>
-          <Icon
-            name={iconName}
-            type={iconType}
-            color={colors.white.color}
-            size={18}
-          />
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => onShare()}
+        >
+          {loading ? (
+            <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
+          ) : (
+            <Icon
+              name={iconName}
+              type={iconType}
+              color={colors.white.color}
+              size={18}
+            />
+          )}
         </TouchableOpacity>
       )}
     </View>

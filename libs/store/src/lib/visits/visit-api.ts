@@ -3,29 +3,28 @@ import {
   VisitResponse,
   VisitRequestParams,
   RecordCheckInResponse,
-  RecordCheckInRequest
+  RecordCheckInRequest,
 } from './visit-model';
 
 export const visitApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getVisits: builder.query<VisitResponse[], VisitRequestParams>({
+    getVisits: builder.mutation<VisitResponse[], VisitRequestParams>({
       query: (VisitRequestParams) => ({
         url: `visit`,
         method: 'GET',
-        params: { VisitRequestParams }
-      }),
-      providesTags: ['Visits']
+        params: VisitRequestParams
+      })
     }),
     recordVisit: builder.mutation<RecordCheckInResponse, RecordCheckInRequest>({
       query: (RecordCheckInRequest) => ({
         url: `visit`,
         method: 'POST',
-        body: { RecordCheckInRequest }
+        body: RecordCheckInRequest,
       }),
-      invalidatesTags: ['Visits']
-    })
+      invalidatesTags: ['Visits'],
+    }),
   }),
-  overrideExisting: true
+  overrideExisting: true,
 });
 
-export const { useLazyGetVisitsQuery, useRecordVisitMutation } = visitApi;
+export const { useGetVisitsMutation, useRecordVisitMutation } = visitApi;

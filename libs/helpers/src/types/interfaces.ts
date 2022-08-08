@@ -77,5 +77,5 @@ export interface UnpaidItemInvoice {
   amount: number;
   invoiceNumber: string;
   date: string;
-  days: number;
+  days: string;
 }

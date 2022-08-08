@@ -1,4 +1,3 @@
-import { argv } from 'process';
 import { ListInvoices } from '.';
 import { zonoApi } from '../api';
 import {
@@ -88,7 +87,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       }
     }),
-    aggregatedInvoiceDetails: builder.query<
+    aggregatedInvoiceDetails: builder.mutation<
       AggregatedInvoiceDetailsResponse,
       AggregatedInvoiceDetailsRequestParams
     >({
@@ -154,7 +153,7 @@ export const {
   useGetPartyAccountBookDataByBuyerIdMutation,
   useGetInvoiceDetailsBySellerMutation,
   useWorkSpaceDetailsByIdMutation,
-  useLazyAggregatedInvoiceDetailsQuery,
+  useAggregatedInvoiceDetailsMutation,
   useLazyGetCustomerRoutesQuery,
   useGetCustomerRoutesQuery,
   useLazyGetCustomerGroupByIdQuery,

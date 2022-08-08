@@ -1,19 +1,27 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { areNil, Strings, useCreatePayment } from '@zonofi/helpers';
+import {
+  areNil,
+  getOverDueDays,
+  InvoiceDetailsCardType,
+  Strings,
+  useAppSelector,
+  useCreatePayment,
+} from '@zonofi/helpers';
 import {
   CustomersEntity,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
+
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -25,6 +33,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   customerInfo,
   navigate,
 }) => {
+
   const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
   const args = [
     customerInfo,
@@ -33,6 +42,7 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   ];
 
   const { onCollectPayment, isLoading } = useCreatePayment(navigate);
+  const [selectedItem, setSelectedItem] = useState('');
 
   React.useEffect(() => {
     if (!areNil(args)) {
@@ -45,43 +55,44 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   }, [customerInfo]);
 
   const onItemPress = (docNumber: string, invoiceAmount: number) => {
+    setSelectedItem(docNumber);
     onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
   };
-
-  const formatDueDays = (inputDate: string) => {
-    if (inputDate) {
-      const diff = moment().diff(moment(inputDate), 'days');
-      return diff;
-    }
-    return;
-  };
-
   return response.isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
     </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
     <View>
-      {response?.data?.invoices.slice(0, 2).map((value, index) => (
-        <InvoiceDetailsCard
-          key={value.id}
-          dueDays={formatDueDays(value.dueDate)}
-          invoiceAmount={_.subtract(
-            value.invoiceAmount,
-            value.paidAmount
-          ).toLocaleString()}
-          invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
-          invoiceNumber={value.referenceInvoiceNumber}
-          type={index === 0 ? 'now' : 'next'}
-          onPress={() => {
-            onItemPress(
-              value.referenceInvoiceNumber,
-              _.subtract(value.invoiceAmount, value.paidAmount)
-            );
-          }}
-          isLoading={isLoading}
-        />
-      ))}
+      {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map(
+        (value, index) => (
+          <InvoiceDetailsCard
+            key={value.id}
+            dueDays={getOverDueDays(value.dueDate)}
+            invoiceAmount={_.subtract(
+              value.invoiceAmount,
+              value.paidAmount
+            ).toLocaleString()}
+            invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
+            invoiceNumber={value.referenceInvoiceNumber}
+            type={
+              _.isEmpty(selectedItem) && index === 0
+                ? InvoiceDetailsCardType.NOW
+                : selectedItem === value.docNumber
+                ? InvoiceDetailsCardType.NOW
+                : InvoiceDetailsCardType.NEXT
+            }
+            toBePaidNow ={index === 0}
+            onPress={() => {
+              onItemPress(
+                value.referenceInvoiceNumber,
+                _.subtract(value.invoiceAmount, value.paidAmount)
+              );
+            }}
+            isLoading={isLoading}
+          />
+        )
+      )}
     </View>
   ) : (
     <View style={styles.view}>

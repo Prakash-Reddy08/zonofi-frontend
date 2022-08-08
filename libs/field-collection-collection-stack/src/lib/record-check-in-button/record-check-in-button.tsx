@@ -17,6 +17,7 @@ import {
 } from '@zonofi/store';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface RecordCheckInButtonProps {
@@ -30,12 +31,23 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
 
   const teamMember = getTeamMember(store.getState());
   const [post, response] = useRecordVisitMutation();
-
+  const dispatch = useDispatch();
   React.useEffect(() => {
     if (response.isSuccess) {
       navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
         screen: FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN,
       });
+    } else if (
+      response?.isError
+    ) {
+      dispatch(
+        showToast({
+          message: response?.error?.data?.subCode,
+          type: ErrorVariants?.WARNING,
+          canDisplay: true,
+          responseStatus: response?.error?.data?.message,
+        })
+      );
     }
   }, [response]);
 
@@ -73,6 +85,10 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
   };
 
   return (
-    <Button text={Strings.RECORD_CHECKIN} variant="plain" onPress={getLatLng} />
+    <Button
+      text={Strings.RECORD_CHECKIN}
+      variant="plain"
+      onPress={getLatLng}
+    />
   );
 };

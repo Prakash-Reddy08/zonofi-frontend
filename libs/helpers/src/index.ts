@@ -21,3 +21,4 @@ export * from './hooks/usePaymentVerificationStatus';
 export * from './hooks/useCreatePayment';
 export * from './hooks/useGetTransactionDetails';
 export * from './hooks/usePagination';
+export * from './utils/file-share-service';

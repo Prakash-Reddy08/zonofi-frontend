@@ -18,7 +18,6 @@ import {
   useAppSelector,
 } from '@zonofi/helpers';
 import {
-  RecordCheckInButton,
   UnpaidInvoiceCardList,
 } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
@@ -46,14 +45,14 @@ export const InvoiceDetailsScreen: React.FC<
   };
 
   return (
-    <GradientView>
+    <GradientView style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.scrollViewContainer}
         showsVerticalScrollIndicator={false}
       >
         <InvoiceInfoIconCardGroup />
         {customerInfo?.lastPayment?.paymentDate &&
-          customerInfo.lastPayment.amountPaid && (
+          customerInfo.lastPayment.amountPaid && customerInfo?.lastPaidInvoice &&(
             <View style={styles.pastInvoiceContainer}>
               <Text style={styles.lastPaidInvoice}>
                 {Strings.LAST_PAID_INVOICE.replace(
@@ -68,7 +67,7 @@ export const InvoiceDetailsScreen: React.FC<
                   )
                   .replace(
                     'Z',
-                    customerInfo?.dueInvoice?.referenceInvoiceNumber
+                    customerInfo?.lastPaidInvoice?.docNumber
                   )}
               </Text>
             </View>
@@ -78,43 +77,29 @@ export const InvoiceDetailsScreen: React.FC<
           customerInfo={customerInfo}
           navigate={navigateToPaymentScreen}
         />
-
-        <View style={styles.buttonGroup}>
-          <Button
-            text={Strings.COLLECT_PAYMENT}
-            variant="gradient"
-            onPress={navigateToPaymentInputScreen}
-            outerStyle={{ marginVertical: hp(2) }}
-          />
-          <RecordCheckInButton navigation={navigation} />
-        </View>
       </ScrollView>
+      <View style={styles.buttonGroup}>
+        <Button
+          text={Strings.COLLECT_PAYMENT}
+          variant="gradient"
+          onPress={navigateToPaymentInputScreen}
+          outerStyle={{ marginVertical: hp(2) }}
+        />
+      </View>
     </GradientView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, flexDirection: 'column', padding: wp(3) },
+  container: {
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    justifyContent: 'space-between',
+  },
   buttonGroup: {
-    flexDirection: 'column',
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    left: 0,
-  },
-  bottomSheetContainer: {
     backgroundColor: colors.darkTintedGrey.color,
-    flexDirection: 'column',
-    flex: 1,
-    justifyContent: 'space-evenly',
-    paddingHorizontal: wp(3),
-  },
-  bottomSheetBackground: {
-    backgroundColor: colors.darkTintedGrey.color,
-    borderRadius: 0,
-  },
-  infoCardContainer: {
-    flexDirection: 'row',
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(5),
     justifyContent: 'space-between',
   },
   lastPaidInvoice: {
@@ -122,17 +107,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.white.color,
     flexShrink: 1,
-  },
-  viewContainer: {
-    backgroundColor: colors.arsenic.color,
-    paddingHorizontal: wp(8),
-    paddingVertical: hp(1),
-    borderRadius: 6,
-  },
-  view: {
-    ...fontConfig.default.circularStdRegular,
-    fontSize: 14,
-    color: colors.white.color,
   },
   pastInvoiceContainer: {
     flexDirection: 'row',
@@ -143,8 +117,9 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     marginTop: hp(1.5),
   },
-  handleIndicator: { backgroundColor: colors.white.color },
-  scrollViewContainer: { height: hp(105) },
+  scrollViewContainer: {
+    marginHorizontal: wp(3),
+  },
   regular16: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 16,

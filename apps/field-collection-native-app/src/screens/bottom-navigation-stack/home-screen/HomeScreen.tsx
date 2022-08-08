@@ -8,7 +8,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import { PaymentMedium, useAppSelector } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
@@ -17,9 +17,9 @@ import {
   AggregatedInvoiceDetailsResponse,
   getSelectedCustomerGroup,
   getTeamMember,
-  useLazyAggregatedInvoiceDetailsQuery,
-  useLazyGetPaymentsByTeamMemberQuery,
-  useLazyGetVisitsQuery,
+  useAggregatedInvoiceDetailsMutation,
+  useGetPaymentsByTeamMemberMutation,
+  useGetVisitsMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -27,20 +27,23 @@ import moment from 'moment';
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
 > = ({ navigation }) => {
-  const teamMember = useAppSelector((state) => getTeamMember(state));
-  const customerGroup = useAppSelector((state) =>
-    getSelectedCustomerGroup(state)
-  );
-  const [getInvoiceDetails, response] = useLazyAggregatedInvoiceDetailsQuery();
+  const teamMember = useAppSelector(getTeamMember);
+  const customerGroup = useAppSelector(getSelectedCustomerGroup);
+  const [getInvoiceDetails, response] = useAggregatedInvoiceDetailsMutation();
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
-  const [fetchPayments, paymentsResponse] =
-    useLazyGetPaymentsByTeamMemberQuery();
 
+  const [fetchVisits, visitResponse] = useGetVisitsMutation();
+  const [fetchPayments, paymentsResponse] = useGetPaymentsByTeamMemberMutation();
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,
+    });
+  };
   React.useEffect(() => {
-    if (teamMember.teamInviteId) {
+    if (teamMember?.teamInviteId) {
       fetchVisits({
         userId: teamMember.teamInviteId,
         startDate: `${selectedDate} 00:00:00`,
@@ -48,7 +51,7 @@ export const HomeScreen: React.FC<
       });
 
       fetchPayments({
-        teamMemberId: teamMember.teamInviteId,
+        teamMemberId: teamMember?.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
         startDate: `${selectedDate} 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
@@ -57,7 +60,7 @@ export const HomeScreen: React.FC<
   }, [teamMember, selectedDate]);
 
   React.useEffect(() => {
-    if (teamMember.teamInviteId) {
+    if (teamMember?.teamInviteId) {
       getInvoiceDetails({
         teamMemberId: teamMember.teamInviteId,
         workspaceId: teamMember.senderWorkspace.id,
@@ -67,25 +70,6 @@ export const HomeScreen: React.FC<
       });
     }
   }, [teamMember, customerGroup]);
-
-  const AccordionListData = [
-    {
-      type: PaymentMedium.CASH,
-      amount: 6500,
-    },
-    {
-      type: PaymentMedium.CHEQUE,
-      amount: 5900,
-    },
-  ];
-
-  const checkUndefined = (data: AggregatedInvoiceDetailsResponse) => {
-    if (!_.isUndefined(data)) {
-      return true;
-    } else {
-      return false;
-    }
-  };
 
   return (
     <LinearGradient
@@ -97,11 +81,20 @@ export const HomeScreen: React.FC<
     >
       <ScrollView showsVerticalScrollIndicator={false}>
         <GeneralInfoGradientCard
-          customers={response.data ? response.data.customerCount : 0}
-          invoices={response.data ? response?.data?.invoiceCount : 0}
+          customers={
+            response.data?.unpaidCustomerCount
+              ? response.data?.unpaidCustomerCount
+              : 0
+          }
+          invoices={
+            response.data?.unpaidInvoiceCount
+              ? response?.data?.unpaidInvoiceCount
+              : 0
+          }
           outstandingAmount={response.data ? response?.data?.unpaid : 0}
-          isLoading={response.isFetching}
+          isLoading={response.isLoading}
           sellerName={teamMember.senderWorkspace.spaceName}
+          navigate={navigate}
         />
         <CalendarCard
           getCurrentDate={(date) => {
@@ -109,18 +102,22 @@ export const HomeScreen: React.FC<
           }}
         />
         <SummaryCard
-          list={AccordionListData}
+          list={paymentsResponse?.data?.payments?.map((x) => ({
+            type: x.paymentMode,
+            amount: x.amount,
+          }))}
           type="cash"
-          amount={paymentsResponse?.data?.totalAmount}
+          amount={
+            paymentsResponse?.data ? paymentsResponse?.data?.totalAmount : 0
+          }
           cardStyle={styles.firstSummaryCard}
-          isLoading={visitResponse.isFetching}
+          isLoading={paymentsResponse.isLoading}
         />
         <SummaryCard
-          list={AccordionListData}
           type="check-in"
-          shops={visitResponse?.data?.length}
+          shops={visitResponse?.data ? visitResponse?.data?.length : 0}
           cardStyle={styles.secondSummaryCard}
-          isLoading={visitResponse.isFetching}
+          isLoading={visitResponse.isLoading}
         />
       </ScrollView>
     </LinearGradient>

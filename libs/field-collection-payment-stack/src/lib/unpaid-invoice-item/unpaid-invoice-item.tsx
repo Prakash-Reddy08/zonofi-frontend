@@ -24,7 +24,7 @@ export interface UnpaidInvoiceItemProps {
   id: string;
   date: string;
   amount: number;
-  days: number;
+  days: string;
   invoiceNumber: string;
   enteredAmount: number;
   selectedIds: string[];
@@ -65,11 +65,11 @@ const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
       onPress={onPress}
       style={[
         styles.container,
-        {
-          opacity: amount > enteredAmount ? 0.5 : 1,
-        },
+        // {
+        //   opacity: amount > enteredAmount ? 0.5 : 1,
+        // },
       ]}
-      disabled={disabled ? disabled : amount > enteredAmount}
+      //disabled={disabled ? disabled : amount > enteredAmount}
     >
       <View style={styles.rowCenterAlign}>
         <ShimmerView
@@ -119,7 +119,7 @@ const UnpaidInvoiceItem: React.FC<UnpaidInvoiceItemProps> = ({
           ref={ref4}
           shimmerStyle={styles.shimmer20}
           textStyle={styles.lightText}
-          text={Strings.DUE_DAYS.replace('X', days.toString())}
+          text={days}
         />
       </View>
     </TouchableOpacity>

@@ -16,7 +16,7 @@ export enum InvoiceStatus {
   due = 'due',
   unpaid = 'unpaid',
   paid = 'paid',
-  new = 'new'
+  new = 'new',
 }
 
 export enum InvoiceStatusCode {
@@ -25,7 +25,7 @@ export enum InvoiceStatusCode {
   unpaid = 'UD',
   paid = 'PD',
   new = 'N',
-  partiallyPaid = 'PP'
+  partiallyPaid = 'PP',
 }
 
 export interface BusinessDetails {
@@ -221,6 +221,8 @@ export interface AggregatedInvoiceDetailsResponse {
   total: number;
   invoiceCount: number;
   customerCount: number;
+  unpaidCustomerCount: number;
+  unpaidInvoiceCount: number;
   statusCode: number;
   responseStatus: string;
 }
@@ -249,6 +251,7 @@ export interface CustomerGroupParams {
   customerGroupId: string;
   includeLastPayment: boolean;
   includeDueInvoice: boolean;
+  searchKey?: string;
 }
 
 export interface CustomerGroupResponse {
@@ -271,6 +274,7 @@ export interface CustomersEntity {
   overdueAmount: number;
   lastPayment?: LastPayment | null;
   dueInvoice?: DueInvoice | null;
+  lastPaidInvoice?: LastPaidInvoice | null;
 }
 export interface LastPayment {
   id: string;
@@ -305,6 +309,30 @@ export interface LastPayment {
   narration?: null;
   source: string;
   teamMemberId?: string | null;
+  docNumber?: string | undefined;
+}
+
+export interface LastPaidInvoice {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: Date;
+  dueDate: Date;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin?: any;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration?: any;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
 }
 export interface DueInvoice {
   id: string;

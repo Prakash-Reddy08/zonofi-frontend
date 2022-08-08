@@ -14,7 +14,7 @@ import { colors } from '../colors/colors';
 /* eslint-disable-next-line */
 export interface ExpandableCardProps {
   left: React.ReactNode;
-  list: React.ReactNode[];
+  list: React.ReactNode[] | null;
   sectionStyle?: StyleProp<ViewStyle>;
 }
 
@@ -41,7 +41,7 @@ export const ExpandableCard: React.FC<ExpandableCardProps> = ({
         onPress={() => {
           setExpanded(!expanded);
         }}
-        right={() => (
+        right={() => list && (
           <View style={styles.listAccordionRightContainer}>
             <Text
               style={[

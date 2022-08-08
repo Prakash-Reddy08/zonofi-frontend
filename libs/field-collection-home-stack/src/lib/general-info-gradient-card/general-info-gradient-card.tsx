@@ -23,11 +23,12 @@ export interface GeneralInfoGradientCardProps {
   invoices: number;
   customers: number;
   isLoading: boolean;
+  navigate: () => void;
 }
 
 export const GeneralInfoGradientCard: React.FC<
   GeneralInfoGradientCardProps
-> = ({ sellerName, customers, invoices, isLoading, outstandingAmount }) => {
+> = ({ sellerName, customers, invoices, isLoading, outstandingAmount, navigate }) => {
   const ref1 = useRef<ShimmerTextRefObject>(null);
   const ref2 = useRef<ShimmerTextRefObject>(null);
 
@@ -66,7 +67,7 @@ export const GeneralInfoGradientCard: React.FC<
             {Strings.TOTAL_OUTSTANDING_AMOUNT}
           </Text>
         </View>
-        <TouchableOpacity style={styles.sideContainer}>
+        {/* <TouchableOpacity onPress={navigate} style={styles.sideContainer}>
           <Text style={styles.viewAll}>{Strings.VIEW_ALL}</Text>
           <Icon
             name="arrow-circle-right"
@@ -74,7 +75,7 @@ export const GeneralInfoGradientCard: React.FC<
             color="white"
             size={12}
           />
-        </TouchableOpacity>
+        </TouchableOpacity> */}
       </View>
       <Divider style={styles.divider} />
       <View style={styles.infoContainer}>

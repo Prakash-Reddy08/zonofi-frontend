@@ -68,7 +68,6 @@ export const baseQueryWithReauth: BaseQueryFn<
   const accessToken = type
     ? getToken(store.getState())
     : getFCToken(store.getState());
-
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
       {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings, usePagination } from '@zonofi/helpers';
+import { getDefaultOnNull, Strings, usePagination } from '@zonofi/helpers';
 import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import {
   heightPercentageToDP as hp,
@@ -13,7 +13,7 @@ import {
   getTeamMember,
   InvoicesEntity,
   store,
-  useLazyGetPaymentsReportsQuery,
+  useGetPaymentsReportsMutation,
 } from '@zonofi/store';
 
 interface CollectionReportListProps {
@@ -25,16 +25,17 @@ interface PaymentListItem {
   invoiceNumber: string;
   invoiceDate: string;
   amount: number;
-  paymentType: string;
+  paymentMode: string;
 }
 export const CollectionReportList: React.FC<CollectionReportListProps> = ({
-  selectedDate
+  selectedDate,
 }) => {
   const [list, setList] = React.useState<PaymentListItem[]>([]);
   const teamMember = getTeamMember(store.getState());
-  const [fetch, response] = useLazyGetPaymentsReportsQuery();
+  const [fetch, response] = useGetPaymentsReportsMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
+
   React.useEffect(() => {
     if (
       teamMember &&
@@ -50,7 +51,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
         pageSize: 5,
       });
     }
-  }, [pageNo]);
+  }, [pageNo,selectedDate]);
 
   React.useEffect(() => {
     paginate(response, response.data?.payments, parseData);
@@ -58,28 +59,20 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
 
   const parseData = () => {
     if (response.data?.payments) {
-      const invoices = _.flatMap(response.data.payments, (val) => {
-        return val.invoices;
+      const parsedList: PaymentListItem[] = [];
+      response.data.payments.map((payment) => {
+        payment.invoices &&
+          payment.invoices?.map((invoice) => {
+            parsedList.push({
+              retailerName: invoice.customerName,
+              amount: invoice.amountCleared,
+              invoiceDate: getDefaultOnNull(payment?.paymentDate),
+              invoiceNumber: invoice.referenceInvoiceNumber,
+              paymentMode: getDefaultOnNull(payment?.paymentMode),
+            });
+          });
       });
-      const filteredArray: InvoicesEntity[] = [];
-
-      invoices.forEach((element) => {
-        if (!_.isNil(element)) {
-          filteredArray.push(element);
-        }
-      });
-      if (!_.isEmpty(filteredArray)) {
-        const parsedList: PaymentListItem[] = filteredArray.map((val) => {
-          return {
-            retailerName: val.customerName,
-            amount: val.paidAmount,
-            invoiceDate: val.invoiceDate,
-            invoiceNumber: val.referenceInvoiceNumber,
-            paymentType: 'cash',
-          };
-        });
-        setList([...list, ...parsedList]);
-      }
+      setList([...list, ...parsedList]);
     }
   };
 
@@ -105,7 +98,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
           date={item.invoiceDate}
           invoiceNumber={item.invoiceNumber}
           name={item.retailerName}
-          type={item.paymentType}
+          mode={item.paymentMode}
         />
       )}
     />

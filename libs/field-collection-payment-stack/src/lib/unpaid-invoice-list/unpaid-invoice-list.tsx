@@ -1,5 +1,10 @@
 import { LoadingSpinner } from '@zonofi/design-system';
-import { areNil, UnpaidItemInvoice, usePagination } from '@zonofi/helpers';
+import {
+  areNil,
+  formatDueDay,
+  UnpaidItemInvoice,
+  usePagination,
+} from '@zonofi/helpers';
 import {
   CustomersEntity,
   selectUnpaidInvoiceItems,
@@ -53,12 +58,13 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     const selectedItems = list.filter((value) => {
       return selectedIds.includes(value.id);
     });
+    let sum = 0;
     const unpaidInvoices: UnpaidInvoiceItemType[] = selectedItems.map((val) => {
+      sum = sum + val.amount;
       return {
         docNumber: val.invoiceNumber,
-        invoiceAmount: checkAboveEnteredAmount(selectedItems)
-          ? enteredAmount
-          : val.amount,
+        invoiceAmount:
+          enteredAmount > sum ? val.amount : enteredAmount - (sum - val.amount),
       };
     });
     dispatch(selectUnpaidInvoiceItems(unpaidInvoices));
@@ -74,12 +80,7 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       const selectedItems = list.filter((value) => {
         return updated.includes(value.id);
       });
-      const sum = selectedItems
-        .map((val) => val.amount)
-        .reduce((p, c) => p + c);
-      if (sum <= enteredAmount) {
-        setSelectedIds(updated);
-      }
+      setSelectedIds(selectInvoices(selectedItems));
     }
   };
 
@@ -94,6 +95,10 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
       } else if (sum + value.amount < enteredAmount) {
         sum = sum + value.amount;
         selectedIds.push(value.id);
+      } else if (sum + value.amount > enteredAmount) {
+        sum = sum + value.amount;
+        selectedIds.push(value.id);
+        return false;
       } else if (sum === enteredAmount) {
         return false;
       }
@@ -103,40 +108,25 @@ export const UnpaidInvoiceList: React.FC<UnpaidInvoiceListProps> = ({
     return selectedIds;
   };
 
-  const checkAboveEnteredAmount = (list: UnpaidItemInvoice[]) => {
-    const check = list.every((value) => {
-      if (value.amount > enteredAmount) {
-        return true;
-      } else {
-        return false;
-      }
-    });
-    return check;
-  };
 
   const parseData = () => {
     if (response.data?.invoices) {
-      const moreItems: UnpaidItemInvoice[] = response.data?.invoices.map(
-        (value) => {
-          return {
-            amount: value.invoiceAmount - value.paidAmount,
-            date: value.invoiceDate,
-            days: 5,
-            id: value.id,
-            invoiceNumber: value.referenceInvoiceNumber,
-          };
-        }
-      );
+      const moreItems: UnpaidItemInvoice[] = _.orderBy(
+        response.data?.invoices,
+        'dueDate',
+        'asc'
+      )?.map((value) => {
+        return {
+          amount: value.invoiceAmount - value.paidAmount,
+          date: value.invoiceDate,
+          days: formatDueDay(value.dueDate),
+          id: value.id,
+          invoiceNumber: value.referenceInvoiceNumber,
+        };
+      });
       setList([...list, ...moreItems]);
-      if (pageNo === 1) {
-        const check = checkAboveEnteredAmount(moreItems);
-        if (check) {
-          setSelectedIds([moreItems[0].id]);
-        } else {
-          const ids = selectInvoices(moreItems);
-          setSelectedIds(ids);
-        }
-      }
+      const ids = selectInvoices(moreItems);
+      setSelectedIds(ids);
     }
   };
 

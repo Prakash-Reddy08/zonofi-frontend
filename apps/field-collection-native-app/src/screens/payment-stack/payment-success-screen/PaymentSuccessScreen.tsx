@@ -6,15 +6,19 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { currencyFormat, Strings } from '@zonofi/helpers';
+import {
+  currencyFormat,
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import {
   Button,
   colors,
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
-import moment from 'moment';
-import { getUnpaidInvoiceItemArray, store } from '@zonofi/store';
+import { getAmountPaid } from '@zonofi/store';
 import _ from 'lodash';
 import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 
@@ -22,37 +26,42 @@ export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
   const id = route.params.paymentID;
-  const clearedInvoices = getUnpaidInvoiceItemArray(store.getState());
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
 
   return (
-    <GradientView style={styles.container}>
-      <ScrollView>
+    <GradientView
+      style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
+    >
+      <ScrollView contentContainerStyle={styles.marginW3}>
         <View style={styles.center}>
           <SvgAsset
             SVGComponent={SVGS.CircularTick}
             style={{ marginLeft: -8 }}
-            height={90}
-            width={100}
+            height={150}
+            width={180}
           />
           <Text style={styles.boldText}>
             {currencyFormat.format(totalAmount)}
           </Text>
         </View>
         <TransactionDetailsCard paymentRequestId={id} />
-        <View style={styles.buttonContainer}>
-          <Button
-            disabled= {true}
-            text={Strings.COLLECT_PAYMENT}
-            onPress={() => {}}
-            variant={'gradient'}
-          />
-          <View style={styles.H1} />
-          <RecordCheckInButton navigation={navigation} />
-        </View>
       </ScrollView>
+      <View style={styles.buttonContainer}>
+        <Button
+          text={Strings.GO_TO_HOME}
+          onPress={() => {
+            //@ts-ignore
+            navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
+              {
+                screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
+              }
+            );
+          }}
+          variant={'gradient'}
+        />
+        <View style={styles.H1} />
+        <RecordCheckInButton navigation={navigation} />
+      </View>
     </GradientView>
   );
 };
@@ -86,4 +95,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   H1: { height: hp(1) },
+  marginW3: {
+    margin: wp(3),
+  },
 });

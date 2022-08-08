@@ -14,6 +14,8 @@ import com.facebook.react.bridge.JSIModulePackage; // <- add
 import com.swmansion.reanimated.ReanimatedJSIModulePackage;
 import java.lang.reflect.InvocationTargetException;
 import java.util.List;
+import com.fieldcollectionnativeapp.InAppUpdatePackage;
+
 
 public class MainApplication extends Application implements ReactApplication {
 
@@ -30,6 +32,7 @@ public class MainApplication extends Application implements ReactApplication {
       // Packages that cannot be autolinked yet can be added manually here, for
       // example:
       // packages.add(new MyReactNativePackage());
+      packages.add(new InAppUpdatePackage());
       return packages;
     }
 

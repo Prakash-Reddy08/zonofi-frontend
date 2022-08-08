@@ -40,6 +40,7 @@ import CircularTick from './svgs/tick-circle.svg';
 import QRCode from './svgs/qrcode.svg';
 import SbiLogo from './svgs/sbilogo.svg';
 import CheckIn from './svgs/check-in.svg';
+import LogOut from './svgs/log-out.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -80,6 +81,7 @@ export const SVGS = {
   QRCode: QRCode,
   SbiLogo: SbiLogo,
   CheckIn: CheckIn,
+  LogOut: LogOut,
 };
 
 export const PNGS = {

@@ -18,21 +18,21 @@ import { fontConfig } from '@zonofi/design-system';
 import {
   getTeamMember,
   store,
-  useLazyGetPaymentsByTeamMemberQuery,
+  useGetPaymentsByTeamMemberMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface TotalCollectionInfoCardProps {
-  selectedDate: string
+  selectedDate: string;
 }
 
 export const TotalCollectionInfoCard: React.FC<
   TotalCollectionInfoCardProps
-> = ({selectedDate}) => {
+> = ({ selectedDate }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [fetch, response] = useLazyGetPaymentsByTeamMemberQuery();
+  const [fetch, response] = useGetPaymentsByTeamMemberMutation();
   const teamMember = getTeamMember(store.getState());
 
   React.useEffect(() => {
@@ -54,7 +54,7 @@ export const TotalCollectionInfoCard: React.FC<
         endDate: `${selectedDate} 23:59:59`,
       });
     }
-  }, []);
+  }, [selectedDate]);
 
   return (
     <GradientBorderCard
@@ -71,7 +71,7 @@ export const TotalCollectionInfoCard: React.FC<
             ref={ref1}
             text={Strings.AMOUNT_RUPPES.replace(
               'X',
-              response?.data?.totalAmount?.toLocaleString()
+              (response?.data?.totalAmount || 0)?.toLocaleString()
             )}
             textStyle={styles.regular40}
           />
@@ -90,17 +90,34 @@ export const TotalCollectionInfoCard: React.FC<
       <Divider style={styles.divider} />
       <View style={styles.amountInfoContainer}>
         <AmountCollectedInfoBox
-          amount={_.sumBy(response?.data?.payments?.filter((x) => x.paymentMode === PaymentMedium.ONLINE), 'amount')}
+          amount={_.sumBy(
+            response?.data?.payments?.filter(
+              (x) =>
+                x.paymentMode === PaymentMedium.ONLINE ||
+                x.paymentMode === PaymentMedium.UPI
+            ),
+            'amount'
+          )}
           isLoading={isLoading}
           paymentMethod="online"
         />
         <AmountCollectedInfoBox
-          amount={_.sumBy(response?.data?.payments?.filter((x) => x.paymentMode === PaymentMedium.CASH), 'amount')}
+          amount={_.sumBy(
+            response?.data?.payments?.filter(
+              (x) => x.paymentMode === PaymentMedium.CASH
+            ),
+            'amount'
+          )}
           isLoading={isLoading}
           paymentMethod="cash"
         />
         <AmountCollectedInfoBox
-          amount={_.sumBy(response?.data?.payments?.filter((x) => x.paymentMode === PaymentMedium.CHEQUE), 'amount')}
+          amount={_.sumBy(
+            response?.data?.payments?.filter(
+              (x) => x.paymentMode === PaymentMedium.CHEQUE
+            ),
+            'amount'
+          )}
           isLoading={isLoading}
           paymentMethod="cheque"
         />

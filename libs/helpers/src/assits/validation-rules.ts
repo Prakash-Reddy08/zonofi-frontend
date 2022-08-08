@@ -174,3 +174,13 @@ export const overDueAmountValidate: ValidationRule = (
     return { success: true };
   }
 };
+export const minAmountValidate: ValidationRule = (
+  value: string,
+  error = 'Please enter minimum amount'
+): ValidationResult => {
+  if (parseFloat(value) <= 0) {
+    return { success: false, error };
+  } else {
+    return { success: true };
+  }
+};

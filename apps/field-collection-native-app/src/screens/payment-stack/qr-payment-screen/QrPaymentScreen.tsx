@@ -1,8 +1,7 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import {
-  ButtonStack,
   ClearedInvoicesCard,
   QrPayment,
 } from '@zonofi/field-collection-payment-stack';
@@ -12,8 +11,15 @@ import {
   Strings,
   usePaymentVerificationStatus,
 } from '@zonofi/helpers';
-import { GradientView } from '@zonofi/field-collection-design-system';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  colors,
+  GradientView,
+  Button,
+} from '@zonofi/field-collection-design-system';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
@@ -34,11 +40,19 @@ export const QRPaymentScreen: React.FC<
     navigate,
     paymentRequestId
   );
+  const FIVE_SECONDS = 5000;
 
   React.useEffect(() => {
-    if (paymentResponse.isSuccess) {
-      getPaymentRequest();
-    }
+    const timer = setInterval(() => {
+      if (paymentResponse?.data?.status !== PaymentRequestStatusEnum.SUCCESS) {
+        getPaymentRequest();
+      }
+      if (paymentResponse?.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+        navigate(PaymentRequestStatusEnum.SUCCESS);
+      }
+    }, FIVE_SECONDS);
+
+    return () => clearInterval(timer);
   }, [paymentResponse]);
 
   return (
@@ -48,19 +62,20 @@ export const QRPaymentScreen: React.FC<
       <ScrollView>
         <ClearedInvoicesCard containerStyle={styles.marginW3} />
         <QrPayment />
-        <ButtonStack
-          primaryText={Strings.COMPLETED}
-          onPressPrimary={() => getPaymentRequest()}
-          secondaryText={Strings.COLLECT_CASH_CHEQUE}
-          onPressSecondary={() => {
+      </ScrollView>
+      <View style={styles.buttonContainer}>
+        <Button
+          text={Strings.COLLECT_CASH_CHEQUE}
+          onPress={() => {
             //@ts-ignore
             navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
               screen: FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN,
               params: { paymentRequestId: paymentRequestId },
             });
           }}
+          variant={'gradient'}
         />
-      </ScrollView>
+      </View>
     </GradientView>
   );
 };
@@ -71,5 +86,11 @@ const styles = StyleSheet.create({
   },
   marginW3: {
     margin: wp(3),
+  },
+  buttonContainer: {
+    backgroundColor: colors.darkTintedGrey.color,
+    paddingVertical: hp(1),
+    paddingHorizontal: wp(5),
+    justifyContent: 'space-between',
   },
 });

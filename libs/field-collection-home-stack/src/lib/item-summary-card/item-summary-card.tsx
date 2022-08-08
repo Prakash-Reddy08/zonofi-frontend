@@ -33,19 +33,15 @@ export const ItemSummaryCard: React.FC<ItemSummaryCardProps> = ({
           borderBottomLeftRadius: index === array.length - 1 ? 10 : 0,
         },
       ]}
-      title={() => (
-        <Text style={styles.header}>
-          {type === PaymentMedium.CASH
-            ? Strings.CASH_COLLECTION
-            : Strings.CHEQUES_COLLECTION}
-        </Text>
-      )}
+      title={() => <Text style={styles.header}>{getPaymentType(type)}</Text>}
       left={(props) => (
         <View style={styles.leftContainer}>
           <Icon
-            name={type === PaymentMedium.CASH ? 'coins' : 'note'}
+            name={getIconType(type)}
             type={
-              type === PaymentMedium.CASH ? 'font-awesome5' : 'simple-line-icon'
+              type === PaymentMedium.CHEQUE
+                ? 'simple-line-icon'
+                : 'font-awesome5'
             }
             color={colors.white.color}
             size={15}
@@ -59,6 +55,41 @@ export const ItemSummaryCard: React.FC<ItemSummaryCardProps> = ({
       )}
     />
   );
+};
+
+const getPaymentType = (type: PaymentMedium) => {
+  let paymntType = '';
+  switch (type) {
+    case PaymentMedium.CASH:
+      paymntType = Strings.CASH_COLLECTION;
+      break;
+    case PaymentMedium.CHEQUE:
+      paymntType = Strings.CHEQUES_COLLECTION;
+      break;
+    case PaymentMedium.UPI:
+      paymntType = Strings.UPI_COLLECTION;
+      break;
+    default:
+      paymntType = Strings.ONLINE_COLLECTION;
+      break;
+  }
+  return paymntType;
+};
+
+const getIconType = (type: PaymentMedium) => {
+  let iconType = '';
+  switch (type) {
+    case PaymentMedium.CASH:
+      iconType = 'coins';
+      break;
+    case PaymentMedium.CHEQUE:
+      iconType = 'note';
+      break;
+    default:
+      iconType = 'qrcode';
+      break;
+  }
+  return iconType;
 };
 
 const styles = StyleSheet.create({

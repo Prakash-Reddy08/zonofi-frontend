@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { Button } from '@zonofi/field-collection-design-system';
+import { Button, colors } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   getDefaultOnNull,
@@ -12,6 +12,7 @@ import {
   useAppSelector,
 } from '@zonofi/helpers';
 import {
+  getAmountPaid,
   getManualFormSelectedTab,
   getManualFormValid,
   getManualPaymentForm,
@@ -20,6 +21,7 @@ import {
   getUnpaidInvoiceItemArray,
   store,
   updateOfflinePaymentDetails,
+  updatePaymentRequestId,
   useRecordPaymentMutation,
 } from '@zonofi/store';
 import moment from 'moment';
@@ -33,7 +35,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
   navigate,
 }) => {
   const isValid = useAppSelector(getManualFormValid);
-  const formValues = getManualPaymentForm(store.getState());
+  const formValues = useAppSelector(getManualPaymentForm);
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
   const selectedTab = useAppSelector(getManualFormSelectedTab);
   const teamMember = getTeamMember(store.getState());
@@ -42,10 +44,13 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
   const dispatch = useDispatch();
   React.useEffect(() => {
     if (response.isSuccess && !_.isUndefined(response?.data?.id)) {
-      dispatch(updateOfflinePaymentDetails({
-        paymentDate : response?.data?.paymentDate,
-        paymentId: response?.data?.paymentRefCode
-      }))
+      dispatch(
+        updateOfflinePaymentDetails({
+          paymentDate: response?.data?.paymentDate,
+          paymentId: response?.data?.paymentRefCode,
+        })
+      );
+      dispatch(updatePaymentRequestId(response?.data?.id));
       navigate();
     }
   }, [response]);
@@ -54,9 +59,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
     return selectedTab === ManualTabs.CHQ ? true : false;
   };
 
-  const totalAmount = !_.isEmpty(clearedInvoices)
-    ? clearedInvoices.map((val) => val.invoiceAmount).reduce((p, c) => p + c)
-    : 0;
+  const totalAmount = useAppSelector(getAmountPaid);
 
   const handlePayment = () => {
     if (teamMember?.senderWorkspace.id && selectedCustomerInfo?.inviteId) {
@@ -68,17 +71,17 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
         amountPaid: totalAmount,
         currencyCode: 'INR',
         instrumentNumber:
-          getMode() && _.isEmpty(formValues)
+          getMode() && !_.isEmpty(formValues)
             ? getValueFromKey(RecordPaymentInputFormKeys.CHQNUMBER, formValues)
                 ?.value
             : '',
         instrumentDate:
-          getMode() && _.isEmpty(formValues)
+          getMode() && !_.isEmpty(formValues)
             ? getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
                 ?.value
             : '',
         bankName:
-          getMode() && _.isEmpty(formValues)
+          getMode() && !_.isEmpty(formValues)
             ? getValueFromKey(
                 RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
                 formValues
@@ -102,7 +105,10 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
       }
       variant={isValid ? 'gradient' : 'plain'}
       disabled={!isValid}
-      style={styles.button}
+      style={[
+        styles.button,
+        !isValid && { backgroundColor: colors.charlestonGrey.color },
+      ]}
       onPress={handlePayment}
     />
   ) : (

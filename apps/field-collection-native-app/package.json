@@ -44,6 +44,8 @@
     "moment": "*",
     "react-native-reanimated-carousel": "*",
     "react-native-geolocation-service": "*",
-    "prop-types": "*"
+    "prop-types": "*",
+    "react-native-blob-util": "*",
+    "react-native-share": "*"
   }
 }

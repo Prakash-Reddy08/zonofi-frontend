@@ -1,5 +1,4 @@
 import { showToast, useLazyGetPaymentQuery } from '@zonofi/store';
-import React from 'react';
 import { useDispatch } from 'react-redux';
 import Strings from '../constants/strings';
 import { ErrorVariants, PaymentRequestStatusEnum } from '../types/enum';
@@ -17,16 +16,9 @@ export const usePaymentVerificationStatus = (
         navigate(PaymentRequestStatusEnum.SUCCESS);
         break;
       case PaymentRequestStatusEnum.PENDING:
-        dispatch(
-          showToast({
-            canDisplay: true,
-            message: Strings.PAYMENT_PENDING,
-            responseStatus: Strings.PENDING.toLocaleUpperCase(),
-            type: ErrorVariants.WARNING
-          })
-        );
+        getPayment(id);
         break;
-      default:
+      case PaymentRequestStatusEnum.FAILED:
         dispatch(
           showToast({
             canDisplay: true,
@@ -35,7 +27,7 @@ export const usePaymentVerificationStatus = (
             type: ErrorVariants.DANGER
           })
         );
-        break;
+      break;
     }
   };
 

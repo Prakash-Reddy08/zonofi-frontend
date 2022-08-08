@@ -12,6 +12,7 @@ import {
   Strings,
   SummaryCardType,
 } from '@zonofi/helpers';
+import _ from 'lodash';
 import React from 'react';
 
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
@@ -24,7 +25,7 @@ import { ItemSummaryCard } from '../item-summary-card/item-summary-card';
 /* eslint-disable-next-line */
 export interface SummaryCardProps {
   type: 'check-in' | 'cash';
-  list: { type: PaymentMedium; amount: number }[];
+  list?: { type: PaymentMedium; amount: number }[];
   amount?: number;
   shops?: number;
   cardStyle?: StyleProp<ViewStyle>;
@@ -101,14 +102,18 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
           </View>
         </View>
       }
-      list={list.map((val, index, array) => (
-        <ItemSummaryCard
-          amount={val.amount}
-          array={array}
-          index={index}
-          type={val.type}
-        />
-      ))}
+      list={
+        !_.isUndefined(list) && !_.isEmpty(list)
+          ? list?.map((val, index, array) => (
+              <ItemSummaryCard
+                amount={val.amount}
+                array={array}
+                index={index}
+                type={val.type}
+              />
+            ))
+          : null
+      }
     />
   );
 };

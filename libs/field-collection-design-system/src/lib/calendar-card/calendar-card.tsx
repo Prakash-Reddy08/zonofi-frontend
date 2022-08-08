@@ -28,7 +28,7 @@ export const CalendarCard: React.FC<CalendarCardProps> = ({
   const selectedYear = moment().format('YYYY');
   const today = moment().format('DD');
   const dayRef = React.useRef(today);
-  const [show, setShow] = React.useState({ show: true, currentDay: today });
+  const [show, setShow] = React.useState({ show: false, currentDay: today });
 
   const getAllDays = () => {
     let days: string[] = [];

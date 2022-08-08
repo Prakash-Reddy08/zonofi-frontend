@@ -12,6 +12,7 @@
     "field-collection-native-app": "apps/field-collection-native-app",
     "field-collection-native-app-e2e": "apps/field-collection-native-app-e2e",
     "field-collection-payment-stack": "libs/field-collection-payment-stack",
+    "field-collection-settings-stack": "libs/field-collection-settings-stack",
     "helpers": "libs/helpers",
     "home-stack": "libs/home-stack",
     "native-app": "apps/native-app",

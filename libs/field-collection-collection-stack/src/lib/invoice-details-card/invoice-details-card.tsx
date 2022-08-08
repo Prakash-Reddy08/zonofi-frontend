@@ -26,9 +26,10 @@ export interface InvoiceDetailsCardProps {
   invoiceAmount: string;
   invoiceDate: string;
   invoiceNumber: string;
-  dueDays: number | undefined;
+  dueDays: string | undefined;
   onPress?: () => void;
   isLoading?: boolean;
+  toBePaidNow?:boolean;
 }
 
 export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
@@ -39,6 +40,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   dueDays,
   onPress,
   isLoading = false,
+  toBePaidNow
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
@@ -66,7 +68,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
     }
   }, [isLoading]);
   return (
-    <TouchableOpacity disabled={!isTypeNow()} onPress={onPress}>
+    <TouchableOpacity onPress={onPress}>
       <GradientBorderCard
         firstColor={colors.redVioletLinearGradient.firstColor}
         secondColor={colors.redVioletLinearGradient.secondColor}
@@ -87,20 +89,11 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
               }}
             />
             <View style={styles.amountInfoContainer}>
-              <View
-                style={[
-                  {
-                    backgroundColor: isTypeNow()
-                      ? colors.mediumAquamarine.color
-                      : colors.jakarta.color,
-                  },
-                  styles.tagContainer,
-                ]}
-              >
-                <Text style={styles.tag}>
-                  {isTypeNow() ? Strings.BE_PAID_NOW : Strings.NEXT_PAYMENT}
-                </Text>
-              </View>
+              {toBePaidNow && (
+                <View style={styles.tagContainer}>
+                  <Text style={styles.tag}>{Strings.BE_PAID_NOW}</Text>
+                </View>
+              )}
               {isTypeNow() ? (
                 <ShimmerText
                   ref={ref}
@@ -114,11 +107,11 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
               )}
             </View>
           </View>
-          <TouchableOpacity disabled={!isTypeNow()}>
+          <TouchableOpacity>
             <Icon
               name="arrow-circle-right"
               type="font-awesome"
-              color={isTypeNow() ? colors.white.color : colors.arsenic.color}
+              color={colors.white.color}
               size={40}
             />
           </TouchableOpacity>
@@ -152,20 +145,20 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
             )}
           </View>
           <View style={styles.column}>
-            <Text style={styles.header}>{Strings.OVER_DUE_IN}</Text>
+            {dueDays !== 'Not Due' && (
+              <Text style={styles.header}>{Strings.OVER_DUE_BY}</Text>
+            )}
             {isTypeNow() ? (
               !_.isUndefined(dueDays) && (
                 <ShimmerText
                   ref={ref3}
-                  text={Strings.DAYS.replace('X', dueDays)}
+                  text={dueDays}
                   textStyle={styles.subheader}
                   width={wp(15)}
                 />
               )
             ) : (
-              <Text style={styles.subheader}>
-                {Strings.DAYS.replace('X', dueDays)}
-              </Text>
+              <Text style={styles.subheader}>{dueDays}</Text>
             )}
           </View>
         </View>
@@ -194,6 +187,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: colors.mediumAquamarine.color,
   },
   tag: {
     ...fontConfig.default.circularStdRegular,

@@ -1,6 +1,6 @@
 import { fontConfig } from '@zonofi/design-system';
 import { colors, SearchBar } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import { selectCustomerGroup } from '@zonofi/store';
 import React from 'react';
 
@@ -9,30 +9,19 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface RouteHeaderProps {}
+export interface RouteHeaderProps {
+  navigation: any;
+}
 
-export const RouteHeader: React.FC<RouteHeaderProps> = ({}) => {
-  const dispatch = useDispatch();
-  const unselect = () => {
-    dispatch(
-      selectCustomerGroup({
-        customerGroupId: '',
-        customerGroupName: '',
-      })
-    );
-  };
+export const RouteHeader: React.FC<RouteHeaderProps> = ({ navigation }) => {
   return (
     <View style={{ backgroundColor: colors.chineseBlack.color }}>
       <SearchBar
         left={
           <View style={styles.container}>
             <Text style={styles.text}>{Strings.SEL_ROUTES}</Text>
-            <TouchableOpacity onPress={unselect} style={styles.touchable}>
-              <Text style={styles.lightText}>{Strings.UNSELECT_ROUTE}</Text>
-            </TouchableOpacity>
           </View>
         }
         placeholder={Strings.SEARCH_ROUTES}

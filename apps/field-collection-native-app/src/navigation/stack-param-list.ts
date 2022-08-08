@@ -21,7 +21,9 @@ export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
 export type BottomNavigationStackParamList = {
   HomeScreen: undefined;
   DayBookScreen: undefined;
-  RoutesScreen: undefined;
+  RoutesScreen: {
+    screen: string
+  };
   SettingsScreen: undefined;
 };
 export type BottomNavigationStackNavProps<
@@ -56,9 +58,7 @@ export type DayBookStackNavProps<T extends keyof DayBookStackParamList> = {
 
 export type PaymentStackParamList = {
   PaymentInputScreen: undefined;
-  InvoiceSettlementScreen: {
-    amount: string;
-  };
+  InvoiceSettlementScreen: undefined;
   QRPaymentScreen: { paymentRequestId: string };
   PaymentSuccessScreen: {
     paymentID: string;
