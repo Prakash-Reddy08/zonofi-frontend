@@ -18,7 +18,7 @@ export const usePaymentVerificationStatus = (
       case PaymentRequestStatusEnum.PENDING:
         getPayment(id);
         break;
-      default:
+      case PaymentRequestStatusEnum.FAILED:
         dispatch(
           showToast({
             canDisplay: true,
@@ -27,7 +27,7 @@ export const usePaymentVerificationStatus = (
             type: ErrorVariants.DANGER
           })
         );
-        break;
+      break;
     }
   };
 
