@@ -45,9 +45,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
 
   useEffect(() => {
     if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
-      if (!_.isUndefined(sendOTPResponse?.data?.otp)) {
-        navigateToOtpScreen(mobileNumber);
-      }
+      navigateToOtpScreen(mobileNumber);
       if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
         dispatch(
           showToast({
