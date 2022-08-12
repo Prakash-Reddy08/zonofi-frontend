@@ -123,7 +123,8 @@ export enum RecordPaymentInputFormKeys {
   AMOUNT = 'amount',
   CHQNUMBER = 'cheque-number',
   CHQDAY = 'cheque-day',
-  BANK_BRANCH_NAME = 'bank-branch-name'
+  BANK_BRANCH_NAME = 'bank-branch-name',
+  NOTES = 'Notes',
 }
 
 export enum ManualTabs {

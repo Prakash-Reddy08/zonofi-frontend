@@ -61,6 +61,14 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
       backgroundColor: colors.chineseBlack.color,
       cursorHidden: false,
     },
+    {
+      key: RecordPaymentInputFormKeys.NOTES,
+      label: Strings.NOTE,
+      initialValue: '',
+      validationRules: [],
+      backgroundColor: colors.chineseBlack.color,
+      cursorHidden: false,
+    },
   ];
 
   return index === 1 ? (
@@ -91,20 +99,6 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
           }}
         />
       }
-
-      <FloatingLabelInput
-        mode="flat"
-        label={Strings.NOTE}
-        placeholder={''}
-        initialValue={''}
-        outlineColor={colors.chineseBlack.color}
-        validationRules={[]}
-        keyboardType={InputKeyboardType.TEXT}
-        backgroundColor={colors.chineseBlack.color}
-        height={hp(12)}
-        multiline={true}
-        cursorHidden={false}
-      />
     </View>
   ) : (
     <View style={styles.form}>
@@ -119,20 +113,21 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
         keyboardType={InputKeyboardType.PHONE}
         backgroundColor={colors.chineseBlack.color}
       />
-
-      <FloatingLabelInput
-        mode="flat"
-        label={Strings.NOTE}
-        placeholder={''}
-        initialValue={''}
-        outlineColor={colors.chineseBlack.color}
-        validationRules={[]}
-        keyboardType={InputKeyboardType.TEXT}
-        backgroundColor={colors.chineseBlack.color}
-        height={hp(12)}
-        multiline={true}
-        cursorHidden={false}
-      />
+      {
+        <InputForm
+          inputs={InputFormValues.filter((x) => x.key === RecordPaymentInputFormKeys.NOTES)}
+          onValuesChanged={(values) => {
+            dispatch(updateManualPaymentForm(cloneDeep(values)));
+            dispatch(
+              updateFormValid(
+                values.every((element) => {
+                  return element?.isValid;
+                })
+              )
+            );
+          }}
+        />
+      }
     </View>
   );
 };
