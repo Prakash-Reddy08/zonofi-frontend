@@ -5,7 +5,7 @@ import { RootNavigator } from '../navigation';
 import { store, persistor } from '@zonofi/store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-import { colors, ConnectivityComponent } from '@zonofi/field-collection-design-system';
+import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ToastComponent } from '@zonofi/design-system';
 import { LogBox, NativeModules, StatusBar } from 'react-native';
@@ -38,7 +38,6 @@ const App = () => {
             </ThemeProvider>
           </BottomSheetModalProvider>
         </GestureHandlerRootView>
-        <ConnectivityComponent/>
       </PersistGate>
       <ToastComponent />
     </Provider>

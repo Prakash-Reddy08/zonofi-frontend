@@ -10,8 +10,8 @@ import {
 import { Button } from '../button/button';
 import { colors } from '../colors/colors';
 import NetInfo from '@react-native-community/netinfo';
-import RNRestart from 'react-native-restart';
-import { Strings } from '@zonofi/helpers';
+import { navigationRef, Strings } from '@zonofi/helpers';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface ConnectivityComponentProps {
@@ -24,6 +24,21 @@ export const ConnectivityComponent: React.FC<ConnectivityComponentProps> = ({
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['35%'], []);
   const [isOffline, setOfflineStatus] = useState(false);
+  const navigation = useNavigation();
+
+  const resetCurrentScreen = () => {
+    const curr = navigationRef.getCurrentRoute();
+    navigation.dispatch(
+      CommonActions.reset({
+        routes: [
+          {
+            name: curr?.name || '',
+            params: curr?.params,
+          },
+        ],
+      })
+    );
+  };
 
   React.useEffect(() => {
     const removeNetInfoSubscription = NetInfo.addEventListener((state) => {
@@ -32,6 +47,13 @@ export const ConnectivityComponent: React.FC<ConnectivityComponentProps> = ({
     });
     return () => removeNetInfoSubscription();
   }, []);
+
+  React.useEffect(() => {
+    if (!isOffline) {
+      resetCurrentScreen();
+    }
+  }, [isOffline]);
+
   return (
     <Modal transparent visible={isOffline}>
       <BlurView style={styles.absolute} />
@@ -48,15 +70,18 @@ export const ConnectivityComponent: React.FC<ConnectivityComponentProps> = ({
             <Text style={styles.boldText}>{Strings.CONNECTION_ERROR}</Text>
           </View>
           <View style={styles.center}>
-            <Text style={styles.regularText}>
-              {Strings.NO_INTERNET}.
-            </Text>
+            <Text style={styles.regularText}>{Strings.NO_INTERNET}.</Text>
           </View>
           <Button
             variant="gradient"
             text="Try Again"
             onPress={() => {
-              RNRestart.Restart();
+              NetInfo.fetch().then((state) => {
+                const offline = !(
+                  state.isConnected && state.isInternetReachable
+                );
+                setOfflineStatus(offline);
+              });
             }}
           />
         </View>
