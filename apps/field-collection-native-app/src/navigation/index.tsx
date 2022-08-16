@@ -12,6 +12,7 @@ import { BottomNavigationStack } from './bottom-navigation-stack';
 import { CollectionStack } from './collection-stack';
 import { PaymentStack } from './payment-stack';
 import { isFieldAgentAuthenticated } from '@zonofi/store';
+import { ConnectivityComponent } from '@zonofi/field-collection-design-system';
 
 const Stack = createNativeStackNavigator();
 
@@ -28,6 +29,7 @@ export const RootNavigator = () => {
       <Stack.Navigator>
         {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
+      <ConnectivityComponent />
     </NavigationContainer>
   );
 };
