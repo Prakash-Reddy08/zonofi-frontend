@@ -28,8 +28,7 @@ export interface InvoiceDetailsCardProps {
   invoiceNumber: string;
   dueDays: string | undefined;
   onPress?: () => void;
-  isLoading?: boolean;
-  toBePaidNow?:boolean;
+  toBePaidNow?: boolean;
 }
 
 export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
@@ -39,13 +38,8 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   invoiceNumber,
   dueDays,
   onPress,
-  isLoading = false,
-  toBePaidNow
+  toBePaidNow,
 }) => {
-  const ref = React.useRef<ShimmerTextRefObject>(null);
-  const ref1 = React.useRef<ShimmerTextRefObject>(null);
-  const ref2 = React.useRef<ShimmerTextRefObject>(null);
-  const ref3 = React.useRef<ShimmerTextRefObject>(null);
 
   const isTypeNow = () => {
     if (type === InvoiceDetailsCardType.NOW) {
@@ -54,19 +48,6 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
       return false;
     }
   };
-  React.useEffect(() => {
-    if (!isLoading) {
-      ref.current?.show();
-      ref1.current?.show();
-      ref2.current?.show();
-      ref3.current?.show();
-    } else {
-      ref.current?.hide();
-      ref1.current?.hide();
-      ref2.current?.hide();
-      ref3.current?.hide();
-    }
-  }, [isLoading]);
   return (
     <TouchableOpacity onPress={onPress}>
       <GradientBorderCard
@@ -94,17 +75,11 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
                   <Text style={styles.tag}>{Strings.BE_PAID_NOW}</Text>
                 </View>
               )}
-              {isTypeNow() ? (
-                <ShimmerText
-                  ref={ref}
-                  text={Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
-                  textStyle={styles.amount}
-                />
-              ) : (
+              {
                 <Text style={styles.amount}>
                   {Strings.AMOUNT_RUPPES.replace('X', invoiceAmount)}
                 </Text>
-              )}
+              }
             </View>
           </View>
           <TouchableOpacity>
@@ -120,46 +95,17 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
         <View style={styles.bottomContainer}>
           <View style={styles.column}>
             <Text style={styles.header}>{Strings.INVOICE_DATE}</Text>
-            {isTypeNow() ? (
-              <ShimmerText
-                ref={ref1}
-                text={invoiceDate}
-                textStyle={styles.subheader}
-                width={wp(15)}
-              />
-            ) : (
-              <Text style={styles.subheader}>{invoiceDate}</Text>
-            )}
+            {<Text style={styles.subheader}>{invoiceDate}</Text>}
           </View>
           <View style={styles.column}>
             <Text style={styles.header}>{Strings.INVOICE_SHORT_NUMBER}</Text>
-            {isTypeNow() ? (
-              <ShimmerText
-                ref={ref2}
-                text={invoiceNumber}
-                textStyle={styles.subheader}
-                width={wp(15)}
-              />
-            ) : (
-              <Text style={styles.subheader}>{invoiceNumber}</Text>
-            )}
+            {<Text style={styles.subheader}>{invoiceNumber}</Text>}
           </View>
           <View style={styles.column}>
             {dueDays !== 'Not Due' && (
               <Text style={styles.header}>{Strings.OVER_DUE_BY}</Text>
             )}
-            {isTypeNow() ? (
-              !_.isUndefined(dueDays) && (
-                <ShimmerText
-                  ref={ref3}
-                  text={dueDays}
-                  textStyle={styles.subheader}
-                  width={wp(15)}
-                />
-              )
-            ) : (
-              <Text style={styles.subheader}>{dueDays}</Text>
-            )}
+            {<Text style={styles.subheader}>{dueDays}</Text>}
           </View>
         </View>
       </GradientBorderCard>

@@ -27,7 +27,7 @@ export interface RouteListProps {
 
 export const RouteList: React.FC<RouteListProps> = ({ }) => {
   const selectedGroup = useAppSelector(getSelectedCustomerGroup);
-  const teamMember = useAppSelector((state) => getTeamMember(state));
+  const teamMember = useAppSelector(getTeamMember);
   const filterText = useAppSelector(getFilterText);
   const [list, setList] = React.useState<{
     list: CustomerRoutesResponse[];

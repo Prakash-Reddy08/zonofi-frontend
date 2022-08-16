@@ -287,5 +287,8 @@
   "ASK_LOGOUT": "Are sure you want to log out ?",
   "NO_CANCEL": "No, Cancel",
   "YES_LOGOUT": "Yes, Log out",
-  "APP_VERSION": "App Version"
+  "APP_VERSION": "App Version",
+  "NO_INTERNET": "Oops! Looks like your device is not connected to the internet",
+  "CONNECTION_ERROR": "Connection Error",
+  "PROCEED_PAYMENT": "Proceed to Payment"
 }

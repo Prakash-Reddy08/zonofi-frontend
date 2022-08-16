@@ -3,7 +3,6 @@ import { colors } from '@zonofi/field-collection-design-system';
 import { ManualTabs, Strings, useAppSelector } from '@zonofi/helpers';
 import {
   getAmountPaid,
-  getUnpaidInvoiceItemArray,
   updateManualPaymentSelectedTab,
 } from '@zonofi/store';
 import _ from 'lodash';

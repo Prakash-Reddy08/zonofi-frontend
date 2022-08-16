@@ -9,37 +9,19 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface RouteHeaderProps {
-  navigation : any; 
+  navigation: any;
 }
 
-export const RouteHeader: React.FC<RouteHeaderProps> = ({
-  navigation
-}) => {
-  const dispatch = useDispatch();
-  const unselect = () => {
-    dispatch(
-      selectCustomerGroup({
-        customerGroupId: '',
-        customerGroupName: '',
-      })
-    );
-    navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK, {
-      screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
-    });;
-  };
+export const RouteHeader: React.FC<RouteHeaderProps> = ({ navigation }) => {
   return (
     <View style={{ backgroundColor: colors.chineseBlack.color }}>
       <SearchBar
         left={
           <View style={styles.container}>
             <Text style={styles.text}>{Strings.SEL_ROUTES}</Text>
-            <TouchableOpacity onPress={unselect} style={styles.touchable}>
-              <Text style={styles.lightText}>{Strings.UNSELECT_ROUTE}</Text>
-            </TouchableOpacity>
           </View>
         }
         placeholder={Strings.SEARCH_ROUTES}

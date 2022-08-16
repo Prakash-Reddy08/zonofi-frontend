@@ -30,6 +30,10 @@
     },
     "run-android": {
       "executor": "@nrwl/react-native:run-android",
+      "outputs": [
+        "apps/field-collection-native-app/android/app/build/outputs/bundle",
+        "apps/field-collection-native-app/android/app/build/outputs/apk"
+      ],
       "options": {}
     },
     "build-android": {
@@ -38,9 +42,7 @@
         "apps/field-collection-native-app/android/app/build/outputs/bundle",
         "apps/field-collection-native-app/android/app/build/outputs/apk"
       ],
-      "options": {
-        "apk": true
-      }
+      "options": {}
     },
     "bundle-android": {
       "executor": "@nrwl/react-native:bundle",

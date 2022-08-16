@@ -44,7 +44,12 @@ export const QRPaymentScreen: React.FC<
 
   React.useEffect(() => {
     const timer = setInterval(() => {
-      getPaymentRequest();
+      if (paymentResponse?.data?.status !== PaymentRequestStatusEnum.SUCCESS) {
+        getPaymentRequest();
+      }
+      if (paymentResponse?.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+        navigate(PaymentRequestStatusEnum.SUCCESS);
+      }
     }, FIVE_SECONDS);
 
     return () => clearInterval(timer);

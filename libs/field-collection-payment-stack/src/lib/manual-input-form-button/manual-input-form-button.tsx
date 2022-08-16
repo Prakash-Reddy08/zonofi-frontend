@@ -58,7 +58,6 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
   const getMode = () => {
     return selectedTab === ManualTabs.CHQ ? true : false;
   };
-
   const totalAmount = useAppSelector(getAmountPaid);
 
   const handlePayment = () => {
@@ -87,6 +86,10 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
                 formValues
               )?.value
             : '',
+        narration: getDefaultOnNull(getValueFromKey(
+          RecordPaymentInputFormKeys.NOTES,
+          formValues
+        )?.value),
         invoice: clearedInvoices.map((x) => {
           return { docNumber: x.docNumber };
         }),

@@ -35,6 +35,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
   const [fetch, response] = useGetPaymentsReportsMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
+
   React.useEffect(() => {
     if (
       teamMember &&
@@ -50,7 +51,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
         pageSize: 5,
       });
     }
-  }, [pageNo]);
+  }, [pageNo,selectedDate]);
 
   React.useEffect(() => {
     paginate(response, response.data?.payments, parseData);
@@ -58,30 +59,20 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
 
   const parseData = () => {
     if (response.data?.payments) {
-      const invoices = _.flatMap(response.data.payments, (val) => {
-        return val.invoices;
+      const parsedList: PaymentListItem[] = [];
+      response.data.payments.map((payment) => {
+        payment.invoices &&
+          payment.invoices?.map((invoice) => {
+            parsedList.push({
+              retailerName: invoice.customerName,
+              amount: invoice.amountCleared,
+              invoiceDate: getDefaultOnNull(payment?.paymentDate),
+              invoiceNumber: invoice.referenceInvoiceNumber,
+              paymentMode: getDefaultOnNull(payment?.paymentMode),
+            });
+          });
       });
-      const filteredArray: InvoicesEntity[] = [];
-      invoices.forEach((element) => {
-        if (!_.isNil(element)) {
-          filteredArray.push(element);
-        }
-      });
-      if (!_.isEmpty(filteredArray)) {
-        const parsedList: PaymentListItem[] = filteredArray.map((val) => {
-          const payment = response?.data?.payments?.find((x) =>
-            x.invoices?.find((y) => y.docNumber === val.docNumber)
-          );
-          return {
-            retailerName: val.customerName,
-            amount: val.amountCleared,
-            invoiceDate: getDefaultOnNull(payment?.paymentDate),
-            invoiceNumber: val.referenceInvoiceNumber,
-            paymentMode: getDefaultOnNull(payment?.paymentMode),
-          };
-        });
-        setList([...list, ...parsedList]);
-      }
+      setList([...list, ...parsedList]);
     }
   };
 

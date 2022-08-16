@@ -18,16 +18,16 @@ export const usePaymentVerificationStatus = (
       case PaymentRequestStatusEnum.PENDING:
         getPayment(id);
         break;
-      default:
-        // dispatch(
-        //   showToast({
-        //     canDisplay: true,
-        //     message: Strings.PAYMENT_FAILURE_MESSAGE,
-        //     responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
-        //     type: ErrorVariants.DANGER
-        //   })
-        // );
-        break;
+      case PaymentRequestStatusEnum.FAILED:
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: Strings.PAYMENT_FAILURE_MESSAGE,
+            responseStatus: Strings.PAYMENT_FAILURE_HEADER_MESSAGE,
+            type: ErrorVariants.DANGER
+          })
+        );
+      break;
     }
   };
 

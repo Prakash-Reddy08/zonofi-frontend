@@ -2,6 +2,7 @@ import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings, useAppSelector } from '@zonofi/helpers';
 import {
+  filterList,
   getFilterText,
   getSelectedCustomerGroup,
   getTeamMember,
@@ -29,7 +30,11 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   const teamMember = getTeamMember(store.getState());
   const dispatch = useDispatch();
   const filterText = useAppSelector(getFilterText);
-  const [showHeaderText, setShowHeadertext] = useState(false);
+
+  //TIme being -FIX
+  React.useEffect(() => {
+    dispatch(filterList(''))
+  }, [])
 
   React.useEffect(() => {
     if (customerGroup && teamMember) {
