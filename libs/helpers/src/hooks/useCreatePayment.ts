@@ -49,9 +49,6 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
           teamMemberId: teamMember?.teamInviteId,
         },
       });
-      dispatch(selectUnpaidInvoiceItems(invoices));
-      dispatch(updateAmountPaid(amount));
-      
     }
   };
 

@@ -1,9 +1,6 @@
-import * as React from 'react';
 
 import {
   createNavigationContainerRef,
-  NavigationContainerRef,
-  NavigationContainerRefWithCurrent,
 } from '@react-navigation/native';
 
 // export const navigationRef: React.RefObject<NavigationContainerRef> = React.createRef()

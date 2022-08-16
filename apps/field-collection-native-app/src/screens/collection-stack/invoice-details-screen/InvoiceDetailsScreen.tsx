@@ -17,12 +17,11 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
-import {
-  UnpaidInvoiceCardList,
-} from '@zonofi/field-collection-collection-stack';
+import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
 import { getSelectedCustomerInfo } from '@zonofi/store';
 import _ from 'lodash';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
@@ -52,7 +51,8 @@ export const InvoiceDetailsScreen: React.FC<
       >
         <InvoiceInfoIconCardGroup />
         {customerInfo?.lastPayment?.paymentDate &&
-          customerInfo.lastPayment.amountPaid && customerInfo?.lastPaidInvoice &&(
+          customerInfo.lastPayment.amountPaid &&
+          customerInfo?.lastPaidInvoice && (
             <View style={styles.pastInvoiceContainer}>
               <Text style={styles.lastPaidInvoice}>
                 {Strings.LAST_PAID_INVOICE.replace(
@@ -65,10 +65,7 @@ export const InvoiceDetailsScreen: React.FC<
                     'Y',
                     customerInfo?.lastPayment?.amountPaid.toLocaleString()
                   )
-                  .replace(
-                    'Z',
-                    customerInfo?.lastPaidInvoice?.docNumber
-                  )}
+                  .replace('Z', customerInfo?.lastPaidInvoice?.docNumber)}
               </Text>
             </View>
           )}

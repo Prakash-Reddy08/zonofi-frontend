@@ -14,3 +14,4 @@ export * from './lib/unpaid-invoice-item/unpaid-invoice-item';
 export * from './lib/manual-payment-info-form/manual-payment-info-form';
 export * from './lib/header/header';
 export * from './lib/field-collection-payment-stack';
+export * from './lib/payment-collection-button/payment-collection-button';

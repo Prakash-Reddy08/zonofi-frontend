@@ -10,6 +10,8 @@ import {
 } from '@zonofi/helpers';
 import {
   CustomersEntity,
+  selectUnpaidInvoiceItems,
+  updateAmountPaid,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -19,9 +21,10 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet,TouchableOpacity, Pressable } from 'react-native';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
-
+import { PaymentCollectionButton } from '@zonofi/field-collection-payment-stack';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface UnpaidInvoiceCardListProps {
@@ -33,7 +36,6 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   customerInfo,
   navigate,
 }) => {
-
   const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
   const args = [
     customerInfo,
@@ -41,8 +43,16 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     customerInfo.inviteId,
   ];
 
-  const { onCollectPayment, isLoading } = useCreatePayment(navigate);
   const [selectedItem, setSelectedItem] = useState('');
+  const [showModel, setShoModel] = useState(false);
+  const dispatch = useDispatch();
+
+  const collectPayment = (docNumber: string, invoiceAmount: number) => {
+    setShoModel(true);
+    setSelectedItem(docNumber);
+    dispatch(selectUnpaidInvoiceItems([{ docNumber, invoiceAmount }]));
+    dispatch(updateAmountPaid(invoiceAmount));
+  };
 
   React.useEffect(() => {
     if (!areNil(args)) {
@@ -54,16 +64,12 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     }
   }, [customerInfo]);
 
-  const onItemPress = (docNumber: string, invoiceAmount: number) => {
-    setSelectedItem(docNumber);
-    onCollectPayment(invoiceAmount, [{ docNumber, invoiceAmount }], true);
-  };
   return response.isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
     </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
-    <View>
+    <View> 
       {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map(
         (value, index) => (
           <InvoiceDetailsCard
@@ -82,16 +88,20 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
                 ? InvoiceDetailsCardType.NOW
                 : InvoiceDetailsCardType.NEXT
             }
-            toBePaidNow ={index === 0}
+            toBePaidNow={index === 0}
             onPress={() => {
-              onItemPress(
-                value.referenceInvoiceNumber,
-                _.subtract(value.invoiceAmount, value.paidAmount)
-              );
+              collectPayment(value.referenceInvoiceNumber, _.subtract( value.invoiceAmount,  value.paidAmount))
             }}
-            isLoading={isLoading}
           />
         )
+      )}
+      {showModel && (
+        <PaymentCollectionButton
+          navigate={navigate}
+          visible={showModel}
+          onPress={() => setShoModel(false)}
+        />
+       
       )}
     </View>
   ) : (

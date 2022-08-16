@@ -1,7 +1,7 @@
 import BottomSheet from '@gorhom/bottom-sheet';
 import { BlurView } from '@react-native-community/blur';
 import { fontConfig } from '@zonofi/design-system';
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
@@ -9,10 +9,13 @@ import {
 } from 'react-native-responsive-screen';
 import { Button } from '../button/button';
 import { colors } from '../colors/colors';
+import NetInfo from '@react-native-community/netinfo';
+import RNRestart from 'react-native-restart';
+import { Strings } from '@zonofi/helpers';
 
 /* eslint-disable-next-line */
 export interface ConnectivityComponentProps {
-  visible: boolean;
+  visible?: boolean;
 }
 
 export const ConnectivityComponent: React.FC<ConnectivityComponentProps> = ({
@@ -20,8 +23,17 @@ export const ConnectivityComponent: React.FC<ConnectivityComponentProps> = ({
 }) => {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const snapPoints = useMemo(() => ['35%'], []);
+  const [isOffline, setOfflineStatus] = useState(false);
+
+  React.useEffect(() => {
+    const removeNetInfoSubscription = NetInfo.addEventListener((state) => {
+      const offline = !(state.isConnected && state.isInternetReachable);
+      setOfflineStatus(offline);
+    });
+    return () => removeNetInfoSubscription();
+  }, []);
   return (
-    <Modal transparent visible={visible}>
+    <Modal transparent visible={isOffline}>
       <BlurView style={styles.absolute} />
       <BottomSheet
         ref={bottomSheetRef}
@@ -33,14 +45,20 @@ export const ConnectivityComponent: React.FC<ConnectivityComponentProps> = ({
       >
         <View style={styles.container}>
           <View style={styles.center}>
-            <Text style={styles.boldText}>Connection Error</Text>
+            <Text style={styles.boldText}>{Strings.CONNECTION_ERROR}</Text>
           </View>
           <View style={styles.center}>
             <Text style={styles.regularText}>
-              Oops! Looks like your device is not connected to the internet.
+              {Strings.NO_INTERNET}.
             </Text>
           </View>
-          <Button variant="gradient" text="Try Again" />
+          <Button
+            variant="gradient"
+            text="Try Again"
+            onPress={() => {
+              RNRestart.Restart();
+            }}
+          />
         </View>
       </BottomSheet>
     </Modal>
