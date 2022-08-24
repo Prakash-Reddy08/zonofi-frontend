@@ -1,3 +1,4 @@
+export * from './lib/custom-loading-animation/custom-loading-animation';
 export * from './lib/connectivity-component/connectivity-component';
 export * from './lib/search-bar/search-bar';
 export * from './lib/shimmer-view/shimmer-view';

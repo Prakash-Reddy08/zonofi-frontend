@@ -41,6 +41,7 @@ import QRCode from './svgs/qrcode.svg';
 import SbiLogo from './svgs/sbilogo.svg';
 import CheckIn from './svgs/check-in.svg';
 import LogOut from './svgs/log-out.svg';
+import LoadingDots from './lotties/loading-dots.json';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -81,7 +82,7 @@ export const SVGS = {
   QRCode: QRCode,
   SbiLogo: SbiLogo,
   CheckIn: CheckIn,
-  LogOut: LogOut,
+  LogOut: LogOut
 };
 
 export const PNGS = {
@@ -89,4 +90,5 @@ export const PNGS = {
   Offer2: Offer2,
   Offer3: Offer3,
   Offer4: Offer4,
+  LoadingDots: LoadingDots
 };

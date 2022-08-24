@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../colors/colors';
+import { CustomLoadingAnimation } from '../custom-loading-animation/custom-loading-animation';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {
@@ -39,6 +40,7 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
   outerStyle,
   Icon,
+  isLoading = false,
 }) => {
   switch (variant) {
     case FCButtonVariants.GRADIENT:
@@ -54,7 +56,11 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1, y: 1 }}
             style={style ? style : styles.container}
           >
-            <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+            {isLoading ? (
+              <CustomLoadingAnimation />
+            ) : (
+              <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
+            )}
           </LinearGradient>
         </TouchableOpacity>
       );
@@ -107,6 +113,6 @@ const styles = StyleSheet.create({
   },
   alignmentStyle: {
     flexDirection: 'row',
-    justifyContent:'center',
+    justifyContent: 'center',
   },
 });

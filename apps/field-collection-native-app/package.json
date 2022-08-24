@@ -13,6 +13,7 @@
     "redux-persist": "*",
     "@reduxjs/toolkit": "*",
     "lodash": "*",
+    "lottie-react-native": "*",
     "react-native-localization": "*",
     "react-native-masked-text": "*",
     "react-native-config": "*",

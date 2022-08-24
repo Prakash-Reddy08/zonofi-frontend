@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Button, colors } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
+  ErrorVariants,
   getDefaultOnNull,
   getValueFromKey,
   ManualTabs,
@@ -19,6 +20,7 @@ import {
   getSelectedCustomerInfo,
   getTeamMember,
   getUnpaidInvoiceItemArray,
+  showToast,
   store,
   updateOfflinePaymentDetails,
   updatePaymentRequestId,
@@ -53,6 +55,20 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
       dispatch(updatePaymentRequestId(response?.data?.id));
       navigate();
     }
+
+    if (response.isError) {
+      if (response.error) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: response?.error?.data?.message,
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }
   }, [response]);
 
   const getMode = () => {
@@ -86,10 +102,9 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
                 formValues
               )?.value
             : '',
-        narration: getDefaultOnNull(getValueFromKey(
-          RecordPaymentInputFormKeys.NOTES,
-          formValues
-        )?.value),
+        narration: getDefaultOnNull(
+          getValueFromKey(RecordPaymentInputFormKeys.NOTES, formValues)?.value
+        ),
         invoice: clearedInvoices.map((x) => {
           return { docNumber: x.docNumber };
         }),
@@ -101,11 +116,8 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
 
   return getMode() ? (
     <Button
-      text={
-        !response.isLoading
-          ? Strings.COLLECT_PAYMENT
-          : Strings.COLLECTING_PAYMENT
-      }
+      text={Strings.COLLECT_PAYMENT}
+      isLoading={response.isLoading}
       variant={isValid ? 'gradient' : 'plain'}
       disabled={!isValid}
       style={[
@@ -116,11 +128,8 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
     />
   ) : (
     <Button
-      text={
-        !response.isLoading
-          ? Strings.COLLECT_PAYMENT
-          : Strings.COLLECTING_PAYMENT
-      }
+      text={Strings.COLLECT_PAYMENT}
+      isLoading={response.isLoading}
       variant="gradient"
       disabled={response.isLoading}
       style={styles.button}

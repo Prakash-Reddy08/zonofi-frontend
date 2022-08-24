@@ -59,8 +59,9 @@ export const PaymentCollectionButton: React.FC<
             </View>
             <Button
               variant="gradient"
-              text={!isLoading ? Strings.PROCEED_PAYMENT : "Processing..."}
-              disabled ={isLoading}
+              text={Strings.PROCEED_PAYMENT}
+              disabled={isLoading}
+              isLoading={isLoading}
               onPress={() => {
                 onCollectPayment(totalAmount, clearedInvoices, true);
               }}

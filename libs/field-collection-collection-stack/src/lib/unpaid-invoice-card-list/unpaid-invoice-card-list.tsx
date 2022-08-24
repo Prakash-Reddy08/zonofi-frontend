@@ -2,6 +2,7 @@ import { fontConfig, LoadingSpinner } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import {
   areNil,
+  ErrorVariants,
   getOverDueDays,
   InvoiceDetailsCardType,
   Strings,
@@ -11,6 +12,7 @@ import {
 import {
   CustomersEntity,
   selectUnpaidInvoiceItems,
+  showToast,
   updateAmountPaid,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/store';
@@ -21,7 +23,13 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import { View, Text, StyleSheet,TouchableOpacity, Pressable } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Pressable,
+} from 'react-native';
 import { InvoiceDetailsCard } from '../invoice-details-card/invoice-details-card';
 import { PaymentCollectionButton } from '@zonofi/field-collection-payment-stack';
 import { useDispatch } from 'react-redux';
@@ -64,12 +72,28 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     }
   }, [customerInfo]);
 
+  React.useEffect(() => {
+    if (response.isError) {
+      if (response.error) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            //@ts-ignore
+            message: response?.error?.data?.message,
+            responseStatus: 'Error',
+            type: ErrorVariants.DANGER,
+          })
+        );
+      }
+    }
+  }, [response]);
+
   return response.isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
     </View>
   ) : !_.isEmpty(response?.data?.invoices) ? (
-    <View> 
+    <View>
       {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map(
         (value, index) => (
           <InvoiceDetailsCard
@@ -90,7 +114,10 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
             }
             toBePaidNow={index === 0}
             onPress={() => {
-              collectPayment(value.referenceInvoiceNumber, _.subtract( value.invoiceAmount,  value.paidAmount))
+              collectPayment(
+                value.referenceInvoiceNumber,
+                _.subtract(value.invoiceAmount, value.paidAmount)
+              );
             }}
           />
         )
@@ -101,7 +128,6 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
           visible={showModel}
           onPress={() => setShoModel(false)}
         />
-       
       )}
     </View>
   ) : (
