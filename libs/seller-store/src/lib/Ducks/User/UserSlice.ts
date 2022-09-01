@@ -5,7 +5,7 @@ import {
 } from '@reduxjs/toolkit';
 import { UserModel } from './model';
 import { onSendOTP } from './UserThunk';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
+import { AlertMessage } from '@zonofi/seller-components';
 
 interface UserState {
   isLoading: boolean;
@@ -52,14 +52,14 @@ const slice = createSlice({
     // },
   },
   extraReducers: {
-    [(onSendOTP.pending as unknown) as string]: (state, action) => {
+    [onSendOTP.pending as unknown as string]: (state, action) => {
       state.isLoading = true;
     },
-    [(onSendOTP.fulfilled as unknown) as string]: (state, action) => {
+    [onSendOTP.fulfilled as unknown as string]: (state, action) => {
       state.isLoading = false;
       console.log('OTP Received', action.payload.data);
     },
-    [(onSendOTP.rejected as unknown) as string]: (state, action) => {
+    [onSendOTP.rejected as unknown as string]: (state, action) => {
       state.isLoading = false;
       AlertMessage('Network failure!', 'onSendOTP rejected');
       console.log('onSendOTP rejected');

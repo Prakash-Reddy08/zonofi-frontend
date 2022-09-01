@@ -1,4 +1,4 @@
-export {isLoading, getToken, getUser} from './Selectors';
+export { isLoading, getToken, getUser } from './Selectors';
 export {
   onSendOTP,
   onVerifyOTP,

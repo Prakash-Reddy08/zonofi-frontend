@@ -1,9 +1,4 @@
-import {
-  createEntityAdapter,
-  createSlice,
-  PayloadAction,
-} from '@reduxjs/toolkit';
-import { EkycPayload } from './Types';
+import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
 // export const ekycAdapter = createEntityAdapter<EkycPayload>({
 //   selectId: (ekyc: any) => ekyc.id

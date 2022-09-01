@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from 'State/ReduxStore';
+import { RootState } from '../../root/ReduxStore';
 import {
   CollectionByTeamMember,
   DueByRoute,
@@ -32,14 +32,14 @@ const dayBookSlice = createSlice({
   reducers: {
     addDueTodayByCustomerSegments(
       state,
-      action: PayloadAction<DueTodayByCustomerSegment[]>,
+      action: PayloadAction<DueTodayByCustomerSegment[]>
     ) {
       state.dueTodayByCustomerSegments = action.payload;
       state.dueTodayByCustomerSegmentsLoadingState = true;
     },
     addTodaysCollectionByTeamMembers(
       state,
-      action: PayloadAction<CollectionByTeamMember[]>,
+      action: PayloadAction<CollectionByTeamMember[]>
     ) {
       state.todaysCollectionByTeamMember = action.payload;
       state.todaysCollectionByTeamMemberLoadingState = true;
@@ -61,7 +61,7 @@ export const getDayBookState = createSelector(
   (state: RootState) => state.dayBookData.reports,
   (dayBookState: DayBookState) => {
     return dayBookState;
-  },
+  }
 );
 
 export default dayBookSlice.reducer;

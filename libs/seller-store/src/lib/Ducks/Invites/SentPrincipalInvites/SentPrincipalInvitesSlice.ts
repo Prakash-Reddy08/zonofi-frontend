@@ -3,7 +3,7 @@ import {
   createEntityAdapter,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import { isWeb } from '../../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import {
   sendPrincipalInvite,
   reInviteCustomer,
@@ -30,13 +30,13 @@ const slice = createSlice({
       if (isWeb()) {
         console.log(
           'state in get 21319847983264 web hhh',
-          action.payload.customerList,
+          action.payload.customerList
         );
         adapter.setAll(state, action.payload.customerList);
         console.log(
           'state in get 21319847983264 web hhh2',
           action.payload.customerList,
-          state,
+          state
         );
       } else {
         if (action.payload.param || action.payload.pageNo === 1) {
@@ -63,27 +63,24 @@ const slice = createSlice({
     // [(getCustomersList.rejected as unknown) as string]: (state, action) => {
     //   state.isLoading = false;
     // },
-    [(sendPrincipalInvite.pending as unknown) as string]: (state, action) => {
+    [sendPrincipalInvite.pending as unknown as string]: (state, action) => {
       state.isLoading = true;
     },
-    [(sendPrincipalInvite.fulfilled as unknown) as string]: (state, action) => {
+    [sendPrincipalInvite.fulfilled as unknown as string]: (state, action) => {
       state.isLoading = false;
       if (action?.payload?.data?.success) {
         adapter.addOne(state, action.payload.data);
       }
     },
-    [(sendPrincipalInvite.rejected as unknown) as string]: (state, action) => {
+    [sendPrincipalInvite.rejected as unknown as string]: (state, action) => {
       state.isLoading = false;
     },
-    [(inviteUploadedCustomer.pending as unknown) as string]: (
-      state,
-      action,
-    ) => {
+    [inviteUploadedCustomer.pending as unknown as string]: (state, action) => {
       state.isLoading = true;
     },
-    [(inviteUploadedCustomer.fulfilled as unknown) as string]: (
+    [inviteUploadedCustomer.fulfilled as unknown as string]: (
       state,
-      action,
+      action
     ) => {
       state.isLoading = false;
       if (action?.payload?.data) {
@@ -93,19 +90,16 @@ const slice = createSlice({
         } as any);
       }
     },
-    [(inviteUploadedCustomer.rejected as unknown) as string]: (
-      state,
-      action,
-    ) => {
+    [inviteUploadedCustomer.rejected as unknown as string]: (state, action) => {
       state.isLoading = false;
     },
-    [(reInviteCustomer.pending as unknown) as string]: (state, action) => {
+    [reInviteCustomer.pending as unknown as string]: (state, action) => {
       state.isLoading = true;
     },
-    [(reInviteCustomer.fulfilled as unknown) as string]: (state, action) => {
+    [reInviteCustomer.fulfilled as unknown as string]: (state, action) => {
       state.isLoading = false;
     },
-    [(reInviteCustomer.rejected as unknown) as string]: (state, action) => {
+    [reInviteCustomer.rejected as unknown as string]: (state, action) => {
       state.isLoading = false;
     },
   },

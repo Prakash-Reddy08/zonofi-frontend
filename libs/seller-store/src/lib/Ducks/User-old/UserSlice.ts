@@ -1,21 +1,12 @@
 import {
   createSlice,
-  createAsyncThunk,
   PayloadAction,
-  combineReducers,
   createEntityAdapter,
 } from '@reduxjs/toolkit';
-import {UserPayload} from './Types';
+import { UserPayload } from './Types';
 import axios from 'axios';
 import Config from 'react-native-config';
-// import {
-//   sendFcmToServer,
-//   sendLoginInfoToServer,
-//   writeSessionData,
-// } from '../Session/Operations';
-import {ToastAndroid} from 'react-native';
-// import { Api } from '../../State/Middlewares';;;
-// import {Analytics} from '../../../Config/bugSnagConfig';
+import { ToastAndroid } from 'react-native';
 
 // export const verifyOTP = createAsyncThunk(
 //   'user/verifyOTP',
@@ -99,7 +90,6 @@ const userSlice = createSlice({
       return state;
     },
     verifyOTPSuccess(state, action: PayloadAction<UserPayload>) {
-     
       // console.log('userObj', userObj);
       // usersAdapter.addOne(state, userObj);
       // userAdapter.addOne(state, {_id: data.user._id, mobile: data.user.mobile});
@@ -148,16 +138,19 @@ export const verifyOTP = (payload) => async (dispatch) => {
       ToastAndroid.LONG,
       ToastAndroid.BOTTOM,
       0,
-      150,
+      150
     );
   }
 };
 
 const getOTP = async (payload) => {
-  const {data} = await axios.post(`${Config.API_ENDPOINT}/users/verifyotp`, {
+  //@ts-ignore
+  const { data } = await axios.post(`${Config.API_ENDPOINT}/users/verifyotp`, {
     mobile: payload.mobile,
     otp: payload.otp,
+    //@ts-ignore
     appID: Config.APP_ID,
+    //@ts-ignore
     businessType: Config.BUSINESS_TYPE,
   });
   return data;

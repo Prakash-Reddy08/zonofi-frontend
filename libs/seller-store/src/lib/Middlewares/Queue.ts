@@ -8,6 +8,7 @@ export const isMessageToBeQueued = (msg, userId) => {
   let doQueueOperation = false;
   console.log('in checking message for queue1', msg);
   const existingQueueMsg =
+    //@ts-ignore
     false && messagesOperations.getQueueMessagesById(msg._id);
   console.log('in checking message for queue 2', msg, existingQueueMsg);
 
@@ -34,10 +35,8 @@ export const isMessageToBeQueued = (msg, userId) => {
     if (
       !status &&
       //@ts-ignore
-
       existingQueueMsg.status === 'RCVD' &&
       //@ts-ignore
-
       existingQueueMsg.senderID !== existingQueueMsg.userId
     ) {
       doQueueOperation = true;
@@ -50,14 +49,18 @@ export const isMessageToBeQueued = (msg, userId) => {
 
 export const rehydrateQueueMessages = (userId) => {
   console.log('rehydate msgs in', userId);
+  //@ts-ignore
   const queueMessages = messagesOperations.getAllQueueMessages();
   console.log('rehydrate msgs', queueMessages);
   const channelMsgs = {};
   queueMessages.map((qMsg) => {
     console.log('rehydrate msgs loop', qMsg);
+    //@ts-ignore
     if (!channelMsgs[`${qMsg.channelID}`]) {
+      //@ts-ignore
       channelMsgs[`${qMsg.channelID}`] = [qMsg];
     } else {
+      //@ts-ignore
       channelMsgs[`${qMsg.channelID}`].push(qMsg);
     }
   });
@@ -69,7 +72,7 @@ export const rehydrateQueueMessages = (userId) => {
           channelID: key,
           messages: value,
           userId,
-          isHistory: true
+          isHistory: true,
         })
       );
     });
@@ -82,7 +85,6 @@ export const rehydrateQueueMessages = (userId) => {
 
 export const start = () => {
   //@ts-ignore
-
   const msgs = rehydrateQueueMessages();
   processMessagesToPubnub(msgs);
 };

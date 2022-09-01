@@ -1,16 +1,12 @@
-import React from "react";
 import { adapter } from './InvoiceSlice';
-import { store } from '../../../App';
+import { store } from '../../root/root';
 import _orderBy from 'lodash/orderBy';
 import _groupBy from 'lodash/groupBy';
-import moment from 'moment';
-import { InvoicesEntity, PaymentInvoices } from "./interfaces";
-import { EntityAdapter } from "@reduxjs/toolkit";
 
 type RootState = ReturnType<typeof store.getState>;
 
 export const selectors = adapter.getSelectors<RootState>(
-  (state) => state.paymentInvoices,
+  (state) => state.paymentInvoices
 );
 
 export const nativeSelectors = adapter.getSelectors();

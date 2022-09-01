@@ -1,7 +1,6 @@
-
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
-import { RootState } from 'State/ReduxStore';
+import { RootState } from '../../root/ReduxStore';
 import { RouteResponse, Route } from './RoutesModel';
 import { routesList } from './RoutesThunk';
 
@@ -38,13 +37,13 @@ const routesSlice = createSlice({
     },
   },
   extraReducers: {
-    [(routesList.pending as unknown) as string]: (state) => {
+    [routesList.pending as unknown as string]: (state) => {
       state.state = RouteState.LOADING;
     },
-    [(routesList.fulfilled as unknown) as string]: (state, action) => {
+    [routesList.fulfilled as unknown as string]: (state, action) => {
       routesSlice.caseReducers.addRoutes(state, action);
     },
-    [(routesList.rejected as unknown) as string]: (state, { payload }) => {
+    [routesList.rejected as unknown as string]: (state, { payload }) => {
       if (payload) {
         //@ts-ignore
         state.error = payload.message;
@@ -58,7 +57,7 @@ export const getRoutes = createSelector(
   (state: RootState) => state.routesData?.routes,
   (routes) => {
     return routes;
-  },
+  }
 );
 
 export default routesSlice.reducer;

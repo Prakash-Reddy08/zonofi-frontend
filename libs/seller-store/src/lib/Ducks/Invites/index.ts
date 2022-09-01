@@ -1,9 +1,9 @@
-import {combineReducers} from '@reduxjs/toolkit';
-import {default as sentTeamInvites} from './SentTeamInvites/SentTeamInvitesSlice';
-import {default as recievedTeamInvites} from './RecievedTeamInvites/RecievedTeamInvitesSlice';
-import {default as receivedPrincipalInvites} from './ReceivedPrincipalInvites/ReceivedPrincipalInvitesSlice';
-import {default as sentPrincipalInvites} from './SentPrincipalInvites/SentPrincipalInvitesSlice';
-import {default as teamMembersAndCustomers} from './TeamMembersAndCustomers/TeamMembersAndCustomersSlice';
+import { combineReducers } from '@reduxjs/toolkit';
+import { sentTeamInvites } from './SentTeamInvites';
+import { recievedTeamInvites } from './RecievedTeamInvites';
+import { receivedPrincipalInvites } from './ReceivedPrincipalInvites';
+import { sentPrincipalInvites } from './SentPrincipalInvites';
+import { teamMembersAndCustomers } from './TeamMembersAndCustomers';
 
 export * as invitesOperations from './Operations';
 

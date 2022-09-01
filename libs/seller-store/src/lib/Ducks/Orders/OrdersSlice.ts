@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from 'State/ReduxStore';
+import { RootState } from '../../root/ReduxStore';
 import { Order, OrdersState } from './OrdersModel';
 import { ordersData } from './OrdersThunk';
 
@@ -19,14 +19,14 @@ const ordersSlice = createSlice({
     },
   },
   extraReducers: {
-    [(ordersData.pending as unknown) as string]: (state) => {
+    [ordersData.pending as unknown as string]: (state) => {
       state.isLoading = true;
     },
-    [(ordersData.fulfilled as unknown) as string]: (state, action) => {
+    [ordersData.fulfilled as unknown as string]: (state, action) => {
       ordersSlice.caseReducers.getOrdersData(state, action);
       state.isLoading = false;
     },
-    [(ordersData.rejected as unknown) as string]: (state, { payload }) => {
+    [ordersData.rejected as unknown as string]: (state, { payload }) => {
       if (payload) {
         state.error = payload.message;
       }
@@ -39,7 +39,7 @@ export const getOrdersState = createSelector(
   (state: RootState) => state?.ordersData?.orders,
   (orders) => {
     return orders;
-  },
+  }
 );
 
 export default ordersSlice.reducer;

@@ -23,3 +23,4 @@ export * from './lib/envConfig';
 export * from './lib/bugSnagService';
 export * from './lib/image';
 export * from './lib/Pubnub';
+export * from './lib/enum-types';

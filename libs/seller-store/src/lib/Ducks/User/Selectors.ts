@@ -1,5 +1,4 @@
-import {store} from '../../../App';
-// import {usersAdapter} from './UserSlice'
+import { store } from '../../root/root';
 
 // This comment is kept as a future reference, it is not required in the codebase as of now.
 // const usersSelectors = usersAdapter.getSelectors((state: any) => state.usersData.users)
@@ -16,7 +15,7 @@ export const isLoading = (userState: any = getUserState()) => {
 };
 
 export const getToken = (userState: any = getUserState()) => {
-  const {entities} = userState;
+  const { entities } = userState;
   const currentUserId = Object.keys(entities)[0];
   const currentUser = entities[currentUserId] ?? {};
   return currentUser.token;

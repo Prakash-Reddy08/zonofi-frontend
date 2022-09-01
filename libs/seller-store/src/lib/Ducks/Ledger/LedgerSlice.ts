@@ -1,11 +1,10 @@
-import moment from 'moment';
 import {
   createEntityAdapter,
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import {LedgerPayload} from './Types';
-import {isWeb} from '../../../Common/Utils/config';
+import { LedgerPayload } from './Types';
+import { isWeb } from '@zonofi/seller-helpers';
 
 export const ledgerAdapter = createEntityAdapter<LedgerPayload>({
   selectId: (ledgerItem) => ledgerItem.id,

@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { RootState } from 'State/ReduxStore';
+import { RootState } from '../../root/ReduxStore';
 import { Claim } from './ClaimsModel';
 import { getClaims } from './ClaimsThunk';
 
@@ -27,14 +27,14 @@ const claimsSlice = createSlice({
     },
   },
   extraReducers: {
-    [(getClaims.pending as unknown) as string]: (state) => {
+    [getClaims.pending as unknown as string]: (state) => {
       state.isLoading = true;
     },
-    [(getClaims.fulfilled as unknown) as string]: (state, action) => {
+    [getClaims.fulfilled as unknown as string]: (state, action) => {
       claimsSlice.caseReducers.addClaimsSegments(state, action);
       state.isLoading = false;
     },
-    [(getClaims.rejected as unknown) as string]: (state, { payload }) => {
+    [getClaims.rejected as unknown as string]: (state, { payload }) => {
       if (payload) {
         //@ts-ignore
         state.error = payload.message;
@@ -50,7 +50,7 @@ export const getClaimsState = createSelector(
   (state: RootState) => state.claimsData.claims,
   (claimsState: claimsState) => {
     return claimsState;
-  },
+  }
 );
 
 export default claimsSlice.reducer;

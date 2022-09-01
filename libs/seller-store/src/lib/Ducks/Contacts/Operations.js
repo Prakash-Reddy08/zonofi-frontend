@@ -12,5 +12,3 @@ export {
   getContactById,
   getContactsCount,
 } from './Selectors';
-
-// export {getCatasFromServer} from './CataloguesThunk';

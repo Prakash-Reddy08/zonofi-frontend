@@ -1,9 +1,8 @@
 import axios from 'axios';
 import { userOperations } from '../Ducks/User';
-import { envConfig } from '../../Config/envConfig';
-import { createUUID } from '../../Common/Utils';
+import { envConfig, createUUID } from '@zonofi/seller-helpers';
 import { dispatch } from '../root/root';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
+import { AlertMessage } from '@zonofi/seller-components';
 import { authenticationTokenOperations } from '../Ducks/AuthenticationToken';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
@@ -23,13 +22,13 @@ function buildHeadersInstance() {
     dispatch(
       authenticationTokenOperations.writeAuthenticationTokenData({
         param: 'token',
-        value: token
+        value: token,
       })
     );
     dispatch(
       authenticationTokenOperations.writeAuthenticationTokenData({
         param: 'refreshToken',
-        value: user?.refreshToken
+        value: user?.refreshToken,
       })
     );
   }
@@ -39,13 +38,13 @@ function buildHeadersInstance() {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
       requestid: createUUID(),
-      workspaceId: workspaceId
+      workspaceId: workspaceId,
     };
   }
 }
 
 const Api = axios.create({
-  baseURL: `${API_ENDPOINT}`
+  baseURL: `${API_ENDPOINT}`,
 });
 
 // request header
@@ -54,16 +53,20 @@ Api.interceptors.request.use(
     const headers = buildHeadersInstance();
     config.headers = {
       ...config.headers,
-      ...headers
+      ...headers,
     };
+    //@ts-ignore
     const module = config.headers.module;
     config.baseURL =
       module === 'integration' ? API_ENDPOINT_INTEGRATION : API_ENDPOINT;
+    //@ts-ignore
     if (config.token) {
+      //@ts-ignore
       config.headers.Authorization = `Bearer ${config.token}`;
     }
     if (isTokenRefreshing) {
       if (config.url === 'regenerate/token') {
+        //@ts-ignore
         delete config.headers.Authorization;
         return config;
       } else {
@@ -98,13 +101,13 @@ Api.interceptors.response.use(
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
                     param: 'token',
-                    value: res.data.token
+                    value: res.data.token,
                   })
                 );
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
                     param: 'refreshToken',
-                    value: res.data.refreshToken
+                    value: res.data.refreshToken,
                   })
                 );
                 for (const req of requestQueue) {
@@ -114,6 +117,7 @@ Api.interceptors.response.use(
                 return Api(originalRequest);
               } else if (res.status === 401) {
                 dispatch(userOperations.logout());
+                //@ts-ignore
                 if (res?.message?.includes('Error verifying refreshToken')) {
                   AlertMessage('ERROR', 'Session expired, please relogin');
                 } else {
@@ -152,8 +156,8 @@ export const IntegrationApi = async (config) => {
     data: data,
     url: API_ENDPOINT_INTEGRATION + url,
     headers: {
-      authorizationToken: userWithToken.integrationToken
-    }
+      authorizationToken: userWithToken.integrationToken,
+    },
   };
   return await axios(request);
 };

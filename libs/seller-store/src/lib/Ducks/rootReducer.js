@@ -1,6 +1,5 @@
 import { usersReducer } from './User';
 import { workspacesReducer } from './Workspaces';
-
 import { linkedWorkspacesReducer } from './LinkedWorkspaces';
 import { channelsReducer } from './Channels';
 import { eventsReducer } from './Events';

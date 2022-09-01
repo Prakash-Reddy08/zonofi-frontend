@@ -1,7 +1,5 @@
-// import {store} from '../../ReduxStore';
-import {createSelector} from 'reselect';
-import {usersAdapter} from './UserSlice';
-import {store} from '../../../App';
+import { usersAdapter } from './UserSlice';
+import { store } from '../../root/root';
 
 const users = () => store.getState().usersData.users;
 
@@ -14,7 +12,9 @@ export const getUser = () => {
   return users?.entities[users.ids[0]] || {};
 };
 
-export const usersSelectors = usersAdapter.getSelectors((state: any) => state.user);
+export const usersSelectors = usersAdapter.getSelectors(
+  (state: any) => state.user
+);
 
 export const usersNativeSelectors = usersAdapter.getSelectors();
 

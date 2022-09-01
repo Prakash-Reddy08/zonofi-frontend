@@ -1,9 +1,8 @@
-import React from 'react';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { Api } from '../../Middlewares';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
-import { bugsnagService } from '../../../Bugsnag/BugsnagService';
+import { AlertMessage } from '@zonofi/seller-components';
+import { bugsnagService, envConfig } from '@zonofi/seller-helpers';
 import { getPaymentInvoiceSuccess } from './InvoiceSlice';
 import {
   AggregationResultPayloadProps,
@@ -11,11 +10,10 @@ import {
   InvoicesEntity,
   PaymentInvoiceByIdPayloadProps,
   PaymentInvoices,
-  PaymentInvoicesPayloadProps
+  PaymentInvoicesPayloadProps,
 } from './interfaces';
-import axios, { AxiosResponse } from 'axios';
+import { AxiosResponse } from 'axios';
 import { userOperations } from '../User';
-import { envConfig } from '../../../Config/envConfig';
 import { sessionOperations } from '../Session';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
@@ -50,14 +48,14 @@ export const getPaymentInvoiceRecords =
             pageNo: payload.pageNo,
             endRecord: response.data.endRecord,
             startRecord: response.data.startRecord,
-            totalInvoices: response.data.totalInvoices
+            totalInvoices: response.data.totalInvoices,
           })
         );
       } else if (response.data.totalInvoices > 0) {
         await dispatch(
           sessionOperations.writeSessionData({
             param: 'isPaymentInvoicesAvailable',
-            value: true
+            value: true,
           })
         );
       }
@@ -71,7 +69,7 @@ export const getPaymentInvoiceRecords =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record'
+          error: 'Error in getting payment invoice record',
         });
       }
     }
@@ -109,7 +107,7 @@ export const getPaymentInvoiceById =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record'
+          error: 'Error in getting payment invoice record',
         });
       }
     }
@@ -138,7 +136,7 @@ export const getPaymentInvoiceAggregationResults =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record'
+          error: 'Error in getting payment invoice record',
         });
       }
     }
@@ -156,8 +154,8 @@ export const getUploadHistoryFromServer = (payload) => async (dispatch) => {
     const response = await Api.get(`api/batches/list?${queryParams}`, {
       headers: {
         module: 'integration',
-        workspaceId: user.workspaceId
-      }
+        workspaceId: user.workspaceId,
+      },
     });
     return response.data.data;
   } catch (err) {
@@ -194,13 +192,13 @@ export const uploadCSVFile = (payload, uploadType) => async (dispatch) => {
           {
             workspaceId: workspaceId,
             records: file.data,
-            fileName: file.name
+            fileName: file.name,
           },
           {
             headers: {
               workspaceId: workspaceId,
-              module: 'integration'
-            }
+              module: 'integration',
+            },
           }
         );
         if (onSuccess) {
@@ -276,8 +274,8 @@ export const getInvoicesChartData = (payload) => async (dispatch) => {
       `api/reports/get-daily-invoice-reports?${queryParams}`,
       {
         headers: {
-          module: 'integration'
-        }
+          module: 'integration',
+        },
       }
     );
     return response;
@@ -289,7 +287,7 @@ export const getInvoicesChartData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting invoices chart data'
+        error: 'Error in getting invoices chart data',
       });
     }
   }
@@ -307,8 +305,8 @@ export const getInvoiceAgingChartData = (payload) => async (dispatch) => {
       `api/reports/get-invoice-aging-report?${queryParams}`,
       {
         headers: {
-          module: 'integration'
-        }
+          module: 'integration',
+        },
       }
     );
     return response;
@@ -320,7 +318,7 @@ export const getInvoiceAgingChartData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting invoice aging chart data'
+        error: 'Error in getting invoice aging chart data',
       });
     }
   }
@@ -330,8 +328,8 @@ export const getLastRefreshToken = () => async () => {
   try {
     const response = await Api.get(`api/reports/get-refresh-time`, {
       headers: {
-        module: 'integration'
-      }
+        module: 'integration',
+      },
     });
     return response;
   } catch (err) {
@@ -342,7 +340,7 @@ export const getLastRefreshToken = () => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting last refreshing time token'
+        error: 'Error in getting last refreshing time token',
       });
     }
   }
@@ -381,7 +379,7 @@ export const downloadInvoiceDetailsPdf = (payload) => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in downloading pdf'
+        error: 'Error in downloading pdf',
       });
     }
   }
@@ -407,7 +405,7 @@ export const getInvoicesDaybookData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting invoices daybook data'
+        error: 'Error in getting invoices daybook data',
       });
     }
   }
@@ -433,7 +431,7 @@ export const getTodayInvoicesCustomerData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting invoices and customer data'
+        error: 'Error in getting invoices and customer data',
       });
     }
   }

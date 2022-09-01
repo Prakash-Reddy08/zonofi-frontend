@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
-import { RootState } from 'State/ReduxStore';
+import { RootState } from '../../root/ReduxStore';
 import {
   Customer,
   CustomerListResponse,
@@ -83,7 +83,7 @@ const customersSlice = createSlice({
     },
     updatePatyAccountBook(
       state,
-      action: PayloadAction<{ partyAccountBook: PartyAccountBook; id: string }>,
+      action: PayloadAction<{ partyAccountBook: PartyAccountBook; id: string }>
     ) {
       state.data[action.payload.id].partyAccountBook =
         action.payload.partyAccountBook;
@@ -96,7 +96,7 @@ const customersSlice = createSlice({
       action: PayloadAction<{
         ledgerListResponse: LedgerListResponse;
         id: string;
-      }>,
+      }>
     ) {
       state.data[action.payload.id].Ledger = action.payload.ledgerListResponse;
     },
@@ -105,7 +105,7 @@ const customersSlice = createSlice({
       action: PayloadAction<{
         invoicesListResponse: PaymentInvoices;
         id: string;
-      }>,
+      }>
     ) {
       state.data[action.payload.id].Invoices =
         action.payload.invoicesListResponse;
@@ -115,7 +115,7 @@ const customersSlice = createSlice({
       action: PayloadAction<{
         paymentsListResponse: PaymentTransactions;
         id: string;
-      }>,
+      }>
     ) {
       state.data[action.payload.id].Payments =
         action.payload.paymentsListResponse;
@@ -146,13 +146,13 @@ const customersSlice = createSlice({
       action: PayloadAction<{
         visitResponse: Visits[];
         id: string;
-      }>,
+      }>
     ) {
       state.data[action.payload.id].visits = action.payload.visitResponse;
     },
     addAccountDetails(
       state,
-      action: PayloadAction<{ accountDetails: AccountDetails; id: string }>,
+      action: PayloadAction<{ accountDetails: AccountDetails; id: string }>
     ) {
       state.data[action.payload.id].accountDetails =
         action.payload.accountDetails;
@@ -168,10 +168,7 @@ const customersSlice = createSlice({
     },
   },
   extraReducers: {
-    [(getCustomerSearchList.fulfilled as unknown) as string]: (
-      state,
-      action,
-    ) => {
+    [getCustomerSearchList.fulfilled as unknown as string]: (state, action) => {
       customersSlice.caseReducers.searchedList(state, action);
     },
   },
@@ -181,28 +178,28 @@ export const getCustomerState = createSelector(
   (state: RootState) => state.customersData.customers,
   (customerState: CustomersState) => {
     return customerState;
-  },
+  }
 );
 
 export const getInviteId = createSelector(
   (state: RootState) => state.customersData.customers.inviteId,
   (inviteId: string) => {
     return inviteId;
-  },
+  }
 );
 
 export const getSearchedCustomer = createSelector(
   (state: RootState) => state.customersData.customers.searchedCustomer,
   (customers: Customers) => {
     return customers;
-  },
+  }
 );
 
 export const getCustomerAccountDetails = createSelector(
   (state: RootState) => state.customersData.customers.accountDetails,
   (accountDetails: AccountDetails) => {
     return accountDetails;
-  },
+  }
 );
 
 export const {

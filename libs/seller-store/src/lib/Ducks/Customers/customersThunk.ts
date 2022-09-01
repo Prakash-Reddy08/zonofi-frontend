@@ -8,7 +8,7 @@ import {
   Visits,
   AccountDetails,
   PaymentInvoices,
-  PaymentTransactions
+  PaymentTransactions,
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -19,10 +19,10 @@ import {
   updatePatyAccountBook,
   updateVisits,
   updateInvoices,
-  updatePayments
+  updatePayments,
 } from './customersSlice';
 import { addCustomerList } from './customersSlice';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
+import { AlertMessage } from '@zonofi/seller-components';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 
@@ -53,7 +53,7 @@ export const getLedgerTableList = (payload) => async (dispatch) => {
     dispatch(
       updateLedger({
         ledgerListResponse: response?.data,
-        id: payload.inviteId
+        id: payload.inviteId,
       })
     );
   }
@@ -69,7 +69,7 @@ export const getInvoicesTableList = (payload) => async (dispatch) => {
     dispatch(
       updateInvoices({
         invoicesListResponse: response?.data,
-        id: payload.inviteId
+        id: payload.inviteId,
       })
     );
   }
@@ -85,7 +85,7 @@ export const getPaymentsTableList = (payload) => async (dispatch) => {
     dispatch(
       updatePayments({
         paymentsListResponse: response?.data,
-        id: payload.inviteId
+        id: payload.inviteId,
       })
     );
   }
@@ -110,7 +110,7 @@ export const getCustomerPartyAccount = (payload) => async (dispatch) => {
         totalCredit: customer?.totalCredit,
         totalDebit: customer?.totalDebit,
         lastPayment: customer?.lastPayment,
-        dueInvoice: customer?.dueInvoice
+        dueInvoice: customer?.dueInvoice,
       };
       dispatch(
         updatePatyAccountBook({ partyAccountBook: patyAccount, id: inviteId })

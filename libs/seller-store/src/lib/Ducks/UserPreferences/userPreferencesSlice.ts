@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
-import { RootState } from 'State/ReduxStore';
+import { RootState } from '../../root/ReduxStore';
 import { UserPreference, UserPreferenceEnum } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -59,21 +59,21 @@ export const getUserPreferencesState = createSelector(
   (state: RootState) => state.userPreferencesData.userPreferences,
   (userPreferencesState: UserPreferencesState) => {
     return userPreferencesState;
-  },
+  }
 );
 export const getDayBookLastRefreshedDateTime = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.dayBookLastRefreshedDateTime,
   (lastRefreshedDateTime: number) => {
     return lastRefreshedDateTime;
-  },
+  }
 );
 export const getHomePageLastRefreshedDateTime = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.homePageLastRefreshedDateTime,
   (lastRefreshedDateTime: number) => {
     return lastRefreshedDateTime;
-  },
+  }
 );
 
 export const {

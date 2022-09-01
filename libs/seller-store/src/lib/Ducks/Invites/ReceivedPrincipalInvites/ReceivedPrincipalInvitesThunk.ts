@@ -1,6 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { bugsnagService } from '../../../../Bugsnag/BugsnagService';
-import { AlertMessage } from '../../../../Common/Components/AlertMessage';
+import { bugsnagService } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/seller-components';
 import { Api } from '../../../Middlewares';
 
 export const getReceivedPrincipalInvite = createAsyncThunk(
@@ -16,7 +16,7 @@ export const getReceivedPrincipalInvite = createAsyncThunk(
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting received principal invites'
+          error: 'Error in getting received principal invites',
         });
         console.log('error in principal invites', err);
       }
@@ -29,7 +29,7 @@ export const onAcceptReceivedPrincipalInvite = createAsyncThunk(
   async ({ workspaceId: invitedWorkspaceId, inviteId }: any) => {
     try {
       const response = await Api.put(`accept/principalinvite/${inviteId}`, {
-        invitedWorkspaceId
+        invitedWorkspaceId,
       });
       return response;
     } catch (err) {
@@ -39,7 +39,7 @@ export const onAcceptReceivedPrincipalInvite = createAsyncThunk(
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in accepting received principal invite'
+          error: 'Error in accepting received principal invite',
         });
         console.log(err);
         // return err; // Todo: Add error handling

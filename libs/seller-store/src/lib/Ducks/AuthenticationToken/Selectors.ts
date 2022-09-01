@@ -1,8 +1,8 @@
-import { store } from '../../../App';
+import { store } from '../../root/root';
 
 export const getAllTokens = (
   _authenticationTokenData: any = store.getState()?.authenticationTokenData
-    ?.authenticationToken,
+    ?.authenticationToken
 ) => {
   return {
     token: _authenticationTokenData?.token,

@@ -1,10 +1,10 @@
 import { adapter } from './PaymentSlice';
-import { store } from '../../../App';
+import { store } from '../../root/root';
 
 type RootState = ReturnType<typeof store.getState>;
 
 export const selectors = adapter.getSelectors<RootState>(
-  (state) => state.paymentsTransactions,
+  (state) => state.paymentsTransactions
 );
 
 export const nativeSelectors = adapter.getSelectors();

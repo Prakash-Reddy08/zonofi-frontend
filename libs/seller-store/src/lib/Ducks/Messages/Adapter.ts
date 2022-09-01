@@ -1,13 +1,6 @@
-import {
-  EntityState,
-  IdSelector,
-  Comparer,
-  EntityStateAdapter,
-  Update,
-  EntityId,
-} from '@reduxjs/toolkit';
+import { EntityId } from '@reduxjs/toolkit';
 import _isEmpty from 'lodash/isEmpty';
-import {createSelector} from 'reselect';
+import { createSelector } from 'reselect';
 
 const selectId = (message) => message._id;
 const sort = (a, b) =>
@@ -110,7 +103,7 @@ function upsertManyMutably(channelID, entities: any, state: any): void {
     console.log('upsert Many 2', entity);
     const _id = selectIdValue(entity);
     if (_id in state.entities) {
-      updated.push({_id, changes: entity});
+      updated.push({ _id, changes: entity });
     } else {
       added.push(entity);
     }
@@ -187,13 +180,13 @@ const entitites = (state) => state.entities;
 const selectEntities = createSelector([entitites], (entities) => entities);
 const selectAllByChannelID = createSelector(
   [selectIds, selectEntities],
-  (ids, entities): any => ids.map((id: any) => entities[id]),
+  (ids, entities): any => ids.map((id: any) => entities[id])
 );
 const selectTotal = createSelector([ids], (ids) => ids.length);
 const selectID = (_, id) => id;
 const selectById = createSelector(
   [entitites, selectID],
-  (entitites, id) => entitites[id],
+  (entitites, id) => entitites[id]
 );
 export const messagesNativeSelectors = {
   selectIds,

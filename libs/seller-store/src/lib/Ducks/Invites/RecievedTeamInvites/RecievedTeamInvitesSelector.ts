@@ -1,16 +1,17 @@
 import { recievedTeamInvitesAdapter } from './RecievedTeamInvitesSlice';
 import { createSelector } from 'reselect';
 import _filter from 'lodash/filter';
-import { store } from '../../../../App';
+import { store } from '../../../root/root';
 
-export const recievedTeamInvitesNativeSelectors = recievedTeamInvitesAdapter.getSelectors();
+export const recievedTeamInvitesNativeSelectors =
+  recievedTeamInvitesAdapter.getSelectors();
 
 const getInvitesState = () =>
   store.getState()?.invitesData?.recievedTeamInvites;
 const entitites = (state) => state.entities;
 
 const teamInvitesStaus = createSelector(entitites, (invite) =>
-  _filter(invite, (i) => ['P', 'N'].includes(i.inviteStatus)),
+  _filter(invite, (i) => ['P', 'N'].includes(i.inviteStatus))
 );
 
 export const getAllRecievedTeamInvites = () => {

@@ -1,37 +1,37 @@
-import {createSelector} from 'reselect';
+import { createSelector } from 'reselect';
 import _filter from 'lodash/filter';
-import {sentTeamInvitesAdapter} from './SentTeamInvitesSlice';
+import { sentTeamInvitesAdapter } from './SentTeamInvitesSlice';
+import { store } from '../../../root/root';
+import { getUser } from '../../User/Selectors';
 
-import {store} from '../../../../App';
-import {getUser} from '../../User/Selectors';
-
-export const sentTeamInvitesNativeSelectors = sentTeamInvitesAdapter.getSelectors();
+export const sentTeamInvitesNativeSelectors =
+  sentTeamInvitesAdapter.getSelectors();
 
 const getInvitesState = () => store.getState()?.invitesData?.sentTeamInvites;
-const getWorkSpaceId = () =>  getUser()?.workspaceId || '';
+const getWorkSpaceId = () => getUser()?.workspaceId || '';
 const entitites = (state) => state.entities;
 
 const teamInvitesStaus = createSelector(entitites, (invite) =>
-  _filter(invite, (i) => i.status === 'P'),
+  _filter(invite, (i) => i.status === 'P')
 );
 
 const acceptedTeamInvitesStaus = createSelector(entitites, (invite) =>
-  _filter(invite, (i) => i.status === 'A'),
+  _filter(invite, (i) => i.status === 'A')
 );
 
 const invitesInWorkspace = createSelector(entitites, (invite) => {
   const workspaceId = getWorkSpaceId();
-  return _filter(invite, i => i?.senderWorkspace?.id === workspaceId);
-})
+  return _filter(invite, (i) => i?.senderWorkspace?.id === workspaceId);
+});
 
 export const getAllSentTeamInvites = (
-  invitesState: any = getInvitesState(),
+  invitesState: any = getInvitesState()
 ) => {
   return sentTeamInvitesNativeSelectors.selectAll(invitesState);
 };
 
 export const getAllSentTeamInvitesInWorkspace = (
-  invitesState: any = getInvitesState(),
+  invitesState: any = getInvitesState()
 ) => invitesInWorkspace(invitesState);
 
 export const getAllSentTeamInvitesIds = (sentTeamInvites) => {
@@ -51,9 +51,9 @@ export const getSentTeamInvitesCount = (sentTeamInvites) => {
 };
 
 export const getSentPendingTeamInvites = (
-  invitesState: any = getInvitesState(),
+  invitesState: any = getInvitesState()
 ) => teamInvitesStaus(invitesState);
 
 export const getSentAcceptedTeamInvites = (
-  invitesState: any = getInvitesState(),
+  invitesState: any = getInvitesState()
 ) => acceptedTeamInvitesStaus(invitesState);

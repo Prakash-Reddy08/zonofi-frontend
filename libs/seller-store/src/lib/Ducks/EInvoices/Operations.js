@@ -5,14 +5,17 @@ export {
   updateInvoices,
   getInvoicesSuccess,
   getInvoicesFailed,
-} from './Invoices/InvoiceSlice';
-
-export {
   getAllInvoices,
   getAllInvoiceIds,
   getInvoiceById,
   getInvoicesCount,
-} from './Invoices/InvoiceSelectors';
+  getInvoicesFromServer,
+  cancelInvoice,
+  deleteInvoice,
+  retryInvoice,
+  getAuthorizationToken,
+  getUploadInvoiceHistoryFromServer,
+} from './Invoices';
 
 export {
   addProgressInvoice,
@@ -22,22 +25,9 @@ export {
   setAllProgressInvoices,
   uploadFileSuccess,
   deleteAllProgressInvoices,
-} from './ProgressInvoices/ProgressInvoiceSlice';
-
-export {
   getAllProgressInvoices,
   getAllProgressInvoiceIds,
   getProgressInvoiceById,
   getProgressInvoicesCount,
-} from './ProgressInvoices/ProgressInvoiceSelectors';
-
-export {
-  getInvoicesFromServer,
-  cancelInvoice,
-  deleteInvoice,
-  retryInvoice,
-  getAuthorizationToken,
-  getUploadInvoiceHistoryFromServer,
-} from './Invoices/InvoiceThunk';
-
-export { uploadInvoices } from './ProgressInvoices/ProgressInvoiceThunk';
+  uploadInvoices,
+} from './ProgressInvoices';

@@ -3,8 +3,7 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit';
-
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import {
   PaymentsTransactionsEntity,
   PaymentsTransactionsResponse,
@@ -26,7 +25,7 @@ const PaymentsTransactionsSlice = createSlice({
     removePaymentsItems: adapter.removeMany,
     getPaymentsTransactionsSuccess(
       state,
-      action: PayloadAction<PaymentsTransactionsResponse>,
+      action: PayloadAction<PaymentsTransactionsResponse>
     ) {
       if (isWeb()) {
         adapter.setAll(state, action.payload.payments);
