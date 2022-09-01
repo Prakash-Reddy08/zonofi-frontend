@@ -1,0 +1,308 @@
+import React, {useEffect, useState} from 'react';
+import {ScrollView, Text, View} from 'react-native';
+import Header from '../header';
+import {connect} from 'react-redux';
+import {useIsFocused, useLinkTo, useNavigation} from '@react-navigation/native';
+import {hierarchyOperations} from '../../../State/Ducks/Hierarchy';
+import {userOperations} from '../../../State/Ducks/User';
+import {workspacesOperations} from '../../../State/Ducks/Workspaces';
+import GroupSegmentation from './GroupSegmentation';
+import { isWeb } from '../../../Common/Utils/config';
+import _ from 'lodash';
+import { dispatch } from '../../../App';
+
+const HirerachyGroup = props => {
+  const linkTo = useLinkTo();
+  const isFocused = useIsFocused();
+  const {
+    getHierarchy,
+    workspaceData,
+    route,
+    hierarchyItem,
+    updateHierarchyName,
+    updateHierarchyCustomerGroupName,
+  } = props;
+  const [treeNodeData, setTreeNodeData] = useState({});
+  const [groupsData, setGroupsData] = useState(new Map());
+  const [parentArray, setParentArray] = useState([]);
+  const navigation = useNavigation();
+  const getParentGroupID = (arr, prevParentId) => {
+    let parentGroup = arr.filter(g => g.parentDimensionId === prevParentId);
+    return parentGroup[0];
+  };
+
+  const buildData = async () => {
+    const response = await getHierarchy({
+      workspaceId: workspaceData.id,
+      groupsHierarchyId: route?.params?.id,
+    });
+    let dimensionArray = response.data[0].groupsHierarchyDimensions;
+    // let dimensionArray = data12[0].groupsHierarchyDimensions;
+    //converting api response to level wise array based on parentGroupId
+    let arr = [];
+    let parentGroup = getParentGroupID(dimensionArray, null);
+    let level = 1;
+    parentGroup.level = level;
+    let prevParentId = parentGroup.id;
+    let lineage = parentGroup.lineage;
+    arr.push(parentGroup);
+    while (lineage !== null) {
+      let childGroup = getParentGroupID(dimensionArray, prevParentId);
+      prevParentId = childGroup.id;
+      level = level + 1;
+      childGroup.level = level;
+      lineage = childGroup.lineage;
+      arr.push(childGroup);
+    }
+    if (arr.length) {
+      buildTreeData(arr);
+    }
+  };
+
+  useEffect(() => {
+    buildData();
+  }, [isFocused]);
+
+  const removeIdFromArray = (id: string) => {
+    const tempArray = parentArray;
+    const index = tempArray.indexOf(id);
+    if (index > -1) {
+      tempArray.splice(index, 1);
+    }
+    setParentArray(tempArray);
+  };
+
+  const onExpand = item => {
+    let groupsMap = new Map(groupsData);
+    let modifiedObj = {};
+    let modifiedArray = [];
+    let parentGroupObj;
+    Array.from(groupsMap.values()).filter((obj) => {
+      if (obj.id === item) {
+        parentGroupObj = groupsMap.get(`${obj.parentDimensionId}`);
+        modifiedObj = {
+          ...obj,
+          isOpen: obj?.isOpen ? !obj?.isOpen : true,
+          isEditable: obj?.isOpen ? !obj?.isOpen : true,
+        };
+        if (!obj?.isOpen) {
+          setParentArray([...parentArray, obj?.id]);
+        } else {
+          removeIdFromArray(obj.id);
+        }
+        return modifiedArray.push(modifiedObj);
+      } else {
+        if (parentArray.includes(obj.id)) {
+          modifiedObj = {
+            ...obj,
+            isOpen: true,
+            isEditable: true,
+          };
+        } else {
+          modifiedObj = {
+            ...obj,
+            isOpen: false,
+            isEditable: false,
+          };
+        }
+        return modifiedArray.push(modifiedObj);
+      }
+    });
+    modifiedArray.map(i => {
+      return groupsMap.set(`${i.id}`, i);
+    });
+    let modifiedParentObj = {
+      ...parentGroupObj,
+      isOpen: true,
+    };
+    groupsMap.set(`${modifiedParentObj.id}`, modifiedParentObj);
+    setGroupsData(groupsMap);
+  };
+
+  const buildTreeData = arr => {
+    let level;
+    let nodeData;
+    // converting groups to map entities
+    let groupsMap = new Map(groupsData);
+    arr.map((obj: any) => {
+      if (obj.groups) {
+        obj.groups.map(group => {
+          return groupsMap.set(`${group.id}`, group);
+        });
+      }
+    });
+    if (route?.params?.id) {
+      let parentGroupObj;
+      Array.from(groupsMap.values()).filter((obj) => {
+        if (obj.id === route?.params?.id) {
+          parentGroupObj = groupsMap.get(`${obj.parentGroupId}`);
+          let modifiedObj = {
+            ...obj,
+            isOpen: true,
+          };
+          groupsMap.set(`${route?.params?.id}`, modifiedObj);
+        }
+      });
+      let modifiedParentObj = {
+        ...parentGroupObj,
+        isOpen: true,
+      };
+      groupsMap.set(`${modifiedParentObj.id}`, modifiedParentObj);
+    }
+
+    setGroupsData(groupsMap);
+
+    let tempGroupsMap = new Map();
+    let tempArray = [];
+    arr.map((obj: any) => {
+      if (obj.groups) {
+        let groupArr = [];
+        obj.groups.map(group => {
+          groupArr.push(group.id);
+        });
+        return tempGroupsMap.set(`${obj.parentDimensionId}`, groupArr);
+      }
+    });
+
+    //if groups exists than we are converting it into array of objects.
+
+    for (let index = 0; index < arr.length; index++) {
+      const obj = arr[index];
+      if (obj.groups) {
+        tempArray.push({
+          groupsHierarchyId: obj.groupsHierarchyId,
+          parentGroupId: obj.parentDimensionId,
+          name: obj.name,
+          id: obj.id,
+          level: obj.level,
+          groups: tempGroupsMap.get(`${obj.parentDimensionId}`),
+        });
+      } else {
+        tempArray.push({
+          groupsHierarchyId: obj.groupsHierarchyId,
+          parentGroupId: obj.parentDimensionId,
+          name: obj.name,
+          id: obj.id,
+          level: obj.level,
+        });
+      }
+    }
+
+    // converting array into tree node data
+
+    tempArray.forEach(item => {
+      if (item?.level === 1) {
+        nodeData = item;
+        level = nodeData?.level;
+        return;
+      }
+      let index = tempArray.findIndex(g => g?.level === level);
+      let childGroup = tempArray[index];
+      level = childGroup?.level + 1;
+      childGroup.dimension = [...(childGroup?.dimension || []), item][0];
+    });
+    setTreeNodeData(nodeData);
+  };
+
+  const getGroupsName = (itemName: string, id: string) => {
+    if (groupsData.get(id)) {
+      const parentGroupName = groupsData.get(id).name;
+      return `${itemName} - ${parentGroupName}`;
+    } else {
+      return itemName;
+    }
+  };
+
+  const onAddGroups = (item, id) => {
+    const groupsName = getGroupsName(item.name, id);
+    linkTo(
+      `/admin/hierarchy/creategroups?id=${item?.id}&name=${groupsName}&parentGroupId=${id}`,
+    );
+  };
+
+  const goBack = () => {
+    if (isWeb()) {
+      navigation.reset({
+        //@ts-ignore
+        routes: [{name: 'hierarchy'}],
+      });
+      //@ts-ignore
+      navigation.navigate('hierarchy', {screen: 'list'});
+    } else {
+      navigation.goBack();
+    }
+  };
+
+  const editHierarchyName = async (newName: string) => {
+    if (!_.isEmpty(newName) && newName !== 'Unknown') {
+      const response = await updateHierarchyName({
+        workspaceId: userOperations.getUser()?.workspaceId,
+        name: newName,
+        groupsHierarchyId: route?.params?.id,
+      });
+      dispatch(hierarchyOperations.updateHierarchyItem(response));
+    }
+  };
+
+  const editGroupName = async (newName: string, id: string) => {
+    let groupsMap = new Map(groupsData);
+    const response = await updateHierarchyCustomerGroupName({
+      workSpaceId: userOperations.getUser()?.workspaceId,
+      name: newName,
+      groupId: id,
+    });
+    groupsMap.set(id, response);
+    setGroupsData(groupsMap);
+  };
+
+  return (
+    <View style={{flex: 1}}>
+      <Header
+        title={hierarchyItem?.name ?? 'Unknown'}
+        goBack={() => goBack()}
+        editable={true}
+        editHeading={editHierarchyName}
+      />
+      <ScrollView>
+        {Object.keys(treeNodeData).length > 0 && (
+          <View
+            style={{
+              borderColor: '#6c46a8',
+              borderWidth: 1,
+              margin: 15,
+              borderRadius: 6,
+            }}>
+            <GroupSegmentation
+              nodeData={treeNodeData}
+              onAddGroups={onAddGroups}
+              groupsData={groupsData}
+              onExpand={onExpand}
+              hirarchyName={hierarchyItem?.name ?? 'Unknown'}
+              editGroupName={editGroupName}
+            />
+          </View>
+        )}
+      </ScrollView>
+    </View>
+  );
+};
+
+const mapStateToProps = ({}, props) => {
+  let id = props.route?.params?.id ?? '';
+  let user = userOperations.getUser();
+  let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
+  let hierarchyItem = hierarchyOperations.getHierarchyItemById(id);
+  return {
+    workspaceData,
+    hierarchyItem,
+  };
+};
+
+const mapDispatchToProps = {
+  getHierarchy: hierarchyOperations.getHierarchy,
+  updateHierarchyName: hierarchyOperations.updateHierarchyName,
+  updateHierarchyCustomerGroupName:
+    hierarchyOperations.updateHierarchyCustomerGroupName,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(HirerachyGroup);

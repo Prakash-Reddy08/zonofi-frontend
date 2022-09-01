@@ -1,0 +1,384 @@
+import {AntDesign} from '@expo/vector-icons';
+import {useAppSelector} from '../../../Hooks/useReduxHook';
+import _ from 'lodash';
+import moment from 'moment';
+import React, {useEffect} from 'react';
+import {StyleSheet, View, Text} from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import {getOrdersState} from '../../../State/Ducks/Orders/Operations';
+import {OrdersState} from '../../../State/Ducks/Orders/OrdersModel';
+import {Card, BannerVariants, CardVariants, FooterVariants} from './Card';
+import { channelsOperations } from '../../../State/Ducks/Channels';
+import { useLinkTo } from '@react-navigation/native';
+
+interface OrdersProps {
+  sellerWorkspaceId: string;
+  customerId?: string;
+  getOrders: any;
+}
+
+enum OrderStatus {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
+enum OrderGenerationTypeEnum {
+  REALTIME = 'REALTIME',
+  SCHEDULED = 'SCHEDULED',
+}
+
+enum OrderVariants {
+  ACTIVE = 'active',
+  CANCEL = 'cancel',
+  MODIFIED = 'modified',
+  CONFIRMED = 'confirmed',
+  BILLED = 'billed',
+  WAITING = 'waiting',
+}
+
+export const Orders: React.FC<OrdersProps> = ({
+  sellerWorkspaceId,
+  customerId,
+  getOrders,
+}) => {
+  const linkTo = useLinkTo();
+
+  const channelID = channelsOperations?.getAllChannels()?.find((x) => x.appId === 'ORDAPP01')?.id;
+  const loadOrders = async () => {
+    const payload = {
+      sellerWorkspaceId: sellerWorkspaceId,
+      customerId: customerId,
+      requestedTotalItems: 1,
+    };
+    await getOrders(payload);
+  };
+
+  useEffect(() => {
+    if (sellerWorkspaceId) {
+      loadOrders();
+    }
+  }, [sellerWorkspaceId]);
+
+  const orderState: OrdersState = useAppSelector(getOrdersState);
+  const order = orderState.data[0];
+
+  const getOrderVariant = (type: string) => {
+    switch (type) {
+      case OrderStatus.CREATED:
+      case OrderStatus.ADDING_ITEMS:
+      case OrderStatus.ARRANGING_PAYMENT:
+      case OrderStatus.PAYMENT_AUTHORIZED:
+        return OrderVariants.ACTIVE;
+      case OrderStatus.MODIFYING:
+        return OrderVariants.MODIFIED;
+      case OrderStatus.WAITING_FOR_CONFIRMATION:
+        return OrderVariants.WAITING;
+      case OrderStatus.CANCELLED:
+        return OrderVariants.CANCEL;
+      case OrderStatus.CONFIRMED:
+        return OrderVariants.CONFIRMED;
+      case OrderStatus.BILLED:
+        return OrderVariants.BILLED;
+      default:
+        return;
+    }
+  };
+
+  const OrderType = getOrderVariant(order?.status);
+
+  const getTag = (type: OrderVariants) => {
+    switch (type) {
+      case OrderVariants.ACTIVE:
+      case OrderVariants.MODIFIED:
+        return (
+          <View style={[styles.tagContainer, {backgroundColor: '#00A66D'}]}>
+            <Text style={styles.tagText}>ACTIVE</Text>
+          </View>
+        );
+      case OrderVariants.CANCEL:
+        return (
+          <View style={[styles.tagContainer, {backgroundColor: '#E85B49'}]}>
+            <Text style={styles.tagText}>CANCEL</Text>
+          </View>
+        );
+      case OrderVariants.BILLED:
+        return (
+          <View style={[styles.tagContainer, {backgroundColor: '#00A66D'}]}>
+            <Text style={styles.tagText}>BILLED</Text>
+          </View>
+        );
+      case OrderVariants.WAITING:
+        return (
+          <View style={[styles.tagContainer, {backgroundColor: '#1E4253'}]}>
+            <Text style={styles.tagText}>WAITING FOR CONFIRMATION</Text>
+          </View>
+        );
+      default:
+        return undefined;
+    }
+  };
+
+  const getRegeneratedTag = (type: string) => {
+    switch (type) {
+      case OrderGenerationTypeEnum.REALTIME:
+        return (
+          <View style={[styles.tagContainer, styles.regeneratedTag]}>
+            <Text style={styles.tagText}>REGENERATED</Text>
+          </View>
+        );
+      default:
+        return undefined;
+    }
+  };
+
+  const getBannerDetails = (type: OrderVariants) => {
+    switch (type) {
+      case OrderVariants.ACTIVE:
+      case OrderVariants.MODIFIED:
+        return !_.isEmpty(order?.orderConfirmationETA)
+          ? {
+              variant: BannerVariants.SUCCESS,
+              textLeft: `TIME LEFT. ${order?.orderConfirmationETA}`,
+            }
+          : undefined;
+      default:
+        return undefined;
+    }
+  };
+
+  const getData = (type: OrderVariants) => {
+    return [
+      {
+        heading: 'ORDER DATE',
+        value:
+          !_.isUndefined(order?.documentDate) &&
+          moment(order?.documentDate).format('DD MMMM, YYYY'),
+      },
+      type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
+        ? {heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber}
+        : type === OrderVariants.BILLED
+        ? {
+            heading: 'BILL NO',
+            value: !_.isEmpty(order?.getBilledOrderLineCountByNumber)
+              ? order?.getBilledOrderLineCountByNumber[0].billingRefNumber
+              : '-',
+          }
+        : {
+            heading: 'OFFER ITEMS',
+            value: order?.lineCountBySkuType
+              .find(x => x.skuType === 'OF')
+              .totalLines.toString(),
+          },
+      type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
+        ? {
+            heading: 'MODIFIED ITEMS',
+            value: (
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
+                <AntDesign
+                  name="arrowright"
+                  color={'#FFFFFF'}
+                  size={14}
+                  style={{paddingHorizontal: '2%'}}
+                />
+                <Text style={styles.valueText}>{order?.lineCount?.edited}</Text>
+              </View>
+            ),
+          }
+        : {
+            heading: 'SUGGESTED ITEMS',
+            value: order?.lineCount.total.toString(),
+          },
+      type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
+        ? {
+            heading: 'ALLOCATION ITEMS',
+            value: !_.isUndefined(
+              order?.lineCountBySkuType.find(x => x.skuType === 'XM'),
+            )
+              ? `${(
+                  order?.lineCount.opted +
+                    order?.lineCountBySkuType.find(x => x.skuType === 'XM')
+                      .totalLines ?? 0
+                ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${order?.lineCountBySkuType
+                  .find(x => x.skuType === 'XM')
+                  .totalLines.toString()})`
+              : order?.lineCount.opted.toString(),
+          }
+        : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
+        ? {
+            heading: 'CONFIRMED ITEMS',
+            value: order?.lineCount.edited.toString(),
+          }
+        : type === OrderVariants.BILLED
+        ? {
+            heading: 'BILLED ITEMS',
+            value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
+              ? order.getBilledOrderLineCountByNumber[0].totalLines.toString()
+              : '-',
+          }
+        : {
+            heading: 'ALLOCATION ITEMS',
+            value: order?.lineCount.opted.toString(),
+          },
+    ];
+  };
+
+  const getFooterVariant = (type: OrderVariants) => {
+    switch (type) {
+      case OrderVariants.CANCEL:
+        return FooterVariants.FAILURE;
+      default:
+        return FooterVariants.NORMAL;
+    }
+  };
+
+  const getFooter = (type: OrderVariants) => {
+    switch (type) {
+      case OrderVariants.ACTIVE:
+        return [
+          {heading: 'SUGGESTED VALUE', value: `₹ ${order?.totalWithTax}`},
+        ];
+      case OrderVariants.CANCEL:
+      case OrderVariants.MODIFIED:
+      case OrderVariants.CONFIRMED:
+      case OrderVariants.WAITING:
+        return [
+          {
+            heading: 'SUGGESTED VALUE',
+            value: `₹ ${
+              order?.orderHistory.find(
+                x => x.status === OrderStatus.PAYMENT_AUTHORIZED,
+              )?.totalWithTax
+            }`,
+          },
+          {
+            heading:
+              type === OrderVariants.MODIFIED
+                ? 'CHANGED ORDER VALUE'
+                : 'CONFIRMED ORDER VALUE',
+            value: `₹ ${order?.totalWithTax}`,
+            color: type === OrderVariants.CANCEL ? '#E85B49' : '#00C17F',
+          },
+        ];
+      case OrderVariants.BILLED:
+        return [
+          {
+            heading: 'SUGGESTED VALUE',
+            value: `₹ ${
+              order?.orderHistory.find(
+                x => x.status === OrderStatus.PAYMENT_AUTHORIZED,
+              )?.totalWithTax
+            }`,
+          },
+          {
+            heading: 'CONFIRMED ORDER VALUE',
+            value: (
+              <View style={styles.billedFooterValue}>
+                <View>
+                  <Text style={[styles.footerContent, {color: '#00C17F'}]}>
+                    {`₹ ${order?.totalWithTax}`}
+                  </Text>
+                </View>
+                {!_.isEmpty(order?.getBilledOrderLineCountByNumber) && (
+                  <LinearGradient
+                    colors={['#00C17F4A', '#00764E4A']}
+                    style={styles.tagContainer}>
+                    <Text style={styles.billedFooterTagText}>
+                      {`NET VALUE ₹ ${order.getBilledOrderLineCountByNumber[0].invoiceAmount}`}
+                    </Text>
+                  </LinearGradient>
+                )}
+              </View>
+            ),
+          },
+        ];
+      default:
+        return [];
+    }
+  };
+
+  const getEmptyState = () => {
+    if (_.isEmpty(sellerWorkspaceId)) {
+      return true;
+    } else if (orderState?.isLoading) {
+      return false;
+    } else {
+      return _.isUndefined(orderState.data) || _.isEmpty(orderState.data);
+    }
+  };
+
+  return (
+    <Card
+      variant={CardVariants.ORDERS}
+      leftTag={getRegeneratedTag(order?.generationType)}
+      orderClaimNumber={order?.refOrderNumber}
+      rightTag={getTag(OrderType)}
+      inlineTag={OrderType !== OrderVariants.WAITING}
+      banner={getBannerDetails(OrderType)}
+      data={getData(OrderType)}
+      footer={getFooter(OrderType)}
+      footerVariant={getFooterVariant(OrderType)}
+      isLoading={orderState.isLoading}
+      isEmpty={getEmptyState()}
+      navigateToDetails={() =>
+        linkTo(
+          `/admin/channels/app?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`,
+        )
+      }
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  tagContainer: {
+    borderRadius: 1,
+    paddingHorizontal: '2%',
+    marginLeft: '2%',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  tagText: {
+    fontFamily: 'Fira Sans',
+    fontSize: 8,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  footerContent: {
+    fontFamily: 'Fira Sans, Medium',
+    fontWeight: 'bold',
+    fontSize: 14,
+    color: '#FFFFFF',
+  },
+  regeneratedTag: {
+    backgroundColor: '#E85B49',
+    marginVertical: '2%',
+    width: 'fit-content',
+  },
+  valueText: {
+    fontFamily: 'Fira Sans, Medium',
+    fontWeight: 'bold',
+    fontSize: 14,
+    color: '#FFFFFF',
+  },
+  billedFooterValue: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  billedFooterTagText: {
+    fontFamily: 'Fira Sans',
+    fontSize: 9,
+    color: '#00FFA7',
+  },
+});

@@ -1,0 +1,220 @@
+import React, { useState } from 'react';
+import { Text, View, TouchableOpacity, Image } from 'react-native';
+import { useTheme } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { MaterialIcons } from '@expo/vector-icons';
+import { isWeb } from '../../Common/Utils/config';
+import CustomAvatar from '../../Common/Components/CustomAvatar';
+import { imageTitle } from '../../Common/Utils/image';
+import _isEmpty from 'lodash/isEmpty';
+import { mediaService } from '../../Media/MediaService';
+import ActionSheetForMobile from '../Chats/ChatActions/ActionSheetForMobile';
+// import ImagePicker from 'react-native-image-crop-picker';
+import { ResizeImages } from '../../Common/Utils';
+
+export default (props) => {
+  const {
+    username,
+    setIsSaveActive,
+    setContentType,
+    userData,
+    throwError,
+  } = props;
+  const theme = useTheme() as any;
+  const { fonts } = theme;
+  const [images, setImages] = useState([]);
+  const [isActionSheet, setIsActionSheet] = useState(false);
+  const pickImage = async () => {
+    console.log('in pick image', 1);
+    const media = await mediaService.pickImagesWeb();
+    if (setContentType) {
+      setContentType(`${media[0]?.mime}`);
+    }
+    setImages(media);
+    onUpload(media);
+  };
+
+  const onUpload = async (media) => {
+    console.log('onUpload', media);
+    let mediaItem = {
+      contentUrl: `${userData.id}.${media[0].mime.split('/')[1]}`,
+      userId: userData.id,
+      mimeType: media[0]?.mime,
+      localPath: media[0]?.path,
+      destination: 'users',
+    };
+    const isUploaded = isWeb()
+      ? await mediaService.uploadMediaWeb(mediaItem)
+      : await mediaService.uploadMedia(mediaItem);
+
+    console.log('isUploaded', isUploaded);
+    if (setIsSaveActive) {
+      setIsSaveActive(false);
+    }
+    saveUserProfilePic(media[0]?.mime);
+  };
+
+  const saveUserProfilePic = async (contentType) => {
+    const userObj: any = {};
+
+    if (contentType) {
+      userObj.contentType = contentType;
+    }
+    const response = await props.updateUserToServer({
+      userObj: userObj,
+    });
+    console.log('response', response);
+
+    if (response?.status !== 200) {
+      throwError();
+    }
+  };
+  return (
+    <View>
+      {images.length ? (
+        <TouchableOpacity
+          style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
+          onPress={() => {
+            if (isWeb()) {
+              pickImage();
+            } else {
+              setIsActionSheet(true);
+            }
+          }}>
+          <Image
+            style={styles.imageView}
+            source={{
+              uri: images[0]?.path ?? images[0]?.uri,
+            }}
+            resizeMode="cover"
+          />
+          <View style={styles.addImageStyle}>
+            <MaterialIcons name="camera-alt" style={styles.editIconStyle} />
+          </View>
+        </TouchableOpacity>
+      ) : (
+        <View>
+          {_isEmpty(userData?.avatar) ? (
+            <TouchableOpacity
+              style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
+              onPress={() => {
+                if (isWeb()) {
+                  pickImage();
+                } else {
+                  setIsActionSheet(true);
+                }
+              }}>
+              <View style={styles.imageView}>
+                <Text
+                  style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}>
+                  {imageTitle(userData?.firstName, 1)}
+                </Text>
+              </View>
+              <View style={styles.addImageStyle}>
+                <MaterialIcons name="camera-alt" style={styles.editIconStyle} />
+              </View>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              style={[isWeb() ? styles.imageStyle : styles.imageMobileStyle]}
+              onPress={() => {
+                if (isWeb()) {
+                  pickImage();
+                } else {
+                  setIsActionSheet(true);
+                }
+              }}>
+              <CustomAvatar
+                style={styles.imageView}
+                userName={username}
+                source={userData?.avatar}
+                title={imageTitle(username)}
+              />
+              <View style={styles.addImageStyle}>
+                <MaterialIcons name="camera-alt" style={styles.editIconStyle} />
+              </View>
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
+      {isActionSheet && (
+        <ActionSheetForMobile
+          isModalVisible={isActionSheet}
+          onPressGallery={() => {
+            setIsActionSheet(false);
+            // ImagePicker.openPicker({
+            //   multiple: true,
+            //   mediaType: 'photo',
+            // }).then(async (image) => {
+            //   const resizedPics = await ResizeImages(image);
+            //   setImages(resizedPics);
+            //   onUpload(resizedPics);
+            //   setIsActionSheet(false);
+            // });
+          }}
+          onPressCamera={() => {
+            setIsActionSheet(false);
+            // ImagePicker.openCamera({
+            //   useFrontCamera: true,
+            // })
+            //   .then(async (image) => {
+            //     const resizedPics = await ResizeImages(image);
+            //     setImages(resizedPics);
+            //     onUpload(resizedPics);
+            //     setIsActionSheet(false);
+            //   })
+            //   .catch((e) => console.log(e));
+          }}
+          onModalClose={() => setIsActionSheet(false)}
+        />
+      )}
+    </View>
+  );
+};
+
+const styles = EStyleSheet.create({
+  imageView: {
+    width: '102rem',
+    height: '102rem',
+    borderRadius: '51rem',
+    borderColor: '#21222b',
+    borderWidth: '4rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    backgroundColor: '#34353e',
+    marginBottom: '15rem',
+  },
+  imageStyle: {
+    width: '102rem',
+    height: '102rem',
+    // alignSelf: 'center',
+    marginBottom: '15rem',
+  },
+  imageMobileStyle: {
+    width: '102rem',
+    height: '102rem',
+    alignSelf: 'center',
+    marginBottom: '15rem',
+  },
+  addImageStyle: {
+    position: 'absolute',
+    bottom: '4rem',
+    right: '-4rem',
+    backgroundColor: '#87e2bd',
+    width: '28rem',
+    height: '28rem',
+    borderRadius: '14rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  editIconStyle: {
+    color: '#34353e',
+    alignItems: 'center',
+    justifyContent: 'center',
+    fontSize: '16rem',
+    alignSelf: 'center',
+    marginLeft: '2rem',
+    marginTop: '2rem',
+  },
+});

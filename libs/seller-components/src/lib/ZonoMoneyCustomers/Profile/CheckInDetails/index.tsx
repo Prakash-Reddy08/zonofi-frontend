@@ -1,0 +1,185 @@
+import React, { useEffect } from 'react';
+import { View, Text } from 'react-native';
+import { Colors } from '../../colors';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { dispatch } from 'App';
+import { useAppSelector } from '../../../../Hooks/useReduxHook';
+import { getCustomerState } from '../../../../State/Ducks/Customers/customersSlice';
+import { getCheckinDetails } from 'State/Ducks/Customers/Operations';
+import _ from 'lodash';
+import checkIn from '../../../../Assets/checkIn.svg';
+import location from '../../../../Assets/locationPin.svg';
+import { EmptyStateView } from 'Features/ZonoMoneyCustomers/common/EmptyStateView';
+
+const CheckInDetails = () => {
+  const customerState = useAppSelector(getCustomerState);
+  const customer = customerState?.data[customerState?.inviteId];
+  const address = JSON.parse(customer?.physicalAddress);
+  console.log(customer);
+
+  useEffect(() => {
+    if (customerState?.inviteId) {
+      dispatch(getCheckinDetails(customerState?.inviteId));
+    }
+  }, [customerState?.inviteId]);
+
+  const displayDetails = (title, value, viewText = '') => {
+    return (
+      <View style={styles.dataContainer}>
+        <Text style={styles.titleStyle}>{title}</Text>
+        {viewText.length > 0 ? (
+          <View style={styles.viewDetails}>
+            <Text style={styles.valueStyle}>{value}</Text>
+            {/* <TouchableOpacity
+              disabled={true}
+              onPress={() => {}}
+              style={styles.locationDetails}>
+              <Text style={styles.mapViewText}>{viewText}</Text>
+              <img
+                src={arrowNavigate}
+                style={{ marginLeft: 5, height: 12, width: 12 }}
+              />
+            </TouchableOpacity> */}
+          </View>
+        ) : (
+          <Text style={styles.valueStyle}>{value}</Text>
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.companyDetails}>
+      <View style={{ width: '62%' }}>
+        <View style={styles.cardTitle}>
+          <Text style={styles.title}>Check-In Details</Text>
+          <View style={styles.highLight} />
+        </View>
+
+        {_.isEmpty(customer?.visits) ? (
+          <View
+            style={{
+              marginLeft: '30%',
+              width: '100%',
+            }}>
+            <EmptyStateView
+              link={location}
+              title={
+                'A field team member has not yet recorded a visit to a customer'
+              }
+            />
+          </View>
+        ) : (
+          <View style={styles.detailsContainer}>
+            <View style={styles.section}>
+              <Text
+                style={{
+                  justifyContent: 'center',
+                  marginTop: '6%',
+                }}>
+                {displayDetails(
+                  'No Of Visits',
+                  `${
+                    (customer?.visits && customer?.visits?.length) ?? '0'
+                  } Visits`,
+                  'View',
+                )}
+              </Text>
+              <Text
+                style={{
+                  justifyContent: 'center',
+                  marginTop: '8%',
+                }}>
+                {displayDetails(
+                  'Last Visit Details',
+                  (customer?.visits && customer?.visits[0]?.visitedDateTime) ??
+                    ' ',
+                )}
+              </Text>
+            </View>
+          </View>
+        )}
+      </View>
+      <View
+        style={{
+          marginTop: '-3%',
+          width: '37%',
+          height: '0.4%',
+        }}>
+        {!_.isEmpty(customer?.visits) && (
+          <img src={checkIn} height="301px" width="201px" />
+        )}
+      </View>
+    </View>
+  );
+};
+
+const styles = EStyleSheet.create({
+  companyDetails: {
+    height: '45%',
+    width: '100%',
+    display: 'flex',
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
+  title: {
+    fontSize: '16rem',
+    lineHeight: '19rem',
+    color: Colors.zonoWhite,
+    fontFamily: 'Fira Sans',
+    fontWeight: 'bold',
+  },
+  detailsContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    paddingTop: '10rem',
+    paddingBottom: '10rem',
+  },
+  section: {
+    display: 'flex',
+  },
+  dataContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  titleStyle: {
+    fontSize: '12rem',
+    color: '#909195',
+    fontFamily: 'Fira Sans',
+    marginBottom: '3rem',
+  },
+  valueStyle: {
+    fontSize: '14rem',
+    color: Colors.zonoWhite,
+    fontFamily: 'Fira Sans',
+  },
+  highLight: {
+    height: 2,
+    backgroundColor: '#00C17F',
+    width: '118rem',
+  },
+  cardTitle: {
+    display: 'flex',
+    flexDirection: 'column',
+    marginTop: '10%',
+  },
+  viewDetails: {
+    display: 'flex',
+    flexDirection: 'row',
+  },
+  locationDetails: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 5,
+  },
+  mapViewText: {
+    fontSize: '12rem',
+    color: '#99CFF6',
+    fontFamily: 'Fira Sans',
+    letterSpacing: 0,
+  },
+});
+
+export default CheckInDetails;

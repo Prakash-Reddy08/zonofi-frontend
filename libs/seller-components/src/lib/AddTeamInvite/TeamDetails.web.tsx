@@ -1,0 +1,418 @@
+import React, { useState, useRef } from 'react';
+import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { Button, useTheme } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import LinearGradient from 'react-native-linear-gradient';
+// import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+
+import { isWeb } from '../../Common/Utils/config';
+import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import { AnalyticsService } from '../../Analytics';
+
+const MOBILE_DIGITS = 10;
+interface TeamListProps {
+  data: any;
+  setData: any;
+  onSend: () => void;
+  isLoading: boolean;
+}
+const TeamDetails = (props: TeamListProps) => {
+  const scrollViewRef = useRef() as any;
+  const [inputCount, setInputCount] = useState(1);
+  const theme = useTheme() as any;
+  const { data, setData, onSend, isLoading } = props;
+
+  const formatPhone = (rawPhone, index) => {
+    let phone = rawPhone.match(/\d+/g) || [];
+    phone = phone[0] || '';
+    if (phone.length >= MOBILE_DIGITS) {
+      phone = phone.substring(0, MOBILE_DIGITS);
+    }
+
+    if (phone.length >= 4 && index + 1 === inputCount) {
+      setInputCount(inputCount + 1);
+    }
+
+    const newData = [...data];
+    if (newData[index]) {
+      newData[index].phone = phone;
+      // newData[index].inviteDetails = {email: '', name: ''};
+    } else {
+      newData.push({
+        phone,
+        // inviteDetails: {email: '', name: ''},
+      });
+    }
+    setData(newData);
+  };
+
+  const inviteUserName = (name, index) => {
+    const newData = [...data];
+    if (newData[index]) {
+      newData[index].name = name;
+      // newData[index].inviteDetails = {email: '', name: ''};
+    } else {
+      newData.push({
+        name,
+        // inviteDetails: {email: '', name: ''},
+      });
+    }
+    setData(newData);
+  };
+
+  // styles
+  const backgroundColor = 'transparent';
+  // Button
+  const isButtonDisabled = () => {
+    const phoneArray = data.map((d) => d.phone) || [];
+    const textArray = data.map((d) => d.name) || [];
+
+    if (phoneArray && textArray === undefined) {
+      const isValidPhone = phoneArray.filter((p) => p.length === 10) || [];
+      return !isValidPhone.length;
+    }
+    // if (textArray) {
+    //   const isValidPhone = textArray.filter((p) => p.length === 25) || [];
+    //   return !isValidPhone.length;
+    // }
+    // if (phoneArray) {
+    //   const isValidPhone = phoneArray.filter((p) => p.length === 10) || [];
+    //   return !isValidPhone.length;
+    // }
+  };
+
+  const onDeleteClick = (index) => {
+    if (data[index]) {
+      const newData = data.filter((d, i) => i !== index);
+      setData(newData);
+      setInputCount(inputCount - 1);
+    }
+  };
+
+  const isDeleteIconVisible = inputCount > 1;
+  return (
+    <View style={[{ backgroundColor }, styles.wrapper]}>
+      <View style={styles.labelView}>
+        <Icon name="account-group-outline" color={'white'} size={97} />
+        <Text
+          style={{
+            width: '356px',
+            height: '19px',
+            fontFamily: 'normal normal normal 16px/25px Fira Sans',
+            textAlign: 'center',
+            fontSize: 15,
+            color: '#DEE6E9',
+          }}>
+          Get started by entering the team you want to add
+        </Text>
+      </View>
+      <ScrollView
+        ref={scrollViewRef}
+        onContentSizeChange={() =>
+          scrollViewRef.current.scrollToEnd({ animated: true })
+        }
+        style={{
+          maxHeight: 65 * 3.9,
+          height: 640,
+          padding: 24,
+          // borderColor: 'red',
+          // borderWidth: 1,
+        }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            // borderColor: 'blue',
+            // borderWidth: 1,
+            margin: 'auto',
+            right: 7,
+            position: 'relative',
+            top: -20,
+          }}>
+          <FloatingTextInput
+            containerStyle={[styles.inputContainerStyleN, theme.fonts.regular]}
+            placeholderTextstyle={[
+              theme.fonts.regular,
+              styles.placeholderTextstyle,
+            ]}
+            deleteInputButtn={[styles.floatingTextInputDelete]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              theme.fonts.regular,
+              { color: theme.colors.white },
+            ]}
+            title="Enter Full Name"
+            value={data[0]?.name ?? ''}
+            onChangeText={(v) => inviteUserName(v, 0)}
+            titleActiveSize={14}
+            titleInActiveSize={18}
+
+            // formatPhone
+          />
+          <FloatingTextInput
+            containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
+            deleteInputButtn={[styles.floatingTextInputDelete]}
+            placeholderTextstyle={[
+              theme.fonts.regular,
+              styles.placeholderTextstyle,
+            ]}
+            titleActiveColor="#9295a5"
+            titleInactiveColor="#9295a5"
+            textInputStyles={[
+              styles.textInputStyle,
+              theme.fonts.regular,
+              { color: theme.colors.white },
+              { paddingLeft: 3 },
+            ]}
+            title="Enter Mobile Number"
+            isMobileNumber
+            countryCode={
+              data[0]?.phone && false
+                ? data[0]?.phone.slice(0, data[0]?.phone.length - 11)
+                : '091'
+            }
+            onChangeCountryCode={(v) => v}
+            value={data[0]?.phone ?? ''}
+            onChangeText={(v) => formatPhone(v, 0)}
+            keyboardType="numeric"
+            isDeleteIconVisible={isDeleteIconVisible}
+            onDelete={() => onDeleteClick(0)}
+            titleActiveSize={14}
+            titleInActiveSize={18}
+          />
+        </View>
+
+        {[...Array(inputCount - 1)].map((value, index) => (
+          <View
+            style={{
+              flexDirection: 'row',
+              margin: 'auto',
+
+              top: -24,
+            }}>
+            <FloatingTextInput
+              key={index}
+              containerStyle={[
+                styles.inputContainerStyleN2,
+                theme.fonts.regular,
+              ]}
+              placeholderTextstyle={[
+                theme.fonts.regular,
+                styles.placeholderTextstyle,
+              ]}
+              deleteInputButtn={[styles.floatingTextInputDelete]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                theme.fonts.regular,
+                { color: theme.colors.white },
+              ]}
+              title="Enter Full Name"
+              // isDeleteIconVisible={
+              //   isDeleteIconVisible && inputCount !== index + 2
+              // }
+              // onDelete={() => onDeleteClick(index + 1)}
+              value={data[index + 1]?.name ?? ''}
+              onChangeText={(v) => inviteUserName(v, index + 1)}
+            />
+            <FloatingTextInput
+              key={index}
+              containerStyle={[
+                styles.inputContainerStyle2,
+                theme.fonts.regular,
+              ]}
+              placeholderTextstyle={[
+                theme.fonts.regular,
+                styles.placeholderTextstyle,
+              ]}
+              deleteInputButtn={[styles.floatingTextInputDelete]}
+              titleActiveColor="#9295a5"
+              titleInactiveColor="#9295a5"
+              textInputStyles={[
+                styles.textInputStyle,
+                theme.fonts.regular,
+                { color: theme.colors.white },
+              ]}
+              title="Enter Another Mobile Number"
+              isMobileNumber
+              countryCode={
+                data[0]?.phone && false
+                  ? data[0]?.phone.slice(0, data[0]?.phone.length - 11)
+                  : '091'
+              }
+              onChangeCountryCode={(v) => v}
+              value={data[index + 1]?.phone ?? ''}
+              onChangeText={(v) => formatPhone(v, index + 1)}
+              keyboardType="numeric"
+              isDeleteIconVisible={
+                isDeleteIconVisible && inputCount !== index + 2
+              }
+              onDelete={() => onDeleteClick(index + 1)}
+              titleActiveSize={14}
+              titleInActiveSize={18}
+            />
+          </View>
+        ))}
+      </ScrollView>
+      {!isButtonDisabled() ? (
+        <LinearGradient
+          colors={['#50c9ff', '#007ab2']}
+          start={{ y: 0.0, x: 0.0 }}
+          end={{ y: 0.0, x: 1.0 }}
+          style={styles.linearGradient}>
+          <Button
+            uppercase={false}
+            style={[styles.loginButton]}
+            onPress={() => {
+              onSend();
+              AnalyticsService.logEvent({
+                category: 'Team Invite',
+                action: 'invite_sent',
+              });
+            }}
+            disabled={isButtonDisabled()}>
+            <Text
+              style={[
+                theme.fonts.semiBold,
+                theme.fontSize.p2,
+                { color: theme.colors.white, letterSpacing: 0 },
+              ]}>
+              Send Invite
+            </Text>
+          </Button>
+          <View style={{ position: 'absolute', right: 60, top: 5 }}>
+            {isLoading && <ActivityIndicator size="large" color="#fff" />}
+          </View>
+        </LinearGradient>
+      ) : (
+        <View style={styles.linearGradient}>
+          <Button
+            uppercase={false}
+            disabled
+            style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+            <Text
+              style={[
+                theme.fonts.semiBold,
+                theme.fontSize.p2,
+                { color: theme.colors.white, letterSpacing: 0 },
+              ]}>
+              Send Invite
+            </Text>
+          </Button>
+        </View>
+      )}
+    </View>
+  );
+};
+
+const TEXT_INPUT_SIZE = isWeb() ? 24 : 20;
+
+const styles = EStyleSheet.create({
+  wrapper: {
+    // height: '100%',
+    width: '745px',
+    height: '621px',
+  },
+  labelView: {
+    marginTop: 7,
+    marginLeft: 30,
+    marginRight: 30,
+    alignItems: 'center',
+  },
+  label: {
+    marginTop: 10,
+    color: 'white',
+    fontSize: 16,
+    textAlign: 'center',
+    width: 440,
+  },
+  textInput: {
+    marginTop: 26,
+    marginLeft: 20,
+    marginRight: 20,
+  },
+  nextButton: {
+    marginTop: 26,
+    marginLeft: 20,
+    marginRight: 20,
+    borderRadius: 4,
+    marginBottom: 50,
+  },
+  loginButton: {
+    // marginTop: 84,
+    width: '360rem',
+    height: '56rem',
+    borderRadius: '6rem',
+    justifyContent: 'center',
+  },
+  linearGradient: {
+    borderRadius: '5rem',
+    width: '360rem',
+    justifyContent: 'center',
+    bottom: 0,
+    marginTop: 110,
+
+    alignSelf: 'center',
+  },
+  inputContainerStyle: {
+    borderColor: '#34353e',
+    borderWidth: 1,
+    height: '65rem',
+    borderRadius: '6rem',
+    paddingTop: '20rem',
+    marginTop: 18,
+    width: 320,
+    left: 15,
+  },
+
+  inputContainerStyleN: {
+    borderColor: '#34353e',
+    borderWidth: 1,
+    height: '65rem',
+    borderRadius: '6rem',
+    paddingTop: '20rem',
+    marginTop: 18,
+    width: 320,
+  },
+
+  textInputStyle: {
+    fontSize: `${TEXT_INPUT_SIZE}rem`,
+    paddingVertical: 0,
+    paddingLeft: '13rem',
+  },
+  placeholderTextstyle: {
+    marginTop: -5,
+    paddingLeft: '10rem',
+  },
+
+  floatingTextInputDelete: {
+    position: 'absolute',
+    left: '103%',
+    top: -8,
+  },
+  inputContainerStyleN2: {
+    borderColor: '#34353e',
+    borderWidth: 1,
+    height: '65rem',
+    borderRadius: '6rem',
+    paddingTop: '20rem',
+    marginTop: 25,
+    width: 320,
+    right: 5,
+  },
+  inputContainerStyle2: {
+    borderColor: '#34353e',
+    borderWidth: 1,
+    height: '65rem',
+    borderRadius: '6rem',
+    paddingTop: '20rem',
+    marginTop: 25,
+    width: 320,
+    left: 9,
+  },
+});
+
+export default TeamDetails;

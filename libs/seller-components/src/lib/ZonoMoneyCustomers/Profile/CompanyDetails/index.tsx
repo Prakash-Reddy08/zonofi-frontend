@@ -1,0 +1,100 @@
+import React from 'react';
+import { View, Text } from 'react-native';
+import { Colors } from '../../colors';
+import EStyleSheet from 'react-native-extended-stylesheet';
+const CompanyDetails = (props) => {
+  const { customer } = props;
+  const address = JSON.parse(customer?.physicalAddress);
+  const displayDetails = (title, value) => {
+    return (
+      <View style={styles.dataContainer}>
+        <Text style={styles.titleStyle}>{title}</Text>
+        <Text style={styles.valueStyle}>{value}</Text>
+      </View>
+    );
+  };
+  return (
+    <View style={styles.companyDetails}>
+      <Text style={styles.title}>Company Details</Text>
+      <View style={styles.highLight} />
+      <View style={styles.detailsContainer}>
+        <View style={styles.section}>
+          {displayDetails('Customer Code', customer?.distributorCode ?? '-')}
+          {displayDetails('Contact Person', customer?.name ?? '-')}
+        </View>
+        <View style={styles.section}>
+          {displayDetails('Contact No.', customer?.phone ?? '-')}
+          {displayDetails('PAN Number', customer?.businessPAN ?? '-')}
+        </View>
+        <View style={styles.section}>
+          {displayDetails('GSTIN Number', customer?.gstin ?? '-')}
+          {displayDetails('Company Email ID', customer?.email ?? '-')}
+        </View>
+        <View style={styles.section}>
+          {displayDetails(
+            'Address',
+            `${address?.address1 ? `${address?.address1}, ` : ''}${
+              address?.address2 ? `${address?.address2}, ` : ''
+            }${customer?.cityName ? `${customer?.cityName}, ` : ''}${
+              customer?.postalCode ? `${customer?.postalCode}` : ''
+            }`,
+          )}
+        </View>
+      </View>
+    </View>
+  );
+};
+
+const styles = EStyleSheet.create({
+  companyDetails: {
+    width: '100%',
+    height: '100%',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  title: {
+    fontSize: '16rem',
+    lineHeight: '19rem',
+    color: Colors.zonoWhite,
+    fontFamily: 'Fira Sans',
+    fontWeight: 'bold',
+  },
+  detailsContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    justifyContent: 'space-between',
+    width: '100%',
+    paddingTop: '10rem',
+    paddingBottom: '10rem',
+  },
+  section: {
+    display: 'flex',
+    flexDirection: 'row',
+    width: '80%',
+    justifyContent: 'space-between',
+  },
+  dataContainer: {
+    display: 'flex',
+    flexDirection: 'column',
+    marginBottom: '30rem',
+    width: '50%',
+  },
+  titleStyle: {
+    fontSize: '12rem',
+    color: '#909195',
+    fontFamily: 'Fira Sans',
+    marginBottom: '3rem',
+  },
+  valueStyle: {
+    fontSize: '14rem',
+    color: Colors.zonoWhite,
+    fontFamily: 'Fira Sans',
+  },
+  highLight: {
+    height: 2,
+    backgroundColor: '#00C17F',
+    width: '118rem',
+  },
+});
+
+export default CompanyDetails;

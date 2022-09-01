@@ -7,7 +7,7 @@ import { isWeb, envConfig, bugsnagService } from '@zonofi/seller-helpers';
 import { ZonoDarkTheme } from '@zonofi/seller-styles';
 import 'react-notifications-component/dist/theme.css';
 import { Provider as ReduxProvider } from 'react-redux';
-import { configureStore } from '@zonofi/seller-store';
+import { persistor, store } from '@zonofi/seller-store';
 import { PersistGate } from 'redux-persist/integration/react';
 
 const entireScreenWidth = Dimensions.get('window').width;

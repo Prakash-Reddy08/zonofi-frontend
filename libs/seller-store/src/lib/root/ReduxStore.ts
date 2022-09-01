@@ -1,17 +1,16 @@
 import { configureStore as configure } from '@reduxjs/toolkit';
 import { default as appReducer } from '../Ducks/rootReducer';
 import thunk from 'redux-thunk';
-// import {apiService, api} from './middlewares';
 import { persistStore, persistReducer } from 'redux-persist';
 import { Platform } from 'react-native';
 import { envConfig } from '@zonofi/seller-helpers';
-import localStorage from '../Common/Utils/LocalStorage';
+import { localStorage } from '@zonofi/seller-helpers';
 import { mediaTransform } from '../ReduxPersistTransforms';
 
-export let dispatch;
-export let getState;
-export let store;
-export let persistor;
+let dispatch;
+let getState;
+let store;
+let persistor;
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;
 

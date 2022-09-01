@@ -33,7 +33,7 @@ import {
   authenticationTokenOperations,
   paymentInvoiceOperations,
 } from '@zonofi/seller-store';
-import { dispatch } from '../../main';
+import { dispatch } from '@zonofi/seller-store';
 import TeamInviteSuccess from '../Layouts/Web/SuccessInviteScreen';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import { CustomAvatar, Tooltip, LedgerIcon } from '@zonofi/seller-components';
