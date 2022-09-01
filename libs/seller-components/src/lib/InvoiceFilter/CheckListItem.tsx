@@ -1,0 +1,47 @@
+import { MaterialIcons } from '@expo/vector-icons';
+import React from 'react';
+import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import { colors } from './colors';
+
+interface CheckListItemProps {
+  listItem: {
+    selected: boolean;
+    id: string;
+    value: string;
+  };
+  setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
+}
+
+export const CheckListItem: React.FC<CheckListItemProps> = ({
+  listItem,
+  setSelectedValue,
+}) => {
+  const [select, setSelect] = React.useState(listItem.selected);
+  return (
+    <TouchableOpacity
+      style={{
+        justifyContent: 'space-between',
+        flexDirection: 'row',
+        padding: 5,
+      }}
+      onPress={() => {
+        setSelectedValue(listItem.id, listItem.value, !select);
+        setSelect(!select);
+      }}>
+      <Text style={styles.lightText}>{listItem.value}</Text>
+      {select ? (
+        <MaterialIcons name="check-circle" color={colors.jade} size={20} />
+      ) : (
+        <MaterialIcons name="circle" color={colors.chineseBlack} size={20} />
+      )}
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  lightText: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans',
+    color: colors.white,
+  },
+});

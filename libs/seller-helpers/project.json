@@ -1,0 +1,23 @@
+{
+  "root": "libs/seller-helpers",
+  "sourceRoot": "libs/seller-helpers/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/seller-helpers/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller-helpers"],
+      "options": {
+        "jestConfig": "libs/seller-helpers/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

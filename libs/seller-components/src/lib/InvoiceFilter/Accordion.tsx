@@ -1,0 +1,83 @@
+import { FontAwesome } from '@expo/vector-icons';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { List } from 'react-native-paper';
+import { colors } from './colors';
+
+interface AccordionProps {
+  list: {
+    title: string;
+    icon?: React.ReactChild;
+    contents: React.ReactNode;
+  }[];
+}
+
+export const Accordion: React.FC<AccordionProps> = ({ list }) => {
+  const [expandedId, setExpandedId] = React.useState('');
+  return (
+    <List.AccordionGroup
+      expandedId={expandedId}
+      onAccordionPress={(id) =>
+        setExpandedId(expandedId === id.toString() ? '' : id.toString())
+      }>
+      {list.map((item, index) => {
+        return (
+          <List.Accordion
+            id={index.toString()}
+            title={
+              <View
+                style={{
+                  flexDirection: 'row',
+                }}>
+                {item.icon}
+                {item.title}
+              </View>
+            }
+            titleStyle={[
+              styles.titleStyle,
+              {
+                color:
+                  expandedId === index.toString()
+                    ? colors.mayaBlue
+                    : colors.white,
+              },
+            ]}
+            style={{
+              backgroundColor:
+                expandedId === index.toString() ? colors.gunmetal : colors.onyx,
+              padding: 0,
+            }}
+            right={() => (
+              <FontAwesome
+                name={
+                  expandedId === index.toString() ? 'caret-up' : 'caret-down'
+                }
+                color={colors.manatee}
+                size={30}
+              />
+            )}>
+            <View
+              style={[
+                {
+                  backgroundColor:
+                    expandedId === index.toString() && colors.gunmetal,
+                },
+                styles.container,
+              ]}>
+              {item.contents}
+            </View>
+          </List.Accordion>
+        );
+      })}
+    </List.AccordionGroup>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { padding: 12 },
+  titleStyle: {
+    fontSize: 14,
+    fontFamily: 'Fira Sans',
+    fontWeight: '600',
+  },
+});

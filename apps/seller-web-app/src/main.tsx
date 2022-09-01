@@ -1,0 +1,43 @@
+import React from 'react';
+import { Provider as PaperProvider } from 'react-native-paper';
+import { View, Dimensions } from 'react-native';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { Routes } from './navigation';
+import { isWeb, envConfig, bugsnagService } from '@zonofi/seller-helpers';
+import { ZonoDarkTheme } from '@zonofi/seller-styles';
+import 'react-notifications-component/dist/theme.css';
+import { Provider as ReduxProvider } from 'react-redux';
+import { configureStore } from '@zonofi/seller-store';
+import { PersistGate } from 'redux-persist/integration/react';
+
+const entireScreenWidth = Dimensions.get('window').width;
+const rem = !isWeb() ? entireScreenWidth / 411 : 1;
+EStyleSheet.build({
+  $rem: rem,
+});
+console.log('env check', envConfig.getConfigValue('ENV'));
+
+window.onerror = (msg, url, lineNo, columnNo, error) => {
+  console.log(error);
+  bugsnagService.notify({
+    error,
+  });
+};
+
+export default () => {
+  return (
+    <View
+      style={{
+        height: isWeb() ? '100vh' : '100%',
+      }}
+    >
+      <ReduxProvider store={store}>
+        <PersistGate loading={null} persistor={persistor}>
+          <PaperProvider theme={ZonoDarkTheme}>
+            <Routes />
+          </PaperProvider>
+        </PersistGate>
+      </ReduxProvider>
+    </View>
+  );
+};

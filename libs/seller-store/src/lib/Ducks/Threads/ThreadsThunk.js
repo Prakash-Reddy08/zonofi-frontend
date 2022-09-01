@@ -1,0 +1,521 @@
+import { Api } from '../../Middlewares';
+import {
+  getThreadsSuccess,
+  getThreadsFailed,
+  updateThreads,
+  updateThread,
+} from './ThreadsSlice';
+import { sessionOperations } from '../Session';
+import { createUUID } from '../../../Common/Utils';
+import { initializeChannel } from '../Channels/Utils';
+import { AlertMessage } from '../../../Common/Components/AlertMessage';
+import { bugsnagService } from '../../../Bugsnag/BugsnagService';
+import { isArray } from 'lodash';
+import { getTotalRecordsThreads, unreadMessegeCountThread } from './Selectors';
+import { threadOperations } from '.';
+import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
+import { unreadMessegeCountChannel } from '../Channels/Selectors';
+import { updateChannel } from '../Channels/ChannelsSlice';
+import { ThreadTypesEnum } from '../../../Utils/enum-types';
+import { userOperations } from '../User';
+import { channelsOperations } from '../Channels';
+import { pubnubOperations } from '../Pubnub';
+
+export const getThreadsFromServer = (payload) => async (dispatch) => {
+  const page = payload === undefined ? 1 : payload.page;
+  const totalRecords = await getTotalRecordsThreads();
+  const stopApiCall = Math.ceil(totalRecords ?? 20 / 20);
+
+  try {
+    if (page <= stopApiCall) {
+      dispatch(
+        sessionOperations.writeSessionData({
+          param: 'isThreadsFetching',
+          value: true,
+        })
+      );
+      const response = await Api.get(
+        `channels/threads?pageNo=${page}&pageSize=11`
+      );
+      if (response) {
+        let threads = response.data.records;
+        dispatch(
+          threadOperations.updateTotalThreadRecordCount(
+            response?.data.totalRecords[0].count
+          )
+        );
+        let records = [];
+        threads.map((el) => {
+          records.push({
+            ...el,
+            unreadMessageCount: el.unreadMessegeCountChannel
+              ? el.unreadMessegeCountChannel
+              : 0,
+          });
+        });
+
+        if (records.length > 0) {
+          dispatch(getThreadsSuccess({ threads: records }));
+          dispatch(pubnubOperations.updateHistoryUnreadCount());
+        }
+        unreadMessegeCountChannel();
+        unreadMessegeCountThread();
+        return threads;
+      }
+    }
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in getting threads',
+      });
+      dispatch(getThreadsFailed(err.toString()));
+      console.log(err);
+    }
+  }
+};
+
+export const addThreadMembers = (payload) => async (dispatch) => {
+  const { channelObj, linkTo } = payload;
+
+  try {
+    const response = await Api.post('channel/addMember', channelObj);
+
+    if (response) {
+      let threadMembers = response.data;
+      let selectId =
+        channelObj.channelSubType === ThreadTypesEnum.IssueThread
+          ? channelObj.channelId
+          : threadMembers.channelId;
+
+      let threadData = threadOperations.getThreadsById(selectId);
+
+      let members =
+        channelObj.channelSubType === ThreadTypesEnum.IssueThread
+          ? [...threadData.members, ...threadMembers.members]
+          : [...threadMembers.members];
+
+      let thread =
+        channelObj.channelSubType === ThreadTypesEnum.IssueThread
+          ? {
+              ...threadData,
+              channelID: threadMembers.channelId,
+              members,
+              membersCount: { count: threadMembers.membersCount.count },
+            }
+          : {
+              id: threadMembers.channelId,
+              channelID: threadMembers.channelId,
+              members,
+              membersCount: { count: threadMembers.membersCount.count },
+            };
+
+      if (channelObj.channelSubType === ThreadTypesEnum.IssueThread) {
+        dispatch(threadOperations.updateThread(thread));
+      } else if (
+        channelObj.channelSubType === ThreadTypesEnum.SingleThread ||
+        channelObj.channelSubType === ThreadTypesEnum.GroupThread
+      ) {
+        if (response) {
+          if (channelObj.channelId !== thread.id) {
+            if (!threadData) {
+              const getThread = await dispatch(
+                threadOperations.getThreadById({
+                  id: thread.id,
+                })
+              );
+
+              let record = {
+                ...getThread.data,
+                membersCount: thread.membersCount,
+              };
+
+              if (record) {
+                dispatch(updateThread(record));
+              }
+
+              console.log(getThread);
+            } else {
+              dispatch(threadOperations.updateThread(thread));
+            }
+
+            linkTo(`/admin/threads/chat?threadChannelID=${thread.id}`);
+          }
+        }
+      }
+    }
+
+    // return record;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in add member to channel' });
+      console.log(err);
+    }
+  }
+};
+
+export const getThreadById = (payload) => async (dispatch) => {
+  const {
+    id,
+    unreadMessageCount,
+    messageType,
+    messageSubType,
+    textMessage,
+    latestMessageTime,
+  } = payload;
+  const userWorkspaceId = userOperations.getUser().workspaceId;
+
+  try {
+    const response = await Api.get(`channel/${id}`);
+
+    if (response) {
+      let channelData = response?.data;
+      let record = {
+        ...response.data,
+        unreadMessageCount: unreadMessageCount,
+        membersCount: channelData?.membersCount,
+      };
+
+      const channelTypesArray = ['T', 'C', 'P'];
+      if (record.channelType === ThreadTypesEnum.Thread) {
+        let records = {
+          ...record,
+          textMessage: textMessage,
+          latestMessageTime: latestMessageTime,
+        };
+        dispatch(updateThread(records));
+        if (messageType === 'CLMC' && messageSubType === 'CLMA') {
+          let linkThread = `/admin/threads/chat?threadChannelID=${record.id}`;
+          AlertMessage(
+            'Information',
+            `New thread ${record.channelName} is created`,
+            false,
+            15000,
+            true,
+            linkThread
+          );
+        }
+      } else if (
+        record.workspaceId === userWorkspaceId &&
+        channelTypesArray.includes(record.channelType)
+      ) {
+        dispatch(updateChannel(record));
+        unreadMessegeCountChannel();
+        if (record.channelType === 'C') {
+          let updateDataChannel = {
+            ...payload,
+            customerGroupId: channelData.customerGroupId,
+          };
+          dispatch(
+            channelsOperations.unreadMessegeObjectUpdateInTree(
+              updateDataChannel
+            )
+          );
+        }
+      }
+    }
+    return response;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+export const updateRecentlyViewedChannelInThreads =
+  (payload) => async (dispatch) => {
+    // const thread = payload;
+    // try {
+    //   dispatch(updateThreads(thread));
+    // } catch (err) {
+    //   bugsnagService.notify({
+    //     error: 'Error in update recently viewed channel in workspace',
+    //   });
+    //   console.log('error in updateRecentlyViewedChannelInWorkspace ', err);
+    // }
+  };
+
+export const updateThreadRecords = (payload) => async (dispatch) => {
+  const threads = payload;
+  try {
+    if (isArray(threads)) {
+      let threadRecordUpdate = [];
+      threads.map((record) => {
+        console.log(record.channelType, 'recc');
+
+        const objThread = getThreadObjFromThreadRecord(record);
+
+        threadRecordUpdate.push({ ...objThread, id: record.id });
+        return record.id;
+      });
+
+      if (threadRecordUpdate.length > 0) {
+        dispatch(threadOperations.addThreads(threads[0]));
+      }
+    } else {
+      dispatch(threadOperations.addThreads(threads));
+    }
+  } catch (err) {
+    console.log('error in update thread ', err);
+  }
+};
+
+export const getMemberSearch = (payload) => async (dispatch) => {
+  const { threadSearch, workspaceId } = payload;
+
+  console.log(threadSearch, ' 1 query', workspaceId);
+  try {
+    const response = await Api.get(
+      `channels/threads/search/${workspaceId}?searchKey=${threadSearch}`
+    );
+    if (response) {
+      return response.data;
+    }
+  } catch (err) {
+    // console.log(err, '3 err');
+    // console.log(err);
+  }
+};
+
+export const createSingleThread = (payload) => async (dispatch) => {
+  const { workspaceId, userss, linkTo, setThreadSearch } = payload;
+
+  try {
+    const response = await Api.post(
+      `channels/threads/createSingleThread/${workspaceId}`,
+      userss
+    );
+
+    let record = {
+      ...response.data,
+      id: response.data.channelId,
+      membersCount: { count: response.data.membersCount },
+      accessType: 'PVT',
+    };
+    const threads = [record];
+
+    if (response.status === 200) {
+      dispatch(getThreadsSuccess({ threads }));
+      setThreadSearch('');
+      linkTo(`/admin/threads/chat?threadChannelID=${record?.channelId}`);
+    }
+  } catch (err) {
+    setThreadSearch('');
+    // console.log('error fcm  api', err);
+  }
+};
+
+export const getThreadObjFromThreadRecord = (record) => {
+  let mediaObj = {};
+  if (record?.contentType) {
+    mediaObj = {
+      channelID: record.id,
+      mediaID: createUUID(),
+      mimeType: record?.contentType ?? '',
+      contentUrl: `${record.id}.${record?.contentType.split('/')[1]}`,
+      contentType: 'image',
+      isLoading: false,
+      localPath: '',
+      storageStatus: 'P',
+      messageID: '',
+    };
+  }
+  const channelObj = initializeChannel(record);
+  return {
+    ...channelObj,
+    avatar: mediaObj,
+    threadsId: record.id,
+  };
+};
+
+export const updateUnreadMessageCountsThreads =
+  (payload) => async (dispatch) => {
+    const unreadMessageCounts = payload;
+    console.log('in update unread message counts', unreadMessageCounts);
+    try {
+      let threads = [];
+      Object.entries(unreadMessageCounts).forEach(([key, value]) => {
+        if (value) {
+          threads.push({
+            id: key,
+            unreadMessageCount: value,
+          });
+        }
+      });
+
+      dispatch(updateThreads(threads));
+    } catch (err) {
+      if (err && err.response && err.response.status !== 401) {
+        AlertMessage(
+          'ERROR',
+          'Something went wrong, Please try after some time.'
+        );
+        bugsnagService.notify({ error: 'Error in updating unread msg count' });
+        console.log(err);
+      }
+    }
+  };
+
+export const makeMemberAsAdmin = (payload) => async (dispatch) => {
+  const { channelObj } = payload;
+  try {
+    const response = await Api.post('channelmember/role', channelObj);
+    let threadData = threadOperations.getThreadsById(channelObj.channelId);
+
+    let members = threadData.members;
+    const elementsIndex = members.findIndex(
+      (member) => member.user.id === channelObj.userId
+    );
+    let modifiedMembers = [...members];
+    modifiedMembers[elementsIndex] = {
+      ...modifiedMembers[elementsIndex],
+      role: 'admin',
+    };
+    let thread = {
+      id: threadData.id,
+      members: modifiedMembers,
+    };
+    dispatch(threadOperations.updateThread(thread));
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in making member as admin for channel',
+      });
+      console.log(err);
+    }
+  }
+};
+
+export const removeThreadMember = (payload) => async (dispatch) => {
+  const { userId, channelId } = payload;
+  try {
+    const response = await Api.delete(
+      `channelmember/remove/${userId}?channelId=${channelId}`
+    );
+
+    if (response.status === 200) {
+      let threadData = threadOperations.getThreadsById(channelId);
+      let members = threadData.members;
+      let modifiedMembers = members.filter((member) => {
+        return member.user.id !== userId;
+      });
+      let thread = {
+        id: threadData.id,
+        members: modifiedMembers,
+        membersCount: { count: modifiedMembers.length },
+      };
+      dispatch(threadOperations.updateThread(thread));
+    }
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in removing member in channel' });
+      console.log(err);
+    }
+  }
+};
+
+export const editChannel = (payload) => async (dispatch) => {
+  const { channelObj } = payload;
+  try {
+    const response = await Api.post('channel', channelObj);
+    let mediaItem = {};
+    if (response?.status === 200) {
+      if (channelObj?.contentType) {
+        mediaItem = {
+          mediaID: createUUID(),
+          channelID: channelObj.channelId,
+          mimeType: channelObj.contentType,
+          contentUrl: `${channelObj.channelId}.${
+            channelObj.contentType.split('/')[1]
+          }`,
+          contentType: 'image',
+          isLoading: false,
+          localPath: '',
+          storageStatus: 'P',
+          messageID: '',
+        };
+      }
+      let thread = {
+        id: channelObj.channelId,
+        channelName: channelObj.channelName,
+        description: channelObj.description,
+        avatar: mediaItem,
+      };
+
+      dispatch(threadOperations.updateThread(thread));
+    }
+    return response;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in edit channel' });
+      console.log(err);
+    }
+  }
+};
+
+export const leaveThread = (payload) => async (dispatch) => {
+  const { channelObj } = payload;
+
+  try {
+    const response = await Api.post(
+      `channels/member/leaveChannel/${channelObj.channelId}/${channelObj.userId}`
+    );
+
+    if (response.status === 200) {
+      let threadData = threadOperations.getThreadsById(channelObj.channelId);
+      let members = threadData.members;
+      let modifiedMembers = members.filter((member) => {
+        return member.user.id !== channelObj.userId;
+      });
+      let thread = {
+        id: threadData.id,
+        members: modifiedMembers,
+      };
+      dispatch(threadOperations.updateThread(thread));
+    } else if (response.status === 422) {
+      AlertMessage('ERROR', `${response.data.message}`);
+    } else {
+      let linkedWorkspaces = linkedWorkspacesOperations.getLinkedWorkspaceById(
+        channelObj.linkedWorkspaceId
+      );
+      let channels = linkedWorkspaces?.channels.filter((id) => {
+        return id !== channelObj.channelId;
+      });
+      let modifiedLinkedWorkspaces = {
+        ...linkedWorkspaces,
+        channels,
+      };
+      dispatch(
+        linkedWorkspacesOperations.updateLinkedWorkspace(
+          modifiedLinkedWorkspaces
+        )
+      );
+    }
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({ error: 'Error in member leaving from channel' });
+      console.log(err);
+    }
+  }
+};

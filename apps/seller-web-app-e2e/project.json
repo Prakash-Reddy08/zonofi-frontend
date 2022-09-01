@@ -1,0 +1,28 @@
+{
+  "root": "apps/seller-web-app-e2e",
+  "sourceRoot": "apps/seller-web-app-e2e/src",
+  "projectType": "application",
+  "targets": {
+    "e2e": {
+      "executor": "@nrwl/cypress:cypress",
+      "options": {
+        "cypressConfig": "apps/seller-web-app-e2e/cypress.json",
+        "devServerTarget": "seller-web-app:serve"
+      },
+      "configurations": {
+        "production": {
+          "devServerTarget": "seller-web-app:serve:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/seller-web-app-e2e/**/*.{js,ts}"]
+      }
+    }
+  },
+  "tags": [],
+  "implicitDependencies": ["seller-web-app"]
+}

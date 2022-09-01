@@ -1,0 +1,23 @@
+{
+  "root": "libs/seller-store",
+  "sourceRoot": "libs/seller-store/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/seller-store/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller-store"],
+      "options": {
+        "jestConfig": "libs/seller-store/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
