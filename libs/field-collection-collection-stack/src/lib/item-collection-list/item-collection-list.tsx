@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
-  right: { alignItems: 'flex-end' },
+  right: { alignItems: 'flex-end', width: wp(40) },
   left: {
     flexDirection: 'column',
     width: wp('47%'),
