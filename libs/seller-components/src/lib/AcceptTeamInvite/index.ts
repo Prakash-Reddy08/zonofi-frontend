@@ -7,14 +7,16 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { BlurView } from 'expo-blur';
 
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { userOperations } from '../../State/Ducks/User';
-import { isWeb } from '../../Common/Utils/config';
+import {
+  workspacesOperations,
+  invitesOperations,
+  userOperations,
+  sessionOperations,
+  dispatch
+} from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/seller-helpers';
 import Logo from '../../Assets/ZonoLogoSimple.png';
 import ImageAsset from '../../Assets/TeamCycling.png';
-import { sessionOperations } from '../../State/Ducks/Session';
-import { dispatch } from '../../App';
 import SuccessInviteScreen from '../SuccessInviteScreen';
 import { AnalyticsService } from '../../Analytics';
 import { Api } from '../../State/Middlewares';
@@ -33,8 +35,8 @@ const AcceptTeamInvite = (props) => {
     dispatch(
       sessionOperations.writeSessionData({
         param: 'isSuccess',
-        value: false,
-      }),
+        value: false
+      })
     );
   };
 
@@ -44,7 +46,8 @@ const AcceptTeamInvite = (props) => {
         visible={showSuccessModal}
         onDismiss={onClick}
         animationType="fade"
-        transparent={true}>
+        transparent={true}
+      >
         <BlurView intensity={60} style={styles.ModalBackground}>
           <View style={styles.Modal}>
             <SuccessInviteScreen />
@@ -61,7 +64,7 @@ const AcceptTeamInvite = (props) => {
       // getWorkspace();
       props.writeSessionData({
         param: 'isSuccess',
-        value: true,
+        value: true
       });
       if (isWebPlatform) {
         setShowSuccessModal(true);
@@ -82,7 +85,8 @@ const AcceptTeamInvite = (props) => {
       colors={['#50c9ff', '#007ab2']}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 0.0, x: 1.0 }}
-      style={styles.linearGradient}>
+      style={styles.linearGradient}
+    >
       <Button
         uppercase={false}
         style={[styles.button]}
@@ -91,15 +95,17 @@ const AcceptTeamInvite = (props) => {
           handleAcceptInvite();
           AnalyticsService.logEvent({
             category: 'Team Invite',
-            action: 'team_invite_Accepted',
+            action: 'team_invite_Accepted'
           });
-        }}>
+        }}
+      >
         <Text
           style={[
             fonts.semiBold,
             fontSize.p2,
-            { color: colors.white, letterSpacing: 0 },
-          ]}>
+            { color: colors.white, letterSpacing: 0 }
+          ]}
+        >
           Accept the Invite
         </Text>
       </Button>
@@ -137,10 +143,12 @@ const AcceptTeamInvite = (props) => {
         end={{ y: 1.0, x: 0.0 }}
         style={{
           flex: 1,
-          overflow: 'hidden',
-        }}>
+          overflow: 'hidden'
+        }}
+      >
         <ContentTag
-          style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}>
+          style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}
+        >
           {renderLogo()}
           <View style={isWebPlatform ? { flexDirection: 'row' } : {}}>
             <View style={styles.leftSection}>{renderImage()}</View>
@@ -163,30 +171,30 @@ const styles = EStyleSheet.create({
     marginRight: 'auto',
     marginTop: 'auto',
     marginBottom: 'auto',
-    borderRadius: 22,
+    borderRadius: 22
   },
   modalContent: {
     marginLeft: 'auto',
     marginRight: 'auto',
     borderRadius: 5,
-    flex: 1,
+    flex: 1
   },
   logo: {
     width: '82rem',
     height: '80rem',
     marginLeft: 'auto',
     marginRight: 'auto',
-    marginTop: !isWebPlatform ? '40rem' : '90rem',
+    marginTop: !isWebPlatform ? '40rem' : '90rem'
   },
   imageAsset: {
     width: '325rem',
-    height: '235rem',
+    height: '235rem'
   },
   button: {
     width: '363rem',
     height: '56rem',
     borderRadius: '6rem',
-    justifyContent: 'center',
+    justifyContent: 'center'
   },
   linearGradient: {
     width: '360rem',
@@ -195,60 +203,60 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     marginHorizontal: '30rem',
     alignSelf: 'center',
-    marginBottom: 40,
+    marginBottom: 40
   },
   text: {
     color: '#fff',
     textAlign: 'center',
-    flexShrink: 1,
+    flexShrink: 1
   },
   textLine1: {
     color: '#fff',
     textAlign: 'center',
-    fontSize: isWebPlatform ? 13 : 14,
+    fontSize: isWebPlatform ? 13 : 14
   },
   textLine2: {
     color: '#fff',
     textAlign: 'center',
     fontSize: 18,
-    marginTop: 5,
+    marginTop: 5
   },
   textLine3: {
     color: '#fff',
     textAlign: 'center',
     fontSize: isWebPlatform ? 13 : 14,
-    marginTop: 5,
+    marginTop: 5
   },
   textLine4: {
     color: '#9295a5',
     textAlign: 'center',
     fontSize: 14,
-    marginTop: 35,
+    marginTop: 35
   },
   textLine5: {
     color: '#9295a5',
     textAlign: 'center',
     fontSize: 14,
-    marginTop: 14,
+    marginTop: 14
   },
   leftSection: {
     marginTop: !isWebPlatform ? '60rem' : '40rem',
     marginLeft: 40,
-    marginRight: 40,
+    marginRight: 40
   },
   rightSection: {
     marginTop: !isWebPlatform ? '60rem' : '40rem',
     marginLeft: 40,
     marginRight: 40,
     flexShrink: 1,
-    justifyContent: 'center',
+    justifyContent: 'center'
   },
   ModalBackground: {
     width: '100%',
     height: '100%',
     paddingTop: '50%',
     paddingBottom: '50%',
-    backgroundColor: 'rgba(0, 0, 0, 0.97)',
+    backgroundColor: 'rgba(0, 0, 0, 0.97)'
     // paddingBottom: 20,
   },
   Modal: {
@@ -256,21 +264,21 @@ const styles = EStyleSheet.create({
     width: '547rem',
     margin: 'auto',
     shadowColor: '#000',
-    borderWidth: 1,
-  },
+    borderWidth: 1
+  }
 });
 
 const mapStateToProps = () => {
   return {
     teamInviteData: invitesOperations.getAllRecievedTeamInvites(),
-    user: userOperations.getUser(),
+    user: userOperations.getUser()
   };
 };
 
 const mapDispatchToProps = {
   getWorkspace: workspacesOperations.getWorkspacesFromServer,
   updateUser: userOperations.updateUser,
-  writeSessionData: sessionOperations.writeSessionData,
+  writeSessionData: sessionOperations.writeSessionData
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(AcceptTeamInvite);

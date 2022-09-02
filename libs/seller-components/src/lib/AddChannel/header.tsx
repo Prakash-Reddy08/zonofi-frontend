@@ -1,28 +1,28 @@
 import React from 'react';
-import {View, StatusBar, TouchableOpacity} from 'react-native';
-import {Appbar, useTheme} from 'react-native-paper';
+import { View, StatusBar, TouchableOpacity } from 'react-native';
+import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {titleTruncate} from '../../Common/Utils/titleTruncate';
+import { titleTruncate } from '@zonofi/seller-helpers';
 
 interface headerProps {
   goBack: () => void;
   title: string;
 }
 
-const Header = (props: headerProps) => {
+export const Header = (props: headerProps) => {
   const theme: any = useTheme();
-  const {title} = props;
-  const {colors} = theme;
+  const { title } = props;
+  const { colors } = theme;
   return (
     <View>
       <StatusBar backgroundColor={'#020203'} />
-      <Appbar.Header style={{backgroundColor: '#020203'}}>
+      <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <TouchableOpacity onPress={props.goBack}>
           <Icon
             name="chevron-back"
             color={colors.white}
             size={32}
-            style={{alignItems: 'center', justifyContent: 'center'}}
+            style={{ alignItems: 'center', justifyContent: 'center' }}
           />
         </TouchableOpacity>
         <Appbar.Content
@@ -30,7 +30,7 @@ const Header = (props: headerProps) => {
           titleStyle={[
             theme.fonts.bold,
             theme.fontSize.h1,
-            {color: colors.white, marginLeft: -12, marginTop: -4},
+            { color: colors.white, marginLeft: -12, marginTop: -4 },
           ]}
         />
       </Appbar.Header>
@@ -39,5 +39,3 @@ const Header = (props: headerProps) => {
 };
 
 // const styles = StyleSheet.create({});
-
-export default Header;
