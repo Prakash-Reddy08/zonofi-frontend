@@ -48,3 +48,42 @@ export const shareFile = (
       Share.open({ url: base64Data });
     });
 };
+
+export const shareCsvFile = (
+  fileName: string,
+  link: string,
+  setLoading: (state: boolean) => void
+) => {
+  const dirs = ReactNativeBlobUtil.fs.dirs;
+  const accessToken = getFCToken(store.getState());
+  const baseUrl = getConfigValue('REQUEST_BASE_URL');
+  const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
+  const path = `${dirs.DownloadDir}/Download/zono/${fileName}`;
+  requestPermission();
+
+  ReactNativeBlobUtil.config({
+    fileCache: true,
+    appendExt: 'csv',
+    path: path,
+
+    addAndroidDownloads: {
+      useDownloadManager: true,
+      notification: true,
+      mime: 'text/csv',
+      path: path,
+    },
+  })
+    .fetch('GET', url, {
+      Accept: 'textcsv',
+      'Content-Type': 'textcsv',
+      Authorization: `Bearer ${accessToken}`,
+    })
+    .then(async (res) => {
+      console.warn(res);
+
+      const base64 = await res.base64();
+      const base64Data = `data:textcsv;base64,` + base64;
+      setLoading(false);
+      await Share.open({ url: base64Data });
+    });
+};

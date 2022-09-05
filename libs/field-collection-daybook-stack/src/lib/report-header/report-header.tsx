@@ -13,6 +13,7 @@ import {
 import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
 import moment from 'moment';
 import { ActivityIndicator } from 'react-native-paper';
+import ShareOptions from '../share-options/share-options';
 
 /* eslint-disable-next-line */
 export interface ReportHeaderProps {
@@ -100,6 +101,9 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
       onBackPress();
     }
   };
+
+  const [showOptions, setShowOptions] = useState(false);
+
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -145,21 +149,30 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
         </View>
       </View>
       {isIcon && (
-        <TouchableOpacity
-          style={styles.iconContainer}
-          onPress={() => onShare()}
-        >
-          {loading ? (
-            <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
-          ) : (
+        <View>
+          <TouchableOpacity
+            style={styles.iconContainer}
+            onPress={() => {
+              // onShare();
+              setShowOptions(!showOptions);
+            }}
+          >
+            {/* {loading ? (
+              <ActivityIndicator
+                size={'small'}
+                color={DColors.lightGrey.color}
+              />
+            ) : ( */}
             <Icon
               name={iconName}
               type={iconType}
               color={colors.white.color}
               size={18}
             />
-          )}
-        </TouchableOpacity>
+            {/* )} */}
+          </TouchableOpacity>
+          {showOptions && <ShareOptions />}
+        </View>
       )}
     </View>
   );

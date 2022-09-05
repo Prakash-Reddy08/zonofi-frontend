@@ -41,6 +41,8 @@ import QRCode from './svgs/qrcode.svg';
 import SbiLogo from './svgs/sbilogo.svg';
 import CheckIn from './svgs/check-in.svg';
 import LogOut from './svgs/log-out.svg';
+import ShareLedger from './svgs/ledger.svg';
+import SharePayment from './svgs/payment-link.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -82,6 +84,8 @@ export const SVGS = {
   SbiLogo: SbiLogo,
   CheckIn: CheckIn,
   LogOut: LogOut,
+  ShareLedger: ShareLedger,
+  SharePayment: SharePayment,
 };
 
 export const PNGS = {
