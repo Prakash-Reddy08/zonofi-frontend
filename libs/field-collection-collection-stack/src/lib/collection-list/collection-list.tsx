@@ -44,6 +44,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
         sellerWorkspaceId: teamMember.senderWorkspace.id,
         includeDueInvoice: true,
         includeLastPayment: true,
+        includeLastPaidInvoice: true,
       });
     }
   }, [customerGroup, teamMember]);
@@ -57,6 +58,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
         includeDueInvoice: true,
         includeLastPayment: true,
         searchKey: filterText,
+        includeLastPaidInvoice: true,
       });
     }
   }, [filterText]);

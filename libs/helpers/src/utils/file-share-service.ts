@@ -79,16 +79,16 @@ export const shareCsvFile = (
     },
   })
     .fetch('GET', url, {
-      Accept: 'textcsv',
-      'Content-Type': 'textcsv',
+      Accept: 'text/csv',
+      'Content-Type': 'text/csv',
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
       console.warn(res);
 
       const base64 = await res.base64();
-      const base64Data = `data:textcsv;base64,` + base64;
+      const base64Data = `data:text/csv;base64,` + base64;
       setLoading(false);
-      await Share.open({ url: base64Data });
+      await Share.open({ url: base64Data, type: 'text/csv' });
     });
 };
