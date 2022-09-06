@@ -1,4 +1,4 @@
-import CustomerHelpScreen from 'Features/CustomerHelpSection/customerHelpSectionScreen';
+import CustomerHelpScreen from './customerHelpSectionScreen';
 import React from 'react';
 
 const CustomerHelpSectionScreenWrapper = () => {

@@ -1,13 +1,13 @@
-import React, {useState, useRef} from 'react';
-import {View, Text, ScrollView, ActivityIndicator} from 'react-native';
-import {Button, useTheme} from 'react-native-paper';
+import React, { useState, useRef } from 'react';
+import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
+import { Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
-import {isWeb} from '../../Common/Utils/config';
-import {FloatingTextInput} from '../../Common/Components/FloatingTextInput';
-import {AnalyticsService} from '../../Analytics';
+import { isWeb } from '@zonofi/seller-helpers';
+import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import { AnalyticsService } from '../../Analytics';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
@@ -20,7 +20,7 @@ const TeamDetails = (props: TeamListProps) => {
   const scrollViewRef = useRef() as any;
   const [inputCount, setInputCount] = useState(1);
   const theme = useTheme() as any;
-  const {data, setData, onSend, isLoading} = props;
+  const { data, setData, onSend, isLoading } = props;
 
   const formatPhone = (rawPhone, index) => {
     let phone = rawPhone.match(/\d+/g) || [];
@@ -97,7 +97,7 @@ const TeamDetails = (props: TeamListProps) => {
   const isDeleteIconVisible = inputCount > 1;
   return (
     <>
-      <ScrollView style={[{backgroundColor}, styles.wrapper]}>
+      <ScrollView style={[{ backgroundColor }, styles.wrapper]}>
         <View style={styles.labelView}>
           <Icon name="account-group-outline" color={'white'} size={30} />
           <Text style={[theme.fonts.regular, styles.label]}>
@@ -113,7 +113,7 @@ const TeamDetails = (props: TeamListProps) => {
           textInputStyles={[
             styles.textInputStyle,
             theme.fonts.regular,
-            {color: theme.colors.white},
+            { color: theme.colors.white },
           ]}
           title="Enter Full Name"
           onChangeCountryCode={(v) => v}
@@ -131,7 +131,7 @@ const TeamDetails = (props: TeamListProps) => {
           textInputStyles={[
             styles.textInputStyle,
             theme.fonts.regular,
-            {color: theme.colors.white},
+            { color: theme.colors.white },
           ]}
           title="Enter Mobile Number"
           isMobileNumber
@@ -161,7 +161,7 @@ const TeamDetails = (props: TeamListProps) => {
               textInputStyles={[
                 styles.textInputStyle,
                 theme.fonts.regular,
-                {color: theme.colors.white},
+                { color: theme.colors.white },
               ]}
               title="Enter Full Name"
               // isDeleteIconVisible={
@@ -181,7 +181,7 @@ const TeamDetails = (props: TeamListProps) => {
               textInputStyles={[
                 styles.textInputStyle,
                 theme.fonts.regular,
-                {color: theme.colors.white},
+                { color: theme.colors.white },
               ]}
               title="Enter Another Mobile Number"
               isMobileNumber
@@ -201,9 +201,10 @@ const TeamDetails = (props: TeamListProps) => {
       {!isButtonDisabled() ? (
         <LinearGradient
           colors={['#50c9ff', '#007ab2']}
-          start={{y: 0.0, x: 0.0}}
-          end={{y: 0.0, x: 1.0}}
-          style={styles.linearGradient}>
+          start={{ y: 0.0, x: 0.0 }}
+          end={{ y: 0.0, x: 1.0 }}
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             style={[styles.loginButton]}
@@ -214,17 +215,19 @@ const TeamDetails = (props: TeamListProps) => {
                 action: 'invite_sent',
               });
             }}
-            disabled={isButtonDisabled()}>
+            disabled={isButtonDisabled()}
+          >
             <Text
               style={[
                 theme.fonts.semiBold,
                 theme.fontSize.p2,
-                {color: theme.colors.white, letterSpacing: 0},
-              ]}>
+                { color: theme.colors.white, letterSpacing: 0 },
+              ]}
+            >
               Send Invite
             </Text>
           </Button>
-          <View style={{position: 'absolute', right: 60, top: 5}}>
+          <View style={{ position: 'absolute', right: 60, top: 5 }}>
             {isLoading && <ActivityIndicator size="large" color="#fff" />}
           </View>
         </LinearGradient>
@@ -233,13 +236,15 @@ const TeamDetails = (props: TeamListProps) => {
           <Button
             uppercase={false}
             disabled
-            style={[styles.loginButton, {backgroundColor: 'grey'}]}>
+            style={[styles.loginButton, { backgroundColor: 'grey' }]}
+          >
             <Text
               style={[
                 theme.fonts.semiBold,
                 theme.fontSize.p2,
-                {color: theme.colors.white, letterSpacing: 0},
-              ]}>
+                { color: theme.colors.white, letterSpacing: 0 },
+              ]}
+            >
               Send Invite
             </Text>
           </Button>

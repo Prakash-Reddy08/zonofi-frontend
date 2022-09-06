@@ -8,8 +8,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomersListHeaderWeb } from './CustomerLIstHeader.web';
 import { isWeb } from '../../Common/Utils/config';
 import { useLinkTo } from '@react-navigation/native';
-import { hierarchyOperations } from '../../State/Ducks/Hierarchy';
-import { userOperations } from '../../State/Ducks/User';
+import { hierarchyOperations, userOperations } from '@zonofi/seller-store';
 
 const SelectHiearachy = (props) => {
   const theme = useTheme() as any;
@@ -43,14 +42,16 @@ const SelectHiearachy = (props) => {
             alignSelf: 'center',
             width: '90%',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <Ionicons name="layers-outline" size={50} color="#fff" />
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
               { color: '#dee6e9', textAlign: 'center', marginTop: 10 },
-            ]}>
+            ]}
+          >
             {HeadText}
           </Text>
         </View>
@@ -59,7 +60,8 @@ const SelectHiearachy = (props) => {
             fonts.regular,
             fontSize.p2,
             { color: '#dee6e9', textAlign: 'center', marginTop: 15 },
-          ]}>
+          ]}
+        >
           {subText}
         </Text>
       </>
@@ -70,7 +72,7 @@ const SelectHiearachy = (props) => {
     linkTo(
       `/admin/invites/addCustomerGroups?teammember=${teamMemberPage}&id=${inviteId}&senderWorkspaceId=${senderWorkspaceId}&workspaceId=${workspaceId}&hiearachyId=${id}${
         from ? '&from=' + from : ''
-      }`,
+      }`
     );
   };
 
@@ -82,17 +84,20 @@ const SelectHiearachy = (props) => {
             colors={['#50c9ff', '#007ab2']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradientweb}>
+            style={styles.linearGradientweb}
+          >
             <Button
               uppercase={false}
               style={[styles.loginButton]}
-              onPress={() => onAddGroup(id)}>
+              onPress={() => onAddGroup(id)}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 {isLoading ? 'Adding...' : 'Select Hiearachy'}
               </Text>
             </Button>
@@ -102,13 +107,15 @@ const SelectHiearachy = (props) => {
             <Button
               uppercase={false}
               disabled
-              style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+              style={[styles.loginButton, { backgroundColor: 'grey' }]}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Select Hiearachy
               </Text>
             </Button>
@@ -122,17 +129,20 @@ const SelectHiearachy = (props) => {
             colors={['#50c9ff', '#007ab2']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}>
+            style={styles.linearGradient}
+          >
             <Button
               uppercase={false}
               style={[styles.loginButton]}
-              onPress={() => onAddGroup(id)}>
+              onPress={() => onAddGroup(id)}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 {isLoading ? 'Adding...' : 'Select Hiearachy'}
               </Text>
             </Button>
@@ -143,13 +153,15 @@ const SelectHiearachy = (props) => {
             <Button
               uppercase={false}
               disabled
-              style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+              style={[styles.loginButton, { backgroundColor: 'grey' }]}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Select Hiearachy
               </Text>
             </Button>
@@ -166,7 +178,7 @@ const SelectHiearachy = (props) => {
           <View style={{ paddingVertical: 15 }}>
             {secondaryHeader(
               `You can add ${teamMemberPage} in a specific level of a hierarchy group`,
-              `Choose which hierarchy you want to select for adding the ${teamMemberPage}`,
+              `Choose which hierarchy you want to select for adding the ${teamMemberPage}`
             )}
 
             {hiearachyList?.map((el, index) => (
@@ -185,7 +197,8 @@ const SelectHiearachy = (props) => {
                         backgroundColor: colors.bgColorsList[index % 7],
                         borderColor: colors.borderColorsList[index % 7],
                       },
-                ]}>
+                ]}
+              >
                 <TouchableOpacity
                   key={index}
                   style={{
@@ -195,7 +208,8 @@ const SelectHiearachy = (props) => {
                   }}
                   onPress={() => {
                     setHiearachyId(el.id);
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fontSize.p1,
@@ -205,7 +219,8 @@ const SelectHiearachy = (props) => {
                         justifyContent: 'center',
                         color: colors.white,
                       },
-                    ]}>
+                    ]}
+                  >
                     {el?.name}
                   </Text>
 
@@ -216,7 +231,8 @@ const SelectHiearachy = (props) => {
                       el.id === hiearachyId
                         ? { backgroundColor: '#00c17f' }
                         : { borderWidth: 1.5, borderColor: '#34353e' },
-                    ]}>
+                    ]}
+                  >
                     {el.id === hiearachyId && (
                       <Ionicons name="checkmark" style={styles.ionIconStyle} />
                     )}
@@ -239,7 +255,8 @@ const SelectHiearachy = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <CustomersListHeaderWeb
         title={'Select a hiearachy'}
         goBack={() => props.navigation.goBack()}

@@ -14,7 +14,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { connect } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import Header from './header';
+import { Header } from './header';
 import { userOperations } from '../../State/Ducks/User';
 import { channelsOperations } from '../../State/Ducks/Channels';
 import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
@@ -127,7 +127,8 @@ const AddChannel = (props) => {
         <View style={{ marginTop: 25 }}>
           <TouchableOpacity
             style={{ position: 'absolute', left: '-3vw', top: -2 }}
-            onPress={goBackOnModal}>
+            onPress={goBackOnModal}
+          >
             <Ionicons
               name="chevron-back-outline"
               style={styles.cameraIconStyle}
@@ -137,13 +138,15 @@ const AddChannel = (props) => {
             style={{
               alignItems: 'center',
               paddingHorizontal: 30,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.h1,
                 { color: colors.white, flexWrap: 'wrap' },
-              ]}>
+              ]}
+            >
               {title}
             </Text>
           </View>
@@ -151,7 +154,8 @@ const AddChannel = (props) => {
       )}
       <ScrollView
         style={styles.container}
-        showsHorizontalScrollIndicator={false}>
+        showsHorizontalScrollIndicator={false}
+      >
         <Text
           style={[
             fonts.regular,
@@ -163,7 +167,8 @@ const AddChannel = (props) => {
               alignSelf: 'center',
               marginBottom: 25,
             },
-          ]}>
+          ]}
+        >
           You are adding new channel to{' '}
           <Text style={fonts.semiBold}>{`"${name}"`}</Text>
         </Text>
@@ -175,7 +180,8 @@ const AddChannel = (props) => {
               } else {
                 setIsActionSheet(true);
               }
-            }}>
+            }}
+          >
             <Image
               style={styles.imageView}
               source={{
@@ -193,7 +199,8 @@ const AddChannel = (props) => {
               } else {
                 setIsActionSheet(true);
               }
-            }}>
+            }}
+          >
             <Ionicons name="camera" style={styles.cameraIconStyle} />
             <View style={styles.addImageStyle}>
               <Ionicons name="ios-add-outline" style={styles.iconStyle} />
@@ -230,13 +237,15 @@ const AddChannel = (props) => {
                 style={[
                   styles.switchButton,
                   { backgroundColor: !isSwitchOn ? '#87e2bd' : 'transparent' },
-                ]}>
+                ]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
                     { color: !isSwitchOn ? '#1a1b23' : '#fff' },
-                  ]}>
+                  ]}
+                >
                   PUBLIC
                 </Text>
               </TouchableOpacity>
@@ -245,13 +254,15 @@ const AddChannel = (props) => {
                 style={[
                   styles.switchButton,
                   { backgroundColor: isSwitchOn ? '#87e2bd' : 'transparent' },
-                ]}>
+                ]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
                     { color: isSwitchOn ? '#1a1b23' : '#fff' },
-                  ]}>
+                  ]}
+                >
                   PRIVATE
                 </Text>
               </TouchableOpacity>
@@ -261,7 +272,8 @@ const AddChannel = (props) => {
                 fontSize.p0,
                 fonts.regular,
                 { color: '#9295a5', lineHeight: 18 },
-              ]}>
+              ]}
+            >
               Private channel is visible to only the members of the channel. The
               admins can only add or remove the members to this channel.
             </Text>
@@ -288,7 +300,8 @@ const AddChannel = (props) => {
             fontSize.p0,
             fonts.regular,
             { color: '#9295a5', lineHeight: 18 },
-          ]}>
+          ]}
+        >
           Add description to help others to find and understand the intent of
           the channel.
         </Text>
@@ -298,7 +311,8 @@ const AddChannel = (props) => {
           colors={['#50c9ff', '#007ab2']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             disabled={isButtonDisable}
@@ -309,13 +323,15 @@ const AddChannel = (props) => {
                 category: 'Channel',
                 action: 'channel_created',
               });
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0, paddingRight: 10 },
-              ]}>
+              ]}
+            >
               Add Channel
             </Text>
           </Button>
@@ -328,13 +344,15 @@ const AddChannel = (props) => {
           <Button
             uppercase={false}
             disabled
-            style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+            style={[styles.loginButton, { backgroundColor: 'grey' }]}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Add Channel
             </Text>
           </Button>

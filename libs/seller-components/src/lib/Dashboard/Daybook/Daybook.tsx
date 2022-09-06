@@ -8,7 +8,7 @@ import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
 import { connect } from 'react-redux';
 import Header from './Header';
 import _ from 'lodash';
-import TodayDetails from './TodayDetails';
+import TodayDetails from './TodayDetails/TodayDetails';
 import { userOperations } from '../../../State/Ducks/User';
 import { paymentsOperations } from '../../../State/Ducks/Payments';
 import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
@@ -49,7 +49,7 @@ const Daybook = ({
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
-      }),
+      })
     );
   };
 
@@ -62,7 +62,8 @@ const Daybook = ({
         width: '100%',
         overflow: 'hidden',
         height: '100%',
-      }}>
+      }}
+    >
       <View style={styles.header}>
         <ZonoMoneyHeader />
         <Header
@@ -71,7 +72,7 @@ const Daybook = ({
               dateSelectedId,
               setOpenDatePickerModal,
               updateDaybookFilterInfo,
-              openDatePickerModal,
+              openDatePickerModal
             );
           }}
           selectedId={date.type}

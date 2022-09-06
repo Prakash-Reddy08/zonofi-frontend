@@ -14,9 +14,7 @@ import {
   MaterialCommunityIcons,
 } from '@expo/vector-icons';
 import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
+import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 
 export default (props) => {
   const {
@@ -48,7 +46,8 @@ export default (props) => {
             height: 70,
             flexDirection: 'row',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <Pressable onPress={goBack}>
             <Ionicons
               name="chevron-back"
@@ -70,7 +69,8 @@ export default (props) => {
           <Pressable
             style={{
               width: '62%',
-            }}>
+            }}
+          >
             <View style={{ flexDirection: 'row' }}>
               <Text
                 style={[
@@ -78,7 +78,8 @@ export default (props) => {
                   h3,
                   styles.marginLeftStyles,
                   { color: colors.white },
-                ]}>
+                ]}
+              >
                 {titleTruncate(title, 20)}
               </Text>
               {accessType === 'PVT' && (
@@ -97,7 +98,8 @@ export default (props) => {
                   styles.subTitleTextStyle,
                   fontSize.p10,
                   { color: '#9295a5', letterSpacing: 1.2 },
-                ]}>
+                ]}
+              >
                 {membersCount} TEAM MEMBERS
               </Text>
             )}
@@ -108,7 +110,8 @@ export default (props) => {
               style={{
                 flexDirection: 'row',
                 width: '16%',
-              }}>
+              }}
+            >
               <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
                 {role === 'admin' && (
                   <MaterialIcons name="mode-edit" size={24} color="#fff" />
@@ -117,7 +120,8 @@ export default (props) => {
               {isDefaultChannel && (
                 <Pressable
                   onPress={onShowChannelDetailsModal}
-                  style={styles.verticalDotStyle}>
+                  style={styles.verticalDotStyle}
+                >
                   <MaterialCommunityIcons
                     name="dots-vertical"
                     size={24}
@@ -138,13 +142,15 @@ export default (props) => {
             alignItems: 'center',
             paddingHorizontal: 20,
             height: 65,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.semiBold,
               fontSize.p1,
               { color: '#9295a5', letterSpacing: 2.1 },
-            ]}>
+            ]}
+          >
             CHANNEL INFORMATION
           </Text>
           <TouchableOpacity onPress={onCloseChannelDetails}>

@@ -1,36 +1,36 @@
-import React, {useState} from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-import {Feather} from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import _flatMap from 'lodash/flatMap';
 import _compact from 'lodash/compact';
 
-import {voucherType as VOUCHERTYPE} from '../../Ledger/voucherType';
-import {statusType} from './index';
-import {AnalyticsService} from '../../../Analytics';
+import { voucherType as VOUCHERTYPE } from '../../Ledger/voucherType';
+import { statusType } from './ChequeBookDetails';
+import { AnalyticsService } from '../../../Analytics';
 
-const getStatusStyle = paymentStatus => {
+const getStatusStyle = (paymentStatus) => {
   switch (paymentStatus) {
     case 'A':
-      return {color: '#fff', backgroundColor: '#383941'};
+      return { color: '#fff', backgroundColor: '#383941' };
     case 'B':
-      return {color: '#00c17f', backgroundColor: '#1e3334'};
+      return { color: '#00c17f', backgroundColor: '#1e3334' };
     case 'V':
-      return {color: '#a1a3b4', backgroundColor: '#2e3039'};
+      return { color: '#a1a3b4', backgroundColor: '#2e3039' };
     case 'BD':
-      return {color: '#e85b49', backgroundColor: '#36282e'};
+      return { color: '#e85b49', backgroundColor: '#36282e' };
     default:
-      return {color: '#fff', backgroundColor: '#383941'};
+      return { color: '#fff', backgroundColor: '#383941' };
   }
 };
 
-const Item = props => {
+const Item = (props) => {
   const theme: any = useTheme();
   const [isOpen, setIsOpen] = useState(false);
   const [itemId, setItemId] = useState('');
-  const {fonts, fontSize} = theme;
+  const { fonts, fontSize } = theme;
   const {
     paymentInstrumentNumber,
     entryDate,
@@ -39,8 +39,8 @@ const Item = props => {
     paymentStatus,
   } = props;
 
-  const renderTransactionRow = transactionData => {
-    const {voucherType, postingDate, docRef, debitAmount, creditAmount} =
+  const renderTransactionRow = (transactionData) => {
+    const { voucherType, postingDate, docRef, debitAmount, creditAmount } =
       transactionData;
     const isDebit = debitAmount > creditAmount;
     const amount = isDebit ? debitAmount : creditAmount;
@@ -48,7 +48,7 @@ const Item = props => {
     const textStyle = isDebit ? styles.debitTextStyle : styles.creditTextStyle;
     const amountSuffix = isDebit ? 'Dr' : 'Cr';
 
-    const particularArray = VOUCHERTYPE.filter(v => v.type === voucherType);
+    const particularArray = VOUCHERTYPE.filter((v) => v.type === voucherType);
     const particular = particularArray[0].name;
     const date = moment(postingDate).format('DD MMM, YY');
     const reference = docRef;
@@ -62,7 +62,8 @@ const Item = props => {
             styles.secondaryContentRowCell,
             fonts.regular,
             styles.margin10,
-          ]}>
+          ]}
+        >
           {date}
         </Text>
         <Text
@@ -70,10 +71,11 @@ const Item = props => {
             styles.secondaryContentRowCell,
             fonts.regular,
             styles.margin10,
-          ]}>
+          ]}
+        >
           {reference}
         </Text>
-        <View style={[styles.margin15, {flexDirection: 'row', flex: 1}]}>
+        <View style={[styles.margin15, { flexDirection: 'row', flex: 1 }]}>
           <Text style={[symbolStyle, fonts.regular]}>₹</Text>
           <Text style={[textStyle, fonts.regular]}>
             {amount.toString().replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
@@ -87,13 +89,13 @@ const Item = props => {
   // _flatMap extract all the clearingTransactions from voucherTransactions and merge into one
   // _compact removed the undefined fields, if any
   const clearingTransactions = _compact(
-    _flatMap(voucherTransactions, vt => vt.clearingTransactions),
+    _flatMap(voucherTransactions, (vt) => vt.clearingTransactions)
   );
   const isClearingTransactionPresent = !!clearingTransactions.length;
 
   const isVoucherTransactionPresent = !!voucherTransactions.length;
 
-  const statusArray = statusType.filter(v => v.type === paymentStatus);
+  const statusArray = statusType.filter((v) => v.type === paymentStatus);
   const status = statusArray[0].name;
   const statusStyle = getStatusStyle(paymentStatus);
   // let transactionDate = voucherTransactions.filter((vt) => {
@@ -109,18 +111,25 @@ const Item = props => {
           flexDirection: 'row',
           justifyContent: 'space-between',
           margin: 12,
-        }}>
-        <Text style={[fonts.regular, fontSize.p1, {color: '#a1a3b4'}]}>
+        }}
+      >
+        <Text style={[fonts.regular, fontSize.p1, { color: '#a1a3b4' }]}>
           Cheque No. •{' '}
-          <Text style={{color: '#fff'}}>{paymentInstrumentNumber}</Text>
+          <Text style={{ color: '#fff' }}>{paymentInstrumentNumber}</Text>
         </Text>
         <View
           style={[
             styles.statusView,
-            {backgroundColor: statusStyle.backgroundColor},
-          ]}>
+            { backgroundColor: statusStyle.backgroundColor },
+          ]}
+        >
           <Text
-            style={[styles.status, fonts.semiBold, {color: statusStyle.color}]}>
+            style={[
+              styles.status,
+              fonts.semiBold,
+              { color: statusStyle.color },
+            ]}
+          >
             {status}
           </Text>
         </View>
@@ -153,7 +162,8 @@ const Item = props => {
                     setItemId(item?.id);
                   }
                 }
-              }}>
+              }}
+            >
               {/* <View>
           <Text
             style={[
@@ -167,7 +177,7 @@ const Item = props => {
             {moment(entryDate).format('DD MMM, YY')}
           </Text>
         </View> */}
-              <View style={{flex: 0.4}}>
+              <View style={{ flex: 0.4 }}>
                 <Text
                   style={[
                     fonts.medium,
@@ -177,7 +187,8 @@ const Item = props => {
                       textTransform: 'uppercase',
                       letterSpacing: 1,
                     },
-                  ]}>
+                  ]}
+                >
                   Transaction date
                 </Text>
                 {isVoucherTransactionPresent ? (
@@ -189,13 +200,14 @@ const Item = props => {
                     style={[
                       styles.rowCell,
                       fonts.regular,
-                      {textAlign: 'center'},
-                    ]}>
+                      { textAlign: 'center' },
+                    ]}
+                  >
                     -
                   </Text>
                 )}
               </View>
-              <View style={[styles.margin15, {flex: 0.46}]}>
+              <View style={[styles.margin15, { flex: 0.46 }]}>
                 <Text
                   style={[
                     fonts.medium,
@@ -205,7 +217,8 @@ const Item = props => {
                       textTransform: 'uppercase',
                       letterSpacing: 1,
                     },
-                  ]}>
+                  ]}
+                >
                   Amount
                 </Text>
                 <View
@@ -213,12 +226,14 @@ const Item = props => {
                     flexDirection: 'row',
                     alignItems: 'center',
                     // alignSelf: !amount ? 'center' : 'flex-start',
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fonts.regular,
-                      {color: '#fff', fontSize: 7, marginTop: 2},
-                    ]}>
+                      { color: '#fff', fontSize: 7, marginTop: 2 },
+                    ]}
+                  >
                     ₹
                   </Text>
                   <Text style={[styles.rowCell, fonts.regular]}>
@@ -231,7 +246,7 @@ const Item = props => {
                   </Text>
                 </View>
               </View>
-              <View style={[styles.lastCell, {flex: 0.14}]}>
+              <View style={[styles.lastCell, { flex: 0.14 }]}>
                 {item?.clearingTransactions?.length ? (
                   <TouchableOpacity
                     style={styles.icon}
@@ -246,7 +261,8 @@ const Item = props => {
                         category: 'ChequeBook',
                         action: 'cheque_card_expanded',
                       });
-                    }}>
+                    }}
+                  >
                     <Feather name={iconName} size={24} color="#4a4c57" />
                   </TouchableOpacity>
                 ) : null}
@@ -261,7 +277,8 @@ const Item = props => {
                       style={[
                         styles.secondaryContentHeaderCell,
                         fonts.semiBold,
-                      ]}>
+                      ]}
+                    >
                       PARTICULAR{' '}
                     </Text>
                     <Text
@@ -269,7 +286,8 @@ const Item = props => {
                         styles.secondaryContentHeaderCell,
                         fonts.semiBold,
                         styles.margin10,
-                      ]}>
+                      ]}
+                    >
                       DATE{' '}
                     </Text>
                     <Text
@@ -277,7 +295,8 @@ const Item = props => {
                         styles.secondaryContentHeaderCell,
                         fonts.semiBold,
                         styles.margin10,
-                      ]}>
+                      ]}
+                    >
                       REFERENCE{' '}
                     </Text>
                     <Text
@@ -285,7 +304,8 @@ const Item = props => {
                         styles.secondaryContentHeaderCell,
                         fonts.semiBold,
                         styles.margin15,
-                      ]}>
+                      ]}
+                    >
                       AMOUNT{' '}
                     </Text>
                   </View>

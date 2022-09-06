@@ -3,7 +3,7 @@ import { View, Text, Platform } from 'react-native';
 import { SystemMessage } from '../SpecialMessages/SystemMessage';
 import _ from 'lodash';
 import moment from 'moment';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 
@@ -127,7 +127,8 @@ export const RenderSystemMessage = (props) => {
             alignItems: 'center',
             justifyContent: 'center',
             marginBottom: isWeb() ? '1%' : '2%',
-          }}>
+          }}
+        >
           <Text style={styles.textStyle}>{currentMessage.text}</Text>
         </View>
       );

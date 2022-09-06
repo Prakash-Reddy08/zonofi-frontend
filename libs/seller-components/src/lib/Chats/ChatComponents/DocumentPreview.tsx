@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Text,
   View,
@@ -7,10 +7,10 @@ import {
   Keyboard,
   Modal,
 } from 'react-native';
-import {BlurView} from 'expo-blur';
-import {useTheme, Button} from 'react-native-paper';
+import { BlurView } from 'expo-blur';
+import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {isWeb} from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 
 const isWebPlatform = isWeb();
@@ -38,7 +38,7 @@ const DocumentPreview = (props) => {
   const [selectedImage, setIsSelectedImage] = useState('');
   const [deletImage, setDeleteImage] = useState();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const {fonts, fontSize, colors} = theme;
+  const { fonts, fontSize, colors } = theme;
 
   const onKeyboardDidShow = (e) => {
     setKeyboardHeight(e.endCoordinates.height);
@@ -69,7 +69,8 @@ const DocumentPreview = (props) => {
       onDismiss={onCloseModal}
       onBackButtonPress={onCloseModal}
       onBackdropPress={onCloseModal}
-      onRequestClose={onCloseModal}>
+      onRequestClose={onCloseModal}
+    >
       <BlurView intensity={100} style={styles.modalBackground}>
         <View style={styles.modal}>
           <View
@@ -77,14 +78,16 @@ const DocumentPreview = (props) => {
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
-                {color: colors.white, fontSize: 18, textAlign: 'center'},
-              ]}>
+                { color: colors.white, fontSize: 18, textAlign: 'center' },
+              ]}
+            >
               Send{' '}
-              <Text style={[fonts.bold, {color: colors.white, fontSize: 18}]}>
+              <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
                 “{selectedImage?.contentUrl ?? ''}“
               </Text>{' '}
               to channel {title}?
@@ -95,22 +98,26 @@ const DocumentPreview = (props) => {
               flexDirection: 'column',
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <LinearGradient
               colors={['#50c9ff', '#007ab2']}
-              start={{y: 0.0, x: 0.0}}
-              end={{y: 0.0, x: 1.0}}
-              style={styles.linearGradient}>
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={styles.linearGradient}
+            >
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onSuccessModal}>
+                onPress={onSuccessModal}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
-                    {color: colors.white, letterSpacing: 0},
-                  ]}>
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
                   Send
                 </Text>
               </Button>
@@ -120,8 +127,9 @@ const DocumentPreview = (props) => {
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
-                  {color: colors.white, letterSpacing: 0},
-                ]}>
+                  { color: colors.white, letterSpacing: 0 },
+                ]}
+              >
                 Cancel
               </Text>
             </TouchableOpacity>

@@ -93,7 +93,7 @@ const ChannelDetails = (props) => {
   if (channelDetails && channelDetails.members) {
     const members = channelDetails.members;
     const channelMember = members.filter(
-      (member) => member.user?.id === user?.id,
+      (member) => member.user?.id === user?.id
     );
     if (channelMember && channelMember[0]) {
       role = channelMember[0].role;
@@ -141,7 +141,8 @@ const ChannelDetails = (props) => {
                     fonts.regular,
                     fontSize.h4,
                     styles.channelNameTextStyle,
-                  ]}>
+                  ]}
+                >
                   {name}
                   {channelDetails?.accessType === 'PVT' && (
                     <View style={styles.channelPrivateStyle}>
@@ -151,7 +152,8 @@ const ChannelDetails = (props) => {
                           fonts.semiBold,
                           fontSize.p10,
                           styles.channelPrivateText,
-                        ]}>
+                        ]}
+                      >
                         PRIVATE
                       </Text>
                     </View>
@@ -164,7 +166,8 @@ const ChannelDetails = (props) => {
                       fonts.semiBold,
                       fontSize.p0,
                       styles.channelMemberCountStyle,
-                    ]}>
+                    ]}
+                  >
                     {membersCountChannel} TEAM MEMBERS
                   </Text>
                 )}
@@ -179,12 +182,13 @@ const ChannelDetails = (props) => {
                     onPress={() => {
                       if (!isWeb()) {
                         linkTo(
-                          `/admin/channels/editChannel?channelID=${channelDetails.id}`,
+                          `/admin/channels/editChannel?channelID=${channelDetails.id}`
                         );
                       } else {
                         onEdit();
                       }
-                    }}>
+                    }}
+                  >
                     <MaterialIcons name="mode-edit" size={24} color="#a1a3b4" />
                   </TouchableOpacity>
                 )}
@@ -193,7 +197,8 @@ const ChannelDetails = (props) => {
                   <Pressable
                     style={{
                       marginTop: 9,
-                    }}>
+                    }}
+                  >
                     <RenderWebOptions
                       changeChannelType={changeChannelType}
                       leaveChannel={leaveChannel}
@@ -212,7 +217,8 @@ const ChannelDetails = (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
@@ -223,7 +229,8 @@ const ChannelDetails = (props) => {
                   alignItems: 'center',
                   lineHeight: 14,
                 },
-              ]}>
+              ]}
+            >
               GROUP DESCRIPTION
             </Text>
             <View style={styles.divider} />
@@ -236,7 +243,8 @@ const ChannelDetails = (props) => {
                   fontSize.p1,
                   styles.textStyle,
                   { color: colors.white },
-                ]}>
+                ]}
+              >
                 {channelDetails?.description}
               </Text>
             ) : (
@@ -245,28 +253,32 @@ const ChannelDetails = (props) => {
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   marginVertical: 10,
-                }}>
+                }}
+              >
                 <Text
-                  style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}>
+                  style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}
+                >
                   There is no group description.{' '}
                 </Text>
                 <TouchableOpacity
                   onPress={() => {
                     if (!isWeb()) {
                       linkTo(
-                        `/admin/channels/editChannel?channelID=${channelDetails.id}`,
+                        `/admin/channels/editChannel?channelID=${channelDetails.id}`
                       );
                     } else {
                       onEdit();
                     }
                   }}
-                  disabled={!isMemberNotPresent ? false : true}>
+                  disabled={!isMemberNotPresent ? false : true}
+                >
                   <Text
                     style={[
                       fontSize.p0,
                       fonts.semiBold,
                       { color: '#87e2bd', letterSpacing: 1.2 },
-                    ]}>
+                    ]}
+                  >
                     ADD NEW
                   </Text>
                 </TouchableOpacity>
@@ -292,15 +304,17 @@ const ChannelDetails = (props) => {
                 onPress={() => {
                   if (!isWeb()) {
                     linkTo(
-                      `/admin/channels/addMember?channelID=${channelDetails.id}`,
+                      `/admin/channels/addMember?channelID=${channelDetails.id}`
                     );
                   } else {
                     onNext();
                   }
-                }}>
+                }}
+              >
                 <MaterialCommunityIcons name="plus" size={24} color="#9295a5" />
                 <Text
-                  style={[fonts.semiBold, fontSize.p2, { color: '#9295a5' }]}>
+                  style={[fonts.semiBold, fontSize.p2, { color: '#9295a5' }]}
+                >
                   Add Member
                 </Text>
               </TouchableOpacity>
@@ -311,7 +325,8 @@ const ChannelDetails = (props) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginVertical: 12,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.semiBold,
@@ -322,7 +337,8 @@ const ChannelDetails = (props) => {
                     alignItems: 'center',
                     lineHeight: 14,
                   },
-                ]}>
+                ]}
+              >
                 {membersCountChannel} TEAM MEMBERS
               </Text>
               <View style={styles.divider} />
@@ -394,7 +410,7 @@ const ChannelDetails = (props) => {
         onPressEdit={() => {
           if (!isWeb()) {
             linkTo(
-              `/admin/channels/editChannel?channelID=${channelDetails.id}`,
+              `/admin/channels/editChannel?channelID=${channelDetails.id}`
             );
           } else {
             onEdit();
@@ -411,7 +427,8 @@ const ChannelDetails = (props) => {
   const renderContent = () => {
     return (
       <View
-        style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}>
+        style={{ marginBottom: channelDetails?.members?.length > 2 ? 400 : 0 }}
+      >
         {renderHeader()}
         {channelDetails?.members?.map((item, index) => (
           <ChannelMemberItem
@@ -443,14 +460,16 @@ const ChannelDetails = (props) => {
       <View
         style={{
           marginHorizontal: 15,
-        }}>
+        }}
+      >
         <View
           style={{
             height: 70,
             justifyContent: 'space-between',
             flexDirection: 'row',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <Pressable onPress={() => navigation.goBack()}>
             <Ionicons
               name="chevron-back"
@@ -469,12 +488,13 @@ const ChannelDetails = (props) => {
               onPress={() => {
                 if (!isWeb()) {
                   linkTo(
-                    `/admin/channels/editChannel?channelID=${channelDetails.id}`,
+                    `/admin/channels/editChannel?channelID=${channelDetails.id}`
                   );
                 } else {
                   onEdit();
                 }
-              }}>
+              }}
+            >
               <MaterialIcons name="mode-edit" size={24} color="#fff" />
             </Pressable>
             {!channelDetails?.isDefault && (
@@ -498,13 +518,15 @@ const ChannelDetails = (props) => {
           colors={['#000', '#65000000']}
           start={{ y: 3.0, x: 0.0 }}
           end={{ y: 0.0, x: 0.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               marginTop: channelDetails?.accessType !== 'PVT' ? 15 : 0,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -513,7 +535,8 @@ const ChannelDetails = (props) => {
                   fontSize: 30,
                   lineHeight: 36,
                 },
-              ]}>
+              ]}
+            >
               {titleTruncate(name, 21)}
             </Text>
             {channelDetails?.accessType === 'PVT' && (
@@ -527,7 +550,8 @@ const ChannelDetails = (props) => {
                   flexDirection: 'row',
                   marginLeft: 5,
                   borderRadius: 3,
-                }}>
+                }}
+              >
                 <MaterialIcons name="lock" size={12} color="#fff" />
                 <Text
                   style={[
@@ -538,7 +562,8 @@ const ChannelDetails = (props) => {
                       letterSpacing: 1,
                       paddingHorizontal: 4,
                     },
-                  ]}>
+                  ]}
+                >
                   PRIVATE
                 </Text>
               </View>
@@ -555,7 +580,8 @@ const ChannelDetails = (props) => {
                   opacity: 0.5,
                   marginLeft: 2,
                 },
-              ]}>
+              ]}
+            >
               {membersCountChannel} TEAM MEMBERS
             </Text>
           )}
@@ -616,7 +642,7 @@ const ChannelDetails = (props) => {
             onPressEdit={() => {
               if (!isWeb()) {
                 linkTo(
-                  `/admin/channels/editChannel?channelID=${channelDetails.id}`,
+                  `/admin/channels/editChannel?channelID=${channelDetails.id}`
                 );
               } else {
                 onEdit();

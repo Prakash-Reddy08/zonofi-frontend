@@ -1,14 +1,14 @@
-import React, {useEffect, useState} from 'react';
-import {FlatList, ScrollView, Text, View} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { FlatList, ScrollView, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {useIsFocused, useLinkTo} from '@react-navigation/native';
-import {connect} from 'react-redux';
+import { useTheme } from 'react-native-paper';
+import { useIsFocused, useLinkTo } from '@react-navigation/native';
+import { connect } from 'react-redux';
 
-import {userOperations} from '../../../State/Ducks/User';
+import { userOperations } from '../../../State/Ducks/User';
 import { Api } from '../../../State/Middlewares';
 
-import Header from './Header';
+import Header from './header';
 import ListItem from './ListItem';
 import LedgerFloatingNav from '../../Ledger/LedgerFloatingNav';
 
@@ -16,7 +16,7 @@ const LedgerPartyList = (props) => {
   const theme = useTheme() as any;
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -34,7 +34,7 @@ const LedgerPartyList = (props) => {
 
   const onPressChannel = (id, partyType) => {
     linkTo(
-      `/admin/chequebook/chequebookdetails?id=${id}&partyType=${partyType}`,
+      `/admin/chequebook/chequebookdetails?id=${id}&partyType=${partyType}`
     );
   };
 
@@ -47,13 +47,15 @@ const LedgerPartyList = (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
-                {color: '#9295a5', flex: 0.35, letterSpacing: 1.2},
-              ]}>
+                { color: '#9295a5', flex: 0.35, letterSpacing: 1.2 },
+              ]}
+            >
               PRINCIPALS
             </Text>
             <View
@@ -90,13 +92,15 @@ const LedgerPartyList = (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
-                {color: '#9295a5', flex: 0.35, letterSpacing: 1.2},
-              ]}>
+                { color: '#9295a5', flex: 0.35, letterSpacing: 1.2 },
+              ]}
+            >
               CLIENTS
             </Text>
             <View
@@ -129,7 +133,7 @@ const LedgerPartyList = (props) => {
 
   if (!isDataAvaiable) {
     return (
-      <View style={{flex: 1}}>
+      <View style={{ flex: 1 }}>
         <Header />
         <View
           style={{
@@ -137,9 +141,14 @@ const LedgerPartyList = (props) => {
             justifyContent: 'center',
             alignItems: 'center',
             marginHorizontal: 40,
-          }}>
+          }}
+        >
           <Text
-            style={[fonts.regular, {color: colors.white, textAlign: 'center'}]}>
+            style={[
+              fonts.regular,
+              { color: colors.white, textAlign: 'center' },
+            ]}
+          >
             There are no cheque book reports available at the moment
           </Text>
         </View>
@@ -148,14 +157,14 @@ const LedgerPartyList = (props) => {
   }
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <Header />
       <View style={styles.container}>
-        <View style={{marginVertical: 20}}>
-          <Text style={[fonts.semiBold, fontSize.p3, {color: colors.white}]}>
+        <View style={{ marginVertical: 20 }}>
+          <Text style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}>
             Select a party
           </Text>
-          <Text style={[fonts.regular, fontSize.p1, {color: '#9295a5'}]}>
+          <Text style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}>
             View transaction details for individual firms
           </Text>
         </View>

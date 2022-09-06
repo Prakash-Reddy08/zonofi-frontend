@@ -1,15 +1,15 @@
-import React, {useState} from 'react';
-import {View, TouchableOpacity, Text, ActivityIndicator} from 'react-native';
+import React, { useState } from 'react';
+import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
-import {useTheme} from 'react-native-paper';
+import { imageTitle } from '@zonofi/seller-helpers';
+import { useTheme } from 'react-native-paper';
 
 const LoadEarlier = (props) => {
-  const {channelItem} = props;
+  const { channelItem } = props;
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
 
   console.log('2232131321', props.showLoadEarlier);
   let title = channelItem?.channelName ?? 'Unknown';
@@ -27,23 +27,26 @@ const LoadEarlier = (props) => {
           style={[
             fonts.regular,
             fontSize.h2,
-            {color: colors.white, paddingTop: 10, paddingBottom: 5},
-          ]}>
+            { color: colors.white, paddingTop: 10, paddingBottom: 5 },
+          ]}
+        >
           {title}
         </Text>
         <Text
           style={[
             fonts.regular,
             fontSize.p1,
-            {color: '#9295a5', lineHeight: 17},
-          ]}>
+            { color: '#9295a5', lineHeight: 17 },
+          ]}
+        >
           {channelItem?.description}
         </Text>
       </View>
       {props.showLoadEarlier && (
         <TouchableOpacity
           onPress={() => props.loadEarlierMessages()}
-          style={styles.loadView}>
+          style={styles.loadView}
+        >
           <Text
             style={[
               fonts.regular,
@@ -54,7 +57,8 @@ const LoadEarlier = (props) => {
                 alignItems: 'center',
                 paddingRight: 5,
               },
-            ]}>
+            ]}
+          >
             {props.isLoadingEarlier ? 'Loading' : 'Load earlier messages'}
           </Text>
           {props.isLoadingEarlier && (

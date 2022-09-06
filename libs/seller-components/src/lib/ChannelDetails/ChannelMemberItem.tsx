@@ -3,9 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 
 const ChannelMemberItem = (props) => {
   const {
@@ -36,7 +34,8 @@ const ChannelMemberItem = (props) => {
         onPress={() => {
           onClickActions(item);
         }}
-        disabled={!isMemberNotPresent ? false : true}>
+        disabled={!isMemberNotPresent ? false : true}
+      >
         <View style={styles.mainView}>
           <CustomAvatar
             style={styles.imageStyle}
@@ -47,7 +46,8 @@ const ChannelMemberItem = (props) => {
           <View style={styles.subMainView}>
             <View style={styles.childView}>
               <Text
-                style={[fonts.medium, fontSize.p2, { color: colors.white }]}>
+                style={[fonts.medium, fontSize.p2, { color: colors.white }]}
+              >
                 {name}
               </Text>
               {role === 'admin' && (

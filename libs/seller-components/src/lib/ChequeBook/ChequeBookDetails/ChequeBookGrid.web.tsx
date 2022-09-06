@@ -1,21 +1,21 @@
-import React, {useMemo} from 'react';
-import {Text, View, Dimensions} from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View, Dimensions } from 'react-native';
 import moment from 'moment';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ChequeBookTable from './ChequeBookTable.web';
-import {statusType, voucherTypes} from './index.web';
-import {Feather} from '@expo/vector-icons';
+import { statusType, voucherTypes } from './ChequeBookDetails.web';
+import { Feather } from '@expo/vector-icons';
 import _ from 'lodash';
-import {ChequeReportDetails} from './interfaces';
-import {AnalyticsService} from 'Analytics';
+import { ChequeReportDetails } from './interfaces';
+import { AnalyticsService } from 'Analytics';
 
 const windowWidth = Dimensions.get('window').width;
 
 const ChequeBookGrid = (props: any) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
-  const {data, isFilterOpen} = props;
+  const { colors, fonts, fontSize } = theme;
+  const { data, isFilterOpen } = props;
 
   const typedData: ChequeReportDetails[] = data;
 
@@ -42,33 +42,33 @@ const ChequeBookGrid = (props: any) => {
         clearingTransactions: _.compact(
           _.flatMap(
             parentValue.voucherTransactions,
-            (vt) => vt.clearingTransactions,
-          ),
+            (vt) => vt.clearingTransactions
+          )
         ),
       };
     }
   });
 
   const chequeFlatMapVoucherTransactions = _.compact(
-    _.flatMap(chequeData, (trans) => trans),
+    _.flatMap(chequeData, (trans) => trans)
   );
 
   const getAmount = (debitAmount: number, creditAmount: number) => {
     if (creditAmount) {
       return (
-        <Text style={[fonts.regular, fontSize.p1, {color: '#1ebf7e'}]}>
+        <Text style={[fonts.regular, fontSize.p1, { color: '#1ebf7e' }]}>
           {`${creditAmount.toFixed(2).replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}`}
         </Text>
       );
     } else if (debitAmount) {
       return (
-        <Text style={[fonts.regular, fontSize.p1, {color: '#E85B49'}]}>
+        <Text style={[fonts.regular, fontSize.p1, { color: '#E85B49' }]}>
           {`${debitAmount.toFixed(2).replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}`}
         </Text>
       );
     } else {
       return (
-        <Text style={[fonts.regular, fontSize.p1, {color: '#1ebf7e'}]}>
+        <Text style={[fonts.regular, fontSize.p1, { color: '#1ebf7e' }]}>
           {0}
         </Text>
       );
@@ -104,7 +104,8 @@ const ChequeBookGrid = (props: any) => {
                   width: '15vw',
                   // (7 * windowWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -114,19 +115,21 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '0.8vw',
                   },
-                ]}>
+                ]}
+              >
                 Cheque No
               </Text>
             </View>
           );
         },
-        accessor: (data: {chequeNumber: any}) => {
+        accessor: (data: { chequeNumber: any }) => {
           return (
             <View
               style={{
                 width: '15vw',
                 // (7 * windowWidth) / 100,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -136,7 +139,8 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '14px',
                   },
-                ]}>
+                ]}
+              >
                 {data?.chequeNumber}
               </Text>
             </View>
@@ -154,7 +158,8 @@ const ChequeBookGrid = (props: any) => {
                   width: '16vw',
                   // (10 * windowWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -164,20 +169,22 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '5px',
                   },
-                ]}>
+                ]}
+              >
                 Cheque Entry Date
               </Text>
             </View>
           );
         },
-        accessor: (data: {chequePaymentDate: any}) => {
+        accessor: (data: { chequePaymentDate: any }) => {
           return (
             <View
               style={{
                 width: '15vw',
                 marginLeft: '-3px',
                 // (10 * windowWidth) / 100,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -187,7 +194,8 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '0.6vw',
                   },
-                ]}>
+                ]}
+              >
                 {data.chequePaymentDate
                   ? moment(data.chequePaymentDate).format('DD MMMM, YYYY')
                   : ''}
@@ -208,7 +216,8 @@ const ChequeBookGrid = (props: any) => {
                   // (8 * windowWidth) / 100,
                   marginLeft: '-11px',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -217,28 +226,32 @@ const ChequeBookGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Cheque Amount
               </Text>
             </View>
           );
         },
-        accessor: (data: {chequeAmount: any}) => {
+        accessor: (data: { chequeAmount: any }) => {
           return (
             <View
               style={{
                 width: '15vw',
                 // marginLeft: '-11px',
                 // (8 * windowWidth) / 100,
-              }}>
+              }}
+            >
               {
-                <View style={{flexDirection: 'row'}}>
+                <View style={{ flexDirection: 'row' }}>
                   <Text
-                    style={[fonts.regular, {color: '#1ec17f', fontSize: 10}]}>
+                    style={[fonts.regular, { color: '#1ec17f', fontSize: 10 }]}
+                  >
                     ₹
                   </Text>
                   <Text
-                    style={[fonts.regular, fontSize.p1, {color: '#1ebf7e'}]}>
+                    style={[fonts.regular, fontSize.p1, { color: '#1ebf7e' }]}
+                  >
                     {data?.chequeAmount
                       ? data?.chequeAmount
                           .toFixed(2)
@@ -263,7 +276,8 @@ const ChequeBookGrid = (props: any) => {
                   // (12 * windowWidth) / 100,
                   marginLeft: '-12px',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -273,13 +287,14 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '5px',
                   },
-                ]}>
+                ]}
+              >
                 Transaction Date
               </Text>
             </View>
           );
         },
-        accessor: (data: {transactionDate: any}) => {
+        accessor: (data: { transactionDate: any }) => {
           return (
             <View
               style={{
@@ -287,13 +302,15 @@ const ChequeBookGrid = (props: any) => {
                 // (12 * windowWidth) / 100,
                 // alignItems: 'flex-start',
                 // justifyContent: 'flex-start',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p1,
-                  {color: colors.white, textAlign: 'left'},
-                ]}>
+                  { color: colors.white, textAlign: 'left' },
+                ]}
+              >
                 {data.transactionDate
                   ? moment(data.transactionDate).format('DD MMMM, YYYY')
                   : ''}
@@ -314,7 +331,8 @@ const ChequeBookGrid = (props: any) => {
                   marginLeft: '-2px',
                   // (7 * windowWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -324,20 +342,22 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '0.8vw',
                   },
-                ]}>
+                ]}
+              >
                 Transaction Number
               </Text>
             </View>
           );
         },
-        accessor: (data: {transactionNumber: any}) => {
+        accessor: (data: { transactionNumber: any }) => {
           return (
             <View
               style={{
                 width: '14.7vw',
                 marginLeft: '-1.5vw',
                 // (7 * windowWidth) / 100,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -347,7 +367,8 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '14px',
                   },
-                ]}>
+                ]}
+              >
                 {data?.transactionNumber}
               </Text>
             </View>
@@ -366,7 +387,8 @@ const ChequeBookGrid = (props: any) => {
                   // (10 * windowWidth) / 100,
                   // marginLeft: '-25px',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -376,13 +398,14 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '1vw',
                   },
-                ]}>
+                ]}
+              >
                 Status
               </Text>
             </View>
           );
         },
-        accessor: (data: {status: any}) => {
+        accessor: (data: { status: any }) => {
           let status = statusType.filter((v) => v.type === data?.status)[0];
           let statusStyle = getStatusStyle(data?.status);
           return (
@@ -393,7 +416,8 @@ const ChequeBookGrid = (props: any) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 paddingRight: '8vw',
-              }}>
+              }}
+            >
               {status?.name && (
                 <View
                   style={{
@@ -402,7 +426,8 @@ const ChequeBookGrid = (props: any) => {
                     borderRadius: 4,
                     flexWrap: 'wrap',
                     paddingHorizontal: 6,
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fontSize.p10,
@@ -413,7 +438,8 @@ const ChequeBookGrid = (props: any) => {
                         textTransform: 'uppercase',
                         textAlign: 'center',
                       },
-                    ]}>
+                    ]}
+                  >
                     {status?.name}
                   </Text>
                 </View>
@@ -427,7 +453,7 @@ const ChequeBookGrid = (props: any) => {
         // Make an expander cell
         Header: () => null, // No header
         id: 'expander', // It needs an ID
-        Cell: ({row}) => (
+        Cell: ({ row }) => (
           // Use Cell to render an expander for each row.
           // We can use the getToggleRowExpandedProps prop-getter
           // to build the expander.
@@ -440,7 +466,8 @@ const ChequeBookGrid = (props: any) => {
                 category: 'ChequeBook',
                 action: 'cheque_card_expanded',
               });
-            }}>
+            }}
+          >
             {row.original.chequeAmount &&
             row.original.clearingTransactions.length ? (
               row.isExpanded ? (
@@ -464,7 +491,7 @@ const ChequeBookGrid = (props: any) => {
       fontSize.p10,
       fonts.regular,
       fonts.semiBold,
-    ],
+    ]
   );
 
   const subComponentColumns = useMemo(
@@ -480,7 +507,8 @@ const ChequeBookGrid = (props: any) => {
                   width: '7vw',
                   // (7 * windowWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -489,19 +517,21 @@ const ChequeBookGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Reference No.
               </Text>
             </View>
           );
         },
-        accessor: (data: {docRef: any}) => {
+        accessor: (data: { docRef: any }) => {
           return (
             <View
               style={{
                 width: '14vw',
                 // (8 * windowWidth) / 100,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -511,7 +541,8 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     marginRight: 10,
                   },
-                ]}>
+                ]}
+              >
                 {data?.docRef}
               </Text>
             </View>
@@ -529,7 +560,8 @@ const ChequeBookGrid = (props: any) => {
                   width: '12vw',
                   // (12 * windowWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -539,13 +571,14 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     // marginLeft: `-${convertPxToVw(37)}vw`,
                   },
-                ]}>
+                ]}
+              >
                 Doc Type
               </Text>
             </View>
           );
         },
-        accessor: (data: {voucherType: any}) => {
+        accessor: (data: { voucherType: any }) => {
           return (
             <View
               style={{
@@ -554,7 +587,8 @@ const ChequeBookGrid = (props: any) => {
 
                 alignItems: 'flex-start',
                 justifyContent: 'flex-start',
-              }}>
+              }}
+            >
               {data.voucherType && (
                 <View
                   style={{
@@ -564,7 +598,8 @@ const ChequeBookGrid = (props: any) => {
                     flexWrap: 'wrap',
                     paddingHorizontal: 6,
                     // marginLeft: `-${convertPxToVw(40)}vw`,
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fontSize.p10,
@@ -576,10 +611,11 @@ const ChequeBookGrid = (props: any) => {
                         textTransform: 'uppercase',
                         textAlign: 'center',
                       },
-                    ]}>
+                    ]}
+                  >
                     {
                       voucherTypes.filter(
-                        (value) => value.type === data.voucherType,
+                        (value) => value.type === data.voucherType
                       )[0].name
                     }
                   </Text>
@@ -601,7 +637,8 @@ const ChequeBookGrid = (props: any) => {
                   // (8 * windowWidth) / 100,
                   marginLeft: '-5px',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -611,36 +648,40 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     // marginLeft: `-${convertPxToVw(75)}vw`,
                   },
-                ]}>
+                ]}
+              >
                 Amount
               </Text>
             </View>
           );
         },
-        accessor: (data: {debitAmount: any; creditAmount: any}) => {
+        accessor: (data: { debitAmount: any; creditAmount: any }) => {
           return (
             <View
               style={{
                 width: '15vw',
                 // (8 * windowWidth) / 100,
-              }}>
+              }}
+            >
               {
                 <View
                   style={{
                     flexDirection: 'row',
                     // marginLeft: `-${convertPxToVw(78)}vw`,
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fonts.regular,
                       {
                         color: getAmountColor(
                           data.debitAmount,
-                          data.creditAmount,
+                          data.creditAmount
                         ),
                         fontSize: 10,
                       },
-                    ]}>
+                    ]}
+                  >
                     ₹
                   </Text>
                   {getAmount(data.debitAmount, data.creditAmount)}
@@ -648,16 +689,18 @@ const ChequeBookGrid = (props: any) => {
                     <Text
                       style={[
                         fonts.regular,
-                        {color: '#E85B49', fontSize: 10, marginTop: '-3px'},
-                      ]}>
+                        { color: '#E85B49', fontSize: 10, marginTop: '-3px' },
+                      ]}
+                    >
                       Dr
                     </Text>
                   ) : (
                     <Text
                       style={[
                         fonts.regular,
-                        {color: '#1ebf7e', fontSize: 10, marginTop: '-3px'},
-                      ]}>
+                        { color: '#1ebf7e', fontSize: 10, marginTop: '-3px' },
+                      ]}
+                    >
                       Cr
                     </Text>
                   )}
@@ -679,7 +722,8 @@ const ChequeBookGrid = (props: any) => {
                   // (12 * windowWidth) / 100,
                   marginLeft: '2px',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -690,20 +734,22 @@ const ChequeBookGrid = (props: any) => {
 
                     // marginLeft: `-${convertPxToVw(124)}vw`,
                   },
-                ]}>
+                ]}
+              >
                 Transaction Date
               </Text>
             </View>
           );
         },
-        accessor: (data: {postingDate: any}) => {
+        accessor: (data: { postingDate: any }) => {
           return (
             <View
               style={{
                 width: '11vw',
                 // (12 * windowWidth) / 100,
                 marginLeft: '4px',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -713,7 +759,8 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     // marginLeft: `-${convertPxToVw(114)}vw`,
                   },
-                ]}>
+                ]}
+              >
                 {data.postingDate
                   ? moment(data.postingDate).format('DD MMMM, YYYY')
                   : ''}
@@ -733,7 +780,8 @@ const ChequeBookGrid = (props: any) => {
                   width: '16vw',
                   // (23 * windowWidth) / 100
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -744,19 +792,21 @@ const ChequeBookGrid = (props: any) => {
                     marginLeft: '-5px',
                     // marginLeft: `-${convertPxToVw(153)}px`,
                   },
-                ]}>
+                ]}
+              >
                 Narration
               </Text>
             </View>
           );
         },
-        accessor: (data: {narration: any}) => {
+        accessor: (data: { narration: any }) => {
           return (
             <View
               style={{
                 width: '16.8vw',
                 // (20 * windowWidth) / 100,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -766,7 +816,8 @@ const ChequeBookGrid = (props: any) => {
                     textAlign: 'left',
                     // marginLeft: `-${convertPxToVw(156)}px`,
                   },
-                ]}>
+                ]}
+              >
                 {data?.narration ? data?.narration : ''}
               </Text>
             </View>
@@ -777,7 +828,7 @@ const ChequeBookGrid = (props: any) => {
         // Make an expander cell
         Header: () => null, // No header
         id: 'expander', // It needs an ID
-        Cell: ({row}) => (
+        Cell: ({ row }) => (
           // Use Cell to render an expander for each row.
           // We can use the getToggleRowExpandedProps prop-getter
           // to build the expander.
@@ -795,11 +846,11 @@ const ChequeBookGrid = (props: any) => {
       fonts.regular,
       fonts.semiBold,
       getAmount,
-    ],
+    ]
   );
 
   return (
-    <div style={{flex: 1, backgroundColor: 'black'}}>
+    <div style={{ flex: 1, backgroundColor: 'black' }}>
       <ChequeBookTable
         columns={columns}
         data={chequeFlatMapVoucherTransactions}
@@ -849,15 +900,15 @@ const styles = EStyleSheet.create({
 const getStatusStyle = (paymentStatus) => {
   switch (paymentStatus) {
     case 'A':
-      return {color: '#fff', backgroundColor: '#383941'};
+      return { color: '#fff', backgroundColor: '#383941' };
     case 'B':
-      return {color: '#00c17f', backgroundColor: '#1e3334'};
+      return { color: '#00c17f', backgroundColor: '#1e3334' };
     case 'V':
-      return {color: '#a1a3b4', backgroundColor: '#2e3039'};
+      return { color: '#a1a3b4', backgroundColor: '#2e3039' };
     case 'BD':
-      return {color: '#e85b49', backgroundColor: '#36282e'};
+      return { color: '#e85b49', backgroundColor: '#36282e' };
     default:
-      return {color: '#fff', backgroundColor: '#383941'};
+      return { color: '#fff', backgroundColor: '#383941' };
   }
 };
 
