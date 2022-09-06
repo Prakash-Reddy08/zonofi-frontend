@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DayBookStackNavProps } from '../../../navigation';
 import { View, StyleSheet } from 'react-native';
 import {
   DayBookSummaryCardType,
   FIELD_COLLECTION_ROUTES,
+  shareFile,
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
@@ -20,12 +21,15 @@ import {
 import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
 import {
   getTeamMember,
+  updateSelectedCollectionDate,
   useGetPaymentsByTeamMemberMutation,
 } from '@zonofi/store';
+import { useDispatch } from 'react-redux';
 
 export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
   navigation,
 }) => {
+  const dispatch = useDispatch();
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
@@ -39,8 +43,22 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
 
   // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPayments, paymentsResponse] =
-  useGetPaymentsByTeamMemberMutation();
+    useGetPaymentsByTeamMemberMutation();
   const teamMember = useAppSelector((state) => getTeamMember(state));
+
+  const [loadingShare, setLoadingShare] = useState(false);
+  const [loadingDownload, setLoadingDownload] = useState(false);
+  const filename = `${teamMember?.name}_collection_report`;
+  const url = `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`;
+  const onShareCollectionReport = () => {
+    setLoadingShare(true);
+    shareFile(filename, url, setLoadingShare);
+  };
+
+  const onDownloadCollectionReport = () => {
+    setLoadingDownload(true);
+    shareFile(filename, url, setLoadingDownload, true);
+  };
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
@@ -55,15 +73,13 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
         startDate: `${selectedDate} 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
       });
-
-      console.log({
-        teamMemberId: teamMember.teamInviteId,
-        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDate: `${selectedDate} 00:00:00`,
-        endDate: `${selectedDate} 23:59:59`,
-      })
     }
   }, [teamMember, selectedDate]);
+
+  React.useEffect(() => {
+    dispatch(updateSelectedCollectionDate(selectedDate));
+  }, [selectedDate]);
+
   return (
     <GradientView style={styles.container}>
       <ScrollView>
@@ -80,6 +96,10 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           header={Strings.COLLECTION}
           onPress={navigateToReportScreen}
           isLoading={paymentsResponse.isLoading}
+          onShare={onShareCollectionReport}
+          loadingShare={loadingShare}
+          onDownload={onDownloadCollectionReport}
+          loadingDownload={loadingDownload}
         />
         {/* <DayBookSummaryCard
           type={DayBookSummaryCardType.CHECKINS}

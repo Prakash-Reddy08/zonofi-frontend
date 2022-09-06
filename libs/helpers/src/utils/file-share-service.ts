@@ -18,11 +18,14 @@ const requestPermission = async () => {
 export const shareFile = (
   fileName: string,
   link: string,
-  setLoading: (state: boolean) => void
+  setLoading: (state: boolean) => void,
+  download: boolean = false
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   const accessToken = getFCToken(store.getState());
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
+  const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
+
   requestPermission();
   ReactNativeBlobUtil.config({
     fileCache: true,
@@ -36,16 +39,18 @@ export const shareFile = (
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
-    .fetch('GET', `${baseUrl}${link}`, {
+    .fetch('GET', url, {
       Accept: 'application/pdf',
       'Content-Type': 'application/pdf',
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
-      const base64 = await res.base64();
-      const base64Data = `data:application/pdf;base64,` + base64;
+      if (!download) {
+        const base64 = await res.base64();
+        const base64Data = `data:application/pdf;base64,` + base64;
+        Share.open({ url: base64Data });
+      }
       setLoading(false);
-      Share.open({ url: base64Data });
     });
 };
 

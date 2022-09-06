@@ -10,7 +10,11 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
+import {
+  getSelectedCollectionDate,
+  getSelectedCustomerInfo,
+  getTeamMember,
+} from '@zonofi/store';
 import moment from 'moment';
 import { ActivityIndicator } from 'react-native-paper';
 import ShareOptions from '../share-options/share-options';
@@ -35,6 +39,20 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   subHeader,
   changeOnPress,
 }) => {
+  const teamMember = useAppSelector(getTeamMember);
+  const selectedDate = useAppSelector(getSelectedCollectionDate);
+
+  const [loading, setLoading] = useState(false);
+
+  const onShare = () => {
+    setLoading(true);
+    shareFile(
+      `${teamMember?.name}_collection_report`,
+      `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      setLoading
+    );
+  };
+
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -89,7 +107,23 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           )}
         </View>
       </View>
-      {allowShare && <ShareOptions />}
+      {allowShare && (
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => onShare()}
+        >
+          {loading ? (
+            <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
+          ) : (
+            <Icon
+              name={'share'}
+              type={'entypo'}
+              color={colors.white.color}
+              size={18}
+            />
+          )}
+        </TouchableOpacity>
+      )}
     </View>
   );
 };

@@ -12,20 +12,22 @@ export interface PaymentState {
   offlinePaymentDetails: OfflinePaymentDetails;
   amountPaid: number;
   PaymentRequestId: string;
+  selectedCollectionDate: string;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
-    qrImage: ''
+    qrImage: '',
   },
   manualPaymentFormValid: false,
   manualPaymentSelectedTab: ManualTabs.CASH,
   manualPaymentForm: [],
-  offlinePaymentDetails:{
+  offlinePaymentDetails: {
     paymentDate: '',
-    paymentId: ''
+    paymentId: '',
   },
   amountPaid: 0,
-  PaymentRequestId: ''
+  PaymentRequestId: '',
+  selectedCollectionDate: '',
 };
 
 export const paymentSlice = createSlice({
@@ -44,16 +46,22 @@ export const paymentSlice = createSlice({
     updateManualPaymentSelectedTab(state, action: PayloadAction<ManualTabs>) {
       state.manualPaymentSelectedTab = action.payload;
     },
-    updateOfflinePaymentDetails(state, action: PayloadAction<OfflinePaymentDetails>) {
+    updateOfflinePaymentDetails(
+      state,
+      action: PayloadAction<OfflinePaymentDetails>
+    ) {
       state.offlinePaymentDetails = action.payload;
     },
-    updateAmountPaid(state, action: PayloadAction<number>){
+    updateAmountPaid(state, action: PayloadAction<number>) {
       state.amountPaid = action.payload;
     },
-    updatePaymentRequestId(state, action: PayloadAction<string>){
+    updatePaymentRequestId(state, action: PayloadAction<string>) {
       state.PaymentRequestId = action.payload;
-    }
-  }
+    },
+    updateSelectedCollectionDate(state, action: PayloadAction<string>) {
+      state.selectedCollectionDate = action.payload;
+    },
+  },
 });
 
 export const paymentReducer = paymentSlice.reducer;
@@ -65,7 +73,8 @@ export const {
   updateManualPaymentSelectedTab,
   updateOfflinePaymentDetails,
   updateAmountPaid,
-  updatePaymentRequestId
+  updatePaymentRequestId,
+  updateSelectedCollectionDate,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -95,12 +104,17 @@ export const getManualFormSelectedTab = createSelector(
   (state) => state.manualPaymentSelectedTab
 );
 
-export const getOfflinePaymentDetails= createSelector(
+export const getOfflinePaymentDetails = createSelector(
   getPaymentSliceState,
   (state) => state.offlinePaymentDetails
 );
 
-export const getPaymentRequestId= createSelector(
+export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.PaymentRequestId
+);
+
+export const getSelectedCollectionDate = createSelector(
+  getPaymentSliceState,
+  (state) => state.selectedCollectionDate
 );
