@@ -20,78 +20,21 @@ export interface ReportHeaderProps {
   header?: string;
   subHeader?: string;
   navigation: any;
-  iconName: string;
-  iconType: IconType;
   isChange?: boolean;
   changeOnPress?: () => void;
-  onPress?: () => void;
   onBackPress?: () => void;
-  isIcon?: boolean;
+  allowShare?: boolean;
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
   navigation,
   isChange = false,
-  isIcon = true,
-  iconName,
-  iconType,
-  onPress,
+  allowShare = true,
   onBackPress,
   header,
   subHeader,
   changeOnPress,
 }) => {
-  const teamMember = useAppSelector(getTeamMember);
-  const customerInfo = useAppSelector(getSelectedCustomerInfo);
-  const [financialYearDates, setFinancialYearDates] = useState({
-    thisFiscalStart: '',
-    thisFiscalEnd: '',
-  });
-
-  const getCurrentFinancialYearDates = () => {
-    let thisFiscalStart: string, thisFiscalEnd: string;
-    if (moment().quarter() >= 2) {
-      thisFiscalStart = moment()
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .add(1, 'year')
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    } else {
-      thisFiscalStart = moment()
-        .subtract(1, 'year')
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    }
-    return {
-      thisFiscalStart,
-      thisFiscalEnd,
-    };
-  };
-
-  useEffect(() => {
-    setFinancialYearDates(getCurrentFinancialYearDates());
-  }, []);
-
-  const [loading, setLoading] = useState(false);
-
-  const onShare = () => {
-    // setLoading(true);
-    // shareFile(
-    //   `${customerInfo?.companyName?.trim()}_ledger`,
-    //   `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
-    //   setLoading
-    // );
-  };
-
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -101,8 +44,6 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
       onBackPress();
     }
   };
-
-  const [showOptions, setShowOptions] = useState(false);
 
   return (
     <View style={styles.container}>
@@ -148,32 +89,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           )}
         </View>
       </View>
-      {isIcon && (
-        <View>
-          <TouchableOpacity
-            style={styles.iconContainer}
-            onPress={() => {
-              // onShare();
-              setShowOptions(!showOptions);
-            }}
-          >
-            {/* {loading ? (
-              <ActivityIndicator
-                size={'small'}
-                color={DColors.lightGrey.color}
-              />
-            ) : ( */}
-            <Icon
-              name={iconName}
-              type={iconType}
-              color={colors.white.color}
-              size={18}
-            />
-            {/* )} */}
-          </TouchableOpacity>
-          {showOptions && <ShareOptions />}
-        </View>
-      )}
+      {allowShare && <ShareOptions />}
     </View>
   );
 };

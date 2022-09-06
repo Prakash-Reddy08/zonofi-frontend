@@ -10,7 +10,8 @@ import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
-import { ActivityIndicator } from 'react-native-paper';
+import Icon from 'react-native-easy-icon';
+import { ActivityIndicator, Menu } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -81,29 +82,62 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
     );
   };
 
+  const [showOptions, setShowOptions] = useState(false);
+
   return (
-    <View style={styles.container}>
-      {loadingPayment ? (
-        <ActivityIndicator size={'small'} color={colors.manatee.colors} />
-      ) : (
-        <TouchableOpacity style={styles.option} onPress={() => shareCSV()}>
-          <View style={styles.icon}>
-            <SVGS.SharePayment />
-          </View>
-          <Text style={styles.text}>{Strings.PAYMENT_LINK}</Text>
+    <Menu
+      anchor={
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => setShowOptions(true)}
+        >
+          <Icon
+            name={'share'}
+            type={'entypo'}
+            color={colors.white.color}
+            size={18}
+          />
         </TouchableOpacity>
-      )}
-      {loadingLedger ? (
-        <ActivityIndicator size={'small'} color={colors.manatee.colors} />
-      ) : (
-        <TouchableOpacity style={styles.option} onPress={() => onShare()}>
-          <View style={styles.icon}>
-            <SVGS.ShareLedger />
+      }
+      visible={showOptions}
+      onDismiss={() => setShowOptions(false)}
+      style={styles.container}
+      contentStyle={{ backgroundColor: colors.charlestonGrey.color }}
+    >
+      <Menu.Item
+        title={
+          <View style={styles.option}>
+            <View style={styles.icon}>
+              {loadingPayment ? (
+                <ActivityIndicator size={7} color={colors.manatee.colors} />
+              ) : (
+                <SVGS.SharePayment />
+              )}
+            </View>
+            <Text style={styles.text}>{Strings.PAYMENT_LINK}</Text>
           </View>
-          <Text style={styles.text}>{Strings.LEDGER}</Text>
-        </TouchableOpacity>
-      )}
-    </View>
+        }
+        onPress={() => shareCSV()}
+        disabled={loadingPayment}
+        contentStyle={{ padding: 0 }}
+      />
+      <Menu.Item
+        title={
+          <View style={styles.option}>
+            <View style={styles.icon}>
+              {loadingLedger ? (
+                <ActivityIndicator size={7} color={colors.manatee.colors} />
+              ) : (
+                <SVGS.ShareLedger />
+              )}
+            </View>
+            <Text style={styles.text}>{Strings.LEDGER}</Text>
+          </View>
+        }
+        onPress={() => onShare()}
+        disabled={loadingLedger}
+      />
+    </Menu>
   );
 };
 
@@ -111,14 +145,10 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.charlestonGrey.color,
     borderRadius: 6,
-    paddingVertical: hp(1),
-    width: wp(28),
   },
   option: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: wp(2),
-    paddingVertical: hp(0.5),
   },
   icon: {
     alignItems: 'center',
@@ -133,6 +163,14 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     fontSize: 12,
     lineHeight: 16,
+  },
+  iconContainer: {
+    paddingHorizontal: 15,
+    paddingVertical: 10,
+    backgroundColor: colors.charlestonGrey.color,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 6,
   },
 });
 
