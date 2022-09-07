@@ -1,45 +1,45 @@
-import React, {useState, useEffect} from 'react';
-import {View, Text} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import {TimeLine} from './TimeLine';
+import { TimeLine } from './TimeLine/TimeLine';
 import DropdownHeader from './DropdownHeader';
 import LedgerSummaryCard from './LedgerSummaryCard';
 import ZonoMoneyDownLoad from './ZonoMoneyDownLoad';
 import InvoicesGraph from './InvoicesGraph';
 import PaymentsGraph from './PaymentsGraph';
 import PaymentsModeGraph from './PaymentsModeGraph';
-import {userOperations} from '../../State/Ducks/User';
-import {connect} from 'react-redux';
-import {workspacesOperations} from '../../State/Ducks/Workspaces';
-import {InvoiceAging} from './InvoiceAging';
-import {linkedWorkspacesOperations} from '../../State/Ducks/LinkedWorkspaces';
-import {ledgerOperations} from '../../State/Ducks/Ledger';
-import {paymentsOperations} from '../../State/Ducks/Payments';
-import {paymentInvoiceOperations} from '../../State/Ducks/Invoices';
-import {Orders} from './OrdersClaims/Orders';
-import {Claims} from './OrdersClaims/Claims';
-import {claimsOperations} from '../../State/Ducks/Claims';
-import {linkedWorkspacesModel} from '../../State/Ducks/LinkedWorkspaces/model';
+import { userOperations } from '../../State/Ducks/User';
+import { connect } from 'react-redux';
+import { workspacesOperations } from '../../State/Ducks/Workspaces';
+import { InvoiceAging } from './InvoiceAging';
+import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
+import { ledgerOperations } from '../../State/Ducks/Ledger';
+import { paymentsOperations } from '../../State/Ducks/Payments';
+import { paymentInvoiceOperations } from '../../State/Ducks/Invoices';
+import { Orders } from './OrdersClaims/Orders';
+import { Claims } from './OrdersClaims/Claims';
+import { claimsOperations } from '../../State/Ducks/Claims';
+import { linkedWorkspacesModel } from '../../State/Ducks/LinkedWorkspaces/model';
 import moment from 'moment-timezone';
 import useHomePage from './DateFilter/custom-hooks/getHomeScreen';
 import DateRangePickerModal from './DateFilter/DateRangePickerModal/index';
 import _ from 'lodash';
-import Header from './Header';
-import {ordersOperations} from '../../State/Ducks/Orders';
-import {eventsOperations} from '../../State/Ducks/Events';
+import Header from './HomeHeader';
+import { ordersOperations } from '../../State/Ducks/Orders';
+import { eventsOperations } from '../../State/Ducks/Events';
 import {
   getHomePageLastRefreshedDateTime,
   getUserPreferencesState,
   updateFilterInfo,
   updateHomePageLastRefreshedDateTime,
 } from '../../State/Ducks/UserPreferences/Operations';
-import {useAppSelector} from '../../Hooks/useReduxHook';
-import {UserPreferenceEnum} from '../../State/Ducks/UserPreferences/userPreferencesModel';
-import {dispatch} from '../../App';
-import {dayBookOperations} from '../../State/Ducks/DayBook';
+import { useAppSelector } from '../../Hooks/useReduxHook';
+import { UserPreferenceEnum } from '../../State/Ducks/UserPreferences/userPreferencesModel';
+import { dispatch } from '../../App';
+import { dayBookOperations } from '../../State/Ducks/DayBook';
 
-const Home = props => {
+const Home = (props) => {
   const {
     workspace,
     linkedWorkSpaces,
@@ -119,10 +119,10 @@ const Home = props => {
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
-      }),
+      })
     );
   };
-  const {getSelectedDate} = useHomePage(date);
+  const { getSelectedDate } = useHomePage(date);
   const getDateRangeString = () => {
     if (!_.isUndefined(date)) {
       return `${date.startDate} - ${date.endDate}`;
@@ -131,7 +131,7 @@ const Home = props => {
     }
   };
   const lastRefreshedDateTime = useAppSelector(
-    getHomePageLastRefreshedDateTime,
+    getHomePageLastRefreshedDateTime
   );
 
   useEffect(() => {
@@ -162,9 +162,10 @@ const Home = props => {
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}
-      start={{y: 0.0, x: 0.0}}
-      end={{y: 1.0, x: 0.0}}
-      style={styles.linearGradientStyle}>
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={styles.linearGradientStyle}
+    >
       <View style={styles.container}>
         {!_.isEmpty(linkedWorkSpaces) ? (
           <DropdownHeader
@@ -181,7 +182,8 @@ const Home = props => {
             height: '90%',
             zIndex: 0,
             overflowY: 'scroll',
-          }}>
+          }}
+        >
           <View style={styles.flexColumn}>
             {selectedLinkedWorkSpace?.principalWorkspaceId && (
               <>
@@ -229,13 +231,13 @@ const Home = props => {
                     </Text>
                   </View>
                   <Header
-                    getDateSelectedId={dateSelectedId => {
+                    getDateSelectedId={(dateSelectedId) => {
                       getSelectedDate(
                         dateSelectedId,
                         setOpenDatePickerModal,
                         updateHomeFilterInfo,
                         openDatePickerModal,
-                        currentFY,
+                        currentFY
                       );
                     }}
                     selectedId={date?.type}
@@ -413,14 +415,14 @@ const mapStateToProps = () => {
   //@ts-ignore
   let linkedWorkSpaces = linkedWorkspacesOperations
     ?.getAllLinkedWorkspaces()
-    ?.filter(item => {
+    ?.filter((item) => {
       if (item?.clientWorkspaceId === workspace?.id) {
         return item;
       }
     });
   const workspaceId = user?.workspaceId ?? '';
   //@ts-ignore
-  const events = eventsOperations.getAllEventsInWorkspace({workspaceId});
+  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
   return {
     workspace: workspace,
     linkedWorkSpaces: linkedWorkSpaces,

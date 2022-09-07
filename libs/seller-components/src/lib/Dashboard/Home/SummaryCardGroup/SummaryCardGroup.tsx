@@ -2,7 +2,7 @@ import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Colors } from '../../colors';
 import SummaryCard from '../SummaryCard/SummaryCard';
-import { SummaryCardGroupType } from '../types/enum';
+import { SummaryCardGroupType } from '../../enum';
 
 interface SummaryCardGroupProps {
   SummaryCards: SummaryCardGroupType;
@@ -17,7 +17,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
 }) => {
   const getSummaryCards = (
     SummaryCards: SummaryCardGroupType,
-    Loading: { loading: boolean; error: string },
+    Loading: { loading: boolean; error: string }
   ) => {
     if (Loading.loading) {
       return (
@@ -41,7 +41,8 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
             return (
               <View
                 key={(Math.random() * 100).toString()}
-                style={{ marginRight: 20, borderColor: '#1b1c24' }}>
+                style={{ marginRight: 20, borderColor: '#1b1c24' }}
+              >
                 <SummaryCard
                   key={(Math.random() * 100).toString()}
                   amount={value.amount}
@@ -61,7 +62,8 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-      }}>
+      }}
+    >
       {getSummaryCards(SummaryCards, LoadingStatus)}
     </View>
   );
