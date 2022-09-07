@@ -21,8 +21,7 @@ import {
 import ReactTable from './ReactTable';
 import CustomAvatar from '../../Common/Components/CustomAvatar';
 import { imageTitle } from '../../Common/Utils/image';
-import { invoicesOperations } from '../../State/Ducks/EInvoices';
-import { dispatch } from '../../App';
+import { invoicesOperations, dispatch } from '@zonofi/seller-store';
 
 const width = Dimensions.get('window').width;
 
@@ -81,13 +80,15 @@ const RenderTableList = (props) => {
     return (
       <TouchableRipple
         onPress={() => onHandleMsgType(item, type)}
-        rippleColor="rgba(0, 0, 0, .32)">
+        rippleColor="rgba(0, 0, 0, .32)"
+      >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             paddingVertical: 8,
-          }}>
+          }}
+        >
           {type === 'log' && (
             <Entypo name="back-in-time" size={18} color={textColor} />
           )}
@@ -108,7 +109,8 @@ const RenderTableList = (props) => {
               fonts.regular,
               fontSize.p1,
               { color: textColor, paddingLeft: 8 },
-            ]}>
+            ]}
+          >
             {text}
           </Text>
         </View>
@@ -131,7 +133,7 @@ const RenderTableList = (props) => {
           invoicesOperations.retryInvoice({
             id,
             onSuccess: props.handleRefresh,
-          }),
+          })
         );
         break;
       case 'download':
@@ -157,14 +159,16 @@ const RenderTableList = (props) => {
                 color: '#9295a5',
                 fontSize: 24,
               }}
-              onPress={() => {}}>
+              onPress={() => {}}
+            >
               {' '}
               &#8942;{' '}
             </Text>
           }
           position={['top center', 'bottom right', 'bottom left']}
           on={['hover', 'focus']}
-          closeOnDocumentClick>
+          closeOnDocumentClick
+        >
           <View
             style={{
               backgroundColor: '#34353e',
@@ -173,7 +177,8 @@ const RenderTableList = (props) => {
               paddingBottom: 15,
               borderRadius: 4,
               width: 188,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -184,7 +189,8 @@ const RenderTableList = (props) => {
                   marginBottom: 10,
                   letterSpacing: 1,
                 },
-              ]}>
+              ]}
+            >
               MORE OPTIONS
             </Text>
             <TouchableOpacity>
@@ -233,7 +239,8 @@ const RenderTableList = (props) => {
                 alignItems: 'center',
                 justifyContent: 'center',
                 borderRadius: 4,
-              }}>
+              }}
+            >
               {isSelectAll && (
                 <Ionicons name="checkmark" size={15} color={colors.white} />
               )}
@@ -269,7 +276,8 @@ const RenderTableList = (props) => {
               alignItems: 'center',
               justifyContent: 'center',
               borderRadius: 4,
-            }}>
+            }}
+          >
             {isSelected && (
               <Ionicons name="checkmark" size={15} color={colors.white} />
             )}
@@ -292,13 +300,15 @@ const RenderTableList = (props) => {
                 setSortByName(!sortByName);
                 let type = sortByName ? 'DESC' : 'ASC';
                 props.sortBy('customerName', type);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p0,
                   { color: colors.textColor2, textAlign: 'left' },
-                ]}>
+                ]}
+              >
                 Name of the customer
               </Text>
               {sortByName ? (
@@ -332,7 +342,8 @@ const RenderTableList = (props) => {
               width: (22 * width) / 100,
               paddingBottom: 10,
               paddingTop: 10,
-            }}>
+            }}
+          >
             <CustomAvatar
               style={[styles.imageStyle]}
               userName={name}
@@ -362,7 +373,8 @@ const RenderTableList = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 paddingLeft: 5,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -371,7 +383,8 @@ const RenderTableList = (props) => {
                     color: colors.textColor2,
                     alignItems: 'center',
                   },
-                ]}>
+                ]}
+              >
                 Invoice Date
               </Text>
               {!sortByDate ? (
@@ -404,13 +417,15 @@ const RenderTableList = (props) => {
                 paddingVertical: 15,
                 width: (15 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 { color: colors.white, alignItems: 'center' },
-              ]}>
+              ]}
+            >
               {moment(invoiceDate).format('Do MMMM yyyy')}
             </Text>
           </View>
@@ -433,13 +448,15 @@ const RenderTableList = (props) => {
                 flexDirection: 'row',
                 justifyContent: 'center',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p0,
                   { color: colors.textColor2, textAlign: 'center' },
-                ]}>
+                ]}
+              >
                 Invoice number
               </Text>
               {sortByInvoice ? (
@@ -471,7 +488,8 @@ const RenderTableList = (props) => {
                 paddingVertical: 15,
                 width: (16 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -481,7 +499,8 @@ const RenderTableList = (props) => {
                   alignItems: 'center',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {invoiceNumber}
             </Text>
           </View>
@@ -504,13 +523,15 @@ const RenderTableList = (props) => {
                 flexDirection: 'row',
                 justifyContent: 'center',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p0,
                   { color: colors.textColor2, textAlign: 'center' },
-                ]}>
+                ]}
+              >
                 Total
               </Text>
               {sortByTotal ? (
@@ -542,7 +563,8 @@ const RenderTableList = (props) => {
                 paddingVertical: 15,
                 width: (15 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text style={[fonts.regular, fontSize.p1, { color: colors.white }]}>
               ₹{invoiceAmount}
             </Text>
@@ -558,13 +580,15 @@ const RenderTableList = (props) => {
             style={[
               styles.headerRows,
               { width: (16 * width) / 100, marginLeft: -10 },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               GST Sync Status
             </Text>
           </View>
@@ -580,7 +604,8 @@ const RenderTableList = (props) => {
               minHeight: 50,
               justifyContent: 'center',
               marginTop: 15,
-            }}>
+            }}
+          >
             {status === 'U' && (
               <View
                 style={{
@@ -590,7 +615,8 @@ const RenderTableList = (props) => {
                   backgroundColor: '#1ec17f',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}>
+                }}
+              >
                 <Ionicons name="checkmark" size={15} color={colors.white} />
               </View>
             )}
@@ -603,7 +629,8 @@ const RenderTableList = (props) => {
                   backgroundColor: '#e85b49',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}>
+                }}
+              >
                 <Ionicons name="close-outline" size={15} color={colors.white} />
               </View>
             )}
@@ -616,7 +643,8 @@ const RenderTableList = (props) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: '#e85b49',
-                }}>
+                }}
+              >
                 <Ionicons name="alert" size={15} color={colors.white} />
               </View>
             )}
