@@ -1,12 +1,12 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';
-import SummaryCard from '../SummaryCard/SummaryCard';
-import { SummaryCardGroupType } from '../types/enum';
+import SummaryCard from '../SummaryCard';
+import { InvoiceSummaryCardGroupType } from '../types/enum';
 
 interface SummaryCardGroupProps {
   getSelectedStatusId: (selectedStatusId: string) => void;
-  SummaryCards: SummaryCardGroupType;
+  SummaryCards: InvoiceSummaryCardGroupType;
   LoadingStatus: { loading: boolean; error: string };
   initialSelectedId: string;
   selectedStatusId: string;
@@ -19,8 +19,8 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
   selectedStatusId,
 }) => {
   const getSummaryCards = (
-    SummaryCards: SummaryCardGroupType,
-    Loading: { loading: boolean; error: string },
+    SummaryCards: InvoiceSummaryCardGroupType,
+    Loading: { loading: boolean; error: string }
   ) => {
     if (Loading.loading) {
       return (
@@ -50,7 +50,8 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
                 style={{ marginRight: 20, borderColor: '#1b1c24' }}
                 onPress={() => {
                   getSelectedStatusId(value.id);
-                }}>
+                }}
+              >
                 <SummaryCard
                   key={(Math.random() * 100).toString()}
                   amount={value.amount}
@@ -70,7 +71,8 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-      }}>
+      }}
+    >
       {getSummaryCards(SummaryCards, LoadingStatus)}
     </View>
   );

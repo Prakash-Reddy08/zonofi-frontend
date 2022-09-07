@@ -37,7 +37,8 @@ export const Strings = {
   SUMMARY_FAILED_HEADER: 'Oops! Something went wrong',
   SUMMARY_FAILED_TEXT: 'Please enter the correct details and submit again',
   SUMMARY_SUCCESS_HEADER: 'Your eKYC process has been successfully completed.',
-  SUMMARY_SUCCESS_TEXT: 'Get started by uploading invoices and start receiving payments digitally!',
+  SUMMARY_SUCCESS_TEXT:
+    'Get started by uploading invoices and start receiving payments digitally!',
   MAKE_CHANGES: 'Make Changes',
   BANK_NAME: 'Bank Name',
   BRANCH_NAME: 'Branch Name',
@@ -79,7 +80,7 @@ export const Strings = {
   CHEQUE_DATE_TEXT: 'Cheque Date',
 };
 
-export const PaymentMode = [
+export const PaymentModeObj = [
   {
     key: 'OFLN',
     value: 'Offline',

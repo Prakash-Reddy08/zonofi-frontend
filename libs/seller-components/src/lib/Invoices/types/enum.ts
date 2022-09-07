@@ -1,11 +1,11 @@
-export enum Status {
+export enum InvoiceStatus {
   Paid = 'PAID',
   PartiallyPaid = 'PARTIALLY_PAID',
   UnPaid = 'UNPAID',
   OverDue = 'OVER_DUE',
 }
 
-export enum PaymentSummaryStatus {
+export enum InvoicePaymentSummaryStatus {
   All_Payments = 'Total',
   OverDue = 'Over due',
   UnPaid = 'Unpaid',
@@ -16,7 +16,7 @@ export enum PaymentSummaryStatus {
   Cancelled = 'Cancelled',
 }
 
-export enum PaymentSummaryParamCode {
+export enum InvoicePaymentSummaryParamCode {
   All_Payments = '',
   OverDue = 'OD',
   UnPaid = 'UD',
@@ -34,7 +34,7 @@ export enum PaymentInvoicesStatusParamCode {
   UnPaid = 'UD',
 }
 
-export enum DateFilterOption {
+export enum InvoicesDateFilterOption {
   Today = 'Today',
   Yesterday = 'Yesterday',
   This_Week = 'This Week',
@@ -44,35 +44,35 @@ export enum DateFilterOption {
   Date_Range = 'Date Range',
 }
 
-export enum MoreOptions {
+export enum InvoicesMoreOptionArray1Enum {
   SWITCH_TO_PAY = 'Switch to Payments',
   HELP = 'Help',
   SHARE = 'Share',
   SEND_REMAINDER = 'Send Reminder',
 }
 
-export enum ColumnTypes {
+export enum InvoiceColumnTypes {
   CreatedDate = 'createdDate',
   CustomerName = 'customerName',
   InvoiceNumber = 'docNumber',
 }
 
-export enum AsyncStateStatus {
+export enum InvoiceAsyncStateStatus {
   SUCCESS = 200,
   FAILURE = 400,
   ERROR = 500,
 }
 
-export interface SummaryCard {
-  id: PaymentSummaryStatus;
+export interface InvoiceSummaryCard {
+  id: InvoicePaymentSummaryStatus;
   amount: string;
 }
 
-export interface SummaryCardGroupType {
-  summaryCard: SummaryCard[];
+export interface InvoiceSummaryCardGroupType {
+  summaryCard: InvoiceSummaryCard[];
 }
 
-export enum SortDirection {
+export enum InvoiceSortDirection {
   descending = 'DESC',
   ascending = 'ASC',
 }

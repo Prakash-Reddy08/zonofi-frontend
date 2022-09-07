@@ -1,6 +1,6 @@
-import {useRoute, useNavigation} from '@react-navigation/native';
-import {AxiosResponse} from 'axios';
-import React, {useEffect, useState, useRef} from 'react';
+import { useRoute, useNavigation } from '@react-navigation/native';
+import { AxiosResponse } from 'axios';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Modal,
   Pressable,
@@ -23,21 +23,21 @@ import rightArrowCircleIcon from '../../../Assets/rightArrowCircleIcon.svg';
 import leftArrowCircleIconActive from '../../../Assets/leftArrowCircleIconActive.svg';
 import rightArrowCircleIconActive from '../../../Assets/rightArrowCircleIconActive.svg';
 import usePaymentPage from '../custom-hooks/getPaymentScreen';
-import {Colors} from '../colors';
+import { Colors } from '../colors';
 import DateRangePickerModal from './DateFilter/DateRangePickerModal';
-import {BlurView} from 'expo-blur';
+import { BlurView } from 'expo-blur';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import closeIcon from '../../../Assets/closeIcon.svg';
 import searchIcon from '../../../Assets/searchIcon.svg';
-import {TextInput, Button} from 'react-native-paper';
+import { TextInput, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
 import _ from 'lodash';
-import {paymentStatuses} from '../helpers/helpers';
-import {Strings} from '../constants';
+import { paymentStatuses } from '../helpers';
+import { Strings } from '../constants';
 import UploadPaymentsFloatingNav from './UploadPaymentsFloatingNav';
-import {AlertMessage} from 'Common/Components/AlertMessage';
-import {DocumentPicker} from '../../../Common/Utils';
+import { AlertMessage } from 'Common/Components/AlertMessage';
+import { DocumentPicker } from '../../../Common/Utils';
 import DocumentDownloaderWeb from '../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
 import TabledUploadHistory from '../../../Common/UploadHistoryTable/Table';
 import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
@@ -51,13 +51,13 @@ import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPre
 import { dispatch } from 'App';
 interface PaymentsScreenProps {
   getPaymentsTransactionsDataRecords: (
-    payload: PaymentsTransactionsPayloadProps,
+    payload: PaymentsTransactionsPayloadProps
   ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>;
   workspaceId: string;
   paymentTransactionsRecords: PaymentsTransactionsEntity[];
   getCustomersList: (payload: any) => Promise<AxiosResponse<any>>;
   getPaymentsTransactionsAggregatedData: (
-    payload: PaymentsTransactionsPayloadProps,
+    payload: PaymentsTransactionsPayloadProps
   ) => Promise<AxiosResponse<PaymentsTransactionsAggregatedResponse>>;
   uploadPayments: any;
   getUploadPaymentHistory: any;
@@ -79,9 +79,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date = userPreferencesData?.data[UserPreferenceEnum.PAYMENT];
   const route = useRoute();
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(
-    false,
-  );
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
 
   const [sortValue, setSortValue] = useState({
     sortDirection: 'DESC',
@@ -116,7 +115,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const [selectedCustomer, setSelectedCustomer] = useState<{
     companyName: string;
     id: string;
-  }>({companyName: '', id: ''});
+  }>({ companyName: '', id: '' });
   const [selectedFilter, setSelectedFilter] = useState(new Map());
   const [showUploadPaymentsModal, setShowUploadPaymentsModal] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
@@ -128,7 +127,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
-      }),
+      })
     );
   };
 
@@ -140,7 +139,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     searchDate,
     pageNo,
     workspaceId,
-    pageLimit,
+    pageLimit
   );
 
   const getDateRangeString = () => {
@@ -172,7 +171,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
           files: files,
           onSuccess: onSuccess,
         },
-        'Payment',
+        'Payment'
       );
     } else {
       AlertMessage('Payment Upload Issue', 'Please upload csv file only');
@@ -184,19 +183,19 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     AlertMessage('Payment Upload', 'Upload Started', true);
   };
 
-  const getModfiedPaymentsData = async files => {
-    files.forEach(async file => {
+  const getModfiedPaymentsData = async (files) => {
+    files.forEach(async (file) => {
       if (file.data) {
         const groupedClaims = _groupBy(file.data, 'paymentRefCode');
         const values = Object.values(groupedClaims);
-        file.data = values.map(payments => {
+        file.data = values.map((payments) => {
           const modifiedPayments = {
             ...payments[0],
           };
           {
             modifiedPayments.docNumber &&
               modifiedPayments.amountCleared &&
-              (modifiedPayments.invoices = payments.map(payment => {
+              (modifiedPayments.invoices = payments.map((payment) => {
                 return {
                   docNumber: payment.docNumber,
                   amountCleared: parseInt(payment.amountCleared),
@@ -222,44 +221,44 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     return result;
   };
 
-  const downloadBatchLogCsv = async batchId => {
-    const response = await getBatchLogs({batchId: batchId});
-    let logs = Object.keys(response).map(r => response[r]);
+  const downloadBatchLogCsv = async (batchId) => {
+    const response = await getBatchLogs({ batchId: batchId });
+    let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
     DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
   };
 
-  const convertToCsv = async json => {
+  const convertToCsv = async (json) => {
     const heading = Object.keys(json[0]).join(',');
     const body = json
-      .map(j =>
+      .map((j) =>
         Object.values(j)
-          .map(d =>
+          .map((d) =>
             typeof d === 'string'
               ? `"${d.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}"`
-              : d,
+              : d
           )
-          .join(','),
+          .join(',')
       )
       .join('\n');
     return `${heading}\n${body}`;
   };
 
   const downloadPaymentCSVFile = async () => {
-    let status = Array.from(selectedFilter.keys()).map(d => {
-      return paymentStatuses.find(s => s.key === d)?.value;
+    let status = Array.from(selectedFilter.keys()).map((d) => {
+      return paymentStatuses.find((s) => s.key === d)?.value;
     });
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API,
+            Strings.DATE_FORMAT_API
           )} ${Strings.DAY_END_TIME}`
         : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
             Strings.DAY_END_TIME
           }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API,
+            Strings.DATE_FORMAT_API
           )} ${Strings.DAY_START_TIME}`
         : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
             Strings.DAY_START_TIME
@@ -291,7 +290,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
         8000,
         false,
         '',
-        true,
+        true
       );
     }
   };
@@ -306,20 +305,20 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   };
 
   const getPaymentsTransactionsRecords = async () => {
-    let status = Array.from(selectedFilter.keys()).map(d => {
-      return paymentStatuses.find(s => s.key === d)?.value;
+    let status = Array.from(selectedFilter.keys()).map((d) => {
+      return paymentStatuses.find((s) => s.key === d)?.value;
     });
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API,
+            Strings.DATE_FORMAT_API
           )} ${Strings.DAY_END_TIME}`
         : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
             Strings.DAY_END_TIME
           }`,
       startDate: date?.startDate
         ? `${moment(date.startDate, 'DD/MM/YYYY').format(
-            Strings.DATE_FORMAT_API,
+            Strings.DATE_FORMAT_API
           )} ${Strings.DAY_START_TIME}`
         : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
             Strings.DAY_START_TIME
@@ -328,7 +327,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
       searchKey: searchText,
-      includeSettlement:true,
+      includeSettlement: true,
     };
 
     if (status && status.length > 0) {
@@ -338,7 +337,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     const response = await getPaymentsTransactionsDataRecords(requestObject);
     tBodyRef.current?.scrollTo(0, 0);
     const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
-      requestObject,
+      requestObject
     );
     if (response) {
       if (response.status === 200) {
@@ -393,7 +392,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
         visible={showUploadPaymentsModal}
         onRequestClose={() => {
           setShowUploadPaymentsModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modalUploadHistory}>
             <TabledUploadHistory
@@ -421,7 +421,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
         visible={showCustomersModal}
         onRequestClose={() => {
           setShowCustomersModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.customerModalBackground}>
           <View style={styles.customerModalUploadHistory}>
             <View style={styles.customerModalTitle}>
@@ -431,7 +432,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
               <View style={styles.closeIconView}>
                 <img
                   src={closeIcon}
-                  style={{position: 'absolute', marginRight: '2rem'}}
+                  style={{ position: 'absolute', marginRight: '2rem' }}
                   onClick={() => {
                     setShowCustomersModal(false);
                   }}
@@ -444,7 +445,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                 mode="outlined"
                 label="Customer Name"
                 style={styles.searchInput}
-                onChangeText={text => {
+                onChangeText={(text) => {
                   setSearchCustomerText(text);
                 }}
                 value={searchCustomerText}
@@ -468,8 +469,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                 <ScrollView
                   style={styles.customerList}
                   showsVerticalScrollIndicator={true}
-                  persistentScrollbar={true}>
-                  {customers.map(customer => {
+                  persistentScrollbar={true}
+                >
+                  {customers.map((customer) => {
                     return (
                       <Text
                         style={styles.customerListItem}
@@ -478,7 +480,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                           setSearchCustomerText(customer.companyName);
                           setShowCustomerList(false);
                           inputRef.current.blur();
-                        }}>
+                        }}
+                      >
                         {customer.companyName}
                         {customer?.distributorCode &&
                           ` (${customer?.distributorCode})`}
@@ -493,7 +496,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                 setShowCustomersModal(false);
                 navigation.reset({
                   //@ts-ignore
-                  routes: [{name: 'channels'}],
+                  routes: [{ name: 'channels' }],
                 });
                 // navigation.navigate('records', {
                 //   id: '',
@@ -506,13 +509,15 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                     inviteId: selectedCustomer?.id,
                   },
                 });
-              }}>
+              }}
+            >
               <View style={styles.modalButtonContainer}>
                 <LinearGradient
                   colors={['#50C9FF', '#007AB2']}
-                  start={{x: 0, y: 1}}
-                  end={{x: 1, y: 0}}
-                  style={styles.modalButton}>
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
                   <Button
                     onPress={() => {
                       setShowCustomersModal(false);
@@ -528,7 +533,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                       // });
                     }}
                     uppercase={false}
-                    disabled={selectedCustomer?.companyName?.length === 0}>
+                    disabled={selectedCustomer?.companyName?.length === 0}
+                  >
                     <Text style={styles.recordPaymentButtonLabel}>
                       Record Payment
                     </Text>
@@ -552,20 +558,21 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
-      start={{y: 0.0, x: 0.0}}
-      end={{y: 1.0, x: 0.0}}
-      style={styles.flexOne}>
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={styles.flexOne}
+    >
       <View style={styles.screenView}>
         <View style={styles.transactionHeader}>
           <ZonoMoneyHeader />
           <PaymentsTransactionsHeader
-            getDateSelectedId={dateSelectedId => {
+            getDateSelectedId={(dateSelectedId) => {
               setPageNo(1);
               getSelectedDate(
                 dateSelectedId,
                 setOpenDateRangePickerModal,
                 updatePaymentsFilterInfo,
-                openDateRangePickerModal,
+                openDateRangePickerModal
               );
             }}
             dateRange={getDateRangeString()}
@@ -592,12 +599,13 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
 
             <TouchableOpacity
               style={styles.marginRightOneHalf}
-              onPress={previosPage}>
+              onPress={previosPage}
+            >
               <img
                 src={
                   pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon
                 }
-                style={{marginRight: '0.3rem', width: '90%'}}
+                style={{ marginRight: '0.3rem', width: '90%' }}
               />
             </TouchableOpacity>
             <TouchableOpacity onPress={nextPage}>
@@ -607,7 +615,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                     ? rightArrowCircleIconActive
                     : rightArrowCircleIcon
                 }
-                style={{marginRight: '0.3rem', width: '90%'}}
+                style={{ marginRight: '0.3rem', width: '90%' }}
               />
             </TouchableOpacity>
           </View>
@@ -769,8 +777,8 @@ const styles = EStyleSheet.create({
     height: '81%',
     backgroundColor: Colors.zonoBlackishShade,
   },
-  recordPaymentHeader: {width: '67%', alignItems: 'flex-end'},
-  closeIconView: {width: '33%', alignItems: 'flex-end'},
+  recordPaymentHeader: { width: '67%', alignItems: 'flex-end' },
+  closeIconView: { width: '33%', alignItems: 'flex-end' },
   recordPaymentButtonLabel: {
     fontSize: 16,
     fontFamily: 'Fira Sans',

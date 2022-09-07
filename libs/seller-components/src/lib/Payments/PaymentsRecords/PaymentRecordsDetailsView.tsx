@@ -5,9 +5,9 @@ import { useTheme } from 'react-native-paper';
 import { RecordDetails } from '../../../State/Ducks/Payments/interfaces';
 import { Colors } from '../colors';
 import { isWeb } from 'Common/Utils/config';
-import { getMapOfPaymentsModeCode, paymentStatuses } from '../helpers/helpers';
+import { getMapOfPaymentsModeCode, paymentStatuses } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
-import { PaymentMode } from '../constants';
+import { PaymentModeObj } from '../constants';
 
 interface PaymentRecordsDetailsViewProps {
   recordDetails: RecordDetails;
@@ -29,14 +29,16 @@ const PaymentRecordsDetailsView: React.FC<PaymentRecordsDetailsViewProps> = ({
           style={[
             theme.fonts.regular,
             { fontSize: '0.8rem', color: '#9295A5' },
-          ]}>
+          ]}
+        >
           {label}
         </Text>
         <Text
           style={[
             theme.fonts.regular,
             { fontSize: '0.9rem', color: '#FFFFFF' },
-          ]}>
+          ]}
+        >
           {text}
         </Text>
       </View>
@@ -50,7 +52,8 @@ const PaymentRecordsDetailsView: React.FC<PaymentRecordsDetailsViewProps> = ({
           styles.detailFieldGroup,
           styles.marginTopPointFive,
           !recordDetails?.narration && styles.marginBottomOne,
-        ]}>
+        ]}
+      >
         {renderField('Date', recordDetails.date)}
         {renderField('Customer Name', customerName ?? '-')}
         {renderField(
@@ -62,23 +65,23 @@ const PaymentRecordsDetailsView: React.FC<PaymentRecordsDetailsViewProps> = ({
                   .toString()
                   .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
               : '0.00'
-          }`,
+          }`
         )}
         {renderField(
           'Type Of Payment',
-          PaymentMode.find((p) => p.key === recordDetails.paymentType)?.value ??
-            ' ',
+          PaymentModeObj.find((p) => p.key === recordDetails.paymentType)
+            ?.value ?? ' '
         )}
         {renderField(
           'Mode Of Payment',
-          getMapOfPaymentsModeCode(recordDetails.paymentMode) ?? ' ',
+          getMapOfPaymentsModeCode(recordDetails.paymentMode) ?? ' '
         )}
         {recordDetails.paymentMode === PaymentModeCode.Online &&
           renderField('Transaction Id', recordDetails.paymentRefCode)}
         {renderField(
           'Status',
           paymentStatuses.find((ps) => ps.value === recordDetails.status)
-            ?.key ?? '',
+            ?.key ?? ''
         )}
         {renderField('Team Member', teamMember ?? '-')}
       </View>
@@ -88,7 +91,8 @@ const PaymentRecordsDetailsView: React.FC<PaymentRecordsDetailsViewProps> = ({
             styles.detailFieldGroup,
             styles.marginTopPointFive,
             styles.marginBottomOne,
-          ]}>
+          ]}
+        >
           {renderField('Cheque Number', recordDetails.instrumentNumber)}
           {recordDetails.instrumentDate &&
             renderField('Cheque Date', recordDetails.instrumentDate)}

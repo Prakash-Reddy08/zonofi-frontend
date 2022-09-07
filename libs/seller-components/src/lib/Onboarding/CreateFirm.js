@@ -1,25 +1,25 @@
-import React, {useState} from 'react';
-import {Text, View, TouchableOpacity, TextInput} from 'react-native';
-import {FloatingTextInput} from '../../Common/Components/FloatingTextInput';
-import {useTheme, Button} from 'react-native-paper';
-import {Styles} from './index.styles';
+import React, { useState } from 'react';
+import { Text, View, TouchableOpacity, TextInput } from 'react-native';
+import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import { useTheme, Button } from 'react-native-paper';
+import { Styles } from './index.styles';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {isWeb} from '../../Common/Utils/config';
-import {connect} from 'react-redux';
-import {onBoardingOperations} from '../../State/Ducks/OnBoarding';
-import {useLinkTo} from '@react-navigation/native';
-import {dispatch} from '../../State/ReduxStore';
+import { isWeb } from '../../Common/Utils/config';
+import { connect } from 'react-redux';
+import { onBoardingOperations } from '../../State/Ducks/OnBoarding';
+import { useLinkTo } from '@react-navigation/native';
+import { dispatch } from '../../State/ReduxStore';
 import LinearGradient from 'react-native-linear-gradient';
-import {Ionicons} from '@expo/vector-icons';
-import {AlertMessage} from '../../Common/Components/AlertMessage';
+import { Ionicons } from '@expo/vector-icons';
+import { AlertMessage } from '../../Common/Components/AlertMessage';
 import { AnalyticsService } from '../../Analytics';
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 const MOBILE_DIGITS = 10;
 
 const CreateFirm = (props) => {
-  const {invite, updateInvite} = props;
+  const { invite, updateInvite } = props;
   const [companyName, setCompanyName] = useState(
-    invite?.inviteDetails?.companyName,
+    invite?.inviteDetails?.companyName
   );
   const [gstIn, setGstIn] = useState(invite?.inviteDetails?.gstin);
   const [phoneNumber, setPhoneNumber] = useState(invite?.phone.slice(3));
@@ -27,12 +27,12 @@ const CreateFirm = (props) => {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [firstName, setFirstName] = useState(invite?.firstName ?? '');
   const [address, setAddress] = useState(
-    invite?.inviteDetails?.physicalAddress,
+    invite?.inviteDetails?.physicalAddress
   );
   const [warning, setWarning] = useState(false);
   const linkTo = useLinkTo();
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   console.log('inviteData', invite);
 
   const onSubmit = async () => {
@@ -65,8 +65,8 @@ const CreateFirm = (props) => {
     setWarning(false);
   };
 
-  const phoneInputStyle = {outline: 'none'};
-  const warningBorder = warning ? {borderColor: '#e85b49'} : {};
+  const phoneInputStyle = { outline: 'none' };
+  const warningBorder = warning ? { borderColor: '#e85b49' } : {};
 
   return (
     <View
@@ -76,17 +76,19 @@ const CreateFirm = (props) => {
         justifyContent: 'center',
         alignItems: 'center',
         alignContent: 'center',
-      }}>
+      }}
+    >
       <View>
         <View
           style={{
             justifyContent: 'center',
             alignItems: 'center',
             marginBottom: '25px',
-          }}>
+          }}
+        >
           <Ionicons
             name="document-text"
-            style={{color: 'white', fontSize: '30px'}}
+            style={{ color: 'white', fontSize: '30px' }}
           />
           <Text
             style={{
@@ -94,7 +96,8 @@ const CreateFirm = (props) => {
               fontSize: '16px',
               textAlign: 'center',
               marginTop: '15px',
-            }}>
+            }}
+          >
             Please verify the details and make any changes if required
           </Text>
         </View>
@@ -106,7 +109,7 @@ const CreateFirm = (props) => {
           textInputStyles={[
             Styles.textInputStyle,
             fonts.regular,
-            {color: colors.white},
+            { color: colors.white },
           ]}
           title="Enter Firm Name"
           value={companyName}
@@ -114,16 +117,18 @@ const CreateFirm = (props) => {
         />
         <View style={[styles.formInput, warningBorder]}>
           <Text
-            style={[fonts.regular, fontSize.p1, {color: colors.textColor2}]}>
+            style={[fonts.regular, fontSize.p1, { color: colors.textColor2 }]}
+          >
             Mobile number
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <Text
               style={[
                 styles.formInputCode,
                 fonts.regular,
-                {color: colors.white},
-              ]}>
+                { color: colors.white },
+              ]}
+            >
               {`+${phoneCountryCode} `}
             </Text>
             <TextInput
@@ -144,7 +149,7 @@ const CreateFirm = (props) => {
           textInputStyles={[
             Styles.textInputStyle,
             fonts.regular,
-            {color: colors.white},
+            { color: colors.white },
           ]}
           title="Enter GST Number"
           value={gstIn}
@@ -158,7 +163,7 @@ const CreateFirm = (props) => {
           textInputStyles={[
             Styles.textInputStyle,
             fonts.regular,
-            {color: colors.white},
+            { color: colors.white },
           ]}
           title="Enter Full Name"
           value={firstName}
@@ -170,7 +175,8 @@ const CreateFirm = (props) => {
             justifyContent: 'center',
             alignItems: 'center',
             padding: 15,
-          }}>
+          }}
+        >
           <TouchableOpacity
             style={[
               styles.checkboxView,
@@ -180,7 +186,8 @@ const CreateFirm = (props) => {
             ]}
             onPress={() => {
               setAcceptTerms(!acceptTerms);
-            }}>
+            }}
+          >
             {acceptTerms ? (
               <Ionicons
                 // type="ionicon"
@@ -204,7 +211,8 @@ const CreateFirm = (props) => {
               textDecorationLine: 'none',
             }}
             href="https://www.zonoapp.com/terms-of-use.html"
-            target="_blank">
+            target="_blank"
+          >
             Terms and condition
           </a>
           {/* <TouchableOpacity onPress={() => handleReadMore()}>
@@ -215,9 +223,10 @@ const CreateFirm = (props) => {
         {acceptTerms && firstName.length ? (
           <LinearGradient
             colors={['#50c9ff', '#007ab2']}
-            start={{y: 0.0, x: 0.0}}
-            end={{y: 0.0, x: 1.0}}
-            style={[styles.linearGradient]}>
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 0.0, x: 1.0 }}
+            style={[styles.linearGradient]}
+          >
             {' '}
             <Button
               onPress={() => {
@@ -230,13 +239,15 @@ const CreateFirm = (props) => {
               }}
               uppercase={false}
               // disabled
-              style={[styles.loginButton]}>
+              style={[styles.loginButton]}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
-                  {color: colors.white, letterSpacing: 0},
-                ]}>
+                  { color: colors.white, letterSpacing: 0 },
+                ]}
+              >
                 Submit
               </Text>
             </Button>
@@ -246,13 +257,15 @@ const CreateFirm = (props) => {
             <Button
               uppercase={false}
               disabled
-              style={[styles.loginButton, {backgroundColor: 'grey'}]}>
+              style={[styles.loginButton, { backgroundColor: 'grey' }]}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
-                  {color: colors.white, letterSpacing: 0},
-                ]}>
+                  { color: colors.white, letterSpacing: 0 },
+                ]}
+              >
                 Submit
               </Text>
             </Button>

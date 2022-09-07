@@ -3,13 +3,16 @@ import { AxiosResponse } from 'axios';
 import _ from 'lodash';
 import moment from 'moment-timezone';
 import React from 'react';
-import { mapSummaryStatusToInitialId } from '../helpers/helpers';
+import { mapSummaryStatusToInitialId } from '../helpers';
 import {
   PaymentsTransactionsEntity,
   PaymentsTransactionsPayloadProps,
   PaymentsTransactionsResponse,
 } from '../../../State/Ducks/Payments/interfaces';
-import { AsyncStateStatus, DateFilterOption } from '../types/enums';
+import {
+  PaymentAsyncStateStatus,
+  PaymentsDateFilterOption,
+} from '../types/enums';
 
 const usePaymentPage = (
   date: {
@@ -25,7 +28,7 @@ const usePaymentPage = (
   searchDate: string,
   pageNo: number,
   sellerWorkspaceId: string,
-  pageLimit: number,
+  pageLimit: number
 ) => {
   const getInvoiceRecords = async (
     setRecordRanges: (
@@ -33,22 +36,22 @@ const usePaymentPage = (
         startRecord: number;
         endRecord: number;
         totalRecords: number;
-      }>,
+      }>
     ) => void,
     setPageLimit: (value: React.SetStateAction<number>) => void,
     setFetchInvoiceRecordsLoading: (
       value: React.SetStateAction<{
         loading: boolean;
         error: string;
-      }>,
+      }>
     ) => void,
     selectedStatusId: string,
     setTableData: (
-      value: React.SetStateAction<PaymentsTransactionsEntity[]>,
+      value: React.SetStateAction<PaymentsTransactionsEntity[]>
     ) => void,
     getPaymentInvoiceRecords: (
-      payload: PaymentsTransactionsPayloadProps,
-    ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>,
+      payload: PaymentsTransactionsPayloadProps
+    ) => Promise<AxiosResponse<PaymentsTransactionsResponse>>
   ) => {
     let requestObject: PaymentsTransactionsPayloadProps = {
       endDate: date.endDate,
@@ -64,7 +67,7 @@ const usePaymentPage = (
     const response = await getPaymentInvoiceRecords(requestObject);
 
     if (response) {
-      if (response.status === AsyncStateStatus.SUCCESS) {
+      if (response.status === PaymentAsyncStateStatus.SUCCESS) {
         if (response.data) {
           if (response.data.total < 20) {
             setRecordRanges({
@@ -126,7 +129,7 @@ const usePaymentPage = (
 
   const previosPage = (
     pageNo: number,
-    setPageNo: (value: React.SetStateAction<number>) => void,
+    setPageNo: (value: React.SetStateAction<number>) => void
   ) => {
     if (pageNo > 1) {
       setPageNo(pageNo - 1);
@@ -136,7 +139,7 @@ const usePaymentPage = (
   const nextPage = (
     pageNo: number,
     pageLimit: number,
-    setPageNo: (value: React.SetStateAction<number>) => void,
+    setPageNo: (value: React.SetStateAction<number>) => void
   ) => {
     if (pageNo < pageLimit) {
       setPageNo(pageNo + 1);
@@ -149,54 +152,54 @@ const usePaymentPage = (
     updatePaymentsFilterInfo: (
       startDate: string,
       endDate: string,
-      selecteId: string,
+      selecteId: string
     ) => void,
-    openDateRangePickerModal: boolean,
+    openDateRangePickerModal: boolean
   ) => {
     switch (selectedDateId) {
-      case DateFilterOption.Date_Range:
+      case PaymentsDateFilterOption.Date_Range:
         setOpenDateRangePickerModal(!openDateRangePickerModal);
         break;
-      case DateFilterOption.This_Month:
+      case PaymentsDateFilterOption.This_Month:
         updatePaymentsFilterInfo(
           moment().startOf('month').format('DD/MM/YYYY').toString(),
           moment().endOf('month').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
-      case DateFilterOption.This_Quarter:
+      case PaymentsDateFilterOption.This_Quarter:
         updatePaymentsFilterInfo(
           moment().startOf('quarter').format('DD/MM/YYYY').toString(),
           moment().endOf('quarter').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
-      case DateFilterOption.This_Year:
+      case PaymentsDateFilterOption.This_Year:
         updatePaymentsFilterInfo(
           moment().startOf('year').format('DD/MM/YYYY').toString(),
           moment().endOf('year').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
-      case DateFilterOption.This_Week:
+      case PaymentsDateFilterOption.This_Week:
         updatePaymentsFilterInfo(
           moment().startOf('week').format('DD/MM/YYYY').toString(),
           moment().endOf('week').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
-      case DateFilterOption.Yesterday:
+      case PaymentsDateFilterOption.Yesterday:
         updatePaymentsFilterInfo(
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
-          selectedDateId,
+          selectedDateId
         );
         break;
-      case DateFilterOption.Today:
+      case PaymentsDateFilterOption.Today:
         updatePaymentsFilterInfo(
           moment().format('DD/MM/YYYY'),
           moment().format('DD/MM/YYYY'),
-          selectedDateId,
+          selectedDateId
         );
         break;
       default:
@@ -209,19 +212,19 @@ const usePaymentPage = (
     startDate: string,
     endDate: string,
     linkTo: (path: string) => void,
-    selectedId: string,
+    selectedId: string
   ) => {
     console.log('navigateToFilter', startDate, endDate);
     const dateString = `?startDate=${moment(startDate, 'DDMMYYYY').format(
-      'DDMMYYYY',
+      'DDMMYYYY'
     )}&endDate=${moment(endDate, 'DDMMYYYY').format(
-      'DDMMYYYY',
+      'DDMMYYYY'
     )}&labelId=${selectedId}`;
     const initialId = mapSummaryStatusToInitialId(paymentStatus);
     window.history.pushState(
       {},
       '',
-      `/admin/payments/invoices/${initialId}${dateString}`,
+      `/admin/payments/invoices/${initialId}${dateString}`
     );
   };
   return {

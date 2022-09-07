@@ -6,10 +6,7 @@ import { RecordDetails } from '../../../State/Ducks/Payments/interfaces';
 import { Colors } from '../colors';
 import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
 import { isWeb } from '../../../Common/Utils/config';
-import {
-  getMapOfPaymentsMode,
-  getMapOfPaymentsModeCode,
-} from '../helpers/helpers';
+import { getMapOfPaymentsMode, getMapOfPaymentsModeCode } from '../helpers';
 import { PaymentMode, PaymentModeCode } from '../types/enums';
 import moment from 'moment-timezone';
 import { Strings } from '../constants';
@@ -113,7 +110,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
               className="date-picker-input"
               selected={moment(
                 recordDetails.paymentDate,
-                'YYYY-MM-DD HH:mm:ss',
+                'YYYY-MM-DD HH:mm:ss'
               ).toDate()}
               onChange={(date) => {
                 setRecordDetails({
@@ -217,7 +214,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
                 className="date-picker-input"
                 selected={moment(
                   recordDetails.instrumentDate,
-                  'YYYY-MM-DD',
+                  'YYYY-MM-DD'
                 ).toDate()}
                 onChange={(date) =>
                   setRecordDetails({

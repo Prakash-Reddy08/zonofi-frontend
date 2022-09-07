@@ -6,7 +6,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { getDayBookState } from 'State/Ducks/DayBook/DayBookSlice';
 import CollectionBarChart from './ CollectionBarChart';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import _ from 'lodash';
 import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
 import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
@@ -26,7 +26,7 @@ export const Collection: React.FC<CollectionProps> = ({
       await CollectionByTeamMemberData({
         workspaceId: workSpaceId,
         startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD',
+          'YYYY-MM-DD'
         )}`,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         // startDate: '2022-07-19',
@@ -53,7 +53,7 @@ export const Collection: React.FC<CollectionProps> = ({
           <CollectionBarChart
             data={_.sortBy(
               dayBookData?.todaysCollectionByTeamMember,
-              (o) => o.amount,
+              (o) => o.amount
             )?.slice(0, 8)}
           />
         ) : (

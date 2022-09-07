@@ -11,12 +11,12 @@ import { Entypo } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import DateFilterPickerModal from './DateFilter/DateFilterPickerModal';
-import { DateFilterOption } from '../types/enums';
+import { PaymentsDateFilterOption } from '../types/enums';
 import { Colors } from '../colors';
 import { Button, Text } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
-import { MoreOptionArray1 } from '../helpers/helpers';
+import { PaymentsMoreOptionArray1 } from '../helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import FileDownload from '../../../Common/Components/Icons/FileDownload';
 
@@ -115,7 +115,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
             onPress={() => {
               setPageNo(1);
               setSearchText(text?.length > 2 ? text : '');
-            }}>
+            }}
+          >
             <Text style={[fontSize.semiBold, styles.searchBarGo]}>GO</Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -125,7 +126,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
               setText('');
               setSearchText('');
               setIsSearchOpen(false);
-            }}>
+            }}
+          >
             <Text style={[fontSize.semiBold, styles.searchBarCancelText]}>
               CANCEL
             </Text>{' '}
@@ -149,8 +151,9 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
           height: '100%',
           width: '100%',
           marginRight:
-            selectedId === DateFilterOption.Date_Range ? '3%' : '-1%',
-        }}>
+            selectedId === PaymentsDateFilterOption.Date_Range ? '3%' : '-1%',
+        }}
+      >
         {isSearchOpen && renderSearchBar()}
         {!isSearchOpen && (
           <>
@@ -158,7 +161,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
               style={styles.searchIconTouchable}
               onPress={() => {
                 setIsSearchOpen(true);
-              }}>
+              }}
+            >
               <View style={styles.searchIconView}>
                 <img src={searchIcon} />
               </View>
@@ -175,15 +179,16 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                   style={{
                     height: '56%',
                     width:
-                      selectedId === DateFilterOption.Date_Range
+                      selectedId === PaymentsDateFilterOption.Date_Range
                         ? '38%'
                         : '25%',
                     marginRight: '1%',
-                  }}>
-                  {selectedId === DateFilterOption.Date_Range ? (
+                  }}
+                >
+                  {selectedId === PaymentsDateFilterOption.Date_Range ? (
                     <DateRangePicker
                       placeholder={dateRange}
-                      selectedId={DateFilterOption.Date_Range}
+                      selectedId={PaymentsDateFilterOption.Date_Range}
                     />
                   ) : (
                     <DateRangePicker
@@ -192,7 +197,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                     />
                   )}
                 </View>
-              }>
+              }
+            >
               <DateFilterPickerModal
                 getDateSelectedId={(dateSelectedId) => {
                   getDateSelectedId(dateSelectedId);
@@ -244,7 +250,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                   {STRINGS.MORE_OPTIONS}
                 </Text>
 
-                {MoreOptionArray1.map((value) => {
+                {PaymentsMoreOptionArray1.map((value) => {
                   return (
                     <TouchableOpacity
                       style={styles.moreOptionTouchable}
@@ -269,7 +275,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
         )}
         <TouchableOpacity
           style={styles.downloadIconTouchable}
-          onPress={() => downloadPaymentCSVFile()}>
+          onPress={() => downloadPaymentCSVFile()}
+        >
           <View style={styles.searchIconView}>
             <FileDownload color={'#9295A5'} height="23" width="23" />
           </View>

@@ -4,7 +4,7 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import calendar from '../../../Assets/calendar.svg';
 import createIcon from '../../../Assets/createIcon.svg';
 import { Colors } from '../colors';
-import { DateFilterOption } from '../types/enum';
+import { InvoicesDateFilterOption } from '../types/enum';
 
 interface DateRangePickerPlaceholder {
   placeholder: string;
@@ -30,22 +30,29 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         borderWidth: 1,
         borderRadius: 6,
         paddingHorizontal: 9,
-      }}>
-      {selectedId === DateFilterOption.Date_Range && <img src={calendar} />}
+      }}
+    >
+      {selectedId === InvoicesDateFilterOption.Date_Range && (
+        <img src={calendar} />
+      )}
       <Text
         style={{
           color:
-            selectedId === DateFilterOption.Date_Range
+            selectedId === InvoicesDateFilterOption.Date_Range
               ? Colors.zonoDarkGrey
               : Colors.zonoWhite,
           fontFamily: 'Fira Sans',
           fontSize:
-            selectedId === DateFilterOption.Date_Range ? RFPercentage(1) : 15,
-          marginRight: selectedId === DateFilterOption.Date_Range ? '15%' : 0,
-        }}>
+            selectedId === InvoicesDateFilterOption.Date_Range
+              ? RFPercentage(1)
+              : 15,
+          marginRight:
+            selectedId === InvoicesDateFilterOption.Date_Range ? '15%' : 0,
+        }}
+      >
         {placeholder}
       </Text>
-      {selectedId === DateFilterOption.Date_Range ? (
+      {selectedId === InvoicesDateFilterOption.Date_Range ? (
         <img src={createIcon} />
       ) : (
         <img src={calendar} />

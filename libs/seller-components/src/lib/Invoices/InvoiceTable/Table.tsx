@@ -11,13 +11,13 @@ import {
 } from 'react-native';
 import TableCellModified from './TableCell';
 import sortbyIcon from '../../../Assets/sortbyIcon.svg';
-import {ColumnTypes, SortDirection} from '../types/enum';
+import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
 import LargeGreyInvoiceDoc from '../../../Assets/large_grey_invoices_doc_icon.svg';
-import {InvoicesEntity} from 'State/Ducks/Invoices/interfaces';
+import { InvoicesEntity } from 'State/Ducks/Invoices/interfaces';
 import Popup from 'reactjs-popup';
-import {MoreOptionArray2} from '../helpers';
-import {STRINGS} from '../strings';
-import {Table} from 'react-bootstrap';
+import { MoreOptionArray2 } from '../helpers';
+import { STRINGS } from '../strings';
+import { Table } from 'react-bootstrap';
 import ShareModal from '../ShareModal';
 import fileUpload from '../../../Assets/fileUpload.svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -128,12 +128,12 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
 
   const MemomizedColumns = useMemo(() => Columns(handleCheckBoxSelection), []);
 
-  const {getTableProps, headerGroups, rows, prepareRow} = useTable(
+  const { getTableProps, headerGroups, rows, prepareRow } = useTable(
     {
       columns: MemomizedColumns,
       data: invoiceTableD,
     },
-    useSortBy,
+    useSortBy
   );
 
   const closeSearchView = () => {
@@ -147,18 +147,18 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     return flip ? (
       <img
         src={sortbyIcon}
-        style={{transform: 'rotate(180deg)', marginLeft: '5px'}}
+        style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
       />
     ) : (
-      <img src={sortbyIcon} style={{marginLeft: '5px'}} />
+      <img src={sortbyIcon} style={{ marginLeft: '5px' }} />
     );
   };
 
   const getSortDirectionValue = (flip: boolean) => {
     if (flip) {
-      return SortDirection.ascending;
+      return InvoiceSortDirection.ascending;
     } else {
-      return SortDirection.descending;
+      return InvoiceSortDirection.descending;
     }
   };
 
@@ -222,7 +222,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const navigateDetailPage = (id: any, inviteId: string) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     //@ts-ignore
     navigation.navigate('invoices', {
@@ -244,7 +244,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
               onPress={() => {
                 getAllIds(!selected);
                 setSelected(!selected);
-              }}>
+              }}
+            >
               <View style={styles.flextTenStart}>
                 {selectAllCheckBoxState ? (
                   <img src={checkboxGreen} />
@@ -259,9 +260,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                 setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
                 getSortingDirection(
                   getSortDirectionValue(sortCreatedDateTableHeader),
-                  column.id,
+                  column.id
                 );
-              }}>
+              }}
+            >
               {column.render('Header')}
               {getSvgComponent(sortCreatedDateTableHeader)}
             </TouchableOpacity>
@@ -270,14 +272,15 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       case 'dueDate':
         return (
           <TouchableOpacity
-            style={{flexDirection: 'row', display: 'flex'}}
+            style={{ flexDirection: 'row', display: 'flex' }}
             onPress={() => {
               setSortInvoiceDateTableHeader(!sortInvoiceDateTableHeader);
               getSortingDirection(
                 getSortDirectionValue(sortInvoiceDateTableHeader),
-                column.id,
+                column.id
               );
-            }}>
+            }}
+          >
             {column.render('Header')}
             {getSvgComponent(sortInvoiceDateTableHeader)}
           </TouchableOpacity>
@@ -285,21 +288,22 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       case 'invoiceAmount':
         return (
           <TouchableOpacity
-            style={{flexDirection: 'row', display: 'flex'}}
+            style={{ flexDirection: 'row', display: 'flex' }}
             onPress={() => {
               setSortInvoiceAmountTableHeader(!sortInvoiceAmountTableHeader);
               getSortingDirection(
                 getSortDirectionValue(sortInvoiceAmountTableHeader),
-                column.id,
+                column.id
               );
-            }}>
+            }}
+          >
             {column.render('Header')}
             {getSvgComponent(sortInvoiceAmountTableHeader)}
           </TouchableOpacity>
         );
       default:
         return (
-          <Text style={{flexDirection: 'row', display: 'flex'}}>
+          <Text style={{ flexDirection: 'row', display: 'flex' }}>
             {column.render('Header')}
           </Text>
         );
@@ -331,7 +335,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             <Text style={styles.errorText}>{loadingStatus.error}</Text>
             <TouchableOpacity
               style={styles.uploadButton}
-              onPress={uploadInvoice}>
+              onPress={uploadInvoice}
+            >
               <View style={styles.fileUpload}>
                 <img src={fileUpload} />
               </View>
@@ -348,7 +353,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
               overflowX: 'hidden',
               display: 'block',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             {rows.map((row, i) => {
               prepareRow(row);
               return (
@@ -358,7 +364,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                     if (row.original['id']) {
                       navigateDetailPage(
                         row.original['id'],
-                        row.original['inviteId'],
+                        row.original['inviteId']
                       );
                     }
                   }}
@@ -386,8 +392,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                         : '',
                     cursor: 'pointer',
                     marginLeft: '1%',
-                  }}>
-                  {row.cells.map(cell => {
+                  }}
+                >
+                  {row.cells.map((cell) => {
                     return isSearchView ? (
                       <TableCellModified
                         cell={cell}
@@ -396,9 +403,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                         index={i}
                         onSearchPress={(inputText, type) => {
                           onSearchPress(inputText, type);
-                          if (type === ColumnTypes.InvoiceNumber) {
+                          if (type === InvoiceColumnTypes.InvoiceNumber) {
                             setFilterInputDoc(inputText);
-                          } else if (type === ColumnTypes.CustomerName) {
+                          } else if (type === InvoiceColumnTypes.CustomerName) {
                             setFilterInputCustomerNameValue(inputText);
                           }
                         }}
@@ -407,10 +414,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                         setSearchDate={setSearchDate}
                         filterInputCustomerName={filterInputCustomerNameValue}
                         filterInputDoc={filterInputDoc}
-                        getFilterInputCustomerValue={inputText =>
+                        getFilterInputCustomerValue={(inputText) =>
                           setFilterInputCustomerNameValue(inputText)
                         }
-                        getFilterInputDocValue={inputText =>
+                        getFilterInputDocValue={(inputText) =>
                           setFilterInputDoc(inputText)
                         }
                         moreOptionsEventHandler={moreOptionsEventHandler}
@@ -427,7 +434,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                           display: 'flex',
                           justifyContent: 'center',
                           flex: 1,
-                        }}>
+                        }}
+                      >
                         <View
                           style={{
                             flex: 1,
@@ -435,8 +443,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                             padding: 12,
                             justifyContent: 'center',
                             alignItems: 'center',
-                          }}>
-                          {MoreOptionArray2.map(value => {
+                          }}
+                        >
+                          {MoreOptionArray2.map((value) => {
                             return (
                               <Popup
                                 position={'bottom right'}
@@ -449,13 +458,15 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                     onPress={() =>
                                       moreOptionsEventHandler(
                                         value.text,
-                                        row.original,
+                                        row.original
                                       )
-                                    }>
+                                    }
+                                  >
                                     {value.icon}
                                   </TouchableOpacity>
                                 }
-                                on={'hover'}>
+                                on={'hover'}
+                              >
                                 <View
                                   style={{
                                     flexDirection: 'row',
@@ -468,14 +479,16 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                                     padding: 15,
                                     borderRadius: 5,
                                     justifyContent: 'flex-start',
-                                  }}>
+                                  }}
+                                >
                                   {value.icon}
                                   <Text
                                     style={{
                                       fontFamily: 'Fira Sans',
                                       fontSize: 14,
                                       color: Colors.zonoWhite,
-                                    }}>
+                                    }}
+                                  >
                                     {value.text}
                                   </Text>
                                 </View>
@@ -503,7 +516,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                           justifyContent:
                             (cell.column as any)?.alignment ?? 'center',
                           flex: 1,
-                        }}>
+                        }}
+                      >
                         {cell.render('Cell')}
                       </td>
                     );
@@ -527,7 +541,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           flexDirection: 'column',
           width: '100%',
           height: '100%',
-        }}>
+        }}
+      >
         <thead
           style={{
             borderTopColor: Colors.zonoMidnightGrety,
@@ -539,8 +554,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             height: '3.5rem',
             width: '98%',
             marginLeft: '1%',
-          }}>
-          {headerGroups.map(headerGroup => (
+          }}
+        >
+          {headerGroups.map((headerGroup) => (
             <tr
               {...headerGroup.getHeaderGroupProps()}
               style={{
@@ -549,8 +565,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                 width: '100%',
                 display: 'flex',
                 height: '100%',
-              }}>
-              {headerGroup.headers.map(column =>
+              }}
+            >
+              {headerGroup.headers.map((column) =>
                 column.id === 'search' ? (
                   <th
                     {...column.getHeaderProps()}
@@ -560,10 +577,11 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       display: 'flex',
                       justifyContent: 'center',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     <SearchIcon
                       onClick={() => setIsSearchView(true)}
-                      style={{cursor: 'pointer'}}
+                      style={{ cursor: 'pointer' }}
                     />
                   </th>
                 ) : (
@@ -577,10 +595,11 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
                       display: 'flex',
                       justifyContent: (column as any)?.alignment ?? 'center',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     {getTableHeaders(column.id, column)}
                   </th>
-                ),
+                )
               )}
             </tr>
           ))}

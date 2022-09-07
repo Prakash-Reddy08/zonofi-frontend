@@ -1,31 +1,31 @@
 import moment from 'moment-timezone';
 import { Colors } from '../colors';
 import {
-  DateFilterOption,
+  InvoicesDateFilterOption,
   PaymentInvoicesStatusParamCode,
-  PaymentSummaryStatus,
+  InvoicePaymentSummaryStatus,
 } from '../types/enum';
 
 export const getPaymentSummaryCardType = (type: string) => {
   switch (type) {
-    case PaymentSummaryStatus.All_Payments:
+    case InvoicePaymentSummaryStatus.All_Payments:
       return {
-        text: PaymentSummaryStatus.All_Payments,
+        text: InvoicePaymentSummaryStatus.All_Payments,
         color: Colors.zonoWhite,
       };
-    case PaymentSummaryStatus.OverDue:
+    case InvoicePaymentSummaryStatus.OverDue:
       return {
-        text: PaymentSummaryStatus.OverDue,
+        text: InvoicePaymentSummaryStatus.OverDue,
         color: Colors.zonoBrightRed,
       };
-    case PaymentSummaryStatus.Paid:
+    case InvoicePaymentSummaryStatus.Paid:
       return {
-        text: PaymentSummaryStatus.Paid,
+        text: InvoicePaymentSummaryStatus.Paid,
         color: Colors.zonoChristmasGreen,
       };
-    case PaymentSummaryStatus.UnPaid:
+    case InvoicePaymentSummaryStatus.UnPaid:
       return {
-        text: PaymentSummaryStatus.UnPaid,
+        text: InvoicePaymentSummaryStatus.UnPaid,
         color: Colors.zonoMellowYellow,
       };
     default:
@@ -35,35 +35,35 @@ export const getPaymentSummaryCardType = (type: string) => {
 
 export const DateSelectionOptions = {
   Today: {
-    label: DateFilterOption.Today,
+    label: InvoicesDateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
       endDate: moment().format('DD/MM/YYYY'),
     },
   },
   Yesterday: {
-    label: DateFilterOption.Yesterday,
+    label: InvoicesDateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
       endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
     },
   },
   Month: {
-    label: DateFilterOption.This_Month,
+    label: InvoicesDateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
     },
   },
   Quarter: {
-    label: DateFilterOption.This_Quarter,
+    label: InvoicesDateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
     },
   },
   Year: {
-    label: DateFilterOption.This_Year,
+    label: InvoicesDateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
@@ -73,49 +73,49 @@ export const DateSelectionOptions = {
 
 export const DateSelectionOptionsArray = [
   {
-    label: DateFilterOption.Today,
+    label: InvoicesDateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
       endDate: moment().format('DD/MM/YYYY'),
     },
   },
   {
-    label: DateFilterOption.Yesterday,
+    label: InvoicesDateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
       endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
     },
   },
   {
-    label: DateFilterOption.This_Week,
+    label: InvoicesDateFilterOption.This_Week,
     dateTime: {
       startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('week').format('DD/MM/YYYY').toString(),
     },
   },
   {
-    label: DateFilterOption.This_Month,
+    label: InvoicesDateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
     },
   },
   {
-    label: DateFilterOption.This_Quarter,
+    label: InvoicesDateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
     },
   },
   {
-    label: DateFilterOption.This_Year,
+    label: InvoicesDateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
     },
   },
   {
-    label: DateFilterOption.Date_Range,
+    label: InvoicesDateFilterOption.Date_Range,
     dateTime: {
       startDate: null,
       endDate: null,
@@ -125,17 +125,17 @@ export const DateSelectionOptionsArray = [
 
 export const getFitlerSelectionOptionQueryParamCode = (
   summaryStatus: string,
-  statusToQueryCode?: boolean,
+  statusToQueryCode?: boolean
 ) => {
   if (statusToQueryCode) {
     switch (summaryStatus) {
-      case PaymentSummaryStatus.All_Payments:
+      case InvoicePaymentSummaryStatus.All_Payments:
         return '';
-      case PaymentSummaryStatus.OverDue:
+      case InvoicePaymentSummaryStatus.OverDue:
         return 'OD';
-      case PaymentSummaryStatus.Paid:
+      case InvoicePaymentSummaryStatus.Paid:
         return 'PD';
-      case PaymentSummaryStatus.UnPaid:
+      case InvoicePaymentSummaryStatus.UnPaid:
         return 'UD';
       default:
         return '';
@@ -143,19 +143,19 @@ export const getFitlerSelectionOptionQueryParamCode = (
   } else {
     switch (summaryStatus) {
       case PaymentInvoicesStatusParamCode.All_Payments:
-        return PaymentSummaryStatus.Default;
+        return InvoicePaymentSummaryStatus.Default;
       case PaymentInvoicesStatusParamCode.Pending:
-        return PaymentSummaryStatus.UnPaid;
+        return InvoicePaymentSummaryStatus.UnPaid;
       case PaymentInvoicesStatusParamCode.PartiallyPaid:
-        return PaymentSummaryStatus.PartiallyPaid;
+        return InvoicePaymentSummaryStatus.PartiallyPaid;
       case PaymentInvoicesStatusParamCode.Paid:
-        return PaymentSummaryStatus.Paid;
+        return InvoicePaymentSummaryStatus.Paid;
       case PaymentInvoicesStatusParamCode.OverDue:
-        return PaymentSummaryStatus.OverDue;
+        return InvoicePaymentSummaryStatus.OverDue;
       case PaymentInvoicesStatusParamCode.Cancelled:
-        return PaymentSummaryStatus.Cancelled;
+        return InvoicePaymentSummaryStatus.Cancelled;
       default:
-        return PaymentSummaryStatus.Default;
+        return InvoicePaymentSummaryStatus.Default;
     }
   }
 };
@@ -168,31 +168,31 @@ export const splitStrToKeyValuePair = (searchString: string) => {
 export const mapInitialIdToSummaryStatus = (initialSelectedId) => {
   switch (initialSelectedId) {
     case 'all':
-      return PaymentSummaryStatus.All_Payments;
+      return InvoicePaymentSummaryStatus.All_Payments;
     case 'paid':
-      return PaymentSummaryStatus.Paid;
+      return InvoicePaymentSummaryStatus.Paid;
     case 'unPaid':
-      return PaymentSummaryStatus.UnPaid;
+      return InvoicePaymentSummaryStatus.UnPaid;
     case 'overDue':
-      return PaymentSummaryStatus.OverDue;
+      return InvoicePaymentSummaryStatus.OverDue;
     default:
       break;
-    // return PaymentSummaryStatus.All_Payments;
+    // return InvoicePaymentSummaryStatus.All_Payments;
   }
 };
 
 export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
   switch (summaryStatus) {
-    case PaymentSummaryStatus.All_Payments:
+    case InvoicePaymentSummaryStatus.All_Payments:
       return 'all';
-    case PaymentSummaryStatus.Paid:
+    case InvoicePaymentSummaryStatus.Paid:
       return 'paid';
-    case PaymentSummaryStatus.UnPaid:
+    case InvoicePaymentSummaryStatus.UnPaid:
       return 'unPaid';
-    case PaymentSummaryStatus.OverDue:
+    case InvoicePaymentSummaryStatus.OverDue:
       return 'overDue';
     default:
       break;
-    // return PaymentSummaryStatus.All_Payments;
+    // return InvoicePaymentSummaryStatus.All_Payments;
   }
 };

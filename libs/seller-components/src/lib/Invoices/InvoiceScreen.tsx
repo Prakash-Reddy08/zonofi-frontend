@@ -1,15 +1,15 @@
-import React, {useEffect, useRef, useState} from 'react';
-import {Text, Modal, TouchableOpacity, View, Platform} from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {Colors} from './colors';
-import DateRangePickerModal from './DateRangePickerModal/DateRangePickerModal';
-import InvoiceHeader from './InvoiceHeader/InvoiceHeader';
+import { Colors } from './colors';
+import DateRangePickerModal from './DateRangePickerModal';
+import InvoiceHeader from './InvoiceHeader';
 import TabledInvoice from './InvoiceTable/Table';
-import SummaryCardGroup from './SummaryCardGroup/SummaryCardGroup';
+import SummaryCardGroup from './SummaryCardGroup';
 import {
-  AsyncStateStatus,
-  PaymentSummaryStatus,
-  SummaryCardGroupType,
+  InvoiceAsyncStateStatus,
+  InvoicePaymentSummaryStatus,
+  InvoiceSummaryCardGroupType,
 } from './types/enum';
 import {
   AggregationResultPayloadProps,
@@ -18,10 +18,10 @@ import {
   PaymentInvoices,
   PaymentInvoicesPayloadProps,
 } from 'State/Ducks/Invoices/interfaces';
-import {AxiosResponse} from 'axios';
-import {mapInitialIdToSummaryStatus} from './helpers/helpers';
+import { AxiosResponse } from 'axios';
+import { mapInitialIdToSummaryStatus } from './helpers/helpers';
 import moment from 'moment-timezone';
-import {useLinkTo, useRoute, useNavigation} from '@react-navigation/native';
+import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import InvoiceDateCalendarModal from './InvoiceDateCalendarModal';
 import leftArrowCircleIcon from '../../Assets/leftArrowCircleIcon.svg';
@@ -30,17 +30,17 @@ import leftArrowCircleIconActive from '../../Assets/leftArrowCircleIconActive.sv
 import rightArrowCircleIconActive from '../../Assets/rightArrowCircleIconActive.svg';
 import useInvoicePage from './custom-hooks/getInvoiceScreen';
 import UploadInvoicesFloatingNav from './UploadInvoicesFloatingNav';
-import {DocumentPicker} from '../../Common/Utils';
-import {BlurView} from 'expo-blur';
+import { DocumentPicker } from '../../Common/Utils';
+import { BlurView } from 'expo-blur';
 import TabledUploadHistory from '../../Common/UploadHistoryTable/Table';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {UploadInvoiceKeyMapper} from './types/constants';
+import { UploadInvoiceKeyMapper } from './types/constants';
 import DocumentDownloaderWeb from '../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
-import {ColumnTypes} from './types/enum';
-import {AlertMessage} from 'Common/Components/AlertMessage';
+import { InvoiceColumnTypes } from './types/enum';
+import { AlertMessage } from 'Common/Components/AlertMessage';
 import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
-import {FilterInputs} from 'Common/Components/InvoiceFilter/InvoiceFilter';
-import {AppliedFiltersView} from 'Common/Components/InvoiceFilter/AppliedFiltersView';
+import { FilterInputs } from 'Common/Components/InvoiceFilter/InvoiceFilter';
+import { AppliedFiltersView } from 'Common/Components/InvoiceFilter/AppliedFiltersView';
 import _isUndefined from 'lodash/isUndefined';
 import {
   getUserPreferencesState,
@@ -56,13 +56,13 @@ interface SelectState {
 }
 interface InvoiceScreenProps {
   getPaymentInvoiceRecords: (
-    payload: PaymentInvoicesPayloadProps,
+    payload: PaymentInvoicesPayloadProps
   ) => Promise<AxiosResponse<PaymentInvoices>>;
   workspaceId: string;
   invoiceDetails: InvoicesEntity[];
   userName: string;
   getPaymentAggregationResults: (
-    payload: AggregationResultPayloadProps,
+    payload: AggregationResultPayloadProps
   ) => Promise<AxiosResponse<AggregationResultResponse>>;
   getUploadInvoiceHistory: any;
   uploadInvoices: any;
@@ -92,7 +92,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
 
   const [tableData, setTableData] = useState<InvoicesEntity[]>([]);
   const [summaryCardGroupData, setSummaryCardGroupData] =
-    useState<SummaryCardGroupType>();
+    useState<InvoiceSummaryCardGroupType>();
   const [selectedStatusId, setSelectedStatusId] = useState('');
   const [paymentAggregationGroupLoading, setPaymentAggregationGroupLoading] =
     useState({
@@ -149,7 +149,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
-      }),
+      })
     );
   };
 
@@ -198,26 +198,23 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     });
   }, []);
 
-  const {
-    getInvoiceRecords,
-    getSelectedDate,
-    navigateToFilterPathName,
-  } = useInvoicePage(
-    date,
-    route,
-    sortValue,
-    searchDocText,
-    searchCustomerText,
-    searchDate,
-    pageNo,
-    workspaceId,
-    pageLimit,
-    customerCode,
-    customerIds,
-    customerGroupId,
-    pendingAmount,
-    pendingAmountOperation,
-  );
+  const { getInvoiceRecords, getSelectedDate, navigateToFilterPathName } =
+    useInvoicePage(
+      date,
+      route,
+      sortValue,
+      searchDocText,
+      searchCustomerText,
+      searchDate,
+      pageNo,
+      workspaceId,
+      pageLimit,
+      customerCode,
+      customerIds,
+      customerGroupId,
+      pendingAmount,
+      pendingAmountOperation
+    );
 
   useEffect(() => {
     tBodyRef.current?.scrollTo(0, 0);
@@ -227,7 +224,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         setFetchInvoiceRecordsLoading,
         selectedStatusId,
         setTableData,
-        getPaymentInvoiceRecords,
+        getPaymentInvoiceRecords
       );
     }
   }, [
@@ -261,32 +258,32 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const getPaymentAggregationResultsFromServer = async () => {
     const response = await getPaymentAggregationResults({
       endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
       workspaceId: workspaceId,
     });
     if (response) {
-      if (response.status === AsyncStateStatus.SUCCESS) {
+      if (response.status === InvoiceAsyncStateStatus.SUCCESS) {
         if (response.data) {
           setSummaryCardGroupData({
             summaryCard: [
               {
-                id: PaymentSummaryStatus.All_Payments,
+                id: InvoicePaymentSummaryStatus.All_Payments,
                 amount: response.data.total?.toString(),
               },
               {
-                id: PaymentSummaryStatus.Paid,
+                id: InvoicePaymentSummaryStatus.Paid,
                 amount: response.data.paid.toString(),
               },
               {
-                id: PaymentSummaryStatus.UnPaid,
+                id: InvoicePaymentSummaryStatus.UnPaid,
                 amount: response.data.unpaid.toString(),
               },
               {
-                id: PaymentSummaryStatus.OverDue,
+                id: InvoicePaymentSummaryStatus.OverDue,
                 amount: response.data.overdue.toString(),
               },
             ],
@@ -334,7 +331,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           date.startDate,
           date.endDate,
           linkTo,
-          date.type,
+          date.type
         );
       }
     }, 100);
@@ -358,7 +355,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         data?.map((item) => ({
           value: item?.id,
           selected: selected,
-        })),
+        }))
       );
     }
   };
@@ -383,9 +380,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       };
       if (!_isUndefined(updatedRow)) {
         updatedRow.isSelected = x?.selected;
-        newTableData[
-          newTableData.findIndex((y) => y.id === x.value)
-        ] = updatedRow;
+        newTableData[newTableData.findIndex((y) => y.id === x.value)] =
+          updatedRow;
       }
     });
 
@@ -401,7 +397,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
                 return false;
               }
             })
-            .every((x) => x),
+            .every((x) => x)
     );
     setData(newTableData);
   }, [selectState]);
@@ -411,13 +407,13 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     const notAllowedStatuses = ['PRPD', 'PAID'];
     if (fileUploadResult.type !== 'fail') {
       if (
-        fileUploadResult.output.some((file: {data: any[]}) =>
-          file.data.some(d => notAllowedStatuses.includes(d.invoiceStatus)),
+        fileUploadResult.output.some((file: { data: any[] }) =>
+          file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
         )
       ) {
         AlertMessage(
           'Invoice Upload Issue',
-          'Please upload invoices which are not paid yet',
+          'Please upload invoices which are not paid yet'
         );
       } else {
         await uploadInvoices(
@@ -425,7 +421,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             files: fileUploadResult.output,
             onSuccess: onSuccess,
           },
-          'Invoice',
+          'Invoice'
         );
       }
     } else {
@@ -460,7 +456,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setFetchInvoiceRecordsLoading,
           selectedStatusId,
           setTableData,
-          getPaymentInvoiceRecords,
+          getPaymentInvoiceRecords
         );
         getPaymentAggregationResultsFromServer();
       }
@@ -475,7 +471,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         visible={showUploadInvoicesModal}
         onRequestClose={() => {
           setShowUploadInvoicesModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modalUploadHistory}>
             <TabledUploadHistory
@@ -499,10 +496,10 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     const customerCode = !_.isEmpty(filters.customerCode)
       ? [filters.customerCode]
       : [];
-    const customerIds = filters.customers.map(x => {
+    const customerIds = filters.customers.map((x) => {
       return x.id;
     });
-    const customerGroupId = filters.routes.map(x => {
+    const customerGroupId = filters.routes.map((x) => {
       return x.id;
     });
     const pendingAmount =
@@ -553,9 +550,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         return rv;
       }, {});
 
-      Object.keys(groupByData).map(d => {
+      Object.keys(groupByData).map((d) => {
         let j = groupByData[d]?.length ?? 0;
-        groupByData[d].map(gd => {
+        groupByData[d].map((gd) => {
           gd.batch = 'Batch ' + j--;
           gd.no = ++i;
           finalData.push(gd);
@@ -576,9 +573,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     setLatestInvoice(latestItem && latestItem.length > 0 ? data[0] : null);
   };
 
-  const downloadBatchLogCsv = async batchId => {
-    const response = await getBatchLogs({batchId: batchId});
-    let logs = Object.keys(response).map(r => response[r]);
+  const downloadBatchLogCsv = async (batchId) => {
+    const response = await getBatchLogs({ batchId: batchId });
+    let logs = Object.keys(response).map((r) => response[r]);
     const csvData = await convertToCsv([].concat(...logs));
     DocumentDownloaderWeb.downloadText(csvData, `${batchId}.csv`);
   };
@@ -586,14 +583,14 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const convertToCsv = async (json: any) => {
     const heading = Object.keys(json[0]).join(',');
     const body = json
-      .map(j =>
+      .map((j) =>
         Object.values(j)
-          .map(d =>
+          .map((d) =>
             typeof d === 'string'
               ? `"${d.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}"`
-              : d,
+              : d
           )
-          .join(','),
+          .join(',')
       )
       .join('\n');
     return `${heading}\n${body}`;
@@ -614,10 +611,10 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const navigateToInvoiceHelpSection = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     //@ts-ignore
-    navigation.navigate('payments', {screen: 'invoiceHelp'});
+    navigation.navigate('payments', { screen: 'invoiceHelp' });
   };
 
   const sendSMS = async () => {
@@ -650,7 +647,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
         selectState.map((x) => ({
           value: x.value,
           selected: false,
-        })),
+        }))
       );
       const prevData = [...data];
       prevData?.map((x) => {
@@ -685,24 +682,25 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   return (
     <LinearGradient
       colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
-      start={{y: 0.0, x: 0.0}}
-      end={{y: 1.0, x: 0.0}}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
       style={{
         width: '100%',
         overflow: 'hidden',
         height: '100%',
-      }}>
+      }}
+    >
       <View style={styles.invoiceHeader}>
         <ZonoMoneyHeader />
         <InvoiceHeader
-          getDateSelectedId={dateSelectedId => {
+          getDateSelectedId={(dateSelectedId) => {
             setPageNo(1);
             getSelectedDate(
               dateSelectedId,
               setOpenDateRangePickerModal,
               updateInvoiceFilterInfo,
               openDateRangePickerModal,
-              currentFY,
+              currentFY
             );
           }}
           dateRange={getDateRangeString()}
@@ -718,7 +716,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       </View>
       <View style={styles.summaryCard}>
         <SummaryCardGroup
-          getSelectedStatusId={selectedStatusId => {
+          getSelectedStatusId={(selectedStatusId) => {
             setSelectedStatusId(selectedStatusId);
           }}
           selectedStatusId={selectedStatusId}
@@ -731,7 +729,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             flexDirection: 'row',
             alignItems: 'flex-end',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <Text
             style={{
               fontFamily: 'Fira Sans',
@@ -739,7 +738,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
               color: Colors.zonoWhite,
               marginRight: 10,
               marginBottom: 2,
-            }}>
+            }}
+          >
             {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
             {recordRanges.totalRecords}
           </Text>
@@ -747,7 +747,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           <TouchableOpacity onPress={previosPage}>
             <img
               src={pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon}
-              style={{marginRight: '0.3rem', width: '90%'}}
+              style={{ marginRight: '0.3rem', width: '90%' }}
             />
           </TouchableOpacity>
           <TouchableOpacity onPress={nextPage}>
@@ -757,7 +757,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
                   ? rightArrowCircleIconActive
                   : rightArrowCircleIcon
               }
-              style={{marginRight: '0.3rem', width: '90%'}}
+              style={{ marginRight: '0.3rem', width: '90%' }}
             />
           </TouchableOpacity>
           {/* <InvoiceFilter
@@ -787,7 +787,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           {
             height: appliedFilterState(appliedFilters) ? '72.173%' : '79.173%',
           },
-        ]}>
+        ]}
+      >
         <TabledInvoice
           tBodyRef={tBodyRef}
           loadingStatus={fetchInvoiceRecordsLoading}
@@ -795,17 +796,17 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           refreshSearchText={refreshSearchText}
           openCalendarSearch={() => setOpenCalendarSearch(!openCalendarSearch)}
           getSortingDirection={(sortingDirection, columnId) =>
-            setSortValue({sortDirection: sortingDirection, sortBy: columnId})
+            setSortValue({ sortDirection: sortingDirection, sortBy: columnId })
           }
           searchDate={searchDate}
           setSearchDate={setSearchDate}
           onSearchPress={(inputText, type) => {
-            if (type === ColumnTypes.InvoiceNumber) {
+            if (type === InvoiceColumnTypes.InvoiceNumber) {
               setSearchDocText({
                 text: inputText,
                 type: type,
               });
-            } else if (type === ColumnTypes.CustomerName) {
+            } else if (type === InvoiceColumnTypes.CustomerName) {
               setSearchCustomerText({
                 text: inputText,
                 type: type,
@@ -840,7 +841,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       )}
       {openCalendarSearch && (
         <InvoiceDateCalendarModal
-          getSelectedDate={date => {
+          getSelectedDate={(date) => {
             setSearchDate(date);
           }}
           setOpenCalendarSearch={setOpenCalendarSearch}

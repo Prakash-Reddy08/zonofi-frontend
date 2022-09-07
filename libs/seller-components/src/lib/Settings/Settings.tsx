@@ -3,10 +3,10 @@ import { BackHandler } from 'react-native';
 import LoadingOverlay from '../../Common/Components/LoadingOverlay';
 import Header from './header';
 import Sidebar from './sidebar';
-import FirmDetails from './FirmDetails';
-import UserProfile from './UserProfile';
-import GSTProfile from './GSTProfile';
-import CustomSettings from './CustomSettings';
+import FirmDetails from './FirmDetails/Container';
+import UserProfile from './UserProfile/Container';
+import GSTProfile from './GSTProfile/Container';
+import CustomSettings from './CustomSettings/Container';
 import {
   FIRMDETAILS,
   USERPROFILE,

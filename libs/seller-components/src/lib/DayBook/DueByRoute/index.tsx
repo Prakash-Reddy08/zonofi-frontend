@@ -6,7 +6,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Treemap } from 'recharts';
 import { getDayBookState } from 'State/Ducks/DayBook/Operations';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 
 const COLORS = [
   '#46917C',
@@ -61,7 +61,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
         dayBookState.dueByRoutes.reduce((filteredResponse, item) => {
           const contribution = calculatePercentage(
             item?.dueAmount,
-            totalAmount,
+            totalAmount
           );
           if (contribution > 5) {
             filteredResponse.push({
@@ -76,7 +76,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             });
           }
           return filteredResponse;
-        }, []) ?? [],
+        }, []) ?? []
       );
     }
   }, [dayBookState]);
@@ -139,7 +139,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
           y={height > 100 ? y + height / 4 - 14 : y + height / 2 - 14}
           strokeWidth={0}
           textAnchor="middle"
-          viewBox="0 0 12.685 16.708">
+          viewBox="0 0 12.685 16.708"
+        >
           <path
             id="Path_301998"
             data-name="Path 301998"
@@ -157,7 +158,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             fill="#fff"
             strokeWidth={0}
             fontWeight={600}
-            fontSize={12}>
+            fontSize={12}
+          >
             {height > 100
               ? width < 100
                 ? name.length > 5
@@ -179,7 +181,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             fill="#fff"
             strokeWidth={0}
             fontWeight={300}
-            fontSize={10}>
+            fontSize={10}
+          >
             {invoiceCount} invoices
           </text>
         ) : null}
@@ -191,7 +194,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             fill="#fff"
             strokeWidth={0}
             fontWeight={300}
-            fontSize={17}>
+            fontSize={17}
+          >
             ₹{value}
           </text>
         ) : null}
@@ -213,7 +217,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
           width: '100%',
           display: 'flex',
           flexDirection: 'column',
-        }}>
+        }}
+      >
         {data?.length > 0 ? (
           <Treemap
             width={width}
@@ -227,7 +232,8 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
                 colors={COLORS}
                 variationColors={VARIATION_COLORS}
               />
-            }></Treemap>
+            }
+          ></Treemap>
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView

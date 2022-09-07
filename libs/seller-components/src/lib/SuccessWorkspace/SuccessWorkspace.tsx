@@ -1,162 +1,111 @@
-import React from 'react';
-import {Text, View, ActivityIndicator} from 'react-native';
-import {useTheme, Button} from 'react-native-paper';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import {Feather, Entypo} from '@expo/vector-icons';
+import React, { useEffect, useState } from 'react';
+import { View, StatusBar } from 'react-native';
+import { connect } from 'react-redux';
+import { useTheme } from 'react-native-paper';
 
-import {isWeb} from '../../Common/Utils/config';
-import { AnalyticsService } from '../../Analytics';
-
-const isWebPlatform = isWeb();
+import { workspacesOperations } from '../../State/Ducks/Workspaces';
+import { sessionOperations } from '../../State/Ducks/Session';
+import { dispatch } from '../../App';
+import { userOperations } from '../../State/Ducks/User';
+import { WorkspacePayload } from '../../State/Ducks/Workspaces/Types';
+import SuccessScreen from './SuccessScreen';
+import { useLinkTo } from '@react-navigation/native';
+import { isWeb } from '../../Common/Utils/config';
 
 interface Props {
-  isLoading: boolean;
-  title: string;
-  description: string;
-  onClick: () => void;
+  getWorkspaces: (arg1) => void;
+  switchWorkspace: (arg1) => void;
+  workspaceData: WorkspacePayload;
+  isWorkspaceCreationFlowInApp: boolean;
+  navigation: any;
+  workspaceId: string;
 }
 
-const SuccessScreen = (props: Props) => {
-  const {isLoading, title, description, onClick} = props;
-
+const SuccessWorkspace = (props: Props) => {
   const theme: any = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  const { colors } = theme;
+  const {
+    getWorkspaces,
+    workspaceData,
+    isWorkspaceCreationFlowInApp,
+    navigation,
+    workspaceId,
+  } = props;
+
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    buildData();
+  }, []);
+
+  const buildData = () => {
+    setIsLoading(true);
+    getWorkspaces({ successCallBack: onSuccess });
+  };
+
+  const onSuccess = () => {
+    setIsLoading(false);
+  };
+
+  const onClick = () => {
+    props.switchWorkspace(workspaceId);
+
+    if (isWorkspaceCreationFlowInApp) {
+      // if (!isWeb()) {
+      //   navigation.popToTop();
+      //   navigation.jumpTo('App');
+      // } else {
+      dispatch(
+        sessionOperations.writeSessionData({
+          param: 'isWorkspaceCreationFlowInApp',
+          value: false,
+        })
+      );
+      // }
+    } else {
+      dispatch(
+        sessionOperations.writeSessionData({
+          param: 'isSuccess',
+          value: false,
+        })
+      );
+    }
+  };
+
+  const description =
+    'The workspace helps you organize the communication and transactions in your firm in one central space and also collaborate and share it with your team more effectively';
   return (
-    <View style={styles.container}>
-      <View
-        style={styles.crossIconCircleView}>
-        <Entypo
-          onPress={onClick}
-          style={styles.crossIconStyle}
-          name='cross'
-          color={'#fff'}
-          size={30}
+    <>
+      <StatusBar backgroundColor={'#00c17f'} />
+      <View style={{ flex: 1 }}>
+        <SuccessScreen
+          isLoading={isLoading}
+          title={workspaceData?.spaceName}
+          description={description}
+          onClick={onClick}
         />
       </View>
-      {isLoading && <ActivityIndicator size='large' color='#fff' />}
-      {!isLoading && (
-        <View
-          style={styles.circleView}>
-          <Feather
-            name='check'
-            size={120}
-            style={styles.iconStyle}
-          />
-        </View>
-      )}
-      <Text style={[styles.title, fonts.regular]}>
-        Workspace created for
-      </Text>
-      <Text style={[styles.workspaceName, fonts.semiBold]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.textStyle,
-          fonts.condensedRegular,
-        ]}>
-        {description}
-      </Text>
-      {!isLoading && (
-        <Button
-          uppercase={false}
-          style={[
-            styles.buttonStyle,
-            {
-              backgroundColor: colors.buttonColor,
-            },
-          ]}
-          onPress={() => {
-            onClick();
-            AnalyticsService.logEvent({
-              category: 'Create Firm',
-              action: 'goto_workspace_clicked',
-            });
-          }}>
-          <Text
-            style={[
-              styles.buttonText,
-              fonts.semiBold,
-              {color: '#fff', fontSize: 16, letterSpacing: 0},
-            ]}>
-            Visit Workspace
-          </Text>
-        </Button>
-      )}
-    </View>
+    </>
   );
 };
 
-const styles = EStyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#00c17f',
-    borderRadius: isWebPlatform ? 22 : 0,
-  },
-  circleView: {
-    marginTop: 47,
-    width: '176rem',
-    height: '176rem',
-    borderRadius: '176rem',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
-  },
-  crossIconCircleView: {
-    width: '32rem',
-    height: '32rem',
-    borderRadius: '32rem',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#3bd09d',
-    position: 'absolute',
-    top: 25,
-    right: 25,
-  },
-  iconStyle: {
-    color: '#1ec17f',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  crossIconStyle: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  title: {
-    color: '#fff',
-    lineHeight: 30,
-    marginTop: 42,
-    fontSize: 20,
-  },
-  workspaceName: {
-    color: '#fff',
-    lineHeight: 30,
-    marginTop: 8,
-    fontSize: 30,
-    marginLeft: 40,
-    marginRight: 40,
-    textAlign: 'center',
-  },
-  textStyle: {
-    textAlign: 'center',
-    marginTop: 80,
-    width: 338,
-    lineHeight: 16,
-    color: '#fff',
-    fontSize: 14,
-  },
-  buttonStyle: {
-    width: '386rem',
-    alignItems: 'center',
-    height: '50rem',
-    justifyContent: 'center',
-    borderRadius: '6rem',
-    flexDirection: 'row',
-    marginTop: 56,
-    marginBottom: 47,
-  },
-});
+const mapStateToProps = ({ sessionData }, props) => {
+  const { workspaceId } = props;
 
-export default SuccessScreen;
+  let user = userOperations.getUser();
+  let workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
+  const isWorkspaceCreationFlowInApp =
+    sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;
+  return {
+    workspaceData: workspaceData,
+    isWorkspaceCreationFlowInApp,
+    workspaceId,
+  };
+};
+
+const mapDispatchToProps = {
+  getWorkspaces: workspacesOperations.getWorkspacesFromServer,
+  switchWorkspace: workspacesOperations.switchWorkspace,
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(SuccessWorkspace);

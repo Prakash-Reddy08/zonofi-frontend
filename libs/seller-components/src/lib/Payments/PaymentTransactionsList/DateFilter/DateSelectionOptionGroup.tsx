@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from './DateSelectionOpen';
-import { DateSelectionOptionsArray } from '../../helpers/helpers';
+import { DateSelectionOptionsArray } from '../../helpers';
 
 interface DateSelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;
@@ -21,7 +21,8 @@ const DateSelectionOptionGroup: React.FC<DateSelectionOptionGroupProps> = ({
               getSelectedId(value.label);
               console.log('h');
             }}
-            style={{ marginTop: 16 }}>
+            style={{ marginTop: 16 }}
+          >
             <DateSelectionOption label={value.label} selectedId={selectedId} />
           </TouchableOpacity>
         );

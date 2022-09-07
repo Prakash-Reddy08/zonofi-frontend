@@ -1,14 +1,14 @@
-import React, {useEffect} from 'react';
-import {ActivityIndicator, Text, View} from 'react-native';
+import React, { useEffect } from 'react';
+import { ActivityIndicator, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {getDayBookState} from '../../../State/Ducks/DayBook/Operations';
-import {DueTodayByCustomerSegment} from '../../../State/Ducks/DayBook/DayBookModel';
-import {useAppSelector} from '../../../Hooks/useReduxHook';
-import {EmptyStateView} from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { getDayBookState } from '../../../State/Ducks/DayBook/Operations';
+import { DueTodayByCustomerSegment } from '../../../State/Ducks/DayBook/DayBookModel';
+import { useAppSelector } from '../../../Hooks/useReduxHook';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 import _ from 'lodash';
-import {getUserPreferencesState} from '../../../State/Ducks/UserPreferences/Operations';
-import {UserPreferenceEnum} from '../../../State/Ducks/UserPreferences/userPreferencesModel';
+import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
+import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
 export interface InvoiceAgingProps {
   workspaceID: string;
   invoiceAgingData: any;
@@ -43,13 +43,14 @@ export const InvoiceAging: React.FC<InvoiceAgingProps> = ({
       data?.map((x, index) => {
         return (
           <View
-            style={[styles.dueCard, {backgroundColor: getCardColour(index)}]}>
+            style={[styles.dueCard, { backgroundColor: getCardColour(index) }]}
+          >
             <View style={styles.cardText}>
               <Text style={styles.dueTextStyle}>Due Days</Text>
               <Text style={styles.daysTextStyle}>{`${x.segment} Days`}</Text>
             </View>
             <View style={styles.cardText}>
-              <Text style={[styles.amountTextStyle, {textAlign: 'right'}]}>
+              <Text style={[styles.amountTextStyle, { textAlign: 'right' }]}>
                 {x?.amount ? `₹${x?.amount?.toFixed(2)}` : '₹0'}
               </Text>
               <Text style={styles.customerTextStyle}>

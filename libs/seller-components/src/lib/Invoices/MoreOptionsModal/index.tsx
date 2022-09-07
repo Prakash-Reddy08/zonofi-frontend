@@ -6,11 +6,11 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { Box, SvgIconProps } from '@mui/material';
-import { MoreOptions } from '../types/enum';
+import { InvoicesMoreOptions } from '../types/enum';
 
 interface MoreOptionsItems {
   icon: JSX.Element;
-  text: MoreOptions;
+  text: InvoicesMoreOptions;
   action: () => void;
 }
 
@@ -29,14 +29,16 @@ const MoreOptionsModal: React.FC<MoreOptionsModal> = ({ moreOptionsArray }) => {
         backgroundColor: Colors.zonoMidnightSkyBackground,
         padding: 12,
         borderRadius: 10,
-      }}>
+      }}
+    >
       <Text
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 10,
           color: Colors.zonoDarkGrey,
           marginBottom: 15,
-        }}>
+        }}
+      >
         {STRINGS.MORE_OPTIONS}
       </Text>
 
@@ -48,7 +50,8 @@ const MoreOptionsModal: React.FC<MoreOptionsModal> = ({ moreOptionsArray }) => {
               alignItems: 'center',
               marginBottom: 15,
             }}
-            onPress={value.action}>
+            onPress={value.action}
+          >
             <View>{value.icon}</View>
 
             <Text
@@ -56,7 +59,8 @@ const MoreOptionsModal: React.FC<MoreOptionsModal> = ({ moreOptionsArray }) => {
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 color: Colors.zonoWhite,
-              }}>
+              }}
+            >
               {value.text}
             </Text>
           </TouchableOpacity>

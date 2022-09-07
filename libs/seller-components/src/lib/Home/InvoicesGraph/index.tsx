@@ -17,7 +17,7 @@ import _ from 'lodash';
 import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
 import { useAppSelector } from '../../../Hooks/useReduxHook';
 import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 interface InvoicesGraphProps {
   workspaceID: string;
@@ -51,7 +51,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
             labelData: `₹${item?.valueInvoices}
           (${item?.countInvoices ?? 0})`,
           };
-        }),
+        })
       );
     }
   };
@@ -72,7 +72,8 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
         fontSize={RFPercentage(0.5)}
         fontFamily="Fira Sans"
         fill="#ffffff"
-        textAnchor="middle">
+        textAnchor="middle"
+      >
         {value}
         {console.log(value, 'triggered')}
       </text>
@@ -93,7 +94,8 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
             color: '#ffffff',
             fontSize: RFPercentage(0.5),
             fontFamily: 'Fira Sans',
-          }}>
+          }}
+        >
           {payload.value}
         </text>
       </g>
@@ -108,7 +110,8 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
             fontSize.p1,
             fonts.medium,
             { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
-          ]}>
+          ]}
+        >
           Invoices
         </Text>
       </View>
@@ -124,7 +127,8 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
                 top: 20,
                 right: 40,
                 left: 0,
-              }}>
+              }}
+            >
               <CartesianGrid strokeDasharray="0.05" vertical={false} />
               <XAxis
                 fontSize={RFPercentage(0.1)}
@@ -149,7 +153,8 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
               <Line
                 dataKey="Invoices"
                 stroke="#46917C"
-                isAnimationActive={false}>
+                isAnimationActive={false}
+              >
                 <LabelList
                   dataKey="labelData"
                   position="top"
@@ -178,7 +183,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
           }}
         />
       )}
-    </View>    
+    </View>
   );
 };
 

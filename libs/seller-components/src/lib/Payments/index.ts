@@ -1,0 +1,14 @@
+export { default as usePaymentPage } from './custom-hooks/getPaymentScreen';
+export * from './E-KYC';
+export * from './helpers';
+export * from './PaymentsDetails';
+export * from './PaymentsRecords';
+export * from './PaymentTransactionsList';
+export * from './types/enums';
+export * from './types/styleType';
+export * as PaymentColors from './colors';
+export * from './constants';
+export { default as GetStarted } from './GetStarted';
+export { default as PaymentScreen } from './PaymentsScreen';
+export * as PaymentStrings from './strings';
+export * from './style';

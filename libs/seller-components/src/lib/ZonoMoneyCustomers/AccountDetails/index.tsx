@@ -17,7 +17,7 @@ import { getAccountDetails } from 'State/Ducks/Customers/Operations';
 import QRCode from '../QRCode/QRCode';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
-import { EmptyStateView } from '../common/EmptyStateView';
+import { EmptyStateView } from '../EmptyStateView';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 
 const AccountDetails = () => {
@@ -26,13 +26,12 @@ const AccountDetails = () => {
   const inviteId = useAppSelector(getInviteId);
   const customerState = useAppSelector(getCustomerState);
   const accountDetails = customerState?.data[inviteId]?.accountDetails;
-  
+
   useEffect(() => {
     if (inviteId) {
       dispatch(getAccountDetails(inviteId));
     }
   }, [inviteId]);
-
 
   return (
     <View style={styles.accountContainer}>
@@ -50,7 +49,8 @@ const AccountDetails = () => {
               width: '100%',
               overflow: 'hidden',
               height: '82%',
-            }}>
+            }}
+          >
             <View style={styles.header}>
               <CustomerTabs />
             </View>
@@ -64,7 +64,8 @@ const AccountDetails = () => {
                     paddingVertical: 30,
                     borderRadius: 4,
                   },
-                ]}>
+                ]}
+              >
                 <View style={styles.qrStyle}>
                   <View
                     style={[
@@ -74,7 +75,8 @@ const AccountDetails = () => {
                         justifyContent: 'center',
                         width: '100%',
                       },
-                    ]}>
+                    ]}
+                  >
                     <Text style={[styles.HeadingStyle]}>
                       {`${accountDetails?.virtualVpaId ?? ''}  `}
                     </Text>
@@ -105,7 +107,8 @@ const AccountDetails = () => {
                           style={[
                             styles.subColorStyle,
                             { paddingRight: '10rem' },
-                          ]}>
+                          ]}
+                        >
                           Account Name
                         </Text>
                         <Text style={styles.subcolorStyle}>
@@ -117,7 +120,8 @@ const AccountDetails = () => {
                           style={[
                             styles.subColorStyle,
                             { paddingRight: '10rem' },
-                          ]}>
+                          ]}
+                        >
                           Account Number
                         </Text>
                         <View style={styles.row}>
@@ -125,7 +129,8 @@ const AccountDetails = () => {
                             style={[
                               styles.subcolorStyle,
                               { marginRight: '0.5rem' },
-                            ]}>
+                            ]}
+                          >
                             {accountDetails?.accountNumber ?? ''}
                           </Text>
                           <TouchableOpacity>
@@ -148,7 +153,8 @@ const AccountDetails = () => {
                             style={[
                               styles.subcolorStyle,
                               { marginRight: '0.5rem' },
-                            ]}>
+                            ]}
+                          >
                             {accountDetails?.ifsc ?? ''}
                           </Text>
                           <TouchableOpacity>

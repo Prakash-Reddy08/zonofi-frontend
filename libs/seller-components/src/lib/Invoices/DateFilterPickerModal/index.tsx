@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
-import DateSelectionOptionGroup from '../DateSelectionOptionGroup/DateSelectionOptionGroup';
+import DateSelectionOptionGroup from '../DateSelectionOptionGroup';
 import { STRINGS } from '../strings';
 
 interface DateFilterPickerModalProps {
@@ -22,13 +22,15 @@ const DateFilterPickerModal: React.FC<DateFilterPickerModalProps> = ({
         backgroundColor: Colors.zonoMidnightSkyBackground,
         padding: 12,
         borderRadius: 10,
-      }}>
+      }}
+    >
       <Text
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 10,
           color: Colors.zonoDarkGrey,
-        }}>
+        }}
+      >
         {STRINGS.FILTERS}
       </Text>
       <DateSelectionOptionGroup

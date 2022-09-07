@@ -1,28 +1,28 @@
-import React, {useState, useEffect} from 'react';
-import {TouchableOpacity, Text, ScrollView, View} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { TouchableOpacity, Text, ScrollView, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme, Button} from 'react-native-paper';
-import {Entypo, Octicons} from '@expo/vector-icons';
+import { useTheme, Button } from 'react-native-paper';
+import { Entypo, Octicons } from '@expo/vector-icons';
 import CustomAvatar from '../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../Common/Utils/image';
-import {linkedWorkspacesOperations} from '../../State/Ducks/LinkedWorkspaces';
-import {workspacesOperations} from '../../State/Ducks/Workspaces';
+import { imageTitle } from '../../Common/Utils/image';
+import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
+import { workspacesOperations } from '../../State/Ducks/Workspaces';
 import LinearGradient from 'react-native-linear-gradient';
-import {isWeb} from '../../Common/Utils/config';
-import {titleTruncate} from '../../Common/Utils/titleTruncate';
-import WorkspaceContainer from '../Workspace/index';
+import { isWeb } from '../../Common/Utils/config';
+import { titleTruncate } from '../../Common/Utils/titleTruncate';
+import WorkspaceContainer from '../Workspace/WorkspaceContainer';
 
 const isWebPlatform = isWeb();
 
 export default (props) => {
-  const {channels = [], selectedChannels, onChannelClicked} = props;
+  const { channels = [], selectedChannels, onChannelClicked } = props;
   const theme = useTheme() as any;
-  const {fontSize} = theme;
+  const { fontSize } = theme;
   const [forward, setForward] = useState(true);
   console.log(
     'I am in channels list',
     channels,
-    Array.from(selectedChannels.values()),
+    Array.from(selectedChannels.values())
   );
 
   const onChannelPress = (item) => {
@@ -42,7 +42,8 @@ export default (props) => {
     return (
       <View style={styles.titleView}>
         <Text
-          style={[theme.fonts.semiBold, fontSize.p0, styles.titleTextStyle]}>
+          style={[theme.fonts.semiBold, fontSize.p0, styles.titleTextStyle]}
+        >
           {'RECENT CHATS'}
         </Text>
         <View
@@ -190,13 +191,13 @@ const styles = EStyleSheet.create({
     borderRadius: '6rem',
     justifyContent: 'center',
   },
-  buttonView: {backgroundColor: isWebPlatform ? 'transparent' : '#21222b'},
+  buttonView: { backgroundColor: isWebPlatform ? 'transparent' : '#21222b' },
   editIcon: {
     alignItems: 'center',
     justifyContent: 'center',
     fontSize: 18,
   },
-  forwardText: {letterSpacing: 0, lineHeight: 15},
+  forwardText: { letterSpacing: 0, lineHeight: 15 },
   titleView: {
     marginTop: '20rem',
     marginLeft: '12rem',

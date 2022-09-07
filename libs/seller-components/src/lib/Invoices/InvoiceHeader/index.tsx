@@ -9,12 +9,12 @@ import {
 import MoreVertIcon from '../../../Common/Components/Icons/MoreVertIcon';
 import InvoiceDoc from '../../../Assets/invoice_doc.svg';
 import { STRINGS } from '../strings';
-import DateRangePicker from '../DateRangePicker/DateRangePicker';
+import DateRangePicker from '../DateRangePicker';
 import { Colors } from '../colors';
-import DateFilterPickerModal from '../DateFilterPickerModal/DateFilterPickerModal';
-import { MoreOptionArray1 } from '../helpers';
+import DateFilterPickerModal from '../DateFilterPickerModal';
+import { InvoicesMoreOptionArray1 } from '../helpers';
 import Popup from 'reactjs-popup';
-import { DateFilterOption, MoreOptions } from '../types/enum';
+import { InvoicesDateFilterOption, InvoicesMoreOptions } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import { useNavigation } from '@react-navigation/native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -58,7 +58,8 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
         alignItems: 'center',
         //height: '8.75%',
         width: '55%',
-      }}>
+      }}
+    >
       {/* <View style={{ flexDirection: 'row', padding: 20, alignItems: 'center' }}>
         <img src={InvoiceDoc} />
         <Text
@@ -78,7 +79,8 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
           justifyContent: 'center',
           height: '100%',
           width: '100%',
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
@@ -86,7 +88,8 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
             justifyContent: 'flex-end',
             width: '100%',
             height: '100%',
-          }}>
+          }}
+        >
           {latestInvoice?.totalRecords > latestInvoice?.processedRecords && (
             <UploadProgressBar
               progress={
@@ -106,7 +109,8 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
               smsState.disabled
                 ? styles.buttonDisabledStyle
                 : styles.buttonStyle
-            }>
+            }
+          >
             {!smsState.loading ? (
               <Text style={styles.buttonText}>Send SMS</Text>
             ) : (
@@ -116,7 +120,8 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
           <View
             style={{
               padding: 10,
-            }}>
+            }}
+          >
             <InvoiceFilter
               setSelectedFilters={setSelectedFilters}
               workspaceID={workspaceId}
@@ -129,13 +134,16 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                 style={{
                   height: '56%',
                   width:
-                    selectedId === DateFilterOption.Date_Range ? '40%' : '25%',
+                    selectedId === InvoicesDateFilterOption.Date_Range
+                      ? '40%'
+                      : '25%',
                   marginRight: '2%',
-                }}>
-                {selectedId === DateFilterOption.Date_Range ? (
+                }}
+              >
+                {selectedId === InvoicesDateFilterOption.Date_Range ? (
                   <DateRangePicker
                     placeholder={dateRange}
-                    selectedId={DateFilterOption.Date_Range}
+                    selectedId={InvoicesDateFilterOption.Date_Range}
                   />
                 ) : (
                   <DateRangePicker
@@ -144,7 +152,8 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                   />
                 )}
               </View>
-            }>
+            }
+          >
             <DateFilterPickerModal
               getDateSelectedId={(dateSelectedId) => {
                 getDateSelectedId(dateSelectedId);
@@ -187,7 +196,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                 {STRINGS.MORE_OPTIONS}
               </Text>
 
-              {MoreOptionArray1.map((value) => {
+              {InvoicesMoreOptionArray1.map((value) => {
                 return (
                   <TouchableOpacity
                     style={{
@@ -197,9 +206,9 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
                     }}
                     onPress={() => {
                       setOpenSwitchOptions(false);
-                      value.text === MoreOptions.SWITCH_TO_PAY
+                      value.text === InvoicesMoreOptions.SWITCH_TO_PAY
                         ? navigation.navigate('transactions')
-                        : value.text === MoreOptions.HELP
+                        : value.text === InvoicesMoreOptions.HELP
                         ? navigation.navigate('invoiceHelp')
                         : value.action();
                       setOpenSwitchOptions(false);

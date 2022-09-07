@@ -7,7 +7,6 @@ export enum PaymentStatus {
   Cancelled = 'Cancelled',
   Settled = 'Settled',
   Settlment_Initiated = 'Settled',
-
 }
 
 export enum PaymentModeCode {
@@ -46,7 +45,7 @@ export enum PaymentStatusCode {
   Settlment_Initiated = 'SSI',
 }
 
-export enum Status {
+export enum PaymentStatus {
   Paid = 'PAID',
   UnPaid = 'UNPAID',
   OverDue = 'OVER_DUE',
@@ -67,7 +66,7 @@ export enum PaymentSummaryParamCode {
   Paid = 'P',
 }
 
-export enum DateFilterOption {
+export enum PaymentsDateFilterOption {
   Today = 'Today',
   Yesterday = 'Yesterday',
   This_Week = 'This Week',
@@ -77,7 +76,7 @@ export enum DateFilterOption {
   Date_Range = 'Date Range',
 }
 
-export enum MoreOptions {
+export enum PaymentsMoreOptions {
   SWITCH_TO_PAY = 'Switch to Payments',
   HELP = 'Help',
   SHARE = 'Share',
@@ -90,22 +89,22 @@ export enum ColumnTypes {
   InvoiceNumber = 'docNumber',
 }
 
-export enum AsyncStateStatus {
+export enum PaymentAsyncStateStatus {
   SUCCESS = 200,
   FAILURE = 400,
   ERROR = 500,
 }
 
-export interface SummaryCard {
+export interface PaymentSummaryCard {
   id: PaymentSummaryStatus;
   amount: string;
 }
 
-export interface SummaryCardGroupType {
-  summaryCard: SummaryCard[];
+export interface PaymentSummaryCardGroupType {
+  summaryCard: PaymentSummaryCard[];
 }
 
-export enum SortDirection {
+export enum PaymentSortDirection {
   descending = 'DESC',
   ascending = 'ASC',
 }

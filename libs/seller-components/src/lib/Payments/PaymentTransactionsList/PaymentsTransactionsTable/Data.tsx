@@ -6,11 +6,11 @@ import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
   getSettlementStatusCode,
-} from '../../helpers/helpers';
+} from '../../helpers';
 import { PaymentsTransactionsEntity } from '../../../../State/Ducks/Payments/interfaces';
 import { Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { PaymentMode } from 'Features/Payments/constants';
+import { PaymentModeObj } from 'Features/Payments/constants';
 import _ from 'lodash';
 
 /**
@@ -58,7 +58,7 @@ export const Columns = [
     accessor: (data: PaymentsTransactionsEntity) => {
       return (
         <Text style={styles.textAccessor}>
-          {PaymentMode.find((p) => p.key === data.paymentType)?.value}
+          {PaymentModeObj.find((p) => p.key === data.paymentType)?.value}
         </Text>
       );
     },
@@ -89,13 +89,23 @@ export const Columns = [
     accessor: (data: PaymentsTransactionsEntity) => {
       return (
         <>
-          {!_.isEmpty(data.paymentSettleMent)&&(data.paymentSettleMent.settlementStatus==='SS' || data.paymentSettleMent.settlementStatus==='SSI')?
-          getPaymentsStatusAsset(getPaymentStatusFromCode(data.paymentSettleMent.settlementStatus)):getPaymentsStatusAsset(getPaymentStatusFromCode(data.status))}
+          {!_.isEmpty(data.paymentSettleMent) &&
+          (data.paymentSettleMent.settlementStatus === 'SS' ||
+            data.paymentSettleMent.settlementStatus === 'SSI')
+            ? getPaymentsStatusAsset(
+                getPaymentStatusFromCode(
+                  data.paymentSettleMent.settlementStatus
+                )
+              )
+            : getPaymentsStatusAsset(getPaymentStatusFromCode(data.status))}
           <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
-            {!_.isEmpty(data.paymentSettleMent)&&(data.paymentSettleMent.settlementStatus==='SS' || data.paymentSettleMent.settlementStatus==='SSI') 
-            ? getPaymentStatusFromCode(data.paymentSettleMent.settlementStatus):
-              getPaymentStatusFromCode(data.status)        
-            }
+            {!_.isEmpty(data.paymentSettleMent) &&
+            (data.paymentSettleMent.settlementStatus === 'SS' ||
+              data.paymentSettleMent.settlementStatus === 'SSI')
+              ? getPaymentStatusFromCode(
+                  data.paymentSettleMent.settlementStatus
+                )
+              : getPaymentStatusFromCode(data.status)}
           </Text>
         </>
       );

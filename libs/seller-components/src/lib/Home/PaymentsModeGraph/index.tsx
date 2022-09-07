@@ -9,7 +9,7 @@ import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Op
 import { useAppSelector } from '../../../Hooks/useReduxHook';
 import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
 import _ from 'lodash';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 
 interface PaymentsModeGraphProps {
@@ -48,7 +48,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
       setData(
         response?.data?.map((item) => {
           return { value: item.valueTransactions, name: item.paymentMode };
-        }),
+        })
       );
     }
   };
@@ -85,7 +85,8 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
         dominantBaseline="central"
         fontSize={RFPercentage(0.8)}
         fontFamily="Fira Sans-semibold"
-        fill="#ffffff">
+        fill="#ffffff"
+      >
         {value > 2 && `${value.toFixed(1)}%`}
       </text>
     );
@@ -102,7 +103,8 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
             fontFamily: 'Fira Sans',
             lineHeight: RFPercentage(0.1),
             paddingRight: window.innerWidth * 0.06,
-          }}>
+          }}
+        >
           {`${value}`}
         </span>
         <span
@@ -113,7 +115,8 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
             float: 'right',
             lineHeight: RFPercentage(0.13),
             display: 'flex',
-          }}>
+          }}
+        >
           {`₹${result[0]?.value}`}
         </span>
       </>
@@ -128,7 +131,8 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
             fontSize.p1,
             fonts.medium,
             { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
-          ]}>
+          ]}
+        >
           Mode Of Payment
         </Text>
       </View>
@@ -146,7 +150,8 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
                   label={renderCustomizedLabel}
                   isAnimationActive={false}
                   labelLine={false}
-                  stroke="none">
+                  stroke="none"
+                >
                   {data.map((entry, index) => (
                     <Cell
                       key={`cell-${index}`}

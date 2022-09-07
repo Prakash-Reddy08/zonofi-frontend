@@ -1,9 +1,9 @@
 import React from 'react';
 import { Cell } from 'react-table';
-import FilterInputTextField from '../FilterInputTextField/FilterInputTextField';
+import FilterInputTextField from '../FilterInputTextField';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
-import { ColumnTypes } from '../types/enum';
+import { InvoiceColumnTypes } from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
@@ -61,7 +61,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
         //         getFilterInput={(inputText) => console.log(inputText)}
         //         onSearchPress={(inputText) => {
         //           console.log(inputText, 'slo');
-        //           onSearchPress(inputText, ColumnTypes.CreatedDate);
+        //           onSearchPress(inputText, InvoiceColumnTypes.CreatedDate);
         //         }}
         //         type={'date'}
         //         openCalendarSearch={openCalendarSearch}
@@ -81,7 +81,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 justifyContent: 'center',
                 flex: 1,
                 backgroundColor: Colors.zonoBlackishShade,
-              }}>
+              }}
+            >
               <FilterInputTextField
                 placeholder="Search Doc Number"
                 getFilterInput={(inputText) =>
@@ -89,7 +90,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 }
                 filterInput={filterInputDoc}
                 onSearchPress={(inputText) => {
-                  onSearchPress(inputText, ColumnTypes.InvoiceNumber);
+                  onSearchPress(inputText, InvoiceColumnTypes.InvoiceNumber);
                 }}
                 type={'docText'}
                 setSearchDate={setSearchDate}
@@ -108,14 +109,15 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 justifyContent: 'flex-start',
                 flex: 1,
                 backgroundColor: Colors.zonoBlackishShade,
-              }}>
+              }}
+            >
               <FilterInputTextField
                 placeholder="Search Customer Name"
                 getFilterInput={(inputText) =>
                   getFilterInputCustomerValue(inputText)
                 }
                 onSearchPress={(inputText) => {
-                  onSearchPress(inputText, ColumnTypes.CustomerName);
+                  onSearchPress(inputText, InvoiceColumnTypes.CustomerName);
                 }}
                 filterInput={filterInputCustomerName}
                 type={'customerNameText'}
@@ -134,13 +136,15 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 justifyContent: 'center',
                 flex: 1,
                 backgroundColor: Colors.zonoBlackishShade,
-              }}>
+              }}
+            >
               <TouchableOpacity onPress={closeSearchView}>
                 <View
                   style={{
                     height: 24,
                     width: 24,
-                  }}>
+                  }}
+                >
                   <img src={closeIcon} />
                 </View>
               </TouchableOpacity>
@@ -157,7 +161,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 display: 'flex',
                 justifyContent: 'flex-end',
                 flex: 1,
-              }}></td>
+              }}
+            ></td>
           );
         default:
           return (
@@ -169,7 +174,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 display: 'flex',
                 justifyContent: 'center',
                 flex: 1,
-              }}></td>
+              }}
+            ></td>
           );
       }
     } else {
@@ -187,7 +193,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
               justifyContent: 'center',
               flex: 1,
               cursor: 'pointer',
-            }}>
+            }}
+          >
             <View
               style={{
                 flex: 1,
@@ -195,7 +202,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                 padding: 12,
                 justifyContent: 'center',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               {MoreOptionArray2.map((value) => {
                 return (
                   <Popup
@@ -208,11 +216,13 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                         }}
                         onPress={() =>
                           moreOptionsEventHandler(value.text, row.original)
-                        }>
+                        }
+                      >
                         {value.icon}
                       </TouchableOpacity>
                     }
-                    on={'hover'}>
+                    on={'hover'}
+                  >
                     <View
                       style={{
                         flexDirection: 'row',
@@ -224,14 +234,16 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                         padding: 15,
                         borderRadius: 5,
                         justifyContent: 'flex-start',
-                      }}>
+                      }}
+                    >
                       {value.icon}
                       <Text
                         style={{
                           fontFamily: 'Fira Sans',
                           fontSize: 14,
                           color: Colors.zonoWhite,
-                        }}>
+                        }}
+                      >
                         {value.text}
                       </Text>
                     </View>
@@ -253,7 +265,8 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
               display: 'flex',
               justifyContent: (cell.column as any)?.alignment ?? 'center',
               flex: 1,
-            }}>
+            }}
+          >
             {cell.render('Cell')}
           </td>
         );

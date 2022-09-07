@@ -1,13 +1,13 @@
-import React, {useEffect} from 'react';
-import {Animated, TouchableOpacity, View, Text} from 'react-native';
+import React, { useEffect } from 'react';
+import { Animated, TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {RFPercentage} from 'react-native-responsive-fontsize';
-import {Colors} from 'Features/Invoices/colors';
-import {useTheme} from 'react-native-paper';
-import {useNavigation, useRoute} from '@react-navigation/native';
+import { RFPercentage } from 'react-native-responsive-fontsize';
+import { Colors } from 'Features/Invoices/colors';
+import { useTheme } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import LedgerHeader from '../Ledger/headerLedger';
 import InvoiceHeader from '../Invoice/headerInvoice';
-import {dispatch} from 'App';
+import { dispatch } from 'App';
 import {
   ledgerInformation,
   invoiceInformation,
@@ -16,7 +16,7 @@ import {
 import moment from 'moment-timezone';
 import TransactionHeader from '../Transaction/headerTransaction';
 
-const CustomerTabs = props => {
+const CustomerTabs = (props) => {
   const theme = useTheme() as any;
   const {
     onNextPage,
@@ -39,14 +39,14 @@ const CustomerTabs = props => {
     endRecord,
     startRecord,
   } = props;
-  const {fonts, fontSize} = theme;
+  const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
 
   const navigateTo = (screen: string) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'customers'}],
+      routes: [{ name: 'customers' }],
     });
     //@ts-ignore
     navigation.navigate(screen);
@@ -60,7 +60,7 @@ const CustomerTabs = props => {
           endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
           type: 'This Month',
           searchKey: '',
-        }),
+        })
       );
     route.name === 'invoice' &&
       dispatch(
@@ -68,7 +68,7 @@ const CustomerTabs = props => {
           startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
           endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
           type: 'This Month',
-        }),
+        })
       );
   }, [route.name]);
 
@@ -78,10 +78,11 @@ const CustomerTabs = props => {
         <View style={styles.animatedMainView}>
           <View style={styles.tabView}>
             <TouchableOpacity
-              style={{marginLeft: '6%'}}
+              style={{ marginLeft: '6%' }}
               onPress={() => {
                 navigateTo('profile');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -89,7 +90,8 @@ const CustomerTabs = props => {
                   fonts.bold,
                   route.name === 'profile' ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Profile
               </Text>
               {route.name === 'profile' && (
@@ -102,10 +104,11 @@ const CustomerTabs = props => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '20%'}}
+              style={{ marginLeft: '20%' }}
               onPress={() => {
                 navigateTo('ledger');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -113,7 +116,8 @@ const CustomerTabs = props => {
                   fonts.bold,
                   route.name === 'ledger' ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Ledger
               </Text>
               {route.name === 'ledger' && (
@@ -126,10 +130,11 @@ const CustomerTabs = props => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '20%'}}
+              style={{ marginLeft: '20%' }}
               onPress={() => {
                 navigateTo('invoice');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -137,7 +142,8 @@ const CustomerTabs = props => {
                   fonts.bold,
                   route.name === 'invoice' ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Invoice
               </Text>
               {route.name === 'invoice' && (
@@ -163,10 +169,11 @@ const CustomerTabs = props => {
                       .format('YYYY-MM-DD')
                       .toString(),
                     type: 'This Month',
-                  }),
+                  })
                 );
                 navigateTo('transaction');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -176,7 +183,8 @@ const CustomerTabs = props => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Transaction
               </Text>
               {route.name === 'transaction' && (
@@ -189,10 +197,11 @@ const CustomerTabs = props => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '20%'}}
+              style={{ marginLeft: '20%' }}
               onPress={() => {
                 navigateTo('accountDetails');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -202,7 +211,8 @@ const CustomerTabs = props => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Account Details
               </Text>
               {route.name === 'accountDetails' && (
@@ -299,7 +309,7 @@ const styles = EStyleSheet.create({
     //height: '8.75%',
     width: '100%',
   },
-  leftView: {flexDirection: 'row', padding: 20, alignItems: 'center'},
+  leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.55),

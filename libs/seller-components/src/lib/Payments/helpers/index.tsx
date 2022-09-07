@@ -2,9 +2,9 @@ import React from 'react';
 import successTick from '../../../Assets/success_tick.svg';
 import unpaid from '../../../Assets/unpaid.svg';
 import overdue from '../../../Assets/overdue.svg';
-import {Text} from 'react-native';
+import { Text } from 'react-native';
 import {
-  DateFilterOption,
+  PaymentsDateFilterOption,
   PaymentMode,
   PaymentModeCode,
   PaymentStatus,
@@ -21,7 +21,11 @@ import { AntDesign } from '@expo/vector-icons';
 export const getPaymentsStatusAsset = (type: string) => {
   switch (type) {
     case PaymentStatus.SuccessFull:
-      return <Text><AntDesign name="checkcircle" size={13} color="#4CA6D0" /></Text>;
+      return (
+        <Text>
+          <AntDesign name="checkcircle" size={13} color="#4CA6D0" />
+        </Text>
+      );
     case PaymentStatus.UnSucessFull:
       return <img src={unpaid} />;
     case PaymentStatus.Pending:
@@ -91,59 +95,59 @@ export const getMapOfPaymentsMode = (mode: string) => {
 
 export const DateSelectionOptionsArray = [
   {
-    label: DateFilterOption.Today,
+    label: PaymentsDateFilterOption.Today,
   },
   {
-    label: DateFilterOption.Yesterday,
+    label: PaymentsDateFilterOption.Yesterday,
   },
   {
-    label: DateFilterOption.This_Week,
+    label: PaymentsDateFilterOption.This_Week,
   },
   {
-    label: DateFilterOption.This_Month,
+    label: PaymentsDateFilterOption.This_Month,
   },
   {
-    label: DateFilterOption.This_Quarter,
+    label: PaymentsDateFilterOption.This_Quarter,
   },
   {
-    label: DateFilterOption.This_Year,
+    label: PaymentsDateFilterOption.This_Year,
   },
   {
-    label: DateFilterOption.Date_Range,
+    label: PaymentsDateFilterOption.Date_Range,
   },
 ];
 
 export const DateSelectionOptions = {
   Today: {
-    label: DateFilterOption.Today,
+    label: PaymentsDateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
       endDate: moment().format('DD/MM/YYYY'),
     },
   },
   Yesterday: {
-    label: DateFilterOption.Yesterday,
+    label: PaymentsDateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
       endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
     },
   },
   Month: {
-    label: DateFilterOption.This_Month,
+    label: PaymentsDateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
     },
   },
   Quarter: {
-    label: DateFilterOption.This_Quarter,
+    label: PaymentsDateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
     },
   },
   Year: {
-    label: DateFilterOption.This_Year,
+    label: PaymentsDateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
@@ -172,7 +176,7 @@ export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
   }
 };
 
-export const MoreOptionArray1 = [
+export const PaymentsMoreOptionArray1 = [
   {
     icon: (
       <img
@@ -220,7 +224,7 @@ export const getSettlementStatusCode = (PaymentSettleMentStatusEnum) => {
     case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_INITIATED:
       return PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_INITIATED;
     case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER:
-      return PaymentSettleMentStatusEnum.SETTLED_TO_SELLER
+      return PaymentSettleMentStatusEnum.SETTLED_TO_SELLER;
     default:
       return '';
   }
@@ -243,3 +247,29 @@ export const paymentStatuses = [
     value: 'N',
   },
 ];
+
+export const getApiPaymentStatusForStatus = (status: string) => {
+  switch (status) {
+    case PaymentStatus.SuccessFull:
+      return 'PAID';
+    case PaymentStatus.UnSucessFull:
+      return 'FAIL';
+    case PaymentStatus.Pending:
+      return 'PENDING';
+    default:
+      break;
+  }
+};
+
+export const getLocalStatusFromApiCodes = (apiCodes: string) => {
+  switch (apiCodes) {
+    case 'PAID':
+      return PaymentStatus.SuccessFull;
+    case 'FAIL':
+      return PaymentStatus.UnSucessFull;
+    case 'PENDING':
+      return PaymentStatus.Pending;
+    default:
+      break;
+  }
+};

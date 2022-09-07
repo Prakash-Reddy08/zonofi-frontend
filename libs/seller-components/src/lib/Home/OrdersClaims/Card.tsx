@@ -4,7 +4,7 @@ import React, { ReactChild } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 
 interface CardProps {
   variant: CardVariants;
@@ -116,7 +116,7 @@ export const Card: React.FC<CardProps> = ({
   const renderInfo = (
     heading: string,
     value: string | ReactChild,
-    taxIncluded = false,
+    taxIncluded = false
   ) => {
     return (
       <View>
@@ -160,7 +160,8 @@ export const Card: React.FC<CardProps> = ({
               backgroundColor:
                 type === FooterVariants.FAILURE ? '#392926' : '#21222B',
             },
-          ]}>
+          ]}
+        >
           {footer.length === 1 ? (
             _.isUndefined(footer[0].icon) ? (
               <View>
@@ -177,7 +178,8 @@ export const Card: React.FC<CardProps> = ({
                   style={{
                     width: '10%',
                     justifyContent: 'center',
-                  }}>
+                  }}
+                >
                   {footer[0].icon}
                 </View>
                 {_.isString(footer[0].value) ? (
@@ -211,7 +213,8 @@ export const Card: React.FC<CardProps> = ({
                       !_.isUndefined(footer[1].color) && {
                         color: footer[1].color,
                       },
-                    ]}>
+                    ]}
+                  >
                     {footer[1].value}
                   </Text>
                 ) : (
@@ -233,7 +236,8 @@ export const Card: React.FC<CardProps> = ({
           colors={getBannerColors(banner.variant)}
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 1 }}
-          style={styles.bannerStyle}>
+          style={styles.bannerStyle}
+        >
           <Text style={styles.bannerText}>{banner.textLeft}</Text>
           {banner.textRight && (
             <Text style={styles.bannerText}>{banner.textRight}</Text>
@@ -252,7 +256,8 @@ export const Card: React.FC<CardProps> = ({
           style={{
             justifyContent: 'space-between',
             height: _.isUndefined(banner) ? '80%' : '74%',
-          }}>
+          }}
+        >
           {!isLoading ? (
             <View style={styles.detailsContainer}>
               <View style={styles.detailsColumn}>
@@ -260,7 +265,7 @@ export const Card: React.FC<CardProps> = ({
                 {renderInfo(
                   data[1]?.heading,
                   data[1]?.value,
-                  !_.isUndefined(data[1]?.taxIncluded && data[1]?.taxIncluded),
+                  !_.isUndefined(data[1]?.taxIncluded && data[1]?.taxIncluded)
                 )}
               </View>
               <View style={styles.detailsColumn}>

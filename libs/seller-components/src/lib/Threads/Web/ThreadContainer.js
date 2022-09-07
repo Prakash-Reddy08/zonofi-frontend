@@ -14,12 +14,12 @@ import { isWeb } from '../../../Common/Utils/config';
 import { threadOperations } from '../../../State/Ducks/Threads';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ThreadsItem from './ThreadsItem';
-import {Entypo} from '@expo/vector-icons';
-import ThreadSearchAll from '../ThreadSearch';
+import { Entypo } from '@expo/vector-icons';
+import ThreadSearchAll from '../ThreadSearch/ThreadSearchAll';
 import CreateNewThread from '../Mobile/CreateNewThread';
 import LinearGradient from 'react-native-linear-gradient';
-import {dispatch} from '../../../State/ReduxStore';
-import {pubnubOperations} from '../../../State/Ducks/Pubnub';
+import { dispatch } from '../../../State/ReduxStore';
+import { pubnubOperations } from '../../../State/Ducks/Pubnub';
 import '../ThreadSearch/searchThread.css';
 import { useNavigation } from '@react-navigation/native';
 const ThreadContainer = (props) => {
@@ -58,7 +58,7 @@ const ThreadContainer = (props) => {
     }
   }, [pageNumberCurrent]);
 
-  const handleKeyDown = e => {
+  const handleKeyDown = (e) => {
     if (e.nativeEvent.key === 'Enter') {
       setThreadSearch(threadSearch);
     }
@@ -78,7 +78,7 @@ const ThreadContainer = (props) => {
     setPageNumberCurrent(pageNumberCurrent + 1);
   };
 
-  const renderThreadChannels = ({item, index}) => {
+  const renderThreadChannels = ({ item, index }) => {
     if (isWeb()) {
       return (
         <View>
@@ -103,7 +103,7 @@ const ThreadContainer = (props) => {
       );
     } else {
       return (
-        <View style={{marginTop: -10, marginBottom: 10}}>
+        <View style={{ marginTop: -10, marginBottom: 10 }}>
           {threadsData.map((thread, i) => {
             return (
               <View>
@@ -176,7 +176,7 @@ const ThreadContainer = (props) => {
   /// moved code of Layout here
 
   useEffect(() => {
-    let {recentlyViewedChannelId: id, threadsData} = props;
+    let { recentlyViewedChannelId: id, threadsData } = props;
     if (threadsData && threadsData?.length && params.startsWith('/threads')) {
       const nowUtc = new Date().valueOf() * 10000;
 
@@ -187,19 +187,19 @@ const ThreadContainer = (props) => {
           pubnubOperations.updateLastUnreadMessegeTimetoken({
             channelsId: threadsData[0]?.id,
             time: nowUtc,
-          }),
+          })
         );
       } else if ((id && !channelID) || (id && channelID && channelID !== id)) {
         let threads = threadsData ? threadOperations.getAllThreads() : [];
         let defaultThread = threads.filter(
-          channel => channel?.id === channelID,
+          (channel) => channel?.id === channelID
         );
 
         dispatch(
           pubnubOperations.updateLastUnreadMessegeTimetoken({
             channelsId: defaultThread[0]?.id ?? threads[0]?.id,
             time: nowUtc,
-          }),
+          })
         );
         onChannelPress(defaultThread[0] ?? threads[0]);
       }
@@ -229,18 +229,20 @@ const ThreadContainer = (props) => {
   return (
     <>
       <LinearGradient
-        start={{y: 0.0, x: 0.0}}
-        end={{y: 1.0, x: 0.0}}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
         style={{
           flex: 1,
-        }}>
+        }}
+      >
         {
           <>
             <View style={styles.viewSwitcher}>
               <TouchableOpacity
                 onPress={() => {
                   toggleSwitch('channels');
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fonts.regular,
@@ -249,14 +251,16 @@ const ThreadContainer = (props) => {
                       color: colors.white,
                       textTransform: 'capitalize',
                     },
-                  ]}>
+                  ]}
+                >
                   Channels
                 </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => {
                   toggleSwitch('thread');
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fonts.regular,
@@ -266,7 +270,8 @@ const ThreadContainer = (props) => {
                       textTransform: 'capitalize',
                       paddingBottom: 6,
                     },
-                  ]}>
+                  ]}
+                >
                   Threads
                 </Text>
                 {
@@ -284,7 +289,8 @@ const ThreadContainer = (props) => {
             <View
               style={{
                 height: 77,
-              }}>
+              }}
+            >
               {headerSearchForWeb()}
             </View>
             {threadSearch ? (
@@ -404,7 +410,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = props => {
+const mapStateToProps = (props) => {
   let user = userOperations.getUser();
   let page = threadOperations.getTotalRecordsThreads();
   let threadsData = threadOperations.getAllThreads();

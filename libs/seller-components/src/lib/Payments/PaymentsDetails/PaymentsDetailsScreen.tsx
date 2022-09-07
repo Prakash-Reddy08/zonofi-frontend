@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   ActivityIndicator,
@@ -8,31 +8,31 @@ import {
   Modal,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {connect, ConnectedProps} from 'react-redux';
-import {paymentInvoiceOperations} from '../../../State/Ducks/Invoices';
-import {paymentsOperations} from '../../../State/Ducks/Payments';
+import { connect, ConnectedProps } from 'react-redux';
+import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
+import { paymentsOperations } from '../../../State/Ducks/Payments';
 import {
   PaymentsTransactionDetailPayloadProps,
   RecordDetails,
 } from '../../../State/Ducks/Payments/interfaces';
-import {userOperations} from '../../../State/Ducks/User';
-import {Colors} from '../colors';
+import { userOperations } from '../../../State/Ducks/User';
+import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
 import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
-import {useRoute, useNavigation} from '@react-navigation/native';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import PaymentDetailsView from './PaymentDetailsView';
-import {getMapOfPaymentsMode} from '../helpers/helpers';
-import {PaymentModeCode} from '../types/enums';
-import {invitesOperations} from '../../../State/Ducks/Invites';
+import { getMapOfPaymentsMode } from '../helpers';
+import { PaymentModeCode } from '../types/enums';
+import { invitesOperations } from '../../../State/Ducks/Invites';
 import _ from 'lodash';
 import DocumentDownloaderWeb from '../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
-import {RFPercentage} from 'react-native-responsive-fontsize';
+import { RFPercentage } from 'react-native-responsive-fontsize';
 import PendingPayment from '../../../Common/Components/Icons/PendingPayment';
 import PaymentFailed from '../../../Common/Components/Icons/PaymentFailed';
-import {AlertMessage} from '../../../Common/Components/AlertMessage';
+import { AlertMessage } from '../../../Common/Components/AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
-import {BlurView} from 'expo-blur';
-import {Strings} from '../constants';
+import { BlurView } from 'expo-blur';
+import { Strings } from '../constants';
 
 interface Props extends PropsFromRedux {}
 
@@ -72,7 +72,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
   ] = useState(false);
 
   useEffect(() => {
-    getTeamInvite({workspaceId: workspaceId});
+    getTeamInvite({ workspaceId: workspaceId });
   }, [route.params['id']]);
 
   useEffect(() => {
@@ -90,7 +90,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
 
   useEffect(() => {
     setIsChequeMode(
-      recordDetails.paymentMode === PaymentModeCode.OfflineCheque,
+      recordDetails.paymentMode === PaymentModeCode.OfflineCheque
     );
   }, [recordDetails]);
 
@@ -107,7 +107,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
       setPdfLoading(false);
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try after some time.',
+        'Something went wrong, Please try after some time.'
       );
     }
   };
@@ -116,8 +116,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
     setIsLoading(true);
     let requestObject: PaymentsTransactionDetailPayloadProps = {
       paymentId: id,
-      includeSettlement:true,
-
+      includeSettlement: true,
     };
     let response = await getPaymentsTransactionsDataRecordById(requestObject);
     if (response && response.status === 200 && response.data) {
@@ -130,7 +129,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         });
       }
 
-      let invoices = response?.data?.paymentInvoiceMap?.map(i => {
+      let invoices = response?.data?.paymentInvoiceMap?.map((i) => {
         let amountCleared = i.amountCleared;
         return {
           ...i.invoice,
@@ -171,7 +170,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         cardType: data.cardType ?? '-',
         collectedBy: (teamMemberDetails as any)?.name ?? '-',
         errorDetails: data.errorDetails,
-        paymentSettleMent:data.paymentSettleMent,
+        paymentSettleMent: data.paymentSettleMent,
         bankReference: data.bankReference ?? '-',
         paymentDate: moment(data.paymentDate).format('Do, MMMM YYYY, hh:mm A'),
       });
@@ -201,14 +200,16 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         style={{
           alignItems: 'center',
           marginTop: '2%',
-        }}>
+        }}
+      >
         <Text
           style={{
             color: 'white',
             fontSize: RFPercentage(1.23),
             opacity: 1,
             fontWeight: '600',
-          }}>
+          }}
+        >
           {status === 'C' ? 'Payment processing' : 'Payment failed'}
         </Text>
         <Text
@@ -216,14 +217,16 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
             color: 'white',
             fontSize: RFPercentage(0.6),
             marginTop: 3,
-          }}>
+          }}
+        >
           De-select the group names to remove the assignments
         </Text>
         {status === 'C' ? (
           <View
             style={{
               marginTop: '1%',
-            }}>
+            }}
+          >
             <PendingPayment />
           </View>
         ) : (
@@ -232,7 +235,8 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
               marginTop: '1%',
               width: '160px',
               height: '192px',
-            }}>
+            }}
+          >
             <PaymentFailed />
           </View>
         )}
@@ -243,12 +247,14 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
               style={{
                 color: 'white',
                 marginTop: '2%',
-              }}>
+              }}
+            >
               <Text
                 style={{
                   color: '#9295A5',
                   padding: 4,
-                }}>
+                }}
+              >
                 Error code:
               </Text>
               {recordDetails?.errorDetails?.responseCode}
@@ -257,12 +263,14 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
               style={{
                 color: 'white',
                 marginTop: 3,
-              }}>
+              }}
+            >
               <Text
                 style={{
                   color: '#9295A5',
                   padding: 4,
-                }}>
+                }}
+              >
                 Message:
               </Text>
               {recordDetails?.errorDetails?.paymentResponseMsg}
@@ -271,12 +279,14 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
               style={{
                 color: 'white',
                 marginTop: 3,
-              }}>
+              }}
+            >
               <Text
                 style={{
                   color: '#9295A5',
                   padding: 4,
-                }}>
+                }}
+              >
                 Raw Response:
               </Text>
               {recordDetails?.errorDetails?.paymentResponse?.txMsg}
@@ -312,10 +322,10 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
       await getPaymentsTransactionsDataRecords(requestObject);
       navigation.reset({
         //@ts-ignore
-        routes: [{name: 'transactions'}],
+        routes: [{ name: 'transactions' }],
       });
       //@ts-ignore
-      navigation.navigate('payments', {screen: 'transactions'});
+      navigation.navigate('payments', { screen: 'transactions' });
     }
   };
 
@@ -327,7 +337,8 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         visible={showCancellationConfrimationModal}
         onRequestClose={() => {
           setShowCancellationConfrimationModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modalRecordConfirmation}>
             <View style={styles.recordModalTitle}>
@@ -340,12 +351,14 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
             <View style={[styles.recordModalButton]}>
               <TouchableOpacity
                 style={[styles.buttonWidthHeight, styles.marginBottomTwo]}
-                onPress={onCancel}>
+                onPress={onCancel}
+              >
                 <LinearGradient
                   colors={['#21222b', '#000000']}
-                  start={{x: 0, y: 1}}
-                  end={{x: 1, y: 0}}
-                  style={styles.modalButton}>
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
                   <Text style={styles.buttonText}>Yes</Text>
                 </LinearGradient>
               </TouchableOpacity>
@@ -353,12 +366,14 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
                 style={styles.buttonWidthHeight}
                 onPress={() => {
                   setShowCancellationConfrimationModal(false);
-                }}>
+                }}
+              >
                 <LinearGradient
                   colors={['#49CCA0', '#00AA70']}
-                  start={{x: 0, y: 1}}
-                  end={{x: 1, y: 0}}
-                  style={styles.modalButton}>
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
                   <Text style={styles.buttonText}>No</Text>
                 </LinearGradient>
               </TouchableOpacity>
@@ -410,7 +425,8 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
             recordDetails.id && !recordDetails.narration
               ? styles.tableView
               : styles.table
-          }>
+          }
+        >
           {recordDetails.status === 'C' || recordDetails.status === 'F' ? (
             <>
               {renderFailedPendingScreen(recordDetails.status, recordDetails)}
@@ -466,7 +482,7 @@ const styles = EStyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#21222B',
   },
-  closeIconView: {width: '33%', alignItems: 'flex-end'},
+  closeIconView: { width: '33%', alignItems: 'flex-end' },
   recordModalTitle: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -514,7 +530,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     marginBottom: '3%',
   },
-  buttonWidthHeight: {width: '50%', height: '45%'},
+  buttonWidthHeight: { width: '50%', height: '45%' },
   marginBottomTwo: {
     marginBottom: '2%',
   },

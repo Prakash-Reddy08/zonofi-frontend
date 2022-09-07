@@ -5,10 +5,10 @@ import { useTheme } from 'react-native-paper';
 import { RecordDetails } from '../../../State/Ducks/Payments/interfaces';
 import { Colors } from '../colors';
 import { isWeb } from 'Common/Utils/config';
-import { getMapOfPaymentsModeCode, paymentStatuses } from '../helpers/helpers';
+import { getMapOfPaymentsModeCode, paymentStatuses } from '../helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { PaymentModeCode } from '../types/enums';
-import { PaymentMode } from '../constants';
+import { PaymentModeObj } from '../constants';
 import { PaymentSettleMentStatusEnum } from '../types/enums';
 import _ from 'lodash';
 interface PaymentDetailsViewProps {
@@ -70,7 +70,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
 
   const getPaymentStatusByEnumValue = (enumValue) => {
     let keys = Object.keys(PaymentSettleMentStatusEnum).filter(
-      (x) => PaymentSettleMentStatusEnum[x] === enumValue,
+      (x) => PaymentSettleMentStatusEnum[x] === enumValue
     );
     return keys.length > 0
       ? keys[0]
@@ -93,7 +93,8 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
             marginLeft: left,
             justifyContent: 'space-evenly',
           },
-        ]}>
+        ]}
+      >
         <View>
           <Text
             style={[
@@ -104,7 +105,8 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 fontWeight: '600',
                 flexWrap: 'wrap',
               },
-            ]}>
+            ]}
+          >
             {label}
           </Text>
           <Text
@@ -116,7 +118,8 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 marginTop: 3,
                 flexWrap: 'wrap',
               },
-            ]}>
+            ]}
+          >
             {text}
           </Text>
         </View>
@@ -133,7 +136,8 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
             width: width,
             marginLeft: left,
           },
-        ]}>
+        ]}
+      >
         <View>
           <Text
             style={[
@@ -143,7 +147,8 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 color: '#9295A5',
                 fontWeight: '600',
               },
-            ]}>
+            ]}
+          >
             {label}
           </Text>
           <Text
@@ -156,7 +161,8 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 marginTop: 5,
                 width: '96%',
               },
-            ]}>
+            ]}
+          >
             {text}
           </Text>
         </View>
@@ -170,14 +176,16 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
       style={[
         styles.details,
         { height: recordDetails.status === 'P' ? '30%' : '15%' },
-      ]}>
+      ]}
+    >
       <View
         style={[
           styles.detailsHeader,
           {
             height: recordDetails.status === 'P' ? '43%' : '80%',
           },
-        ]}>
+        ]}
+      >
         <View style={styles.detailsHeaderLeftContent}>
           <Text style={styles.detailsMainHeaderText}>
             Payment ID : {recordDetails.paymentId ?? 'Unknown'}
@@ -195,9 +203,10 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               getStatusStyle(
                 !_.isEmpty(recordDetails.paymentSettleMent)
                   ? recordDetails.paymentSettleMent.settlementStatus
-                  : recordDetails.status,
+                  : recordDetails.status
               ),
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fontSize.p10,
@@ -206,18 +215,19 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                   color: getStatusStyle(
                     !_.isEmpty(recordDetails.paymentSettleMent)
                       ? recordDetails.paymentSettleMent.settlementStatus
-                      : recordDetails.status,
+                      : recordDetails.status
                   ).color,
                   letterSpacing: 1,
                   textTransform: 'uppercase',
                   textAlign: 'center',
                 },
-              ]}>
+              ]}
+            >
               {
                 getStatusStyle(
                   !_.isEmpty(recordDetails.paymentSettleMent)
                     ? recordDetails.paymentSettleMent.settlementStatus
-                    : recordDetails.status,
+                    : recordDetails.status
                 ).text
               }
             </Text>
@@ -238,30 +248,30 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
             }`,
             '',
             '2%',
-            null,
+            null
           )}
           {renderField(
             'DATE',
             ` ${recordDetails.paymentDate ?? '-'}`,
             '',
             '2%',
-            null,
+            null
           )}
 
           {renderField(
             'PAYMENT TYPE',
-            PaymentMode.find((p) => p.key === recordDetails.paymentType)
+            PaymentModeObj.find((p) => p.key === recordDetails.paymentType)
               ?.value ?? 'OFFLINE',
             '',
             '2%',
-            null,
+            null
           )}
           {renderField(
             'PAYMENT MODE',
             getMapOfPaymentsModeCode(recordDetails.paymentMode) ?? ' ',
             '',
             '2%',
-            null,
+            null
           )}
         </View>
       </View>
@@ -276,13 +286,14 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               styles.detailFieldGroupView,
               styles.marginTopPointFive,
               styles.marginBottomOne,
-            ]}>
+            ]}
+          >
             {renderField(
               'TRANSACTION ID',
               recordDetails.bankReference ?? '-',
               '',
               '2%',
-              18,
+              18
             )}
             {renderNotes(
               'NOTES',
@@ -293,7 +304,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               '',
               '2%',
               // '12%',
-              18,
+              18
             )}
           </View>
         )}
@@ -305,20 +316,21 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               styles.detailFieldGroupView,
               styles.marginTopPointFive,
               styles.marginBottomOne,
-            ]}>
+            ]}
+          >
             {renderField(
               'TRANSACTION ID',
               recordDetails.bankReference ?? '-',
               '20.2%',
               '',
-              18,
+              18
             )}
             {renderField(
               'CARD NUMBER',
               recordDetails.cardNumber,
               '20.2%',
               '',
-              18,
+              18
             )}
             {recordDetails.instrumentDate &&
               renderField(
@@ -326,7 +338,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 recordDetails.cardNetwork,
                 '20.2%',
                 '',
-                18,
+                18
               )}
             {renderField('CARD TYPE', recordDetails.cardType, '20.2%', '', 18)}
             {recordDetails.narration &&
@@ -335,7 +347,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 recordDetails.bankName ?? '-',
                 '60%',
                 '',
-                18,
+                18
               )}
           </View>
         )}
@@ -346,27 +358,28 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               styles.detailFieldGroupView,
               styles.marginTopPointFive,
               styles.marginBottomOne,
-            ]}>
+            ]}
+          >
             {renderField(
               'TRANSACTION ID',
               recordDetails.bankReference ?? '-',
               '20.2%',
               '1%',
-              18,
+              18
             )}
             {renderField(
               'NET BANKING CODE',
               recordDetails.bankCode ?? '-',
               '20.2%',
               '2%',
-              18,
+              18
             )}
             {renderField(
               'NET BANKING BANK NAME',
               recordDetails.bankName ?? 'null',
               '20.2%',
               '2%',
-              18,
+              18
             )}
           </View>
         )}
@@ -377,21 +390,22 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               styles.detailFieldGroupView,
               styles.marginTopPointFive,
               styles.marginBottomOne,
-            ]}>
+            ]}
+          >
             {renderField(
               'TRANSACTION ID',
               recordDetails.bankReference ?? '-',
               '20.2%',
               // '2%',
               '2%',
-              18,
+              18
             )}
             {renderField(
               'UPI ID',
               recordDetails.upiId ?? '-',
               '20.2%',
               '2%',
-              18,
+              18
             )}
           </View>
         )}
@@ -402,20 +416,21 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               styles.detailFieldGroupView,
               styles.marginTopPointFive,
               styles.marginBottomOne,
-            ]}>
+            ]}
+          >
             {renderField(
               'TRANSACTION ID',
               recordDetails.bankReference ?? '-',
               '',
               '2%',
-              18,
+              18
             )}
             {renderField(
               'CHANNEL',
               recordDetails.channel ?? '-',
               '',
               '10%',
-              18,
+              18
             )}
           </View>
         )}
@@ -429,13 +444,14 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               styles.detailFieldGroupView,
               styles.marginTopPointFive,
               styles.marginBottomOne,
-            ]}>
+            ]}
+          >
             {renderField(
               'CHEQUE NUMBER',
               recordDetails.instrumentNumber,
               '20.2%',
               '1%',
-              18,
+              18
             )}
             {recordDetails.instrumentDate &&
               renderField(
@@ -443,7 +459,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 recordDetails.instrumentDate,
                 '20.2%',
                 '',
-                18,
+                18
               )}
             {renderField('BANK NAME', recordDetails.bankName, '20.2%', '', 18)}
             {renderField(
@@ -451,7 +467,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               recordDetails.collectedBy,
               '20.2%',
               '2%',
-              18,
+              18
             )}
             {renderNotes(
               'NOTES',
@@ -460,7 +476,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 : '-',
               '18%',
               '',
-              18,
+              18
             )}
           </View>
         )}
@@ -472,7 +488,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               recordDetails.collectedBy,
               '20.2%',
               '2%',
-              18,
+              18
             )}
 
             {renderNotes(
@@ -482,7 +498,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 : '-',
               '50%',
               '',
-              18,
+              18
             )}
           </View>
         )}
@@ -495,14 +511,14 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               recordDetails.instrumentNumber,
               '20.2%',
               '1%',
-              18,
+              18
             )}
             {renderField(
               'COLLECTED BY',
               recordDetails.collectedBy,
               '20.2%',
               '',
-              18,
+              18
             )}
             {renderNotes(
               'NOTES',
@@ -511,7 +527,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
                 : '-',
               '26%',
               '',
-              18,
+              18
             )}
           </View>
         )}
@@ -521,16 +537,17 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
             styles.detailFieldGroupView,
             styles.marginTopPointFive,
             styles.marginBottomOne,
-            {marginTop:'2%'}
-          ]}>
+            { marginTop: '2%' },
+          ]}
+        >
           {renderField(
             'SETTLEMENT STATUS',
             getPaymentStatusByEnumValue(
-              recordDetails.paymentSettleMent.settlementStatus,
+              recordDetails.paymentSettleMent.settlementStatus
             ) ?? '-',
             '20.2%',
             '2%',
-            18,
+            18
           )}
           {recordDetails.paymentSettleMent.settlementAmount &&
             renderField(
@@ -546,7 +563,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
 
               '20.2%',
               '2%',
-              18,
+              18
             )}
           {recordDetails.paymentSettleMent.settlementUtr &&
             renderField(
@@ -554,7 +571,7 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               recordDetails.paymentSettleMent.settlementUtr || '-',
               '20.2%',
               '2%',
-              18,
+              18
             )}
         </View>
       )}

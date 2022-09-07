@@ -5,9 +5,9 @@ import moment from 'moment-timezone';
 import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
-} from '../../../Payments/helpers/helpers';
+} from '../../../Payments/helpers';
 import { PaymentsTransactionsEntity } from '../../../../State/Ducks/Payments/interfaces';
-import { PaymentMode } from 'Features/Payments/constants';
+import { PaymentModeObj } from 'Features/Payments/constants';
 import _ from 'lodash';
 
 /**
@@ -28,7 +28,8 @@ export const Columns = [
             width: 100,
             color: Colors.zonoDarkGrey,
             font: 'normal normal normal 12px/15px Fira Sans',
-          }}>
+          }}
+        >
           {STRINGS.Date}
         </div>
       );
@@ -44,7 +45,8 @@ export const Columns = [
             marginLeft: 10,
             fontSize: 14,
             fontFamily: 'Fira Sans',
-          }}>
+          }}
+        >
           {moment(data.paymentDate).format('Do MMMM, YYYY, hh:mm A')}
         </div>
       );
@@ -61,7 +63,8 @@ export const Columns = [
             width: 80,
             color: Colors.zonoDarkGrey,
             font: 'normal normal normal 12px/15px Fira Sans',
-          }}>
+          }}
+        >
           {STRINGS.Payment_Id}
         </div>
       );
@@ -77,7 +80,8 @@ export const Columns = [
             marginLeft: 10,
             fontSize: 14,
             fontFamily: 'Fira Sans',
-          }}>
+          }}
+        >
           {data.paymentRefCode}
         </div>
       );
@@ -93,7 +97,8 @@ export const Columns = [
             marginLeft: 10,
             color: Colors.zonoDarkGrey,
             font: 'normal normal normal 12px/15px Fira Sans',
-          }}>
+          }}
+        >
           {STRINGS.Type_Of_Payment}
         </div>
       );
@@ -109,8 +114,9 @@ export const Columns = [
             marginLeft: 10,
             fontSize: 14,
             fontFamily: 'Fira Sans',
-          }}>
-          {PaymentMode.find((p) => p.key === data.paymentType)?.value}
+          }}
+        >
+          {PaymentModeObj.find((p) => p.key === data.paymentType)?.value}
         </div>
       );
     },
@@ -130,7 +136,8 @@ export const Columns = [
             color: Colors.zonoDarkGrey,
             font: 'normal normal normal 12px/15px Fira Sans',
             marginRight: '19%',
-          }}>
+          }}
+        >
           {STRINGS.Amount}
         </div>
       );
@@ -148,7 +155,8 @@ export const Columns = [
             fontSize: 14,
             fontFamily: 'Fira Sans',
             marginRight: '19%',
-          }}>
+          }}
+        >
           {data.amountPaid}
         </div>
       );
@@ -166,7 +174,8 @@ export const Columns = [
             width: 70,
             color: Colors.zonoDarkGrey,
             font: 'normal normal normal 12px/15px Fira Sans',
-          }}>
+          }}
+        >
           {STRINGS.STATUS}
         </div>
       );
@@ -180,14 +189,15 @@ export const Columns = [
             display: 'flex',
             flexDirection: 'row',
             marginLeft: 10,
-          }}>
+          }}
+        >
           {!_.isEmpty(data.paymentSettleMent) &&
           (data.paymentSettleMent.settlementStatus === 'SS' ||
             data.paymentSettleMent.settlementStatus === 'SSI')
             ? getPaymentsStatusAsset(
                 getPaymentStatusFromCode(
-                  data.paymentSettleMent.settlementStatus,
-                ),
+                  data.paymentSettleMent.settlementStatus
+                )
               )
             : getPaymentsStatusAsset(getPaymentStatusFromCode(data.status))}
           <div
@@ -196,12 +206,13 @@ export const Columns = [
               fontFamily: 'Fira Sans',
               marginLeft: 2,
               padding: 3,
-            }}>
+            }}
+          >
             {!_.isEmpty(data.paymentSettleMent) &&
             (data.paymentSettleMent.settlementStatus === 'SS' ||
               data.paymentSettleMent.settlementStatus === 'SSI')
               ? getPaymentStatusFromCode(
-                  data.paymentSettleMent.settlementStatus,
+                  data.paymentSettleMent.settlementStatus
                 )
               : getPaymentStatusFromCode(data.status)}
           </div>

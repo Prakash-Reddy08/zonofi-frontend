@@ -7,7 +7,7 @@ import { DueTodayByCustomerSegment } from 'State/Ducks/DayBook/DayBookModel';
 import moment from 'moment';
 import _ from 'lodash';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
 import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
 
@@ -26,7 +26,7 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
       await DueByCustomerData({
         workspaceId: workspaceID,
         startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD',
+          'YYYY-MM-DD'
         )}`,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
@@ -49,7 +49,8 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
       data?.map((x, index) => {
         return (
           <View
-            style={[styles.dueCard, { backgroundColor: getCardColour(index) }]}>
+            style={[styles.dueCard, { backgroundColor: getCardColour(index) }]}
+          >
             <View style={styles.cardText}>
               <Text style={styles.dueTextStyle}>Due Days</Text>
               <Text style={styles.daysTextStyle}>{`${x.segment} Days`}</Text>

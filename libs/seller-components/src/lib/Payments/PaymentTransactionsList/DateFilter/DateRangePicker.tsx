@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import calendar from '../../../Assets/calendar.svg';
 import createIcon from '../../../Assets/createIcon.svg';
 import { Colors } from '../../colors';
-import { DateFilterOption } from '../../types/enums';
+import { PaymentsDateFilterOption } from '../../types/enums';
 
 interface DateRangePickerPlaceholder {
   placeholder: string;
@@ -19,7 +19,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-        width: selectedId === DateFilterOption.Date_Range ? 280 : 151,
+        width: selectedId === PaymentsDateFilterOption.Date_Range ? 280 : 151,
         height: 33,
         justifyContent: 'space-between',
         alignItems: 'center',
@@ -29,21 +29,27 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         borderWidth: 1,
         borderRadius: 6,
         paddingHorizontal: 9,
-      }}>
-      {selectedId === DateFilterOption.Date_Range && <img src={calendar} />}
+      }}
+    >
+      {selectedId === PaymentsDateFilterOption.Date_Range && (
+        <img src={calendar} />
+      )}
       <Text
         style={{
           color:
-            selectedId === DateFilterOption.Date_Range
+            selectedId === PaymentsDateFilterOption.Date_Range
               ? Colors.zonoDarkGrey
               : Colors.zonoWhite,
           fontFamily: 'Fira Sans',
-          fontSize: selectedId === DateFilterOption.Date_Range ? 12 : 15,
-          marginRight: selectedId === DateFilterOption.Date_Range ? 60 : 0,
-        }}>
+          fontSize:
+            selectedId === PaymentsDateFilterOption.Date_Range ? 12 : 15,
+          marginRight:
+            selectedId === PaymentsDateFilterOption.Date_Range ? 60 : 0,
+        }}
+      >
         {placeholder}
       </Text>
-      {selectedId === DateFilterOption.Date_Range ? (
+      {selectedId === PaymentsDateFilterOption.Date_Range ? (
         <img src={createIcon} />
       ) : (
         <img src={calendar} />

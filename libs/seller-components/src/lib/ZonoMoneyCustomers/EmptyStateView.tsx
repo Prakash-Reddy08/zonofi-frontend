@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { Colors } from '../colors';
+import { Colors } from './colors';
 
 export const EmptyStateView = ({ link, title }) => {
   return (

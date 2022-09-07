@@ -14,7 +14,7 @@ import {
 } from 'recharts';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
 import { useAppSelector } from '../../../Hooks/useReduxHook';
@@ -71,7 +71,8 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
           fontFamily="Fira Sans"
           fill="#ffffff"
           textAnchor="left"
-          dy={-4}>
+          dy={-4}
+        >
           {value}
         </text>
       </g>
@@ -87,13 +88,15 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
             padding: 3,
             backgroundColor: '#373A46',
             borderColor: '#ffffff',
-          }}>
+          }}
+        >
           <text
             style={{
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.5),
-            }}>
+            }}
+          >
             {payload[0].name} : ₹{payload[0].value}
           </text>
         </div>
@@ -110,7 +113,8 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
             fontSize.p1,
             fonts.medium,
             { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
-          ]}>
+          ]}
+        >
           Payments
         </Text>
       </View>
@@ -124,7 +128,8 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
               top: 20,
               right: 30,
               left: 0,
-            }}>
+            }}
+          >
             <Tooltip
               content={customTooltip}
               cursor={false}
@@ -158,7 +163,8 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
               dataKey="Payments"
               fill="#46917C"
               barSize={16}
-              isAnimationActive={false}>
+              isAnimationActive={false}
+            >
               <LabelList
                 dataKey="Payments"
                 position="top"

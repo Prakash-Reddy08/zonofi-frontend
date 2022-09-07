@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import React, {useEffect, useState} from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Text,
   View,
@@ -8,31 +8,31 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {connect, ConnectedProps} from 'react-redux';
-import {paymentInvoiceOperations} from '../../../State/Ducks/Invoices';
-import {paymentsOperations} from '../../../State/Ducks/Payments';
+import { connect, ConnectedProps } from 'react-redux';
+import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
+import { paymentsOperations } from '../../../State/Ducks/Payments';
 import {
   PaymentsInvoicesEntity,
   PaymentsTransactionDetailPayloadProps,
   RecordDetails,
 } from '../../../State/Ducks/Payments/interfaces';
-import {userOperations} from '../../../State/Ducks/User';
-import {Colors} from '../colors';
+import { userOperations } from '../../../State/Ducks/User';
+import { Colors } from '../colors';
 import PaymentRecordsDetails from './PaymentRecordsDetails';
 import PaymentRecordsHeader from './PaymentRecordsHeader';
 import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
-import {useLinkTo, useRoute, useNavigation} from '@react-navigation/native';
+import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import PaymentRecordsDetailsView from './PaymentRecordsDetailsView';
-import {getMapOfPaymentsMode} from '../helpers/helpers';
-import {PaymentModeCode} from '../types/enums';
-import {Strings} from '../constants';
-import {invitesOperations} from '../../../State/Ducks/Invites';
+import { getMapOfPaymentsMode } from '../helpers';
+import { PaymentModeCode } from '../types/enums';
+import { Strings } from '../constants';
+import { invitesOperations } from '../../../State/Ducks/Invites';
 import _ from 'lodash';
 import DocumentDownloaderWeb from '../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
-import {BlurView} from 'expo-blur';
-import {RFPercentage} from 'react-native-responsive-fontsize';
+import { BlurView } from 'expo-blur';
+import { RFPercentage } from 'react-native-responsive-fontsize';
 import LinearGradient from 'react-native-linear-gradient';
-import {AlertMessage} from 'Common/Components/AlertMessage';
+import { AlertMessage } from 'Common/Components/AlertMessage';
 
 interface Props extends PropsFromRedux {}
 
@@ -82,19 +82,19 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
   }, [teamInvitesList]);
 
   useEffect(() => {
-    getTeamInvite({workspaceId: workspaceId});
+    getTeamInvite({ workspaceId: workspaceId });
   }, [route.params['inviteId']]);
 
   const getTeamList = () => {
     const teamList = teamInvitesList.filter(
-      (member) => member?.inviteStatus === 'A',
+      (member) => member?.inviteStatus === 'A'
     );
     const list = teamList?.map((member) => member.name ?? 'Unknown');
     return list;
   };
 
   const getTeamMemberName = (id: string) => {
-    const list = teamInvitesList.filter(member => member.id === id);
+    const list = teamInvitesList.filter((member) => member.id === id);
 
     return list[0]?.name;
   };
@@ -102,10 +102,10 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
   const onSubmit = async () => {
     if (
       (selectedIds && selectedIds.length > 0) ||
-      recordDetails.invoicesWithDetail?.some(i => i.isSelected)
+      recordDetails.invoicesWithDetail?.some((i) => i.isSelected)
     ) {
-      recordDetails.invoice = selectedIds.map(si => {
-        return {invoiceId: si};
+      recordDetails.invoice = selectedIds.map((si) => {
+        return { invoiceId: si };
       });
       recordDetails.automatedInvoiceClearance = true;
       if (route.params['id']) {
@@ -144,10 +144,10 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
       await getPaymentsTransactionsDataRecords(requestObject);
       navigation.reset({
         //@ts-ignore
-        routes: [{name: 'transactions'}],
+        routes: [{ name: 'transactions' }],
       });
       //@ts-ignore
-      navigation.navigate('payments', {screen: 'transactions'});
+      navigation.navigate('payments', { screen: 'transactions' });
     } else {
       setShowRecordConfrimationModal(true);
     }
@@ -168,10 +168,10 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
 
   useEffect(() => {
     setCanSubmit(
-      recordDetails.amountPaid > 0 && recordDetails.paymentMode.length > 0,
+      recordDetails.amountPaid > 0 && recordDetails.paymentMode.length > 0
     );
     setIsChequeMode(
-      recordDetails.paymentMode === PaymentModeCode.OfflineCheque,
+      recordDetails.paymentMode === PaymentModeCode.OfflineCheque
     );
   }, [recordDetails]);
 
@@ -193,7 +193,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     let response = await getPaymentsTransactionsDataRecordById(requestObject);
     if (response && response.status === 200 && response.data) {
       let data = response.data;
-      let invoices = response?.data?.paymentInvoiceMap?.map(i => {
+      let invoices = response?.data?.paymentInvoiceMap?.map((i) => {
         let amountCleared = i.amountCleared;
         return {
           ...i.invoice,
@@ -260,7 +260,8 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
         visible={showRecordConfrimationModal}
         onRequestClose={() => {
           setShowRecordConfrimationModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modalRecordConfirmation}>
             <View style={styles.recordModalTitle}>
@@ -280,23 +281,27 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
                 style={[styles.buttonWidthHeight, styles.marginBottomTwo]}
                 onPress={() => {
                   setShowRecordConfrimationModal(false);
-                }}>
+                }}
+              >
                 <LinearGradient
                   colors={['#21222b', '#000000']}
-                  start={{x: 0, y: 1}}
-                  end={{x: 1, y: 0}}
-                  style={styles.modalButton}>
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
                   <Text style={styles.buttonText}>Yes</Text>
                 </LinearGradient>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.buttonWidthHeight}
-                onPress={onSubmit}>
+                onPress={onSubmit}
+              >
                 <LinearGradient
                   colors={['#49CCA0', '#00AA70']}
-                  start={{x: 0, y: 1}}
-                  end={{x: 1, y: 0}}
-                  style={styles.modalButton}>
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
                   <Text style={styles.buttonText}>
                     No, settle automatically
                   </Text>
@@ -333,7 +338,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
           downloadPdf={handleDownload}
           isSelectedIds={
             (selectedIds && selectedIds.length > 0) ||
-            recordDetails.invoicesWithDetail?.some(i => i.isSelected)
+            recordDetails.invoicesWithDetail?.some((i) => i.isSelected)
           }
           setShowRecordConfrimationModal={setShowRecordConfrimationModal}
         />
@@ -360,7 +365,8 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
           recordDetails.id && !recordDetails.narration
             ? styles.tableView
             : styles.table
-        }>
+        }
+      >
         <PaymentsInvoicesTable
           workspaceId={workspaceId}
           getPaymentInvoiceRecords={getPaymentInvoices}
@@ -408,7 +414,7 @@ const styles = EStyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#21222B',
   },
-  closeIconView: {width: '33%', alignItems: 'flex-end'},
+  closeIconView: { width: '33%', alignItems: 'flex-end' },
   recordModalTitle: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -435,7 +441,7 @@ const styles = EStyleSheet.create({
     textTransform: 'capitalize',
     opacity: 1,
   },
-  recordPaymentHeader: {width: '67%', alignItems: 'flex-end'},
+  recordPaymentHeader: { width: '67%', alignItems: 'flex-end' },
   buttonText: {
     fontSize: RFPercentage(1.3),
     fontFamily: 'Fira Sans',
@@ -457,7 +463,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     marginBottom: '3%',
   },
-  buttonWidthHeight: {width: '50%', height: '45%'},
+  buttonWidthHeight: { width: '50%', height: '45%' },
   marginBottomTwo: {
     marginBottom: '2%',
   },
