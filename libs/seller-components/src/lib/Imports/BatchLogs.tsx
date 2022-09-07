@@ -1,20 +1,20 @@
-import React, {useEffect, useState} from 'react';
-import {Text, View, Dimensions, TouchableOpacity} from 'react-native';
-import {importOperations} from '../../../State/Ducks/Imports';
-import {useTheme} from 'react-native-paper';
-import {userOperations} from '../../../State/Ducks/User';
+import React, { useEffect, useState } from 'react';
+import { Text, View, Dimensions, TouchableOpacity } from 'react-native';
+import { importOperations } from '../../../State/Ducks/Imports';
+import { useTheme } from 'react-native-paper';
+import { userOperations } from '../../../State/Ducks/User';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import Header from './header';
 import moment from 'moment';
-import RenderTableList from '../RenderTableList';
-import {connect} from 'react-redux';
-import {workspacesOperations} from '../../../State/Ducks/Workspaces';
+import RenderTableList from './RenderTableList';
+import { connect } from 'react-redux';
+import { workspacesOperations } from '../../../State/Ducks/Workspaces';
 import _isEmpty from 'lodash/isEmpty';
-import {Ionicons} from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {envConfig} from '../../../Config/envConfig';
-import {SelectColumnFilter} from '../Filter';
+import { envConfig } from '../../../Config/envConfig';
+import { SelectColumnFilter } from './Filter';
 import { Api } from 'State/Middlewares';
 const width = Dimensions.get('window').width;
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT_INTEGRATION');
@@ -23,7 +23,7 @@ console.log('API_ENDPOINT', API_ENDPOINT);
 const BatchLogs = (props) => {
   const { user, uploadLedgers, batchId, getBatchLogsForCsvDownload } = props;
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState();
   const [pageNo, setPageNo] = useState(1);
   const [hasNextPage, setHasNextPage] = useState(true);
@@ -47,13 +47,13 @@ const BatchLogs = (props) => {
     }
   };
 
-  const getData = async payload => {
-    const headers = {authorizationToken: user.integrationToken};
+  const getData = async (payload) => {
+    const headers = { authorizationToken: user.integrationToken };
     console.log('headers', headers, payload);
     const params = _pickBy(payload, _identity);
     const queryParams = Object.keys(params)
       .map(
-        key => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`,
+        (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
       )
       .join('&');
     console.log('queryParams', queryParams);
@@ -67,7 +67,7 @@ const BatchLogs = (props) => {
     groupByBasedOnRecordID(response.data);
   };
 
-  const groupByBasedOnRecordID = errors => {
+  const groupByBasedOnRecordID = (errors) => {
     console.log('groupByBasedOnRecordID', errors);
     let modifiedError = [];
     const errorValues = Object.values(errors);
@@ -129,19 +129,21 @@ const BatchLogs = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
-                {color: colors.textColor2, textAlign: 'left'},
-              ]}>
+                { color: colors.textColor2, textAlign: 'left' },
+              ]}
+            >
               Sr.No
             </Text>
           </View>
         );
       },
-      Cell: ({row}) => {
+      Cell: ({ row }) => {
         let id = row?.id;
         return (
           <View
@@ -151,7 +153,8 @@ const BatchLogs = (props) => {
                 paddingVertical: 15,
                 width: (5 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -161,7 +164,8 @@ const BatchLogs = (props) => {
                   textAlign: 'center',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {Number(id) + 1}
             </Text>
           </View>
@@ -182,7 +186,8 @@ const BatchLogs = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -191,14 +196,15 @@ const BatchLogs = (props) => {
                   color: colors.textColor2,
                   textAlign: 'center',
                 },
-              ]}>
+              ]}
+            >
               Record number
             </Text>
           </View>
         );
       },
       accessor: 'rowNumber',
-      Cell: ({row}) => {
+      Cell: ({ row }) => {
         let recordId = row?.original?.rowNumber;
         return (
           <View
@@ -208,7 +214,8 @@ const BatchLogs = (props) => {
                 paddingVertical: 15,
                 width: (7 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -219,7 +226,8 @@ const BatchLogs = (props) => {
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {`#${recordId}`}
             </Text>
           </View>
@@ -239,7 +247,8 @@ const BatchLogs = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -248,14 +257,15 @@ const BatchLogs = (props) => {
                   color: colors.textColor2,
                   textAlign: 'center',
                 },
-              ]}>
+              ]}
+            >
               Record ID
             </Text>
           </View>
         );
       },
       accessor: 'docNumber',
-      Cell: ({row}) => {
+      Cell: ({ row }) => {
         let docNumber = row?.original?.docNumber;
         return (
           <View
@@ -265,7 +275,8 @@ const BatchLogs = (props) => {
                 paddingVertical: 15,
                 width: (9 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -276,7 +287,8 @@ const BatchLogs = (props) => {
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {`#${docNumber}`}
             </Text>
           </View>
@@ -296,19 +308,22 @@ const BatchLogs = (props) => {
                 alignItems: 'center',
                 paddingVertical: 15,
               },
-            ]}>
+            ]}
+          >
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p0,
-                  {color: colors.textColor2, textAlign: 'left'},
-                ]}>
+                  { color: colors.textColor2, textAlign: 'left' },
+                ]}
+              >
                 Time of Error
               </Text>
             </TouchableOpacity>
@@ -316,7 +331,7 @@ const BatchLogs = (props) => {
         );
       },
       accessor: 'createdDate',
-      Cell: ({row}) => {
+      Cell: ({ row }) => {
         let time = row?.original?.createdDate;
         return (
           <View
@@ -327,7 +342,8 @@ const BatchLogs = (props) => {
                 width: (12 * width) / 100,
                 marginRight: 15,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -337,7 +353,8 @@ const BatchLogs = (props) => {
                   textAlign: 'justify',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {moment(time).format('hh:mm A • DD/MM/YYYY')}
             </Text>
           </View>
@@ -357,19 +374,22 @@ const BatchLogs = (props) => {
                 alignItems: 'center',
                 paddingVertical: 11,
               },
-            ]}>
+            ]}
+          >
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
                 justifyContent: 'flex-start',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p0,
-                  {color: colors.textColor2, textAlign: 'left'},
-                ]}>
+                  { color: colors.textColor2, textAlign: 'left' },
+                ]}
+              >
                 Status
               </Text>
             </TouchableOpacity>
@@ -378,7 +398,7 @@ const BatchLogs = (props) => {
       },
       accessor: 'status',
       Filter: SelectColumnFilter,
-      Cell: ({row}) => {
+      Cell: ({ row }) => {
         let status = row?.original?.status;
         return (
           <View
@@ -390,7 +410,8 @@ const BatchLogs = (props) => {
                 alignItems: 'center',
                 marginLeft: -10,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -400,7 +421,8 @@ const BatchLogs = (props) => {
                   textAlign: 'justify',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {status}
             </Text>
           </View>
@@ -412,7 +434,7 @@ const BatchLogs = (props) => {
       accessor: 'description',
       Header: () => {
         return (
-          <View style={[styles.headerRows, {width: (49 * width) / 100}]}>
+          <View style={[styles.headerRows, { width: (49 * width) / 100 }]}>
             <Text
               style={[
                 fonts.regular,
@@ -422,20 +444,22 @@ const BatchLogs = (props) => {
                   textAlign: 'left',
                   // marginLeft: 30,
                 },
-              ]}>
+              ]}
+            >
               Error Description
             </Text>
           </View>
         );
       },
-      Cell: ({row}) => {
+      Cell: ({ row }) => {
         let errorDescription = row?.original?.description;
         return (
           <View
             style={{
               flexDirection: 'row',
               width: (49 * width) / 100,
-            }}>
+            }}
+          >
             {renderDescription(errorDescription)}
           </View>
         );
@@ -443,7 +467,7 @@ const BatchLogs = (props) => {
     },
   ];
 
-  const renderDescription = errorDescriptions => {
+  const renderDescription = (errorDescriptions) => {
     return (
       <View
         style={{
@@ -451,8 +475,9 @@ const BatchLogs = (props) => {
           justifyContent: 'flex-start',
           alignItems: 'flex-start',
           width: (49 * width) / 100,
-        }}>
-        {errorDescriptions.map(error => {
+        }}
+      >
+        {errorDescriptions.map((error) => {
           let backgroundColor;
           switch (error.errorType) {
             case 'MANDATORY':
@@ -481,7 +506,8 @@ const BatchLogs = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 padding: 2,
-              }}>
+              }}
+            >
               <View
                 style={{
                   width: 22,
@@ -492,7 +518,8 @@ const BatchLogs = (props) => {
                   justifyContent: 'center',
                   marginRight: 5,
                   marginTop: 5,
-                }}>
+                }}
+              >
                 <Ionicons name="alert" size={15} color={colors.white} />
               </View>
               <Text
@@ -505,7 +532,8 @@ const BatchLogs = (props) => {
                     flexWrap: 'wrap',
                     marginRight: 10,
                   },
-                ]}>
+                ]}
+              >
                 {`${error.description}\n`}
               </Text>
             </View>
@@ -531,7 +559,7 @@ const BatchLogs = (props) => {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <Header
         onRefresh={onRefresh}
         text={'Upload Log'}
@@ -540,7 +568,7 @@ const BatchLogs = (props) => {
         batchId={batchId}
         pageNo={pageNo}
       />
-      <View style={{paddingHorizontal: 25, flex: 1}}>
+      <View style={{ paddingHorizontal: 25, flex: 1 }}>
         <RenderTableList
           user={user}
           screen={'Upload Log'}
@@ -588,7 +616,7 @@ const mapStateToProps = ({}, props) => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName,
+    workspaceData?.businessDetails?.gstPortalUserName
   );
   const importsList = importOperations.getAllImports();
   console.log('importsList', importsList);

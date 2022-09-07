@@ -1,8 +1,7 @@
-import React, {useState} from 'react';
-import {Text, View} from 'react-native';
+import React, { useState } from 'react';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import AddChannel from '../../../Features/AddChannel';
-import CreateChannel from '../../../Features/CreateChannel';
+import { CreateChannel, AddChannel } from '@zonofi/seller-components';
 
 const AddChannelLayout = (props) => {
   const [id, setId] = useState('');
@@ -12,7 +11,7 @@ const AddChannelLayout = (props) => {
     setName(name);
   };
   return (
-    <View style={{flex: 1, marginHorizontal: 70, marginBottom: 10}}>
+    <View style={{ flex: 1, marginHorizontal: 70, marginBottom: 10 }}>
       {id ? (
         <AddChannel
           {...props}

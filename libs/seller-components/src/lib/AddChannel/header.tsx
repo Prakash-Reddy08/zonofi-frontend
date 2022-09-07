@@ -9,7 +9,7 @@ interface headerProps {
   title: string;
 }
 
-export const Header = (props: headerProps) => {
+const Header = (props: headerProps) => {
   const theme: any = useTheme();
   const { title } = props;
   const { colors } = theme;
@@ -38,4 +38,5 @@ export const Header = (props: headerProps) => {
   );
 };
 
+export default Header;
 // const styles = StyleSheet.create({});

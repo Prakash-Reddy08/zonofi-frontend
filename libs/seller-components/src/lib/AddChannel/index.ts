@@ -1,2 +1,2 @@
 export { default as AddChannel } from './AddChannel';
-export * from './header';
+export { default as AddChannelHeader } from './header';

@@ -1,21 +1,22 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
-import AsyncStorage from '@react-native-community/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
-import { userOperations } from '../../../../State/Ducks/User';
-import WorkspaceContainer from 'Features/Workspace';
-import { envConfig } from '../../../../Config/envConfig';
-import { createUUID } from '../../../../Common/Utils';
-import { AlertMessage } from '../../../../Common/Components/AlertMessage';
-import { dispatch } from '../../../../App';
-import { authenticationTokenOperations } from '../../../../State/Ducks/AuthenticationToken';
+import {
+  Api,
+  userOperations,
+  dispatch,
+  authenticationTokenOperations,
+  linkedWorkspacesOperations,
+  channelsOperations,
+} from '@zonofi/seller-store';
+import { WorkspaceContainer } from '@zonofi/seller-components';
+import { envConfig, createUUID } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/seller-components';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { linkedWorkspacesOperations } from '../../../../State/Ducks/LinkedWorkspaces';
-import { channelsOperations } from '../../../../State/Ducks/Channels';
-import { Api } from 'State/Middlewares';
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
 
 const ClaimsAppWebView = (props) => {
@@ -38,7 +39,7 @@ const ClaimsAppWebView = (props) => {
   let channel = channelsOperations.getChannelById(id);
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    channel?.linkedWorkspaceId,
+    channel?.linkedWorkspaceId
   );
   let user = userOperations.getUser();
   useEffect(() => {
@@ -89,7 +90,7 @@ const ClaimsAppWebView = (props) => {
 
   const queryParams = Object.keys(params)
     .map(
-      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`,
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
     )
     .join('&');
 
@@ -111,20 +112,20 @@ const ClaimsAppWebView = (props) => {
             authenticationTokenOperations.writeAuthenticationTokenData({
               param: 'token',
               value: res.data.token,
-            }),
+            })
           );
           dispatch(
             authenticationTokenOperations.writeAuthenticationTokenData({
               param: 'refreshToken',
               value: res.data.refreshToken,
-            }),
+            })
           );
           setTimeout(() => setIsLoading(false), 2300);
         } else if (res.status === 401) {
           dispatch(userOperations.logout());
           AlertMessage(
             'ERROR',
-            'Too many active sessions found. Please relogin',
+            'Too many active sessions found. Please relogin'
           );
         }
       });
@@ -170,7 +171,8 @@ const ClaimsAppWebView = (props) => {
             backgroundColor: '#21222b',
             // maxHeight: height,
             minWidth: 260,
-          }}>
+          }}
+        >
           <WorkspaceContainer
             onChannelPress={onChannelPress}
             selectedChannelId={id}
@@ -183,7 +185,8 @@ const ClaimsAppWebView = (props) => {
               style={{
                 flex: 1,
                 backgroundColor: '#21222b',
-              }}>
+              }}
+            >
               <IframeComm
                 attributes={attributes}
                 postMessageData={postMessageData}

@@ -1,6 +1,6 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import GroupsList from '../../../Features/CustomersList/AddCustomerGroups';
+import { AddCustomerGroups } from '@zonofi/seller-components';
 
 const AddTeamGroupsLayout = (props) => {
   return (
@@ -10,8 +10,9 @@ const AddTeamGroupsLayout = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
-      <GroupsList {...props} />
+      }}
+    >
+      <AddCustomerGroups {...props} />
     </LinearGradient>
   );
 };
