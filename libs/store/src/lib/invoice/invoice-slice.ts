@@ -7,7 +7,7 @@ import {
   CustomersEntity,
   InvoiceRootState,
   PaymentDetails,
-  UnpaidInvoiceItem
+  UnpaidInvoiceItem,
 } from './invoice-model';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';
@@ -24,15 +24,15 @@ export const initialInvoiceState: InvoiceState = {
   paymentDetails: {
     amountToPay: 0,
     canPay: true,
-    selectedUPIOption: SelectedUPIApp.OTHERS
+    selectedUPIOption: SelectedUPIApp.OTHERS,
   },
   customerGroup: {
     customerGroupId: '',
-    customerGroupName: ''
+    customerGroupName: '',
   },
   customerInfo: undefined,
   unpaidInvoiceItems: [],
-  filterText: ''
+  filterText: '',
 };
 
 export const invoiceSlice = createSlice({
@@ -64,7 +64,7 @@ export const invoiceSlice = createSlice({
     },
     filterList(state, action: PayloadAction<string>) {
       state.filterText = action.payload;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -74,11 +74,11 @@ export const invoiceSlice = createSlice({
           amountToPay: Number(
             (Math.round(action?.payload?.invoiceAmount * 100) / 100).toFixed(2)
           ),
-          canPay: action.payload.invoiceStatus !== 'PD'
+          canPay: action.payload.invoiceStatus !== 'PD',
         };
       }
     );
-  }
+  },
 });
 
 export const invoiceReducer = invoiceSlice.reducer;
@@ -90,33 +90,33 @@ export const {
   selectCustomerInfo,
   selectUnpaidInvoiceItems,
   resetRoutesData,
-  filterList
+  filterList,
 } = invoiceSlice.actions;
 
-export const getPaymentState = (rootState: InvoiceRootState): InvoiceState =>
+export const getInvoiceState = (rootState: InvoiceRootState): InvoiceState =>
   rootState[INVOICE_FEATURE_KEY];
 
 export const getPaymentDetails = createSelector(
-  getPaymentState,
+  getInvoiceState,
   (state) => state.paymentDetails
 );
 
 export const getSelectedCustomerGroup = createSelector(
-  getPaymentState,
+  getInvoiceState,
   (state) => state.customerGroup
 );
 
 export const getSelectedCustomerInfo = createSelector(
-  getPaymentState,
+  getInvoiceState,
   (state) => state.customerInfo
 );
 
 export const getUnpaidInvoiceItemArray = createSelector(
-  getPaymentState,
+  getInvoiceState,
   (state) => state.unpaidInvoiceItems
 );
 
 export const getFilterText = createSelector(
-  getPaymentState,
+  getInvoiceState,
   (state) => state.filterText
 );

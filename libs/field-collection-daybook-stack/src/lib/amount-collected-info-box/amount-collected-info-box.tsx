@@ -11,7 +11,7 @@ import {
 interface AmountCollectedInfoBoxProps {
   amount: number;
   paymentMethod: 'online' | 'cash' | 'cheque';
-  isLoading: boolean;
+  isLoading?: boolean;
 }
 
 enum PaymentMethod {
@@ -22,7 +22,7 @@ enum PaymentMethod {
 export const AmountCollectedInfoBox: React.FC<AmountCollectedInfoBoxProps> = ({
   amount,
   paymentMethod,
-  isLoading,
+  isLoading = false,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
 

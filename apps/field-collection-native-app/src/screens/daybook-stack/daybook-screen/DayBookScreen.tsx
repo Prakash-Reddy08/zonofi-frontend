@@ -20,27 +20,45 @@ import {
 import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
 import {
   getTeamMember,
+  updateFieldCollectionPaymentSummary,
   useGetPaymentsByTeamMemberMutation,
+  useLazyGetPendingInvoicesQuery,
 } from '@zonofi/store';
-
+import _ from 'lodash';
+import { useDispatch } from 'react-redux';
 export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
   navigation,
 }) => {
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const navigateToReportScreen = () => {
-    //@ts-ignore
-    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
-      screen: FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN,
-      params: { selectedDate: selectedDate },
-    });
+  const navigateToReportScreen = (screen: string) => {
+    switch (screen) {
+      case 'Collection':
+        //@ts-ignore
+        navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+          screen: FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN,
+          params: { selectedDate: selectedDate },
+        });
+        break;
+      case 'PendingInvoices':
+        //@ts-ignore
+        navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+          screen:
+            FIELD_COLLECTION_ROUTES.DAYBOOK_PENDING_INVOICES_REPORT_SCREEN,
+          params: { selectedDate: selectedDate },
+        });
+        break;
+    }
   };
 
   // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+  const [fetchPendingInvoices, pendingInvoicesResponse] =
+    useLazyGetPendingInvoicesQuery();
   const [fetchPayments, paymentsResponse] =
-  useGetPaymentsByTeamMemberMutation();
+    useGetPaymentsByTeamMemberMutation();
   const teamMember = useAppSelector((state) => getTeamMember(state));
+  const dispatch = useDispatch();
 
   React.useEffect(() => {
     if (teamMember.teamInviteId) {
@@ -49,21 +67,26 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
       //   startDate: `${selectedDate} 00:00:00`,
       //   endDate: `${selectedDate} 23:59:59`,
       // });
+      fetchPendingInvoices({
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDueDate: `${'2022-08-08'} 00:00:00`,
+        endDueDate: `${'2022-10-28'} 23:59:59`,
+      });
       fetchPayments({
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
         startDate: `${selectedDate} 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
       });
-
-      console.log({
-        teamMemberId: teamMember.teamInviteId,
-        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDate: `${selectedDate} 00:00:00`,
-        endDate: `${selectedDate} 23:59:59`,
-      })
     }
   }, [teamMember, selectedDate]);
+
+  React.useEffect(() => {
+    if (paymentsResponse?.isSuccess) {
+       dispatch(updateFieldCollectionPaymentSummary(paymentsResponse?.data));
+    }
+  }, [paymentsResponse]);
+
   return (
     <GradientView style={styles.container}>
       <ScrollView>
@@ -78,7 +101,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           type={DayBookSummaryCardType.COLLECTION}
           amount={paymentsResponse?.data?.totalAmount}
           header={Strings.COLLECTION}
-          onPress={navigateToReportScreen}
+          onPress={() => navigateToReportScreen('Collection')}
           isLoading={paymentsResponse.isLoading}
         />
         {/* <DayBookSummaryCard
@@ -86,12 +109,17 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           amount={visitResponse?.data?.length}
           header={Strings.CHECK_INS}
           isLoading={visitResponse.isFetching}
-        />
+        /> */}
         <DayBookSummaryCard
           type={DayBookSummaryCardType.PENDINGINVOICE}
-          amount={12400}
+          amount={_.sumBy(
+            pendingInvoicesResponse?.data?.invoices,
+            'invoiceAmount'
+          )}
           header={Strings.TOTAL_PENDING_INVOICE}
-        /> */}
+          isLoading={pendingInvoicesResponse.isLoading}
+          onPress={() => navigateToReportScreen('PendingInvoices')}
+        />
       </ScrollView>
     </GradientView>
   );

@@ -1,6 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FormValue, ManualTabs, RootState } from '@zonofi/helpers';
-import { OfflinePaymentDetails, PaymentSlice } from './payment-model';
+import {
+  FieldCollectionPayments,
+  OfflinePaymentDetails,
+  PaymentSlice,
+} from './payment-model';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
@@ -12,20 +16,22 @@ export interface PaymentState {
   offlinePaymentDetails: OfflinePaymentDetails;
   amountPaid: number;
   PaymentRequestId: string;
+  fieldCollectionPaymentSummary?: FieldCollectionPayments;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
-    qrImage: ''
+    qrImage: '',
   },
   manualPaymentFormValid: false,
   manualPaymentSelectedTab: ManualTabs.CASH,
   manualPaymentForm: [],
-  offlinePaymentDetails:{
+  offlinePaymentDetails: {
     paymentDate: '',
-    paymentId: ''
+    paymentId: '',
   },
   amountPaid: 0,
-  PaymentRequestId: ''
+  PaymentRequestId: '',
+  fieldCollectionPaymentSummary: undefined,
 };
 
 export const paymentSlice = createSlice({
@@ -44,16 +50,26 @@ export const paymentSlice = createSlice({
     updateManualPaymentSelectedTab(state, action: PayloadAction<ManualTabs>) {
       state.manualPaymentSelectedTab = action.payload;
     },
-    updateOfflinePaymentDetails(state, action: PayloadAction<OfflinePaymentDetails>) {
+    updateOfflinePaymentDetails(
+      state,
+      action: PayloadAction<OfflinePaymentDetails>
+    ) {
       state.offlinePaymentDetails = action.payload;
     },
-    updateAmountPaid(state, action: PayloadAction<number>){
+    updateAmountPaid(state, action: PayloadAction<number>) {
       state.amountPaid = action.payload;
     },
-    updatePaymentRequestId(state, action: PayloadAction<string>){
+    updatePaymentRequestId(state, action: PayloadAction<string>) {
       state.PaymentRequestId = action.payload;
-    }
-  }
+    },
+    updateFieldCollectionPaymentSummary(
+      state,
+      action: PayloadAction<FieldCollectionPayments>
+    ) {
+      console.log(action?.payload, 'action?.payload');
+      state.fieldCollectionPaymentSummary = action?.payload;
+    },
+  },
 });
 
 export const paymentReducer = paymentSlice.reducer;
@@ -65,7 +81,8 @@ export const {
   updateManualPaymentSelectedTab,
   updateOfflinePaymentDetails,
   updateAmountPaid,
-  updatePaymentRequestId
+  updatePaymentRequestId,
+  updateFieldCollectionPaymentSummary,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -95,12 +112,16 @@ export const getManualFormSelectedTab = createSelector(
   (state) => state.manualPaymentSelectedTab
 );
 
-export const getOfflinePaymentDetails= createSelector(
+export const getOfflinePaymentDetails = createSelector(
   getPaymentSliceState,
   (state) => state.offlinePaymentDetails
 );
 
-export const getPaymentRequestId= createSelector(
+export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.PaymentRequestId
+);
+export const getFieldCollectionPaymentSummary = createSelector(
+  getPaymentSliceState,
+  (state) => state.fieldCollectionPaymentSummary
 );
