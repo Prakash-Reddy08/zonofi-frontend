@@ -2,22 +2,15 @@ import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { IconType } from 'react-native-easy-icon/src/Icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  getSelectedCollectionDate,
-  getSelectedCustomerInfo,
-  getTeamMember,
-} from '@zonofi/store';
-import moment from 'moment';
+import { getSelectedCollectionDate, getTeamMember } from '@zonofi/store';
 import { ActivityIndicator } from 'react-native-paper';
-import ShareOptions from '../share-options/share-options';
 
 /* eslint-disable-next-line */
 export interface ReportHeaderProps {

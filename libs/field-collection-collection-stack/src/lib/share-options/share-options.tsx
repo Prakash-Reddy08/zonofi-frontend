@@ -1,21 +1,20 @@
 import { fontConfig, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import {
+  getConfigValue,
+  getCurrentFinancialYearDates,
   shareCsvFile,
   shareFile,
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
 import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
-import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator, Menu } from 'react-native-paper';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import { Share as ss } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface ShareOptionsProps {}
@@ -31,35 +30,6 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
     thisFiscalEnd: '',
   });
 
-  const getCurrentFinancialYearDates = () => {
-    let thisFiscalStart: string, thisFiscalEnd: string;
-    if (moment().quarter() >= 2) {
-      thisFiscalStart = moment()
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .add(1, 'year')
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    } else {
-      thisFiscalStart = moment()
-        .subtract(1, 'year')
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    }
-    return {
-      thisFiscalStart,
-      thisFiscalEnd,
-    };
-  };
-
   useEffect(() => {
     setFinancialYearDates(getCurrentFinancialYearDates());
   }, []);
@@ -73,14 +43,21 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
     );
   };
 
-  const shareCSV = () => {
+  const shareMessage = (message: string) => {
     setLoadingPayment(true);
-    shareCsvFile(
-      `${customerInfo?.companyName?.trim()}_payment`,
-      `https://integration.zonoapp.com/stage/reports/daybook/due-by-route/download?workspaceId=${teamMember?.senderWorkspace?.id}&format=CSV`,
-      setLoadingPayment
-    );
+    try {
+      ss.share({
+        message: message,
+      });
+      setLoadingPayment(false);
+    } catch (error) {
+      alert(error);
+    }
   };
+
+  const paymentUrl = `${getConfigValue('REQUEST_BASE_URL')}invite/${
+    customerInfo?.inviteId
+  }`;
 
   const [showOptions, setShowOptions] = useState(false);
 
@@ -117,7 +94,7 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
             <Text style={styles.text}>{Strings.PAYMENT_LINK}</Text>
           </View>
         }
-        onPress={() => shareCSV()}
+        onPress={() => shareMessage(paymentUrl)}
         disabled={loadingPayment}
         contentStyle={{ padding: 0 }}
       />
@@ -131,7 +108,7 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
                 <SVGS.ShareLedger />
               )}
             </View>
-            <Text style={styles.text}>{Strings.LEDGER}</Text>
+            <Text style={styles.text}>{Strings.PAYMENT}</Text>
           </View>
         }
         onPress={() => onShare()}

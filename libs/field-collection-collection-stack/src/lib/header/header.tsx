@@ -1,6 +1,6 @@
 import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
+import { getCurrentFinancialYearDates, shareFile, Strings, useAppSelector } from '@zonofi/helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -13,27 +13,24 @@ import {
 import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
 import moment from 'moment';
 import { ActivityIndicator } from 'react-native-paper';
+import ShareOptions from '../share-options/share-options';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
   header?: string;
   subHeader?: string;
   navigation: any;
-  iconName: string;
-  iconType: IconType;
   isChange?: boolean;
   changeOnPress?: () => void;
   onPress?: () => void;
   onBackPress?: () => void;
-  isIcon?: boolean;
+  allowShare?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   navigation,
   isChange = false,
-  isIcon = true,
-  iconName,
-  iconType,
+  allowShare = true,
   onPress,
   onBackPress,
   header,
@@ -46,35 +43,6 @@ export const Header: React.FC<HeaderProps> = ({
     thisFiscalStart: '',
     thisFiscalEnd: '',
   });
-
-  const getCurrentFinancialYearDates = () => {
-    let thisFiscalStart: string, thisFiscalEnd: string;
-    if (moment().quarter() >= 2) {
-      thisFiscalStart = moment()
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .add(1, 'year')
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    } else {
-      thisFiscalStart = moment()
-        .subtract(1, 'year')
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    }
-    return {
-      thisFiscalStart,
-      thisFiscalEnd,
-    };
-  };
 
   useEffect(() => {
     setFinancialYearDates(getCurrentFinancialYearDates());
@@ -144,23 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </View>
       </View>
-      {isIcon && (
-        <TouchableOpacity
-          style={styles.iconContainer}
-          onPress={() => onShare()}
-        >
-          {loading ? (
-            <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
-          ) : (
-            <Icon
-              name={iconName}
-              type={iconType}
-              color={colors.white.color}
-              size={18}
-            />
-          )}
-        </TouchableOpacity>
-      )}
+      {allowShare && <ShareOptions/>}
     </View>
   );
 };

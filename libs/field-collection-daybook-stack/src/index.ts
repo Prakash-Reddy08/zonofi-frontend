@@ -1,4 +1,3 @@
-export * from './lib/share-options/share-options';
 export * from './lib/total-collection-info-card/total-collection-info-card';
 export * from './lib/amount-collected-info-box/amount-collected-info-box';
 export * from './lib/collection-report-list/collection-report-list';
