@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
-import { getSummaryCardType } from '../helpers/helpers';
+import { getSummaryCardType } from '../../helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface SummaryCardProps {
@@ -33,13 +33,15 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         borderStyle: 'solid',
         borderWidth: 1,
         paddingVertical: 15,
-      }}>
+      }}
+    >
       <Text
         style={{
           color: 'white',
           fontFamily: 'Fira Sans',
           fontSize: RFPercentage(1.5),
-        }}>
+        }}
+      >
         {getSummaryCardType(summaryType).text}
       </Text>
       <Text
@@ -48,7 +50,8 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
           fontFamily: 'Fira Sans',
           fontSize: RFPercentage(1),
           paddingTop: 3,
-        }}>
+        }}
+      >
         ₹
         {amount
           ? (+amount)

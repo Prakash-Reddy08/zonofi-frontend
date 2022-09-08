@@ -20,10 +20,8 @@ import {
 import { BlurView } from 'expo-blur';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '../../../Common/Utils/config';
-import { imageTitle } from '../../../Common/Utils/image';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { titleTruncate } from '../../../Common/Utils/titleTruncate';
+import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
+import CustomAvatar from '../../CustomAvatar';
 import PreviewImageWrapper from './PreviewImageWrapper';
 
 const isWebPlatform = isWeb();
@@ -49,6 +47,7 @@ const ImageModal = (props) => {
   const [selectedImage, setIsSelectedImage] = useState('');
   const [deletImage, setDeleteImage] = useState();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  //@ts-ignore
   const { fonts, fontSize, colors } = theme;
 
   const onKeyboardDidShow = (e) => {
@@ -90,10 +89,12 @@ const ImageModal = (props) => {
                 borderRightWidth: 1,
               },
             }),
-          }}>
+          }}
+        >
           <TouchableOpacity onPress={onCloseModal}>
             <Ionicons
               name="chevron-back"
+              //@ts-ignore
               color={colors.white}
               size={32}
               style={{
@@ -117,7 +118,8 @@ const ImageModal = (props) => {
                   fontSize.h3,
                   styles.marginLeftStyles,
                   { color: colors.white },
-                ]}>
+                ]}
+              >
                 {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
@@ -136,7 +138,8 @@ const ImageModal = (props) => {
                   styles.subTitleTextStyle,
                   fontSize.p10,
                   { color: '#9295a5', letterSpacing: 1.2 },
-                ]}>
+                ]}
+              >
                 {membersCount.count ? membersCount.count : membersCount} TEAM
                 MEMBERS
               </Text>
@@ -150,7 +153,8 @@ const ImageModal = (props) => {
               } else {
                 handleDeleteImage(selectedImage);
               }
-            }}>
+            }}
+          >
             {isWeb() ? (
               <AntDesign
                 name="closecircleo"
@@ -166,6 +170,7 @@ const ImageModal = (props) => {
         <View style={[styles.imageView]}>
           <PreviewImageWrapper
             style={styles.image}
+            //@ts-ignore
             uri={selectedImage?.path ?? selectedImage?.uri}
           />
         </View>
@@ -189,7 +194,8 @@ const ImageModal = (props) => {
                 } else {
                   storeAndSendWebImages();
                 }
-              }}>
+              }}
+            >
               <EvilIcons
                 name="sc-telegram"
                 size={30}
@@ -210,7 +216,8 @@ const ImageModal = (props) => {
                 alignSelf: 'center',
                 paddingHorizontal: 10,
                 maxWidth: '100%',
-              }}>
+              }}
+            >
               <View
                 style={{
                   flexDirection: 'row',
@@ -218,18 +225,21 @@ const ImageModal = (props) => {
                   justifyContent: 'center',
                   alignSelf: 'center',
                   marginTop: 5,
-                }}>
+                }}
+              >
                 {images?.map((image, index) => {
                   return (
                     <TouchableOpacity
                       key={index}
                       onPress={() => setIsSelectedImage(image)}
+                      //@ts-ignore
                       onMouseEnter={() => setDeleteImage(image)}
                       style={{
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'center',
-                      }}>
+                      }}
+                    >
                       <Image
                         style={[
                           styles.imageStyles,
@@ -254,7 +264,8 @@ const ImageModal = (props) => {
                           }}
                           onPress={() => {
                             handleDeleteImage(image);
-                          }}>
+                          }}
+                        >
                           <AntDesign
                             name="closecircle"
                             size={20}
@@ -274,7 +285,8 @@ const ImageModal = (props) => {
                       alignItems: 'center',
                       justifyContent: 'center',
                     },
-                  ]}>
+                  ]}
+                >
                   <Ionicons name="add-sharp" size={40} color="#64e6ba" />
                 </TouchableOpacity>
               </View>

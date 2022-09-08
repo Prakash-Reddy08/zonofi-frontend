@@ -7,7 +7,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Send } from 'react-native-gifted-chat';
 import CustomComposer from './CustomComposer';
 import { withTheme } from 'react-native-paper';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import CustomSendButton from './CustomSendButton';
 
 const InputToolbar = (props) => {
@@ -39,7 +39,8 @@ const InputToolbar = (props) => {
           } else {
             props.onOpenActionSheet();
           }
-        }}>
+        }}
+      >
         <Entypo name="attachment" color="#9295a5" style={styles.iconStyle} />
       </TouchableOpacity>
     );
@@ -66,7 +67,8 @@ const InputToolbar = (props) => {
             justifyContent: 'center',
           },
         ]}
-        onPress={onActionsPress}>
+        onPress={onActionsPress}
+      >
         {renderPlusIcon()}
       </TouchableOpacity>
     );
@@ -85,6 +87,7 @@ const InputToolbar = (props) => {
           text={text}
           setTextEmpty={setTextEmpty}
           keyboardState={keyboardState}
+          margin={undefined}
         />
       );
     }
@@ -176,7 +179,8 @@ const InputToolbar = (props) => {
                 position: 'absolute',
               },
             ]
-      }>
+      }
+    >
       {!hideInput ? (
         <View style={[styles.primary, props.primaryStyle]}>
           {renderCustomActions()}
@@ -188,7 +192,8 @@ const InputToolbar = (props) => {
         </View>
       ) : (
         <View
-          style={isWeb() ? styles.disabledChatWeb : styles.disabledChatMobile}>
+          style={isWeb() ? styles.disabledChatWeb : styles.disabledChatMobile}
+        >
           <Text style={styles.blockedText}>
             You can't send messages as you are no longer member of this chat.
           </Text>

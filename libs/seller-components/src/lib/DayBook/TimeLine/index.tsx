@@ -1,10 +1,10 @@
-import { getToday } from 'Features/Events/util';
 import _ from 'lodash';
+import { getToday } from '../../Events';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
-import { EntityType } from 'State/Ducks/Events/model';
+import { EntityType } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import { PaymentTimelineItem } from './PaymentTimelineItem';
 
@@ -33,7 +33,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     if (workSpaceId) {
       getEventsFromServer();
     }
-  }, [workSpaceId,pageNo]);
+  }, [workSpaceId, pageNo]);
 
   useEffect(() => {
     if (!_.isUndefined(events) && !_.isEmpty(events)) {
@@ -41,7 +41,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       const notifications = applyReadNotification(
         !_.isUndefined(entityTypes)
           ? eventValues?.filter((x) => entityTypes.includes(x.entity))
-          : eventValues,
+          : eventValues
       );
       setData(notifications);
     }

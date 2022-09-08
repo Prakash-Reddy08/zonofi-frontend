@@ -5,16 +5,18 @@ import { useTheme, Button } from 'react-native-paper';
 import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { userOperations } from '../../State/Ducks/User';
-import { groupOperations } from '../../State/Ducks/Groups';
-import CustomerGroupItem from '../../Features/CreateChannel/CustomerGroupItem';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { CustomersListHeaderWeb } from './CustomerLIstHeader.web';
-import { isWeb } from '../../Common/Utils/config';
-import { getPageNoChannels } from '../../State/Ducks/Channels/Selectors';
+import { CustomerGroupItem } from '../CreateChannel';
+import { CustomersListHeaderWeb } from './CustomerListHeader.web';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
-import { hierarchyOperations } from '../../State/Ducks/Hierarchy';
+import {
+  userOperations,
+  groupOperations,
+  invitesOperations,
+  linkedWorkspacesOperations,
+  getPageNoChannels,
+  hierarchyOperations,
+} from '@zonofi/seller-store';
 
 const AddCustomerGroups = (props) => {
   const theme = useTheme() as any;
@@ -125,14 +127,16 @@ const AddCustomerGroups = (props) => {
             alignSelf: 'center',
             width: '90%',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <Ionicons name="layers-outline" size={50} color="#fff" />
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
               { color: '#dee6e9', textAlign: 'center', marginTop: 10 },
-            ]}>
+            ]}
+          >
             You can add {teamMemberPage} in a specific level of a hierarchy
             group
           </Text>
@@ -142,7 +146,8 @@ const AddCustomerGroups = (props) => {
             fonts.regular,
             fontSize.p2,
             { color: '#dee6e9', textAlign: 'center', marginTop: 15 },
-          ]}>
+          ]}
+        >
           Choose which customer group you want to add the {teamMemberPage}
         </Text>
         <View style={{ paddingVertical: 15 }}>
@@ -177,17 +182,20 @@ const AddCustomerGroups = (props) => {
               colors={['#50c9ff', '#007ab2']}
               start={{ y: 0.0, x: 0.0 }}
               end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradientweb}>
+              style={styles.linearGradientweb}
+            >
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onAddGroup}>
+                onPress={onAddGroup}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
                     { color: colors.white, letterSpacing: 0 },
-                  ]}>
+                  ]}
+                >
                   {isLoading ? 'Adding...' : buttonText}
                 </Text>
               </Button>
@@ -197,13 +205,15 @@ const AddCustomerGroups = (props) => {
               <Button
                 uppercase={false}
                 disabled
-                style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+                style={[styles.loginButton, { backgroundColor: 'grey' }]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
                     { color: colors.white, letterSpacing: 0 },
-                  ]}>
+                  ]}
+                >
                   {buttonText}
                 </Text>
               </Button>
@@ -217,17 +227,20 @@ const AddCustomerGroups = (props) => {
               colors={['#50c9ff', '#007ab2']}
               start={{ y: 0.0, x: 0.0 }}
               end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}>
+              style={styles.linearGradient}
+            >
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onAddGroup}>
+                onPress={onAddGroup}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
                     { color: colors.white, letterSpacing: 0 },
-                  ]}>
+                  ]}
+                >
                   {isLoading ? 'Adding...' : 'Add Customer Member'}
                 </Text>
               </Button>
@@ -238,13 +251,15 @@ const AddCustomerGroups = (props) => {
               <Button
                 uppercase={false}
                 disabled
-                style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+                style={[styles.loginButton, { backgroundColor: 'grey' }]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
                     { color: colors.white, letterSpacing: 0 },
-                  ]}>
+                  ]}
+                >
                   Add Customer Member
                 </Text>
               </Button>
@@ -293,6 +308,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = ({}, props) => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
   let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
     if (

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Pressable,
@@ -7,12 +7,11 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Ionicons, Feather, Entypo, EvilIcons} from '@expo/vector-icons';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
-import {AnalyticsService} from '../../../Analytics';
+import { Ionicons, Feather, Entypo } from '@expo/vector-icons';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 import Calendar from './Calender.web';
 import RenderFilterOption from './RenderFilterOption';
 import moment from 'moment';
@@ -51,9 +50,9 @@ export default (props) => {
   const [text, setText] = useState('');
   let isNextPageDisable = Math.ceil(totalRecords / 20);
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   let date = `${moment(startDate).format('MMM DD')} - ${moment(endDate).format(
-    'MMM DD',
+    'MMM DD'
   )}`;
 
   console.log('linkedWorkSpaceData', linkedWorkSpaceData);
@@ -82,13 +81,15 @@ export default (props) => {
           borderLeftWidth: 1,
           borderLeftColor: '#34353e',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             marginTop: '10px',
-          }}>
+          }}
+        >
           <Pressable onPress={goBack}>
             <Ionicons
               name="chevron-back"
@@ -103,7 +104,7 @@ export default (props) => {
             source={linkedWorkSpaceData?.profilePic}
             title={imageTitle(
               linkedWorkSpaceData?.spaceName ?? customerName,
-              1,
+              1
             )}
           />
           <Text
@@ -111,17 +112,19 @@ export default (props) => {
               theme.fonts.regular,
               theme.fontSize.h4,
               styles.marginLeftStyles,
-              {color: theme.colors.white},
-            ]}>
+              { color: theme.colors.white },
+            ]}
+          >
             {linkedWorkSpaceData?.spaceName ?? customerName}
           </Text>
-          <View style={{paddingLeft: 20}}>
+          <View style={{ paddingLeft: 20 }}>
             <Text
               style={[
                 fonts.regular,
                 fontSize.p2,
-                {color: colors.white, lineHeight: 26},
-              ]}>
+                { color: colors.white, lineHeight: 26 },
+              ]}
+            >
               Cheque Book Details
             </Text>
           </View>
@@ -131,7 +134,8 @@ export default (props) => {
             style={{
               flexDirection: 'row',
               marginEnd: 20,
-            }}>
+            }}
+          >
             {!isFilterOpen && (
               <TouchableOpacity
                 style={{
@@ -150,7 +154,8 @@ export default (props) => {
                     category: 'ChequeBook',
                     action: 'cheque_search_opened',
                   });
-                }}>
+                }}
+              >
                 <Feather name="search" size={24} color="#9295a5" />
               </TouchableOpacity>
             )}
@@ -162,7 +167,7 @@ export default (props) => {
             />
             {isFilterOpen && (
               <TouchableOpacity
-                style={{marginRight: 10}}
+                style={{ marginRight: 10 }}
                 onPress={() => {
                   setSelectedFilter(new Map());
                   setIsFilterOpen(false);
@@ -170,7 +175,8 @@ export default (props) => {
                     category: 'ChequeBook',
                     action: 'cheque_filter_selected',
                   });
-                }}>
+                }}
+              >
                 <Ionicons name="ios-close" size={28} color="#9295a5" />
               </TouchableOpacity>
             )}
@@ -185,7 +191,8 @@ export default (props) => {
                   alignItems: 'center',
 
                   marginTop: 3,
-                }}>
+                }}
+              >
                 <ActivityIndicator
                   size="small"
                   color="#fff"
@@ -204,7 +211,8 @@ export default (props) => {
                     alignItems: 'center',
                     marginRight: 10,
                     marginTop: 3,
-                  }}>
+                  }}
+                >
                   <Pressable
                     onPress={() => {
                       handleCSV();
@@ -212,7 +220,8 @@ export default (props) => {
                         category: 'ChequeBook',
                         action: 'cheque_download_clicked',
                       });
-                    }}>
+                    }}
+                  >
                     <Feather
                       name="download"
                       size={26}
@@ -231,7 +240,8 @@ export default (props) => {
               justifyContent: 'center',
               alignItems: 'center',
               marginRight: 20,
-            }}>
+            }}
+          >
             <View style={styles.inputView}>
               <TextInput
                 value={text}
@@ -243,7 +253,7 @@ export default (props) => {
                 style={[
                   fontSize.p1,
                   fonts.regular,
-                  {color: colors.white, paddingVertical: 0},
+                  { color: colors.white, paddingVertical: 0 },
                 ]}
                 onKeyPress={handleKeyDown}
               />
@@ -259,7 +269,8 @@ export default (props) => {
                 flexDirection: 'row',
                 justifyContent: 'center',
                 alignSelf: 'center',
-              }}>
+              }}
+            >
               <TouchableOpacity
                 onPress={() => {
                   setSearchText(text);
@@ -267,7 +278,8 @@ export default (props) => {
                     category: 'ChequeBook',
                     action: 'cheque_search_go_clicked',
                   });
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fontSize.semiBold,
@@ -277,7 +289,8 @@ export default (props) => {
                       letterSpacing: 1.2,
                       paddingRight: 10,
                     },
-                  ]}>
+                  ]}
+                >
                   GO
                 </Text>
               </TouchableOpacity>
@@ -288,7 +301,8 @@ export default (props) => {
                 }}
                 onPress={() => {
                   onSearchCancel();
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fontSize.semiBold,
@@ -298,7 +312,8 @@ export default (props) => {
                       letterSpacing: 1.2,
                       paddingRight: 10,
                     },
-                  ]}>
+                  ]}
+                >
                   CANCEL
                 </Text>{' '}
               </TouchableOpacity>
@@ -314,7 +329,8 @@ export default (props) => {
           borderLeftWidth: 1,
           borderLeftColor: '#34353e',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <View>
           <Text
             style={[
@@ -325,7 +341,8 @@ export default (props) => {
                 lineHeight: 26,
                 paddingLeft: '12px',
               },
-            ]}>
+            ]}
+          >
             {date}
           </Text>
         </View>
@@ -333,7 +350,8 @@ export default (props) => {
           style={{
             marginTop: 5,
             flexDirection: 'row',
-          }}>
+          }}
+        >
           <Calendar
             startDate={startDate}
             endDate={endDate}
@@ -346,13 +364,15 @@ export default (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               // marginTop: 5,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
-                {color: colors.white, paddingRight: 4},
-              ]}>
+                { color: colors.white, paddingRight: 4 },
+              ]}
+            >
               {startRecord}-{endRecord} of {totalRecords}
               {/* {`${startRecord}-${endRecord} of ${totalInvoices}`} */}
             </Text>
@@ -361,7 +381,8 @@ export default (props) => {
                 if (pageNo > 1) {
                   onPreviousPage();
                 }
-              }}>
+              }}
+            >
               <Entypo
                 name="chevron-left"
                 size={24}
@@ -374,7 +395,8 @@ export default (props) => {
                 if (pageNo < isNextPageDisable) {
                   onNextPage();
                 }
-              }}>
+              }}
+            >
               <Entypo
                 name="chevron-right"
                 size={24}

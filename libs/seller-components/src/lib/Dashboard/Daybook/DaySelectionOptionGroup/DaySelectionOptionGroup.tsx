@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from '../DateSelectionOption/DateSelectionOpen';
-import { DaySelectionOptionsArray } from '../helpers/helpers';
+import { DaySelectionOptionsArray } from '../../../DayBook/helpers/helpers';
 
 interface DaySelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;
@@ -20,7 +20,8 @@ const DaySelectionOptionGroup: React.FC<DaySelectionOptionGroupProps> = ({
             onPress={() => {
               getSelectedId(value.label);
             }}
-            style={{ marginTop: 16 }}>
+            style={{ marginTop: 16 }}
+          >
             <DateSelectionOption label={value.label} selectedId={selectedId} />
           </TouchableOpacity>
         );

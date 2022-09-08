@@ -10,6 +10,7 @@ const width = Dimensions.get('window').width;
 const InviteSuccess = (props) => {
   const { inviteSuccessModal, setInviteSuccessModal } = props;
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('onInviteSuccess', inviteSuccessModal);
   return (
@@ -30,7 +31,8 @@ const InviteSuccess = (props) => {
         height: height,
         backgroundColor: 'rgba(68, 68, 68, 0.6)',
         width: width,
-      }}>
+      }}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
@@ -43,7 +45,8 @@ const InviteSuccess = (props) => {
                 alignItems: 'center',
                 marginTop: 25,
               },
-            ]}>
+            ]}
+          >
             <Feather
               name="check"
               size={60}
@@ -62,7 +65,8 @@ const InviteSuccess = (props) => {
               onPress={() => {
                 setInviteSuccessModal(false);
               }}
-              style={[styles.actionButton]}>
+              style={[styles.actionButton]}
+            >
               <Text
                 style={[
                   fonts.semiBold,
@@ -71,7 +75,8 @@ const InviteSuccess = (props) => {
                     color: 'white',
                     textAlign: 'center',
                   },
-                ]}>
+                ]}
+              >
                 Dismiss
               </Text>
             </TouchableOpacity>

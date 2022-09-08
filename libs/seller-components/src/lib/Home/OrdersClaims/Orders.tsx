@@ -1,14 +1,16 @@
-import {AntDesign} from '@expo/vector-icons';
-import {useAppSelector} from '../../../Hooks/useReduxHook';
+import { AntDesign } from '@expo/vector-icons';
 import _ from 'lodash';
 import moment from 'moment';
-import React, {useEffect} from 'react';
-import {StyleSheet, View, Text} from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {getOrdersState} from '../../../State/Ducks/Orders/Operations';
-import {OrdersState} from '../../../State/Ducks/Orders/OrdersModel';
-import {Card, BannerVariants, CardVariants, FooterVariants} from './Card';
-import { channelsOperations } from '../../../State/Ducks/Channels';
+import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
+import {
+  useAppSelector,
+  getOrdersState,
+  OrdersState,
+  channelsOperations,
+} from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
 
 interface OrdersProps {
@@ -55,7 +57,9 @@ export const Orders: React.FC<OrdersProps> = ({
 }) => {
   const linkTo = useLinkTo();
 
-  const channelID = channelsOperations?.getAllChannels()?.find((x) => x.appId === 'ORDAPP01')?.id;
+  const channelID = channelsOperations
+    ?.getAllChannels()
+    ?.find((x) => x.appId === 'ORDAPP01')?.id;
   const loadOrders = async () => {
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId,
@@ -103,25 +107,25 @@ export const Orders: React.FC<OrdersProps> = ({
       case OrderVariants.ACTIVE:
       case OrderVariants.MODIFIED:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#00A66D'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
             <Text style={styles.tagText}>ACTIVE</Text>
           </View>
         );
       case OrderVariants.CANCEL:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#E85B49'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#E85B49' }]}>
             <Text style={styles.tagText}>CANCEL</Text>
           </View>
         );
       case OrderVariants.BILLED:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#00A66D'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
             <Text style={styles.tagText}>BILLED</Text>
           </View>
         );
       case OrderVariants.WAITING:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#1E4253'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#1E4253' }]}>
             <Text style={styles.tagText}>WAITING FOR CONFIRMATION</Text>
           </View>
         );
@@ -167,7 +171,7 @@ export const Orders: React.FC<OrdersProps> = ({
           moment(order?.documentDate).format('DD MMMM, YYYY'),
       },
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
-        ? {heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber}
+        ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }
         : type === OrderVariants.BILLED
         ? {
             heading: 'BILL NO',
@@ -178,20 +182,20 @@ export const Orders: React.FC<OrdersProps> = ({
         : {
             heading: 'OFFER ITEMS',
             value: order?.lineCountBySkuType
-              .find(x => x.skuType === 'OF')
+              .find((x) => x.skuType === 'OF')
               .totalLines.toString(),
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
             heading: 'MODIFIED ITEMS',
             value: (
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
                 <AntDesign
                   name="arrowright"
                   color={'#FFFFFF'}
                   size={14}
-                  style={{paddingHorizontal: '2%'}}
+                  style={{ paddingHorizontal: '2%' }}
                 />
                 <Text style={styles.valueText}>{order?.lineCount?.edited}</Text>
               </View>
@@ -205,14 +209,14 @@ export const Orders: React.FC<OrdersProps> = ({
         ? {
             heading: 'ALLOCATION ITEMS',
             value: !_.isUndefined(
-              order?.lineCountBySkuType.find(x => x.skuType === 'XM'),
+              order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
             )
               ? `${(
                   order?.lineCount.opted +
-                    order?.lineCountBySkuType.find(x => x.skuType === 'XM')
+                    order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
                       .totalLines ?? 0
                 ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${order?.lineCountBySkuType
-                  .find(x => x.skuType === 'XM')
+                  .find((x) => x.skuType === 'XM')
                   .totalLines.toString()})`
               : order?.lineCount.opted.toString(),
           }
@@ -248,7 +252,7 @@ export const Orders: React.FC<OrdersProps> = ({
     switch (type) {
       case OrderVariants.ACTIVE:
         return [
-          {heading: 'SUGGESTED VALUE', value: `₹ ${order?.totalWithTax}`},
+          { heading: 'SUGGESTED VALUE', value: `₹ ${order?.totalWithTax}` },
         ];
       case OrderVariants.CANCEL:
       case OrderVariants.MODIFIED:
@@ -259,7 +263,7 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'SUGGESTED VALUE',
             value: `₹ ${
               order?.orderHistory.find(
-                x => x.status === OrderStatus.PAYMENT_AUTHORIZED,
+                (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
               )?.totalWithTax
             }`,
           },
@@ -278,7 +282,7 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'SUGGESTED VALUE',
             value: `₹ ${
               order?.orderHistory.find(
-                x => x.status === OrderStatus.PAYMENT_AUTHORIZED,
+                (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
               )?.totalWithTax
             }`,
           },
@@ -287,14 +291,15 @@ export const Orders: React.FC<OrdersProps> = ({
             value: (
               <View style={styles.billedFooterValue}>
                 <View>
-                  <Text style={[styles.footerContent, {color: '#00C17F'}]}>
+                  <Text style={[styles.footerContent, { color: '#00C17F' }]}>
                     {`₹ ${order?.totalWithTax}`}
                   </Text>
                 </View>
                 {!_.isEmpty(order?.getBilledOrderLineCountByNumber) && (
                   <LinearGradient
                     colors={['#00C17F4A', '#00764E4A']}
-                    style={styles.tagContainer}>
+                    style={styles.tagContainer}
+                  >
                     <Text style={styles.billedFooterTagText}>
                       {`NET VALUE ₹ ${order.getBilledOrderLineCountByNumber[0].invoiceAmount}`}
                     </Text>
@@ -334,7 +339,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/channels/app?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`,
+          `/admin/channels/app?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
         )
       }
     />

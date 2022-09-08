@@ -4,15 +4,17 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme, Button, Appbar } from 'react-native-paper';
 import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { userOperations } from '../../State/Ducks/User';
-import { groupOperations } from '../../State/Ducks/Groups';
-import CustomerGroupItem from '../../Features/CreateChannel/CustomerGroupItem';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { isWeb } from '../../Common/Utils/config';
+import { CustomerGroupItem } from '../CreateChannel';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { channelsOperations } from '../../State/Ducks/Channels';
+import {
+  groupOperations,
+  userOperations,
+  invitesOperations,
+  linkedWorkspacesOperations,
+  channelsOperations,
+} from '@zonofi/seller-store';
 
 const FilterCustomerGroups = (props) => {
   const theme = useTheme() as any;
@@ -87,11 +89,13 @@ const FilterCustomerGroups = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <View
         style={{
           flex: 1,
-        }}>
+        }}
+      >
         <View>
           <StatusBar backgroundColor="#020203" />
 
@@ -99,7 +103,8 @@ const FilterCustomerGroups = (props) => {
             style={{
               backgroundColor: isWeb() ? '#21222b' : '#020203',
               height: 80,
-            }}>
+            }}
+          >
             <Pressable onPress={() => handleGoBack()}>
               <Ionicons
                 name="chevron-back"
@@ -127,21 +132,24 @@ const FilterCustomerGroups = (props) => {
               alignSelf: 'center',
               width: '90%',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <Ionicons name="layers-outline" size={50} color="#fff" />
             <Text
               style={[
                 fonts.regular,
                 fontSize.p2,
                 { color: '#dee6e9', textAlign: 'center', marginTop: 10 },
-              ]}></Text>
+              ]}
+            ></Text>
           </View>
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
               { color: '#dee6e9', textAlign: 'center', marginTop: 15 },
-            ]}>
+            ]}
+          >
             Choose which group you want to filter the member
           </Text>
           <View style={{ paddingVertical: 15 }}>
@@ -175,17 +183,20 @@ const FilterCustomerGroups = (props) => {
                 colors={['#50c9ff', '#007ab2']}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
-                style={styles.linearGradientweb}>
+                style={styles.linearGradientweb}
+              >
                 <Button
                   uppercase={false}
                   style={[styles.loginButton]}
-                  onPress={onAddGroup}>
+                  onPress={onAddGroup}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
                       fontSize.p2,
                       { color: colors.white, letterSpacing: 0 },
-                    ]}>
+                    ]}
+                  >
                     {isLoading ? 'Filter...' : 'Filter With Groups'}
                   </Text>
                 </Button>
@@ -195,13 +206,15 @@ const FilterCustomerGroups = (props) => {
                 <Button
                   uppercase={false}
                   disabled
-                  style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+                  style={[styles.loginButton, { backgroundColor: 'grey' }]}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
                       fontSize.p2,
                       { color: colors.white, letterSpacing: 0 },
-                    ]}>
+                    ]}
+                  >
                     Filter With Groups
                   </Text>
                 </Button>
@@ -215,17 +228,20 @@ const FilterCustomerGroups = (props) => {
                 colors={['#50c9ff', '#007ab2']}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
-                style={styles.linearGradient}>
+                style={styles.linearGradient}
+              >
                 <Button
                   uppercase={false}
                   style={[styles.loginButton]}
-                  onPress={onAddGroup}>
+                  onPress={onAddGroup}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
                       fontSize.p2,
                       { color: colors.white, letterSpacing: 0 },
-                    ]}>
+                    ]}
+                  >
                     {isLoading ? 'Filter...' : 'Filter With Groups'}
                   </Text>
                 </Button>
@@ -236,13 +252,15 @@ const FilterCustomerGroups = (props) => {
                 <Button
                   uppercase={false}
                   disabled
-                  style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+                  style={[styles.loginButton, { backgroundColor: 'grey' }]}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
                       fontSize.p2,
                       { color: colors.white, letterSpacing: 0 },
-                    ]}>
+                    ]}
+                  >
                     Filter With Groups
                   </Text>
                 </Button>
@@ -343,5 +361,5 @@ const mapDispatchToProps = {
 
 export default connect(
   mapStateToProps,
-  mapDispatchToProps,
+  mapDispatchToProps
 )(FilterCustomerGroups);

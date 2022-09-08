@@ -3,20 +3,13 @@ import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Octicons } from '@expo/vector-icons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
-
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';
 
 const ChannelItem = (props) => {
   const theme = useTheme();
-  const {
-    channel,
-    onChannelPress,
-    handleLeaveChannel,
-    selectedChannels
-  } = props;
+  const { channel, onChannelPress, handleLeaveChannel, selectedChannels } =
+    props;
   const [isOpenModal, setIsOpenModal] = useState(false);
   let channelName = channel?.channelName;
   let title = imageTitle(channelName, 1);
@@ -34,22 +27,23 @@ const ChannelItem = (props) => {
     setIsOpenModal(false);
   };
 
-  const isSelected = selectedChannels.get(channel.id)
+  const isSelected = selectedChannels.get(channel.id);
 
   return (
     <View>
-
       <View
         style={{
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
-            alignItems: 'center'
-          }} >
+            alignItems: 'center',
+          }}
+        >
           <CustomAvatar
             style={styles.imageStyle}
             userName={channelName}
@@ -61,34 +55,36 @@ const ChannelItem = (props) => {
             style={[
               unreadMessageCountFontStyle,
 
-
               {
                 color: unreadMessageCountFontColor,
                 alignItems: 'center',
                 textTransform: 'capitalize',
                 fontSize: 15,
-                marginLeft: 5
+                marginLeft: 5,
               },
-            ]}>
+            ]}
+          >
             {isWeb()
               ? titleTruncate(channelName, 32)
               : titleTruncate(channelName, 43)}
           </Text>
         </View>
 
-
         <View>
           <TouchableOpacity
             style={styles.container}
             onPress={() => {
-              onChannelPress(channel)
-            }}>
+              onChannelPress(channel);
+            }}
+          >
             <View
               style={[
                 styles.radioIconStyle,
                 isSelected
                   ? { backgroundColor: '#00c17f' }
-                  : { borderWidth: 1.5, borderColor: '#34353e' },]}>
+                  : { borderWidth: 1.5, borderColor: '#34353e' },
+              ]}
+            >
               {
                 <Octicons
                   name="check"
@@ -113,8 +109,6 @@ const styles = EStyleSheet.create({
     paddingBottom: '5rem',
     marginTop: '3rem',
     alignItems: 'center',
-    
-
   },
   itemStyle: {
     paddingVertical: '9rem',
@@ -143,7 +137,6 @@ const styles = EStyleSheet.create({
     borderRadius: '11rem',
     marginLeft: '12rem',
     alignSelf: 'center',
-
   },
   radioIconStyle: {
     height: '36rem',
@@ -153,8 +146,8 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
     marginRight: 20,
     backgroundColor: '#34353e',
-
-  }, ionIconStyle: {
+  },
+  ionIconStyle: {
     color: '#fff',
     fontSize: '22rem',
     alignItems: 'center',

@@ -1,21 +1,22 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import moment from 'moment';
-import {Text} from 'react-native';
+import { Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme, Button} from 'react-native-paper';
-import {FontAwesome, MaterialIcons} from '@expo/vector-icons';
+import { useTheme, Button } from 'react-native-paper';
+import { FontAwesome, MaterialIcons } from '@expo/vector-icons';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
-import {DateRangePicker} from 'react-date-range';
+import { DateRangePicker } from 'react-date-range';
 import './style.css';
-import {AnalyticsService} from '../../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const Calendar = (props) => {
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;
   const [openModal, setOpenModal] = useState(false);
-  let {startDate, endDate} = props;
+  let { startDate, endDate } = props;
   const [selectionRange, setSelectionRange] = useState({
     startDate: startDate,
     endDate: endDate,
@@ -55,7 +56,8 @@ const Calendar = (props) => {
         marginBottom: '5px',
         position: 'relative',
       }}
-      onMouseLeave={() => setOpenModal(false)}>
+      onMouseLeave={() => setOpenModal(false)}
+    >
       <div
         className="dateRangeInput"
         style={{
@@ -75,9 +77,15 @@ const Calendar = (props) => {
             category: 'ChequeBook',
             action: 'cheque_calender_opened',
           });
-        }}>
+        }}
+      >
         <div
-          style={{flexDirection: 'row', display: 'flex', alignItems: 'center'}}>
+          style={{
+            flexDirection: 'row',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
           <div>
             <FontAwesome name="calendar" size={24} color="#9295a5" />
           </div>
@@ -88,9 +96,10 @@ const Calendar = (props) => {
               fontSize: '14px',
               paddingRight: '5px',
               paddingLeft: '12px',
-            }}>
+            }}
+          >
             {`${moment(props.startDate).format('DD MMMM YYYY')} • ${moment(
-              props.endDate,
+              props.endDate
             ).format('DD MMMM YYYY')}`}
           </div>
         </div>
@@ -107,7 +116,8 @@ const Calendar = (props) => {
             zIndex: 200,
             borderRadius: '4px',
             flexDirection: 'column',
-          }}>
+          }}
+        >
           <DateRangePicker
             ranges={[selectionRange]}
             onChange={handleSelect}
@@ -120,22 +130,26 @@ const Calendar = (props) => {
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <LinearGradient
               colors={['#50c9ff', '#007ab2']}
-              start={{y: 0.0, x: 0.0}}
-              end={{y: 0.0, x: 1.0}}
-              style={styles.linearGradient}>
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={styles.linearGradient}
+            >
               <Button
                 uppercase={false}
                 style={[styles.loginButton]}
-                onPress={onConfirm}>
+                onPress={onConfirm}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
-                    {color: colors.white, letterSpacing: 0},
-                  ]}>
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
                   Confirm
                 </Text>
               </Button>

@@ -1,7 +1,7 @@
 import { Appbar, useTheme } from 'react-native-paper';
 import React from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import { Ionicons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
@@ -20,7 +20,8 @@ export const CustomersListHeaderWeb = (props) => {
         style={{
           backgroundColor: isWeb() ? '#21222b' : '#020203',
           height: 80,
-        }}>
+        }}
+      >
         <Pressable onPress={goBack}>
           <Ionicons
             name="chevron-back"

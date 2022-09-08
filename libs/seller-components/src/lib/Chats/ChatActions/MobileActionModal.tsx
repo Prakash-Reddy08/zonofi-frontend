@@ -1,23 +1,15 @@
-import React from 'react';
-import {
-  Text,
-  View,
-  TouchableOpacity,
-  StyleSheet,
-  Dimensions,
-} from 'react-native';
-import { BlurView } from 'expo-blur';
+import { Text, View, TouchableOpacity, Dimensions } from 'react-native';
 import { MaterialIcons, AntDesign, Entypo } from '@expo/vector-icons';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { envConfig } from '../../../Config/envConfig';
 
 const width = Dimensions.get('screen').width;
 const height = Dimensions.get('window').height;
 
 const MobileActionModal = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const {
     isModalVisible,
@@ -47,7 +39,8 @@ const MobileActionModal = (props) => {
         onPress={() => {
           onHandleMsgType(actionType);
         }}
-        style={[styles.actionButton, { backgroundColor: backgroundColor }]}>
+        style={[styles.actionButton, { backgroundColor: backgroundColor }]}
+      >
         {actionType === 'reply' && (
           <MaterialIcons name="reply" style={styles.editIcon} color="#9295a5" />
         )}
@@ -102,7 +95,8 @@ const MobileActionModal = (props) => {
         height: height,
         backgroundColor: 'rgba(68, 68, 68, 0.6)',
         width: width,
-      }}>
+      }}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
@@ -112,7 +106,8 @@ const MobileActionModal = (props) => {
               fonts.semiBold,
               fontSize.p1,
               { color: '#9295a5' },
-            ]}>
+            ]}
+          >
             MORE OPTIONS
           </Text>
           <View style={{ marginTop: 10 }}>

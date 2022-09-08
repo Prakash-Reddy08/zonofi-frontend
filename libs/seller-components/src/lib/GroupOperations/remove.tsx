@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
+import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
 
 export default function CollapsibleHeader(props) {
@@ -27,7 +27,8 @@ export default function CollapsibleHeader(props) {
   return (
     <ScrollView
       style={{ marginTop: 25 }}
-      contentContainerStyle={styles.container}>
+      contentContainerStyle={styles.container}
+    >
       {arr?.map((x) => {
         return (
           <Item
@@ -87,7 +88,7 @@ function Item({
           }
         });
     };
-
+    //@ts-ignore
     arr && recersive(arr);
     return Items;
   };
@@ -121,14 +122,14 @@ function Item({
         'SUCCESS',
         `${groupName} has been removed Sucessfully from ${name}`,
         true,
-        5000,
+        5000
       );
       setShowModal(false);
     } else {
       setShowModal(false);
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try after some time.',
+        'Something went wrong, Please try after some time.'
       );
     }
   };
@@ -145,7 +146,8 @@ function Item({
           borderBottomRightRadius: 4,
           borderBottomLeftRadius: 4,
           marginTop: validation && '3%',
-        }}>
+        }}
+      >
         <Text key={'x'} style={styles.subItem}>
           {childItem?.name}
         </Text>
@@ -159,11 +161,13 @@ function Item({
             backgroundColor: '#34353e',
             alignItems: 'center',
             justifyContent: 'space-around',
-          }}>
+          }}
+        >
           <Text
             style={{
               color: '#E85B49',
-            }}>
+            }}
+          >
             <AntDesign name="delete" size={12} color="#E85B49" />
           </Text>
           <Text
@@ -174,7 +178,8 @@ function Item({
             }}
             onPress={() => {
               handleRemove(childItem?.id, childItem?.name);
-            }}>
+            }}
+          >
             Remove
           </Text>
         </TouchableOpacity>
@@ -190,7 +195,8 @@ function Item({
           fontSize: 14,
           alignSelf: 'center',
           paddingRight: '1%',
-        }}>
+        }}
+      >
         {crumb}
         {'  '}
 
@@ -212,24 +218,27 @@ function Item({
             borderTopRightRadius: 4,
             marginBottom: '3%',
           },
-        ]}>
+        ]}
+      >
         <Text
           style={{
             color: 'white',
             fontSize: 14,
             alignSelf: 'center',
             marginLeft: '3%',
-          }}>
+          }}
+        >
           {name}
         </Text>
 
         <Pressable
-          style={{
-            fontSize: 18,
-            color: 'white',
-            alignSelf: 'center',
-          }}
-          onPress={() => updateData(hierachyId)}>
+          // style={{
+          //   fontSize: 18,
+          //   color: 'white',
+          //   alignSelf: 'center',
+          // }}
+          onPress={() => updateData(hierachyId)}
+        >
           {toggle ? (
             <Feather
               name="minus"
@@ -257,7 +266,8 @@ function Item({
         marginBottom: toggle ? '6%' : '1%',
         backgroundColor: toggle ? '#24252F' : '',
         paddingBottom: '10px',
-      }}>
+      }}
+    >
       <>
         <View>{getHirerarcyHeader(name, updateData, toggle)}</View>
       </>
@@ -273,7 +283,9 @@ function Item({
                 backgroundColor: '#24252F',
                 marginBottom: '2%',
               }}
-              contentContainerStyle={styles.container}>
+              //@ts-ignore
+              contentContainerStyle={styles.container}
+            >
               {x.breadcrum?.length > 0 ? (
                 <>
                   <View
@@ -289,18 +301,21 @@ function Item({
                         flexDirection: 'row',
                         paddingLeft: '2.8%',
                       })
-                    }>
+                    }
+                  >
                     {x.breadcrum?.map((x, index) =>
-                      getBreadCrumb(x, index, limit),
+                      getBreadCrumb(x, index, limit)
                     )}
                   </View>
                   {x.childItem?.map((x) => {
+                    //@ts-ignore
                     return getChildItem(x);
                   })}
                 </>
               ) : (
                 <>
                   {x.childItem?.map((x) => {
+                    //@ts-ignore
                     return getChildItem(x);
                   })}
                 </>
@@ -335,7 +350,7 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    backgroundColor: 'yellow',
+    // backgroundColor: 'yellow',
     justifyContent: 'space-between',
     backgroundColor: '#373A46',
     color: 'white',
@@ -344,7 +359,7 @@ const styles = StyleSheet.create({
   },
   row2: {
     flexDirection: 'row',
-    backgroundColor: 'yellow',
+    // backgroundColor: 'yellow',
     backgroundColor: '#373A46',
     color: 'white',
 

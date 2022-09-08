@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React,  from 'react';
 import { View, Text, Platform } from 'react-native';
-import { SystemMessage } from '../SpecialMessages/SystemMessage';
+import { SystemMessage } from '../SystemMessage';
 import _ from 'lodash';
 import moment from 'moment';
 import { isWeb } from '@zonofi/seller-helpers';

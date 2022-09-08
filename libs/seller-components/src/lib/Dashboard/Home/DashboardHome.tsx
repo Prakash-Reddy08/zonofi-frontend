@@ -10,7 +10,7 @@ import {
 import { Colors } from '../colors';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
+import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import Header from './Header';
 import SummaryCardGroup from './SummaryCardGroup/SummaryCardGroup';
 import {
@@ -26,23 +26,21 @@ import PaymentModeChart from './ChartContainer/PaymentModeChart';
 import InvoiceAgingChart from './ChartContainer/InvoiceAgingChart';
 import Popup from 'reactjs-popup';
 import DateRangePicker from '../DateRangePicker';
-import DateFilterPickerModal from './DateFilterPickerModal/DateFilterPickerModal';
+import DateFilterPickerModal from '../DateFilterPickerModal';
 import DateRangePickerModal from './DateRangePickerModal/DateRangePickerModal';
-import { paymentsOperations } from '../../../State/Ducks/Payments';
 import { connect } from 'react-redux';
 import moment from 'moment-timezone';
-import _, { forEach } from 'lodash';
+import _ from 'lodash';
 import useDashboardPage from './custom-hooks/getDashboardScreen';
-import { userOperations } from '../../../State/Ducks/User';
-import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
 import {
-  getMapOfPaymentsModeCode,
-  getMapOfInvoiceAgingCode,
-} from './helpers/helpers';
-import ClockIcon from '../../../Common/Components/Icons/ClockIcon';
+  paymentsOperations,
+  userOperations,
+  paymentInvoiceOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+import { getMapOfPaymentsModeCode, getMapOfInvoiceAgingCode } from '../helpers';
+import { ClockIcon } from '../../Icons';
 import { useRoute } from '@react-navigation/native';
-import Events from 'Features/Events';
 
 const invoiceAgingOrder = [
   InvoiceAgingCode.NO_DUE,

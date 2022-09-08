@@ -5,32 +5,36 @@ import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
 import { AntDesign } from '@expo/vector-icons';
-import { createUUID } from '../../Common/Utils/createUUID';
+import {
+  createUUID,
+  isWeb,
+  DocumentDownloader,
+  ResizeImages,
+  DocumentPickerMobile,
+  mediaService,
+  AnalyticsService,
+  envConfig,
+  DocumentPickerWeb,
+} from '@zonofi/seller-helpers';
 import CustomInputToolbar from './ChatComponents/CustomInputToolbar';
-import MobileActionModal from '../../Common/Components/MobileActionModal';
+import MobileActionModal from '../MobileActionModal';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '../../Common/Utils/config';
 // import ImagePicker from 'react-native-image-crop-picker';
-import { DocumentDownloader, ResizeImages } from '../../Common/Utils';
-import DocumentPickerWeb from '../../Common/Utils/Documents/DocumentPicker.web';
-import DocumentPickerMobile from '../../Common/Utils/Documents/DocumentPicker.native';
 import ImageModal from './ChatComponents/ImageModal';
-import { mediaOperations } from '../../State/Ducks/Media';
+import { mediaOperations } from '@zonofi/seller-store';
 import PreviewImageOverlay from './ChatComponents/PreviewImageOverlay';
-import { mediaService } from '../../Media/MediaService';
 import { useLinkTo } from '@react-navigation/native';
 import DocumentPreview from './ChatComponents/DocumentPreview';
 import LoadEarlier from './ChatComponents/LoadEarlier';
 import ChatMessage from './ChatComponents/ChatMessage';
 import ChatFooter from './ChatComponents/ChatFooter';
-import ThreadAvtar from './Threads/ThreadAvtar';
-import { AnalyticsService } from '../../Analytics';
-import { envConfig } from '../../Config/envConfig';
+import ThreadAvtar from './ThreadAvtar';
 
 const env = envConfig.getConfigValue('ENV');
 const Conversation = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('props in chat', props);
   let {
@@ -180,29 +184,39 @@ const Conversation = (props) => {
       workspaceId: userData.workspaceId,
     };
     const buildRecipients = [];
+    //@ts-ignore
     const newMsgID = message._id || createUUID();
     const createdAt = moment().valueOf();
     const newMessage = {
       _id: newMsgID,
+      //@ts-ignore
       text: message.text || '',
+      //@ts-ignore
       location: message.location
-        ? [message.location.latitude, message.location.longitude]
+        ? //@ts-ignore
+          [message.location.latitude, message.location.longitude]
         : [],
+      //@ts-ignore
       messageType: message.messageType || '',
       channelID,
+      //@ts-ignore
       createdAt: Number(message.createdAt) || createdAt,
       senderID: user.id,
+      //@ts-ignore
       contentType: message.contentType || 'text',
       status: 'toBeSent',
+      //@ts-ignore
       additionalInfo: message.additionalInfo ? message.additionalInfo : [],
       user: userToContactData,
       memberIds:
         channelItem.channelType === 'C' && !!replyingFor
           ? [replyingFor.user?.id]
           : [],
+      //@ts-ignore
       system: message.system ? message.system : !!message.messageType,
       isChannel: true,
       repliedFor: replyingFor?._id || '',
+      //@ts-ignore
       data: { ...message.data, channelType: channelItem.channelType } || {},
     };
     console.log('before broadcasting', newMessage);
@@ -218,7 +232,7 @@ const Conversation = (props) => {
   const onSend = (messages = []) => {
     console.log('msgs21313', messages);
     messages.map((message) =>
-      formatAndStoreMessage(message, props.channelItem.id),
+      formatAndStoreMessage(message, props.channelItem.id)
     );
   };
   const onChangeImageText = (text) => {
@@ -385,11 +399,12 @@ const Conversation = (props) => {
       DocumentDownloader.shareTextMessages(
         msg.text,
         onShareSuccess,
-        onShareFailure,
+        onShareFailure
       );
     } else {
       mediaId = msg?.data?.items[0] ?? mediaId;
       if (mediaId) {
+        //@ts-ignore
         const mediaItem = mediaOperations.getMediaItemById(mediaId);
         const onSuccess = (url) => {
           DocumentDownloader.downloadAndShareFile(
@@ -399,7 +414,7 @@ const Conversation = (props) => {
               mime: mediaItem.mimeType,
             },
             onShareSuccess,
-            onShareFailure,
+            onShareFailure
           );
         };
         const onError = (err) => {
@@ -438,6 +453,7 @@ const Conversation = (props) => {
         if (file.file.type.startsWith('image')) {
           const resizedPics = await ResizeImages([file]);
           console.log('resizedPics', resizedPics);
+          //@ts-ignore
           data = {
             path: resizedPics[0].path,
             // path: file.uri,
@@ -541,19 +557,20 @@ const Conversation = (props) => {
 
   const downloadFile = (mediaID) => {
     console.log('download', mediaID);
+    //@ts-ignore
     let mediaItem = mediaOperations.getMediaItemById(mediaID);
     if (isWeb()) {
       DocumentDownloader.downloadFile(
         mediaItem.localPath,
         `${mediaItem.messageID}_${mediaItem.contentUrl}`,
-        mediaItem.mimeType,
+        mediaItem.mimeType
       );
     } else {
       const onSuccess = (url) => {
         DocumentDownloader.downloadFile(
           url,
           `${mediaItem.messageID}_${mediaItem.contentUrl}`,
-          mediaItem.mimeType,
+          mediaItem.mimeType
         );
       };
       const onError = () => {};
@@ -591,10 +608,12 @@ const Conversation = (props) => {
   console.log('isModalImage', isModalImage);
   return (
     <View
+      //@ts-ignore
       className="tooltipBoundary"
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <GiftedChat
         messages={messages}
         renderMessage={renderMessage}
@@ -650,7 +669,8 @@ const Conversation = (props) => {
             flex: 1,
             left: 0,
             right: 0,
-          }}>
+          }}
+        >
           <ImageModal
             images={selectedImages}
             storeAndSendImages={storeAndSendImages}
@@ -691,7 +711,8 @@ const Conversation = (props) => {
             flex: 1,
             left: 0,
             right: 0,
-          }}>
+          }}
+        >
           <PreviewImageOverlay
             mediaIDs={previewImages}
             avatar={channelItem?.avatar}

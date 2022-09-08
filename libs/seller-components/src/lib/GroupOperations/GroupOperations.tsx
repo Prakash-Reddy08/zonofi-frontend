@@ -4,18 +4,21 @@ import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { userOperations } from '../../State/Ducks/User';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
 import CollapsibleHeader from './remove';
-import { invitesOperations } from '../../State/Ducks/Invites';
+import {
+  workspacesOperations,
+  userOperations,
+  channelsOperations,
+  invitesOperations,
+} from '@zonofi/seller-store';
 
 const isWebPlatform = isWeb();
 
 const GroupOperations = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [info, setInfo] = useState();
   const [loading, setLoading] = useState(false);
@@ -38,6 +41,7 @@ const GroupOperations = (props) => {
     if (response) {
       setData(response.map((v) => ({ ...v, isShow: true })));
       setInfo({
+        //@ts-ignore
         id: props?.data?.id,
         workspaceId:
           props?.data?.senderWorkspace?.id ?? props?.data?.senderWorkspaceId,
@@ -52,7 +56,8 @@ const GroupOperations = (props) => {
 
   const updateData = (id) => {
     setData(
-      data.map((v) => (v.id === id ? { ...v, isShow: !v.isShow } : { ...v })),
+      //@ts-ignore
+      data.map((v) => (v.id === id ? { ...v, isShow: !v.isShow } : { ...v }))
     );
   };
 
@@ -62,7 +67,8 @@ const GroupOperations = (props) => {
         style={{
           flex: 1,
           backgroundColor: '#21222b',
-        }}>
+        }}
+      >
         {!isWeb() ? (
           <></>
         ) : (
@@ -71,7 +77,8 @@ const GroupOperations = (props) => {
               style={[
                 fonts.regular,
                 { fontSize: 26, color: colors.white, marginLeft: '5%' },
-              ]}>
+              ]}
+            >
               Remove Group Assignments
             </Text>
 
@@ -81,7 +88,8 @@ const GroupOperations = (props) => {
                 color: '#dee6e9',
                 fontSize: 16,
                 marginTop: 6,
-              }}>
+              }}
+            >
               De-select the group names to remove the assignments
             </Text>
 
@@ -92,7 +100,8 @@ const GroupOperations = (props) => {
         {!isWeb() ? (
           <ScrollView
             style={styles.container}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+          >
             <View style={{}}></View>
           </ScrollView>
         ) : loading ? (
@@ -129,7 +138,9 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = (state) => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let channels = channelsOperations.getAllChannels();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user?.workspaceId);
 
   return {

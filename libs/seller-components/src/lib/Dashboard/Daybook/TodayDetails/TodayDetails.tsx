@@ -5,7 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import TableData from '../Table/Table';
 import { CollectionColumns, DepositedColumns, DueColumns } from './Data';
 import moment from 'moment-timezone';
-import DocumentDownloaderWeb from '../../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
 const TodayDetails = ({
   getPaymentsDaybookData,
@@ -46,10 +46,10 @@ const TodayDetails = ({
     const payloadObj = {
       workspaceId: workspaceId,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getTodayPaymentsCustomerData(payloadObj);
@@ -65,10 +65,10 @@ const TodayDetails = ({
     const payloadObj = {
       workspaceId: workspaceId,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getTodayInvoicesCustomerData(payloadObj);
@@ -90,10 +90,10 @@ const TodayDetails = ({
       pageSize: 5,
       pageNo: 1,
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getPaymentsDaybookData(payloadObj);
@@ -121,10 +121,10 @@ const TodayDetails = ({
       pageNo: 1,
       paymentMode: 'CHQ',
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getPaymentsDaybookData(payloadObj);
@@ -151,10 +151,10 @@ const TodayDetails = ({
       pageSize: 5,
       pageNo: 1,
       endDueDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDueDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getInvoicesDaybookData(payloadObj);
@@ -178,10 +178,10 @@ const TodayDetails = ({
       paymentMode: 'CHQ',
       reportType: 'DAYBOOK',
       endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getPaymentsDaybookPDF(payloadObj);
@@ -195,19 +195,19 @@ const TodayDetails = ({
       case 'Collection':
         return selectedId === 'Select Date'
           ? `Collection on ${moment(date.startDate, 'DD/MM/YYYY').format(
-              'Do MMM, YYYY',
+              'Do MMM, YYYY'
             )}`
           : `${selectedId}'s Collection`;
       case 'Due':
         return selectedId === 'Select Date'
           ? `Due on ${moment(date.startDate, 'DD/MM/YYYY').format(
-              'Do MMM, YYYY',
+              'Do MMM, YYYY'
             )}`
           : `${selectedId}'s Due`;
       case 'Deposited':
         return selectedId === 'Select Date'
           ? `Cheques Deposited on ${moment(date.startDate, 'DD/MM/YYYY').format(
-              'Do MMM, YYYY',
+              'Do MMM, YYYY'
             )}`
           : `Cheques Deposited ${selectedId}`;
     }
@@ -220,7 +220,8 @@ const TodayDetails = ({
         {buttonText && (
           <TouchableOpacity
             onPress={() => getDaybookPDF()}
-            style={styles.buttonStyle}>
+            style={styles.buttonStyle}
+          >
             {/* {buttonText === 'Send Reminder' && (
               <SendReminder
                 style={{ color: Colors.zonoWhite, marginRight: 9 }}

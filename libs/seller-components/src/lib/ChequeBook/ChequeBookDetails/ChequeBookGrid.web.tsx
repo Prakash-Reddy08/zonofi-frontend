@@ -8,7 +8,7 @@ import { statusType, voucherTypes } from './ChequeBookDetails.web';
 import { Feather } from '@expo/vector-icons';
 import _ from 'lodash';
 import { ChequeReportDetails } from './interfaces';
-import { AnalyticsService } from 'Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const windowWidth = Dimensions.get('window').width;
 

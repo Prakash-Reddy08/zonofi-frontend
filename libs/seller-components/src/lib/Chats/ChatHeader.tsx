@@ -15,13 +15,15 @@ import {
   MaterialIcons,
   Entypo,
 } from '@expo/vector-icons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
+import CustomAvatar from '../CustomAvatar';
+import {
+  imageTitle,
+  isWeb,
+  titleTruncate,
+  AnalyticsService,
+} from '@zonofi/seller-helpers';
+import { OrderIcon } from '../Icons';
 import { useLinkTo } from '@react-navigation/native';
-import OrderIcon from '../../Common/Components/Icons/OrderIcon';
-import { AnalyticsService } from '../../Analytics';
 
 export default (props) => {
   const {
@@ -44,6 +46,7 @@ export default (props) => {
   const [iconName, setIconName] = useState('');
   // Style definition
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   const { h3 } = fontSize;
@@ -64,7 +67,8 @@ export default (props) => {
             borderLeftWidth: 1,
             borderRightColor: '#34353e',
             borderRightWidth: 1,
-          }}>
+          }}
+        >
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <CustomAvatar
               style={[styles.imageStyle]}
@@ -82,7 +86,8 @@ export default (props) => {
                     h3,
                     styles.marginLeftStyles,
                     { color: colors.white, alignItems: 'center' },
-                  ]}>
+                  ]}
+                >
                   {isWeb()
                     ? titleTruncate(title, 45)
                     : titleTruncate(title, 22)}
@@ -103,7 +108,8 @@ export default (props) => {
                     styles.subTitleTextStyle,
                     fontSize.p10,
                     { color: '#9295a5', letterSpacing: 1.2 },
-                  ]}>
+                  ]}
+                >
                   {membersCount} TEAM MEMBERS
                 </Text>
               )}
@@ -112,6 +118,7 @@ export default (props) => {
           <View style={{ flexDirection: 'row' }}>
             {isOrder ? (
               <TouchableOpacity
+                //@ts-ignore
                 onMouseEnter={() => {
                   setIconName('Order View');
                   setIsHovered(true);
@@ -134,7 +141,8 @@ export default (props) => {
                     category: 'Orders',
                     action: 'orders_page',
                   });
-                }}>
+                }}
+              >
                 <OrderIcon />
                 {isHovered && iconName === 'Order View' && (
                   <Text
@@ -146,7 +154,8 @@ export default (props) => {
                       fontSize: 10,
                       textAlign: 'center',
                       width: '110%',
-                    }}>
+                    }}
+                  >
                     {iconName}
                   </Text>
                 )}
@@ -154,6 +163,7 @@ export default (props) => {
             ) : null}
             {isClaim ? (
               <TouchableOpacity
+                //@ts-ignore
                 onMouseEnter={() => {
                   setIconName('Claim View');
                   setIsHovered(true);
@@ -176,7 +186,8 @@ export default (props) => {
                     category: 'Claims',
                     action: 'claims_page',
                   });
-                }}>
+                }}
+              >
                 <OrderIcon />
                 {isHovered && iconName === 'Claim View' && (
                   <Text
@@ -188,13 +199,15 @@ export default (props) => {
                       fontSize: 10,
                       textAlign: 'center',
                       width: '110%',
-                    }}>
+                    }}
+                  >
                     {iconName}
                   </Text>
                 )}
               </TouchableOpacity>
             ) : null}
             <Pressable
+              //@ts-ignore
               onMouseEnter={() => {
                 setIconName('Add Team');
                 setIsHovered(true);
@@ -206,7 +219,8 @@ export default (props) => {
               onPress={navigateToChannelDetailsScreen}
               style={{
                 position: 'relative',
-              }}>
+              }}
+            >
               <MaterialCommunityIcons
                 name="information-outline"
                 size={30}
@@ -222,13 +236,15 @@ export default (props) => {
                     zIndex: 2,
                     fontSize: 10,
                     textAlign: 'center',
-                  }}>
+                  }}
+                >
                   {iconName}
                 </Text>
               )}{' '}
             </Pressable>
             <Pressable onPress={navigateToChannelDetailsScreen}>
               <Pressable
+                //@ts-ignore
                 onMouseEnter={() => {
                   setIconName('TimeLine');
                   setIsHovered(true);
@@ -240,7 +256,8 @@ export default (props) => {
                 onPress={openEvents}
                 style={{
                   position: 'relative',
-                }}>
+                }}
+              >
                 <Entypo
                   name="back-in-time"
                   size={30}
@@ -257,7 +274,8 @@ export default (props) => {
                       zIndex: 2,
                       fontSize: 10,
                       textAlign: 'center',
-                    }}>
+                    }}
+                  >
                     {iconName}
                   </Text>
                 )}
@@ -270,7 +288,8 @@ export default (props) => {
           style={{
             backgroundColor: '#020203',
             height: 65,
-          }}>
+          }}
+        >
           <Pressable onPress={goBack}>
             <Ionicons
               name="chevron-back"
@@ -295,7 +314,8 @@ export default (props) => {
                   h3,
                   styles.marginLeftStyles,
                   { color: colors.white },
-                ]}>
+                ]}
+              >
                 {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 22)}
               </Text>
               {accessType === 'PVT' && (
@@ -314,7 +334,8 @@ export default (props) => {
                   styles.subTitleTextStyle,
                   fontSize.p10,
                   { color: '#9295a5', letterSpacing: 1.2 },
-                ]}>
+                ]}
+              >
                 {membersCount} TEAM MEMBERS
               </Text>
             )}
@@ -332,7 +353,8 @@ export default (props) => {
                 }}
                 onPress={() => {
                   linkTo(`/admin/channels/ordersappmobileview?id=${id}`);
-                }}>
+                }}
+              >
                 <OrderIcon />
               </TouchableOpacity>
             ) : null}
@@ -345,7 +367,8 @@ export default (props) => {
                 }}
                 onPress={() => {
                   linkTo(`/admin/channels/claimsappmobileview?id=${id}`);
-                }}>
+                }}
+              >
                 <OrderIcon />
               </TouchableOpacity>
             ) : null}

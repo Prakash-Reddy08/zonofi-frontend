@@ -5,10 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 // import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
-
-import { isWeb } from '../../Common/Utils/config';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
-import { AnalyticsService } from '../../Analytics';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
+import { FloatingTextInput } from '../FloatingTextInput';
 
 const MOBILE_DIGITS = 10;
 interface TeamListProps {
@@ -103,7 +101,8 @@ const TeamDetails = (props: TeamListProps) => {
             textAlign: 'center',
             fontSize: 15,
             color: '#DEE6E9',
-          }}>
+          }}
+        >
           Get started by entering the team you want to add
         </Text>
       </View>
@@ -118,7 +117,8 @@ const TeamDetails = (props: TeamListProps) => {
           padding: 24,
           // borderColor: 'red',
           // borderWidth: 1,
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
@@ -128,7 +128,8 @@ const TeamDetails = (props: TeamListProps) => {
             right: 7,
             position: 'relative',
             top: -20,
-          }}>
+          }}
+        >
           <FloatingTextInput
             containerStyle={[styles.inputContainerStyleN, theme.fonts.regular]}
             placeholderTextstyle={[
@@ -191,7 +192,8 @@ const TeamDetails = (props: TeamListProps) => {
               margin: 'auto',
 
               top: -24,
-            }}>
+            }}
+          >
             <FloatingTextInput
               key={index}
               containerStyle={[
@@ -262,7 +264,8 @@ const TeamDetails = (props: TeamListProps) => {
           colors={['#50c9ff', '#007ab2']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             style={[styles.loginButton]}
@@ -273,13 +276,15 @@ const TeamDetails = (props: TeamListProps) => {
                 action: 'invite_sent',
               });
             }}
-            disabled={isButtonDisabled()}>
+            disabled={isButtonDisabled()}
+          >
             <Text
               style={[
                 theme.fonts.semiBold,
                 theme.fontSize.p2,
                 { color: theme.colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Send Invite
             </Text>
           </Button>
@@ -292,13 +297,15 @@ const TeamDetails = (props: TeamListProps) => {
           <Button
             uppercase={false}
             disabled
-            style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+            style={[styles.loginButton, { backgroundColor: 'grey' }]}
+          >
             <Text
               style={[
                 theme.fonts.semiBold,
                 theme.fontSize.p2,
                 { color: theme.colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Send Invite
             </Text>
           </Button>

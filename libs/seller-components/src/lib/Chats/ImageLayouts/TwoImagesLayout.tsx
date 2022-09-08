@@ -1,13 +1,13 @@
 import React from 'react';
-import {Platform, View, TouchableOpacity, Text} from 'react-native';
-import {AntDesign} from '@expo/vector-icons';
-import {useTheme} from 'react-native-paper';
+import { Platform, View, TouchableOpacity, Text } from 'react-native';
+import { AntDesign } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import ProgressiveImage from '../../../Common/Components/ProgressiveImage';
+import ProgressiveImage from '../../ProgressiveImage';
 
 const TwoImagesLayout = (props) => {
   const theme = useTheme() as any;
-  const {fonts, fontSize, colors} = theme;
+  const { fonts, fontSize, colors } = theme;
   return (
     <View style={styles.container}>
       {props?.currentMessage.storageStatus === 'UF' && (
@@ -16,9 +16,10 @@ const TwoImagesLayout = (props) => {
             alignItems: 'center',
             justifyContent: 'center',
             position: 'absolute',
-          }}>
+          }}
+        >
           <AntDesign name="upload" size={24} color="#9295a5" />
-          <Text style={[fonts.regular, fontSize.p2, {color: colors.white}]}>
+          <Text style={[fonts.regular, fontSize.p2, { color: colors.white }]}>
             Retry
           </Text>
         </TouchableOpacity>

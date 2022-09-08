@@ -2,11 +2,11 @@ import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import dropdownIcon from '../../../../Assets/dropdownIcon.svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '../../../../Common/Utils/config';
 import circleIcon from '../../../../Assets/circleIcon.svg';
 import checkCircleIcon from '../../../../Assets/checkCircleIcon.svg';
 import Popup from 'reactjs-popup';
 import { Colors } from '../../colors';
+import { isWeb } from '@zonofi/seller-helpers';
 import moment from 'moment-timezone';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
@@ -40,12 +40,14 @@ const SelectDropDown = (props) => {
               fontFamily: 'Fira Sans',
               fontSize: 14,
               color: Colors.zonoWhite,
-            }}>
+            }}
+          >
             {selectedValue} FY
           </Text>
           <img src={dropdownIcon} />
         </View>
-      }>
+      }
+    >
       {data.length > 0 && (
         <View style={styles.dropDownList}>
           {data.map((label, index) => {
@@ -55,20 +57,23 @@ const SelectDropDown = (props) => {
                 style={[styles.dropDownListStyle]}
                 onPress={() => {
                   handleFinancialYear(label);
-                }}>
+                }}
+              >
                 <View
                   style={{
                     flexDirection: 'row',
                     flex: 1,
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                  }}>
+                  }}
+                >
                   <Text
                     style={{
                       fontFamily: 'Fira Sans',
                       fontSize: 14,
                       color: Colors.zonoWhite,
-                    }}>
+                    }}
+                  >
                     {label.year}
                   </Text>
                   {selectedValue === label.year ? (
@@ -76,7 +81,8 @@ const SelectDropDown = (props) => {
                       style={{
                         backgroundColor: Colors.zonoWhite,
                         borderRadius: 100,
-                      }}>
+                      }}
+                    >
                       <img src={checkCircleIcon} />
                     </View>
                   ) : (

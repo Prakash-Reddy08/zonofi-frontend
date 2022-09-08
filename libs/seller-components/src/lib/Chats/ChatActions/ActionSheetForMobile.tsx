@@ -10,6 +10,7 @@ const height = Dimensions.get('window').height;
 
 const ActionSheetForMobile = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { fonts, fontSize } = theme;
   const { isModalVisible, onModalClose, onPressCamera, onPressGallery } = props;
 
@@ -21,7 +22,8 @@ const ActionSheetForMobile = (props) => {
         onPress={() => {
           onHandleMsgType(actionType);
         }}
-        style={[styles.actionButton, { backgroundColor: backgroundColor }]}>
+        style={[styles.actionButton, { backgroundColor: backgroundColor }]}
+      >
         {actionType === 'gallery' && (
           <Ionicons
             name="image"
@@ -38,7 +40,14 @@ const ActionSheetForMobile = (props) => {
             style={styles.editIcon}
           />
         )}
-        <Text style={[fonts.semiBold, fontSize.p2, { color: textColor }]}>
+        <Text
+          style={[
+            //@ts-ignore
+            fonts.semiBold,
+            fontSize.p2,
+            { color: textColor },
+          ]}
+        >
           {title}
         </Text>
       </TouchableOpacity>
@@ -77,17 +86,20 @@ const ActionSheetForMobile = (props) => {
         width: width,
       }}
       useNativeDriver={false}
-      hideModalContentWhileAnimating>
+      hideModalContentWhileAnimating
+    >
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
           <Text
             style={[
               styles.heading,
+              //@ts-ignore
               fonts.semiBold,
               fontSize.p1,
               { color: '#9295a5' },
-            ]}>
+            ]}
+          >
             MORE OPTIONS
           </Text>
           <View>

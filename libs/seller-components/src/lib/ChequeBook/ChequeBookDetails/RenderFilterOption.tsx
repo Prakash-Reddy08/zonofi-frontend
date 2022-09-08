@@ -4,25 +4,23 @@ import Popup from 'reactjs-popup';
 import { Ionicons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import FilterIcon from '../../../Common/Components/Icons/FilterIcon';
-import { AnalyticsService } from '../../../Analytics';
+import { FilterIcon } from '../../Icons';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const RenderFilterOption = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const {
-    filterData,
-    selectedFilter,
-    onFilterSelection,
-    setIsFilterOpen,
-  } = props;
+  const { filterData, selectedFilter, onFilterSelection, setIsFilterOpen } =
+    props;
 
   return (
     <TouchableOpacity
       style={{ marginRight: 10, marginTop: 3 }}
       onPress={() => {
         setIsFilterOpen(true);
-      }}>
+      }}
+    >
       <Popup
         trigger={
           <View
@@ -33,7 +31,8 @@ const RenderFilterOption = (props) => {
               backgroundColor: '#34353e',
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <FilterIcon />
           </View>
         }
@@ -46,7 +45,8 @@ const RenderFilterOption = (props) => {
         }}
         position={['bottom right']}
         on={['click']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         <View style={styles.popOver}>
           <Text
             style={[
@@ -58,13 +58,15 @@ const RenderFilterOption = (props) => {
                 marginBottom: 10,
                 letterSpacing: 1,
               },
-            ]}>
+            ]}
+          >
             FILTERS
           </Text>
           <ScrollView
             style={{
               backgroundColor: '#34353e',
-            }}>
+            }}
+          >
             {filterData?.map((item, index) => {
               let isSelected = selectedFilter.get(item.type);
               return (
@@ -77,9 +79,11 @@ const RenderFilterOption = (props) => {
                       category: 'ChequeBook',
                       action: 'cheque_filter_selected',
                     });
-                  }}>
+                  }}
+                >
                   <Text
-                    style={[fonts.regular, { color: '#ffffff', fontSize: 14 }]}>
+                    style={[fonts.regular, { color: '#ffffff', fontSize: 14 }]}
+                  >
                     {item.name}
                   </Text>
 
@@ -90,7 +94,8 @@ const RenderFilterOption = (props) => {
                         backgroundColor: isSelected ? '#11d02f' : '#0f0f12',
                         borderColor: isSelected ? '#00c17f' : '#21222b',
                       },
-                    ]}>
+                    ]}
+                  >
                     {isSelected && (
                       <Ionicons
                         name="checkmark"

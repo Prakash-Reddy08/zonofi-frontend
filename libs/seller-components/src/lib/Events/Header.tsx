@@ -1,26 +1,23 @@
-import React, {useEffect} from 'react';
-import {TouchableOpacity, View, StatusBar, StyleSheet} from 'react-native';
-import {Appbar, useTheme} from 'react-native-paper';
-import Icon from 'react-native-vector-icons/MaterialIcons';
+import React, { useEffect } from 'react';
+import { TouchableOpacity, View, StatusBar, StyleSheet } from 'react-native';
+import { Appbar, useTheme } from 'react-native-paper';
 import {
   useNavigation,
   useNavigationState,
   useLinkTo,
 } from '@react-navigation/native';
-import {useIsDrawerOpen} from '@react-navigation/drawer';
-
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../Common/Utils/image';
-import {default as NavigationService} from '../../Common/Utils/NavigationService';
+import { useIsDrawerOpen } from '@react-navigation/drawer';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 
 const Header = (props) => {
   const navigation = useNavigation() as any;
   const navigationState = useNavigationState((s) => s);
   const theme = useTheme() as any;
-  const {type, history} = navigationState;
-  const {user, timelineView} = props;
+  const { type, history } = navigationState;
+  const { user, timelineView } = props;
   const userName = user;
-  const {colors} = theme;
+  const { colors } = theme;
   let linkTo = useLinkTo();
 
   const isDrawerOpen = useIsDrawerOpen();
@@ -33,25 +30,26 @@ const Header = (props) => {
       (history[history.length - 1] as any).key.includes('Home');
     const screen = isHome ? 'home' : '';
     if (!isDrawerOpen) {
-      navigation.navigate('Drawer', {screen});
+      navigation.navigate('Drawer', { screen });
     }
   }, [isDrawerOpen, history]);
 
   const isDayView = timelineView === 'day';
-  if (!isDayView) return <View style={{height: 50}}></View>;
+  if (!isDayView) return <View style={{ height: 50 }}></View>;
 
   return (
     <View>
       <StatusBar backgroundColor="#020203" />
-      <Appbar.Header style={{backgroundColor: '#020203'}}>
+      <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <TouchableOpacity
           onPress={() => {
             // I am not sure if this is the correct way
-            navigation.navigate('Drawer', {screen: ''});
+            navigation.navigate('Drawer', { screen: '' });
             navigation.openDrawer();
             // NavigationService.navigate('Channels');
             // linkTo('/channels');
-          }}>
+          }}
+        >
           <CustomAvatar
             style={[styles.imageStyle]}
             userName={userName}
@@ -64,7 +62,7 @@ const Header = (props) => {
           titleStyle={[
             theme.fonts.regular,
             theme.fontSize.h1,
-            {color: colors.textColor1},
+            { color: colors.textColor1 },
           ]}
         />
         {/* <View style={[styles.searchIconView]}>

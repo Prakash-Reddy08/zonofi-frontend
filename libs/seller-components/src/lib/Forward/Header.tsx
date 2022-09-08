@@ -3,8 +3,7 @@ import { View, StatusBar, Pressable } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Ionicons } from '@expo/vector-icons';
-
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();
 
@@ -16,7 +15,8 @@ export default (props) => {
     <View>
       <StatusBar backgroundColor="#020203" />
       <Appbar.Header
-        style={{ backgroundColor: isWebPlatform ? '#21222b' : '#020203' }}>
+        style={{ backgroundColor: isWebPlatform ? '#21222b' : '#020203' }}
+      >
         {!isWebPlatform && (
           <Pressable onPress={goBack}>
             <Ionicons

@@ -3,8 +3,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Ionicons } from '@expo/vector-icons';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../../Common/Utils/image';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 
 const MembersList = (props) => {
   const { item, selectMember, itemClicked } = props;
@@ -19,7 +19,8 @@ const MembersList = (props) => {
       style={styles.container}
       onPress={() => {
         itemClicked(item);
-      }}>
+      }}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <CustomAvatar
           style={styles.imageStyle}
@@ -44,7 +45,8 @@ const MembersList = (props) => {
             borderColor: '#9295a5',
             backgroundColor: isSelected ? '#00c17f' : 'transparent',
           },
-        ]}>
+        ]}
+      >
         {isSelected && (
           <Ionicons name="checkmark" style={styles.ionIconStyle} />
         )}

@@ -38,6 +38,7 @@ const DocumentPreview = (props) => {
   const [selectedImage, setIsSelectedImage] = useState('');
   const [deletImage, setDeleteImage] = useState();
   const [keyboardHeight, setKeyboardHeight] = useState(0);
+  //@ts-ignore
   const { fonts, fontSize, colors } = theme;
 
   const onKeyboardDidShow = (e) => {
@@ -67,6 +68,7 @@ const DocumentPreview = (props) => {
       transparent={true}
       visible={isPreviewDocuments}
       onDismiss={onCloseModal}
+      //@ts-ignore
       onBackButtonPress={onCloseModal}
       onBackdropPress={onCloseModal}
       onRequestClose={onCloseModal}

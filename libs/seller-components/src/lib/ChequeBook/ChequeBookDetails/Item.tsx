@@ -9,7 +9,7 @@ import _compact from 'lodash/compact';
 
 import { voucherType as VOUCHERTYPE } from '../../Ledger/voucherType';
 import { statusType } from './ChequeBookDetails';
-import { AnalyticsService } from '../../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const getStatusStyle = (paymentStatus) => {
   switch (paymentStatus) {

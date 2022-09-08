@@ -9,30 +9,25 @@ import { Collection } from './Collection/Collection';
 import { DueByRoute } from './DueByRoute';
 import { DaybookSummary } from './DaybookSummary';
 import { TimeLine } from './TimeLine';
-import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
 import Header from './Header';
 import useDaybookPage from './DateFilter/custom-hooks/getDaybookScreen';
 import DayPickerModal from './DateFilter/DayPickerModal/DayPickerModal';
-
+import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { connect } from 'react-redux';
 import {
   dayBookOperations,
   userOperations,
   workspacesOperations,
   eventsOperations,
-} from '@zonofi/seller-store';
-import {
   getUserPreferencesState,
   updateFilterInfo,
-} from '../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../State/Ducks/UserPreferences/userPreferencesModel';
-import { dispatch } from 'App';
-import { EntityType } from 'State/Ducks/Events/model';
-import {
   getDayBookLastRefreshedDateTime,
   updateDayBookLastRefreshedDateTime,
-} from 'State/Ducks/UserPreferences/Operations';
+  EntityType,
+  useAppSelector,
+  dispatch,
+  UserPreferenceEnum,
+} from '@zonofi/seller-store';
 
 const Daybook = (props) => {
   const {
@@ -174,6 +169,7 @@ const mapDispatchToProps = {
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
   const workspaceId = user?.workspaceId ?? '';
   //@ts-ignore

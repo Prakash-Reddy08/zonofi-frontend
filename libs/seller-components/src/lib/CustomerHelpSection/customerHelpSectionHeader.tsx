@@ -1,14 +1,12 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
-import HelpInformation from '../../Assets/helpInformation.svg';
+import { View } from 'react-native';
 import { STRINGS } from './strings';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text } from 'react-native-paper';
 import { Colors } from './colors';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import backArrow from '../../Assets/backArrow.svg';
 import { useNavigation } from '@react-navigation/native';
-import Info from 'Common/Components/Icons/information';
+import { Info } from '../Icons';
 
 const CustomerHelpSectionHeader: React.FC<{}> = ({}) => {
   const navigation = useNavigation();

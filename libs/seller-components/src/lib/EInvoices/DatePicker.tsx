@@ -7,6 +7,7 @@ import moment from 'moment-timezone';
 
 const DateInput = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { fonts, fontSize, colors } = theme;
 
   const {
@@ -32,13 +33,15 @@ const DateInput = (props) => {
               display: 'flex',
               alignItems: 'center',
             }
-      }>
+      }
+    >
       <Text
         style={[
           fonts.regular,
           fontSize.p2,
           { color: colors.white, marginHorizontal: 8 },
-        ]}>
+        ]}
+      >
         From
       </Text>
       <div className="ui input" style={{ width: 180 }}>
@@ -57,7 +60,8 @@ const DateInput = (props) => {
           fonts.regular,
           fontSize.p2,
           { color: colors.white, marginHorizontal: 14 },
-        ]}>
+        ]}
+      >
         To
       </Text>
       <div className="ui input" style={{ width: 180 }}>
@@ -85,7 +89,8 @@ const DateInput = (props) => {
           onPress={() => {
             setEndDate(undefined);
             setStartDate(undefined);
-          }}>
+          }}
+        >
           x
         </Text>
       )}

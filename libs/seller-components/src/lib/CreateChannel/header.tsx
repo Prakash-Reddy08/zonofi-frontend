@@ -1,28 +1,27 @@
 import React from 'react';
-import {Text, Pressable, View, StatusBar} from 'react-native';
+import { Text, Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Appbar, useTheme} from 'react-native-paper';
+import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import {isWeb} from '../../Common/Utils/config';
 
 export default (props) => {
-  const {goBack = () => {}} = props;
+  const { goBack = () => {} } = props;
 
   // Style definition
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
-  const {h1} = fontSize;
+  const { colors, fonts, fontSize } = theme;
+  const { h1 } = fontSize;
 
   return (
     <View>
       <StatusBar backgroundColor="#020203" />
-      <Appbar.Header style={{backgroundColor:'#020203'}}>
+      <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <Pressable onPress={goBack}>
           <Icon
             name="chevron-back"
             color={colors.white}
             size={32}
-            style={{alignItems: 'center', justifyContent: 'center'}}
+            style={{ alignItems: 'center', justifyContent: 'center' }}
           />
         </Pressable>
         <Appbar.Content
@@ -31,7 +30,7 @@ export default (props) => {
             fonts.regular,
             h1,
             styles.marginLeftStyles,
-            {color: colors.white},
+            { color: colors.white },
           ]}
         />
       </Appbar.Header>
@@ -50,6 +49,6 @@ const styles = EStyleSheet.create({
     marginLeft: 7,
   },
   marginLeftStyles: {
-    marginLeft: '-10rem'
+    marginLeft: '-10rem',
   },
 });

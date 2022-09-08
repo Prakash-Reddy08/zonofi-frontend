@@ -6,38 +6,42 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Ionicons, FontAwesome } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { userOperations } from '../../State/Ducks/User';
-import LoadingOverlay from '../../Common/Components/LoadingOverlay';
+import LoadingOverlay from '../LoadingOverlay';
 import HeaderWeb from './CustomersListHeaderWeb';
 import HeaderMobile from './CustomersListHeaderMobile';
 import CustomersListMobile from './renderCustomerFlatList.native';
-import { isWeb } from '../../Common/Utils/config';
 import CustomerListGrid from './CustomerListGrid.web';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import { onBoardingOperations } from '../../State/Ducks/OnBoarding';
-import { AnalyticsService } from '../../Analytics';
-import { channelsOperations } from '../../State/Ducks/Channels';
+import CustomersFloatingNav from './CustomersFloatingNav';
+import { AlertMessage } from '../AlertMessage';
+import { BlurView } from 'expo-blur';
+import { TabledUploadHistory } from '../UploadHistoryTable';
 import {
+  isWeb,
+  AnalyticsService,
+  envConfig,
+  DocumentDownloader,
+  DocumentPickerWeb as DocumentPicker,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
+import {
+  invitesOperations,
+  userOperations,
+  workspacesOperations,
+  onBoardingOperations,
+  channelsOperations,
   endRecordsStore,
+  importOperations,
   filterIdStore,
   getPageNoChannels,
   startRecordsStore,
   totalRecordsStore,
-} from '../../State/Ducks/Channels/Selectors';
-import CustomersFloatingNav from './CustomersFloatingNav';
-import { envConfig } from '../../Config/envConfig';
-import { DocumentDownloader, DocumentPicker } from '../../Common/Utils';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
-import { importOperations } from '../../State/Ducks/Imports';
-import { BlurView } from 'expo-blur';
-import TabledUploadHistory from '../../Common/UploadHistoryTable/Table';
-import DocumentDownloaderWeb from '../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
-import { paymentInvoiceOperations } from '../../State/Ducks/Invoices';
+  paymentInvoiceOperations,
+} from '@zonofi/seller-store';
 
 const Container = (props) => {
   const linkTo = useLinkTo();
   const theme = useTheme();
+  //@ts-ignore
   const { fonts, fontSize, colors } = theme;
   const [stopFetching, setStopFetching] = useState(false);
   const [pageNo, setPageNo] = useState(0);
@@ -78,6 +82,7 @@ const Container = (props) => {
   }, [senderID]);
 
   useEffect(() => {
+    //@ts-ignore
     buildData();
   }, [getPageNoChannels()]);
 
@@ -191,12 +196,15 @@ const Container = (props) => {
 
   const navigateToCustomerHelpSection = () => {
     navigation.reset({
+      //@ts-ignore
       routes: [{ name: 'invites' }],
     });
+    //@ts-ignore
     navigation.navigate('invites', { screen: 'helpCustomer' });
   };
 
   const navigateToCustomerImports = () => {
+    //@ts-ignore
     navigation.navigate('imports', {
       taskType: 'DistributorMaster',
     });
@@ -210,7 +218,7 @@ const Container = (props) => {
           files: fileUploadResult.output,
           onSuccess: onSuccess,
         },
-        'Customer',
+        'Customer'
       );
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
@@ -223,6 +231,7 @@ const Container = (props) => {
   };
 
   const pickCustomersDocuments = async () => {
+    //@ts-ignore
     let result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
       multiple: false,
@@ -246,9 +255,9 @@ const Container = (props) => {
           .map((d) =>
             typeof d === 'string'
               ? `"${d.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&')}"`
-              : d,
+              : d
           )
-          .join(','),
+          .join(',')
       )
       .join('\n');
     return `${heading}\n${body}`;
@@ -260,7 +269,7 @@ const Container = (props) => {
 
   const onNavigationToGroup = (item) => {
     linkTo(
-      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}`,
+      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}`
     );
   };
 
@@ -268,7 +277,7 @@ const Container = (props) => {
     const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
     DocumentDownloader.downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
-      'SampleCustomerUploadFile.csv',
+      'SampleCustomerUploadFile.csv'
     );
   };
 
@@ -302,7 +311,8 @@ const Container = (props) => {
         visible={showUploadCustomerModal}
         onRequestClose={() => {
           setShowUploadCustomerModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modalUploadHistory}>
             <TabledUploadHistory
@@ -326,7 +336,8 @@ const Container = (props) => {
     if (!customersList?.length) {
       return (
         <View
-          style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}>
+          style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}
+        >
           <FontAwesome name="group" size={60} color="#9295a5" />
 
           {text ? (
@@ -340,7 +351,8 @@ const Container = (props) => {
                   textAlign: 'center',
                   lineHeight: 24,
                 },
-              ]}>
+              ]}
+            >
               Sorry no Search result Found.
             </Text>
           ) : (
@@ -354,14 +366,16 @@ const Container = (props) => {
                   textAlign: 'center',
                   lineHeight: 24,
                 },
-              ]}>
+              ]}
+            >
               There are no customers. {'\n'} To get started, add a customer.
             </Text>
           )}
           {workspaceData?.role === 'admin' && (
             <TouchableOpacity
               style={styles.button}
-              onPress={onAddCustomerClick}>
+              onPress={onAddCustomerClick}
+            >
               <Ionicons
                 name="add-outline"
                 size={22}
@@ -373,7 +387,8 @@ const Container = (props) => {
                   fonts.semiBold,
                   fontSize.p1,
                   { color: colors.white, paddingTop: isWeb() ? 3 : 0 },
-                ]}>
+                ]}
+              >
                 {isWeb() ? 'Add Customer' : 'Send Invite'}
               </Text>
             </TouchableOpacity>
@@ -390,7 +405,8 @@ const Container = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       {isWeb() ? (
         <HeaderWeb
           avatarTitle={'Mahesh'}
@@ -453,6 +469,7 @@ const Container = (props) => {
       {isLoading && <LoadingOverlay />}
       {renderEmptyScreen()}
       {customersList?.length > 0 && (
+        //@ts-ignore
         <View style={{ flex: 1 }} className="tooltipBoundary">
           {!isWeb() ? (
             <CustomersListMobile
@@ -500,7 +517,8 @@ const Container = (props) => {
             left: 0,
             alignItems: 'center',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <Text style={{ fontSize: 14, color: '#fff' }}>Loading ...</Text>
         </View>
       )}
@@ -567,6 +585,7 @@ const styles = EStyleSheet.create({
 const mapStateToProps = (state) => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
   return {
     isLoading: invitesOperations.isSentPrincipalInvitesLoading(),

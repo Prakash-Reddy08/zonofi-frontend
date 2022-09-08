@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { useTheme } from 'react-native-paper';
 import { FloatingAction } from 'react-native-floating-action';
-import { AnalyticsService } from '../../Analytics/index.js';
-import UploadInvoiceHistory from '../../Common/Components/Icons/UploadInvoiceHistory';
-import UploadInvoice from '../../Common/Components/Icons/UploadInvoice';
-import Info from '../../Common/Components/Icons/information.js';
+import { AnalyticsService } from '@zonofi/seller-helpers';
+import { UploadInvoice, UploadInvoiceHistory, Info } from '../Icons';
 const CustomersFloatingNav = (props) => {
   const {
     navigateToImports,

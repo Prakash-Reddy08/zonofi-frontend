@@ -6,13 +6,15 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { CustomerHelp } from './Model';
 import InvoiceHelpSectionButton from '../InvoiceHelpSection/InvoiceHelpSectionButton';
 import InvoiceDoc from '../../Assets/invoice_doc.svg';
-import { envConfig } from '../../Config/envConfig';
-import { DocumentDownloader, DocumentPicker } from '../../Common/Utils';
+import {
+  envConfig,
+  DocumentDownloader,
+  DocumentPicker,
+} from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
-import { AlertMessage } from 'Common/Components/AlertMessage';
-import { paymentInvoiceOperations } from 'State/Ducks/Invoices';
+import { AlertMessage } from '../AlertMessage';
+import { paymentInvoiceOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import TallyLogo from '../../Assets/tallyLogo.png';
 
 interface CustomerHelpSingleSectionContentProps {
   data: CustomerHelp;
@@ -25,7 +27,7 @@ interface CustomerHelpSingleSectionContentProps {
 }
 
 const CustomerHelpSingleSectionContent = (
-  props: CustomerHelpSingleSectionContentProps,
+  props: CustomerHelpSingleSectionContentProps
 ) => {
   const { data, isMiddleOne } = props;
   const theme = useTheme() as any;
@@ -36,7 +38,7 @@ const CustomerHelpSingleSectionContent = (
     const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
     DocumentDownloader.downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
-      'SampleCustomerUploadFile.csv',
+      'SampleCustomerUploadFile.csv'
     );
   };
 
@@ -49,7 +51,7 @@ const CustomerHelpSingleSectionContent = (
           files: fileUploadResult.output,
           onSuccess: onSuccess,
         },
-        'Customer',
+        'Customer'
       );
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
@@ -79,7 +81,8 @@ const CustomerHelpSingleSectionContent = (
         <View
           style={{
             flexDirection: 'row',
-          }}>
+          }}
+        >
           <Text style={styles.numberStyle}>2</Text>
           <Text style={[styles.descriptioHeaderMiddle]}>{data.header}</Text>
         </View>
@@ -88,12 +91,14 @@ const CustomerHelpSingleSectionContent = (
             fonts.regular,
             styles.descriptionOne,
             { color: 'white', marginTop: '1%' },
-          ]}>
+          ]}
+        >
           Upload your CSV file which contains all the required data of your
           customers.
         </Text>
         <Text
-          style={[fonts.regular, styles.descriptionOne, { color: 'white' }]}>
+          style={[fonts.regular, styles.descriptionOne, { color: 'white' }]}
+        >
           To upload please click the below link
         </Text>
       </View>
@@ -106,7 +111,8 @@ const CustomerHelpSingleSectionContent = (
               flexDirection: 'column',
               marginLeft: 10,
             },
-          ]}>
+          ]}
+        >
           <Text
             style={[
               fonts.regular,
@@ -115,7 +121,8 @@ const CustomerHelpSingleSectionContent = (
                 color: colors.white,
                 marginTop: 3,
               },
-            ]}>
+            ]}
+          >
             Editable CSV file
           </Text>
           <Pressable onPress={() => downloadFile(data)}>
@@ -125,7 +132,8 @@ const CustomerHelpSingleSectionContent = (
                 styles.uploadButtonText,
                 { color: colors.blue },
               ]}
-              onPress={() => downloadFile(data)}>
+              onPress={() => downloadFile(data)}
+            >
               Download
             </Text>
           </Pressable>
@@ -251,5 +259,5 @@ const mapDispatchToProps = {
 
 export default connect(
   null,
-  mapDispatchToProps,
+  mapDispatchToProps
 )(CustomerHelpSingleSectionContent);

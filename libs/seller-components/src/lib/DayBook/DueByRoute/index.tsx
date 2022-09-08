@@ -1,12 +1,11 @@
-import { useAppSelector } from '../../../Hooks/useReduxHook';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Treemap } from 'recharts';
-import { getDayBookState } from 'State/Ducks/DayBook/Operations';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
+import { useAppSelector, getDayBookState } from '@zonofi/seller-store';
 
 const COLORS = [
   '#46917C',

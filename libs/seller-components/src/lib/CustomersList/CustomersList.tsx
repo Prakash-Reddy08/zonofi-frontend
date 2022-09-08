@@ -1,16 +1,19 @@
 import React from 'react';
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
-import {useTheme} from 'react-native-paper';
-
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../Common/Utils/image';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from 'react-native-paper';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 
 export default (props) => {
   const theme = useTheme() as any;
 
-  const renderName = name => <Text style={styles.customerName}>{name}</Text>
-  const renderAddress = address => <Text style={styles.customerAddress}>{address}</Text>
-  const renderInfoBox = ({id, members}) => <Text style={styles.infoBox}> {`${id}     |     ${members} members`} </Text>
+  const renderName = (name) => <Text style={styles.customerName}>{name}</Text>;
+  const renderAddress = (address) => (
+    <Text style={styles.customerAddress}>{address}</Text>
+  );
+  const renderInfoBox = ({ id, members }) => (
+    <Text style={styles.infoBox}> {`${id}     |     ${members} members`} </Text>
+  );
 
   const renderSingleCustomer = (customer, index) => {
     const companyName = customer?.inviteDetails?.companyName ?? '';
@@ -28,25 +31,23 @@ export default (props) => {
         <View>
           {renderName(companyName)}
           {renderAddress('South Mumbai, Mumbai Metro, West Zone')}
-          {renderInfoBox({id: '#123678222', members: 20})}
+          {renderInfoBox({ id: '#123678222', members: 20 })}
         </View>
         <View style={styles.statusContainer}>
           {isStatusPending && (
-            <Text style={styles.pendingInvite}>
-              Invite Pending
-            </Text>
+            <Text style={styles.pendingInvite}>Invite Pending</Text>
           )}
         </View>
       </View>
-    )
-  }
+    );
+  };
 
   return (
-    <ScrollView style={{backgroundColor: theme.colors.bgColor1}}>
+    <ScrollView style={{ backgroundColor: theme.colors.bgColor1 }}>
       {props.list?.map(renderSingleCustomer)}
     </ScrollView>
-  )
-}
+  );
+};
 
 const styles = StyleSheet.create({
   imageStyle: {
@@ -86,13 +87,12 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     paddingLeft: 4,
   },
-  statusContainer: {
-  },
+  statusContainer: {},
   pendingInvite: {
     marginTop: 35,
     color: '#ff7069',
     marginLeft: 20,
     width: 80,
     textAlign: 'justify',
-  }
+  },
 });

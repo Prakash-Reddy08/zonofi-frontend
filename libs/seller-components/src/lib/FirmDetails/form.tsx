@@ -5,19 +5,18 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo } from '@react-navigation/native';
 
-import { isWeb } from '../../Common/Utils/config';
 import {
+  isWeb,
   isValidEmail,
   isValidName,
   isValidPostcode,
   isValidState,
-} from '../../Common/Utils';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
-import { stateOptions } from '../../Common/Constants/SelectOptions';
-
+  AnalyticsService,
+} from '@zonofi/seller-helpers';
+import { FloatingTextInput } from '../FloatingTextInput';
+import { AlertMessage } from '../AlertMessage';
+import { stateOptions } from './constants';
 import Header from './header';
-import { AnalyticsService } from '../../Analytics';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = isWebPlatform ? 26 : 20;
@@ -72,7 +71,7 @@ export default (props) => {
       AlertMessage('INVALID PINCODE', 'Please enter a valid pincode');
     } else {
       linkTo(
-        `/workspace/create/location?gst=${gst}&name=${name}&neighborhood=${neighborhood}&apartment=${apartment}&suburb=${suburb}&postcode=${postcode}&city=${city}&state_district=${state_district}&state=${state}&country=${country}&email=${email}`,
+        `/workspace/create/location?gst=${gst}&name=${name}&neighborhood=${neighborhood}&apartment=${apartment}&suburb=${suburb}&postcode=${postcode}&city=${city}&state_district=${state_district}&state=${state}&country=${country}&email=${email}`
       );
     }
     AnalyticsService.logEvent({
@@ -91,12 +90,15 @@ export default (props) => {
       style={{
         flex: 1,
         overflow: 'hidden',
-      }}>
+      }}
+    >
       {!isWebPlatform && <Header goBack={() => navigation.goBack()} />}
       <WrapperTag
-        style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}>
+        style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}
+      >
         {isWebPlatform && <Header goBack={() => navigation.goBack()} />}
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
             theme.fonts.regular,
@@ -117,6 +119,7 @@ export default (props) => {
         />
 
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
             theme.fonts.regular,
@@ -136,6 +139,7 @@ export default (props) => {
           onChangeText={(v) => setEmail(v)}
         />
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
             theme.fonts.regular,
@@ -156,6 +160,7 @@ export default (props) => {
         />
         <View style={{ flexDirection: 'row', marginLeft, marginRight }}>
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[
               styles.inputContainerStyleSmall,
               theme.fonts.regular,
@@ -178,6 +183,7 @@ export default (props) => {
             onChangeText={(v) => setNeighborhood(v)}
           />
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[
               styles.inputContainerStyleSmall,
               theme.fonts.regular,
@@ -203,6 +209,7 @@ export default (props) => {
         </View>
         <View style={{ flexDirection: 'row', marginLeft, marginRight }}>
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[
               styles.inputContainerStyleSmall,
               theme.fonts.regular,
@@ -225,6 +232,7 @@ export default (props) => {
             onChangeText={(v) => setCity(v)}
           />
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[
               styles.inputContainerStyleSmall,
               theme.fonts.regular,
@@ -251,6 +259,7 @@ export default (props) => {
           />
         </View>
         <FloatingTextInput
+          //@ts-ignore
           maxLength={6}
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
@@ -274,18 +283,21 @@ export default (props) => {
           colors={['#50c9ff', '#007ab2']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             style={[styles.loginButton]}
             disabled={false}
-            onPress={onSubmit}>
+            onPress={onSubmit}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               {buttonText}
             </Text>
           </Button>

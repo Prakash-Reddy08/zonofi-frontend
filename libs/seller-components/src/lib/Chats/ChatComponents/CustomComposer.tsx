@@ -1,6 +1,6 @@
 import React from 'react';
-import {Platform, StyleSheet, TextInput} from 'react-native';
-import {useTheme} from 'react-native-paper';
+import { Platform, TextInput } from 'react-native';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const MIN_COMPOSER_HEIGHT = Platform.select({
@@ -20,7 +20,7 @@ const Composer = (props) => {
   // }
 
   const onContentSizeChange = (e) => {
-    const {contentSize} = e.nativeEvent;
+    const { contentSize } = e.nativeEvent;
 
     // Support earlier versions of React Native on Android.
     if (!contentSize) {
@@ -33,6 +33,7 @@ const Composer = (props) => {
       contentSize.height !== contentSize.height
     ) {
       // eslint-disable-next-line no-const-assign
+      //@ts-ignore
       contentSize = contentSize;
       //   this.props.onInputSizeChanged(this.contentSize);
     }
@@ -44,7 +45,8 @@ const Composer = (props) => {
     props.onTextChange(text);
   };
 
-  const {colors, fonts, fontSize} = theme;
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;
   // var actionsStyle =
   //   props.ActionsEnabled ||
   //   props.keyboardState ||
@@ -74,6 +76,7 @@ const Composer = (props) => {
         // actionsStyle,
         {
           flexDirection: 'row',
+          //@ts-ignore
           color: colors.white,
           paddingLeft: 15,
           alignSelf: 'center',
@@ -118,6 +121,7 @@ const styles = EStyleSheet.create({
   defaultStyles: {
     minHeight: Platform.select({
       ios: 50,
+      //@ts-ignore
       android: '50rem',
       web: 40,
     }),
@@ -131,6 +135,7 @@ const styles = EStyleSheet.create({
     }),
     maxHeight: Platform.select({
       ios: 50,
+      //@ts-ignore
       android: '120rem',
       web: 120,
     }),

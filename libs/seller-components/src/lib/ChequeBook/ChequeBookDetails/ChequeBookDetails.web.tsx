@@ -3,16 +3,17 @@ import { View, BackHandler } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import moment from 'moment';
-
 import Header from './header';
-import { ledgerOperations } from '../../../State/Ducks/Ledger';
-import { chequeBookOperations } from '../../../State/Ducks/ChequeBook';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
-import { linkedWorkspacesOperations } from '../../../State/Ducks/LinkedWorkspaces';
-import { downloadsOperations } from '../../../State/Ducks/Downloads';
+import {
+  ledgerOperations,
+  chequeBookOperations,
+  userOperations,
+  workspacesOperations,
+  linkedWorkspacesOperations,
+  downloadsOperations,
+} from '@zonofi/seller-store';
 import ChequeBookDetailsListView from './ChequeBookDetailsListView.web';
-import { AnalyticsService } from 'Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -165,14 +166,17 @@ const ChequeBookDetails = (props) => {
         'handleChequeTransactions',
         payloadObj,
         tabIndex,
-        selectedFilter.size,
+        selectedFilter.size
       );
       if (selectedFilter.size) {
+        //@ts-ignore
         payloadObj.filter = JSON.stringify({
           PaymentStatus: Array.from(selectedFilter.keys()),
         });
       }
+      //@ts-ignore
       payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
+      //@ts-ignore
       payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
       console.log('handleChequeTransactions1', payloadObj);
       const response = await getChequeBookReports(payloadObj);
@@ -312,13 +316,14 @@ const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.id ?? '';
   let customerName = props.route?.params?.customerName ?? '';
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  let linkedWorkSpaceData = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    id,
-  );
-  let pendingLedgerDownloadTasks = downloadsOperations.getPendingLedgerDownloadTasks(
-    id,
-  );
+  let linkedWorkSpaceData =
+    //@ts-ignore
+    linkedWorkspacesOperations.getLinkedWorkspaceById(id);
+  let pendingLedgerDownloadTasks =
+    downloadsOperations.getPendingLedgerDownloadTasks(id);
+  //@ts-ignore
   let downloadedFiles = downloadsOperations.getAllDownloads();
   const chequeItems = chequeBookOperations.getChequeBookItems()[0];
   const chequeGroupItems = chequeBookOperations.getChequeBookGroupBy({});

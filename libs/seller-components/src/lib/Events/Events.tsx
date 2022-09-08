@@ -1,22 +1,24 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, PixelRatio, Pressable, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Entypo, Feather } from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import { useLinkTo } from '@react-navigation/native';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { isWeb } from '../../Common/Utils/config';
+import CustomAvatar from '../CustomAvatar';
 import SingleDayEvent from './SingleDayEvent';
 import MonthView from './MonthView';
 import DayView from './DayView';
 import Header from './Header';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
-import { AnalyticsService } from '../../Analytics';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
+import {
+  imageTitle,
+  isWeb,
+  titleTruncate,
+  AnalyticsService,
+} from '@zonofi/seller-helpers';
+import { channelsOperations } from '@zonofi/seller-store';
+import { AlertMessage } from '../AlertMessage';
 
 const isWebPlatform = isWeb();
 const pixelRatio = PixelRatio.get();
@@ -66,7 +68,7 @@ const Events = (props) => {
     }
     if (currentItemLength > 0) {
       const index = Math.round(
-        viewableItems.length - (currentItemLength + 1) / 2,
+        viewableItems.length - (currentItemLength + 1) / 2
       );
       noNotificationIndex.push(viewableItems[index].key);
       currentItemLength = 0;
@@ -101,11 +103,11 @@ const Events = (props) => {
   const gotoChequeScreen = (id, partyType, date) => {
     if (!isWebPlatform) {
       linkTo(
-        `/admin/chequebook/chequebookdetails?id=${id}&partyType=${partyType}&date=${date}`,
+        `/admin/chequebook/chequebookdetails?id=${id}&partyType=${partyType}&date=${date}`
       );
     } else {
       linkTo(
-        `/admin/chequeBook/chequeBookDetails?id=${id}&partyType=${partyType}&date=${date}`,
+        `/admin/chequeBook/chequeBookDetails?id=${id}&partyType=${partyType}&date=${date}`
       );
     }
   };
@@ -113,12 +115,13 @@ const Events = (props) => {
   const gotoLedgerScreen = (id, partyType, date) => {
     if (!isWebPlatform) {
       linkTo(
-        `/admin/ledger/ledgerDetails?id=${id}&partyType=${partyType}&date=${date}`,
+        `/admin/ledger/ledgerDetails?id=${id}&partyType=${partyType}&date=${date}`
       );
     }
   };
 
   const gotoOrderScreen = async (channelId, orderId) => {
+    //@ts-ignore
     let channelObj = channelsOperations.getChannelById(channelId);
     if (!_isEmpty(channelObj)) {
       if (isWebPlatform) {
@@ -128,12 +131,12 @@ const Events = (props) => {
         //   );
         // } else {
         linkTo(
-          `/admin/channels/app?id=${channelId}&orderId=${orderId}&appId=ORDAPP01&mode=new`,
+          `/admin/channels/app?id=${channelId}&orderId=${orderId}&appId=ORDAPP01&mode=new`
         );
         // }
       } else {
         linkTo(
-          `/admin/channels/ordersappmobileview?id=${channelId}&orderId=${orderId}`,
+          `/admin/channels/ordersappmobileview?id=${channelId}&orderId=${orderId}`
         );
       }
     } else {
@@ -144,11 +147,11 @@ const Events = (props) => {
   const gotoClaimScreen = async (claimId, workspaceId, inviteId) => {
     if (isWebPlatform) {
       linkTo(
-        `/admin/channels/claimApp?claimId=${claimId}&inviteId=${inviteId}&workspaceId=${workspaceId}&appId=CLMAPP01&mode=new`,
+        `/admin/channels/claimApp?claimId=${claimId}&inviteId=${inviteId}&workspaceId=${workspaceId}&appId=CLMAPP01&mode=new`
       );
     } else {
       linkTo(
-        `/admin/channels/claimsappmobileview?claimId=${claimId}&inviteId=${inviteId}&workspaceId=${workspaceId}`,
+        `/admin/channels/claimsappmobileview?claimId=${claimId}&inviteId=${inviteId}&workspaceId=${workspaceId}`
       );
     }
   };
@@ -198,7 +201,7 @@ const Events = (props) => {
   const renderSingleEvent = (event) => {
     const headerSubText = getTrimmedSubText(
       event.headerSubText,
-      event?.userName?.length,
+      event?.userName?.length
     );
 
     const borderColor = getBorderColor(event.entity);
@@ -210,7 +213,8 @@ const Events = (props) => {
             category: 'Timeline events',
             action: 'timeline_event_clicked',
           });
-        }}>
+        }}
+      >
         <View style={styles.eventView} key={event.id}>
           <View style={[styles.eventViewBorder, { borderColor }]} />
           {event?.profilePic ? (
@@ -336,7 +340,8 @@ const Events = (props) => {
         <SingleDayEvent
           selectedDate={selectedDate}
           isLoading={isLoading}
-          eventCount={events?.[key] ? events[key].length : 0}>
+          eventCount={events?.[key] ? events[key].length : 0}
+        >
           {renderEvents(key)}
         </SingleDayEvent>
         {!isWebPlatform && renderFooter()}

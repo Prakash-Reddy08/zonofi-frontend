@@ -9,20 +9,27 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { messagesOperations } from '../../State/Ducks/Messages';
+import {
+  channelsOperations,
+  messagesOperations,
+  userOperations,
+  sessionOperations,
+  threadOperations,
+} from '@zonofi/seller-store';
+
 import { bindActionCreators } from 'redux';
-import { userOperations } from '../../State/Ducks/User';
 import { connect } from 'react-redux';
 import Conversation from './Conversation';
-import { pubnub } from '../../Pubnub/PubnubService';
+import {
+  pubnub,
+  isWeb,
+  PubNubHistoryManager,
+  NavigationService,
+  RouteName,
+  ThreadTypesEnum,
+} from '@zonofi/seller-helpers';
 import ChatHeader from './ChatHeader';
-import { isWeb } from '../../Common/Utils/config';
-import PubNubHistoryManager from '../../Pubnub/HistoryProcessors/PubnubHistoryManager';
-import { sessionOperations } from '../../State/Ducks/Session';
-import NavigationService from '../../Common/Utils/NavigationService';
-import { threadOperations } from '../../State/Ducks/Threads';
-import { RouteName, ThreadTypesEnum } from '../../Utils/enum-types';
+
 const ChatsContainer = (props) => {
   console.log('props in chat', props);
   const route = useRoute();
@@ -37,9 +44,8 @@ const ChatsContainer = (props) => {
   const [isLoadingEarlier, setIsLoadingEarlier] = useState({});
   const [isImagesModalActive, setIsImagesModalActive] = useState(false);
   const [isDocumentModalActive, setIsDocumentModalActive] = useState(false);
-  const [isPreviewImageModalActive, setIsPreviewImageModalActive] = useState(
-    false,
-  );
+  const [isPreviewImageModalActive, setIsPreviewImageModalActive] =
+    useState(false);
   const [hideInput, setHideInput] = useState(false);
   const [modeType, setModeType] = useState('');
   const MESSAGE_COUNT = 20;
@@ -69,15 +75,18 @@ const ChatsContainer = (props) => {
 
     //// to set Start.
     if (!lastMsgFetchedTimetoken[channelID] && unSubscriptionDate) {
+      //@ts-ignore
       payload.start = unSubscriptionDate;
     }
 
     // to set a end.
     if (subscriptionDate) {
+      //@ts-ignore
       payload.end = subscriptionDate;
     }
 
     if (lastMsgFetchedTimetoken[channelID] > subscriptionDate) {
+      //@ts-ignore
       payload.start = lastMsgFetchedTimetoken[channelID];
     }
     let messageMapOBj = {};
@@ -89,7 +98,7 @@ const ChatsContainer = (props) => {
       console.log('status - response', status, response);
       if (
         ['PNNetworkIssuesCategory', 'PNTimeoutCategory'].includes(
-          status.category,
+          status.category
         ) ||
         status.error
       ) {
@@ -163,7 +172,7 @@ const ChatsContainer = (props) => {
           'msgLentg',
           messages.length,
           MESSAGE_COUNT,
-          dontShowLoadEarlier[channelID],
+          dontShowLoadEarlier[channelID]
         );
         if (messages.length < MESSAGE_COUNT) {
           setDontShowLoadEarlier({ ...dontShowLoadEarlier, [channelID]: true });
@@ -180,7 +189,7 @@ const ChatsContainer = (props) => {
 
       const pubNubHistoryManager = new PubNubHistoryManager(
         messageMap.channelName,
-        props.user.id,
+        props.user.id
       );
       pubNubHistoryManager.execute();
     });
@@ -240,10 +249,8 @@ const ChatsContainer = (props) => {
         alert('Problem loading chats! Please try again.');
         // navigation.navigate('Chats');
       } else {
-        const {
-          name: routeName,
-          params,
-        } = NavigationService?.getCurrentRoute();
+        const { name: routeName, params } =
+          NavigationService?.getCurrentRoute();
 
         const paramsChannelID =
           channel.channelType === ThreadTypesEnum.Thread
@@ -345,7 +352,8 @@ const ChatsContainer = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       {!(isPreviewImageModalActive || isImagesModalActive) && (
         <ChatHeader
           title={channel?.channelName ?? 'Unknown'}
@@ -371,7 +379,7 @@ const ChatsContainer = (props) => {
                   props.isThreadChannel ? 'threads' : 'channels'
                 }/channelDetails?${
                   props.isThreadChannel ? 'threadChannelID' : 'channelID'
-                }=${channel.id}`,
+                }=${channel.id}`
               );
             } else {
               linkTo(
@@ -379,7 +387,7 @@ const ChatsContainer = (props) => {
                   props.isThreadChannel ? 'threads' : 'channels'
                 }/chat/details?${
                   props.isThreadChannel ? 'threadChannelID' : 'channelID'
-                }=${channel.id}`,
+                }=${channel.id}`
               );
             }
           }}
@@ -426,19 +434,27 @@ const mapStateToProps = ({ channelsData }, props) => {
     props?.route.name == RouteName.ThreadDetails ||
     props?.route.name == RouteName.ThreadsChat
   ) {
+    //@ts-ignore
     const thread = threadOperations.getThreadsById(channelID) || {};
 
     const channel = {
       ...thread,
+      //@ts-ignore
       channelName: thread?.channelName,
+      //@ts-ignore
       latestMessageId: thread?.latestMessageId,
+      //@ts-ignore
       latestMessageTime: thread?.latestMessageTime,
+      //@ts-ignore
       latestSentMessageTime: thread?.latestSentMessageTime,
+      //@ts-ignore
       membersCount: thread?.membersCount?.count,
+      //@ts-ignore
       textMessage: thread?.textMessage,
     };
     return {
       messages: messagesOperations
+        //@ts-ignore
         .getMessagesByChannelID(channel.id)
         .map((message) => {
           return {
@@ -448,6 +464,7 @@ const mapStateToProps = ({ channelsData }, props) => {
         }),
       channel,
       user: userOperations.getUser(),
+      //@ts-ignore
       threadsData: threadOperations.getAllThreads(),
     };
   } else {
@@ -456,6 +473,7 @@ const mapStateToProps = ({ channelsData }, props) => {
 
     return {
       messages: messagesOperations
+        //@ts-ignore
         .getMessagesByChannelID(channel.id)
         .map((message) => {
           return {
@@ -465,6 +483,7 @@ const mapStateToProps = ({ channelsData }, props) => {
         }),
       channel,
       user: userOperations.getUser(),
+      //@ts-ignore
       threadsData: threadOperations.getAllThreads(),
     };
   }
@@ -479,7 +498,7 @@ function mapDispatchToProps(dispatch) {
       resetMessageCount: messagesOperations.resetMessageCount,
       openForwardModal: sessionOperations.writeSessionData,
     },
-    dispatch,
+    dispatch
   );
 }
 

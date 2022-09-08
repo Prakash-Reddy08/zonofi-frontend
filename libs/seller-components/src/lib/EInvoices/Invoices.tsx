@@ -8,21 +8,25 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import UploadView from './UploadView';
-import { DocumentPicker } from '../../Common/Utils';
 import Header from './header';
 import RenderTableList from './RenderTableList';
-import { userOperations } from '../../State/Ducks/User';
 import DateInput from './DatePicker';
 import RenderUploadLogModal from './RenderUploadLogModal';
-import { dispatch } from '../../App';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import { DocumentDownloader } from '../../Common/Utils';
+import {
+  userOperations,
+  dispatch,
+  workspacesOperations,
+  invoicesOperations,
+} from '@zonofi/seller-store';
+import {
+  DocumentPickerWeb as DocumentPicker,
+  DocumentDownloader,
+  envConfig,
+} from '@zonofi/seller-helpers';
 import NoInvoices from './NoInvoices';
-import { envConfig } from '../../Config/envConfig';
 import SubHeader from './SubHeader';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import { useLinkTo } from '@react-navigation/native';
-import { invoicesOperations } from 'State/Ducks/EInvoices';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 
@@ -117,10 +121,10 @@ const Invoices = (props) => {
     if (startDate && endDate) {
       if (startDate !== 'Invalid date' && endDate !== 'Invalid date') {
         payloadObj.startDate = moment(startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD 00:00:00',
+          'YYYY-MM-DD 00:00:00'
         );
         payloadObj.endDate = moment(endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD 23:59:59',
+          'YYYY-MM-DD 23:59:59'
         );
       }
     }
@@ -158,10 +162,10 @@ const Invoices = (props) => {
     if (startDate && endDate) {
       if (startDate !== 'Invalid date' && endDate !== 'Invalid date') {
         payloadObj.startDate = moment(startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD 00:00:00',
+          'YYYY-MM-DD 00:00:00'
         );
         payloadObj.endDate = moment(endDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD 23:59:59',
+          'YYYY-MM-DD 23:59:59'
         );
       }
     }
@@ -197,10 +201,10 @@ const Invoices = (props) => {
     };
     if (startDate && endDate) {
       payloadObj.startDate = moment(startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD 00:00:00',
+        'YYYY-MM-DD 00:00:00'
       );
       payloadObj.endDate = moment(endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD 23:59:59',
+        'YYYY-MM-DD 23:59:59'
       );
     }
     if (sortBy && sortType) {
@@ -247,10 +251,10 @@ const Invoices = (props) => {
   const onPagination = async (payloadObj) => {
     if (startDate && endDate) {
       payloadObj.startDate = moment(startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD 00:00:00',
+        'YYYY-MM-DD 00:00:00'
       );
       payloadObj.endDate = moment(endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD 23:59:59',
+        'YYYY-MM-DD 23:59:59'
       );
     }
     if (sortBy && sortType) {
@@ -311,10 +315,10 @@ const Invoices = (props) => {
     };
     if (startDate && endDate) {
       payloadObj.startDate = moment(startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD 00:00:00',
+        'YYYY-MM-DD 00:00:00'
       );
       payloadObj.endDate = moment(endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD 23:59:59',
+        'YYYY-MM-DD 23:59:59'
       );
     }
     if (sortName && type) {
@@ -408,44 +412,49 @@ const Invoices = (props) => {
         visible={showGSTToast}
         onRequestClose={() => {
           setShowGSTToast(false);
-        }}>
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={styles.modal}>
-            <View
-              style={{
-                flexDirection: 'column',
-                justifyContent: 'center',
-                alignItems: 'center',
-                margin: 20,
-              }}>
-              <Text
-                style={[
-                  fontSize.h6,
-                  fonts.bold,
-                  { color: colors.white, letterSpacing: 0.5 },
-                ]}>
-                {
-                  'ZONO e-invoicing Module allows you to upload your invoices to the GST Portal directly and get the QR Code. To enable this functionality you have to provide us your GST portal credentials. Kindly click below to proceed.'
-                }
-              </Text>
-            </View>
-            <TouchableOpacity
-              style={[styles.loginButton, { backgroundColor: colors.blue }]}
-              onPress={() => {
-                setShowGSTToast(false);
-                linkTo('/admin/settings');
-              }}>
-              <Text
-                style={[
-                  fonts.semiBold,
-                  fontSize.p2,
-                  { color: colors.white, letterSpacing: 0 },
-                ]}>
-                GSTDetails
-              </Text>
-            </TouchableOpacity>
+        }}
+      >
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.modal}>
+          <View
+            style={{
+              flexDirection: 'column',
+              justifyContent: 'center',
+              alignItems: 'center',
+              margin: 20,
+            }}
+          >
+            <Text
+              style={[
+                fontSize.h6,
+                fonts.bold,
+                { color: colors.white, letterSpacing: 0.5 },
+              ]}
+            >
+              {
+                'ZONO e-invoicing Module allows you to upload your invoices to the GST Portal directly and get the QR Code. To enable this functionality you have to provide us your GST portal credentials. Kindly click below to proceed.'
+              }
+            </Text>
           </View>
-        </BlurView>
+          <TouchableOpacity
+            style={[styles.loginButton, { backgroundColor: colors.blue }]}
+            onPress={() => {
+              setShowGSTToast(false);
+              linkTo('/admin/settings');
+            }}
+          >
+            <Text
+              style={[
+                fonts.semiBold,
+                fontSize.p2,
+                { color: colors.white, letterSpacing: 0 },
+              ]}
+            >
+              GSTDetails
+            </Text>
+          </TouchableOpacity>
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -459,7 +468,7 @@ const Invoices = (props) => {
           downloadInvoiceFiles(
             Array.from(selectedRows.keys()),
             selectedStatus,
-            format,
+            format
           );
         }}
         startDate={startDate}
@@ -536,7 +545,8 @@ const Invoices = (props) => {
         onPress={() => {
           dispatch(invoicesOperations.deleteAllProgressInvoices());
           handleUpload();
-        }}>
+        }}
+      >
         <Ionicons name="ios-add-outline" style={styles.iconStyle} />
       </TouchableOpacity>
       <View style={{ position: 'absolute', bottom: 20, right: 90 }}>
@@ -691,10 +701,10 @@ const styles = EStyleSheet.create({
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceData = workspacesOperations.getWorkspaceById(
-    user.workspaceId,
+    user.workspaceId
   ) as any;
   const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName,
+    workspaceData?.businessDetails?.gstPortalUserName
   );
 
   return {

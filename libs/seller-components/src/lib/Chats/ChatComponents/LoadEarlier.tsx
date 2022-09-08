@@ -1,14 +1,14 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
+import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 
 const LoadEarlier = (props) => {
   const { channelItem } = props;
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   console.log('2232131321', props.showLoadEarlier);

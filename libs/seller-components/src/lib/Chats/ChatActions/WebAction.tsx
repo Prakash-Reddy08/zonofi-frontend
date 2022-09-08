@@ -9,9 +9,10 @@ import {
 } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { ThreadTypesEnum } from '../../../Utils/enum-types';
+import { ThreadTypesEnum } from '@zonofi/seller-helpers';
 const WebAction = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const renderReply = props.renderReply || true;
   let canDelete =
@@ -38,7 +39,8 @@ const WebAction = (props) => {
           flexDirection: 'row',
           paddingVertical: 6,
           alignItems: 'center',
-        }}>
+        }}
+      >
         {actionType === 'reply' && (
           <MaterialIcons name="reply" style={styles.editIcon} color="#fff" />
         )}
@@ -60,7 +62,8 @@ const WebAction = (props) => {
               paddingLeft: 8,
               alignItems: 'center',
             },
-          ]}>
+          ]}
+        >
           {title}
         </Text>
       </TouchableOpacity>
@@ -85,6 +88,7 @@ const WebAction = (props) => {
     }
   };
   return (
+    //@ts-ignore
     <TouchableOpacity onMouseEnter={props.handleSelectedMessages}>
       <Popup
         trigger={
@@ -99,7 +103,8 @@ const WebAction = (props) => {
         }
         position={['bottom right', 'bottom left', 'top center']}
         on={['hover', 'focus']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         <View style={styles.popOverView}>
           <Text style={[styles.popOverTitle, fonts.regular, fontSize.p10]}>
             MORE OPTIONS

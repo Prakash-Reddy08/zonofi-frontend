@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import LedgerIcon from '../../../Common/Components/Icons/LedgerIcon';
+import { LedgerIcon } from '../../Icons';
 import { MaterialIcons, Entypo } from '@expo/vector-icons';
-import GridNav from 'Features/Ledger/GridNav';
+import { GridNav } from '../../Ledger';
 
 export default (props) => {
   const {
@@ -40,7 +40,8 @@ export default (props) => {
           alignItems: 'center',
           borderLeftWidth: 2,
           borderLeftColor: '#34353e',
-        }}>
+        }}
+      >
         <LedgerIcon color={colors.white} width={32} height={32} />
         <Appbar.Content
           title={headerTitle}
@@ -53,7 +54,8 @@ export default (props) => {
         />
         {!isSearchOpen ? (
           <View
-            style={[styles.searchIconView, { backgroundColor: 'transparent' }]}>
+            style={[styles.searchIconView, { backgroundColor: 'transparent' }]}
+          >
             <TouchableOpacity onPress={() => setIsSearchOpen(true)}>
               <MaterialIcons
                 name="search"
@@ -90,7 +92,8 @@ export default (props) => {
                 flexDirection: 'row',
                 justifyContent: 'center',
                 alignSelf: 'center',
-              }}>
+              }}
+            >
               <TouchableOpacity onPress={() => setSearchString(text)}>
                 <Text
                   style={[
@@ -101,7 +104,8 @@ export default (props) => {
                       letterSpacing: 1.2,
                       paddingRight: 10,
                     },
-                  ]}>
+                  ]}
+                >
                   GO
                 </Text>
               </TouchableOpacity>
@@ -110,7 +114,8 @@ export default (props) => {
                   style={[
                     fontSize.semiBold,
                     { color: '#a1a3b4', fontSize: 12, letterSpacing: 1.2 },
-                  ]}>
+                  ]}
+                >
                   CANCEL
                 </Text>
               </TouchableOpacity>
