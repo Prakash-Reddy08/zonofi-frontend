@@ -1,6 +1,7 @@
 import { fontConfig, SVGS } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import {
+  getCurrentFinancialYearDates,
   shareCsvFile,
   shareFile,
   Strings,
@@ -26,49 +27,12 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const teamMember = useAppSelector(getTeamMember);
 
-  const [financialYearDates, setFinancialYearDates] = useState({
-    thisFiscalStart: '',
-    thisFiscalEnd: '',
-  });
-
-  const getCurrentFinancialYearDates = () => {
-    let thisFiscalStart: string, thisFiscalEnd: string;
-    if (moment().quarter() >= 2) {
-      thisFiscalStart = moment()
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .add(1, 'year')
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    } else {
-      thisFiscalStart = moment()
-        .subtract(1, 'year')
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    }
-    return {
-      thisFiscalStart,
-      thisFiscalEnd,
-    };
-  };
-
-  useEffect(() => {
-    setFinancialYearDates(getCurrentFinancialYearDates());
-  }, []);
 
   const onShare = () => {
     setLoadingLedger(true);
     shareFile(
       `${customerInfo?.companyName?.trim()}_ledger`,
-      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
+      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${getCurrentFinancialYearDates()?.thisFiscalStart}&endDate=${getCurrentFinancialYearDates()?.thisFiscalEnd}`,
       setLoadingLedger
     );
   };
