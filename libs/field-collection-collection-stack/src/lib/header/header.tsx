@@ -1,18 +1,14 @@
 import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { getCurrentFinancialYearDates, shareFile, Strings, useAppSelector } from '@zonofi/helpers';
+import { Strings } from '@zonofi/helpers';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { IconType } from 'react-native-easy-icon/src/Icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
-import moment from 'moment';
-import { ActivityIndicator } from 'react-native-paper';
 import ShareOptions from '../share-options/share-options';
 
 /* eslint-disable-next-line */
@@ -37,28 +33,6 @@ export const Header: React.FC<HeaderProps> = ({
   subHeader,
   changeOnPress,
 }) => {
-  const teamMember = useAppSelector(getTeamMember);
-  const customerInfo = useAppSelector(getSelectedCustomerInfo);
-  const [financialYearDates, setFinancialYearDates] = useState({
-    thisFiscalStart: '',
-    thisFiscalEnd: '',
-  });
-
-  useEffect(() => {
-    setFinancialYearDates(getCurrentFinancialYearDates());
-  }, []);
-
-  const [loading, setLoading] = useState(false);
-
-  const onShare = () => {
-    setLoading(true);
-    shareFile(
-      `${customerInfo?.companyName?.trim()}_ledger`,
-      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
-      setLoading
-    );
-  };
-
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -93,7 +67,6 @@ export const Header: React.FC<HeaderProps> = ({
               <Text style={styles.subHeader}>
                 {_.startCase(_.camelCase(subHeader))}
               </Text>
-
               {isChange && (
                 <TouchableOpacity
                   onPress={changeOnPress}
@@ -112,7 +85,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </View>
       </View>
-      {allowShare && <ShareOptions/>}
+      {allowShare && <ShareOptions />}
     </View>
   );
 };

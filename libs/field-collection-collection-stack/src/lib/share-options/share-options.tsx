@@ -3,13 +3,12 @@ import { colors } from '@zonofi/field-collection-design-system';
 import {
   getConfigValue,
   getCurrentFinancialYearDates,
-  shareCsvFile,
   shareFile,
   Strings,
   useAppSelector,
 } from '@zonofi/helpers';
 import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/store';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator, Menu } from 'react-native-paper';
@@ -25,20 +24,15 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const teamMember = useAppSelector(getTeamMember);
 
-  const [financialYearDates, setFinancialYearDates] = useState({
-    thisFiscalStart: '',
-    thisFiscalEnd: '',
-  });
-
-  useEffect(() => {
-    setFinancialYearDates(getCurrentFinancialYearDates());
-  }, []);
-
   const onShare = () => {
     setLoadingLedger(true);
     shareFile(
       `${customerInfo?.companyName?.trim()}_ledger`,
-      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
+      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${
+        teamMember?.senderWorkspace?.id
+      }&inviteId=${customerInfo?.inviteId}&startDate=${
+        getCurrentFinancialYearDates()?.thisFiscalStart
+      }&endDate=${getCurrentFinancialYearDates()?.thisFiscalEnd}`,
       setLoadingLedger
     );
   };
