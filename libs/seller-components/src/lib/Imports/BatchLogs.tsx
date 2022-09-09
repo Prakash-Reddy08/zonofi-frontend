@@ -1,21 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, Dimensions, TouchableOpacity } from 'react-native';
-import { importOperations } from '../../../State/Ducks/Imports';
 import { useTheme } from 'react-native-paper';
-import { userOperations } from '../../../State/Ducks/User';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import Header from './header';
 import moment from 'moment';
 import RenderTableList from './RenderTableList';
 import { connect } from 'react-redux';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
+import {
+  importOperations,
+  workspacesOperations,
+  Api,
+  userOperations,
+} from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import { Ionicons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { envConfig } from '../../../Config/envConfig';
+import { envConfig } from '@zonofi/seller-helpers';
 import { SelectColumnFilter } from './Filter';
-import { Api } from 'State/Middlewares';
 const width = Dimensions.get('window').width;
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT_INTEGRATION');
 console.log('API_ENDPOINT', API_ENDPOINT);
@@ -23,6 +25,7 @@ console.log('API_ENDPOINT', API_ENDPOINT);
 const BatchLogs = (props) => {
   const { user, uploadLedgers, batchId, getBatchLogsForCsvDownload } = props;
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState();
   const [pageNo, setPageNo] = useState(1);
@@ -103,10 +106,12 @@ const BatchLogs = (props) => {
         }
         errorDescription.push(errDesObj);
       }
+      //@ts-ignore
       errorObj.description = errorDescription;
       modifiedError.push(errorObj);
     }
     console.log('modifiedError', modifiedError);
+    //@ts-ignore
     setData(modifiedError);
     setLoading(false);
   };
@@ -135,6 +140,7 @@ const BatchLogs = (props) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'left' },
               ]}
             >
@@ -160,6 +166,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
@@ -193,6 +200,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p0,
                 {
+                  //@ts-ignore
                   color: colors.textColor2,
                   textAlign: 'center',
                 },
@@ -221,6 +229,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
@@ -254,6 +263,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p0,
                 {
+                  //@ts-ignore
                   color: colors.textColor2,
                   textAlign: 'center',
                 },
@@ -282,6 +292,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
@@ -321,6 +332,7 @@ const BatchLogs = (props) => {
                 style={[
                   fonts.regular,
                   fontSize.p0,
+                  //@ts-ignore
                   { color: colors.textColor2, textAlign: 'left' },
                 ]}
               >
@@ -349,6 +361,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'justify',
                   flexWrap: 'wrap',
@@ -387,6 +400,7 @@ const BatchLogs = (props) => {
                 style={[
                   fonts.regular,
                   fontSize.p0,
+                  //@ts-ignore
                   { color: colors.textColor2, textAlign: 'left' },
                 ]}
               >
@@ -417,6 +431,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'justify',
                   flexWrap: 'wrap',
@@ -440,6 +455,7 @@ const BatchLogs = (props) => {
                 fonts.regular,
                 fontSize.p0,
                 {
+                  //@ts-ignore
                   color: colors.textColor2,
                   textAlign: 'left',
                   // marginLeft: 30,
@@ -520,13 +536,19 @@ const BatchLogs = (props) => {
                   marginTop: 5,
                 }}
               >
-                <Ionicons name="alert" size={15} color={colors.white} />
+                <Ionicons
+                  name="alert"
+                  size={15}
+                  //@ts-ignore
+                  color={colors.white}
+                />
               </View>
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p1,
                   {
+                    //@ts-ignore
                     color: colors.white,
                     textAlign: 'left',
                     flexWrap: 'wrap',
@@ -545,6 +567,7 @@ const BatchLogs = (props) => {
   const loadNextPage = (...args) => {
     setIsNextPageLoading(true);
     setTimeout(() => {
+      //@ts-ignore
       let isNextPage = data.length < 200;
       setPageNo(pageNo + 1);
       setHasNextPage(isNextPage);
@@ -614,12 +637,13 @@ const styles = EStyleSheet.create({
 const mapStateToProps = ({}, props) => {
   let batchId = props.route?.params?.batchId ?? '';
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const isGSTCredentialProvided = !_isEmpty(
     workspaceData?.businessDetails?.gstPortalUserName
   );
+  //@ts-ignore
   const importsList = importOperations.getAllImports();
-  console.log('importsList', importsList);
   return {
     user,
     workspaceData,

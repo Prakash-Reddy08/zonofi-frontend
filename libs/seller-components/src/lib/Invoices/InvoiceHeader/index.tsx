@@ -1,24 +1,13 @@
 import React, { useState } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Pressable,
-  ActivityIndicator,
-} from 'react-native';
-import MoreVertIcon from '../../../Common/Components/Icons/MoreVertIcon';
-import InvoiceDoc from '../../../Assets/invoice_doc.svg';
-import { STRINGS } from '../strings';
+import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import DateRangePicker from '../DateRangePicker';
 import { Colors } from '../colors';
 import DateFilterPickerModal from '../DateFilterPickerModal';
-import { InvoicesMoreOptionArray1 } from '../helpers';
 import Popup from 'reactjs-popup';
-import { InvoicesDateFilterOption, InvoicesMoreOptions } from '../types/enum';
+import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';
 import { useNavigation } from '@react-navigation/native';
-import { RFPercentage } from 'react-native-responsive-fontsize';
-import { InvoiceFilter } from 'Common/Components/InvoiceFilter/InvoiceFilter';
+import { InvoiceFilter } from '../../InvoiceFilter';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface InvoiceHeaderProps {

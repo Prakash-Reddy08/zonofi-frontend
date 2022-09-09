@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import { FloatingTextInput } from '../FloatingTextInput';
 import { Styles } from './index.styles';
 
 export default (props) => {
@@ -19,6 +19,7 @@ export default (props) => {
       </View>
       <FloatingTextInput
         // attrName="lastName"
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"

@@ -1,17 +1,20 @@
 import React from 'react';
-import {Pressable, Text, View} from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {RFPercentage} from 'react-native-responsive-fontsize';
-import {InvoiceHelp} from './Model';
+import { useTheme } from 'react-native-paper';
+import { RFPercentage } from 'react-native-responsive-fontsize';
+import { InvoiceHelp } from './Model';
 import InvoiceHelpSectionButton from './InvoiceHelpSectionButton';
 import InvoiceDoc from '../../Assets/invoice_doc.svg';
-import {envConfig} from '../../Config/envConfig';
-import {DocumentDownloader, DocumentPicker} from '../../Common/Utils';
-import {useNavigation} from '@react-navigation/native';
-import {AlertMessage} from 'Common/Components/AlertMessage';
-import {paymentInvoiceOperations} from 'State/Ducks/Invoices';
-import {connect} from 'react-redux';
+import {
+  envConfig,
+  DocumentDownloader,
+  DocumentPickerWeb as DocumentPicker,
+} from '@zonofi/seller-helpers';
+import { useNavigation } from '@react-navigation/native';
+import { AlertMessage } from '../AlertMessage';
+import { paymentInvoiceOperations } from '@zonofi/seller-store';
+import { connect } from 'react-redux';
 import TallyLogo from '../../Assets/tallyLogo.png';
 
 interface InvoiceHelpSingleSectionContentProps {
@@ -24,33 +27,33 @@ interface InvoiceHelpSingleSectionContentProps {
 }
 
 const InvoiceHelpSingleSectionContent = (
-  props: InvoiceHelpSingleSectionContentProps,
+  props: InvoiceHelpSingleSectionContentProps
 ) => {
-  const {data, isMiddleOne} = props;
+  const { data, isMiddleOne } = props;
   const theme = useTheme() as any;
-  const {fonts, colors} = theme;
+  const { fonts, colors } = theme;
   const navigation = useNavigation();
 
   const downloadFile = () => {
     if (data.downloadLinkLabel === 'Share payment link') {
       navigation.reset({
         //@ts-ignore
-        routes: [{name: 'payments'}],
+        routes: [{ name: 'payments' }],
       });
       //@ts-ignore
-      navigation.navigate('payments', {screen: 'invoices'});
+      navigation.navigate('payments', { screen: 'invoices' });
     } else if (data.downloadLinkLabel === 'View payment receipts') {
       navigation.reset({
         //@ts-ignore
-        routes: [{name: 'payments'}],
+        routes: [{ name: 'payments' }],
       });
       //@ts-ignore
-      navigation.navigate('payments', {screen: 'transactions'});
+      navigation.navigate('payments', { screen: 'transactions' });
     } else {
       const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
       DocumentDownloader.downloadFile(
         `${publicLink}${data.downloadLink}`,
-        data.downloadFileName,
+        data.downloadFileName
       );
     }
   };
@@ -60,13 +63,13 @@ const InvoiceHelpSingleSectionContent = (
     const notAllowedStatuses = ['PRPD', 'PAID'];
     if (fileUploadResult.type !== 'fail') {
       if (
-        fileUploadResult.output.some((file: {data: any[]}) =>
-          file.data.some(d => notAllowedStatuses.includes(d.invoiceStatus)),
+        fileUploadResult.output.some((file: { data: any[] }) =>
+          file.data.some((d) => notAllowedStatuses.includes(d.invoiceStatus))
         )
       ) {
         AlertMessage(
           'Invoice Upload Issue',
-          'Please upload invoices which are not paid yet',
+          'Please upload invoices which are not paid yet'
         );
       } else {
         await props.uploadInvoices(
@@ -74,7 +77,7 @@ const InvoiceHelpSingleSectionContent = (
             files: fileUploadResult.output,
             onSuccess: AlertMessage('Invoice Upload', 'Upload Started', true),
           },
-          'Invoice',
+          'Invoice'
         );
       }
     } else {
@@ -122,7 +125,7 @@ const InvoiceHelpSingleSectionContent = (
     return result;
   };
 
-  const onPressButton = type => {
+  const onPressButton = (type) => {
     switch (type) {
       case 'Upload Customer':
         //@ts-ignore
@@ -130,7 +133,7 @@ const InvoiceHelpSingleSectionContent = (
         break;
       case 'View Invoice':
         //@ts-ignore
-        navigation.navigate('payments', {screen: 'invoices'});
+        navigation.navigate('payments', { screen: 'invoices' });
         break;
       case 'Upload Invoice':
         handlePaymentInvoiceUpload();
@@ -142,23 +145,26 @@ const InvoiceHelpSingleSectionContent = (
     <View
       style={[
         isMiddleOne ? styles.marginTwentyForTwoButton : styles.marginTwenty,
-      ]}>
+      ]}
+    >
       <Text
-        style={[fonts.bold, styles.whiteColor, {fontSize: RFPercentage(1.4)}]}>
+        style={[fonts.bold, styles.whiteColor, { fontSize: RFPercentage(1.4) }]}
+      >
         {data.header}
       </Text>
       <Text
         style={[
           fonts.regular,
-          {fontSize: RFPercentage(1)},
+          { fontSize: RFPercentage(1) },
           styles.whiteColor,
-          {marginTop: 10},
-        ]}>
+          { marginTop: 10 },
+        ]}
+      >
         {data.description}{' '}
       </Text>
       {(data.downloadLinkLabel ||
         data.buttonLabelOne === 'Integrate Tally') && (
-        <View style={{flex: 1, flexDirection: 'row', marginTop: 15}}>
+        <View style={{ flex: 1, flexDirection: 'row', marginTop: 15 }}>
           {data.buttonLabelOne && (
             <img
               src={
@@ -174,11 +180,13 @@ const InvoiceHelpSingleSectionContent = (
               flex: 1,
               flexDirection: 'column',
               marginLeft: data.buttonLabelOne ? 20 : '',
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: colors.white,
-              }}>
+              }}
+            >
               {data.actionHeader}
             </Text>
             <Pressable onPress={downloadFile}>
@@ -188,7 +196,8 @@ const InvoiceHelpSingleSectionContent = (
                   textDecorationLine: 'underline',
                   marginTop: data.buttonLabelOne && 10,
                 }}
-                onPress={downloadFile}>
+                onPress={downloadFile}
+              >
                 {data.downloadLinkLabel}
               </Text>
             </Pressable>
@@ -203,7 +212,8 @@ const InvoiceHelpSingleSectionContent = (
             isMiddleOne && data.buttonLabelTwo ? 'space-between' : 'flex-start',
           height: !data.buttonLabelTwo ? (isMiddleOne ? '50%' : '90%') : '100%',
           marginTop: !data.buttonLabelTwo && isMiddleOne ? 0 : 15,
-        }}>
+        }}
+      >
         {data.buttonLabelOne && (
           <InvoiceHelpSectionButton
             label={data.buttonLabelOne}
@@ -294,5 +304,5 @@ const mapDispatchToProps = {
 
 export default connect(
   null,
-  mapDispatchToProps,
+  mapDispatchToProps
 )(InvoiceHelpSingleSectionContent);

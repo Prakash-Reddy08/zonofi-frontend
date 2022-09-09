@@ -1,11 +1,7 @@
 import React from 'react';
-import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
-import CompareArrowsIcon from '@mui/icons-material/CompareArrows';
-import HelpOutlineIcon from '@mui/icons-material/HelpOutline';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
-import { Box, SvgIconProps } from '@mui/material';
 import { InvoicesMoreOptions } from '../types/enum';
 
 interface MoreOptionsItems {

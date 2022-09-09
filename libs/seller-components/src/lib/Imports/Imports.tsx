@@ -13,13 +13,15 @@ import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import DateInput from '../EInvoices/DatePicker';
 import Header from '../EInvoices/header';
-import { importOperations } from '../../State/Ducks/Imports';
-import { userOperations } from '../../State/Ducks/User';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
+import {
+  importOperations,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
 import moment from 'moment';
 import RenderTableList from './RenderTableList';
 import Popover from './Popover';
-import { DocumentPicker } from '../../Common/Utils';
+import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import RenderActions from './RenderActions';
 import _groupBy from 'lodash/groupBy';
 import { useRoute } from '@react-navigation/native';
@@ -47,6 +49,7 @@ const Imports = (props) => {
     getAuthorizationToken,
   } = props;
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState(importsList);
   const [startDate, setStartDate] = useState();
@@ -80,14 +83,18 @@ const Imports = (props) => {
     if (startDate && endDate) {
       dateFilter();
     } else {
+      //@ts-ignore
       buildData();
     }
   }, [startDate, endDate, pageNo, route]);
 
   const onRefresh = () => {
     setPageNo(1);
+    //@ts-ignore
     setEndDate();
+    //@ts-ignore
     setStartDate();
+    //@ts-ignore
     buildData();
   };
 
@@ -148,11 +155,15 @@ const Imports = (props) => {
         taskType: taskType,
       };
       if (startDate && endDate) {
+        //@ts-ignore
         payloadObj.startDate = moment(startDate).format('DD/MM/YYYY');
+        //@ts-ignore
         payloadObj.endDate = moment(endDate).format('DD/MM/YYYY');
       }
       if (sortBy && sortType) {
+        //@ts-ignore
         payloadObj.sortBy = sortBy;
+        //@ts-ignore
         payloadObj.sortDirection = sortType;
       }
       buildData(payloadObj);
@@ -170,11 +181,15 @@ const Imports = (props) => {
       taskType: taskType,
     };
     if (startDate && endDate) {
+      //@ts-ignore
       payloadObj.startDate = moment(startDate).format('DD/MM/YYYY');
+      //@ts-ignore
       payloadObj.endDate = moment(endDate).format('DD/MM/YYYY');
     }
     if (sortName && type) {
+      //@ts-ignore
       payloadObj.sortBy = sortName;
+      //@ts-ignore
       payloadObj.sortDirection = type;
     }
     await buildData(payloadObj);
@@ -202,6 +217,7 @@ const Imports = (props) => {
   };
 
   const pickDocuments = async () => {
+    //@ts-ignore
     let result = await DocumentPicker.getCSVDocumentAsync({
       type: 'text/csv',
       multiple: true,
@@ -345,7 +361,7 @@ const Imports = (props) => {
         files,
         onSuccess: onUploadSuccess,
       },
-      type,
+      type
     );
   };
 
@@ -368,13 +384,16 @@ const Imports = (props) => {
                 width: (5 * width) / 100,
                 paddingVertical: 15,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               Sr.No
             </Text>
           </View>
@@ -390,17 +409,20 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (5 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {Number(id) + 1 + (pageNo - 1) * pageLimit}
             </Text>
           </View>
@@ -418,16 +440,19 @@ const Imports = (props) => {
                 width: (8 * width) / 100,
                 paddingVertical: 15,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
                 {
+                  //@ts-ignore
                   color: colors.textColor2,
                   textAlign: 'center',
                 },
-              ]}>
+              ]}
+            >
               Task Type
             </Text>
           </View>
@@ -443,18 +468,21 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (6 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   // marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {taskType}
             </Text>
           </View>
@@ -473,7 +501,8 @@ const Imports = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               },
-            ]}>
+            ]}
+          >
             <TouchableOpacity
               style={{
                 flexDirection: 'row',
@@ -484,13 +513,16 @@ const Imports = (props) => {
                 setSortByName(!sortByName);
                 let type = sortByName ? 'DESC' : 'ASC';
                 handleSortBy('creationTime', type);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p0,
+                  //@ts-ignore
                   { color: colors.textColor2, textAlign: 'left' },
-                ]}>
+                ]}
+              >
                 Time of Upload
               </Text>
               {sortByName ? (
@@ -498,6 +530,7 @@ const Imports = (props) => {
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
+                  //@ts-ignore
                   color={colors.textColor2}
                 />
               ) : (
@@ -505,6 +538,7 @@ const Imports = (props) => {
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
+                  //@ts-ignore
                   color={colors.textColor2}
                 />
               )}
@@ -523,17 +557,20 @@ const Imports = (props) => {
                 width: (16 * width) / 100,
                 // marginLeft: -15,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'justify',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {moment(uploadTime).format('Do MMMM, yyyy • hh:mm A ')}
             </Text>
           </View>
@@ -552,16 +589,19 @@ const Imports = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
                 {
+                  //@ts-ignore
                   color: colors.textColor2,
                   textAlign: 'center',
                 },
-              ]}>
+              ]}
+            >
               File Name
             </Text>
           </View>
@@ -577,18 +617,21 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (18 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {fileName}
             </Text>
           </View>
@@ -604,8 +647,10 @@ const Imports = (props) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               No.of Records
             </Text>
           </View>
@@ -621,18 +666,21 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (10 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {totalRecords}
             </Text>
           </View>
@@ -648,8 +696,10 @@ const Imports = (props) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               Processed
             </Text>
           </View>
@@ -665,18 +715,21 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (6 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   alignItems: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {processedRecords}
             </Text>
           </View>
@@ -692,8 +745,10 @@ const Imports = (props) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               Uploaded
             </Text>
           </View>
@@ -709,18 +764,21 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (10 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {Uploaded}
             </Text>
           </View>
@@ -736,8 +794,10 @@ const Imports = (props) => {
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               Failed
             </Text>
           </View>
@@ -753,18 +813,21 @@ const Imports = (props) => {
                 paddingVertical: 15,
                 width: (5 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textAlign: 'center',
                   flexWrap: 'wrap',
                   marginLeft: -15,
                 },
-              ]}>
+              ]}
+            >
               {failedRecords}
             </Text>
           </View>
@@ -781,13 +844,16 @@ const Imports = (props) => {
               {
                 width: (8 * width) / 100,
               },
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
+                //@ts-ignore
                 { color: colors.textColor2, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               Task Status
             </Text>
           </View>
@@ -804,7 +870,8 @@ const Imports = (props) => {
                 width: (10 * width) / 100,
                 alignItems: 'center',
               },
-            ]}>
+            ]}
+          >
             {status === taskStatus.C && (
               <View
                 style={{
@@ -814,8 +881,14 @@ const Imports = (props) => {
                   backgroundColor: '#1ec17f',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}>
-                <Ionicons name="checkmark" size={15} color={colors.white} />
+                }}
+              >
+                <Ionicons
+                  name="checkmark"
+                  size={15}
+                  //@ts-ignore
+                  color={colors.white}
+                />
               </View>
             )}
             {status === taskStatus.F && (
@@ -827,8 +900,14 @@ const Imports = (props) => {
                   backgroundColor: '#e85b49',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}>
-                <Ionicons name="close-outline" size={15} color={colors.white} />
+                }}
+              >
+                <Ionicons
+                  name="close-outline"
+                  size={15}
+                  //@ts-ignore
+                  color={colors.white}
+                />
               </View>
             )}
             {status === taskStatus.R && (
@@ -840,8 +919,14 @@ const Imports = (props) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                   backgroundColor: '#e85b49',
-                }}>
-                <Ionicons name="alert" size={15} color={colors.white} />
+                }}
+              >
+                <Ionicons
+                  name="alert"
+                  size={15}
+                  //@ts-ignore
+                  color={colors.white}
+                />
               </View>
             )}
             {status === taskStatus.CR && (
@@ -906,7 +991,8 @@ const Imports = (props) => {
 
               <TouchableOpacity
                 style={styles.marginRightOneHalf}
-                onPress={previosPage}>
+                onPress={previosPage}
+              >
                 <img
                   src={
                     pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon
@@ -981,10 +1067,12 @@ const styles = EStyleSheet.create({
 });
 const mapStateToProps = () => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const isGSTCredentialProvided = !_isEmpty(
-    workspaceData?.businessDetails?.gstPortalUserName,
+    workspaceData?.businessDetails?.gstPortalUserName
   );
+  //@ts-ignore
   const importsList = importOperations.getAllImports();
   console.log('importsList', importsList);
   return {

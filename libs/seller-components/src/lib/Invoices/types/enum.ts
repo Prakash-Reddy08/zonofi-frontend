@@ -44,7 +44,7 @@ export enum InvoicesDateFilterOption {
   Date_Range = 'Date Range',
 }
 
-export enum InvoicesMoreOptionArray1Enum {
+export enum InvoicesMoreOptions {
   SWITCH_TO_PAY = 'Switch to Payments',
   HELP = 'Help',
   SHARE = 'Share',

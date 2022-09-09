@@ -7,7 +7,7 @@ import {
   InvoicesEntity,
   PaymentInvoices,
   PaymentInvoicesPayloadProps,
-} from 'State/Ducks/Invoices/interfaces';
+} from '@zonofi/seller-store';
 import {
   mapSummaryStatusToInitialId,
   splitStrToKeyValuePair,

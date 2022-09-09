@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,15 +6,15 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import {Colors} from '../colors';
+import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {RFPercentage} from 'react-native-responsive-fontsize';
-import {useNavigation} from '@react-navigation/native';
+import { RFPercentage } from 'react-native-responsive-fontsize';
+import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import {Button} from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import backArrow from '../../../Assets/backArrow.svg';
-import {STRINGS} from '../strings';
-import FileDownload from '../../../Common/Components/Icons/FileDownload';
+import { STRINGS } from '../strings';
+import { FileDownload } from '../../Icons';
 
 interface InvoiceDetailsHeaderProps {
   invoiceNo: string;
@@ -44,7 +44,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
   const goBack = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     navigation.goBack();
   };
@@ -61,12 +61,14 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             paddingBottom: 10,
             paddingRight: 1,
             backgroundColor: hovered && '#2D2F39',
-          }}>
+          }}
+        >
           <Pressable
             onPress={goBack}
             style={{
               width: 10,
-            }}>
+            }}
+          >
             <img
               src={backArrow}
               onMouseEnter={() => {
@@ -86,21 +88,24 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
         {!(!isUnpaid || isCancelled) && (
           <LinearGradient
             colors={['#34353E', '#34353E']}
-            start={{y: 0.0, x: 0.0}}
-            end={{y: 0.0, x: 1.0}}
-            style={{borderRadius: 6}}>
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 0.0, x: 1.0 }}
+            style={{ borderRadius: 6 }}
+          >
             <TouchableOpacity
               disabled={!isUnpaid || isCancelled}
               onPress={() => {
                 cancelInvoice();
               }}
-              style={styles.button}>
+              style={styles.button}
+            >
               <Text
                 style={
                   !isUnpaid || isCancelled
                     ? styles.disabledButtonText
                     : styles.cancelButtonText
-                }>
+                }
+              >
                 Cancel
               </Text>
             </TouchableOpacity>
@@ -110,7 +115,8 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
         <TouchableOpacity
           onPress={() => downloadPdf(id)}
           disabled={false}
-          style={[styles.downloadButtonStyle, styles.marginLeftTen]}>
+          style={[styles.downloadButtonStyle, styles.marginLeftTen]}
+        >
           <View style={styles.searchIconView}>
             {loaders ? (
               <ActivityIndicator
@@ -130,15 +136,18 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
         {!isCancelled && (
           <>
             <Pressable
-              onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}>
+              onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}
+            >
               <LinearGradient
                 colors={['#49CCA0', '#00AA70']}
-                start={{x: 0, y: 1}}
-                end={{x: 1, y: 0}}
-                style={styles.button}>
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.button}
+              >
                 <Button
                   onPress={() => shareRemindEventHandler(STRINGS.REMINDER)}
-                  style={[styles.buttonStyle]}>
+                  style={[styles.buttonStyle]}
+                >
                   <Text style={styles.cancelButtonText}>Send Reminder</Text>
                 </Button>
               </LinearGradient>
@@ -146,12 +155,14 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             <Pressable onPress={() => shareRemindEventHandler(STRINGS.SHARE)}>
               <LinearGradient
                 colors={['#50C9FF', '#007AB2']}
-                start={{x: 0, y: 1}}
-                end={{x: 1, y: 0}}
-                style={[styles.button, styles.marginLeftTen]}>
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={[styles.button, styles.marginLeftTen]}
+              >
                 <Button
                   onPress={() => shareRemindEventHandler(STRINGS.SHARE)}
-                  style={[styles.buttonStyle]}>
+                  style={[styles.buttonStyle]}
+                >
                   <Text style={styles.whiteText}>Share</Text>
                 </Button>
               </LinearGradient>

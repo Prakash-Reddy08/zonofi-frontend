@@ -14,11 +14,13 @@ import {
 } from 'recharts';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
+import { EmptyStateView } from '../ZonoMoneyCustomers';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
-import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
+import {
+  getUserPreferencesState,
+  useAppSelector,
+  UserPreferenceEnum,
+} from '@zonofi/seller-store';
 
 interface PaymentsGraphProps {
   workspaceID: string;

@@ -1,12 +1,12 @@
 import React from 'react';
-import {Pressable, Text, View} from 'react-native';
-import {Colors} from '../colors';
-import {STRINGS} from '../strings';
-import {getInvoicePaymentStatusAsset} from '../helpers';
-import {InvoicesEntity} from 'State/Ducks/Invoices/interfaces';
+import { Pressable, Text, View } from 'react-native';
+import { Colors } from '../colors';
+import { STRINGS } from '../strings';
+import { getInvoicePaymentStatusAsset } from '../helpers';
+import { InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
-import {getFitlerSelectionOptionQueryParamCode} from '../helpers/helpers';
-import {PaymentInvoicesStatusParamCode} from '../types/enum';
+import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
+import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation } from '@react-navigation/native';
 import checkbox from '../../../Assets/checkbox.svg';
@@ -31,7 +31,8 @@ export const Columns = (handleCheckBoxSelection) => {
               onClick={(event) => {
                 event.stopPropagation();
                 handleCheckBoxSelection(data?.id);
-              }}>
+              }}
+            >
               <View style={styles.flextTenStart}>
                 {data?.isSelected ? (
                   <img src={checkboxGreen} />
@@ -56,7 +57,7 @@ export const Columns = (handleCheckBoxSelection) => {
       accessor: (data: InvoicesEntity) => {
         return <Text style={styles.textAccessor}>{data.docNumber}</Text>;
       },
-      alignment:'flex-end',
+      alignment: 'flex-end',
       filter: 'fuzzyText',
       disableSortBy: true,
     },
@@ -128,7 +129,8 @@ export const Columns = (handleCheckBoxSelection) => {
             style={{
               display: 'flex',
               flexDirection: 'column',
-            }}>
+            }}
+          >
             {data.payments?.length > 0 ? (
               data.payments.slice(0, 1).map((p) => {
                 return (
@@ -139,12 +141,14 @@ export const Columns = (handleCheckBoxSelection) => {
                         screen: 'details',
                         params: { id: p.id, inviteId: data.inviteId },
                       });
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         styles.textAccessor,
                         { textDecorationLine: 'underline' },
-                      ]}>
+                      ]}
+                    >
                       {p.paymentRefCode?.length > 12
                         ? `${p.paymentRefCode.substring(0, 12)}...`
                         : p.paymentRefCode}
@@ -179,14 +183,15 @@ export const Columns = (handleCheckBoxSelection) => {
               flexDirection: 'row',
               alignItems: 'center',
               width: '100%',
-            }}>
+            }}
+          >
             {getInvoicePaymentStatusAsset(
               getFitlerSelectionOptionQueryParamCode(
                 isOverDue
                   ? PaymentInvoicesStatusParamCode.OverDue
                   : data.invoiceStatus,
-                false,
-              ),
+                false
+              )
             )}
             <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
               {`${
@@ -197,7 +202,7 @@ export const Columns = (handleCheckBoxSelection) => {
                 isOverDue
                   ? PaymentInvoicesStatusParamCode.OverDue
                   : data.invoiceStatus,
-                false,
+                false
               )}`}
             </Text>{' '}
           </View>

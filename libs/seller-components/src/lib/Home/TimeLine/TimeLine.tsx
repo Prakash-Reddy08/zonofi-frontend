@@ -1,11 +1,11 @@
-import {getToday} from '../../../Features/Events/util';
-import React, {useEffect, useState} from 'react';
-import {FlatList, StyleSheet, Text, View} from 'react-native';
-import {Divider} from 'react-native-paper';
-import {Colors} from '../colors';
-import {PaymentTimelineItem} from './PaymentTimelineItem';
+import { getToday } from '../../Events';
+import React, { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Divider } from 'react-native-paper';
+import { Colors } from '../colors';
+import { PaymentTimelineItem } from './PaymentTimelineItem';
 import moment from 'moment';
-import {EntityType} from 'State/Ducks/Events/model';
+import { EntityType } from '@zonofi/seller-store';
 import _ from 'lodash';
 
 export interface TimeLineProps {
@@ -38,8 +38,8 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       const eventValues: any = _.flatten(Object.values(events));
       const notifications = applyReadNotification(
         !_.isUndefined(entityTypes)
-          ? eventValues?.filter(x => entityTypes.includes(x.entity))
-          : eventValues,
+          ? eventValues?.filter((x) => entityTypes.includes(x.entity))
+          : eventValues
       );
       setData(notifications);
     }
@@ -57,7 +57,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   };
 
   const applyReadNotification = (data: any) => {
-    return data?.map(item => ({
+    return data?.map((item) => ({
       ...item,
       isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,
     }));
@@ -74,7 +74,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       <Divider style={styles.divider} />
       <FlatList
         data={data}
-        renderItem={({item}) => <PaymentTimelineItem item={item} />}
+        renderItem={({ item }) => <PaymentTimelineItem item={item} />}
         onEndReached={onFetchNewData}
         extraData={data}
       />

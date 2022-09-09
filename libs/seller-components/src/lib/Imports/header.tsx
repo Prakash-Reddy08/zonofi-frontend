@@ -1,11 +1,11 @@
-import FileDownload from 'Common/Components/Icons/FileDownload';
 import React, { useState } from 'react';
 import { View, StatusBar, Pressable, TouchableOpacity } from 'react-native';
 import { ActivityIndicator, Appbar, useTheme } from 'react-native-paper';
 import IonIcon from 'react-native-vector-icons/Ionicons';
 import { useJsonToCsv } from 'react-json-csv';
 import moment from 'moment-timezone';
-import { AlertMessage } from 'Common/Components/AlertMessage';
+import { FileDownload } from '../Icons';
+import { AlertMessage } from '../AlertMessage';
 
 const headers = {
   recordNumber: 'Record Number',
@@ -37,12 +37,12 @@ const Header = (props) => {
     if (csvResponse?.result) {
       let csvArray = csvResponse?.result[0]?.batchLogs?.map(function (
         el,
-        index,
+        index
       ) {
         let val = Object.assign({}, el);
         val.recordNumber = `#${index + 1}`;
         val.createdDate = moment(val.createdDate).format(
-          'hh:mm A • DD/MM/YYYY',
+          'hh:mm A • DD/MM/YYYY'
         );
         return val;
       });
@@ -58,7 +58,7 @@ const Header = (props) => {
       setLoader(false);
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try download after some time.',
+        'Something went wrong, Please try download after some time.'
       );
     }
   }
@@ -100,7 +100,8 @@ const Header = (props) => {
             alignItems: 'center',
             backgroundColor: '#34353E',
             marginRight: 10,
-          }}>
+          }}
+        >
           {loader ? (
             <ActivityIndicator size="small" color="#fff" {...props} />
           ) : (

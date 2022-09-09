@@ -3,20 +3,17 @@ import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import InvoiceArrow from '../../../Common/Components/Icons/InvoiceArrow';
-import {
-  BillDetail,
-  InvoicesEntity,
-} from '../../../State/Ducks/Invoices/interfaces';
+import { InvoiceArrow } from '../../Icons';
+import { BillDetail, InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import successTick from '../../../../src/Assets/success_tick.svg';
-import unpaid from '../../../../src/Assets/unpaid.svg';
 import overdue from '../../../../src/Assets/overdue.svg';
 import cancelled from '../../../../src/Assets/cancelled.svg';
+
 interface InvoiceMainDetailsProps {
   data: InvoicesEntity;
   billDetails: BillDetail;
@@ -46,22 +43,22 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
         return { color: 'ffffff', backgroundColor: '#383941' };
     }
   };
- const getInvoicePaymentStatusAsset=(paymentStatus)=>{
-  switch (paymentStatus) {
-    case 'P':
-      return <img src={overdue} height={10} width={10}  />;
-    case 'PP':
-      return <img src={overdue} height={10} width={10} />;
-    case 'PD':
-      return <img src={successTick} height={10} width={10} />;
-    case 'OD':
-      return <img src={overdue} height={10} width={10} />;
-    case 'C':
-      return <img src={cancelled} height={10} width={10} />;
-    default:
-      return null;
-  }
- }
+  const getInvoicePaymentStatusAsset = (paymentStatus) => {
+    switch (paymentStatus) {
+      case 'P':
+        return <img src={overdue} height={10} width={10} />;
+      case 'PP':
+        return <img src={overdue} height={10} width={10} />;
+      case 'PD':
+        return <img src={successTick} height={10} width={10} />;
+      case 'OD':
+        return <img src={overdue} height={10} width={10} />;
+      case 'C':
+        return <img src={cancelled} height={10} width={10} />;
+      default:
+        return null;
+    }
+  };
   const isOverDue =
     [
       PaymentInvoicesStatusParamCode.Pending as string,
@@ -85,10 +82,10 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
               getStatusStyle(
                 isOverDue
                   ? PaymentInvoicesStatusParamCode.OverDue
-                  : data?.invoiceStatus,
+                  : data?.invoiceStatus
               ),
-            ]}>
-            
+            ]}
+          >
             <Text
               style={[
                 fontSize.p10,
@@ -97,22 +94,27 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
                   color: getStatusStyle(
                     isOverDue
                       ? PaymentInvoicesStatusParamCode.OverDue
-                      : data?.invoiceStatus,
+                      : data?.invoiceStatus
                   ).color,
                   letterSpacing: 1,
                   textTransform: 'uppercase',
                   textAlign: 'center',
-                  lineHeight:12
+                  lineHeight: 12,
                 },
-              ]}>
-                <Text style={{lineHeight:12,textAlignVertical:'center'}}>
+              ]}
+            >
+              <Text style={{ lineHeight: 12, textAlignVertical: 'center' }}>
                 {getInvoicePaymentStatusAsset(data?.invoiceStatus)}
-                </Text>
+              </Text>
               {` ${
                 data?.invoiceStatus === 'PP' && isOverDue
                   ? 'Partially Paid - '
                   : ''
-              } ${getFitlerSelectionOptionQueryParamCode(isOverDue?PaymentInvoicesStatusParamCode.OverDue : data?.invoiceStatus,)}`}
+              } ${getFitlerSelectionOptionQueryParamCode(
+                isOverDue
+                  ? PaymentInvoicesStatusParamCode.OverDue
+                  : data?.invoiceStatus
+              )}`}
             </Text>
           </View>
         </View>

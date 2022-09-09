@@ -4,22 +4,25 @@ import { connect } from 'react-redux';
 import { Snackbar, Button, useTheme } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { userOperations } from '../../State/Ducks/User';
-import LoadingOverlay from '../../Common/Components/LoadingOverlay';
+import LoadingOverlay from '../LoadingOverlay';
 import Header from './Header';
 import AddCustomer from './AddCustomer';
 import AddressDetails from './AddressDetails';
 import ContactPerson from './ContactPerson';
 import FirmDetails from './FirmDetails';
-import { isWeb } from '../../Common/Utils/config';
-import { isValidPhone, isValidName } from '../../Common/Utils';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
-import { AnalyticsService } from '../../Analytics';
-import { customerOperations } from '../../State/Ducks/Customers';
-import { useAppSelector } from '../../Hooks/useReduxHook';
-import { getCustomerState } from '../../State/Ducks/Customers/customersSlice';
+import { AlertMessage } from '../AlertMessage';
+import {
+  isWeb,
+  isValidPhone,
+  isValidName,
+  AnalyticsService,
+} from '@zonofi/seller-helpers';
+import {
+  invitesOperations,
+  userOperations,
+  useAppSelector,
+  getCustomerState,
+} from '@zonofi/seller-store';
 
 const Container = (props) => {
   const totalSteps = 3;
@@ -41,15 +44,15 @@ const Container = (props) => {
   // Step 2
   const [customerName, setCustomerName] = useState(customerDetails?.name ?? '');
   const [customerMobile, setCustomerMobile] = useState(
-    customerDetails?.phone?.slice(3) ?? '',
+    customerDetails?.phone?.slice(3) ?? ''
   );
   const [customerEmail, setCustomerEmail] = useState(
-    customerDetails?.email ?? '',
+    customerDetails?.email ?? ''
   );
   // Step 3
   const [gstNumber, setGstNumber] = useState(customerDetails?.gstin ?? '');
   const [distributorCode, setDistributorCode] = useState(
-    customerDetails?.distributorCode ?? '',
+    customerDetails?.distributorCode ?? ''
   );
 
   const [territory, setTerritory] = useState('');
@@ -176,7 +179,7 @@ const Container = (props) => {
         AlertMessage(
           '',
           `${response?.payload?.data?.companyName} customer is added to the customer master`,
-          true,
+          true
         );
       } else {
         console.log(response);
@@ -186,7 +189,7 @@ const Container = (props) => {
         AlertMessage(
           '',
           `Company or trade name should have minimum three letter`,
-          false,
+          false
         );
         setIsLoading(false);
       } else {
@@ -247,7 +250,7 @@ const Container = (props) => {
         AlertMessage(
           '',
           `Company or trade name should have minimum three letter`,
-          false,
+          false
         );
         setIsLoading(false);
       } else {
@@ -317,12 +320,14 @@ const Container = (props) => {
     <View
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <Header goBack={goBack} />
       <ScrollView
         showsHorizontalScrollIndicator={false}
         keyboardShouldPersistTaps="always"
-        contentContainerStyle={[styles.container, props.containerStyle]}>
+        contentContainerStyle={[styles.container, props.containerStyle]}
+      >
         <AddCustomer {...addCustomersProps} />
         <ContactPerson
           {...contactPersonProps}
@@ -335,7 +340,8 @@ const Container = (props) => {
             colors={['#50c9ff', '#007ab2']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}>
+            style={styles.linearGradient}
+          >
             <Button
               uppercase={false}
               style={[styles.loginButton]}
@@ -350,13 +356,15 @@ const Container = (props) => {
                   category: 'Principal Invite',
                   action: 'create_firm_submitted',
                 });
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 {props.route?.params?.id ? 'Save Customer' : 'Add Customer'}
               </Text>
             </Button>
@@ -369,13 +377,15 @@ const Container = (props) => {
             <Button
               uppercase={false}
               disabled
-              style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+              style={[styles.loginButton, { backgroundColor: 'grey' }]}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Add Customer
               </Text>
             </Button>

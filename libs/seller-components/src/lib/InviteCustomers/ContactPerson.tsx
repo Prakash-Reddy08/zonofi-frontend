@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import { FloatingTextInput } from '../FloatingTextInput';
 import { Styles } from './index.styles';
 
 const MOBILE_DIGITS = 10;
@@ -46,6 +46,7 @@ export default (props) => {
         </Text>
       </View>
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"
@@ -60,6 +61,7 @@ export default (props) => {
         onChangeText={setCustomerName}
       />
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"
@@ -83,6 +85,7 @@ export default (props) => {
         editable={isEditable}
       />
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"

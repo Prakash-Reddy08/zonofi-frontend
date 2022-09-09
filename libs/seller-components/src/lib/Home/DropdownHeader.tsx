@@ -7,10 +7,10 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { linkedWorkspacesModel } from 'State/Ducks/LinkedWorkspaces/model';
+import { linkedWorkspacesModel } from '@zonofi/seller-store';
 import Dropdown from '../../../Assets/Dropdown.svg';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../../Common/Utils/image';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
@@ -32,31 +32,32 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           style={styles.dropDownContainer}
           onPress={() => {
             handlePress();
-          }}>
+          }}
+        >
           <View style={styles.title}>
             <CustomAvatar
               style={styles.avatar}
               userName={
                 linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id,
+                  (x) => x.id === selectedLinkedWorkSpace?.id
                 )?.spaceName
               }
               source={
                 linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id,
+                  (x) => x.id === selectedLinkedWorkSpace?.id
                 )?.icon ?? ''
               }
               title={imageTitle(
                 linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id,
+                  (x) => x.id === selectedLinkedWorkSpace?.id
                 )?.spaceName,
-                1,
+                1
               )}
             />
             <Text style={styles.selectedText}>
               {
                 linkedWorkSpaces?.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id,
+                  (x) => x.id === selectedLinkedWorkSpace?.id
                 )?.spaceName
               }
             </Text>
@@ -69,7 +70,8 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               showsHorizontalScrollIndicator={false}
               keyboardShouldPersistTaps="always"
               nestedScrollEnabled={true}
-              style={styles.dropDown}>
+              style={styles.dropDown}
+            >
               {linkedWorkSpaces?.map((item, index) => {
                 return (
                   <TouchableOpacity
@@ -78,7 +80,8 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     onPress={() => {
                       setSelectedLinkedWorkSpace(item);
                       handlePress();
-                    }}>
+                    }}
+                  >
                     <CustomAvatar
                       style={styles.avatar}
                       userName={item.spaceName}

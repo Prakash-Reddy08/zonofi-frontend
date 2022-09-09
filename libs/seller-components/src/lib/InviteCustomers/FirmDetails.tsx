@@ -3,8 +3,8 @@ import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Styles } from './index.styles';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
-import { isWeb } from '../../Common/Utils/config';
+import { FloatingTextInput } from '../FloatingTextInput';
+import { isWeb } from '@zonofi/seller-helpers';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
@@ -32,6 +32,7 @@ export default (props) => {
         </Text>
       </View>
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"
@@ -46,6 +47,7 @@ export default (props) => {
         onChangeText={setGstNumber}
       />
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"

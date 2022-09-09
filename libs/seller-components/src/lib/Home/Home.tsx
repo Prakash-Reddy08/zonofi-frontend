@@ -9,35 +9,35 @@ import ZonoMoneyDownLoad from './ZonoMoneyDownLoad';
 import InvoicesGraph from './InvoicesGraph';
 import PaymentsGraph from './PaymentsGraph';
 import PaymentsModeGraph from './PaymentsModeGraph';
-import { userOperations } from '../../State/Ducks/User';
 import { connect } from 'react-redux';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
 import { InvoiceAging } from './InvoiceAging';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { ledgerOperations } from '../../State/Ducks/Ledger';
-import { paymentsOperations } from '../../State/Ducks/Payments';
-import { paymentInvoiceOperations } from '../../State/Ducks/Invoices';
 import { Orders } from './OrdersClaims/Orders';
 import { Claims } from './OrdersClaims/Claims';
-import { claimsOperations } from '../../State/Ducks/Claims';
-import { linkedWorkspacesModel } from '../../State/Ducks/LinkedWorkspaces/model';
 import moment from 'moment-timezone';
 import useHomePage from './DateFilter/custom-hooks/getHomeScreen';
 import DateRangePickerModal from './DateFilter/DateRangePickerModal/index';
 import _ from 'lodash';
 import Header from './HomeHeader';
-import { ordersOperations } from '../../State/Ducks/Orders';
-import { eventsOperations } from '../../State/Ducks/Events';
 import {
+  userOperations,
+  workspacesOperations,
+  linkedWorkspacesOperations,
+  ledgerOperations,
+  paymentsOperations,
+  paymentInvoiceOperations,
+  claimsOperations,
+  linkedWorkspacesModel,
+  ordersOperations,
+  eventsOperations,
   getHomePageLastRefreshedDateTime,
   getUserPreferencesState,
   updateFilterInfo,
   updateHomePageLastRefreshedDateTime,
-} from '../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../State/Ducks/UserPreferences/userPreferencesModel';
-import { dispatch } from '../../App';
-import { dayBookOperations } from '../../State/Ducks/DayBook';
+  useAppSelector,
+  UserPreferenceEnum,
+  dispatch,
+  dayBookOperations,
+} from '@zonofi/seller-store';
 
 const Home = (props) => {
   const {
@@ -53,51 +53,6 @@ const Home = (props) => {
     paymentData,
     events,
   } = props;
-
-  const data = [
-    {
-      name: 'Week 1',
-      uv: 4000,
-      pv: 2400,
-      amt: 2400,
-    },
-    {
-      name: 'Week 2',
-      uv: 3000,
-      pv: 1398,
-      amt: 2210,
-    },
-    {
-      name: 'Week 3',
-      uv: 2000,
-      pv: 9800,
-      amt: 2290,
-    },
-    {
-      name: 'Week 4',
-      uv: 2780,
-      pv: 3908,
-      amt: 2000,
-    },
-    {
-      name: 'Week 5',
-      uv: 1890,
-      pv: 4800,
-      amt: 2181,
-    },
-    {
-      name: 'Week 6',
-      uv: 2390,
-      pv: 3800,
-      amt: 2500,
-    },
-    {
-      name: 'Week 7',
-      uv: 3490,
-      pv: 4300,
-      amt: 2100,
-    },
-  ];
 
   const [selectedLinkedWorkSpace, setSelectedLinkedWorkSpace] =
     useState<linkedWorkspacesModel>(linkedWorkSpaces[0]);
@@ -410,10 +365,10 @@ const mapDispatchToProps = {
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
-
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
   //@ts-ignore
+  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
   let linkedWorkSpaces = linkedWorkspacesOperations
+    //@ts-ignore
     ?.getAllLinkedWorkspaces()
     ?.filter((item) => {
       if (item?.clientWorkspaceId === workspace?.id) {
