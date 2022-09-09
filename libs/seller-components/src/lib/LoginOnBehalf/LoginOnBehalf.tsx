@@ -344,6 +344,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const channelId = workspaceData?.defaultChannelId ?? '';
   return {

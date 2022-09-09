@@ -331,6 +331,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = ({}, props) => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
   let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
     if (

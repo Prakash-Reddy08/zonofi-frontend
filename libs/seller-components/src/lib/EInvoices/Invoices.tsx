@@ -702,6 +702,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(
     user.workspaceId
   ) as any;
@@ -710,7 +711,9 @@ const mapStateToProps = () => {
   );
 
   return {
+    //@ts-ignore
     invoicesList: invoicesOperations.getAllInvoices(),
+    //@ts-ignore
     progressInvoices: invoicesOperations.getAllProgressInvoices(),
     user,
     isGSTCredentialProvided,

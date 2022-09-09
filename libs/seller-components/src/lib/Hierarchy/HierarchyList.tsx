@@ -119,6 +119,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let hierarchyList = hierarchyOperations.getHierarchyItems();
   return {

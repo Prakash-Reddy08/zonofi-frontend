@@ -333,8 +333,8 @@ const mapStateToProps = ({}, props) => {
   //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let ledgerItems = ledgerOperations.getLedgerItemsGroupBy({});
-  //@ts-ignore
   let linkedWorkSpaceData =
+    //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(id);
   return {
     workspaceData,

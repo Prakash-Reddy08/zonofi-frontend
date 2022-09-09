@@ -476,8 +476,8 @@ const mapStateToProps = ({}, props) => {
   //     voucherTypes.push(voucher);
   //   }
   // }
-  //@ts-ignore
   let linkedWorkSpaceData =
+    //@ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(id);
   let pendingLedgerDownloadTasks =
     downloadsOperations.getPendingLedgerDownloadTasks(id);

@@ -421,7 +421,9 @@ const styles = EStyleSheet.create({
 const mapStateToProps = (props) => {
   let user = userOperations.getUser();
   let page = threadOperations.getTotalRecordsThreads();
+  //@ts-ignore
   let threadsData = threadOperations.getAllThreads();
+  //@ts-ignore
   let threadChannels = threadOperations.getAllThreads();
   const recentlyViewedChannelId =
     threadOperations?.getRecentlyViewedChannelInThreads ?? '';

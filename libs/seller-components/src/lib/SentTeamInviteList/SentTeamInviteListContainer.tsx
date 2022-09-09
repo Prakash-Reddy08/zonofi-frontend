@@ -257,6 +257,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = (state) => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
   return {
