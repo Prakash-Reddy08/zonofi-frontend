@@ -49,9 +49,13 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
     }
   };
 
-  const paymentUrl = `${getConfigValue('RETAILER_APP_BASE_URL')}invite/${
+  const paymentUrl = `Dear ${customerInfo?.companyName},\n${
+    teamMember?.senderWorkspace?.spaceName
+  } has requested to pay online using ${getConfigValue(
+    'RETAILER_APP_BASE_URL'
+  )}invite/${
     customerInfo?.inviteId
-  }`;
+  }, Ignore if already paid.\n\nSimplify collection and Credit.`;
 
   const [showOptions, setShowOptions] = useState(false);
 
