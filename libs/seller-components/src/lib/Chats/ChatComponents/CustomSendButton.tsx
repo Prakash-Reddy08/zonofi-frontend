@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity } from 'react-native';
+//Todo
 import { Feather } from '@expo/vector-icons';
 
 const CustomSendButton = ({
@@ -36,7 +37,8 @@ const CustomSendButton = ({
             text: messageBody,
           },
         ]);
-      }}>
+      }}
+    >
       <View
         style={{
           // marginBottom: 6,
@@ -44,7 +46,8 @@ const CustomSendButton = ({
           flexDirection: 'row',
           alignItems: 'center',
           justifyContent: 'center',
-        }}>
+        }}
+      >
         <Feather
           name="send"
           size={20}

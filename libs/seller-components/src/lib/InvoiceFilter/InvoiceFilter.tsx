@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+//Todo
 import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
 import {
   FlatList,
@@ -8,6 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+//Todo
 import Popup from 'reactjs-popup';
 import { Accordion } from './Accordion';
 import { colors } from './colors';
@@ -29,6 +31,7 @@ import {
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { CheckListItem } from './CheckListItem';
+//Todo
 import { Picker } from '@react-native-picker/picker';
 
 export enum FilterType {

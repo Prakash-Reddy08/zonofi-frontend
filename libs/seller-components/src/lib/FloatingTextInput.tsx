@@ -1,7 +1,9 @@
 import React, { Component } from 'react';
 import { View, Animated, TextInput, Platform, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { Picker } from '@react-native-picker/picker';
+//Todo
 import { Entypo } from '@expo/vector-icons';
 import { isWeb } from '@zonofi/seller-helpers';
 

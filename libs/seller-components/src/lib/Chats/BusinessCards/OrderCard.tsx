@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { EvilIcons } from '@expo/vector-icons';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';

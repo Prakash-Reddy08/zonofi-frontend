@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import LinearGradient from 'react-native-linear-gradient';
 
@@ -37,7 +38,8 @@ const InvoiceHelpSectionButton: React.FC<InvoiceHelpSectionButtonProps> = ({
       ]}
       onPress={() => {
         onPress(label);
-      }}>
+      }}
+    >
       <LinearGradient
         colors={['#50C9FF', '#007AB2']}
         start={{ x: 0, y: 1 }}
@@ -45,13 +47,15 @@ const InvoiceHelpSectionButton: React.FC<InvoiceHelpSectionButtonProps> = ({
         style={[
           styles.recordPaymentLinearGradient,
           { width: isMiddleOne ? '98%' : '' },
-        ]}>
+        ]}
+      >
         <Button
           uppercase={false}
           style={[styles.buttonStyle]}
           onPress={() => {
             onPress(label);
-          }}>
+          }}
+        >
           <Text style={styles.recordPaymentText}>{label}</Text>
         </Button>
       </LinearGradient>

@@ -2,7 +2,9 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useTheme, TouchableRipple } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
+//Todo
 import { Entypo } from '@expo/vector-icons';
+//Todo
 import Popup from 'reactjs-popup';
 
 const Popover = (props) => {

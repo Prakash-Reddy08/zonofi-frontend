@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { Feather, Ionicons } from '@expo/vector-icons';
 import ProgressInvoicesList from './ProgressInvoicesList';
 
@@ -109,7 +110,8 @@ const UploadView = (props) => {
               <Feather name="chevron-down" size={22} color="#9295a5" />
             </Animated.View>
             <TouchableWithoutFeedback
-              onPress={() => props.handleShowUploadView(false)}>
+              onPress={() => props.handleShowUploadView(false)}
+            >
               <Ionicons name="md-close" size={18} color="#9295a5" />
             </TouchableWithoutFeedback>
           </View>
@@ -130,7 +132,8 @@ const UploadView = (props) => {
                 fonts.semiBold,
                 fontSize.p0,
                 { color: colors.white, paddingVertical: 8 },
-              ]}>
+              ]}
+            >
               {title}
             </Text>
           )}

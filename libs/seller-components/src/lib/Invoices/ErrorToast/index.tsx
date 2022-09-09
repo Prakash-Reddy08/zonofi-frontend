@@ -1,3 +1,4 @@
+//Todo
 import { Box, Fade, styled } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 
@@ -33,7 +34,8 @@ const ErrorToast: React.FC<ErrorToastProps> = ({
                 lineHeight: '20px',
                 color: 'white',
                 marginTop: '7px',
-              }}>
+              }}
+            >
               {headerText}
             </h2>
             <h2
@@ -42,7 +44,8 @@ const ErrorToast: React.FC<ErrorToastProps> = ({
                 lineHeight: '20px',
                 color: 'white',
                 marginTop: '7px',
-              }}>
+              }}
+            >
               {bodyText}
             </h2>
           </ToastTextContainer>
@@ -55,7 +58,8 @@ const ErrorToast: React.FC<ErrorToastProps> = ({
               color: 'white',
               fontWeight: 800,
               letterSpacing: '3px',
-            }}>
+            }}
+          >
             DISMISS
           </h2>
         </ToastView>

@@ -1,11 +1,14 @@
 import React, { useMemo } from 'react';
+//Todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
+//Todo
 import { Table } from 'react-bootstrap';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface PaymentsTableProps {
@@ -34,7 +37,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
           flexDirection: 'column',
           width: '100%',
           height: '45%',
-        }}>
+        }}
+      >
         <thead
           style={{
             borderTopColor: Colors.zonoMidnightGrety,
@@ -50,7 +54,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
             alignItems: 'center',
             width: '98%',
             marginLeft: '1%',
-          }}>
+          }}
+        >
           {headerGroups.map((headerGroup) => (
             <tr
               {...headerGroup.getHeaderGroupProps()}
@@ -58,7 +63,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
                 alignItems: 'center',
                 width: '100%',
                 display: 'flex',
-              }}>
+              }}
+            >
               {headerGroup.headers.map((column) => (
                 <th
                   {...column.getHeaderProps()}
@@ -67,7 +73,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
                     display: 'flex',
                     flex: 1,
                     justifyContent: (column as any)?.alignment ?? 'flex-start',
-                  }}>
+                  }}
+                >
                   {column.render('Header')}
                 </th>
               ))}
@@ -80,7 +87,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
             display: 'block',
             overflowX: 'hidden',
             height: '84%',
-          }}>
+          }}
+        >
           {rows.map((row, index) => {
             prepareRow(row);
             return (
@@ -96,7 +104,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
                   backgroundColor: index % 2 === 1 ? '#21222b' : '',
                   borderRadius: '6px',
                   marginLeft: '1%',
-                }}>
+                }}
+              >
                 {row.cells.map((cell) => {
                   return (
                     <td
@@ -108,7 +117,8 @@ const PaymentsTable: React.FC<PaymentsTableProps> = ({ data, inviteId }) => {
                           (cell.column as any)?.alignment ?? 'flex-start',
                         display: 'flex',
                         flex: 1,
-                      }}>
+                      }}
+                    >
                       {cell.render('Cell')}
                     </td>
                   );

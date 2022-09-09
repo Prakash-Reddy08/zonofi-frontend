@@ -1,12 +1,15 @@
+//Todo
 import moment from 'moment-timezone';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
+//Todo
 import { DateRangePicker } from 'react-date-range';
 import { BlurView } from 'expo-blur';
 import closeIcon from '../../../Assets/closeIcon.svg';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface DateRangePickerModalProps {
@@ -43,7 +46,8 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
           backgroundColor: '#24252ee3',
           justifyContent: 'center',
           alignItems: 'center',
-        }}>
+        }}
+      >
         <View
           style={{
             backgroundColor: Colors.zonoPrimaryDark,
@@ -51,19 +55,22 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
             height: 515,
             alignItems: 'center',
             borderRadius: 22,
-          }}>
+          }}
+        >
           <View
             style={{
               flexDirection: 'column',
               alignItems: 'center',
               width: '100%',
-            }}>
+            }}
+          >
             <View
               style={{
                 flexDirection: 'row',
                 width: '100%',
                 paddingTop: 15,
-              }}>
+              }}
+            >
               <Text
                 style={{
                   color: Colors.zonoWhite,
@@ -71,14 +78,16 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                   fontSize: RFPercentage(1.95),
                   flex: 1,
                   paddingLeft: '26%',
-                }}>
+                }}
+              >
                 {STRINGS.SEL_DATE_RANGE}
               </Text>
               <TouchableOpacity
                 style={{
                   paddingRight: '2%',
                 }}
-                onPress={closeDialog}>
+                onPress={closeDialog}
+              >
                 <img src={closeIcon} alt="close-icon" />
               </TouchableOpacity>
             </View>
@@ -89,9 +98,10 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                 fontFamily: 'Fira Sans',
                 fontSize: RFPercentage(0.9),
                 paddingBottom: 10,
-              }}>
+              }}
+            >
               {`${convertToDDMMYYYFormat(
-                selectionRange.startDate,
+                selectionRange.startDate
               )} to ${convertToDDMMYYYFormat(selectionRange.endDate)}`}
             </Text>
 
@@ -120,10 +130,11 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               onPress={() => {
                 getRangeDates(
                   convertToDDMMYYYFormat(selectionRange.startDate),
-                  convertToDDMMYYYFormat(selectionRange.endDate),
+                  convertToDDMMYYYFormat(selectionRange.endDate)
                 );
                 closeDialog();
-              }}>
+              }}
+            >
               <LinearGradient
                 colors={['#50c9ff', '#007ab2']}
                 start={{ y: 0.0, x: 0.0 }}
@@ -134,7 +145,8 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                   justifyContent: 'center',
                   alignSelf: 'center',
                   borderRadius: 6,
-                }}>
+                }}
+              >
                 <TouchableOpacity
                   style={{
                     alignSelf: 'center',
@@ -146,17 +158,19 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                   onPress={() => {
                     getRangeDates(
                       convertToDDMMYYYFormat(selectionRange.startDate),
-                      convertToDDMMYYYFormat(selectionRange.endDate),
+                      convertToDDMMYYYFormat(selectionRange.endDate)
                     );
                     closeDialog();
-                  }}>
+                  }}
+                >
                   <Text
                     style={{
                       color: Colors.zonoWhite,
                       fontFamily: 'Fira Sans',
                       fontSize: 17,
                       textAlign: 'center',
-                    }}>
+                    }}
+                  >
                     {STRINGS.APPLY}
                   </Text>
                 </TouchableOpacity>

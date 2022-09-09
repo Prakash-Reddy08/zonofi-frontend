@@ -1,12 +1,13 @@
 import React from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
-import {useTheme, Switch} from 'react-native-paper';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { useTheme, Switch } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {EvilIcons} from '@expo/vector-icons';
+//Todo
+import { EvilIcons } from '@expo/vector-icons';
 
 const SubHeader = (props) => {
   const theme: any = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
 
   const {
     onPreviousPage,
@@ -21,20 +22,21 @@ const SubHeader = (props) => {
   let isNextPageDisable = Math.ceil(totalInvoices / 10);
   return (
     <View style={styles.container}>
-      <View style={{paddingLeft: 25, flexDirection: 'row'}}>
+      <View style={{ paddingLeft: 25, flexDirection: 'row' }}>
         <Text
           style={[
             fonts.regular,
             fontSize.p0,
-            {color: colors.white, paddingRight: 10},
-          ]}>
+            { color: colors.white, paddingRight: 10 },
+          ]}
+        >
           Show search
         </Text>
         <Switch
           value={isSwitchOn}
           onValueChange={onToggleSwitch}
           color={'#00c17f'}
-          style={{height: 15}}
+          style={{ height: 15 }}
         />
       </View>
       {totalInvoices > 0 && (
@@ -43,13 +45,15 @@ const SubHeader = (props) => {
             paddingRight: 25,
             flexDirection: 'row',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
               fontSize.p1,
-              {color: colors.white, paddingRight: 4},
-            ]}>
+              { color: colors.white, paddingRight: 4 },
+            ]}
+          >
             {`${startRecord}-${endRecord} of ${totalInvoices}`}
           </Text>
           <TouchableOpacity
@@ -57,7 +61,8 @@ const SubHeader = (props) => {
               if (pageNo > 1) {
                 onPreviousPage();
               }
-            }}>
+            }}
+          >
             <EvilIcons
               name="arrow-left"
               size={22}
@@ -69,7 +74,8 @@ const SubHeader = (props) => {
               if (pageNo < isNextPageDisable) {
                 onNextPage();
               }
-            }}>
+            }}
+          >
             <EvilIcons
               name="arrow-right"
               size={22}

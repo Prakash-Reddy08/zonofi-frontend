@@ -14,6 +14,7 @@ import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { FloatingTextInput } from '../../FloatingTextInput';
+//Todo
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Styles } from '../../InviteCustomers/index.styles';
 import { channelsOperations } from '@zonofi/seller-store';

@@ -1,4 +1,5 @@
 import { TouchableOpacity } from 'react-native';
+//Todo
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import { RenderSystemMessage } from './RenderSystemMessage';
 import { useTheme } from 'react-native-paper';
@@ -36,6 +37,7 @@ const ChatMessage = (props) => {
     renderReply,
   } = props;
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   const isExistingUser = currentMessage.user.id === user.id ? true : false;

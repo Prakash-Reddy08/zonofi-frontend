@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+//Todo
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, Button } from 'react-native-paper';
 import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CustomersListHeaderWeb } from './CustomerListHeader.web';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 import { hierarchyOperations, userOperations } from '@zonofi/seller-store';
 

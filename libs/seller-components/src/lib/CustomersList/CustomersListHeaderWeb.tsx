@@ -8,10 +8,15 @@ import {
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Entypo, MaterialIcons } from '@expo/vector-icons';
+//Todo
+import {
+  Entypo,
+  MaterialIcons,
+  Ionicons,
+  MaterialCommunityIcons,
+} from '@expo/vector-icons';
 import { useLinkTo } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 export default (props) => {
   const {
     headerTitle = 'Customers',
@@ -63,7 +68,7 @@ export default (props) => {
   const filterByGroups = () => {
     setSenderIdState();
     linkTo(
-      `/admin/invites/filterCustomerGroups?&workspaceId=${workspaceData.id}`,
+      `/admin/invites/filterCustomerGroups?&workspaceId=${workspaceData.id}`
     );
   };
 
@@ -79,7 +84,8 @@ export default (props) => {
         style={{
           backgroundColor: '#21222b',
           height: 80,
-        }}>
+        }}
+      >
         <Appbar.Content
           title={headerTitle}
           titleStyle={[fonts.regular, h1, styles.headerTitlesWeb]}
@@ -127,15 +133,18 @@ export default (props) => {
               <View
                 style={{
                   flexDirection: 'row',
-                }}>
+                }}
+              >
                 <Text
                   style={[fontSize.semiBold, styles.inputGoButton]}
-                  onPress={handleAdd}>
+                  onPress={handleAdd}
+                >
                   GO
                 </Text>
                 <Text
                   style={[fontSize.semiBold, styles.inputCancelButton]}
-                  onPress={() => onSearchCancel()}>
+                  onPress={() => onSearchCancel()}
+                >
                   Cancel
                 </Text>
               </View>
@@ -145,7 +154,8 @@ export default (props) => {
         {senderIdState !== 'null' && senderID ? (
           <TouchableOpacity
             onPress={() => filterRemove()}
-            style={styles.filterRemoveStyle}>
+            style={styles.filterRemoveStyle}
+          >
             <MaterialCommunityIcons
               name="filter-variant-remove"
               size={24}
@@ -155,7 +165,8 @@ export default (props) => {
         ) : (
           <TouchableOpacity
             onPress={() => filterByGroups()}
-            style={styles.filterAddStyle}>
+            style={styles.filterAddStyle}
+          >
             <Ionicons name="filter" size={24} color={colors.textColor1} />
           </TouchableOpacity>
         )}
@@ -165,25 +176,24 @@ export default (props) => {
               {searchedKeyCustomerPage === null && (
                 <>
                   <Text
-                    style={[
-                      fonts.regular,
-                      fontSize.p1,
-                      styles.totalRecordText,
-                    ]}>
+                    style={[fonts.regular, fontSize.p1, styles.totalRecordText]}
+                  >
                     {`${startRecord}-${endRecord} of ${totalRecords}`}
                   </Text>
                   <TouchableOpacity
                     disabled={getPageNoChannels() === 1 ? true : false}
                     onPress={() => {
                       onPreviousPage();
-                    }}>
+                    }}
+                  >
                     <Entypo name="chevron-left" size={24} color={'#9295a5'} />
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => {
                       onNextPage();
                     }}
-                    disabled={lastPage === getPageNoChannels() ? true : false}>
+                    disabled={lastPage === getPageNoChannels() ? true : false}
+                  >
                     <Entypo name="chevron-right" size={24} color={'#9295a5'} />
                   </TouchableOpacity>
                 </>

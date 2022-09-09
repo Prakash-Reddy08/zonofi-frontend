@@ -1,7 +1,9 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
+//Todo
 import {
   AreaChart,
   Area,
@@ -22,7 +24,8 @@ const InvoicesChart = ({ data }) => {
           color: '#ffffff',
           fontSize: RFPercentage(0.7),
           fontFamily: 'Fira Sans',
-        }}>
+        }}
+      >
         {value}
       </span>
     );
@@ -36,7 +39,8 @@ const InvoicesChart = ({ data }) => {
         fontSize={RFPercentage(0.6)}
         fontFamily="Fira Sans"
         fill="#ffffff"
-        dy={-4}>
+        dy={-4}
+      >
         {value}
       </text>
     );
@@ -51,13 +55,15 @@ const InvoicesChart = ({ data }) => {
             padding: 6,
             backgroundColor: '#697ed6',
             borderColor: '#ffffff',
-          }}>
+          }}
+        >
           <text
             style={{
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {label}
           </text>
           <br />
@@ -66,7 +72,8 @@ const InvoicesChart = ({ data }) => {
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {payload[0].name} : ₹{payload[0].value}
           </text>
         </div>
@@ -86,7 +93,8 @@ const InvoicesChart = ({ data }) => {
           right: RFPercentage(3.6),
           left: RFPercentage(2.4),
           bottom: RFPercentage(1.8),
-        }}>
+        }}
+      >
         <defs>
           <linearGradient id="invoicesColor" x1="0" y1="0" x2="0" y2="1">
             <stop offset="5%" stopColor="#4968E8" stopOpacity={0.8} />

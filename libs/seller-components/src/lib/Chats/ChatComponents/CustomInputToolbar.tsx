@@ -1,9 +1,11 @@
 /* eslint-disable no-tabs */
 import React, { useState } from 'react';
 import { View, Keyboard, Text, Platform, TouchableOpacity } from 'react-native';
+//Todo
 import { Entypo } from '@expo/vector-icons';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { Send } from 'react-native-gifted-chat';
 import CustomComposer from './CustomComposer';
 import { withTheme } from 'react-native-paper';

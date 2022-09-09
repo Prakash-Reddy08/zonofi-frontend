@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Image, Platform, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { MaterialIcons, AntDesign } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
@@ -38,6 +39,7 @@ const ChatFooter = (props) => {
             <Text
               numberOfLines={1}
               style={[
+                //@ts-ignore
                 fonts.semiBold,
                 fontSize.p1,
                 styles.footerText,

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { Colors } from '../colors';
+//Todo
 import Popup from 'reactjs-popup';
 import DayPicker from '../DateFilter/DayPicker/DayPicker';
 import DayFilterPickerModal from '../DateFilter/DayFilterPickerModal/DayFilterPickerModal';
@@ -15,7 +16,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',
-      }}>
+      }}
+    >
       <Popup
         trigger={
           <View
@@ -23,7 +25,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
               height: '56%',
               width: '25%',
               marginRight: 20,
-            }}>
+            }}
+          >
             {selectedId === DayFilterOption.Select_Date ? (
               <DayPicker
                 placeholder={selectedDay}
@@ -42,7 +45,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
               />
             )}
           </View>
-        }>
+        }
+      >
         <DayFilterPickerModal
           getDateSelectedId={(dateSelectedId) => {
             getDateSelectedId(dateSelectedId);

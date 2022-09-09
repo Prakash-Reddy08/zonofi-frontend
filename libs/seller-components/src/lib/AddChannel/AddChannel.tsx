@@ -13,6 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { connect } from 'react-redux';
+//Todo
 import { Ionicons } from '@expo/vector-icons';
 import Header from './header';
 import {

@@ -1,12 +1,13 @@
 import React from 'react';
-import {Text, View} from 'react-native';
-import {MaterialIcons} from '@expo/vector-icons';
+import { Text, View } from 'react-native';
+//Todo
+import { MaterialIcons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 
 export default (props) => {
   const theme = useTheme() as any;
-  const {fonts} = theme;
+  const { fonts } = theme;
 
   let title;
   switch (props.title) {

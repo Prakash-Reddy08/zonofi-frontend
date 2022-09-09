@@ -1,7 +1,9 @@
 import React from 'react';
 import { Linking, View, Platform, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import ParsedText from 'react-native-parsed-text';
+//Todo
 import Communications from 'react-native-communications';
 
 const width = Dimensions.get('window').width;

@@ -1,8 +1,9 @@
 import React from 'react';
-import {Text, View, Pressable} from 'react-native';
+import { Text, View, Pressable } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {Foundation} from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+//Todo
+import { Foundation } from '@expo/vector-icons';
 import {
   INVOICE_REGISTER,
   GSTR_1,
@@ -15,8 +16,8 @@ import {
 
 export default (props) => {
   const theme = useTheme() as any;
-  const {fonts} = theme;
-  const {activeTab, setActiveTab} = props;
+  const { fonts } = theme;
+  const { activeTab, setActiveTab } = props;
 
   const isInvoiceRegisterActive = activeTab === INVOICE_REGISTER;
   const isGstActive = activeTab === GSTR_1;
@@ -57,7 +58,8 @@ export default (props) => {
     <View style={styles.wrapper}>
       <Pressable
         style={[styles.button, firmDetailsActiveStyle]}
-        onPress={() => setActiveTab(INVOICE_REGISTER)}>
+        onPress={() => setActiveTab(INVOICE_REGISTER)}
+      >
         <Foundation
           name="page"
           size={12}
@@ -68,14 +70,16 @@ export default (props) => {
           style={[
             styles.title,
             firmDetailsFont,
-            {color: firmDetailsFontColor},
-          ]}>
+            { color: firmDetailsFontColor },
+          ]}
+        >
           Sales Register
         </Text>
       </Pressable>
       <Pressable
         style={[styles.button, isCreditActiveStyle]}
-        onPress={() => setActiveTab(CREDIT_NOTE_REGISTER)}>
+        onPress={() => setActiveTab(CREDIT_NOTE_REGISTER)}
+      >
         <Foundation
           name="page"
           size={12}
@@ -86,8 +90,9 @@ export default (props) => {
           style={[
             styles.title,
             creditProfileFont,
-            {color: creditProfileFontColor},
-          ]}>
+            { color: creditProfileFontColor },
+          ]}
+        >
           Credit / Debit Note Register
         </Text>
       </Pressable>
@@ -98,7 +103,8 @@ export default (props) => {
       </Pressable> */}
       <Pressable
         style={[styles.button, isHsnActiveStyle]}
-        onPress={() => setActiveTab(HSN_SUMMARY)}>
+        onPress={() => setActiveTab(HSN_SUMMARY)}
+      >
         <Foundation
           name="page"
           size={12}
@@ -106,13 +112,15 @@ export default (props) => {
           style={styles.icon}
         />
         <Text
-          style={[styles.title, hsnProfileFont, {color: hsnProfileFontColor}]}>
+          style={[styles.title, hsnProfileFont, { color: hsnProfileFontColor }]}
+        >
           HSN Wise Summary
         </Text>
       </Pressable>
       <Pressable
         style={[styles.button, nilInvoiceProfileActiveStyle]}
-        onPress={() => setActiveTab(NIL_INVOICE)}>
+        onPress={() => setActiveTab(NIL_INVOICE)}
+      >
         <Foundation
           name="page"
           size={12}
@@ -120,13 +128,15 @@ export default (props) => {
           style={styles.icon}
         />
         <Text
-          style={[styles.title, nilProfileFont, {color: nilProfileFontColor}]}>
+          style={[styles.title, nilProfileFont, { color: nilProfileFontColor }]}
+        >
           Nil Rated Invoices
         </Text>
       </Pressable>
       <Pressable
         style={[styles.button, userProfileActiveStyle]}
-        onPress={() => setActiveTab(GSTR_1)}>
+        onPress={() => setActiveTab(GSTR_1)}
+      >
         <Foundation
           name="page"
           size={12}
@@ -137,14 +147,16 @@ export default (props) => {
           style={[
             styles.title,
             userProfileFont,
-            {color: userProfileFontColor},
-          ]}>
+            { color: userProfileFontColor },
+          ]}
+        >
           GSTR-1
         </Text>
       </Pressable>
       <Pressable
         style={[styles.button, GSTProfileActiveStyle]}
-        onPress={() => setActiveTab(GST_INVOICE_REGISTER)}>
+        onPress={() => setActiveTab(GST_INVOICE_REGISTER)}
+      >
         <Foundation
           name="page"
           size={12}
@@ -152,7 +164,8 @@ export default (props) => {
           style={styles.icon}
         />
         <Text
-          style={[styles.title, GSTProfileFont, {color: GSTProfileFontColor}]}>
+          style={[styles.title, GSTProfileFont, { color: GSTProfileFontColor }]}
+        >
           GST Invoice Register
         </Text>
       </Pressable>

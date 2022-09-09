@@ -6,8 +6,10 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
+//Todo
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { MessageImage, Time } from 'react-native-gifted-chat';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, isWeb, NavigationService } from '@zonofi/seller-helpers';

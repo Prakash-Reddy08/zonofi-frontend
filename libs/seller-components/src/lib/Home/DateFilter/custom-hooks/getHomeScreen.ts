@@ -1,3 +1,4 @@
+//Todo
 import moment from 'moment-timezone';
 import React from 'react';
 import { DateFilterOption, DayFilterOption } from '../../types/enum';
@@ -15,10 +16,10 @@ const useHomePage = (date: { startDate: string; endDate: string }) => {
     updateHomeFilterInfo: (
       startDate: string,
       endDate: string,
-      selecteId: string,
+      selecteId: string
     ) => void,
     openDateRangePickerModal: boolean,
-    currentFY: any,
+    currentFY: any
   ) => {
     switch (selectedDateId) {
       case DateFilterOption.Date_Range:
@@ -31,14 +32,14 @@ const useHomePage = (date: { startDate: string; endDate: string }) => {
         updateHomeFilterInfo(
           moment().startOf('month').format('DD/MM/YYYY').toString(),
           moment().endOf('month').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
       case DateFilterOption.This_Quarter:
         updateHomeFilterInfo(
           moment().startOf('quarter').format('DD/MM/YYYY').toString(),
           moment().endOf('quarter').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
       case DateFilterOption.This_Year:
@@ -53,28 +54,28 @@ const useHomePage = (date: { startDate: string; endDate: string }) => {
             .endOf('month')
             .format('DD/MM/YYYY')
             .toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
       case DateFilterOption.This_Week:
         updateHomeFilterInfo(
           moment().startOf('week').format('DD/MM/YYYY').toString(),
           moment().endOf('week').format('DD/MM/YYYY').toString(),
-          selectedDateId,
+          selectedDateId
         );
         break;
       case DateFilterOption.Yesterday:
         updateHomeFilterInfo(
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
-          selectedDateId,
+          selectedDateId
         );
         break;
       case DateFilterOption.Today:
         updateHomeFilterInfo(
           moment().format('DD/MM/YYYY'),
           moment().format('DD/MM/YYYY'),
-          selectedDateId,
+          selectedDateId
         );
         break;
       default:

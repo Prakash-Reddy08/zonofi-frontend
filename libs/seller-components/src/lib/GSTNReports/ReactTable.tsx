@@ -1,12 +1,15 @@
 import React from 'react';
-import {Text, Dimensions} from 'react-native';
-import {useTable, useBlockLayout} from 'react-table';
-import {FixedSizeList} from 'react-window';
+import { Text, Dimensions } from 'react-native';
+//Todo
+import { useTable, useBlockLayout } from 'react-table';
+//Todo
+import { FixedSizeList } from 'react-window';
+//Todo
 import InfiniteLoader from 'react-window-infinite-loader';
 
 const width = Dimensions.get('window').width;
 
-const ReactTable = ({columns, data}) => {
+const ReactTable = ({ columns, data }) => {
   const {
     getTableProps,
     getTableBodyProps,

@@ -1,7 +1,7 @@
 export { default as useDaybookPage } from './custom-hooks/getDaybookScreen';
 export { default as DateRangePickerModalDaybook } from './DateRangePickerModal/DateRangePickerModal';
 export { default as DateSelectionOptionDaybook } from './DateSelectionOption/DateSelectionOpen';
-export { default as DateSelectionOptionGroupDaybook } from './DateSelectionOptionGroup/DateSelectionOptionGroup';
+export { default as DateSelectionOptionGroupDaybook } from './DaySelectionOptionGroup/DaySelectionOptionGroup';
 export { default as DayPicker } from './DayPicker/DayPicker';
 export { default as DayPickerModal } from './DayPickerModal/DayPickerModal';
 export { default as DaybookHeader } from './Header';

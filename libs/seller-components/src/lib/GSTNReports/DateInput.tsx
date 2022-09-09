@@ -1,24 +1,27 @@
-import React, {useState} from 'react';
-import {Text} from 'react-native';
-import {DatePicker, DatePickerInput} from 'rc-datepicker';
+import React, { useState } from 'react';
+import { Text } from 'react-native';
+//Todo
+import { DatePicker, DatePickerInput } from 'rc-datepicker';
 import 'rc-datepicker/lib/style.css';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 
 const DateInput = (props) => {
   const theme = useTheme();
-  const {fonts, fontSize, colors} = theme;
-  const {startDate, onStartDateChange, endDate, onEndDateChange} = props;
+  //@ts-ignore
+  const { fonts, fontSize, colors } = theme;
+  const { startDate, onStartDateChange, endDate, onEndDateChange } = props;
   return (
-    <div style={{marginTop: 20, display: 'flex', alignItems: 'center'}}>
+    <div style={{ marginTop: 20, display: 'flex', alignItems: 'center' }}>
       <Text
         style={[
           fonts.regular,
           fontSize.p2,
-          {color: colors.white, marginHorizontal: 8},
-        ]}>
+          { color: colors.white, marginHorizontal: 8 },
+        ]}
+      >
         From
       </Text>
-      <div className="ui input" style={{width: 180}}>
+      <div className="ui input" style={{ width: 180 }}>
         <DatePickerInput
           displayFormat="DD/MM/YYYY"
           // className="my-react-component"
@@ -32,11 +35,12 @@ const DateInput = (props) => {
         style={[
           fonts.regular,
           fontSize.p2,
-          {color: colors.white, marginHorizontal: 14},
-        ]}>
+          { color: colors.white, marginHorizontal: 14 },
+        ]}
+      >
         To
       </Text>
-      <div className="ui input" style={{width: 180}}>
+      <div className="ui input" style={{ width: 180 }}>
         <DatePickerInput
           displayFormat="DD/MM/YYYY"
           // className="my-react-component"

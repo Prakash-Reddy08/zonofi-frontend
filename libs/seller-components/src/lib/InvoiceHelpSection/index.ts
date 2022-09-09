@@ -4,4 +4,3 @@ export { default as InvoiceHelpSectionContent } from './InvoiceHelpSectionConten
 export { default as InvoiceHelpSectionHeader } from './InvoiceHelpSectionHeader';
 export { default as InvoiceHelpScreen } from './InvoiceHelpSectionScreen';
 export { default as InvoiceHelpSingleSectionContent } from './InvoiceHelpSingleSectionComponent';
-export 

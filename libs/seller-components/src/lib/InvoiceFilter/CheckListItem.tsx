@@ -1,3 +1,4 @@
+//Todo
 import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
@@ -27,7 +28,8 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
       onPress={() => {
         setSelectedValue(listItem.id, listItem.value, !select);
         setSelect(!select);
-      }}>
+      }}
+    >
       <Text style={styles.lightText}>{listItem.value}</Text>
       {select ? (
         <MaterialIcons name="check-circle" color={colors.jade} size={20} />

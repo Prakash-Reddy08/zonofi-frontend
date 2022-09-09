@@ -1,10 +1,12 @@
-import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {useTable, useSortBy, HeaderGroup} from 'react-table';
-import {Colors} from '../../colors';
-import {ActivityIndicator, Text, TouchableOpacity, View} from 'react-native';
-import {Table} from 'react-bootstrap';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+//Todo
+import { useTable, useSortBy, HeaderGroup } from 'react-table';
+import { Colors } from '../../colors';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
+//Todo
+import { Table } from 'react-bootstrap';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 const TableData = ({
   Columns,
@@ -17,7 +19,7 @@ const TableData = ({
 }) => {
   const MemomizedColumns = useMemo(() => Columns, []);
 
-  const {getTableProps, headerGroups, rows, prepareRow} = useTable({
+  const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
     data: data,
   });
@@ -38,7 +40,7 @@ const TableData = ({
 
   const getTableHeaders = (columnId: string, column: HeaderGroup<object>) => {
     return (
-      <Text style={{flexDirection: 'row', display: 'flex'}}>
+      <Text style={{ flexDirection: 'row', display: 'flex' }}>
         {column.render('Header')}
       </Text>
     );
@@ -54,7 +56,8 @@ const TableData = ({
           justifyContent: 'center',
           marginBottom: total > 5 ? '1.5rem' : 0,
           height: '15rem',
-        }}>
+        }}
+      >
         {rows.map((row, i) => {
           prepareRow(row);
           return (
@@ -67,8 +70,9 @@ const TableData = ({
                 width: '100%',
                 height: '2.5rem',
                 display: 'flex',
-              }}>
-              {row.cells.map(cell => {
+              }}
+            >
+              {row.cells.map((cell) => {
                 return (
                   <td
                     {...cell.getCellProps()}
@@ -87,7 +91,8 @@ const TableData = ({
                       justifyContent:
                         (cell.column as any)?.alignment ?? 'center',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     {cell.render('Cell')}
                   </td>
                 );
@@ -115,7 +120,8 @@ const TableData = ({
           borderRadius: '6px',
           borderStyle: 'solid',
           position: 'relative',
-        }}>
+        }}
+      >
         <thead
           style={{
             borderBottomColor: Colors.zonoMidnightGrety,
@@ -123,8 +129,9 @@ const TableData = ({
             borderBottomStyle: 'solid',
             height: '3rem',
             width: '100%',
-          }}>
-          {headerGroups.map(headerGroup => (
+          }}
+        >
+          {headerGroups.map((headerGroup) => (
             <tr
               {...headerGroup.getHeaderGroupProps()}
               style={{
@@ -133,8 +140,9 @@ const TableData = ({
                 width: '100%',
                 display: 'flex',
                 height: '100%',
-              }}>
-              {headerGroup.headers.map(column => (
+              }}
+            >
+              {headerGroup.headers.map((column) => (
                 <th
                   {...column.getHeaderProps()}
                   style={{
@@ -145,7 +153,8 @@ const TableData = ({
                     display: 'flex',
                     justifyContent: (column as any)?.alignment ?? 'center',
                     flex: 1,
-                  }}>
+                  }}
+                >
                   {getTableHeaders(column.id, column)}
                 </th>
               ))}

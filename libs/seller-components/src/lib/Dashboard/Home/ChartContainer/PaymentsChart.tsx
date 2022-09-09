@@ -1,5 +1,7 @@
 import React from 'react';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
+//Todo
 import {
   BarChart,
   Bar,
@@ -21,7 +23,8 @@ const PaymentsChart = ({ data }) => {
           color: '#ffffff',
           fontSize: RFPercentage(0.7),
           fontFamily: 'Fira Sans',
-        }}>
+        }}
+      >
         {value}
       </span>
     );
@@ -35,7 +38,8 @@ const PaymentsChart = ({ data }) => {
         fontSize={RFPercentage(0.6)}
         fontFamily="Fira Sans"
         fill="#ffffff"
-        dy={-4}>
+        dy={-4}
+      >
         {value}
       </text>
     );
@@ -50,13 +54,15 @@ const PaymentsChart = ({ data }) => {
             padding: 6,
             backgroundColor: '#697ed6',
             borderColor: '#ffffff',
-          }}>
+          }}
+        >
           <text
             style={{
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {label}
           </text>
           <br />
@@ -65,7 +71,8 @@ const PaymentsChart = ({ data }) => {
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {payload[0].name} : ₹{payload[0].value}
           </text>
         </div>
@@ -85,7 +92,8 @@ const PaymentsChart = ({ data }) => {
           right: RFPercentage(3.6),
           left: RFPercentage(2.4),
           bottom: RFPercentage(1.8),
-        }}>
+        }}
+      >
         <Tooltip content={customTooltip} cursor={false} />
         <CartesianGrid strokeDasharray="0.05" vertical={false} />
         <XAxis

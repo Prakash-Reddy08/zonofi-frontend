@@ -5,8 +5,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Button, useTheme } from 'react-native-paper';
 import moment from 'moment';
 import { connect } from 'react-redux';
+//Todo
 import { Ionicons } from '@expo/vector-icons';
-import Header from './header';
+import Header from './header.web';
 import Sidebar from './Sidebar';
 import {
   INVOICE_REGISTER,
@@ -25,11 +26,14 @@ import HSNTable from './hsnTable';
 import NilTable from './nilTable';
 import Gstr from './Gstr';
 import DateInput from './DateInput';
-import { userOperations } from '../../State/Ducks/User';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import { Api } from '../../State/Middlewares';
+import {
+  userOperations,
+  workspacesOperations,
+  Api,
+} from '@zonofi/seller-store';
 const ReportsContainer = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [activeTab, setActiveTab] = useState(INVOICE_REGISTER);
   const [startDate, setStartDate] = useState();
@@ -55,11 +59,11 @@ const ReportsContainer = (props) => {
               module: 'integration',
               workspaceId: props.workspaceId,
             },
-          },
+          }
         );
         console.log('reports data', response.data);
         let successStatus = response.data.invoices.filter(
-          (item) => item.status === 'U',
+          (item) => item.status === 'U'
         );
         setData(successStatus);
         setTotalData(response.data.total);
@@ -71,11 +75,11 @@ const ReportsContainer = (props) => {
               module: 'integration',
               workspaceId: props.workspaceId,
             },
-          },
+          }
         );
         console.log('reports data', response.data);
         let successStatus = response.data.invoices.filter(
-          (item) => item.status === 'U',
+          (item) => item.status === 'U'
         );
         setData(successStatus);
         setTotalData(response.data.total);
@@ -97,7 +101,7 @@ const ReportsContainer = (props) => {
               module: 'integration',
               workspaceId: props.workspaceId,
             },
-          },
+          }
         );
         console.log('sales data', response.data);
         // let successStatus = response.data.filter((item) => item.status === 'U');
@@ -110,7 +114,7 @@ const ReportsContainer = (props) => {
               module: 'integration',
               workspaceId: props.workspaceId,
             },
-          },
+          }
         );
         console.log('sales data', response.data);
         // let successStatus = response.data.filter((item) => item.status === 'U');
@@ -122,7 +126,9 @@ const ReportsContainer = (props) => {
   };
 
   const onSetActiveTab = (tab) => {
+    //@ts-ignore
     setStartDate();
+    //@ts-ignore
     setEndDate();
     if (tab !== activeTab) {
       setActiveTab(tab);
@@ -141,7 +147,8 @@ const ReportsContainer = (props) => {
     <View
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <Header title={activeTab} />
       <View style={{ flex: 1, flexDirection: 'row' }}>
         <Sidebar activeTab={activeTab} setActiveTab={onSetActiveTab} />
@@ -156,7 +163,8 @@ const ReportsContainer = (props) => {
             colors={['#00aa70', '#49cca0']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}>
+            style={styles.linearGradient}
+          >
             <Button uppercase={false} style={[styles.buttonStyle]}>
               <Ionicons name="md-download-outline" size={16} color="white" />
               <Text
@@ -164,7 +172,8 @@ const ReportsContainer = (props) => {
                   fonts.semiBold,
                   fontSize.p0,
                   { color: colors.white, marginTop: -6, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Download in bulk
               </Text>
             </Button>
@@ -208,6 +217,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     workspaceId: workspaceData.id,

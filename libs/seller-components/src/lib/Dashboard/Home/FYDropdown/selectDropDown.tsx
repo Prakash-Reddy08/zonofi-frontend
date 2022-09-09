@@ -4,9 +4,11 @@ import dropdownIcon from '../../../../Assets/dropdownIcon.svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import circleIcon from '../../../../Assets/circleIcon.svg';
 import checkCircleIcon from '../../../../Assets/checkCircleIcon.svg';
+//Todo
 import Popup from 'reactjs-popup';
 import { Colors } from '../../colors';
 import { isWeb } from '@zonofi/seller-helpers';
+//Todo
 import moment from 'moment-timezone';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View, TextInput, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { EvilIcons, Ionicons } from '@expo/vector-icons';
 const HierarchyTextInput = (props) => {
   const { text, onEnter, setText, data, level, isModify, onModifyText } = props;
@@ -15,7 +16,8 @@ const HierarchyTextInput = (props) => {
         {
           justifyContent: 'center',
         },
-      ]}>
+      ]}
+    >
       <TextInput
         maxLength={60}
         value={title}
@@ -45,7 +47,8 @@ const HierarchyTextInput = (props) => {
               setText('');
               setTitle('');
             }}
-            style={styles.crossIcon}>
+            style={styles.crossIcon}
+          >
             <EvilIcons
               name="close"
               size={25}
@@ -61,7 +64,8 @@ const HierarchyTextInput = (props) => {
                 onEnter(level);
               }
             }}
-            style={[styles.crossIcon, { backgroundColor: '#194a3b' }]}>
+            style={[styles.crossIcon, { backgroundColor: '#194a3b' }]}
+          >
             <Ionicons
               name="checkmark"
               size={25}

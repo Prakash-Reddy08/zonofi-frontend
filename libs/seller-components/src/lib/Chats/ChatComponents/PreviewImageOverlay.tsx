@@ -7,6 +7,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
+//Todo
 import {
   Feather,
   Entypo,

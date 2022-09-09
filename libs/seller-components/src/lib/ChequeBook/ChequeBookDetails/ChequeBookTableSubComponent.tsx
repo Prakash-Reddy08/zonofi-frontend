@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+//Todo
 import {
   useTable,
   useFilters,
@@ -7,6 +8,7 @@ import {
   useRowSelect,
   useExpanded,
 } from 'react-table';
+//Todo
 import { Table, Pagination, Container, Row, Col } from 'react-bootstrap';
 import './style.css';
 import { useLinkTo, useTheme } from '@react-navigation/native';
@@ -72,7 +74,7 @@ function ChequeBookSubComponent({ data, columns }) {
     },
     useFilters,
     useSortBy,
-    useExpanded,
+    useExpanded
   );
 
   const RenderRow = React.useCallback(
@@ -84,7 +86,8 @@ function ChequeBookSubComponent({ data, columns }) {
         <tr
           {...row.getRowProps({
             style,
-          })}>
+          })}
+        >
           {row.cells.map((cell) => {
             return (
               <td
@@ -95,7 +98,8 @@ function ChequeBookSubComponent({ data, columns }) {
                   fontSize: 12,
                   fontFamily: 'regular',
                 }}
-                {...cell.getCellProps()}>
+                {...cell.getCellProps()}
+              >
                 {cell.render('Cell')}
               </td>
             );
@@ -103,7 +107,7 @@ function ChequeBookSubComponent({ data, columns }) {
         </tr>
       );
     },
-    [prepareRow, rows],
+    [prepareRow, rows]
   );
 
   // Render the UI for your table
@@ -117,7 +121,8 @@ function ChequeBookSubComponent({ data, columns }) {
         borderTopWidth: '1px',
         paddingBottom: '20px',
         marginTop: '-6px',
-      }}>
+      }}
+    >
       <Table
         // className="flex-table"
         borderless
@@ -128,7 +133,8 @@ function ChequeBookSubComponent({ data, columns }) {
           overflowY: 'scroll',
           overflowX: 'hidden',
           width: '100%',
-        }}>
+        }}
+      >
         <thead className="theadBorder" style={{ marginLeft: '11px' }}>
           {headerGroups.map((headerGroup) => (
             <tr {...headerGroup.getHeaderGroupProps()}>
@@ -144,7 +150,8 @@ function ChequeBookSubComponent({ data, columns }) {
             alignItems: 'center',
             overflowX: 'hidden',
           }}
-          {...getTableBodyProps()}>
+          {...getTableBodyProps()}
+        >
           {rows.map((row, i) => {
             return RenderRow({
               index: i,

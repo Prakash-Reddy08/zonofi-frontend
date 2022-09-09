@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';

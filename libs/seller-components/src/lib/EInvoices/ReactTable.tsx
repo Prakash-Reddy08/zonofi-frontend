@@ -6,11 +6,15 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
+//Todo
 import { useTable } from 'react-table';
+//Todo
 import { FixedSizeList } from 'react-window';
+//Todo
 import InfiniteLoader from 'react-window-infinite-loader';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { MaterialIcons } from '@expo/vector-icons';
 import 'rc-datepicker/lib/style.css';
 
@@ -46,16 +50,11 @@ const ReactTable = ({
   totalInvoices,
   isSwitchOn,
 }) => {
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    rows,
-    prepareRow,
-  } = useTable({
-    columns,
-    data,
-  });
+  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
+    useTable({
+      columns,
+      data,
+    });
 
   const theme = useTheme();
   const { fonts, colors } = theme;
@@ -74,14 +73,15 @@ const ReactTable = ({
         <tr
           {...row.getRowProps({
             style,
-          })}>
+          })}
+        >
           {row.cells.map((cell) => {
             return <td {...cell.getCellProps()}>{cell.render('Cell')}</td>;
           })}
         </tr>
       );
     },
-    [prepareRow, rows],
+    [prepareRow, rows]
   );
 
   const renderSearchRow = () => {
@@ -120,7 +120,8 @@ const ReactTable = ({
         <View style={{ marginTop: 13.5, marginLeft: '18vw' }}>
           <TouchableOpacity
             style={[styles.searchStatusView, { justifyContent: 'center' }]}
-            onPress={() => setShowDropdown(true)}>
+            onPress={() => setShowDropdown(true)}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -129,7 +130,8 @@ const ReactTable = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 },
-              ]}>
+              ]}
+            >
               {searchStatus?.name ?? 'Select status'}
             </Text>
           </TouchableOpacity>
@@ -142,7 +144,8 @@ const ReactTable = ({
                 backgroundColor: '#34353e',
                 paddingTop: 10,
                 zIndex: 999,
-              }}>
+              }}
+            >
               {dataList.map((list, index) => {
                 return (
                   <TouchableOpacity
@@ -154,13 +157,15 @@ const ReactTable = ({
                     onPress={() => {
                       setSearchStatus(list);
                       setShowDropdown(false);
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fonts.regular,
                         styles.textStyle,
                         { color: colors.white },
-                      ]}>
+                      ]}
+                    >
                       {list.name}
                     </Text>
                   </TouchableOpacity>
@@ -181,7 +186,8 @@ const ReactTable = ({
             <tr
               {...headerGroup.getHeaderGroupProps()}
               className="tr"
-              style={{ display: 'flex' }}>
+              style={{ display: 'flex' }}
+            >
               {headerGroup.headers.map((column) => (
                 <td {...column.getHeaderProps()}>{column.render('Header')}</td>
               ))}
@@ -205,7 +211,8 @@ const ReactTable = ({
             <InfiniteLoader
               // isItemLoaded={isItemLoaded}
               // itemCount={itemCount}
-              threshold={4}>
+              threshold={4}
+            >
               {({ onItemsRendered, ref }) => (
                 <FixedSizeList
                   itemCount={rows.length}
@@ -214,7 +221,8 @@ const ReactTable = ({
                   minimumBatchSize={10}
                   width={width}
                   onItemsRendered={onItemsRendered}
-                  ref={ref}>
+                  ref={ref}
+                >
                   {RenderRow}
                 </FixedSizeList>
               )}

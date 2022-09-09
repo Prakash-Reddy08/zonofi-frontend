@@ -4,6 +4,7 @@ import { Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 // import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+//Todo
 import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../FloatingTextInput';
@@ -131,6 +132,7 @@ const TeamDetails = (props: TeamListProps) => {
           }}
         >
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[styles.inputContainerStyleN, theme.fonts.regular]}
             placeholderTextstyle={[
               theme.fonts.regular,
@@ -153,6 +155,7 @@ const TeamDetails = (props: TeamListProps) => {
             // formatPhone
           />
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
             deleteInputButtn={[styles.floatingTextInputDelete]}
             placeholderTextstyle={[
@@ -196,6 +199,7 @@ const TeamDetails = (props: TeamListProps) => {
           >
             <FloatingTextInput
               key={index}
+              //@ts-ignore
               containerStyle={[
                 styles.inputContainerStyleN2,
                 theme.fonts.regular,
@@ -222,6 +226,7 @@ const TeamDetails = (props: TeamListProps) => {
             />
             <FloatingTextInput
               key={index}
+              //@ts-ignore
               containerStyle={[
                 styles.inputContainerStyle2,
                 theme.fonts.regular,

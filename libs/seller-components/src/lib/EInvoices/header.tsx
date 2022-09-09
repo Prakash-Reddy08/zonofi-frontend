@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Appbar, useTheme, Button, Menu } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { Feather, Ionicons } from '@expo/vector-icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
@@ -71,7 +72,8 @@ const Header = (props) => {
           ]}
         />
         <View
-          style={{ flexDirection: 'row', alignItems: 'center', marginEnd: 30 }}>
+          style={{ flexDirection: 'row', alignItems: 'center', marginEnd: 30 }}
+        >
           <TouchableOpacity
             onPress={props.onRefresh}
             style={{
@@ -83,14 +85,16 @@ const Header = (props) => {
               justifyContent: 'center',
               marginHorizontal: 15,
               flexDirection: 'row',
-            }}>
+            }}
+          >
             <Feather name="refresh-cw" size={16} color="white" />
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
                 { color: colors.white, paddingLeft: 5 },
-              ]}>
+              ]}
+            >
               Refresh
             </Text>
           </TouchableOpacity>
@@ -105,14 +109,16 @@ const Header = (props) => {
                     colors={['#00aa70', '#49cca0']}
                     start={{ y: 0.0, x: 0.0 }}
                     end={{ y: 0.0, x: 1.0 }}
-                    style={styles.linearGradient}>
+                    style={styles.linearGradient}
+                  >
                     <Button
                       onPress={() => {
                         setVisible(true);
                         //props.downloadInvoiceFiles();
                       }}
                       uppercase={false}
-                      style={[styles.buttonStyle]}>
+                      style={[styles.buttonStyle]}
+                    >
                       <Ionicons
                         name="md-download-outline"
                         size={18}
@@ -123,12 +129,14 @@ const Header = (props) => {
                           fonts.semiBold,
                           fontSize.p0,
                           { color: colors.white, letterSpacing: 0 },
-                        ]}>
+                        ]}
+                      >
                         Download in bulk
                       </Text>
                     </Button>
                   </LinearGradient>
-                }>
+                }
+              >
                 <TouchableOpacity>
                   <Menu.Item
                     titleStyle={{ fontSize: 14 }}

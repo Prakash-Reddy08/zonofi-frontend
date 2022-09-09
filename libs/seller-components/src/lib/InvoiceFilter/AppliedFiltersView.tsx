@@ -1,7 +1,9 @@
+//Todo
 import { Entypo } from '@expo/vector-icons';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+//Todo
 import Popup from 'reactjs-popup';
 import { colors } from './colors';
 import { FilterInputs, InputItem, Operator } from './InvoiceFilter';
@@ -62,7 +64,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         setFilters((prevState) => ({
           ...prevState,
           customers: filters.customers.filter(
-            (x) => x.id !== item.id && x.value !== item.value,
+            (x) => x.id !== item.id && x.value !== item.value
           ),
         }));
         break;
@@ -70,7 +72,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         setFilters((prevState) => ({
           ...prevState,
           routes: filters.routes.filter(
-            (x) => x.id !== item.id && x.value !== item.value,
+            (x) => x.id !== item.id && x.value !== item.value
           ),
         }));
         break;
@@ -96,7 +98,8 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                     {
                       backgroundColor: colors.jade,
                     },
-                  ]}>
+                  ]}
+                >
                   <Text style={styles.regularText}>{_.size(filter.value)}</Text>
                 </View>
                 <Text style={styles.regularText}>
@@ -104,14 +107,16 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                 </Text>
                 <div
                   onMouseEnter={() => setHover(filter.key)}
-                  onMouseLeave={() => setHover('')}>
+                  onMouseLeave={() => setHover('')}
+                >
                   <TouchableOpacity
                     style={[
                       styles.circle,
                       {
                         backgroundColor: colors.manatee,
                       },
-                    ]}>
+                    ]}
+                  >
                     <Entypo
                       name="cross"
                       onPress={() => {
@@ -126,7 +131,8 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
             )
           }
           on={'click'}
-          position={'bottom center'}>
+          position={'bottom center'}
+        >
           {_.isArray(filter.value) &&
             !_.isEmpty(filter.value) &&
             filter.value.map((item) => (
@@ -134,14 +140,16 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                 <Text style={styles.regularText}>{item.value}</Text>
                 <div
                   onMouseEnter={() => setHover(item.value)}
-                  onMouseLeave={() => setHover('')}>
+                  onMouseLeave={() => setHover('')}
+                >
                   <TouchableOpacity
                     style={[
                       styles.circle,
                       {
                         backgroundColor: colors.manatee,
                       },
-                    ]}>
+                    ]}
+                  >
                     <Entypo
                       name="cross"
                       onPress={() => {
@@ -165,19 +173,21 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
           <View style={styles.filterContainer}>
             <Text style={styles.regularText}>
               {`${getKeyToDisplay(filter.key)} is ${getOperatorText(
-                filter.value.key,
+                filter.value.key
               )} ${filter.value.value}`}
             </Text>
             <div
               onMouseEnter={() => setHover(filter.key)}
-              onMouseLeave={() => setHover('')}>
+              onMouseLeave={() => setHover('')}
+            >
               <TouchableOpacity
                 style={[
                   styles.circle,
                   {
                     backgroundColor: colors.manatee,
                   },
-                ]}>
+                ]}
+              >
                 <Entypo
                   name="cross"
                   onPress={() => {
@@ -204,14 +214,16 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
           </Text>
           <div
             onMouseEnter={() => setHover(filter.key)}
-            onMouseLeave={() => setHover('')}>
+            onMouseLeave={() => setHover('')}
+          >
             <TouchableOpacity
               style={[
                 styles.circle,
                 {
                   backgroundColor: colors.manatee,
                 },
-              ]}>
+              ]}
+            >
               <Entypo
                 name="cross"
                 onPress={() => {
@@ -246,12 +258,12 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
     return keyValue;
   };
   function isOperator(
-    value: InputItem[] | Operator | string,
+    value: InputItem[] | Operator | string
   ): value is Operator {
     return (value as Operator).value !== undefined;
   }
   function isInputItem(
-    value: InputItem[] | Operator | string,
+    value: InputItem[] | Operator | string
   ): value is InputItem[] {
     return (
       (value as InputItem[])[0] !== undefined &&
@@ -295,7 +307,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
           FilterOptions({
             key: x,
             value: filters[x],
-          }),
+          })
         )}
       </View>
     )

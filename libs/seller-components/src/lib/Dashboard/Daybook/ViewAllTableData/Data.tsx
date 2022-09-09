@@ -1,6 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { Colors } from '../../colors';
+//Todo
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getMapOfPaymentsModeCode } from '../../helpers';

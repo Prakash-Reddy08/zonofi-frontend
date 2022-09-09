@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text, View, TouchableOpacity, Dimensions } from 'react-native';
+//Todo
 import { Ionicons } from '@expo/vector-icons';
+//Todo
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';

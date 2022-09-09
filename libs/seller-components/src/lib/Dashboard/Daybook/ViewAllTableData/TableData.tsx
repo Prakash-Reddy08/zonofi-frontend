@@ -2,7 +2,9 @@ import React, { useMemo } from 'react';
 import { Text, ActivityIndicator, View } from 'react-native';
 import { Colors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { Table } from 'react-bootstrap';
+//Todo
 import { useTable, HeaderGroup } from 'react-table';
 import checkbox from '../../../../Assets/checkbox.svg';
 import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
@@ -62,7 +64,8 @@ const TableData = ({
           overflowX: 'hidden',
           display: 'block',
           justifyContent: 'center',
-        }}>
+        }}
+      >
         {rows.map((row, i) => {
           prepareRow(row);
           return (
@@ -78,7 +81,8 @@ const TableData = ({
                 display: 'flex',
                 backgroundColor: i % 2 === 1 ? '#21222b' : '',
                 marginLeft: '1%',
-              }}>
+              }}
+            >
               {row.cells.map((cell) => {
                 return (
                   <td
@@ -97,7 +101,8 @@ const TableData = ({
                       justifyContent:
                         (cell.column as any)?.alignment ?? 'center',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     {cell.render('Cell')}
                   </td>
                 );
@@ -117,7 +122,8 @@ const TableData = ({
         flexDirection: 'column',
         width: '100%',
         height: '100%',
-      }}>
+      }}
+    >
       <thead
         style={{
           borderTopColor: Colors.zonoMidnightGrety,
@@ -129,7 +135,8 @@ const TableData = ({
           height: '3.5rem',
           width: '98%',
           marginLeft: '1%',
-        }}>
+        }}
+      >
         {headerGroups.map((headerGroup) => (
           <tr
             {...headerGroup.getHeaderGroupProps()}
@@ -143,7 +150,8 @@ const TableData = ({
             onClick={() => {
               getAllIds(!selected);
               setSelected(!selected);
-            }}>
+            }}
+          >
             {headerGroup.headers.map((column) => (
               <th
                 {...column.getHeaderProps()}
@@ -155,7 +163,8 @@ const TableData = ({
                   display: 'flex',
                   justifyContent: (column as any)?.alignment ?? 'center',
                   flex: 1,
-                }}>
+                }}
+              >
                 {getTableHeaders(column.id, column)}
               </th>
             ))}

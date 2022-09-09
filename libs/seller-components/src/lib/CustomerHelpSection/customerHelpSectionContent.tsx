@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View, ScrollView, Pressable } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Data } from './data';
 import CustomerHelpSingleSectionContent from './customerHelpSingleSectionComponent';
@@ -19,7 +20,8 @@ const CustomerHelpSectionContent = () => {
           {data.descriptionOne}
         </Text>
         <Text
-          style={[fonts.regular, styles.descriptionTwo, { width: '47rem' }]}>
+          style={[fonts.regular, styles.descriptionTwo, { width: '47rem' }]}
+        >
           {data.descriptioTwo}
         </Text>
       </View>
@@ -32,7 +34,8 @@ const CustomerHelpSectionContent = () => {
         <View
           style={{
             flexDirection: 'row',
-          }}>
+          }}
+        >
           <Text style={styles.numberStyle}>1</Text>
           <Text style={[styles.descriptioHeaderMiddle]}>{data.header}</Text>
         </View>
@@ -40,7 +43,8 @@ const CustomerHelpSectionContent = () => {
         <View
           style={{
             marginTop: '1.4%',
-          }}>
+          }}
+        >
           <Text style={[fonts.regular, styles.descriptionTwo]}>
             {data.text1}
           </Text>
@@ -56,7 +60,8 @@ const CustomerHelpSectionContent = () => {
                 style={{
                   flexDirection: 'row',
                   marginTop: 20,
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fonts.regular,
@@ -66,7 +71,8 @@ const CustomerHelpSectionContent = () => {
                       fontWeight: 'bold',
                       fontSize: RFPercentage(1.2),
                     },
-                  ]}>
+                  ]}
+                >
                   {`STEP 1 - `}
                 </Text>
                 <Text
@@ -74,7 +80,8 @@ const CustomerHelpSectionContent = () => {
                     fonts.regular,
                     styles.descriptionTwo,
                     { width: '47rem', fontSize: RFPercentage(1) },
-                  ]}>
+                  ]}
+                >
                   {data.step1}
                 </Text>
               </Text>
@@ -84,7 +91,8 @@ const CustomerHelpSectionContent = () => {
                   flexDirection: 'row',
                   marginTop: 10,
                   flexWrap: 'wrap',
-                }}>
+                }}
+              >
                 <>
                   <Text
                     style={[
@@ -95,7 +103,8 @@ const CustomerHelpSectionContent = () => {
                         fontWeight: 'bold',
                         fontSize: RFPercentage(1.2),
                       },
-                    ]}>
+                    ]}
+                  >
                     {`STEP 2 - `}
                   </Text>
                   <Text
@@ -103,7 +112,8 @@ const CustomerHelpSectionContent = () => {
                       fonts.regular,
                       styles.descriptionTwo,
                       { width: '47rem', fontSize: RFPercentage(1) },
-                    ]}>
+                    ]}
+                  >
                     {data.step2}
                   </Text>
                 </>
@@ -130,7 +140,8 @@ const CustomerHelpSectionContent = () => {
                 style={{
                   flexDirection: 'row',
                   marginTop: 20,
-                }}>
+                }}
+              >
                 <>
                   <Text
                     style={[
@@ -141,7 +152,8 @@ const CustomerHelpSectionContent = () => {
                         fontWeight: 'bold',
                         fontSize: RFPercentage(1.2),
                       },
-                    ]}>
+                    ]}
+                  >
                     {`STEP 3 - `}
                   </Text>
                   <Text
@@ -149,7 +161,8 @@ const CustomerHelpSectionContent = () => {
                       fonts.regular,
                       styles.descriptionTwo,
                       { width: '47rem', fontSize: RFPercentage(1) },
-                    ]}>
+                    ]}
+                  >
                     {data.step3}
                   </Text>
                 </>
@@ -171,12 +184,14 @@ const CustomerHelpSectionContent = () => {
         style={[
           styles.customerHeaderView,
           { marginTop: 10, paddingBottom: '12%' },
-        ]}>
+        ]}
+      >
         <Text
           style={{
             flexDirection: 'row',
             marginTop: 20,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -184,7 +199,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title1}
           </Text>
           <Text
@@ -192,7 +208,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { width: '47rem', fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text1}
           </Text>
         </Text>
@@ -201,7 +218,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -209,7 +227,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title2}
           </Text>
           <Text
@@ -217,7 +236,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text2}
           </Text>
         </Text>
@@ -226,7 +246,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 20,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -234,7 +255,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title3}
           </Text>
           <Text
@@ -242,7 +264,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text3}
           </Text>
         </Text>
@@ -251,7 +274,8 @@ const CustomerHelpSectionContent = () => {
             fonts.regular,
             styles.descriptionTwo,
             { fontSize: RFPercentage(1) },
-          ]}>
+          ]}
+        >
           {data.text3Sub}
         </Text>
 
@@ -259,7 +283,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -267,7 +292,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title4}
           </Text>
           <Text
@@ -275,7 +301,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text4}
           </Text>
         </Text>
@@ -284,7 +311,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -292,7 +320,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title5}
           </Text>
           <Text
@@ -300,7 +329,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text5}
           </Text>
         </Text>
@@ -309,7 +339,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -317,7 +348,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title6}
           </Text>
           <Text
@@ -325,7 +357,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text6}
           </Text>
         </Text>
@@ -334,7 +367,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -342,7 +376,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title7}
           </Text>
           <Text
@@ -350,14 +385,16 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}></Text>
+            ]}
+          ></Text>
         </Text>
 
         <Text
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -365,7 +402,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title8}
           </Text>
           <Text
@@ -373,7 +411,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text8}
           </Text>
         </Text>
@@ -383,7 +422,8 @@ const CustomerHelpSectionContent = () => {
             fonts.regular,
             styles.descriptionTwo,
             { fontSize: RFPercentage(1) },
-          ]}>
+          ]}
+        >
           {data.text8Sub}
         </Text>
 
@@ -391,7 +431,8 @@ const CustomerHelpSectionContent = () => {
           style={{
             flexDirection: 'row',
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -399,7 +440,8 @@ const CustomerHelpSectionContent = () => {
               {
                 color: '#9295A5',
               },
-            ]}>
+            ]}
+          >
             {data.title9}
           </Text>
           <Text
@@ -407,7 +449,8 @@ const CustomerHelpSectionContent = () => {
               fonts.regular,
               styles.descriptionTwo,
               { fontSize: RFPercentage(1) },
-            ]}>
+            ]}
+          >
             {data.text9}
           </Text>
         </Text>

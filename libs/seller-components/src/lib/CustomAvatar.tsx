@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { FastImage, mediaService, hash } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
+//Todo
 import { FontAwesome } from '@expo/vector-icons';
 
 const CustomAvatar = (props) => {

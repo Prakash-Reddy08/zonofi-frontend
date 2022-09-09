@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { CustomerHelp } from './Model';
 import InvoiceHelpSectionButton from '../InvoiceHelpSection/InvoiceHelpSectionButton';
@@ -9,7 +10,7 @@ import InvoiceDoc from '../../Assets/invoice_doc.svg';
 import {
   envConfig,
   DocumentDownloader,
-  DocumentPicker,
+  DocumentPickerWeb as DocumentPicker,
 } from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';

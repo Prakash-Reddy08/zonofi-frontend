@@ -1,3 +1,4 @@
+//Todo
 import moment from 'moment-timezone';
 import React from 'react';
 import { DateFilterOption } from '../../enum';
@@ -22,7 +23,7 @@ const useDashboardPage = (date: { startDate: string; endDate: string }) => {
       case DateFilterOption.This_Month:
         setDate({
           startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-          endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
+          endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
         });
         break;
       case DateFilterOption.This_Quarter:
@@ -31,7 +32,7 @@ const useDashboardPage = (date: { startDate: string; endDate: string }) => {
             .startOf('quarter')
             .format('DD/MM/YYYY')
             .toString(),
-          endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
+          endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
         });
         break;
       case DateFilterOption.This_Year:
@@ -45,25 +46,25 @@ const useDashboardPage = (date: { startDate: string; endDate: string }) => {
             .set({ year: thisYear.endYear, month: 2 })
             .endOf('month')
             .format('DD/MM/YYYY')
-            .toString()
+            .toString(),
         });
         break;
       case DateFilterOption.This_Week:
         setDate({
           startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
-          endDate: moment().endOf('week').format('DD/MM/YYYY').toString()
+          endDate: moment().endOf('week').format('DD/MM/YYYY').toString(),
         });
         break;
       case DateFilterOption.Yesterday:
         setDate({
           startDate: moment().subtract(1, 'days').format('DD/MM/YYYY'),
-          endDate: moment().subtract(1, 'days').format('DD/MM/YYYY')
+          endDate: moment().subtract(1, 'days').format('DD/MM/YYYY'),
         });
         break;
       case DateFilterOption.Today:
         setDate({
           startDate: moment().format('DD/MM/YYYY'),
-          endDate: moment().format('DD/MM/YYYY')
+          endDate: moment().format('DD/MM/YYYY'),
         });
         break;
       default:
@@ -71,7 +72,7 @@ const useDashboardPage = (date: { startDate: string; endDate: string }) => {
     }
   };
   return {
-    getSelectedDate
+    getSelectedDate,
   };
 };
 

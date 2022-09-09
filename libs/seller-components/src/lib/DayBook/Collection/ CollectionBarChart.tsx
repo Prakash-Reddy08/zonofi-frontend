@@ -1,5 +1,7 @@
 import React from 'react';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
+//Todo
 import {
   BarChart,
   Bar,
@@ -24,7 +26,8 @@ const CollectionBarChart = ({ data }) => {
         fontFamily="Fira Sans"
         fill="#ffffff"
         textAnchor="outside"
-        dx={4}>
+        dx={4}
+      >
         {value}
       </text>
     );
@@ -40,13 +43,15 @@ const CollectionBarChart = ({ data }) => {
             padding: 6,
             backgroundColor: '#697ed6',
             borderColor: '#ffffff',
-          }}>
+          }}
+        >
           <text
             style={{
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {label}
           </text>
           <br />
@@ -55,7 +60,8 @@ const CollectionBarChart = ({ data }) => {
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {payload[0].name} : ₹{payload[0].value}
           </text>
         </div>
@@ -71,7 +77,8 @@ const CollectionBarChart = ({ data }) => {
           color: '#ffffff',
           fontSize: RFPercentage(0.7),
           fontFamily: 'Fira Sans',
-        }}>
+        }}
+      >
         {value}
       </span>
     );
@@ -87,7 +94,8 @@ const CollectionBarChart = ({ data }) => {
           right: RFPercentage(4.2),
           left: RFPercentage(0.6),
           bottom: RFPercentage(0.3),
-        }}>
+        }}
+      >
         <Tooltip content={customTooltip} cursor={false} />
         <CartesianGrid strokeDasharray="0.05" horizontal={false} />
         <XAxis
@@ -134,7 +142,8 @@ const CollectionBarChart = ({ data }) => {
           legendType="circle"
           barSize={10}
           radius={[0, 5, 5, 0]}
-          isAnimationActive={false}>
+          isAnimationActive={false}
+        >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill="#64E6BA" />
           ))}

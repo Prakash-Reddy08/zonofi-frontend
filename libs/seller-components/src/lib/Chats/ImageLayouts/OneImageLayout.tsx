@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View, Platform, TouchableOpacity } from 'react-native';
+//Todo
 import { AntDesign } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ProgressiveImage from '../../ProgressiveImage';

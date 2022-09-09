@@ -1,3 +1,4 @@
+//Todo
 import moment from 'moment-timezone';
 import { Colors } from './colors';
 import {
@@ -6,7 +7,7 @@ import {
   PaymentMode,
   PaymentModeCode,
   InvoiceAging,
-  InvoiceAgingCode
+  InvoiceAgingCode,
 } from './enum';
 
 export const getSummaryCardType = (type: string) => {
@@ -14,22 +15,22 @@ export const getSummaryCardType = (type: string) => {
     case SummaryStatus.All_Payments:
       return {
         text: SummaryStatus.All_Payments,
-        color: Colors.zonoWhite
+        color: Colors.zonoWhite,
       };
     case SummaryStatus.OverDue:
       return {
         text: SummaryStatus.OverDue,
-        color: Colors.zonoBrightRed
+        color: Colors.zonoBrightRed,
       };
     case SummaryStatus.Paid:
       return {
         text: SummaryStatus.Paid,
-        color: Colors.zonoChristmasGreen
+        color: Colors.zonoChristmasGreen,
       };
     case SummaryStatus.UnPaid:
       return {
         text: SummaryStatus.UnPaid,
-        color: Colors.zonoMellowYellow
+        color: Colors.zonoMellowYellow,
       };
     default:
       break;
@@ -83,37 +84,37 @@ export const DateSelectionOptions = {
     label: DateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
-      endDate: moment().format('DD/MM/YYYY')
-    }
+      endDate: moment().format('DD/MM/YYYY'),
+    },
   },
   Yesterday: {
     label: DateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
+    },
   },
   Month: {
     label: DateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
+    },
   },
   Quarter: {
     label: DateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+    },
   },
   Year: {
     label: DateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
-    }
-  }
+      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
+    },
+  },
 };
 
 export const DateSelectionOptionsArray = [
@@ -121,51 +122,51 @@ export const DateSelectionOptionsArray = [
     label: DateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
-      endDate: moment().format('DD/MM/YYYY')
-    }
+      endDate: moment().format('DD/MM/YYYY'),
+    },
   },
   {
     label: DateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: DateFilterOption.This_Week,
     dateTime: {
       startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('week').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('week').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: DateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: DateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: DateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: DateFilterOption.Date_Range,
     dateTime: {
       startDate: null,
-      endDate: null
-    }
-  }
+      endDate: null,
+    },
+  },
 ];
 export const splitStrToKeyValuePair = (searchString: string) => {
   const searchValue = searchString.split(':');

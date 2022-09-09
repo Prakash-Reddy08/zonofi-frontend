@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Data } from './data';
 import InvoiceHelpSingleSectionContent from './InvoiceHelpSingleSectionComponent';
@@ -25,14 +26,16 @@ const InvoiceHelpSectionContent = () => {
             <TouchableOpacity
               onPress={() => {
                 setTabIndex(0);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p1,
                   tabIndex === 0 && fonts.bold,
                   tabIndex === 0 ? styles.selectedTab : styles.tab,
-                ]}>
+                ]}
+              >
                 {Data.TabZero.header}
               </Text>
               {tabIndex === 0 && <View style={styles.selectedTabHighlighter} />}
@@ -40,7 +43,8 @@ const InvoiceHelpSectionContent = () => {
             <TouchableOpacity
               onPress={() => {
                 setTabIndex(1);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -48,7 +52,8 @@ const InvoiceHelpSectionContent = () => {
                   tabIndex === 1 && fonts.bold,
                   tabIndex === 1 ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Downloadable CSV file
               </Text>
               {tabIndex === 1 && (
@@ -63,7 +68,8 @@ const InvoiceHelpSectionContent = () => {
             <TouchableOpacity
               onPress={() => {
                 setTabIndex(2);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -71,7 +77,8 @@ const InvoiceHelpSectionContent = () => {
                   tabIndex === 2 && fonts.bold,
                   tabIndex === 2 ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Tally Integration
               </Text>
               {tabIndex === 2 && (
@@ -98,7 +105,8 @@ const InvoiceHelpSectionContent = () => {
                 fonts.bold,
                 styles.whiteColor,
                 { fontSize: RFPercentage(1.4) },
-              ]}>
+              ]}
+            >
               {'2. Import Invoices'}
             </Text>
             <View
@@ -106,7 +114,8 @@ const InvoiceHelpSectionContent = () => {
                 flexDirection: 'row',
                 justifyContent: 'space-between',
                 width: '70%',
-              }}>
+              }}
+            >
               <InvoiceHelpSingleSectionContent
                 data={Data.TabTwoOne}
                 isMiddleOne
@@ -116,7 +125,8 @@ const InvoiceHelpSectionContent = () => {
                   fonts.bold,
                   styles.whiteColor,
                   { fontSize: RFPercentage(1.4), marginTop: '5%' },
-                ]}>
+                ]}
+              >
                 {'OR'}
               </Text>
               <InvoiceHelpSingleSectionContent

@@ -1,8 +1,10 @@
 import React from 'react';
 import { View, Dimensions } from 'react-native';
+//Todo
 import { useTable, useFilters } from 'react-table';
 import 'rc-datepicker/lib/style.css';
 import NoImports from './NoImports';
+//Todo
 import { Table } from 'react-bootstrap';
 
 const width = Dimensions.get('window').width;

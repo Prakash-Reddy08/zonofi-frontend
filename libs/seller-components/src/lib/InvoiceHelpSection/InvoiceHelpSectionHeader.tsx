@@ -1,13 +1,14 @@
 import React from 'react';
-import {Pressable, View} from 'react-native';
+import { Pressable, View } from 'react-native';
 import HelpInformation from '../../Assets/helpInformation.svg';
-import {STRINGS} from './strings';
+import { STRINGS } from './strings';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Text} from 'react-native-paper';
-import {Colors} from './colors';
-import {RFPercentage} from 'react-native-responsive-fontsize';
+import { Text } from 'react-native-paper';
+import { Colors } from './colors';
+//Todo
+import { RFPercentage } from 'react-native-responsive-fontsize';
 import backArrow from '../../Assets/backArrow.svg';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 
 const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
   const navigation = useNavigation();
@@ -15,7 +16,7 @@ const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
   const goBack = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     navigation.goBack();
   };
@@ -23,7 +24,7 @@ const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
   return (
     <View style={styles.mainView}>
       <View style={styles.leftView}>
-        <Pressable onPress={goBack} style={{marginRight: '2%'}}>
+        <Pressable onPress={goBack} style={{ marginRight: '2%' }}>
           <img src={backArrow} />
         </Pressable>
         <Text style={styles.headerLeftText}>{STRINGS.HELP_INFORMATION}</Text>

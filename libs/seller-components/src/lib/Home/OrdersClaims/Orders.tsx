@@ -1,3 +1,4 @@
+//Todo
 import { AntDesign } from '@expo/vector-icons';
 import _ from 'lodash';
 import moment from 'moment';
@@ -58,6 +59,7 @@ export const Orders: React.FC<OrdersProps> = ({
   const linkTo = useLinkTo();
 
   const channelID = channelsOperations
+    //@ts-ignore
     ?.getAllChannels()
     ?.find((x) => x.appId === 'ORDAPP01')?.id;
   const loadOrders = async () => {

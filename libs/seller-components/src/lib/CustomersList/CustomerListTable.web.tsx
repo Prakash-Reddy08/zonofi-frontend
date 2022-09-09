@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+//Todo
 import { useTable, useFilters, usePagination, useSortBy } from 'react-table';
+//Todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 import { View } from 'react-native';
 
@@ -22,7 +24,7 @@ function CustomerListTable({ columns, data, initialState }) {
         });
       },
     }),
-    [],
+    []
   );
 
   const defaultColumn = React.useMemo(
@@ -30,7 +32,7 @@ function CustomerListTable({ columns, data, initialState }) {
       // Let's set up our default Filter UI
       // Filter: DefaultColumnFilter,
     }),
-    [],
+    []
   );
 
   // Use the state and functions returned from useTable to build your UI
@@ -45,7 +47,7 @@ function CustomerListTable({ columns, data, initialState }) {
     },
     useFilters,
     useSortBy,
-    usePagination,
+    usePagination
   );
 
   const RenderRow = React.useCallback(
@@ -67,7 +69,8 @@ function CustomerListTable({ columns, data, initialState }) {
             if (hoveredItemId === row.original.id) {
               setHoveredItemId('');
             }
-          }}>
+          }}
+        >
           {row.cells.map((cell) => {
             return (
               <td
@@ -78,7 +81,8 @@ function CustomerListTable({ columns, data, initialState }) {
                   paddingTop: 15,
                   paddingBottom: 15,
                 }}
-                {...cell.getCellProps()}>
+                {...cell.getCellProps()}
+              >
                 {cell.render('Cell')}
               </td>
             );
@@ -86,7 +90,7 @@ function CustomerListTable({ columns, data, initialState }) {
         </tr>
       );
     },
-    [prepareRow, rows],
+    [prepareRow, rows]
   );
 
   // Render the UI for your table
@@ -99,7 +103,8 @@ function CustomerListTable({ columns, data, initialState }) {
             style={{
               height: 'calc(105vh - 140px)',
               marginTop: 20,
-            }}>
+            }}
+          >
             <Table className="flex-table" borderless>
               <thead>
                 {headerGroups.map((headerGroup) => (
@@ -116,7 +121,8 @@ function CustomerListTable({ columns, data, initialState }) {
                   alignItems: 'center',
                   overflowX: 'hidden',
                 }}
-                {...getTableBodyProps()}>
+                {...getTableBodyProps()}
+              >
                 {page.map((row, i) => {
                   let evenRow = i % 2 === 0;
                   let rowId = row.original.id;
@@ -140,7 +146,8 @@ function CustomerListTable({ columns, data, initialState }) {
                 <View
                   style={{
                     height: '16%',
-                  }}></View>
+                  }}
+                ></View>
               </tbody>
             </Table>
           </div>

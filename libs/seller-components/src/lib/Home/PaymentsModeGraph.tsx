@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { Cell, PieChart, Pie, ResponsiveContainer, Legend } from 'recharts';
 import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';

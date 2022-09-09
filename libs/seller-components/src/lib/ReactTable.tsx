@@ -1,20 +1,17 @@
 import React, { useState } from 'react';
+//Todo
 import { useTable } from 'react-table';
+//Todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 
 const ReactTable = (props) => {
   const { columns, data } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    rows,
-    prepareRow,
-  } = useTable({
-    columns,
-    data,
-  });
+  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
+    useTable({
+      columns,
+      data,
+    });
 
   // Render the UI for your table
   return (
@@ -22,7 +19,8 @@ const ReactTable = (props) => {
       className="flex-table"
       style={{ marginTop: 20 }}
       borderless
-      {...getTableProps()}>
+      {...getTableProps()}
+    >
       <thead>
         {headerGroups.map((headerGroup) => (
           <tr {...headerGroup.getHeaderGroupProps()}>
@@ -41,7 +39,8 @@ const ReactTable = (props) => {
           overflowY: 'scroll',
           overflowX: 'hidden',
         }}
-        {...getTableBodyProps()}>
+        {...getTableBodyProps()}
+      >
         {rows.map((row, i) => {
           let evenRow = i % 2 === 0;
           let rowId = row.original.id;
@@ -70,7 +69,8 @@ const ReactTable = (props) => {
                 if (hoveredItemId === row.original.id) {
                   setHoveredItemId('');
                 }
-              }}>
+              }}
+            >
               {row.cells.map((cell) => {
                 return (
                   <td
@@ -81,7 +81,8 @@ const ReactTable = (props) => {
                       paddingTop: 15,
                       paddingBottom: 15,
                     }}
-                    {...cell.getCellProps()}>
+                    {...cell.getCellProps()}
+                  >
                     {cell.render('Cell')}
                   </td>
                 );
@@ -93,7 +94,8 @@ const ReactTable = (props) => {
           <div
             style={{
               height: '16%',
-            }}></div>
+            }}
+          ></div>
         )}
       </tbody>
     </Table>

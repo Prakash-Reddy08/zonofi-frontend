@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dimensions, InteractionManager, BackHandler } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
+//Todo
 import AsyncStorage from '@react-native-community/async-storage';
 import {
   useIsFocused,
@@ -36,6 +37,7 @@ const ChatsContainer = (props) => {
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
+  //@ts-ignore
   const channelID = props.channelID ?? route?.params?.channelID ?? '';
   const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});

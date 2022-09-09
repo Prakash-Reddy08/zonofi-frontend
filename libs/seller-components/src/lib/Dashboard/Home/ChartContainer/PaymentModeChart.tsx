@@ -1,7 +1,9 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
+//Todo
 import {
   PieChart,
   Pie,
@@ -46,7 +48,8 @@ const renderCustomizedLabel = ({
       fontSize={RFPercentage(0.6)}
       fill="white"
       textAnchor={x > cx ? 'start' : 'end'}
-      dominantBaseline="central">
+      dominantBaseline="central"
+    >
       {value > 2 && `${value.toFixed(1)}%`}
     </text>
   );
@@ -59,7 +62,8 @@ const renderLegendText = (value: string, entry: any) => {
         color: '#ffffff',
         fontSize: RFPercentage(0.7),
         fontFamily: 'Fira Sans',
-      }}>
+      }}
+    >
       {value}
     </span>
   );
@@ -75,13 +79,15 @@ const PaymentModeChart = ({ data }) => {
             padding: 6,
             backgroundColor: '#697ed6',
             borderColor: '#ffffff',
-          }}>
+          }}
+        >
           <text
             style={{
               color: '#ffffff',
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.7),
-            }}>
+            }}
+          >
             {payload[0].name} : ₹{payload[0].value}
           </text>
         </div>
@@ -105,7 +111,8 @@ const PaymentModeChart = ({ data }) => {
           legendType="square"
           stroke="none"
           fill="#8884d8"
-          dataKey="value">
+          dataKey="value"
+        >
           {data.map((entry, index) => (
             <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
           ))}

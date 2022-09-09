@@ -37,11 +37,11 @@ import rightArrowCircleIconActive from '../../Assets/rightArrowCircleIconActive.
 import useInvoicePage from './custom-hooks/getInvoiceScreen';
 import UploadInvoicesFloatingNav from './UploadInvoicesFloatingNav';
 import {
-  DocumentPicker,
+  DocumentPickerWeb as DocumentPicker,
   DocumentDownloader as DocumentDownloaderWeb,
 } from '@zonofi/seller-helpers';
 // import { BlurView } from 'expo-blur';
-import TabledUploadHistory from '../../UploadHistoryTable';
+import { TabledUploadHistory } from '../UploadHistoryTable';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';

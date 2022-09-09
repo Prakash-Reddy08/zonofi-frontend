@@ -1,4 +1,5 @@
 import React from 'react';
+//Todo
 import {
   useTable,
   useFilters,
@@ -6,6 +7,7 @@ import {
   useSortBy,
   useExpanded,
 } from 'react-table';
+//Todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 import './style.css';
 import ChequeBookSubComponent from './ChequeBookTableSubComponent';
@@ -30,7 +32,7 @@ function ChequeBookTable({
         });
       },
     }),
-    [],
+    []
   );
 
   const defaultColumn = React.useMemo(() => ({}), []);
@@ -54,7 +56,7 @@ function ChequeBookTable({
     useFilters,
     useSortBy,
     useExpanded,
-    usePagination,
+    usePagination
   );
 
   const RenderRow = React.useCallback(
@@ -68,7 +70,8 @@ function ChequeBookTable({
             <tr
               {...row.getToggleRowExpandedProps({
                 style,
-              })}>
+              })}
+            >
               {row.cells.map((cell) => {
                 return (
                   <td
@@ -79,7 +82,8 @@ function ChequeBookTable({
                       fontSize: 12,
                       fontFamily: 'regular',
                     }}
-                    {...cell.getCellProps()}>
+                    {...cell.getCellProps()}
+                  >
                     {cell.render('Cell')}
                   </td>
                 );
@@ -89,7 +93,8 @@ function ChequeBookTable({
             <tr
               {...row.getRowProps({
                 style,
-              })}>
+              })}
+            >
               {row.cells.map((cell) => {
                 return (
                   <td
@@ -100,7 +105,8 @@ function ChequeBookTable({
                       fontSize: 12,
                       fontFamily: 'regular',
                     }}
-                    {...cell.getCellProps()}>
+                    {...cell.getCellProps()}
+                  >
                     {cell.render('Cell')}
                   </td>
                 );
@@ -132,7 +138,7 @@ function ChequeBookTable({
         </React.Fragment>
       );
     },
-    [prepareRow, rows],
+    [prepareRow, rows]
   );
 
   // Render the UI for your table
@@ -145,7 +151,8 @@ function ChequeBookTable({
             style={{
               height: 'calc(100vh - 6.5vw)',
               backgroundColor: 'black',
-            }}>
+            }}
+          >
             <Table
               className="flex-table"
               borderless
@@ -154,14 +161,16 @@ function ChequeBookTable({
                 width: '100%',
                 overflowY: 'scroll',
                 overflowX: 'hidden',
-              }}>
+              }}
+            >
               <thead
                 className="theadBorder"
                 style={{
                   borderBottomStyle: 'solid',
                   borderBottomWidth: '2px',
                   borderBottomColor: '#21222B',
-                }}>
+                }}
+              >
                 {headerGroups.map((headerGroup) => (
                   <tr {...headerGroup.getHeaderGroupProps()}>
                     {headerGroup.headers.map((column) => {
@@ -176,7 +185,8 @@ function ChequeBookTable({
                   alignItems: 'center',
                   overflowX: 'hidden',
                 }}
-                {...getTableBodyProps()}>
+                {...getTableBodyProps()}
+              >
                 {page.map((row, i) => {
                   return RenderRow({
                     index: i,

@@ -23,6 +23,7 @@ import {
   groupOperations,
 } from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
+//Todo
 import { Entypo } from '@expo/vector-icons';
 
 interface ForwardProps {
@@ -86,6 +87,7 @@ const ForwardContainer = (props: ForwardProps) => {
 
     const isImageWithoutMessage = !!mediaID;
     if (messageID) {
+      //@ts-ignore
       let message = messagesOperations.getMessageById(messageID);
       let copyMsgData = message.data?.items
         ? { ...(message.data ?? {}), items: message.data.items }
@@ -126,6 +128,7 @@ const ForwardContainer = (props: ForwardProps) => {
         mediaObj;
       if (isMessageWithImages) {
         items = copyMsg.data.items.map((item) => {
+          //@ts-ignore
           mediaObj = mediaOperations.getMediaItemById(item);
           let newItem = { ...mediaObj };
           console.log('new item', item, newItem, mediaObj);
@@ -138,6 +141,7 @@ const ForwardContainer = (props: ForwardProps) => {
           return newItem;
         });
       } else if (isImageWithoutMessage) {
+        //@ts-ignore
         mediaObj = mediaOperations.getMediaItemById(mediaID);
         oldChannelID = mediaObj.channelID;
         oldMessageID = mediaObj.messageID;
@@ -403,7 +407,9 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = (state) => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let channels = channelsOperations.getAllChannels();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user?.workspaceId);
   return {
     workspaceData: workspaceData,

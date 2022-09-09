@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { Octicons } from '@expo/vector-icons';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';

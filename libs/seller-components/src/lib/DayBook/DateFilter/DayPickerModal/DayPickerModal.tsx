@@ -1,11 +1,14 @@
+//Todo
 import moment from 'moment-timezone';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
+//Todo
 import { Calendar } from 'react-date-range';
 // import { BlurView } from 'expo-blur';
 import closeIcon from '../../../../Assets/closeIcon.svg';
+//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface DayPickerModalProps {

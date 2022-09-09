@@ -1,7 +1,9 @@
 import React, { useState, useMemo } from 'react';
 import { Text, TouchableOpacity, View, Modal } from 'react-native';
 import { TouchableRipple, useTheme } from 'react-native-paper';
+//Todo
 import { Entypo, AntDesign, Feather, Ionicons } from '@expo/vector-icons';
+//Todo
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';

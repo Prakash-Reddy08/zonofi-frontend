@@ -1,12 +1,13 @@
 import React from 'react';
-import {Text, View} from 'react-native';
-import {AntDesign, Feather, Ionicons} from '@expo/vector-icons';
-import {useTheme} from 'react-native-paper';
+import { Text, View } from 'react-native';
+//Todo
+import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
 
 const ProgressiveInvoicesList = (props) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
-  const {item} = props;
+  const { colors, fonts, fontSize } = theme;
+  const { item } = props;
 
   const renderText = () => {
     let textColor =
@@ -28,8 +29,9 @@ const ProgressiveInvoicesList = (props) => {
             style={[
               fontSize.p10,
               fonts.italic,
-              {color: textColor, lineHeight: 16},
-            ]}>
+              { color: textColor, lineHeight: 16 },
+            ]}
+          >
             {statusText}
           </Text>
         );
@@ -46,8 +48,9 @@ const ProgressiveInvoicesList = (props) => {
           style={[
             fontSize.p10,
             fonts.italic,
-            {color: textColor, lineHeight: 16},
-          ]}>
+            { color: textColor, lineHeight: 16 },
+          ]}
+        >
           {statusText}
         </Text>
       );
@@ -61,11 +64,12 @@ const ProgressiveInvoicesList = (props) => {
         flexDirection: 'row',
         paddingVertical: 8,
         justifyContent: 'space-between',
-      }}>
-      <View style={{flexDirection: 'row'}}>
+      }}
+    >
+      <View style={{ flexDirection: 'row' }}>
         <AntDesign name="filetext1" size={24} color="white" />
-        <View style={{justifyContent: 'center', paddingLeft: 5}}>
-          <Text style={[fontSize.p0, fonts.regular, {color: colors.white}]}>
+        <View style={{ justifyContent: 'center', paddingLeft: 5 }}>
+          <Text style={[fontSize.p0, fonts.regular, { color: colors.white }]}>
             {item.name}{' '}
           </Text>
           {renderText()}
@@ -76,7 +80,7 @@ const ProgressiveInvoicesList = (props) => {
           name="check"
           size={14}
           color="#00c17f"
-          style={{alignItems: 'center'}}
+          style={{ alignItems: 'center' }}
         />
       )}
       {item.status === 'F' && (
@@ -84,7 +88,7 @@ const ProgressiveInvoicesList = (props) => {
           name="close-outline"
           size={14}
           color="#e85b49"
-          style={{alignItems: 'center'}}
+          style={{ alignItems: 'center' }}
         />
       )}
     </View>
