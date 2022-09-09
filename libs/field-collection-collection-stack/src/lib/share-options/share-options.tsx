@@ -13,7 +13,7 @@ import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { ActivityIndicator, Menu } from 'react-native-paper';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { Share as ss } from 'react-native';
+import { Share } from 'react-native';
 
 /* eslint-disable-next-line */
 export interface ShareOptionsProps {}
@@ -40,7 +40,7 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
   const shareMessage = (message: string) => {
     setLoadingPayment(true);
     try {
-      ss.share({
+      Share.share({
         message: message,
       });
       setLoadingPayment(false);
