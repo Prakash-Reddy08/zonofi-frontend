@@ -102,7 +102,7 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
                 <SVGS.ShareLedger />
               )}
             </View>
-            <Text style={styles.text}>{Strings.PAYMENT}</Text>
+            <Text style={styles.text}>{Strings.LEDGER}</Text>
           </View>
         }
         onPress={() => onShare()}
