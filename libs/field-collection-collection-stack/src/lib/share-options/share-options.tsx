@@ -49,7 +49,7 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
     }
   };
 
-  const paymentUrl = `${getConfigValue('REQUEST_BASE_URL')}invite/${
+  const paymentUrl = `${getConfigValue('RETAILER_APP_BASE_URL')}invite/${
     customerInfo?.inviteId
   }`;
 
