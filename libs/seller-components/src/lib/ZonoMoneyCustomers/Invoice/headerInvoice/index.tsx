@@ -24,7 +24,6 @@ import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconA
 import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import searchIcon from '../../../../Assets/searchIcon.svg';
 import closeIcon from '../../../../Assets/closeIcon.svg';
-import { Colors } from '../../colors';
 
 const InvoiceHeader = (props) => {
   const {

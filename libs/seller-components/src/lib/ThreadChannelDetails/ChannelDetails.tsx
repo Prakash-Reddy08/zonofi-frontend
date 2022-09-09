@@ -848,9 +848,11 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.threadChannelID ?? ''; //  param is taking according to the id present
+  //@ts-ignore
   const thread: any = threadOperations.getThreadsById(id);
 
   let user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const defaultChannelId = workspaceData?.defaultChannelId ?? '';
 

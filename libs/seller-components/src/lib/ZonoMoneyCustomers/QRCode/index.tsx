@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import GooglePay from '../../../Assets/google_pay.svg';
 import PhonePeLogo from '../../../Assets/phone_pe.svg';
@@ -50,7 +51,8 @@ const QRCode = (props) => {
               fonts.semiBold,
               fontSize.p0,
               { color: colors.white, letterSpacing: 0 },
-            ]}>
+            ]}
+          >
             Share QR Code
           </Text>
         </Button>

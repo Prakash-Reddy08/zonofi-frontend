@@ -1,11 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
-import LinearGradient from 'react-native-linear-gradient';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
-import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import { connect } from 'react-redux';
 import CompanyDetails from './CompanyDetails';
 import CheckInDetails from './CheckInDetails';

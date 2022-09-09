@@ -1,9 +1,10 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
 //Todo
 import Popup from 'reactjs-popup';
 //Todo
 import { Ionicons } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { FilterIcon } from '../../Icons';
@@ -11,6 +12,7 @@ import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const RenderFilterOption = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const { filterData, selectedFilter, onFilterSelection, setIsFilterOpen } =
     props;
@@ -67,6 +69,7 @@ const RenderFilterOption = (props) => {
                     {isSelected && (
                       <Ionicons
                         name="checkmark"
+                        //@ts-ignore
                         color={colors.white}
                         style={styles.iconStyle}
                       />

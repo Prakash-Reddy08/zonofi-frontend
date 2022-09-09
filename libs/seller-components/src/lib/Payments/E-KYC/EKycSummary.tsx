@@ -352,6 +352,7 @@ const makeStyles = (colors: any) =>
 const mapStateToProps = () => {
   const ekycData = ekycOperations.getEkycData();
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     ekycData,

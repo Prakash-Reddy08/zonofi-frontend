@@ -21,11 +21,16 @@ const ThreadsHeader = (props) => {
 
   return (
     <View>
-      <StatusBar backgroundColor="#020203" barStyle="#020203" />
+      <StatusBar
+        backgroundColor="#020203"
+        //@ts-ignore
+        barStyle="#020203"
+      />
       <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <TouchableOpacity onPress={goBack}>
           <IconButton
             name="chevron-back"
+            //@ts-ignore
             color={colors.white}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}
@@ -35,13 +40,16 @@ const ThreadsHeader = (props) => {
           title="Threads"
           titleStyle={[
             theme.fonts.regular,
+            //@ts-ignore
             theme.fontSize.h1,
+            //@ts-ignore
             { color: colors.textColor1, position: 'relative', right: '6%' },
           ]}
         />
         <View style={[styles.searchIconView]}>
           <Icon
             name="search"
+            //@ts-ignore
             color={colors.textColor1}
             size={24}
             //@ts-ignore

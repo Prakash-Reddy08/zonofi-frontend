@@ -19,16 +19,12 @@ import _orderBy from 'lodash/orderBy';
 //todo
 import RNFetchBlob from 'rn-fetch-blob';
 import Share from 'react-native-share';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import { MaterialIcons, Ionicons } from '@expo/vector-icons';
 //todo
-import DateTimePicker from '@react-native-community/datetimepicker';
-//todo
-import DateRangePicker from 'react-native-daterange-picker';
-//todo
 import { DatePickerModal } from 'react-native-paper-dates';
-
 import DateRangeTab from './DateRangeTab';
 import Header from './header.native';
 import MonthlyTab from './MonthlyTab';

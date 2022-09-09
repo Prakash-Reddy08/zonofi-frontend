@@ -1,13 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
-import {
-  SectionList,
-  Text,
-  TouchableOpacity,
-  View,
-  BackHandler,
-  Dimensions,
-  Animated,
-} from 'react-native';
+import { View, BackHandler } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo, useIsFocused } from '@react-navigation/native';
 import { connect } from 'react-redux';
@@ -15,6 +7,7 @@ import moment from 'moment';
 import _groupBy from 'lodash/groupBy';
 import _orderBy from 'lodash/orderBy';
 import _uniq from 'lodash/uniq';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import Header from './header';
@@ -25,11 +18,9 @@ import {
   linkedWorkspacesOperations,
   downloadsOperations,
 } from '@zonofi/seller-store';
-import { AnalyticsService } from '@zonofi/seller-helpers';
 import LedgerDetailsListView from './LedgerDetailsListView';
 import ClearingTransactionHeader from './ClearingTransactionHeader.web';
 import ClearingTransactionView from './ClearingTransactionView.web';
-// import {voucherType} from '../voucherType';
 
 // const voucherType = [
 //   {name: 'Purchase Invoice', type: 'PI'},

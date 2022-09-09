@@ -5,7 +5,6 @@ import {
   FlatList,
   Text,
   TouchableOpacity,
-  Pressable,
 } from 'react-native';
 import { connect } from 'react-redux';
 import { ActivityIndicator, useTheme } from 'react-native-paper';
@@ -16,6 +15,7 @@ import {
   pubnubOperations,
 } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ThreadsItem from './ThreadsItem';
 //Todo
@@ -25,6 +25,7 @@ import CreateNewThread from '../Mobile/CreateNewThread';
 import LinearGradient from 'react-native-linear-gradient';
 import '../ThreadSearch/searchThread.css';
 import { useNavigation } from '@react-navigation/native';
+
 const ThreadContainer = (props) => {
   const theme = useTheme();
   //@ts-ignore

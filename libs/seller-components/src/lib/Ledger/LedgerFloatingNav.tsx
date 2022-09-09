@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
-import { Text } from 'react-native';
 import { useLinkTo } from '@react-navigation/native';
 import { useTheme } from 'react-native-paper';
 //todo
 import { FloatingAction } from 'react-native-floating-action';
 //todo
 import { Foundation } from '@expo/vector-icons';
-import { AnalyticsService, envConfig, isWeb } from '@zonofi/seller-helpers';
+import { AnalyticsService, envConfig } from '@zonofi/seller-helpers';
 
 const APP_ENV = envConfig.getConfigValue('ENV');
 const LedgerFloatingNav = (props) => {

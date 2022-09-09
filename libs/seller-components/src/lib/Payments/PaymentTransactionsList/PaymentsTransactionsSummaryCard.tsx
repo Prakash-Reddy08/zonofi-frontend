@@ -1,5 +1,6 @@
 import React from 'react';
 import { StyleProp, Text, TextStyle, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentSyles } from '../style';
 
@@ -9,11 +10,9 @@ interface PaymentsTransactionsSummaryCardProps {
   label: string;
 }
 
-const PaymentsTransactionsSummaryCard: React.FC<PaymentsTransactionsSummaryCardProps> = ({
-  amount,
-  amountTextStyle,
-  label,
-}) => {
+const PaymentsTransactionsSummaryCard: React.FC<
+  PaymentsTransactionsSummaryCardProps
+> = ({ amount, amountTextStyle, label }) => {
   return (
     <View style={styles.summaryCardView}>
       <Text style={[PaymentSyles.FiraSansDarkGrey12]}>{label}</Text>

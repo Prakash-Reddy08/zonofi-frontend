@@ -7,7 +7,7 @@ import { Entypo, AntDesign, Feather, Ionicons } from '@expo/vector-icons';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
@@ -384,24 +384,24 @@ const CustomerListGrid = (props: any) => {
         animationType="fade"
         transparent={true}
       >
-        <BlurView intensity={60} style={styles.ModalBackground}>
-          <View style={styles.Modal}>
-            <TouchableOpacity
-              style={styles.iconViewStyle}
-              onPress={() => setShowModal(false)}
-            >
-              <Ionicons name="close-sharp" style={styles.iconStyles} />
-            </TouchableOpacity>
-            <EditGroupAssignmentLayout
-              data={data}
-              showPopupUser={showPopupUser}
-              customerPage={true}
-              setShowModal={setShowModal}
-              pageNo={props.pageNo}
-              getCustomersList={props.getCustomersList}
-            />
-          </View>
-        </BlurView>
+        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.Modal}>
+          <TouchableOpacity
+            style={styles.iconViewStyle}
+            onPress={() => setShowModal(false)}
+          >
+            <Ionicons name="close-sharp" style={styles.iconStyles} />
+          </TouchableOpacity>
+          <EditGroupAssignmentLayout
+            data={data}
+            showPopupUser={showPopupUser}
+            customerPage={true}
+            setShowModal={setShowModal}
+            pageNo={props.pageNo}
+            getCustomersList={props.getCustomersList}
+          />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -952,69 +952,69 @@ const CustomerListGrid = (props: any) => {
           setInviteSuccessModal(false);
         }}
       >
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={styles.modal}>
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.modal}>
+          <View
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              marginTop: '90px',
+            }}
+          >
             <View
-              style={{
-                justifyContent: 'center',
-                alignItems: 'center',
-                marginTop: '90px',
-              }}
+              style={[
+                styles.circleView,
+                {
+                  backgroundColor: colors.buttonColor,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                },
+              ]}
             >
-              <View
+              <Feather
+                name="check"
+                size={80}
+                style={{
+                  color: colors.white,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              />
+            </View>
+
+            <Text
+              style={[
+                fontSize.h4,
+                fonts.bold,
+                { color: colors.white, lineHeight: 30 },
+              ]}
+            >
+              {'Invite sent successfully!'}
+            </Text>
+          </View>
+          <View>
+            <TouchableOpacity
+              onPress={() => {
+                setInviteSuccessModal(false);
+              }}
+              style={[styles.actionButton]}
+            >
+              <Text
                 style={[
-                  styles.circleView,
+                  fonts.semiBold,
+                  fontSize.p2,
                   {
-                    backgroundColor: colors.buttonColor,
-                    justifyContent: 'center',
-                    alignItems: 'center',
+                    color: 'white',
+                    textAlign: 'center',
                   },
                 ]}
               >
-                <Feather
-                  name="check"
-                  size={80}
-                  style={{
-                    color: colors.white,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                />
-              </View>
-
-              <Text
-                style={[
-                  fontSize.h4,
-                  fonts.bold,
-                  { color: colors.white, lineHeight: 30 },
-                ]}
-              >
-                {'Invite sent successfully!'}
+                Dismiss
               </Text>
-            </View>
-            <View>
-              <TouchableOpacity
-                onPress={() => {
-                  setInviteSuccessModal(false);
-                }}
-                style={[styles.actionButton]}
-              >
-                <Text
-                  style={[
-                    fonts.semiBold,
-                    fontSize.p2,
-                    {
-                      color: 'white',
-                      textAlign: 'center',
-                    },
-                  ]}
-                >
-                  Dismiss
-                </Text>
-              </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           </View>
-        </BlurView>
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };

@@ -5,15 +5,10 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import { MaterialIcons } from '@expo/vector-icons';
-import {
-  isWeb,
-  imageTitle,
-  mediaService,
-  ResizeImages,
-} from '@zonofi/seller-helpers';
+import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
-import ActionSheetForMobile from '../Chats/ChatActions/ActionSheetForMobile';
+import { ActionSheetForMobile } from '../Chats';
 // import ImagePicker from 'react-native-image-crop-picker';
 
 export default (props) => {

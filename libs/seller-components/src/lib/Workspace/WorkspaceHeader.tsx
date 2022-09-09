@@ -13,7 +13,11 @@ const WorkspaceHeader = (props) => {
   const { colors } = theme;
   return (
     <View>
-      <StatusBar backgroundColor="#020203" barStyle="#020203" />
+      <StatusBar
+        backgroundColor="#020203"
+        //@ts-ignore
+        barStyle="#020203"
+      />
       <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <TouchableOpacity
           onPress={() => {
@@ -33,7 +37,9 @@ const WorkspaceHeader = (props) => {
           title={userName}
           titleStyle={[
             theme.fonts.regular,
+            //@ts-ignore
             theme.fontSize.h1,
+            //@ts-ignore
             { color: colors.textColor1 },
           ]}
         />

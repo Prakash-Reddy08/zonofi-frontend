@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, TextInput } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -24,7 +24,6 @@ import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconA
 import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import searchIcon from '../../../../Assets/searchIcon.svg';
 import closeIcon from '../../../../Assets/closeIcon.svg';
-import { Colors } from '../../colors';
 
 const TransactionHeader = (props) => {
   const {

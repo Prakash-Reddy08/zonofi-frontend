@@ -5,11 +5,11 @@ import {
   Platform,
   Text,
   TouchableOpacity,
-  Pressable,
 } from 'react-native';
 import { useTheme, Snackbar } from 'react-native-paper';
 import { connect } from 'react-redux';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //Todo
 import { FloatingAction } from 'react-native-floating-action';
@@ -45,6 +45,7 @@ import {
 const WorkspaceContainer = (props) => {
   const linkTo = useLinkTo();
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState([]);
   const [error, setError] = useState(false);
@@ -66,6 +67,7 @@ const WorkspaceContainer = (props) => {
       position: 1,
       color: '#e85b49',
       buttonSize: 40,
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: '#24252e',
     },
@@ -74,6 +76,7 @@ const WorkspaceContainer = (props) => {
       name: 'channel',
       position: 2,
       text: 'New Channel',
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: '#24252e',
       color: '#137fb7',
@@ -453,6 +456,7 @@ const WorkspaceContainer = (props) => {
       return (
         <TouchableOpacity
           onPress={() => {
+            //@ts-ignore
             if (data?.role === 'admin') {
               openChannelModal({
                 param: 'rootModal',
@@ -481,6 +485,7 @@ const WorkspaceContainer = (props) => {
               fonts.regular,
               fontSize.p0,
               {
+                //@ts-ignore
                 color: colors.white,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -514,6 +519,7 @@ const WorkspaceContainer = (props) => {
             if (name === 'chat') {
               linkTo('/admin/newchat');
             } else {
+              //@ts-ignore
               if (data?.role === 'admin') {
                 if (name === 'channel') {
                   linkTo('/admin/createchannel');
@@ -601,6 +607,7 @@ const WorkspaceContainer = (props) => {
                 fonts.regular,
                 fontSize.p1,
                 {
+                  //@ts-ignore
                   color: colors.white,
                   textTransform: 'capitalize',
                 },

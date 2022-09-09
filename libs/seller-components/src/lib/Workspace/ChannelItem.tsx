@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../CustomAvatar';
@@ -27,13 +28,17 @@ const ChannelItem = (props) => {
   }, [channel?.unreadMessageCount]);
   let channelName = channel?.channelName;
   let title = imageTitle(channelName, 1);
+  //@ts-ignore
   let titleFontstyle = theme.fontSize.h4;
+  //@ts-ignore
   let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
   let unreadMessageCountFontStyle = channel?.unreadMessageCount
-    ? theme.fonts.bold
+    ? //@ts-ignore
+      theme.fonts.bold
     : theme.fonts.regular;
   let unreadMessageCountFontColor = channel?.unreadMessageCount
-    ? theme.colors.white
+    ? //@ts-ignore
+      theme.colors.white
     : '#9295a5';
   // let isSelectedChannelId = selectedChannelId
   //   ? selectedChannelId === channel?.id
@@ -74,6 +79,7 @@ const ChannelItem = (props) => {
             userName={channelName}
             // title={title}
             source={''}
+            //@ts-ignore
             titleStyle={[titleFontstyle, theme.fonts.semiBold]}
           />
           <Text
@@ -96,9 +102,12 @@ const ChannelItem = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
+                  //@ts-ignore
                   theme.fonts.bold,
+                  //@ts-ignore
                   theme.fontSize.p0,
                   {
+                    //@ts-ignore
                     color: theme.colors.white,
                     alignItems: 'center',
                     justifyContent: 'center',

@@ -1,11 +1,10 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 //todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text } from 'react-native';
 import {
-  PaymentsInvoicesEntity,
   InvoicesEntity,
   PaymentInvoices,
   PaymentInvoicesPayloadProps,
@@ -13,8 +12,6 @@ import {
 import _ from 'lodash';
 //todo
 import { Container, Table } from 'react-bootstrap';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
 //todo

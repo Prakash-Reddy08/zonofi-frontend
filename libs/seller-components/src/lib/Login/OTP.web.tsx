@@ -1,9 +1,9 @@
-import React, {Component} from 'react';
-import {Text, View} from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import OtpInput from 'react-otp-input';
 
 const OTP = (props) => {
-  const {value, setValue} = props;
+  const { value, setValue } = props;
   return (
     <View>
       <OtpInput
@@ -23,7 +23,7 @@ const OTP = (props) => {
           fontSize: '28px',
           color: '#fff',
         }}
-        focusStyle={{borderColor: '#eb7554'}}
+        focusStyle={{ borderColor: '#eb7554' }}
       />
     </View>
   );

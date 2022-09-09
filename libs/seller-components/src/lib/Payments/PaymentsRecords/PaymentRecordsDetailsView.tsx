@@ -5,7 +5,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { RecordDetails } from '@zonofi/seller-store';
 import { Colors } from '../colors';
-//todo
 import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsModeCode, paymentStatuses } from '../helpers';
 import { PaymentModeCode } from '../types/enums';

@@ -19,7 +19,10 @@ import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
-import { DocumentDownloader, DocumentPicker } from '@zonofi/seller-helpers';
+import {
+  DocumentDownloader,
+  DocumentPickerWeb as DocumentPicker,
+} from '@zonofi/seller-helpers';
 import { envConfig } from '@zonofi/seller-helpers';
 import { FilterInputs, AppliedFiltersView } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';

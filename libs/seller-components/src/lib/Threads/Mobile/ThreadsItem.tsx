@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../Web/Avtar';
@@ -18,13 +19,17 @@ const ThreadsItem = (props) => {
   const thread = threadOperations.getThreadsById(threadObj.id);
   //@ts-ignore
   let usersInChannel = thread?.members?.map((el) => el.user.firstName) ?? [];
+  //@ts-ignore
   let titleFontstyle = theme.fontSize.h4;
+  //@ts-ignore
   let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
   let unreadMessageCountFontStyle = threadObj?.unreadMessageCount
-    ? theme.fonts.bold
+    ? //@ts-ignore
+      theme.fonts.bold
     : theme.fonts.regular;
   let unreadMessageCountFontColor = threadObj?.unreadMessageCount
-    ? theme.colors.white
+    ? //@ts-ignore
+      theme.colors.white
     : '#9295a5';
 
   const renderTimer = () => {
@@ -41,9 +46,11 @@ const ThreadsItem = (props) => {
         numberOfLines={1}
         ellipsizeMode="tail"
         style={[
+          //@ts-ignore
           theme.fonts.semiBold,
           styles.titleTextStyle,
           {
+            //@ts-ignore
             color: theme.colors.white,
             font: 'normal normal medium 17px Fira Sans',
           },
@@ -77,6 +84,7 @@ const ThreadsItem = (props) => {
           userName={usersInChannel[0] ?? ''}
           title={imageTitle(usersInChannel[0] ?? '', 1)}
           source={''}
+          //@ts-ignore
           titleStyle={[titleFontstyle, theme.fonts.semiBold]}
         />
       </View>
@@ -118,9 +126,12 @@ const ThreadsItem = (props) => {
             <View style={styles.unreadMsgCountView}>
               <Text
                 style={[
+                  //@ts-ignore
                   theme.fonts.bold,
+                  //@ts-ignore
                   theme.fontSize.p0,
                   {
+                    //@ts-ignore
                     color: theme.colors.white,
                   },
                 ]}

@@ -3,6 +3,7 @@ import { Text, View, TouchableOpacity, TextInput } from 'react-native';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { useTheme, Button } from 'react-native-paper';
 import { Styles } from './index.styles';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { connect } from 'react-redux';
@@ -32,6 +33,7 @@ const CreateFirm = (props) => {
   const [warning, setWarning] = useState(false);
   const linkTo = useLinkTo();
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   console.log('inviteData', invite);
 
@@ -93,7 +95,7 @@ const CreateFirm = (props) => {
           <Text
             style={{
               color: 'white',
-              fontSize: '16px',
+              fontSize: 16,
               textAlign: 'center',
               marginTop: '15px',
             }}
@@ -102,6 +104,7 @@ const CreateFirm = (props) => {
           </Text>
         </View>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[Styles.inputContainerStyle, fonts.regular]}
           placeholderTextstyle={fonts.regular}
           titleActiveColor="#9295a5"
@@ -109,6 +112,7 @@ const CreateFirm = (props) => {
           textInputStyles={[
             Styles.textInputStyle,
             fonts.regular,
+            //@ts-ignore
             { color: colors.white },
           ]}
           title="Enter Firm Name"
@@ -117,7 +121,14 @@ const CreateFirm = (props) => {
         />
         <View style={[styles.formInput, warningBorder]}>
           <Text
-            style={[fonts.regular, fontSize.p1, { color: colors.textColor2 }]}
+            style={[
+              fonts.regular,
+              fontSize.p1,
+              {
+                //@ts-ignore
+                color: colors.textColor2,
+              },
+            ]}
           >
             Mobile number
           </Text>
@@ -126,6 +137,7 @@ const CreateFirm = (props) => {
               style={[
                 styles.formInputCode,
                 fonts.regular,
+                //@ts-ignore
                 { color: colors.white },
               ]}
             >
@@ -142,6 +154,7 @@ const CreateFirm = (props) => {
           </View>
         </View>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[Styles.inputContainerStyle, fonts.regular]}
           placeholderTextstyle={fonts.regular}
           titleActiveColor="#9295a5"
@@ -149,6 +162,7 @@ const CreateFirm = (props) => {
           textInputStyles={[
             Styles.textInputStyle,
             fonts.regular,
+            //@ts-ignore
             { color: colors.white },
           ]}
           title="Enter GST Number"
@@ -156,6 +170,7 @@ const CreateFirm = (props) => {
           onChangeText={(e) => setGstIn(e)}
         />
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[Styles.inputContainerStyle, fonts.regular]}
           placeholderTextstyle={fonts.regular}
           titleActiveColor="#9295a5"
@@ -163,6 +178,7 @@ const CreateFirm = (props) => {
           textInputStyles={[
             Styles.textInputStyle,
             fonts.regular,
+            //@ts-ignore
             { color: colors.white },
           ]}
           title="Enter Full Name"
@@ -243,8 +259,10 @@ const CreateFirm = (props) => {
             >
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
                   fontSize.p2,
+                  //@ts-ignore
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
@@ -261,8 +279,10 @@ const CreateFirm = (props) => {
             >
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
                   fontSize.p2,
+                  //@ts-ignore
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >

@@ -1,15 +1,16 @@
-import React, { Component } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 //todo
 import { Ionicons, Feather } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const WorkspaceTitle = (props) => {
   const theme = useTheme();
   const { title, isOpen, forward, unreadCountTotal } = props;
-
+  //@ts-ignore
   let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
   // let showAddChannel = type === 'User' && roleType === 'admin' ? true : false;
   return (
@@ -18,9 +19,11 @@ const WorkspaceTitle = (props) => {
         <View style={styles.unreadCountMainView}>
           <Text
             style={[
+              //@ts-ignore
               theme.fonts.semiBold,
               fontSize,
               styles.titleTextStyle,
+              //@ts-ignore
               { color: theme.colors.white },
             ]}
           >
@@ -30,7 +33,9 @@ const WorkspaceTitle = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
+                  //@ts-ignore
                   theme.fonts.bold,
+                  //@ts-ignore
                   theme.fontSize.p0,
                   styles.unreadmsgCountText,
                 ]}
@@ -44,8 +49,10 @@ const WorkspaceTitle = (props) => {
         <>
           <Text
             style={[
+              //@ts-ignore
               theme.fonts.semiBold,
               styles.titleTextStyle,
+              //@ts-ignore
               { color: theme.colors.white, fontSize: 14 },
             ]}
           >
@@ -55,7 +62,9 @@ const WorkspaceTitle = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
+                  //@ts-ignore
                   theme.fonts.bold,
+                  //@ts-ignore
                   theme.fontSize.p0,
                   styles.unreadmsgCountText,
                 ]}

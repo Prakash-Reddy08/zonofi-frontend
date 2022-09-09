@@ -1,3 +1,4 @@
+//todo
 import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
 import {
@@ -23,8 +24,7 @@ import { Colors } from '../colors';
 import PaymentRecordsDetails from './PaymentRecordsDetails';
 import PaymentRecordsHeader from './PaymentRecordsHeader';
 import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
-import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
-import PaymentRecordsDetailsView from './PaymentRecordsDetailsView';
+import { useRoute, useNavigation } from '@react-navigation/native';
 import { getMapOfPaymentsMode } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
 import { Strings } from '../constants';

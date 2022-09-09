@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, StatusBar } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
@@ -11,8 +11,6 @@ import {
   WorkspacePayload,
 } from '@zonofi/seller-store';
 import SuccessScreen from './SuccessScreen';
-import { useLinkTo } from '@react-navigation/native';
-import { isWeb } from '@zonofi/seller-helpers';
 
 interface Props {
   getWorkspaces: (arg1) => void;
@@ -93,8 +91,8 @@ const SuccessWorkspace = (props: Props) => {
 
 const mapStateToProps = ({ sessionData }, props) => {
   const { workspaceId } = props;
-
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(workspaceId);
   const isWorkspaceCreationFlowInApp =
     sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;

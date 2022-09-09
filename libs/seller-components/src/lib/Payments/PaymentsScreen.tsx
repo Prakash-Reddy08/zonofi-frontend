@@ -7,7 +7,7 @@ import {
   importOperations,
   paymentInvoiceOperations,
 } from '@zonofi/seller-store';
-import PaymentsTransactionsScreen from './PaymentTransactionsList/PaymentsTransactionsScreen';
+import { PaymentsTransactionsScreen } from './PaymentTransactionsList';
 
 interface Props extends PropsFromRedux {}
 

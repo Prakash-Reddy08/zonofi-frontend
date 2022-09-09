@@ -14,7 +14,7 @@ import CustomersListMobile from './renderCustomerFlatList.native';
 import CustomerListGrid from './CustomerListGrid.web';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { AlertMessage } from '../AlertMessage';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import {
   isWeb,
@@ -314,21 +314,21 @@ const Container = (props) => {
           setShowUploadCustomerModal(false);
         }}
       >
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={styles.modalUploadHistory}>
-            <TabledUploadHistory
-              label={'Customer Upload Log'}
-              taskType={'DistributorMaster'}
-              onClose={setShowUploadCustomerModal}
-              handleUpload={handleCustomerUpload}
-              downloadBatchLogCsv={downloadBatchLogCsv}
-              workspaceId={workspaceId}
-              getUploadHistory={getUploadCustomerHistory}
-              buttonText={'Upload Customers'}
-              isUploaded={isUploaded}
-            />
-          </View>
-        </BlurView>
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.modalUploadHistory}>
+          <TabledUploadHistory
+            label={'Customer Upload Log'}
+            taskType={'DistributorMaster'}
+            onClose={setShowUploadCustomerModal}
+            handleUpload={handleCustomerUpload}
+            downloadBatchLogCsv={downloadBatchLogCsv}
+            workspaceId={workspaceId}
+            getUploadHistory={getUploadCustomerHistory}
+            buttonText={'Upload Customers'}
+            isUploaded={isUploaded}
+          />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };

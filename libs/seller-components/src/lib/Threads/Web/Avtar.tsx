@@ -1,9 +1,11 @@
-import React, { useEffect, useState } from 'react';
-import { Text, View, Image } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
 import { FastImage, hash, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
-import _isEmpty from 'lodash/isEmpty'; //todo
+import _isEmpty from 'lodash/isEmpty';
+//todo
 import { FontAwesome } from '@expo/vector-icons';
+
 const CustomAvatar = (props) => {
   const theme = useTheme();
   const { userName, style, source, title, titleStyle, contentType, channelID } =
@@ -15,16 +17,27 @@ const CustomAvatar = (props) => {
   }, [source]);
   const [uri, setUri] = useState('');
   const colors = [
+    //@ts-ignore
     theme.colors.listItemColor1,
+    //@ts-ignore
     theme.colors.listItemColor2,
+    //@ts-ignore
     theme.colors.listItemColor3,
+    //@ts-ignore
     theme.colors.listItemColor4,
+    //@ts-ignore
     theme.colors.listItemColor5,
+    //@ts-ignore
     theme.colors.listItemColor6,
+    //@ts-ignore
     theme.colors.listItemColor7,
+    //@ts-ignore
     theme.colors.listItemColor8,
+    //@ts-ignore
     theme.colors.listItemColor9,
+    //@ts-ignore
     theme.colors.listItemColor10,
+    //@ts-ignore
     theme.colors.listItemColor11,
   ];
   const downloadMedia = async () => {
@@ -67,6 +80,7 @@ const CustomAvatar = (props) => {
           style={[
             style,
             {
+              //@ts-ignore
               backgroundColor: title ? bgColor : theme.colors.listItemColor7,
             },
           ]}
@@ -74,9 +88,11 @@ const CustomAvatar = (props) => {
           <Text
             style={[
               theme.fonts.medium,
+              //@ts-ignore
               theme.fontSize.h3,
               titleStyle,
               {
+                //@ts-ignore
                 color: title ? theme.colors.white : bgColor,
                 alignItems: 'center',
                 justifyContent: 'center',

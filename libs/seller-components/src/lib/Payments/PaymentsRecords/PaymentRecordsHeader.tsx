@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import { RFPercentage } from 'react-native-responsive-fontsize';

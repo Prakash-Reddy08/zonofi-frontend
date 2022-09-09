@@ -4,6 +4,7 @@ import PaymentSummaryCard from './PaymentsTransactionsSummaryCard';
 import { STRINGS } from '../strings';
 import { PaymentSyles } from '../style';
 import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface PaymentsSummaryProps {

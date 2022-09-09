@@ -3,13 +3,13 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   Modal,
   ActivityIndicator,
 } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import OtpInput from 'react-otp-input';
 import {
   CodeField,
@@ -144,82 +144,82 @@ const AadharCardDetails = ({
   const renderModal = () => {
     return (
       <Modal animationType="fade" transparent visible={showModal}>
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
-            {isWebPlatform && (
-              <TouchableOpacity
-                style={styles.clearIcon}
-                onPress={() => setShowModal(false)}
-              >
-                <img src={closeIcon} />
-              </TouchableOpacity>
-            )}
-            <View
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
+          {isWebPlatform && (
+            <TouchableOpacity
+              style={styles.clearIcon}
+              onPress={() => setShowModal(false)}
+            >
+              <img src={closeIcon} />
+            </TouchableOpacity>
+          )}
+          <View
+            style={
+              isWebPlatform ? styles.modalContent : styles.modalContentMobile
+            }
+          >
+            <Text style={styles.otpTitle}>{Strings.AADHAR_OTP_HEADER}</Text>
+            <View style={styles.otpContainer}>
+              <Text style={styles.otpContainerText}>
+                {Strings.AADHAR_OTP_TEXT}
+              </Text>
+              {isWebPlatform ? (
+                <OtpInput
+                  value={value}
+                  onChange={handleOTP}
+                  shouldAutoFocus={true}
+                  numInputs={4}
+                  isInputNum={true}
+                  inputStyle={otpInput}
+                  focusStyle={{ border: '1px solid #FFFFFF' }}
+                />
+              ) : (
+                <CodeField
+                  ref={ref}
+                  {...props}
+                  value={value}
+                  onChangeText={setValue}
+                  cellCount={CELL_COUNT}
+                  rootStyle={styles.codeFiledRoot}
+                  keyboardType="number-pad"
+                  textContentType="oneTimeCode"
+                  autoFocus={true}
+                  renderCell={({ index, symbol, isFocused }) => (
+                    <Text
+                      key={index}
+                      style={[styles.cell, isFocused && styles.focusCell]}
+                      onLayout={getCellOnLayoutHandler(index)}
+                    >
+                      {symbol || (isFocused ? <Cursor /> : null)}
+                    </Text>
+                  )}
+                />
+              )}
+            </View>
+            {renderResendCode()}
+            <LinearGradient
+              colors={['#50c9ff', '#007ab2']}
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
               style={
-                isWebPlatform ? styles.modalContent : styles.modalContentMobile
+                isWebPlatform ? styles.otpButtonWeb : styles.otpButtonMobile
               }
             >
-              <Text style={styles.otpTitle}>{Strings.AADHAR_OTP_HEADER}</Text>
-              <View style={styles.otpContainer}>
-                <Text style={styles.otpContainerText}>
-                  {Strings.AADHAR_OTP_TEXT}
-                </Text>
-                {isWebPlatform ? (
-                  <OtpInput
-                    value={value}
-                    onChange={handleOTP}
-                    shouldAutoFocus={true}
-                    numInputs={4}
-                    isInputNum={true}
-                    inputStyle={otpInput}
-                    focusStyle={{ border: '1px solid #FFFFFF' }}
-                  />
-                ) : (
-                  <CodeField
-                    ref={ref}
-                    {...props}
-                    value={value}
-                    onChangeText={setValue}
-                    cellCount={CELL_COUNT}
-                    rootStyle={styles.codeFiledRoot}
-                    keyboardType="number-pad"
-                    textContentType="oneTimeCode"
-                    autoFocus={true}
-                    renderCell={({ index, symbol, isFocused }) => (
-                      <Text
-                        key={index}
-                        style={[styles.cell, isFocused && styles.focusCell]}
-                        onLayout={getCellOnLayoutHandler(index)}
-                      >
-                        {symbol || (isFocused ? <Cursor /> : null)}
-                      </Text>
-                    )}
-                  />
-                )}
-              </View>
-              {renderResendCode()}
-              <LinearGradient
-                colors={['#50c9ff', '#007ab2']}
-                start={{ y: 0.0, x: 0.0 }}
-                end={{ y: 0.0, x: 1.0 }}
-                style={
-                  isWebPlatform ? styles.otpButtonWeb : styles.otpButtonMobile
-                }
+              <TouchableOpacity
+                onPress={() => {
+                  setCurrentStep(2);
+                }}
+                style={styles.startButtonContainer}
               >
-                <TouchableOpacity
-                  onPress={() => {
-                    setCurrentStep(2);
-                  }}
-                  style={styles.startButtonContainer}
-                >
-                  <Text style={styles.buttonText}>
-                    {Strings.CONFIRM_AADHAR_OTP}
-                  </Text>
-                </TouchableOpacity>
-              </LinearGradient>
-            </View>
+                <Text style={styles.buttonText}>
+                  {Strings.CONFIRM_AADHAR_OTP}
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
           </View>
-        </BlurView>
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -235,6 +235,7 @@ const AadharCardDetails = ({
       <View style={styles.aadharDetailContainer}>
         <Text style={styles.detailsTitle}>{Strings.AADHARCARD_NUMBER}</Text>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={styles.viewInput}
           placeholderTextstyle={[
             theme.fonts.regular,

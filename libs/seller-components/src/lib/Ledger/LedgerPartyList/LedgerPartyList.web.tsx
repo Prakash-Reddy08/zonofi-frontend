@@ -1,12 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import {
-  FlatList,
-  ScrollView,
-  Text,
-  View,
-  Animated,
-  TouchableOpacity,
-} from 'react-native';
+import { FlatList, Text, View, Animated, TouchableOpacity } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';

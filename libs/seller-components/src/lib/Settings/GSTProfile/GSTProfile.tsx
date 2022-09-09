@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View, Linking, TouchableOpacity, Image } from 'react-native';
+import { Text, View, Linking, TouchableOpacity } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';

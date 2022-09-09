@@ -15,7 +15,6 @@ import {
   ledgerInformation,
   dispatch,
   useAppSelector,
-  userOperations,
 } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
@@ -26,7 +25,7 @@ import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconAct
 import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconActive.svg';
 import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import { PopUp } from '../popUp';
-import FileDownload from '../../../Icons/FileDownload';
+import { FileDownload } from '../../../Icons';
 import { ActivityIndicator } from 'react-native-paper';
 
 const LedgerHeader = (props) => {

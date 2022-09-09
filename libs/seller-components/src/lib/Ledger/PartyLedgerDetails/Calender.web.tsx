@@ -1,9 +1,8 @@
 import React, { useState, useEffect } from 'react';
-// import { Calendar } from 'antd-mobile';
 import moment from 'moment';
 import { Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import { Calendar } from "react-modern-calendar-datepicker";
 import { useTheme, Button } from 'react-native-paper';
 //todo
 import { FontAwesome, MaterialIcons } from '@expo/vector-icons';

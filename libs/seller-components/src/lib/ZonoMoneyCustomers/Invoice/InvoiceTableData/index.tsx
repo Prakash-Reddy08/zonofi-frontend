@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../../Invoices/strings';
 import { getInvoicePaymentStatusAsset } from '../../../Invoices/helpers';

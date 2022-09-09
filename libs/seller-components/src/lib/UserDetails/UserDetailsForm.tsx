@@ -2,8 +2,8 @@ import React from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-
 import {
   isWeb,
   isValidEmail,
@@ -19,6 +19,7 @@ const isWebPlatform = isWeb();
 
 const UserDetailsForm = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fontSize, fonts } = theme;
   const {
     name,

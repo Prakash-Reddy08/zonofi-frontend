@@ -18,7 +18,7 @@ import {
   MaterialIcons,
   AntDesign,
 } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
@@ -301,10 +301,10 @@ const ImageModal = (props) => {
   return (
     <View>
       {isWeb() ? (
-        <BlurView intensity={40} tint="light">
-          {renderInnerView()}
-        </BlurView>
+        // <BlurView intensity={40} tint="light">
+        { renderInnerView(); }
       ) : (
+        // </BlurView>
         <View>{renderInnerView()}</View>
       )}
     </View>

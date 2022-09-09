@@ -1,19 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View, ActivityIndicator } from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Icon from 'react-native-vector-icons/Feather';
 import LinearGradient from 'react-native-linear-gradient';
 //todo
-import {
-  MaterialCommunityIcons,
-  MaterialIcons,
-  Entypo,
-  AntDesign,
-  FontAwesome5,
-  Ionicons,
-  Feather,
-} from '@expo/vector-icons';
+import { Feather } from '@expo/vector-icons';
 import {
   userOperations,
   workspacesOperations,
@@ -25,6 +17,7 @@ const SuccessScreen = (props) => {
   const { writeSessionData, workspace } = props;
   const [spaceName, setSpaceName] = useState('');
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   const onSubmit = async () => {
@@ -63,6 +56,7 @@ const SuccessScreen = (props) => {
             style={[
               styles.circleView,
               {
+                //@ts-ignore
                 backgroundColor: colors.buttonColor,
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -73,6 +67,7 @@ const SuccessScreen = (props) => {
               name="check"
               size={60}
               style={{
+                //@ts-ignore
                 color: colors.white,
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -83,7 +78,9 @@ const SuccessScreen = (props) => {
           <Text
             style={[
               fontSize.h4,
+              //@ts-ignore
               fonts.bold,
+              //@ts-ignore
               { color: colors.blue, lineHeight: 30 },
             ]}
           >
@@ -104,6 +101,7 @@ const SuccessScreen = (props) => {
           You have joined the
           <Text
             style={[
+              //@ts-ignore
               fonts.semiBold,
               {
                 color: 'white',
@@ -137,8 +135,10 @@ const SuccessScreen = (props) => {
           >
             <Text
               style={[
+                //@ts-ignore
                 fonts.semiBold,
                 fontSize.p2,
+                //@ts-ignore
                 { color: colors.white, letterSpacing: 0 },
               ]}
             >

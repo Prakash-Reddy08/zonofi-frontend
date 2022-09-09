@@ -10,7 +10,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, titleTruncate, AnalyticsService } from '@zonofi/seller-helpers';
 import ChannelItem from './ChannelItem';
 import { groupOperations } from '@zonofi/seller-store';
-import ForwardChannelItem from '../Forward/ForwardChannelItem';
+import { ForwardChannelItem } from '../Forward';
+
 const CustomerChannels = (props) => {
   const theme: any = useTheme();
   const { fonts, fontSize, colors } = theme;

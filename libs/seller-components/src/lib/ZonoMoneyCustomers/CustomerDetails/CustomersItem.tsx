@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import CustomAvatar from '../../CustomAvatar';
@@ -52,6 +53,7 @@ const CustomersItem = (props) => {
       </View>
       {customerObj && (
         <View
+          //@ts-ignore
           numberOfLines={1}
           ellipsizeMode="tail"
           style={styles.mainContainerView}

@@ -1,10 +1,10 @@
 import React from 'react';
-import { View, StatusBar, Pressable } from 'react-native';
+import { View, StatusBar } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
-import { MaterialIcons, Foundation } from '@expo/vector-icons';
+import { Foundation } from '@expo/vector-icons';
 
 export default (props) => {
   const { headerTitle = 'Ledger' } = props;

@@ -1,6 +1,7 @@
 import TouchableOpacityWithLink from '../TouchableOpacityWithLink';
-import React, { Component } from 'react';
+import React from 'react';
 import { Text, View, Platform } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { channelsOperations } from '@zonofi/seller-store';

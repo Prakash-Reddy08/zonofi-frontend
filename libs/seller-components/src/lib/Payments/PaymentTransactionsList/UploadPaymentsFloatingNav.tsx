@@ -9,7 +9,6 @@ import {
 } from '@zonofi/seller-helpers';
 import UploadInvoiceHistory from '../../../Assets/uploadInvoiceHistory.svg';
 import UploadInvoice from '../../../Assets/uploadInvoice.svg';
-import HelpInformation from '../../../Assets/helpInformation.svg';
 
 const UploadPaymentsFloatingNav = (props) => {
   const { navigateToImports, handlePaymentUpload, handleRecordPayment } = props;
