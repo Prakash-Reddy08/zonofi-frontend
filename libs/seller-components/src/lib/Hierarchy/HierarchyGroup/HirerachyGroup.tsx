@@ -1,17 +1,23 @@
-import React, {useEffect, useState} from 'react';
-import {ScrollView, Text, View} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 import Header from '../header';
-import {connect} from 'react-redux';
-import {useIsFocused, useLinkTo, useNavigation} from '@react-navigation/native';
-import {hierarchyOperations} from '../../../State/Ducks/Hierarchy';
-import {userOperations} from '../../../State/Ducks/User';
-import {workspacesOperations} from '../../../State/Ducks/Workspaces';
+import { connect } from 'react-redux';
+import {
+  useIsFocused,
+  useLinkTo,
+  useNavigation,
+} from '@react-navigation/native';
 import GroupSegmentation from './GroupSegmentation';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import _ from 'lodash';
-import { dispatch } from '../../../App';
+import {
+  hierarchyOperations,
+  userOperations,
+  workspacesOperations,
+  dispatch,
+} from '@zonofi/seller-store';
 
-const HirerachyGroup = props => {
+const HirerachyGroup = (props) => {
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
   const {
@@ -27,7 +33,7 @@ const HirerachyGroup = props => {
   const [parentArray, setParentArray] = useState([]);
   const navigation = useNavigation();
   const getParentGroupID = (arr, prevParentId) => {
-    let parentGroup = arr.filter(g => g.parentDimensionId === prevParentId);
+    let parentGroup = arr.filter((g) => g.parentDimensionId === prevParentId);
     return parentGroup[0];
   };
 
@@ -72,7 +78,7 @@ const HirerachyGroup = props => {
     setParentArray(tempArray);
   };
 
-  const onExpand = item => {
+  const onExpand = (item) => {
     let groupsMap = new Map(groupsData);
     let modifiedObj = {};
     let modifiedArray = [];
@@ -108,7 +114,7 @@ const HirerachyGroup = props => {
         return modifiedArray.push(modifiedObj);
       }
     });
-    modifiedArray.map(i => {
+    modifiedArray.map((i) => {
       return groupsMap.set(`${i.id}`, i);
     });
     let modifiedParentObj = {
@@ -119,14 +125,14 @@ const HirerachyGroup = props => {
     setGroupsData(groupsMap);
   };
 
-  const buildTreeData = arr => {
+  const buildTreeData = (arr) => {
     let level;
     let nodeData;
     // converting groups to map entities
     let groupsMap = new Map(groupsData);
     arr.map((obj: any) => {
       if (obj.groups) {
-        obj.groups.map(group => {
+        obj.groups.map((group) => {
           return groupsMap.set(`${group.id}`, group);
         });
       }
@@ -157,7 +163,7 @@ const HirerachyGroup = props => {
     arr.map((obj: any) => {
       if (obj.groups) {
         let groupArr = [];
-        obj.groups.map(group => {
+        obj.groups.map((group) => {
           groupArr.push(group.id);
         });
         return tempGroupsMap.set(`${obj.parentDimensionId}`, groupArr);
@@ -190,13 +196,13 @@ const HirerachyGroup = props => {
 
     // converting array into tree node data
 
-    tempArray.forEach(item => {
+    tempArray.forEach((item) => {
       if (item?.level === 1) {
         nodeData = item;
         level = nodeData?.level;
         return;
       }
-      let index = tempArray.findIndex(g => g?.level === level);
+      let index = tempArray.findIndex((g) => g?.level === level);
       let childGroup = tempArray[index];
       level = childGroup?.level + 1;
       childGroup.dimension = [...(childGroup?.dimension || []), item][0];
@@ -216,7 +222,7 @@ const HirerachyGroup = props => {
   const onAddGroups = (item, id) => {
     const groupsName = getGroupsName(item.name, id);
     linkTo(
-      `/admin/hierarchy/creategroups?id=${item?.id}&name=${groupsName}&parentGroupId=${id}`,
+      `/admin/hierarchy/creategroups?id=${item?.id}&name=${groupsName}&parentGroupId=${id}`
     );
   };
 
@@ -224,10 +230,10 @@ const HirerachyGroup = props => {
     if (isWeb()) {
       navigation.reset({
         //@ts-ignore
-        routes: [{name: 'hierarchy'}],
+        routes: [{ name: 'hierarchy' }],
       });
       //@ts-ignore
-      navigation.navigate('hierarchy', {screen: 'list'});
+      navigation.navigate('hierarchy', { screen: 'list' });
     } else {
       navigation.goBack();
     }
@@ -256,7 +262,7 @@ const HirerachyGroup = props => {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <Header
         title={hierarchyItem?.name ?? 'Unknown'}
         goBack={() => goBack()}
@@ -271,7 +277,8 @@ const HirerachyGroup = props => {
               borderWidth: 1,
               margin: 15,
               borderRadius: 6,
-            }}>
+            }}
+          >
             <GroupSegmentation
               nodeData={treeNodeData}
               onAddGroups={onAddGroups}
@@ -290,6 +297,7 @@ const HirerachyGroup = props => {
 const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.id ?? '';
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let hierarchyItem = hierarchyOperations.getHierarchyItemById(id);
   return {

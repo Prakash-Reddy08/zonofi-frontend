@@ -6,18 +6,16 @@ import {
   TextInput,
   TouchableOpacity,
   ScrollView,
-  Keyboard,
 } from 'react-native';
-import {useTheme} from 'react-native-paper';
-import {EvilIcons} from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+import { EvilIcons, Ionicons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Ionicons} from '@expo/vector-icons';
 import Header from './header';
-import {AnalyticsService} from '../../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const SearchView = (props) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const {
     searchText,
     onChangeText,
@@ -35,7 +33,7 @@ const SearchView = (props) => {
   } = props;
 
   return (
-    <View style={{backgroundColor: '#020203'}}>
+    <View style={{ backgroundColor: '#020203' }}>
       {!selectedFilter.size && <StatusBar backgroundColor="#020203" />}
       {selectedFilter.size ? (
         <Header
@@ -54,7 +52,8 @@ const SearchView = (props) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-around',
-          }}>
+          }}
+        >
           <View style={styles.inputView}>
             <TextInput
               value={searchText}
@@ -67,7 +66,7 @@ const SearchView = (props) => {
               style={[
                 fontSize.p1,
                 fonts.regular,
-                {color: colors.white, width: '92%', paddingVertical: 0},
+                { color: colors.white, width: '92%', paddingVertical: 0 },
               ]}
             />
             <TouchableOpacity onPress={onSearchCheque}>
@@ -79,8 +78,9 @@ const SearchView = (props) => {
               style={[
                 fonts.semiBold,
                 fontSize.p0,
-                {color: '#a1a3b4', letterSpacing: 1.2},
-              ]}>
+                { color: '#a1a3b4', letterSpacing: 1.2 },
+              ]}
+            >
               CANCEL
             </Text>
           </TouchableOpacity>
@@ -93,7 +93,8 @@ const SearchView = (props) => {
         contentContainerStyle={{
           alignItems: 'center',
           justifyContent: 'center',
-        }}>
+        }}
+      >
         {filterData?.map((item, index) => {
           let isSelected = selectedFilter.get(item.type);
           return (
@@ -106,8 +107,9 @@ const SearchView = (props) => {
                   category: 'Chequebook',
                   action: 'cheque_filter_selected',
                 });
-              }}>
-              <Text style={[fonts.regular, fontSize.p0, {color: '#a1a3b4'}]}>
+              }}
+            >
+              <Text style={[fonts.regular, fontSize.p0, { color: '#a1a3b4' }]}>
                 {item.name}
               </Text>
 
@@ -118,7 +120,8 @@ const SearchView = (props) => {
                     backgroundColor: isSelected ? '#00c17f' : '#0f0f12',
                     borderColor: isSelected ? '#00c17f' : '#21222b',
                   },
-                ]}>
+                ]}
+              >
                 {isSelected && (
                   <Ionicons
                     name="checkmark"

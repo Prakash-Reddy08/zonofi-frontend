@@ -4,7 +4,7 @@ import { Text, Pressable, View, StatusBar, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 
 export default (props) => {
   const {
@@ -31,7 +31,8 @@ export default (props) => {
     <View>
       <StatusBar backgroundColor="#020203" />
       <Appbar.Header
-        style={{ backgroundColor: isWeb() ? '#21222b' : '#020203' }}>
+        style={{ backgroundColor: isWeb() ? '#21222b' : '#020203' }}
+      >
         <Pressable onPress={goBack}>
           <Icon
             name="chevron-back"
@@ -74,13 +75,15 @@ export default (props) => {
                 onPress={() => {
                   setHeading(text);
                   setEdit(false);
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     theme.fonts.regular,
                     theme.fontSize.p3,
                     { color: theme.colors.white },
-                  ]}>
+                  ]}
+                >
                   SAVE
                 </Text>
               </Pressable>
@@ -89,13 +92,15 @@ export default (props) => {
                 onPress={() => {
                   setText(heading);
                   setEdit(false);
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     theme.fonts.regular,
                     theme.fontSize.p3,
                     { color: theme.colors.white },
-                  ]}>
+                  ]}
+                >
                   CANCEL
                 </Text>
               </Pressable>
@@ -103,7 +108,8 @@ export default (props) => {
           ) : (
             <Pressable
               style={{ marginHorizontal: '2%' }}
-              onPress={() => setEdit(true)}>
+              onPress={() => setEdit(true)}
+            >
               <SimpleLineIcons
                 name="pencil"
                 color={theme.colors.white}

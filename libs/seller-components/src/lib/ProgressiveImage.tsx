@@ -1,24 +1,19 @@
-import React, {useEffect, useState} from 'react';
-import {View, ActivityIndicator, Text, Pressable, Image} from 'react-native';
-import {mediaService} from '../../Media/MediaService';
+import React, { useEffect, useState } from 'react';
+import { View, ActivityIndicator, Text, Pressable, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {MaterialIcons, AntDesign} from '@expo/vector-icons';
-import {dispatch} from '../../App';
-import FastImage from '../../Media/FastImage';
-// import PinchableFastImage from '../../Media/PinchableFastImage';
+import { MaterialIcons, AntDesign } from '@expo/vector-icons';
+import { dispatch, mediaOperations } from '@zonofi/seller-store';
+import { isWeb, mediaService, FastImage } from '@zonofi/seller-helpers';
+import { useTheme } from 'react-native-paper';
 
-// import {messagesOperations} from '../../State/Ducks/Messages';
-import {isWeb} from '../Utils/config';
-import {mediaOperations} from '../../State/Ducks/Media';
-import {useTheme} from 'react-native-paper';
-import {processMessagesToPubnub} from '../../Pubnub/PubnubService';
-
-const ProgressiveImage = props => {
-  const {containerStyle, imageStyle, mediaID} = props;
+const ProgressiveImage = (props) => {
+  const { containerStyle, imageStyle, mediaID } = props;
+  //@ts-ignore
   const mediaItem = mediaOperations.getMediaItemById(mediaID);
   console.log('ProgressiveImage', mediaItem);
   const theme = useTheme();
-  const {fonts, fontSize, colors} = theme;
+  //@ts-ignore
+  const { fonts, fontSize, colors } = theme;
   const [uri, setUri] = useState('');
   const [headers, setHeaders] = useState({});
 
@@ -54,7 +49,7 @@ const ProgressiveImage = props => {
     downloadMedia();
   }, [mediaItem?.localPath, mediaID]);
 
-  const onSuccess = data => {
+  const onSuccess = (data) => {
     console.log('data in PImage', data);
     if (data.uri) {
       setUri(data.uri);
@@ -68,34 +63,37 @@ const ProgressiveImage = props => {
         storageStatus: 'D',
         contentUrl: mediaItem?.contentUrl,
         localPath: data.uri ? data.uri : uri,
+        //@ts-ignore
         tempHeaders: data.headers,
-      }),
+      })
     );
   };
 
-  const onSuccessWeb = url => {
+  const onSuccessWeb = (url) => {
     if (url) {
       setUri(url);
     }
     console.log('on success', url, mediaItem);
     dispatch(
+      //@ts-ignore
       mediaOperations.updateMediaItem({
         mediaID: mediaItem?.mediaID,
         isLoading: false,
         storageStatus: 'D',
         contentUrl: mediaItem?.contentUrl,
         localPath: url ? url : '',
-      }),
+      })
     );
   };
 
   const onError = () => {
     dispatch(
+      //@ts-ignore
       mediaOperations.updateMediaItem({
         mediaID: mediaItem?.mediaID,
         isLoading: false,
         storageStatus: 'DF',
-      }),
+      })
     );
   };
 
@@ -112,8 +110,9 @@ const ProgressiveImage = props => {
             uri: uri,
             headers: headers,
           }}
+          //@ts-ignore
           tempHeaders={mediaItem?.tempHeaders}
-          onError={e => console.log('error in loading image', e)}
+          onError={(e) => console.log('error in loading image', e)}
         />
         {mediaItem?.storageStatus === 'P' && (
           <View
@@ -127,7 +126,8 @@ const ProgressiveImage = props => {
                 borderWidth: 1,
                 borderColor: '#9295a5',
               },
-            ]}>
+            ]}
+          >
             <ActivityIndicator size={50} color="#00ac47" />
           </View>
         )}
@@ -141,16 +141,21 @@ const ProgressiveImage = props => {
                 backgroundColor: 'transparent',
                 position: 'absolute',
               },
-            ]}>
+            ]}
+          >
             <Pressable
               onPress={uploadFailedMedia}
               style={{
                 alignItems: 'center',
                 justifyContent: 'center',
                 // backgroundColor: '#21222b',
-              }}>
+              }}
+            >
               <AntDesign name="upload" size={25} color="#9295a5" />
-              <Text style={[fonts.regular, fontSize.p2, {color: colors.white}]}>
+              <Text
+                //@ts-ignore
+                style={[fonts.regular, fontSize.p2, { color: colors.white }]}
+              >
                 Upload failed
               </Text>
             </Pressable>
@@ -166,12 +171,17 @@ const ProgressiveImage = props => {
                 backgroundColor: '#21222b',
                 position: 'absolute',
               },
-            ]}>
+            ]}
+          >
             <Pressable
               onPress={downloadMedia}
-              style={{alignItems: 'center', justifyContent: 'center'}}>
+              style={{ alignItems: 'center', justifyContent: 'center' }}
+            >
               <AntDesign name="download" size={25} color="#9295a5" />
-              <Text style={[fonts.regular, fontSize.p2, {color: colors.white}]}>
+              <Text
+                //@ts-ignore
+                style={[fonts.regular, fontSize.p2, { color: colors.white }]}
+              >
                 Download Failed
               </Text>
             </Pressable>
@@ -187,10 +197,14 @@ const ProgressiveImage = props => {
                 backgroundColor: '#21222b',
                 position: 'absolute',
               },
-            ]}>
-            <View style={{alignItems: 'center', justifyContent: 'center'}}>
+            ]}
+          >
+            <View style={{ alignItems: 'center', justifyContent: 'center' }}>
               <MaterialIcons name="report" size={24} color="#9295a5" />
-              <Text style={[fonts.regular, fontSize.p2, {color: colors.white}]}>
+              <Text
+                //@ts-ignore
+                style={[fonts.regular, fontSize.p2, { color: colors.white }]}
+              >
                 No image found
               </Text>
             </View>

@@ -1,4 +1,4 @@
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -30,7 +30,7 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
   nodeName,
 }) => {
   const [value, setValue] = useState(
-    groupsData.get(levels[levels.length - 1]).name,
+    groupsData.get(levels[levels.length - 1]).name
   );
 
   const path = `${nodeName}>${levels
@@ -39,7 +39,7 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
 
   return (
     <Modal transparent visible={openDialog}>
-      <BlurView intensity={60} style={styles.absolute} />
+      {/* <BlurView intensity={60} style={styles.absolute} /> */}
       <View style={styles.blur}>
         <View style={styles.container}>
           <Text style={styles.heading}>EDIT NAME</Text>
@@ -63,24 +63,28 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
               height: '25%',
               width: '100%',
               justifyContent: 'space-between',
-            }}>
+            }}
+          >
             <Pressable
               style={styles.buttonContainer}
               onPress={() => {
                 editName(value, levels[levels.length - 1]);
                 closeDialog();
-              }}>
+              }}
+            >
               <LinearGradient
                 colors={['#50c9ff', '#007ab2']}
                 start={{ y: 0.0, x: 0.0 }}
                 end={{ y: 0.0, x: 1.0 }}
-                style={styles.buttonGradient}>
+                style={styles.buttonGradient}
+              >
                 <Text style={styles.buttonText}>Update Name</Text>
               </LinearGradient>
             </Pressable>
             <Pressable
               style={styles.buttonContainer}
-              onPress={() => closeDialog()}>
+              onPress={() => closeDialog()}
+            >
               <Text style={styles.buttonText}>Cancel</Text>
             </Pressable>
           </View>

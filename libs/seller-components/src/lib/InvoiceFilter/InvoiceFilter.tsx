@@ -11,26 +11,23 @@ import {
 import Popup from 'reactjs-popup';
 import { Accordion } from './Accordion';
 import { colors } from './colors';
-import FilterIcon from './FilterIcon';
+import { FilterIcon } from '../Icons';
 import { GradiantButton } from './GradiantButton';
 import { SearchBar } from './SearchBar';
-import { dispatch } from '../../../App';
-import { getCustomerState } from '@zonofi/seller-store';
-// import { getCustomerState } from '../../../State/Ducks/Customers/customersSlice';
 import {
+  Customer,
+  getCustomerList,
+  getCustomerSearchList,
+  useAppSelector,
+  routesList,
   getRoutes,
   RoutesState,
   RouteState,
-} from 'State/Ducks/Routes/RoutesSlice';
-import { routesList } from 'State/Ducks/Routes/Operations';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import {
-  getCustomerList,
-  getCustomerSearchList,
-} from 'State/Ducks/Customers/Operations';
+  dispatch,
+  getCustomerState,
+} from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
-import { Customer } from 'State/Ducks/Customers/customerModel';
 import { CheckListItem } from './CheckListItem';
 import { Picker } from '@react-native-picker/picker';
 

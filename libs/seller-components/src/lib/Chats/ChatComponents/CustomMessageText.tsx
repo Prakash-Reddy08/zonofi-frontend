@@ -1,5 +1,5 @@
 import React from 'react';
-import {Linking, View, Platform, Dimensions} from 'react-native';
+import { Linking, View, Platform, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ParsedText from 'react-native-parsed-text';
 import Communications from 'react-native-communications';
@@ -18,6 +18,7 @@ const MessageText = (props) => {
 
   const onUrlPress = (url) => {
     if (WWW_URL_PATTERN.test(url)) {
+      //@ts-ignore
       this.onUrlPress(`http://${url}`);
     } else {
       Linking.canOpenURL(url).then((supported) => {
@@ -66,11 +67,12 @@ const MessageText = (props) => {
         style={[styles.text, props.textStyle, props.customTextStyle]}
         parse={[
           // ...this.props.parsePatterns(linkStyle),
-          {type: 'url', style: linkStyle, onPress: onUrlPress},
-          {type: 'phone', style: linkStyle, onPress: onPhonePress},
-          {type: 'email', style: linkStyle, onPress: onEmailPress},
+          { type: 'url', style: linkStyle, onPress: onUrlPress },
+          { type: 'phone', style: linkStyle, onPress: onPhonePress },
+          { type: 'email', style: linkStyle, onPress: onEmailPress },
         ]}
-        childrenProps={{...props.textProps}}>
+        childrenProps={{ ...props.textProps }}
+      >
         {props.currentMessage.text}
       </ParsedText>
     </View>

@@ -5,7 +5,7 @@ import { useTheme, Button } from 'react-native-paper';
 import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { CustomersListHeaderWeb } from './CustomerLIstHeader.web';
+import { CustomersListHeaderWeb } from './CustomerListHeader.web';
 import { isWeb } from '../../Common/Utils/config';
 import { useLinkTo } from '@react-navigation/native';
 import { hierarchyOperations, userOperations } from '@zonofi/seller-store';

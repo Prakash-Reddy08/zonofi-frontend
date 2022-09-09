@@ -5,21 +5,19 @@ import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { BlurView } from 'expo-blur';
-
+// import { BlurView } from 'expo-blur';
 import {
   workspacesOperations,
   invitesOperations,
   userOperations,
   sessionOperations,
   dispatch,
+  Api,
 } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import Logo from '../../Assets/ZonoLogoSimple.png';
 import ImageAsset from '../../Assets/TeamCycling.png';
 import SuccessInviteScreen from '../SuccessInviteScreen/SuccessInviteScreen';
-import { AnalyticsService } from '../../Analytics';
-import { Api } from '../../State/Middlewares';
 
 const isWebPlatform = isWeb();
 
@@ -28,6 +26,7 @@ const AcceptTeamInvite = (props) => {
 
   const theme = useTheme();
   const linkTo = useLinkTo();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const { updateUser, teamInviteData, user } = props;
 
@@ -45,14 +44,15 @@ const AcceptTeamInvite = (props) => {
       <Modal
         visible={showSuccessModal}
         onDismiss={onClick}
+        //@ts-ignore
         animationType="fade"
         transparent={true}
       >
-        <BlurView intensity={60} style={styles.ModalBackground}>
-          <View style={styles.Modal}>
-            <SuccessInviteScreen />
-          </View>
-        </BlurView>
+        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.Modal}>
+          <SuccessInviteScreen />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -101,8 +101,10 @@ const AcceptTeamInvite = (props) => {
       >
         <Text
           style={[
+            //@ts-ignore
             fonts.semiBold,
             fontSize.p2,
+            //@ts-ignore
             { color: colors.white, letterSpacing: 0 },
           ]}
         >
@@ -113,7 +115,11 @@ const AcceptTeamInvite = (props) => {
   );
 
   const renderImage = () => (
-    <Image style={styles.imageAsset} source={ImageAsset} />
+    <Image
+      style={styles.imageAsset}
+      //@ts-ignore
+      source={ImageAsset}
+    />
   );
 
   const renderContent = () => (
@@ -121,7 +127,15 @@ const AcceptTeamInvite = (props) => {
       <Text style={[styles.textLine1, fonts.regular]}>
         You have been invited to the firm
       </Text>
-      <Text style={[styles.textLine2, fonts.semiBold]}>{workspaceName}</Text>
+      <Text
+        style={[
+          styles.textLine2,
+          //@ts-ignore
+          fonts.semiBold,
+        ]}
+      >
+        {workspaceName}
+      </Text>
       <Text style={[styles.textLine3, fonts.regular]}>by {inviteeName}</Text>
       <Text style={[styles.textLine4, fonts.regular]}>
         Zono works best when you are a part of a team.

@@ -5,15 +5,11 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { connect } from 'react-redux';
-
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { isWeb } from '../../Common/Utils/config';
+import { invitesOperations } from '@zonofi/seller-store';
 import Logo from '../../Assets/ZonoLogoSimple.png';
-import { isValidGST } from '../../Common/Utils';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
+import { FloatingTextInput } from '../FloatingTextInput';
 import Header from './header';
-import { AnalyticsService } from '../../Analytics';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;
 const isWebPlatform = isWeb();
@@ -23,7 +19,7 @@ const Container = (props) => {
   const navigation = useNavigation();
   const linkTo = useLinkTo();
   const [name, setName] = useState('');
-
+  //@ts-ignore
   const { colors, fontSize, fonts } = theme;
 
   const handleNameChange = (text) => {
@@ -48,7 +44,8 @@ const Container = (props) => {
           theme.fonts.regular,
           theme.fontSize.p2,
           { color: theme.colors.white },
-        ]}>
+        ]}
+      >
         Enter GST number of your firm
       </Text>
       {/* <Text
@@ -88,13 +85,16 @@ const Container = (props) => {
         style={{
           flex: 1,
           overflow: 'hidden',
-        }}>
+        }}
+      >
         <View
-          style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}>
+          style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}
+        >
           {renderLogo()}
           {renderTitle()}
           {renderSubTitle()}
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
             placeholderTextstyle={theme.fonts.regular}
             titleActiveColor="#9295a5"
@@ -112,18 +112,21 @@ const Container = (props) => {
             colors={['#50c9ff', '#007ab2']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}>
+            style={styles.linearGradient}
+          >
             <Button
               uppercase={false}
               style={[styles.loginButton]}
               disabled={false}
-              onPress={onSubmit}>
+              onPress={onSubmit}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Save & Continue
               </Text>
             </Button>

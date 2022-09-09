@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import closeIcon from '../../../Assets/closeIcon.svg';
 import copyLink from '../../../Assets/copyLink.svg';
-import { envConfig } from '../../../Config/envConfig';
+import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
 const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
@@ -54,7 +54,7 @@ const ShareModal = ({
   useEffect(() => {
     activeTab === STRINGS.WHATSAPP &&
       setWhatsappLink(
-        `https://api.whatsapp.com/send?text= ${subjectText}${bodyText}`,
+        `https://api.whatsapp.com/send?text= ${subjectText}${bodyText}`
       );
   }, [subjectText, bodyText]);
 
@@ -82,11 +82,13 @@ const ShareModal = ({
     return (
       <TouchableOpacity
         onPress={() => handleTabChange(tab, type)}
-        style={tab === activeTab ? styles.activeTabStyle : styles.tabStyle}>
+        style={tab === activeTab ? styles.activeTabStyle : styles.tabStyle}
+      >
         <Text
           style={
             tab === activeTab ? styles.activeTabTextStyle : styles.tabTextStyle
-          }>
+          }
+        >
           {lable}
         </Text>
         {!(tab === STRINGS.OTHER) && (
@@ -104,14 +106,16 @@ const ShareModal = ({
         colors={['#50C9FF', '#007AB2']}
         start={{ x: 0, y: 1 }}
         end={{ x: 1, y: 0 }}
-        style={styles.modalButton}>
+        style={styles.modalButton}
+      >
         <TouchableOpacity
           onPress={() => {
             activeTab === STRINGS.WHATSAPP
               ? handleWhatsappShare()
               : handleShareClick(editedSubject, editedBody);
           }}
-          style={styles.button}>
+          style={styles.button}
+        >
           <Text style={styles.shareButtonText}>Share</Text>
         </TouchableOpacity>
       </LinearGradient>
@@ -136,7 +140,8 @@ const ShareModal = ({
       visible={showShareModal}
       onRequestClose={() => {
         setShowShareModal(false);
-      }}>
+      }}
+    >
       <BlurView intensity={100} style={styles.modalBackground}>
         <View style={styles.modalShareLink}>
           <View style={styles.modalTitle}>
@@ -148,7 +153,8 @@ const ShareModal = ({
               onPress={() => {
                 setCommunicationType('EMAIL');
                 setShowShareModal(false);
-              }}>
+              }}
+            >
               <img src={closeIcon} />
             </Pressable>
           </View>
@@ -159,7 +165,7 @@ const ShareModal = ({
           <View style={styles.textAreaContainer}>
             <View style={styles.tabsContainer}>
               {ShareOptions.map((option) =>
-                tabs(option.tab, option.lable, option.icon, option.type),
+                tabs(option.tab, option.lable, option.icon, option.type)
               )}
             </View>
             {isLoading ? (
@@ -175,7 +181,8 @@ const ShareModal = ({
                 showsHorizontalScrollIndicator={false}
                 keyboardShouldPersistTaps="always"
                 nestedScrollEnabled={true}
-                style={styles.messageContainer}>
+                style={styles.messageContainer}
+              >
                 <Text style={styles.message}>Message</Text>
                 {!(activeTab === STRINGS.SMS) ? (
                   activeTab === STRINGS.MAIL ? (
@@ -242,7 +249,8 @@ const ShareModal = ({
                 </View>
                 <View style={styles.copyLinkView}>
                   <TouchableOpacity
-                    onPress={() => navigator.clipboard.writeText(link)}>
+                    onPress={() => navigator.clipboard.writeText(link)}
+                  >
                     <img src={copyLink} />
                   </TouchableOpacity>
                   <Text style={styles.copyText}>Copy Link</Text>

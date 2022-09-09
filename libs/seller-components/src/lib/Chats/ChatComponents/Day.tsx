@@ -1,17 +1,17 @@
 import React from 'react';
-import {Text, View} from 'react-native';
+import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
-import {utils} from 'react-native-gifted-chat';
+import { utils } from 'react-native-gifted-chat';
 import _ from 'lodash';
-import {useTheme} from 'react-native-paper';
-import {isWeb} from '../../../Common/Utils/config';
+import { useTheme } from 'react-native-paper';
+import { isWeb } from '@zonofi/seller-helpers';
 
-const {isSameDay} = utils;
+const { isSameDay } = utils;
 
 const Day = (props) => {
   const theme = useTheme() as any;
-  const {fonts, fontSize} = theme;
+  const { fonts, fontSize } = theme;
   const {
     currentMessage,
     dateFormat,

@@ -5,11 +5,9 @@ import { useTheme } from 'react-native-paper';
 import { EvilIcons } from '@expo/vector-icons';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../../Common/Utils/image';
-import { isWeb } from '../../../Common/Utils/config';
-import { AnalyticsService } from '../../../Analytics';
-import ProgressiveDocuments from '../../../Common/Components/ProgressiveDocuments';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, isWeb, AnalyticsService } from '@zonofi/seller-helpers';
+import ProgressiveDocuments from '../../ProgressiveDocuments';
 
 const OrderCard = (props) => {
   const linkTo = useLinkTo();
@@ -69,7 +67,8 @@ const OrderCard = (props) => {
         <View style={{ flex: 1 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text
-              style={[fonts.semiBold, fontSize.p1, { color: colors.white }]}>
+              style={[fonts.semiBold, fontSize.p1, { color: colors.white }]}
+            >
               {currentMessage?.user?.firstName}
             </Text>
             <Text
@@ -77,7 +76,8 @@ const OrderCard = (props) => {
                 fonts.semiBold,
                 fontSize.p0,
                 { color: '#9295a5', letterSpacing: 1.2, marginTop: 1 },
-              ]}>
+              ]}
+            >
               {' '}
               •{' '}
             </Text>
@@ -86,7 +86,8 @@ const OrderCard = (props) => {
                 fonts.regular,
                 fontSize.p0,
                 { color: '#9295a5', letterSpacing: 1.2 },
-              ]}>
+              ]}
+            >
               {moment(new Date(currentMessage.createdAt)).format('hh:mm A')}
             </Text>
           </View>
@@ -103,7 +104,8 @@ const OrderCard = (props) => {
             position: 'relative',
             marginLeft: 57,
             top: '6%',
-          }}>
+          }}
+        >
           <ProgressiveDocuments {...props} />
         </TouchableOpacity>
       ) : (
@@ -116,7 +118,7 @@ const OrderCard = (props) => {
             });
             if (!isWeb()) {
               linkTo(
-                `/admin/channels/ordersappmobileview?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}`,
+                `/admin/channels/ordersappmobileview?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}`
               );
             } else {
               // if (modeType === 'old') {
@@ -125,11 +127,12 @@ const OrderCard = (props) => {
               //   );
               // } else {
               linkTo(
-                `/admin/channels/app?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}&appId=ORDAPP01&mode=new`,
+                `/admin/channels/app?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}&appId=ORDAPP01&mode=new`
               );
               // }
             }
-          }}>
+          }}
+        >
           <View style={styles.topView}>
             <View style={{ width: '61%' }}>
               <Text style={[fontSize.p1, fonts.regular, { color: '#a1a3b4' }]}>
@@ -139,10 +142,11 @@ const OrderCard = (props) => {
                   : currentMessage?.data?.refOrderNumber}
               </Text>
               {['PaymentAuthorized', 'Modifying'].includes(
-                currentMessage?.data?.status,
+                currentMessage?.data?.status
               ) ? (
                 <Text
-                  style={[fontSize.p1, fonts.regular, { color: '#a1a3b4' }]}>
+                  style={[fontSize.p1, fonts.regular, { color: '#a1a3b4' }]}
+                >
                   Time left • {timeLeft}
                 </Text>
               ) : null}
@@ -153,7 +157,8 @@ const OrderCard = (props) => {
                 alignItems: 'flex-end',
                 justifyContent: 'center',
                 marginLeft: 3,
-              }}>
+              }}
+            >
               <View
                 style={[
                   styles.statusButton,
@@ -167,14 +172,15 @@ const OrderCard = (props) => {
                       ? '#36282e'
                       : '#2d2e38',
                   },
-                ]}>
+                ]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p10,
                     {
                       color: ['PaymentAuthorized', 'Modifying'].includes(
-                        currentMessage?.data?.status,
+                        currentMessage?.data?.status
                       )
                         ? '#00c17f'
                         : currentMessage?.data?.status === 'Cancelled'
@@ -183,9 +189,10 @@ const OrderCard = (props) => {
                       letterSpacing: 1,
                       textTransform: 'uppercase',
                     },
-                  ]}>
+                  ]}
+                >
                   {['PaymentAuthorized', 'Modifying'].includes(
-                    currentMessage?.data?.status,
+                    currentMessage?.data?.status
                   )
                     ? 'Active'
                     : currentMessage?.data?.status === 'WaitingForCNF'

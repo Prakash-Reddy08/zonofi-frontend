@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { Colors } from '../../colors';
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getMapOfPaymentsModeCode } from '../helpers/helpers';
+import { getMapOfPaymentsModeCode } from '../../helpers';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.

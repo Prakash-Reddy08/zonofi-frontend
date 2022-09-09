@@ -5,11 +5,12 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 
-const RenderWebAction = (props) => {
+const RenderWebOptions = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const { item, makeAdmin, removeMember, onClickActions, role, user } = props;
-  console.log('RenderWebAction', item, user, role);
+  const { changeChannelType, leaveChannel, channelType, isLinkedWorkspace } =
+    props;
   const renderActions = (title, actionType) => {
     return (
       <TouchableOpacity
@@ -20,7 +21,8 @@ const RenderWebAction = (props) => {
           flexDirection: 'row',
           paddingVertical: 10,
           alignItems: 'center',
-        }}>
+        }}
+      >
         {/* {actionType === 'remove' && (
           <MaterialIcons
             name="person-remove-alt-1"
@@ -33,11 +35,13 @@ const RenderWebAction = (props) => {
             fonts.regular,
             fontSize.p1,
             {
-              color: actionType === 'delete' ? '#e85b49' : colors.white,
+              //@ts-ignore
+              color: colors.white,
               paddingLeft: 8,
               alignItems: 'center',
             },
-          ]}>
+          ]}
+        >
           {title}
         </Text>
       </TouchableOpacity>
@@ -46,11 +50,15 @@ const RenderWebAction = (props) => {
 
   const onHandleMsgType = (type) => {
     switch (type) {
-      case 'admin':
-        makeAdmin();
+      case 'changeChannelType':
+        if (channelType === 'PVT') {
+          changeChannelType('ALL');
+        } else {
+          changeChannelType('PVT');
+        }
         break;
-      case 'remove':
-        removeMember();
+      case 'leave':
+        leaveChannel();
         break;
       default:
         break;
@@ -58,34 +66,36 @@ const RenderWebAction = (props) => {
   };
 
   return (
-    <>
-      {item.user.id !== user?.id && role === 'admin' && (
-        <TouchableOpacity onMouseEnter={onClickActions}>
-          <Popup
-            trigger={
-              <View>
-                <MaterialCommunityIcons
-                  name="dots-vertical"
-                  size={30}
-                  color="#a1a3b4"
-                />
-              </View>
-            }
-            position={'left center'}
-            on={['hover', 'focus']}
-            closeOnDocumentClick>
-            <View style={styles.popOverView}>
-              <Text style={[styles.popOverTitle, fonts.regular, fontSize.p10]}>
-                MORE OPTIONS
-              </Text>
-              {item.role !== 'admin' &&
-                renderActions('Promote As Admin', 'admin')}
-              {renderActions('Remove Member', 'remove')}
+    <TouchableOpacity>
+      <Popup
+        trigger={
+          <View>
+            <MaterialCommunityIcons
+              name="dots-vertical"
+              size={30}
+              color="#a1a3b4"
+            />
+          </View>
+        }
+        position={'left center'}
+        on={['hover', 'focus']}
+        closeOnDocumentClick
+      >
+        <View style={styles.popOverView}>
+          <Text style={[styles.popOverTitle, fonts.regular, fontSize.p10]}>
+            MORE OPTIONS
+          </Text>
+          {isLinkedWorkspace === '' && (
+            <View>
+              {channelType === 'PVT'
+                ? renderActions('Make Channel Public', 'changeChannelType')
+                : renderActions('Make Channel Private', 'changeChannelType')}
             </View>
-          </Popup>
-        </TouchableOpacity>
-      )}
-    </>
+          )}
+          {channelType === 'PVT' && renderActions('Leave Channel', 'leave')}
+        </View>
+      </Popup>
+    </TouchableOpacity>
   );
 };
 
@@ -117,4 +127,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default RenderWebAction;
+export default RenderWebOptions;

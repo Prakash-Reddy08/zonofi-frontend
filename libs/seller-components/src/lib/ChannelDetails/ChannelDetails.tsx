@@ -17,19 +17,19 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import ReactNativeParallaxHeader from 'react-native-parallax-header';
-import { channelsOperations } from '../../State/Ducks/Channels';
+import {
+  channelsOperations,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
 import Header from './header';
 import ChannelMemberItem from './ChannelMemberItem';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb, titleTruncate, imageTitle } from '@zonofi/seller-helpers';
+import CustomAvatar from '../CustomAvatar';
 import RenderWebAction from './RenderWebActions';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
 import RenderWebOptions from './RenderWebOptions';
-import { userOperations } from '../../State/Ducks/User';
-import MobileActionModal from '../../Common/Components/MobileActionModal';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
+import MobileActionModal from '../MobileActionModal';
 import LinearGradient from 'react-native-linear-gradient';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
 
 const STATUS_BAR_HEIGHT = 0;
 const HEADER_HEIGHT = 68;
@@ -839,8 +839,10 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.channelID ?? '';
+  //@ts-ignore
   let channelDetails = channelsOperations.getChannelById(id);
   let user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const defaultChannelId = workspaceData?.defaultChannelId ?? '';
   return {

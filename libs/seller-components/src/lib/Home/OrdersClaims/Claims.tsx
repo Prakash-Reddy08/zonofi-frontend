@@ -1,13 +1,12 @@
-import {AntDesign, Feather} from '@expo/vector-icons';
-import {useAppSelector} from '../../../Hooks/useReduxHook';
+import { AntDesign, Feather } from '@expo/vector-icons';
 import { useLinkTo } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment';
-import React, {useEffect} from 'react';
-import {StyleSheet, View, Text} from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import {getClaimsState} from '../../../State/Ducks/Claims/Operations';
-import {Card, BannerVariants, CardVariants, FooterVariants} from './Card';
+import { useAppSelector, getClaimsState } from '@zonofi/seller-store';
+import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
 
 interface ClaimsProps {
   principalWorkspaceID: string;
@@ -91,19 +90,19 @@ export const Claims: React.FC<ClaimsProps> = ({
     switch (type) {
       case ClaimsVariants.INITIATED:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#00A66D'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
             <Text style={styles.tagText}>INITIATED</Text>
           </View>
         );
       case ClaimsVariants.DRAFT:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#00A66D'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
             <Text style={styles.tagText}>DRAFT</Text>
           </View>
         );
       case ClaimsVariants.SUBMITTED:
         return (
-          <View style={[styles.tagContainer, {backgroundColor: '#E8A549'}]}>
+          <View style={[styles.tagContainer, { backgroundColor: '#E8A549' }]}>
             <Text style={styles.tagText}>SUBMITTED</Text>
           </View>
         );
@@ -133,7 +132,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.FAILURE,
           textLeft: 'ABI REJECTED',
           textRight: `REJECTED ON ${moment(
-            claimsState.claim?.remarks[0]?.updatedDate,
+            claimsState.claim?.remarks[0]?.updatedDate
           ).format('Do MMMM, YYYY')}`,
         };
       case ClaimsVariants.FT_APPROVED:
@@ -141,7 +140,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.SUCCESS,
           textLeft: 'FINANCE TEAM APPROVED',
           textRight: `APPROVED ON ${moment(
-            claimsState.claim?.validatedDate,
+            claimsState.claim?.validatedDate
           ).format('Do MMMM, YYYY')}`,
         };
       case ClaimsVariants.FT_REJECTED:
@@ -149,7 +148,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.FAILURE,
           textLeft: 'FINANCE TEAM REJECTED',
           textRight: `REJECTED ON ${moment(
-            claimsState.claim?.remarks[0]?.updatedDate,
+            claimsState.claim?.remarks[0]?.updatedDate
           ).format('Do MMMM, YYYY')}`,
         };
       case ClaimsVariants.CREDIT_NOTE_GEN:
@@ -157,7 +156,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.OTHER,
           textLeft: 'CREDIT NOTE GENERATED',
           textRight: `GENERATED ON ${moment(
-            claimsState.claim?.creditNoteDate,
+            claimsState.claim?.creditNoteDate
           ).format('Do MMMM, YYYY')}`,
         };
       default:
@@ -176,7 +175,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           {
             heading: 'CREATED DATE',
             value: moment(claimsState.claim?.createdDate).format(
-              'DD MMMM YYYY',
+              'DD MMMM YYYY'
             ),
           },
           {
@@ -401,7 +400,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             value: `For the Month of ${
               claimsState.claim?.claimMonth
             } - Last Date of Submission is ${moment(
-              claimsState.claim?.claimLockTime,
+              claimsState.claim?.claimLockTime
             ).format('Do MMMM')}`,
           },
         ];
@@ -414,7 +413,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             value: `For the Month of ${
               claimsState.claim?.claimMonth
             } - Last Date of Submission is ${moment(
-              claimsState.claim?.claimLockTime,
+              claimsState.claim?.claimLockTime
             ).format('Do MMMM')}`,
           },
         ];
@@ -425,7 +424,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
               claimsState.claim?.claimYear
             } is submitted on ${moment(
-              claimsState.claim?.remarks[0]?.updatedDate,
+              claimsState.claim?.remarks[0]?.updatedDate
             ).format('Do MMMM, YYYY')}.`,
           },
         ];
@@ -438,7 +437,8 @@ export const Claims: React.FC<ClaimsProps> = ({
                 Claim is approved by ABI - einvoice not generated
                 <LinearGradient
                   colors={['#49CCA0', '#00AA70']}
-                  style={[styles.tagContainer, {margin: 0}]}>
+                  style={[styles.tagContainer, { margin: 0 }]}
+                >
                   <Text style={styles.tagText}>{`Generate eInvoice >`}</Text>
                 </LinearGradient>
               </Text>
@@ -461,7 +461,7 @@ export const Claims: React.FC<ClaimsProps> = ({
               <AntDesign name="closecircleo" size={21.3} color={'#E85B49'} />
             ),
             value: `Claim is rejected by ABI - Resubmit by ${moment(
-              claimsState.claim?.remarks[0]?.updatedDate,
+              claimsState.claim?.remarks[0]?.updatedDate
             ).format('Do MMMM, YYYY')} \nReason: ${
               claimsState.claim?.remarks[0]?.remark
             }.`,
@@ -474,7 +474,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
               claimsState.claim?.claimYear
             } is approved by Finance team on ${moment(
-              claimsState.claim?.validatedDate,
+              claimsState.claim?.validatedDate
             ).format('Do MMMM, YYYY')}.`,
           },
         ];
@@ -485,7 +485,7 @@ export const Claims: React.FC<ClaimsProps> = ({
               <AntDesign name="closecircleo" size={21.3} color={'#E85B49'} />
             ),
             value: `Claim is rejected by Finance team on ${moment(
-              claimsState.claim?.remarks[0]?.updatedDate,
+              claimsState.claim?.remarks[0]?.updatedDate
             ).format('Do MMMM, YYYY')}  \nReason: ${
               claimsState.claim?.remarks[0]?.remark
             }.`,
@@ -498,7 +498,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             value: `Credit Note of ₹ ${
               claimsState.claim?.creditNoteAmount
             } for the claim generated on ${moment(
-              claimsState.claim?.creditNoteDate,
+              claimsState.claim?.creditNoteDate
             ).format('DD MMMM, YYYY')}.`,
           },
         ];
@@ -529,7 +529,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/channels/claimApp?claimId=${claimsState?.claim?.id}&inviteId=${inviteId}&workspaceId=${principalWorkspaceID}&appId=CLMAPP01&mode=new`,
+          `/admin/channels/claimApp?claimId=${claimsState?.claim?.id}&inviteId=${inviteId}&workspaceId=${principalWorkspaceID}&appId=CLMAPP01&mode=new`
         )
       }
     />
@@ -550,5 +550,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#fff',
   },
-  footerContent: {fontFamily: 'Fira Sans', fontSize: 12, color: '#fff'},
+  footerContent: { fontFamily: 'Fira Sans', fontSize: 12, color: '#fff' },
 });

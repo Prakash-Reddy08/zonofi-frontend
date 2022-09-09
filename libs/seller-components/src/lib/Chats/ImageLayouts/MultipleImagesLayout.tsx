@@ -1,13 +1,13 @@
 import React from 'react';
-import {Platform, View, Text, TouchableOpacity} from 'react-native';
+import { Platform, View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {AntDesign} from '@expo/vector-icons';
-import {useTheme} from 'react-native-paper';
-import ProgressiveImage from '../../../Common/Components/ProgressiveImage';
+import { AntDesign } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+import ProgressiveImage from '../../ProgressiveImage';
 
 const MultipleImagesLayout = (props) => {
   const theme = useTheme() as any;
-  const {fonts, colors, fontSize} = theme;
+  const { fonts, colors, fontSize } = theme;
   const renderLayout = (item, index) => {
     if (index < 3) {
       return (
@@ -32,9 +32,11 @@ const MultipleImagesLayout = (props) => {
                   opacity: 0.6,
                   marginLeft: 2,
                 },
-              ]}>
+              ]}
+            >
               <Text
-                style={[fonts.regular, {fontSize: 40, color: colors.white}]}>
+                style={[fonts.regular, { fontSize: 40, color: colors.white }]}
+              >
                 {' '}
                 +{props.currentMessage.data.items.length - 4}
               </Text>
@@ -58,9 +60,10 @@ const MultipleImagesLayout = (props) => {
               alignItems: 'center',
               justifyContent: 'center',
               position: 'absolute',
-            }}>
+            }}
+          >
             <AntDesign name="upload" size={24} color="#9295a5" />
-            <Text style={[fonts.regular, fontSize.p2, {color: colors.white}]}>
+            <Text style={[fonts.regular, fontSize.p2, { color: colors.white }]}>
               Retry
             </Text>
           </TouchableOpacity>

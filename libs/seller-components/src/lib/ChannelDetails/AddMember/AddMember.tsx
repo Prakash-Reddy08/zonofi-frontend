@@ -5,14 +5,15 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import _differenceBy from 'lodash/differenceBy';
-import { channelsOperations } from '../../../State/Ducks/Channels';
-import { invitesOperations } from '../../../State/Ducks/Invites';
+import {
+  channelsOperations,
+  invitesOperations,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
 import Header from './header';
 import MembersList from './MembersList';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
-import { isWeb } from '../../../Common/Utils/config';
-import { AnalyticsService } from '../../../Analytics';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const AddMember = (props) => {
   const {
@@ -85,12 +86,14 @@ const AddMember = (props) => {
         />
       ) : (
         <View
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}
+        >
           <Text
             style={[
               fonts.regular,
               { color: colors.white, textAlign: 'center' },
-            ]}>
+            ]}
+          >
             There are no members to add
           </Text>
         </View>
@@ -100,7 +103,8 @@ const AddMember = (props) => {
           colors={['#50c9ff', '#007ab2']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             style={[styles.loginButton]}
@@ -110,13 +114,15 @@ const AddMember = (props) => {
                 category: 'Channel',
                 action: 'channel_addmember_clicked',
               });
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Add Members
             </Text>
           </Button>
@@ -149,8 +155,10 @@ const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.channelID ?? '';
   let teamInvites = invitesOperations.getSentAcceptedTeamInvites();
   let invitedUser = teamInvites.map((invitedUser) => invitedUser);
+  //@ts-ignore
   let channelMembers = channelsOperations.getChannelById(id);
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let members = channelMembers?.members?.map((member: any) => {
     return member.user;

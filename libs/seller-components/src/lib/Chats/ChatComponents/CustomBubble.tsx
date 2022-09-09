@@ -6,21 +6,20 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { MessageImage, Time } from 'react-native-gifted-chat';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, isWeb, NavigationService } from '@zonofi/seller-helpers';
+import {
+  channelsOperations,
+  linkedWorkspacesOperations,
+} from '@zonofi/seller-store';
 
-import {MessageImage, Time} from 'react-native-gifted-chat';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
-import {isWeb} from '../../../Common/Utils/config';
-import {channelsOperations} from '../../../State/Ducks/Channels';
-import {NavigationService} from '../../../Common/Utils';
-import {linkedWorkspacesOperations} from '../../../State/Ducks/LinkedWorkspaces';
-
-const Bubble = props => {
+const Bubble = (props) => {
   const renderMessageText = () => {
     if (props.currentMessage.text) {
-      const {containerStyle, wrapperStyle, ...messageTextProps} = props;
+      const { containerStyle, wrapperStyle, ...messageTextProps } = props;
       if (props.renderMessageText) {
         return props.renderMessageText(messageTextProps);
       }
@@ -29,9 +28,9 @@ const Bubble = props => {
   };
 
   const renderMessageImage = () => {
-    const {containerStyle, wrapperStyle, ...messageImageProps} = props;
+    const { containerStyle, wrapperStyle, ...messageImageProps } = props;
 
-    const currentMessage = {...props.currentMessage};
+    const currentMessage = { ...props.currentMessage };
 
     if (currentMessage.contentType === 'image') {
       currentMessage.image = 'image';
@@ -48,9 +47,9 @@ const Bubble = props => {
   };
 
   const renderDocumentView = () => {
-    const {containerStyle, wrapperStyle, ...messageImageProps} = props;
+    const { containerStyle, wrapperStyle, ...messageImageProps } = props;
 
-    const currentMessage = {...props.currentMessage};
+    const currentMessage = { ...props.currentMessage };
     if (currentMessage.contentType === 'document') {
       return props.renderDocumentView({
         ...messageImageProps,
@@ -62,7 +61,7 @@ const Bubble = props => {
   const renderTime = () => {
     if (props.currentMessage.createdAt) {
       const textStyle = styles.timeTextStyle;
-      const {containerStyle, wrapperStyle, ...timeProps} = props;
+      const { containerStyle, wrapperStyle, ...timeProps } = props;
       if (props.renderTime) {
         return props.renderTime(timeProps);
       }
@@ -72,7 +71,7 @@ const Bubble = props => {
   };
 
   const renderUsername = () => {
-    const {currentMessage} = props;
+    const { currentMessage } = props;
     let userName = currentMessage.user?.firstName ?? 'Unknown';
     return (
       <View style={styles.usernameView}>
@@ -86,14 +85,15 @@ const Bubble = props => {
   };
 
   const renderThreadDetails = () => {
-    const {currentMessage} = props;
+    const { currentMessage } = props;
 
     if (
       currentMessage?.threadId &&
       currentMessage?.data?.channelType !== 'TH'
     ) {
+      //@ts-ignore
       const threadDetails = channelsOperations.getChannelById(
-        currentMessage?.threadId,
+        currentMessage?.threadId
       );
       console.log('Thread details', threadDetails);
       let threadLink = `/admin/threads/chat?threadChannelID=${currentMessage.threadId}`;
@@ -111,7 +111,8 @@ const Bubble = props => {
                 // color: '#34B7F1',
                 textDecorationLine: 'underline',
               },
-            ]}>
+            ]}
+          >
             View Thread
           </Text>
         </View>
@@ -120,14 +121,15 @@ const Bubble = props => {
   };
 
   const renderFirmName = () => {
-    const {currentMessage} = props;
+    const { currentMessage } = props;
     let linkedWorkspace;
     let firmName;
 
     if (currentMessage?.user?.workspaceId) {
       linkedWorkspace =
+        //@ts-ignore
         linkedWorkspacesOperations.getLinkedWorkspaceByPrincipalId(
-          currentMessage?.user?.workspaceId,
+          currentMessage?.user?.workspaceId
         );
       firmName = linkedWorkspace?.spaceName;
     }
@@ -142,7 +144,8 @@ const Bubble = props => {
               {
                 color: '#9295a5',
               },
-            ]}>
+            ]}
+          >
             {firmName}
           </Text>
         </View>
@@ -163,7 +166,7 @@ const Bubble = props => {
     return null;
   };
 
-  const {currentMessage} = props;
+  const { currentMessage } = props;
   let profilePic = currentMessage.user?.profilePic ?? '';
   let userName = currentMessage.user?.firstName ?? 'Unknown';
   const isExistingUser =
@@ -174,11 +177,13 @@ const Bubble = props => {
       style={[
         isExistingUser ? styles.left.leftContainerStyle : styles.left.container,
         props.containerStyle,
-      ]}>
+      ]}
+    >
       {renderCustomView()}
       <TouchableOpacity
         onPress={props.onMsgPress}
-        style={isExistingUser ? styles.left.dotView : styles.right.dotView}>
+        style={isExistingUser ? styles.left.dotView : styles.right.dotView}
+      >
         {isWeb() ? (
           <View>{renderWebActions()}</View>
         ) : (
@@ -189,7 +194,7 @@ const Bubble = props => {
           />
         )}
       </TouchableOpacity>
-      <View style={{flexDirection: 'row', width: '90%'}}>
+      <View style={{ flexDirection: 'row', width: '90%' }}>
         <CustomAvatar
           style={[styles.left.imageStyle]}
           userName={userName}
@@ -199,10 +204,10 @@ const Bubble = props => {
         <View
           style={[
             styles.left.line,
-            {backgroundColor: !isExistingUser ? '#1ec17f' : '#9395a4'},
+            { backgroundColor: !isExistingUser ? '#1ec17f' : '#9395a4' },
           ]}
         />
-        <View style={{justifyContent: 'center'}}>
+        <View style={{ justifyContent: 'center' }}>
           {renderUsername()}
           {renderFirmName()}
           {renderMessageText()}
@@ -279,6 +284,7 @@ const styles = {
       marginTop: Platform.select({
         ios: '1rem',
         android: '0.5rem',
+        //@ts-ignore
         web: 2.5,
       }),
       zIndex: 999,
@@ -380,7 +386,7 @@ const styles = {
     borderTopWidth: 12,
     borderRightColor: 'transparent',
     borderTopColor: '#c9efc4',
-    transform: [{rotate: '90deg'}],
+    transform: [{ rotate: '90deg' }],
     marginTop: -2,
   },
   receivedTriangle: {

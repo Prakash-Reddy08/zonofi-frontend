@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import { Colors } from '../../colors';
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getMapOfPaymentsModeCode } from '../helpers/helpers';
+import { getMapOfPaymentsModeCode } from '../../helpers';
 import checkbox from '../../../../Assets/checkbox.svg';
 import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
 

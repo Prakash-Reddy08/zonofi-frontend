@@ -1,20 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
 import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
 import Header from './header';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { userOperations } from '../../State/Ducks/User';
-import { isWeb } from '../../Common/Utils/config';
+import {
+  linkedWorkspacesOperations,
+  userOperations,
+  groupOperations,
+} from '@zonofi/seller-store';
 import CustomerGroupItem from './CustomerGroupItem';
-import { groupOperations } from '../../State/Ducks/Groups';
-import { AnalyticsService } from '../../Analytics';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const CreateChannel = (props) => {
   // const navigation = useNavigation();
@@ -61,7 +60,8 @@ const CreateChannel = (props) => {
       )}
       <ScrollView
         style={styles.container}
-        showsHorizontalScrollIndicator={false}>
+        showsHorizontalScrollIndicator={false}
+      >
         <View style={styles.innerContainer}>
           <FontAwesome5 name="broadcast-tower" style={styles.iconStyle} />
           <Text
@@ -69,7 +69,8 @@ const CreateChannel = (props) => {
               fonts.regular,
               fontSize.p2,
               { color: '#dee6e9', textAlign: 'center' },
-            ]}>
+            ]}
+          >
             You can add channels and invite team members to participate in the
             communication.
           </Text>
@@ -80,7 +81,8 @@ const CreateChannel = (props) => {
             styles.textStyle,
             fontSize.p2,
             { color: '#dee6e9', textAlign: 'center' },
-          ]}>
+          ]}
+        >
           Choose which group you want to add the channel
         </Text>
         <TouchableOpacity
@@ -88,13 +90,15 @@ const CreateChannel = (props) => {
           style={styles.rectangleContainer1}
           onPress={() => {
             setId(workspaceId);
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
               { color: colors.white, alignItems: 'center' },
-            ]}>
+            ]}
+          >
             My Channels
           </Text>
           <View
@@ -103,7 +107,8 @@ const CreateChannel = (props) => {
               workspaceId === id
                 ? { backgroundColor: '#00c17f' }
                 : { borderWidth: 1.5, borderColor: '#34353e' },
-            ]}>
+            ]}
+          >
             {workspaceId === id && (
               <Ionicons name="checkmark" style={styles.ionIconStyle} />
             )}
@@ -117,13 +122,15 @@ const CreateChannel = (props) => {
               justifyContent: 'space-between',
               alignItems: 'center',
               paddingTop: showList ? 12 : 0,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p2,
                 { color: colors.white, justifyContent: 'center' },
-              ]}>
+              ]}
+            >
               Customer Channels
             </Text>
             <View>
@@ -171,7 +178,8 @@ const CreateChannel = (props) => {
           colors={['#50c9ff', '#007ab2']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             style={[styles.loginButton]}
@@ -191,13 +199,15 @@ const CreateChannel = (props) => {
                 category: 'Channel',
                 action: 'channel_created',
               });
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               {id !== workspaceId
                 ? `Add to ${buttonText[buttonText?.length - 1].name}`
                 : 'Add to My Channels'}
@@ -218,13 +228,15 @@ const CreateChannel = (props) => {
               } else {
                 onNext(id);
               }
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Continue
             </Text>
           </Button>
@@ -325,6 +337,7 @@ const mapStateToProps = () => {
   let user = userOperations.getUser();
   return {
     workspaceId: user?.workspaceId,
+    //@ts-ignore
     linkedWorkspaces: linkedWorkspacesOperations.getAllLinkedWorkspaces(),
     customerGroupData: groupOperations.getCustomerGroupItems(),
   };

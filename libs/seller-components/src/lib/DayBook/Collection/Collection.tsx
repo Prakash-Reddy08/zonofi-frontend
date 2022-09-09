@@ -1,15 +1,17 @@
-import { useAppSelector } from '../../../Hooks/useReduxHook';
 import moment from 'moment';
 import React, { useEffect } from 'react';
 import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getDayBookState } from 'State/Ducks/DayBook/DayBookSlice';
 import CollectionBarChart from './ CollectionBarChart';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import _ from 'lodash';
-import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
-import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
+import {
+  useAppSelector,
+  getDayBookState,
+  getUserPreferencesState,
+  UserPreferenceEnum,
+} from '@zonofi/seller-store';
 
 export interface CollectionProps {
   CollectionByTeamMemberData: any;

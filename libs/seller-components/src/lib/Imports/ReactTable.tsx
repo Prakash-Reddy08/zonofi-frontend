@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Dimensions } from 'react-native';
+import { View, Dimensions } from 'react-native';
 import { useTable, useFilters } from 'react-table';
 import 'rc-datepicker/lib/style.css';
 import NoImports from './NoImports';
@@ -18,19 +18,14 @@ const ReactTable = ({
   handleUpload,
   tableBodyRef,
 }) => {
-  const {
-    getTableProps,
-    getTableBodyProps,
-    headerGroups,
-    rows,
-    prepareRow,
-  } = useTable(
-    {
-      columns,
-      data,
-    },
-    useFilters,
-  );
+  const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
+    useTable(
+      {
+        columns,
+        data,
+      },
+      useFilters
+    );
 
   const itemCount = hasNextPage ? data.length + 1 : data.length;
   const loadMoreItems = isNextPageLoading ? () => {} : loadNextPage;
@@ -44,14 +39,15 @@ const ReactTable = ({
         <tr
           {...row.getRowProps({
             style,
-          })}>
+          })}
+        >
           {row.cells.map((cell) => {
             return <td {...cell.getCellProps()}>{cell.render('Cell')}</td>;
           })}
         </tr>
       );
     },
-    [prepareRow, rows],
+    [prepareRow, rows]
   );
 
   const getItemSize = (index) => {
@@ -74,13 +70,15 @@ const ReactTable = ({
           flexDirection: 'column',
           width: '100%',
           height: '100%',
-        }}>
+        }}
+      >
         <th className="th">
           {headerGroups.map((headerGroup) => (
             <tr
               className="tr"
               {...headerGroup.getHeaderGroupProps()}
-              style={{ display: 'flex' }}>
+              style={{ display: 'flex' }}
+            >
               {headerGroup.headers.map((column) => (
                 <th {...column.getHeaderProps()}>
                   {column.render('Header')}
@@ -100,7 +98,8 @@ const ReactTable = ({
             overflowX: 'hidden',
             height: '79%',
             paddingBottom: '10rem',
-          }}>
+          }}
+        >
           {rows.map((row, index) => {
             prepareRow(row);
             return (
@@ -115,7 +114,8 @@ const ReactTable = ({
                   backgroundColor: index % 2 === 1 ? '#21222b' : '',
                   borderRadius: '6px',
                   marginLeft: '1%',
-                }}>
+                }}
+              >
                 {row.cells.map((cell) => {
                   return (
                     <td
@@ -126,7 +126,8 @@ const ReactTable = ({
                         // justifyContent: 'flex-start',
                         display: 'flex',
                         flex: 1,
-                      }}>
+                      }}
+                    >
                       {cell.render('Cell')}
                     </td>
                   );
@@ -139,6 +140,7 @@ const ReactTable = ({
       {!rows.length && (
         <View style={{ marginTop: 40 }}>
           <NoImports
+            //@ts-ignore
             isGSTCredentialProvided={isGSTCredentialProvided}
             handleUpload={handleUpload}
           />

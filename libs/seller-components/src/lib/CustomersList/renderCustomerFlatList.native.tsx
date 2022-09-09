@@ -3,7 +3,7 @@ import { Text, View, FlatList, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
 import CustomerListItem from './CustomerListItem';
-import MobileActionModal from '../../Common/Components/MobileActionModal';
+import MobileActionModal from '../MobileActionModal';
 import InviteSuccess from './InviteSuccess';
 
 const RenderCustomerFlatList = (props) => {
@@ -55,8 +55,10 @@ const RenderCustomerFlatList = (props) => {
 
   const renderSuccess = () => (
     <Snackbar
+      //@ts-ignore
       visible={snackBarMessage}
-      onDismiss={() => setSnackBarMessage('')}>
+      onDismiss={() => setSnackBarMessage('')}
+    >
       {snackBarMessage}
     </Snackbar>
   );
@@ -107,7 +109,8 @@ const RenderCustomerFlatList = (props) => {
             alignSelf: 'center',
             marginBottom: 100,
             marginTop: 10,
-          }}>
+          }}
+        >
           <Text>{isLoading}</Text>
           <ActivityIndicator size="large" color="#1ebf7e" />
         </View>
@@ -178,7 +181,9 @@ const RenderCustomerFlatList = (props) => {
                   { title: 'Edit', type: 'edit' },
                   // {title: 'View', type: 'view'},
                   {
+                    //@ts-ignore
                     title: getActionButtonTitle(selectedItem?.status),
+                    //@ts-ignore
                     type: getActionButtonType(selectedItem?.status),
                   },
                   { title: 'Cancel', type: 'cancel' },

@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { FlatList, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
-
-import { userOperations } from '../../../State/Ducks/User';
-import { Api } from '../../../State/Middlewares';
-
-import Header from './header';
+import { userOperations, Api } from '@zonofi/seller-store';
+import Header from './Header';
 import ListItem from './ListItem';
 import LedgerFloatingNav from '../../Ledger/LedgerFloatingNav';
 

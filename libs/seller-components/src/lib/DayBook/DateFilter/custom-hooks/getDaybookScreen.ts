@@ -10,9 +10,9 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
       value: React.SetStateAction<{
         startDate: string;
         endDate: string;
-      }>,
+      }>
     ) => void,
-    openDateRangePickerModal: boolean,
+    openDateRangePickerModal: boolean
   ) => {
     switch (selectedDateId) {
       case DateFilterOption.Date_Range:
@@ -56,9 +56,9 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
     updateDaybookFilterInfo: (
       startDate: string,
       endDate: string,
-      selectedId: string,
+      selectedId: string
     ) => void,
-    openDateRangePickerModal: boolean,
+    openDateRangePickerModal: boolean
   ) => {
     switch (selectedDateId) {
       case DayFilterOption.Select_Date:
@@ -68,14 +68,14 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
         updateDaybookFilterInfo(
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
-          selectedDateId,
+          selectedDateId
         );
         break;
       case DateFilterOption.Today:
         updateDaybookFilterInfo(
           moment().format('DD/MM/YYYY'),
           moment().format('DD/MM/YYYY'),
-          selectedDateId,
+          selectedDateId
         );
         break;
       default:

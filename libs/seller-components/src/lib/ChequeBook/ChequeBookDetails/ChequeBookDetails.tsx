@@ -1,48 +1,46 @@
-import React, {useEffect, useState, useRef} from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Text,
   TouchableOpacity,
   View,
   BackHandler,
   Animated,
-  Dimensions,
 } from 'react-native';
-import {useTheme} from 'react-native-paper';
-import {useLinkTo} from '@react-navigation/native';
-import {connect} from 'react-redux';
+import { useTheme } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
+import { connect } from 'react-redux';
 import moment from 'moment';
 import _groupBy from 'lodash/groupBy';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import DateTimePicker from '@react-native-community/datetimepicker';
-import {DatePickerModal} from 'react-native-paper-dates';
-
-import {chequeBookOperations} from '../../../State/Ducks/ChequeBook';
-import {userOperations} from '../../../State/Ducks/User';
-import {workspacesOperations} from '../../../State/Ducks/Workspaces';
-import {linkedWorkspacesOperations} from '../../../State/Ducks/LinkedWorkspaces';
-import {downloadsOperations} from '../../../State/Ducks/Downloads';
+import { DatePickerModal } from 'react-native-paper-dates';
+import {
+  chequeBookOperations,
+  userOperations,
+  workspacesOperations,
+  linkedWorkspacesOperations,
+  downloadsOperations,
+} from '@zonofi/seller-store';
 import _ from 'lodash';
-
 import DateRangeTab from './DateRangeTab';
 import Header from './header';
 import SearchView from './SearchView';
 import ListView from './ListView';
-import {AnalyticsService} from '../../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 export const statusType = [
-  {name: 'Active', type: 'A'},
-  {name: 'Banked', type: 'B'},
-  {name: 'Voided', type: 'V'},
-  {name: 'Bounced', type: 'BD'},
+  { name: 'Active', type: 'A' },
+  { name: 'Banked', type: 'B' },
+  { name: 'Voided', type: 'V' },
+  { name: 'Bounced', type: 'BD' },
 ];
 
 const ChequeBookDetails = (props) => {
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [range, setRange] = useState({startDate, endDate});
   const [searchResultExist, setSearchResultExist] = useState(false);
 
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   const {
     workspaceData,
@@ -67,6 +65,7 @@ const ChequeBookDetails = (props) => {
   const [startDate, setStartDate] = useState(getInitialStartDate);
   const [endDatePicker, setEndDatePicker] = useState(false);
   const [endDate, setEndDate] = useState(getInitialEndDate);
+  const [range, setRange] = useState({ startDate, endDate });
 
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
@@ -192,20 +191,20 @@ const ChequeBookDetails = (props) => {
   }, [openDateRange]);
 
   const onConfirm = React.useCallback(
-    ({startDate, endDate}) => {
+    ({ startDate, endDate }) => {
       console.log('onConfirm', startDate, endDate);
       setPageNo(1);
       setOpenDateRange(false);
-      setRange({startDate, endDate});
+      setRange({ startDate, endDate });
       setStartDate(startDate);
       setEndDate(endDate);
       AnalyticsService.logEvent({
         category: 'Chequebook',
         action: 'cheque_daterange_selected',
       });
-      flatListRef.current.scrollToOffset({animated: false, offset: 0});
+      flatListRef.current.scrollToOffset({ animated: false, offset: 0 });
     },
-    [setOpenDateRange, setRange],
+    [setOpenDateRange, setRange]
   );
 
   const handleChequeTransactions = async () => {
@@ -221,18 +220,23 @@ const ChequeBookDetails = (props) => {
         'handleChequeTransactions',
         payloadObj,
         tabIndex,
-        selectedFilter.size,
+        selectedFilter.size
       );
       if (selectedFilter.size) {
+        //@ts-ignore
         payloadObj.filter = JSON.stringify({
           PaymentStatus: Array.from(selectedFilter.keys()),
         });
       }
       if (tabIndex === 0) {
+        //@ts-ignore
         payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
+        //@ts-ignore
         payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
       } else {
+        //@ts-ignore
         payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
+        //@ts-ignore
         payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
       }
 
@@ -247,7 +251,7 @@ const ChequeBookDetails = (props) => {
         setIsLoading(false);
       } else {
         setStopFetching(false);
-        setStopLoading(false);
+        setIsLoading(false);
       }
     } catch (error) {
       setIsLoading(false);
@@ -277,7 +281,7 @@ const ChequeBookDetails = (props) => {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       {!isSearchOpen ? (
         <Header
           searchOpen={() => {
@@ -328,12 +332,13 @@ const ChequeBookDetails = (props) => {
           onCloseExpandView={() => setShowExpandView(false)}
         />
       )}
-      <View style={{flex: 1}}>
+      <View style={{ flex: 1 }}>
         {!showExpandView && (
           <Animated.View
             style={{
               backgroundColor: '#020203',
-            }}>
+            }}
+          >
             {!showExpandView && !isSearchOpen && (
               <View
                 style={{
@@ -341,7 +346,8 @@ const ChequeBookDetails = (props) => {
                   justifyContent: 'space-between',
                   marginTop: 25,
                   marginBottom: 0,
-                }}>
+                }}
+              >
                 <View style={styles.tabView}>
                   <TouchableOpacity
                     onPress={() => {
@@ -351,7 +357,8 @@ const ChequeBookDetails = (props) => {
                         category: 'ChequeBook',
                         action: 'cheque_last30days_selected',
                       });
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fonts.regular,
@@ -361,7 +368,8 @@ const ChequeBookDetails = (props) => {
                           textTransform: 'capitalize',
                           paddingBottom: 6,
                         },
-                      ]}>
+                      ]}
+                    >
                       Last 30 Days
                     </Text>
                     {tabIndex === 0 && (
@@ -383,7 +391,8 @@ const ChequeBookDetails = (props) => {
                         category: 'ChequeBook',
                         action: 'cheque_daterange_tab_clicked',
                       });
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fonts.regular,
@@ -394,7 +403,8 @@ const ChequeBookDetails = (props) => {
                           paddingLeft: 20,
                           paddingBottom: 6,
                         },
-                      ]}>
+                      ]}
+                    >
                       Date Range
                     </Text>
                     {tabIndex === 1 && (
@@ -417,7 +427,7 @@ const ChequeBookDetails = (props) => {
           </Animated.View>
         )}
         {
-          <View style={{flex: 1}}>
+          <View style={{ flex: 1 }}>
             <ListView
               chequeItems={chequeItems}
               isLoading={isLoading}
@@ -431,8 +441,9 @@ const ChequeBookDetails = (props) => {
         <Text
           style={[
             fonts.regular,
-            {color: colors.white, flex: 1, textAlign: 'center'},
-          ]}>
+            { color: colors.white, flex: 1, textAlign: 'center' },
+          ]}
+        >
           There are no cheques present
         </Text>
       )}
@@ -488,13 +499,13 @@ const mapStateToProps = (state, props) => {
   // console.log('Testing complete state', state);
   const id = props.route?.params?.id ?? '';
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const linkedWorkSpaceData = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    id,
-  );
-  const pendingLedgerDownloadTasks = downloadsOperations.getPendingChequeDownloadTasks(
-    id,
-  );
+  const linkedWorkSpaceData =
+    //@ts-ignore
+    linkedWorkspacesOperations.getLinkedWorkspaceById(id);
+  const pendingLedgerDownloadTasks =
+    downloadsOperations.getPendingChequeDownloadTasks(id);
   const chequeItems = chequeBookOperations.getChequeBookGroupBy({});
   console.log(chequeItems, 'chequeDataSearch');
   return {

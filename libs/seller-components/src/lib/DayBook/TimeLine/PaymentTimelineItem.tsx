@@ -1,6 +1,6 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {Colors} from '../colors';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Colors } from '../colors';
 import checkCircle from '../../../Assets/Circle.svg';
 import checkCircleSeleted from '../../../Assets/CircleColor.svg';
 import {
@@ -10,7 +10,7 @@ import {
   InvoiceAddInfo,
   OrderAddInfo,
   PaymentAddInfo,
-} from 'State/Ducks/Events/model';
+} from '@zonofi/seller-store';
 import moment from 'moment';
 
 interface PaymentTimelineItemProps {
@@ -38,7 +38,8 @@ const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={checkCircleSeleted} />
         ) : (
@@ -51,7 +52,7 @@ const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
             {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
             {addInfo?.memberInfo?.name && `| ${addInfo?.memberInfo?.name}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>
                 {addInfo?.clientInfo?.buyer?.name}
@@ -84,7 +85,8 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo) => {
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={checkCircleSeleted} />
         ) : (
@@ -97,7 +99,7 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo) => {
             {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>{item?.headerSubText}</Text>
             </View>
@@ -124,7 +126,8 @@ const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={checkCircleSeleted} />
         ) : (
@@ -155,7 +158,8 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}>
+        ]}
+      >
         {item?.isRead ? (
           <img src={checkCircleSeleted} />
         ) : (
@@ -187,7 +191,8 @@ const getTag = (text: string) => {
   return (
     <View style={styles.tagContainer}>
       <Text
-        style={[styles.tagText, {backgroundColor: color}]}>{` ${text} `}</Text>
+        style={[styles.tagText, { backgroundColor: color }]}
+      >{` ${text} `}</Text>
     </View>
   );
 };

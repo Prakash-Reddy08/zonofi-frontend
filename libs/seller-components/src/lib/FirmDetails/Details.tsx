@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { UserPayload } from '../../State/Ducks/User/Types';
-import { userOperations } from '../../State/Ducks/User';
 import DetailsForm from './form';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { IRecievedInvites } from '../../State/Ducks/Invites/Types';
+import {
+  UserPayload,
+  userOperations,
+  invitesOperations,
+  IRecievedInvites,
+} from '@zonofi/seller-store';
 
 interface Props {
   onUpdateUserToServer: Function;
@@ -18,13 +19,8 @@ interface Props {
 }
 
 const Details = (props: Props) => {
-  const {
-    onUpdateUserToServer,
-    userData,
-    getTeamInvite,
-    teamInvite,
-    route,
-  } = props;
+  const { onUpdateUserToServer, userData, getTeamInvite, teamInvite, route } =
+    props;
   const {
     params: { gst },
   } = route;

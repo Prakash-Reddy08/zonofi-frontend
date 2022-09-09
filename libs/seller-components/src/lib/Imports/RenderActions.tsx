@@ -1,6 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { FloatingAction } from 'react-native-floating-action';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
 import { useTheme } from 'react-native-paper';
 import { FontAwesome5 } from '@expo/vector-icons';
 
@@ -8,6 +7,7 @@ const RenderActions = (props) => {
   const { handleUpload } = props;
   const [floatingIcon, setFloatingIcon] = useState(false);
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const actions = [
     {
@@ -17,6 +17,7 @@ const RenderActions = (props) => {
       position: 6,
       color: '#9295a5',
       buttonSize: 40,
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
     },
@@ -25,6 +26,7 @@ const RenderActions = (props) => {
       name: 'Claims',
       position: 5,
       text: 'Claims',
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
       color: '#9295a5',
@@ -35,6 +37,7 @@ const RenderActions = (props) => {
       name: 'Products',
       position: 4,
       text: 'Products',
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
       color: '#9295a5',
@@ -45,6 +48,7 @@ const RenderActions = (props) => {
       name: 'Cheque',
       position: 3,
       text: 'Cheque',
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
       color: '#9295a5',
@@ -55,6 +59,7 @@ const RenderActions = (props) => {
       name: 'Customer',
       position: 2,
       text: 'Customer',
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
       color: '#9295a5',
@@ -67,6 +72,7 @@ const RenderActions = (props) => {
       position: 1,
       color: '#9295a5',
       buttonSize: 40,
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
     },
@@ -77,6 +83,7 @@ const RenderActions = (props) => {
       position: 1,
       color: '#9295a5',
       buttonSize: 40,
+      //@ts-ignore
       textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: 'transparent',
     },

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import { FloatingTextInput } from '../FloatingTextInput';
 import { Styles } from './index.styles';
 import SelectDropDown from './selectDropDown';
 
@@ -40,6 +40,7 @@ export default (props) => {
         <Text style={[fonts.reglar, Styles.label]}>Address Details</Text>
       </View>
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"
@@ -54,6 +55,7 @@ export default (props) => {
         onChangeText={(v) => onChangeText(v, setAddressLine1)}
       />
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"
@@ -91,6 +93,7 @@ export default (props) => {
         }}
       />
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"
@@ -105,6 +108,7 @@ export default (props) => {
         onChangeText={(v) => onChangeText(v, setCity)}
       />
       <FloatingTextInput
+        //@ts-ignore
         containerStyle={[Styles.inputContainerStyle, fonts.regular]}
         placeholderTextstyle={fonts.regular}
         titleActiveColor="#9295a5"

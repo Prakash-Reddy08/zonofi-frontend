@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { ActivityIndicator, Image, View } from 'react-native';
+import { Image, View } from 'react-native';
 import Logo from '../../Assets/ZonoLogoSimple.png';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import RenderTableList from './RenderTableList';
 import NoImports from './NoImports';
 import ReactTable from './ReactTable';
 
@@ -18,7 +16,13 @@ const RenderTableandImportActions = (props) => {
     tableBodyRef,
   } = props;
 
-  const renderLogo = () => <Image style={styles.logo} source={Logo} />;
+  const renderLogo = () => (
+    <Image
+      style={styles.logo}
+      //@ts-ignore
+      source={Logo}
+    />
+  );
 
   console.log('loading', props.loading, data);
   return (
@@ -38,6 +42,7 @@ const RenderTableandImportActions = (props) => {
             isNextPageLoading={isNextPageLoading}
             isGSTCredentialProvided={isGSTCredentialProvided}
             handleUpload={handleUpload}
+            //@ts-ignore
             loading={props.loading}
             tableBodyRef={tableBodyRef}
           />
@@ -45,6 +50,7 @@ const RenderTableandImportActions = (props) => {
       ) : (
         !props.loading && (
           <NoImports
+            //@ts-ignore
             isGSTCredentialProvided={isGSTCredentialProvided}
             handleUpload={handleUpload}
           />

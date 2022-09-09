@@ -1,35 +1,28 @@
-import React, {useRef, useState} from 'react';
-import {Pressable, FlatList} from 'react-native';
+import React, { useRef, useState } from 'react';
+import { Pressable, FlatList } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {AntDesign} from '@expo/vector-icons';
-
-import {isWeb} from '../../Common/Utils/config';
+import { AntDesign } from '@expo/vector-icons';
+import { isWeb } from '@zonofi/seller-helpers';
 import Item from './Item';
 
-import {
-  getToday,
-  populateDates,
-} from './util';
+import { getToday, populateDates } from './util';
 
 const isWebPlatform = isWeb();
 
-const DayView = props => {
-  const [arrowOpacity, setArrowOpacity] = useState(0)
-  const {
-    events,
-    fetchNewData,
-    renderEvents,
-    noNotificationIndex,
-  } = props;
+const DayView = (props) => {
+  const [arrowOpacity, setArrowOpacity] = useState(0);
+  const { events, fetchNewData, renderEvents, noNotificationIndex } = props;
 
   const flatListRef = useRef(null);
 
   const getDatesData = () => {
     const dateArray = Object.keys(events);
     const startDate = getToday().id;
-    const endDate = dateArray?.length ? dateArray[dateArray.length - 1] : getToday().id;
+    const endDate = dateArray?.length
+      ? dateArray[dateArray.length - 1]
+      : getToday().id;
     return populateDates(endDate, startDate);
-  }
+  };
 
   const renderItem = ({ item }) => (
     <Item
@@ -39,30 +32,30 @@ const DayView = props => {
       eventCount={events?.[item.id] ? events[item.id].length : 0}
       noNotificationIndex={noNotificationIndex}
     />
-  )
+  );
 
   const scrollToIndex = () => {
-    flatListRef.current.scrollToIndex({animated: true, index: 0})
-  }
+    flatListRef.current.scrollToIndex({ animated: true, index: 0 });
+  };
 
   // The below commented code was causing slow rerendering of Flatlist
   // Todo: Check for optimizations to enable animation on scrollToTop icon
-  const checkInterval = (a, b) => (a > b) ? (a - b) : (b - a);
+  const checkInterval = (a, b) => (a > b ? a - b : b - a);
 
-  const onScroll = e => {
+  const onScroll = (e) => {
     let contentOffset = e.nativeEvent.contentOffset.y;
-    contentOffset = (contentOffset > 400) ? 400 : contentOffset;
-    const opacity = (contentOffset / 400);
-    if(checkInterval(opacity, arrowOpacity) > 0.1) {
-      let calculatedOpacity = (opacity < 0.1) ? 0 : opacity;
-      calculatedOpacity = (calculatedOpacity > 0.9) ? 1 : calculatedOpacity;
+    contentOffset = contentOffset > 400 ? 400 : contentOffset;
+    const opacity = contentOffset / 400;
+    if (checkInterval(opacity, arrowOpacity) > 0.1) {
+      let calculatedOpacity = opacity < 0.1 ? 0 : opacity;
+      calculatedOpacity = calculatedOpacity > 0.9 ? 1 : calculatedOpacity;
       setArrowOpacity(calculatedOpacity);
     }
-  }
+  };
 
   const viewabilityConfig = {
-    itemVisiblePercentThreshold: 50
-  }
+    itemVisiblePercentThreshold: 50,
+  };
 
   return (
     <>
@@ -71,7 +64,7 @@ const DayView = props => {
         data={getDatesData()}
         ref={flatListRef}
         renderItem={renderItem}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         onEndReached={fetchNewData}
         onViewableItemsChanged={props.onViewableItemsChanged}
         viewabilityConfig={viewabilityConfig}
@@ -79,18 +72,18 @@ const DayView = props => {
       />
       <Pressable
         onPress={scrollToIndex}
-        style={[styles.scrollToTop, {opacity: arrowOpacity }]}
+        style={[styles.scrollToTop, { opacity: arrowOpacity }]}
       >
         <AntDesign
           style={styles.scrollToTopIcon}
-          name='arrowup'
+          name="arrowup"
           size={20}
-          color='#fff'
+          color="#fff"
         />
       </Pressable>
     </>
-  )
-}
+  );
+};
 
 const styles = EStyleSheet.create({
   scrollToTop: {

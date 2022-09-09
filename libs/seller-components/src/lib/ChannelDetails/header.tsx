@@ -13,7 +13,7 @@ import {
   MaterialIcons,
   MaterialCommunityIcons,
 } from '@expo/vector-icons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
+import CustomAvatar from '../CustomAvatar';
 import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 
 export default (props) => {

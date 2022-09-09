@@ -5,6 +5,7 @@ import { useTheme } from 'react-native-paper';
 
 const ThreadAvtar = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   return (
@@ -15,7 +16,8 @@ const ThreadAvtar = (props) => {
       {props.showLoadEarlier && (
         <TouchableOpacity
           onPress={() => props.loadEarlierMessages()}
-          style={styles.loadView}>
+          style={styles.loadView}
+        >
           <Text
             style={[
               fonts.regular,
@@ -26,7 +28,8 @@ const ThreadAvtar = (props) => {
                 alignItems: 'center',
                 paddingRight: 5,
               },
-            ]}>
+            ]}
+          >
             {props.isLoadingEarlier ? 'Loading' : 'Load earlier messages'}
           </Text>
           {props.isLoadingEarlier && (

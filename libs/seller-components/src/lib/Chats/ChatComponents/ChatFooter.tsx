@@ -1,16 +1,17 @@
-import React, {useState} from 'react';
-import {View, Image, Platform, Text, TouchableOpacity} from 'react-native';
+import React, { useState } from 'react';
+import { View, Image, Platform, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {MaterialIcons, AntDesign} from '@expo/vector-icons';
-import {useTheme} from 'react-native-paper';
+import { MaterialIcons, AntDesign } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
 import EntypoIcon from 'react-native-vector-icons/Entypo';
-import {isWeb} from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import _ from 'lodash';
 
 const ChatFooter = (props) => {
-  const {replyingFor, resetReplyingFor} = props;
+  const { replyingFor, resetReplyingFor } = props;
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;
 
   console.log('replyingFor', replyingFor);
   if (!_.isEmpty(replyingFor)) {
@@ -32,7 +33,8 @@ const ChatFooter = (props) => {
                   ? 50
                   : 25,
               flex: 0.9,
-            }}>
+            }}
+          >
             <Text
               numberOfLines={1}
               style={[
@@ -42,14 +44,18 @@ const ChatFooter = (props) => {
                 {
                   color: '#fff',
                 },
-              ]}>
+              ]}
+            >
               {replyingFor.user?.firstName}
             </Text>
             {replyingFor.contentType !== 'image' &&
               replyingFor.contentType !== 'document' &&
               replyingFor.text.length === 0 && (
                 <Text style={styles.repliedForText} numberOfLines={2}>
-                  <EntypoIcon style={{color: '#3683c1'}} name="location-pin" />
+                  <EntypoIcon
+                    style={{ color: '#3683c1' }}
+                    name="location-pin"
+                  />
                 </Text>
               )}
             <Text
@@ -65,7 +71,8 @@ const ChatFooter = (props) => {
                   maxWidth: '98%',
                   flexWrap: 'wrap',
                 },
-              ]}>
+              ]}
+            >
               {replyingFor.contentType === 'image'
                 ? replyingFor.text.length > 0
                   ? replyingFor.text
@@ -76,10 +83,10 @@ const ChatFooter = (props) => {
             </Text>
           </View>
           {replyingFor.contentType === 'image' && (
-            <View style={{position: 'absolute', right: 0}}>
+            <View style={{ position: 'absolute', right: 0 }}>
               <Image
                 style={styles.replyImage}
-                source={{uri: replyingFor.contentUrl}}
+                source={{ uri: replyingFor.contentUrl }}
               />
             </View>
           )}
@@ -88,10 +95,12 @@ const ChatFooter = (props) => {
               position: 'absolute',
               top: 0,
               right: 0,
-            }}>
+            }}
+          >
             <TouchableOpacity
               activeOpacity={0.7}
-              onPress={() => resetReplyingFor()}>
+              onPress={() => resetReplyingFor()}
+            >
               <AntDesign
                 name="closecircleo"
                 size={24}
@@ -118,6 +127,7 @@ const styles = EStyleSheet.create({
     }),
     marginRight: Platform.select({
       android: '7rem',
+      //@ts-ignore
       web: 18,
     }),
     marginLeft: Platform.select({

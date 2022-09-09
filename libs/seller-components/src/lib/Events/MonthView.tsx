@@ -1,12 +1,10 @@
-import React, {memo} from 'react';
-import {View, Text} from 'react-native';
-import {MaterialIcons} from '@expo/vector-icons';
-// import {Calendar, LocaleConfig} from 'react-native-calendars';
+import React, { memo } from 'react';
+import { View, Text } from 'react-native';
+import { MaterialIcons } from '@expo/vector-icons';
 import moment from 'moment';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
-import {isWeb} from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 
 // LocaleConfig.locales[LocaleConfig.defaultLocale].dayNamesShort = [
 //   'S',
@@ -19,7 +17,7 @@ import {isWeb} from '../../Common/Utils/config';
 // ];
 const isWebPlatform = isWeb();
 
-const MonthView = props => {
+const MonthView = (props) => {
   const theme = useTheme() as any;
   const {
     selectedDate,
@@ -28,13 +26,13 @@ const MonthView = props => {
     setCurrentMonth,
     monthCount,
   } = props;
-  const {fonts} = theme;
+  const { fonts } = theme;
 
-  const onDayPress = day => {
+  const onDayPress = (day) => {
     setSelectedDate(day.dateString);
   };
 
-  const renderArrow = direction => {
+  const renderArrow = (direction) => {
     const name: any = `keyboard-arrow-${direction}`;
     return (
       <MaterialIcons
@@ -46,18 +44,18 @@ const MonthView = props => {
     );
   };
 
-  const onMonthChange = month => {
+  const onMonthChange = (month) => {
     setCurrentMonth(`${month.year}-${month.month}`);
   };
 
-  const getDots = count => {
+  const getDots = (count) => {
     const limit = count > 3 ? 3 : count;
-    return new Array(limit).fill(0).map(l => ({color: '#64e6ba'}));
+    return new Array(limit).fill(0).map((l) => ({ color: '#64e6ba' }));
   };
 
-  const getMarkedDates = monthCount => {
+  const getMarkedDates = (monthCount) => {
     const data = {};
-    const temp = monthCount?.forEach(event => {
+    const temp = monthCount?.forEach((event) => {
       const key = event.createdDate;
       data[key] = {
         marked: true,

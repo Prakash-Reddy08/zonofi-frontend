@@ -1,14 +1,17 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getDayBookState } from '../../../State/Ducks/DayBook/Operations';
-import { DueTodayByCustomerSegment } from '../../../State/Ducks/DayBook/DayBookModel';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
+import { EmptyStateView } from '../ZonoMoneyCustomers';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 import _ from 'lodash';
-import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
-import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
+import {
+  getDayBookState,
+  DueTodayByCustomerSegment,
+  useAppSelector,
+  getUserPreferencesState,
+  UserPreferenceEnum,
+} from '@zonofi/seller-store';
+
 export interface InvoiceAgingProps {
   workspaceID: string;
   invoiceAgingData: any;

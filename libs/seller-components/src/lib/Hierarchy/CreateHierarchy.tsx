@@ -7,7 +7,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { useLinkTo } from '@react-navigation/native';
 import Header from './header';
 import { Styles } from '../InviteCustomers/index.styles';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
+import { FloatingTextInput } from '../FloatingTextInput';
 
 const CreateHierarchy = (props) => {
   const theme = useTheme() as any;

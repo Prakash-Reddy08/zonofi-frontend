@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { isWeb } from '../Utils/config';
+import {
+  isWeb,
+  convertBytesToSize,
+  DocumentDownloader,
+  mediaService,
+} from '@zonofi/seller-helpers';
 import { AntDesign } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { convertBytesToSize, DocumentDownloader } from '../Utils';
-import { mediaOperations } from '../../State/Ducks/Media';
-import { mediaService } from '../../Media/MediaService';
+import { mediaOperations } from '@zonofi/seller-store';
 
 const ProgressiveDocuments = (props) => {
   const { currentMessage } = props;
@@ -17,8 +20,9 @@ const ProgressiveDocuments = (props) => {
   let media = data?.items[0];
   const orderTitle = media?.contentUrl?.substring(
     media.contentUrl.lastIndexOf('/') + 1,
-    media.contentUrl.lastIndexOf('.'),
+    media.contentUrl.lastIndexOf('.')
   );
+  //@ts-ignore
   const mediaItem = mediaOperations.getMediaItemById(media);
 
   var channelTitle = mediaItem?.contentUrl;
@@ -40,7 +44,7 @@ const ProgressiveDocuments = (props) => {
     const response = await DocumentDownloader.downloadAndOpenDocuments(
       pdfUrl,
       `${mediaItem.messageID}.${contentType}`,
-      mediaItem.mimeType,
+      mediaItem.mimeType
     );
 
     console.log('response', response);
@@ -48,19 +52,20 @@ const ProgressiveDocuments = (props) => {
       setIsLoading(false);
     }
   };
-  console.log(
-    'isLoading',
-    isLoading,
-    mediaItem?.size,
-    convertBytesToSize(mediaItem?.size),
-  );
+  // console.log(
+  //   'isLoading',
+  //   isLoading,
+  //   mediaItem?.size,
+  //   convertBytesToSize(mediaItem?.size)
+  // );
   return isWeb() ? (
     <a
       href={pdfUrl}
       target="_blank"
       style={{
         textDecorationLine: 'none',
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
@@ -68,19 +73,22 @@ const ProgressiveDocuments = (props) => {
           alignItems: 'center',
           backgroundColor: 'rgb(33, 34, 43)',
           borderRadius: 6,
+          //@ts-ignore
           border: '2px rgba(162, 167, 172, 0.11) solid',
           paddingVertical: 10,
           paddingHorizontal: 10,
           width: 400,
           marginTop: 5,
           marginLeft: '0.26rem',
-        }}>
+        }}
+      >
         <View
           style={{
             justifyContent: 'center',
             alignItems: 'center',
             flexDirection: 'row',
-          }}>
+          }}
+        >
           <AntDesign
             name="pdffile1"
             size={25}
@@ -93,9 +101,13 @@ const ProgressiveDocuments = (props) => {
               color: 'white',
               textAlign: 'left',
               fontSize: 12,
-            }}>
+            }}
+          >
             {title}
-            {mediaItem?.size ? ` (${convertBytesToSize(mediaItem?.size)})` : ''}
+            {
+              //@ts-ignore
+              mediaItem?.size ? ` (${convertBytesToSize(mediaItem?.size)})` : ''
+            }
           </Text>
         </View>
         {/* <AntDesign name="download" size={20} color="#a1a3b4" /> */}
@@ -113,24 +125,28 @@ const ProgressiveDocuments = (props) => {
         alignItems: 'center',
         backgroundColor: 'rgb(33, 34, 43)',
         borderRadius: 6,
+        //@ts-ignore
         border: '2px rgba(162, 167, 172, 0.11) solid',
         paddingVertical: 10,
         paddingHorizontal: 8,
         width: 260,
         marginTop: 5,
         marginLeft: '2%',
-      }}>
+      }}
+    >
       <View
         style={{
           flexWrap: 'wrap',
           flex: 0.7,
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
             justifyContent: 'flex-start',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <AntDesign
             name="pdffile1"
             size={30}
@@ -144,8 +160,10 @@ const ProgressiveDocuments = (props) => {
               color: 'white',
               textAlign: 'center',
               fontSize: 12,
-            }}>
+            }}
+          >
             {`${title} ${
+              //@ts-ignore
               mediaItem?.size ? ` (${convertBytesToSize(mediaItem?.size)})` : ''
             }`}
           </Text>
@@ -156,7 +174,8 @@ const ProgressiveDocuments = (props) => {
           flex: 0.3,
           justifyContent: 'flex-end',
           alignItems: 'flex-end',
-        }}>
+        }}
+      >
         {isLoading ? (
           <ActivityIndicator
             size="small"

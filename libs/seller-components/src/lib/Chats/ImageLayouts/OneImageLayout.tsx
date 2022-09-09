@@ -1,13 +1,13 @@
 import React from 'react';
-import {Text, View, Platform, TouchableOpacity} from 'react-native';
-import {AntDesign} from '@expo/vector-icons';
+import { Text, View, Platform, TouchableOpacity } from 'react-native';
+import { AntDesign } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import ProgressiveImage from '../../../Common/Components/ProgressiveImage';
-import {useTheme} from 'react-native-paper';
+import ProgressiveImage from '../../ProgressiveImage';
+import { useTheme } from 'react-native-paper';
 
 const OneImageLayout = (props) => {
   const theme = useTheme() as any;
-  const {fonts, fontSize, colors} = theme;
+  const { fonts, fontSize, colors } = theme;
   return (
     <View>
       <ProgressiveImage
@@ -24,11 +24,13 @@ const OneImageLayout = (props) => {
               alignItems: 'center',
               justifyContent: 'center',
             },
-          ]}>
+          ]}
+        >
           <TouchableOpacity
-            style={{alignItems: 'center', justifyContent: 'center'}}>
+            style={{ alignItems: 'center', justifyContent: 'center' }}
+          >
             <AntDesign name="upload" size={24} color="#9295a5" />
-            <Text style={[fonts.regular, fontSize.p2, {color: colors.white}]}>
+            <Text style={[fonts.regular, fontSize.p2, { color: colors.white }]}>
               Retry
             </Text>
           </TouchableOpacity>

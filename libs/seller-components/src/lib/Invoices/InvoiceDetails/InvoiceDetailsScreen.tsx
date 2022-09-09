@@ -2,23 +2,23 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect, ConnectedProps } from 'react-redux';
-import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
 import { Colors } from '../colors';
-import { invitesOperations } from '../../../State/Ducks/Invites';
 import _ from 'lodash';
 import InvoiceDetailsHeader from './InvoiceDetailsHeader';
 import InvoiceMainDetails from './InvoiceMainDetails';
 import PaymentsTable from './PaymentsTable/Table';
 import { useRoute } from '@react-navigation/native';
 import {
+  paymentInvoiceOperations,
+  invitesOperations,
   BillDetail,
   InvoicesEntity,
   PaymentInvoiceByIdPayloadProps,
-} from '../../../State/Ducks/Invoices/interfaces';
+} from '@zonofi/seller-store';
 import { STRINGS } from '../strings';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
+import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';
-import DocumentDownloaderWeb from 'Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
 interface Props extends PropsFromRedux {}
 
@@ -169,7 +169,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     } else {
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try after some time.',
+        'Something went wrong, Please try after some time.'
       );
     }
   };
@@ -200,7 +200,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
 
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try after some time.',
+        'Something went wrong, Please try after some time.'
       );
     }
   };
@@ -224,7 +224,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
         isCancelled={data?.invoiceStatus === 'C'}
       />
       <InvoiceMainDetails data={data} billDetails={billDetails} />
-      {data?.invoiceStatus !== 'P' && !_.isEmpty(data?.payments??[]) && (
+      {data?.invoiceStatus !== 'P' && !_.isEmpty(data?.payments ?? []) && (
         <PaymentsTable
           data={data?.payments ?? []}
           inviteId={route.params['inviteId']}

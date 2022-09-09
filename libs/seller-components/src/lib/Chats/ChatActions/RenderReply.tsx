@@ -3,9 +3,9 @@ import { Text, View, TouchableOpacity, Image, Dimensions } from 'react-native';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { MaterialIcons, EvilIcons, Entypo } from '@expo/vector-icons';
-import { messagesOperations } from '../../../State/Ducks/Messages';
+import { messagesOperations } from '@zonofi/seller-store';
 import { useTheme } from 'react-native-paper';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 
 const width = Dimensions.get('window').width;
 
@@ -15,8 +15,9 @@ const RenderReply = (props) => {
   const renderRepliedFor = () => {
     const { currentMessage, user } = props;
     if (currentMessage.repliedFor) {
+      //@ts-ignore
       const tempMsg = messagesOperations.getMessageById(
-        currentMessage.repliedFor,
+        currentMessage.repliedFor
       );
       if (!_.isEmpty(tempMsg)) {
         return (
@@ -30,10 +31,12 @@ const RenderReply = (props) => {
                     flexWrap: 'wrap',
                     alignItems: 'center',
                     paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
-                  }}>
+                  }}
+                >
                   <MaterialIcons name="reply" color="#9295a5" size={16} />
                   <Text
-                    style={[fonts.regular, fontSize.p0, { color: '#9295a5' }]}>
+                    style={[fonts.regular, fontSize.p0, { color: '#9295a5' }]}
+                  >
                     {' '}
                     Replying to
                   </Text>
@@ -47,14 +50,16 @@ const RenderReply = (props) => {
                         lineHeight: 14,
                       },
                     ]}
-                    numberOfLines={1}>
+                    numberOfLines={1}
+                  >
                     {' '}
                     {tempMsg?.user?.firstName}
                   </Text>
 
                   {tempMsg.contentType === 'image' ? (
                     <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
                       <Text
                         style={[
                           fonts.regular,
@@ -66,7 +71,8 @@ const RenderReply = (props) => {
                             maxWidth: isWeb() ? width / 2 : '90%',
                           },
                         ]}
-                        numberOfLines={1}>
+                        numberOfLines={1}
+                      >
                         {tempMsg.text.length > 0 ? '• ' + tempMsg.text : ' • '}
                       </Text>
                       {!tempMsg.text.length && (
@@ -79,13 +85,15 @@ const RenderReply = (props) => {
                           styles.repliedForText,
                           { color: '#9295a5' },
                         ]}
-                        numberOfLines={1}>
+                        numberOfLines={1}
+                      >
                         {!tempMsg?.text?.length ? 'Photo' : ''}
                       </Text>
                     </View>
                   ) : tempMsg.contentType === 'document' ? (
                     <View
-                      style={{ flexDirection: 'row', alignItems: 'center' }}>
+                      style={{ flexDirection: 'row', alignItems: 'center' }}
+                    >
                       <Text
                         style={[
                           fonts.regular,
@@ -97,7 +105,8 @@ const RenderReply = (props) => {
                             maxWidth: isWeb() ? width / 2 : '90%',
                           },
                         ]}
-                        numberOfLines={1}>
+                        numberOfLines={1}
+                      >
                         {tempMsg.text.length > 0
                           ? ' •  ' + tempMsg.text
                           : ' • '}
@@ -112,7 +121,8 @@ const RenderReply = (props) => {
                           styles.repliedForText,
                           { color: '#9295a5' },
                         ]}
-                        numberOfLines={1}>
+                        numberOfLines={1}
+                      >
                         {!tempMsg?.text?.length ? 'Attachment' : ''}
                       </Text>
                     </View>
@@ -128,7 +138,8 @@ const RenderReply = (props) => {
                           width: isWeb() ? width / 2 : null,
                         },
                       ]}
-                      numberOfLines={1}>
+                      numberOfLines={1}
+                    >
                       {'• ' + tempMsg.text}
                     </Text>
                   )}

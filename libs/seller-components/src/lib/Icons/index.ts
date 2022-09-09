@@ -54,8 +54,8 @@ export { default as SuccessSummary } from './SuccessSummary';
 export { default as Switch } from './Switch';
 
 export { default as UPIIcon } from './upi';
-export { default as uploadInvoice } from './UploadInvoice';
-export { default as uploadInvoiceHistory } from './UploadInvoiceHistory';
+export { default as UploadInvoice } from './UploadInvoice';
+export { default as UploadInvoiceHistory } from './UploadInvoiceHistory';
 export { default as UserActive } from './UserActive';
 export { default as UserComplete } from './UserComplete';
 export { default as Watch } from './Watch';

@@ -9,9 +9,8 @@ import {
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '../../../Common/Utils/config';
-import CircleIcon from '../../../Common/Components/Icons/CircleIcon';
-import CheckCircleIcon from '../../../Common/Components/Icons/CheckCircleIcon';
+import { isWeb } from '@zonofi/seller-helpers';
+import { CircleIcon, CheckCircleIcon } from '../../Icons';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
@@ -33,14 +32,16 @@ const SelectDropDown = (props) => {
         onPress={() => {
           setShowDropdown(!showDropdown);
           onOpen();
-        }}>
+        }}
+      >
         <View>
           <Text
             style={[
               fonts.regular,
               styles.selectedStyle,
               { color: colors.white },
-            ]}>
+            ]}
+          >
             {selectedValue}
           </Text>
         </View>
@@ -52,7 +53,8 @@ const SelectDropDown = (props) => {
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="always"
             nestedScrollEnabled={true}
-            style={styles.dropDown}>
+            style={styles.dropDown}
+          >
             {data.map((label, index) => {
               return (
                 <TouchableOpacity
@@ -60,13 +62,15 @@ const SelectDropDown = (props) => {
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
                     changeSelected(label);
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fonts.regular,
                       styles.textStyle,
                       { color: colors.white },
-                    ]}>
+                    ]}
+                  >
                     {label}
                   </Text>
                   {selectedValue === label ? (
@@ -74,7 +78,8 @@ const SelectDropDown = (props) => {
                       style={{
                         backgroundColor: colors.zonoWhite,
                         borderRadius: 100,
-                      }}>
+                      }}
+                    >
                       <CheckCircleIcon />
                     </View>
                   ) : (

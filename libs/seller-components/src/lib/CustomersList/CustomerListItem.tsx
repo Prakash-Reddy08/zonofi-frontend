@@ -4,8 +4,8 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 
 const CustomerListItem = (props) => {
   const theme = useTheme() as any;
@@ -42,7 +42,8 @@ const CustomerListItem = (props) => {
         style={styles.iconStyle}
         onPress={() => {
           onClickActions(item);
-        }}>
+        }}
+      >
         <Icon
           name="ellipsis-vertical-sharp"
           style={{ color: colors.white, fontSize: 30 }}
@@ -50,7 +51,8 @@ const CustomerListItem = (props) => {
       </TouchableOpacity>
       <View style={{ alignItems: 'center', justifyContent: 'center' }}>
         <Text
-          onPress={() => linkTo(`/admin/invites/addcustomers?id=${item?.id}`)}>
+          onPress={() => linkTo(`/admin/invites/addcustomers?id=${item?.id}`)}
+        >
           <CustomAvatar
             style={[styles.imageStyle]}
             userName={companyName}
@@ -62,7 +64,8 @@ const CustomerListItem = (props) => {
         <Text
           numberOfLines={3}
           onPress={() => linkTo(`/admin/invites/addcustomers?id=${item?.id}`)}
-          style={[styles.title, fonts.regular, { color: colors.white }]}>
+          style={[styles.title, fonts.regular, { color: colors.white }]}
+        >
           {companyName}
         </Text>
       </View>
@@ -77,7 +80,8 @@ const CustomerListItem = (props) => {
               fonts.condensedRegular,
               fontSize.p1,
               { color: colors.white },
-            ]}>
+            ]}
+          >
             Group
           </Text>
           <Text
@@ -85,7 +89,8 @@ const CustomerListItem = (props) => {
               fonts.condensedRegular,
               fontSize.p1,
               { color: colors.white, paddingHorizontal: 4, paddingTop: 5 },
-            ]}>
+            ]}
+          >
             •
           </Text>
           <Text
@@ -93,7 +98,8 @@ const CustomerListItem = (props) => {
               fonts.condensedSemiBold,
               fontSize.p1,
               { color: colors.white },
-            ]}>
+            ]}
+          >
             {customerGroups[0].name}
           </Text>
           {customerGroups?.length > 1 && (
@@ -102,7 +108,8 @@ const CustomerListItem = (props) => {
                 fonts.condensedSemiBold,
                 fontSize.p1,
                 { color: colors.white },
-              ]}>
+              ]}
+            >
               {' '}
               + {customerGroups.length - 1} more
             </Text>
@@ -115,18 +122,21 @@ const CustomerListItem = (props) => {
           {
             justifyContent: status ? 'space-between' : 'center',
           },
-        ]}>
+        ]}
+      >
         <Text
           numberOfLines={1}
           style={[
             fontSize.p0,
             fonts.condensedRegular,
             { color: colors.white, width: '65%' },
-          ]}>
+          ]}
+        >
           {customerCode && `${customerCode}`}
         </Text>
         <Text
-          style={[fontSize.p0, fonts.condensedRegular, { color: '#e85b49' }]}>
+          style={[fontSize.p0, fonts.condensedRegular, { color: '#e85b49' }]}
+        >
           {status}
         </Text>
       </View>

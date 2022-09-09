@@ -3,8 +3,9 @@ import { View } from 'react-native';
 import { Colors } from '../../colors';
 import Popup from 'reactjs-popup';
 import DayPicker from '../DayPicker/DayPicker';
-import DayFilterPickerModal from '../DayFilterPickerModal/DayFilterPickerModal';
-import { DayFilterOption } from '../types/enum';
+import { DaybookDayFilterPickerModal as DayFilterPickerModal } from '../../../DayBook';
+import { DayFilterOption } from '../../../Home';
+
 const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
   return (
     <View
@@ -15,7 +16,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',
-      }}>
+      }}
+    >
       <Popup
         trigger={
           <View
@@ -23,7 +25,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
               height: '56%',
               width: '25%',
               marginRight: 20,
-            }}>
+            }}
+          >
             {selectedId === DayFilterOption.Select_Date ? (
               <DayPicker
                 placeholder={selectedDay}
@@ -42,7 +45,8 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
               />
             )}
           </View>
-        }>
+        }
+      >
         <DayFilterPickerModal
           getDateSelectedId={(dateSelectedId) => {
             getDateSelectedId(dateSelectedId);

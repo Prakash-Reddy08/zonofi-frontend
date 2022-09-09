@@ -1,28 +1,30 @@
-import React, {useState} from 'react';
-import {Text, View, ScrollView} from 'react-native';
-import {connect} from 'react-redux';
-import {Button, useTheme} from 'react-native-paper';
-import {useLinkTo} from '@react-navigation/native';
+import React, { useState } from 'react';
+import { Text, View, ScrollView } from 'react-native';
+import { connect } from 'react-redux';
+import { Button, useTheme } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
-import {userOperations} from '../../State/Ducks/User';
-import {channelsOperations} from '../../State/Ducks/Channels';
-import {isWeb} from '../../Common/Utils/config';
 import ChannelsList from './ChannelsList';
-import {messagesOperations} from '../../State/Ducks/Messages';
-import {mediaOperations} from '../../State/Ducks/Media';
-import {createUUID} from '../../Common/Utils';
+import { isWeb, createUUID } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import moment from 'moment';
-import {dispatch} from '../../App';
-import {UserModel} from '../../State/Ducks/User/model';
-import { Api } from '../../State/Middlewares';
-import {sessionOperations} from '../../State/Ducks/Session';
-import {channelModel} from 'State/Ducks/Channels/model';
-import {workspacesOperations} from '../../State/Ducks/Workspaces';
-import {groupOperations} from '../../State/Ducks/Groups';
+import {
+  dispatch,
+  userOperations,
+  channelsOperations,
+  messagesOperations,
+  mediaOperations,
+  UserModel,
+  Api,
+  sessionOperations,
+  channelModel,
+  workspacesOperations,
+  groupOperations,
+} from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
-import {Entypo} from '@expo/vector-icons';
+import { Entypo } from '@expo/vector-icons';
+
 interface ForwardProps {
   channels: channelModel[];
   navigation: any;
@@ -51,7 +53,7 @@ const ForwardContainer = (props: ForwardProps) => {
   } = props;
   const [selectedChannels, setSelectedChannels] = useState(new Map());
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   const [channelID, setChannelID] = useState('');
 
@@ -86,16 +88,16 @@ const ForwardContainer = (props: ForwardProps) => {
     if (messageID) {
       let message = messagesOperations.getMessageById(messageID);
       let copyMsgData = message.data?.items
-        ? {...(message.data ?? {}), items: message.data.items}
+        ? { ...(message.data ?? {}), items: message.data.items }
         : message.data;
-      copyMsg = {...message, data: copyMsgData};
+      copyMsg = { ...message, data: copyMsgData };
       isMessageWithImages = !_isEmpty(copyMsg.data?.items);
       oldMessageID = messageID;
       oldChannelID = message.channelID;
     }
 
     console.log(oldChannelID, 'older', oldMessageID);
-    const {userData} = props;
+    const { userData } = props;
     const userToContactData = {
       mobile: userData.mobile,
       firstName: userData.firstName,
@@ -125,7 +127,7 @@ const ForwardContainer = (props: ForwardProps) => {
       if (isMessageWithImages) {
         items = copyMsg.data.items.map((item) => {
           mediaObj = mediaOperations.getMediaItemById(item);
-          let newItem = {...mediaObj};
+          let newItem = { ...mediaObj };
           console.log('new item', item, newItem, mediaObj);
           newItem.mediaID = createUUID();
           newItem.messageID = newMsgID;
@@ -142,7 +144,7 @@ const ForwardContainer = (props: ForwardProps) => {
         oldFileName = mediaObj.contentUrl;
         const lastIndex = mediaObj.contentUrl.lastIndexOf('.');
         const fileExt = mediaObj.contentUrl.substr(lastIndex + 1);
-        let newItem = {...mediaObj};
+        let newItem = { ...mediaObj };
         newItem.mediaID = createUUID();
         newItem.channelID = channelID;
         newItem.messageID = newMsgID;
@@ -178,7 +180,7 @@ const ForwardContainer = (props: ForwardProps) => {
         isChannel: true,
         repliedFor: '',
         data: items.length
-          ? {...copyMsg?.data, items: items}
+          ? { ...copyMsg?.data, items: items }
           : copyMsg?.data ?? {},
         messageSubtype: 'FRWD',
       };
@@ -208,7 +210,7 @@ const ForwardContainer = (props: ForwardProps) => {
               channelID,
               messages: [newMessage],
               updateCount: true,
-            }),
+            })
           );
         }
       } else {
@@ -217,7 +219,7 @@ const ForwardContainer = (props: ForwardProps) => {
             channelID,
             messages: [newMessage],
             updateCount: true,
-          }),
+          })
         );
       }
 
@@ -227,7 +229,7 @@ const ForwardContainer = (props: ForwardProps) => {
     if (isWeb()) {
       props.closeForwardModal({
         param: 'rootModal',
-        value: {visible: false, url: ''},
+        value: { visible: false, url: '' },
       });
 
       if (selectedChannels.size > 1) {
@@ -237,7 +239,7 @@ const ForwardContainer = (props: ForwardProps) => {
         linkTo(
           `/admin/channels/chat?channelID=${
             Array.from(selectedChannels.keys())[0]
-          }`,
+          }`
         );
       }
     } else {
@@ -247,7 +249,7 @@ const ForwardContainer = (props: ForwardProps) => {
         linkTo(
           `/admin/channels/chat?channelID=${
             Array.from(selectedChannels.keys())[0]
-          }`,
+          }`
         );
       }
       // linkTo()
@@ -268,12 +270,13 @@ const ForwardContainer = (props: ForwardProps) => {
         style={{
           flex: 1,
           backgroundColor: '#21222b',
-        }}>
+        }}
+      >
         {!isWeb() ? (
           <Header goBack={() => props.navigation.goBack()} />
         ) : (
-          <View style={{alignSelf: 'center', marginTop: 25}}>
-            <Text style={[fonts.regular, fontSize.h1, {color: colors.white}]}>
+          <View style={{ alignSelf: 'center', marginTop: 25 }}>
+            <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
               Forward to...
             </Text>
           </View>
@@ -282,7 +285,8 @@ const ForwardContainer = (props: ForwardProps) => {
         {!isWeb() ? (
           <ScrollView
             style={styles.container}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+          >
             <View style={{}}>
               <ChannelsList
                 channels={channels}
@@ -295,11 +299,13 @@ const ForwardContainer = (props: ForwardProps) => {
         ) : (
           <ScrollView
             style={styles.container}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+          >
             <View
               style={{
                 top: 20,
-              }}>
+              }}
+            >
               <ChannelsList
                 channels={channels}
                 onForwardClick={onForwardClick}
@@ -314,22 +320,25 @@ const ForwardContainer = (props: ForwardProps) => {
         <View>
           <LinearGradient
             colors={['#50c9ff', '#007ab2']}
-            start={{y: 0.0, x: 0.0}}
-            end={{y: 0.0, x: 1.0}}
-            style={styles.linearGradient}>
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 0.0, x: 1.0 }}
+            style={styles.linearGradient}
+          >
             <Button
               uppercase={false}
               style={[styles.forwardButton]}
               disabled={false}
-              onPress={onForwardClick}>
+              onPress={onForwardClick}
+            >
               <Entypo name="forward" style={styles.editIcon} color="#fff" />
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   styles.forwardText,
-                  {color: colors.white, justifyContent: 'center'},
-                ]}>
+                  { color: colors.white, justifyContent: 'center' },
+                ]}
+              >
                 {` Forward to ${selectedChannels.size} chat${
                   selectedChannels.size > 1 ? 's' : ''
                 }`}

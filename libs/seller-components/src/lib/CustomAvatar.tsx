@@ -1,22 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import FastImage from '../../Media/FastImage';
+import { FastImage, mediaService, hash } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
-import { hash } from '../Utils/hash';
-import { mediaService } from '../../Media/MediaService';
 import { FontAwesome } from '@expo/vector-icons';
 
 const CustomAvatar = (props) => {
   const theme = useTheme();
-  const {
-    userName,
-    style,
-    source,
-    title,
-    titleStyle,
-    channelThreadCheck,
-  } = props;
+  const { userName, style, source, title, titleStyle, channelThreadCheck } =
+    props;
   useEffect(() => {
     if (!_isEmpty(source)) {
       downloadMedia();
@@ -24,16 +16,27 @@ const CustomAvatar = (props) => {
   }, [source]);
   const [uri, setUri] = useState('');
   const colors = [
+    //@ts-ignore
     theme.colors.listItemColor1,
+    //@ts-ignore
     theme.colors.listItemColor2,
+    //@ts-ignore
     theme.colors.listItemColor3,
+    //@ts-ignore
     theme.colors.listItemColor4,
+    //@ts-ignore
     theme.colors.listItemColor5,
+    //@ts-ignore
     theme.colors.listItemColor6,
+    //@ts-ignore
     theme.colors.listItemColor7,
+    //@ts-ignore
     theme.colors.listItemColor8,
+    //@ts-ignore
     theme.colors.listItemColor9,
+    //@ts-ignore
     theme.colors.listItemColor10,
+    //@ts-ignore
     theme.colors.listItemColor11,
   ];
   const downloadMedia = async () => {
@@ -73,21 +76,25 @@ const CustomAvatar = (props) => {
     } else {
       return (
         <View
-          style={[style, { backgroundColor: title ? bgColor : 'transparent' }]}>
+          style={[style, { backgroundColor: title ? bgColor : 'transparent' }]}
+        >
           {channelThreadCheck ? (
             <FontAwesome name="group" size={22} color="whitesmoke" />
           ) : (
             <Text
               style={[
                 theme.fonts.medium,
+                //@ts-ignore
                 theme.fontSize.h3,
                 titleStyle,
                 {
+                  //@ts-ignore
                   color: title ? theme.colors.white : bgColor,
                   alignItems: 'center',
                   justifyContent: 'center',
                 },
-              ]}>
+              ]}
+            >
               {title ? title : '#'}
             </Text>
           )}

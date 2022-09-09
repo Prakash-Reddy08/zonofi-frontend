@@ -5,7 +5,7 @@ export * as channelsOperations from './Operations';
 export * from './Selectors';
 export * from './Types';
 export { channelsSlice } from './ChannelsSlice';
-
+export * from './model';
 export const channelsReducer = combineReducers({
   channels: channelsData,
   channelsInfo: ChannelsInfoSlice,

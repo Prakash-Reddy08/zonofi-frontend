@@ -1,8 +1,8 @@
 import React from 'react';
-import PinchableBox from '../../../Common/Components/PinchableBox';
+import PinchableBox from '../../PinchableBox';
 
 const PreviewImageWrapper = (props) => {
-  const {uri, style} = props;
+  const { uri, style } = props;
 
   return <PinchableBox imageUri={uri} style={style} />;
 };

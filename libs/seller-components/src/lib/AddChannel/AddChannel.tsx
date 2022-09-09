@@ -14,19 +14,18 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { connect } from 'react-redux';
 import { Ionicons } from '@expo/vector-icons';
-import { Header } from './header';
-import { userOperations } from '../../State/Ducks/User';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { FloatingTextInput } from '../../Common/Components/FloatingTextInput';
+import Header from './header';
+import {
+  userOperations,
+  channelsOperations,
+  sessionOperations,
+  linkedWorkspacesOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+import { FloatingTextInput } from '../FloatingTextInput';
 import { Styles } from '../InviteCustomers/index.styles';
-import { isWeb } from '../../Common/Utils/config';
-import { sessionOperations } from '../../State/Ducks/Session';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import ActionSheetForMobile from '../../Features/Chats/ChatActions/ActionSheetForMobile';
-import { ResizeImages } from '../../Common/Utils';
-import { mediaService } from '../../Media/MediaService';
-import { AnalyticsService } from '../../Analytics';
+import { isWeb, mediaService, AnalyticsService } from '@zonofi/seller-helpers';
+import { ActionSheetForMobile } from '../Chats';
 
 // interface Props {
 //   user: UserPayload;
@@ -213,6 +212,7 @@ const AddChannel = (props) => {
           </Text>
         </View>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={[Styles.inputContainerStyle, fonts.regular]}
           placeholderTextstyle={fonts.regular}
           titleActiveColor="#9295a5"
@@ -479,7 +479,9 @@ const styles = EStyleSheet.create({
 const mapStateToProps = ({}, props) => {
   let user = userOperations.getUser();
   let id = isWeb() ? props?.id : props.route?.params?.id ?? '';
+  //@ts-ignore
   let linkedworkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(id);
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     user,

@@ -1,15 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { TouchableOpacity, Text, ScrollView, View } from 'react-native';
+import React, { useState } from 'react';
+import { Text, ScrollView, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme, Button } from 'react-native-paper';
-import { Entypo, Octicons } from '@expo/vector-icons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import LinearGradient from 'react-native-linear-gradient';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
+import { useTheme } from 'react-native-paper';
+import { isWeb } from '@zonofi/seller-helpers';
 import WorkspaceContainer from '../Workspace/WorkspaceContainer';
 
 const isWebPlatform = isWeb();

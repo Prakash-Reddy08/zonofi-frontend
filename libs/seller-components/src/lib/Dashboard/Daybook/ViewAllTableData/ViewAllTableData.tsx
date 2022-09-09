@@ -12,16 +12,17 @@ import moment from 'moment-timezone';
 import Header from './Header';
 import { useRoute } from '@react-navigation/native';
 import TableData from './TableData';
-import { userOperations } from '../../../../State/Ducks/User';
-import { paymentsOperations } from '../../../../State/Ducks/Payments';
-import { paymentInvoiceOperations } from '../../../../State/Ducks/Invoices';
+import {
+  userOperations,
+  paymentsOperations,
+  paymentInvoiceOperations,
+} from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
 import useDaybookPage from '../custom-hooks/getDaybookScreen';
-import { AlertMessage } from '../../../../Common/Components/AlertMessage';
+import { AlertMessage } from '../../../AlertMessage';
 import _isUndefined from 'lodash/isUndefined';
-import { FilterInputs } from 'Common/Components/InvoiceFilter/InvoiceFilter';
-import { AppliedFiltersView } from 'Common/Components/InvoiceFilter/AppliedFiltersView';
+import { FilterInputs, AppliedFiltersView } from '../../../InvoiceFilter';
 import _ from 'lodash';
 
 interface SelectState {
@@ -45,7 +46,7 @@ const ViewAllTableData = ({
   const [selectedId, setSelectedId] = useState(
     route.params['selectedId'] === 'Select Date'
       ? 'Date Range'
-      : route.params['selectedId'],
+      : route.params['selectedId']
   );
   const [date, setDate] = useState({
     endDate: route.params['endDate'],
@@ -53,9 +54,8 @@ const ViewAllTableData = ({
   });
 
   const [selectState, setSelectState] = useState<SelectState[]>([]);
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(
-    false,
-  );
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
   const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(false);
 
   const Columns =
@@ -112,10 +112,10 @@ const ViewAllTableData = ({
       pageSize: pageLimit,
       pageNo: pageNo,
       endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getPaymentsDaybookData(payloadObj);
@@ -136,7 +136,7 @@ const ViewAllTableData = ({
         8000,
         false,
         '',
-        true,
+        true
       );
     }
   };
@@ -148,10 +148,10 @@ const ViewAllTableData = ({
       pageSize: pageLimit,
       pageNo: pageNo,
       endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
       paymentMode: 'CHQ',
     };
@@ -172,7 +172,7 @@ const ViewAllTableData = ({
         8000,
         false,
         '',
-        true,
+        true
       );
     }
   };
@@ -184,10 +184,10 @@ const ViewAllTableData = ({
       pageSize: pageLimit,
       pageNo: pageNo,
       endDueDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     const response = await getInvoicesDaybookData(payloadObj);
@@ -209,7 +209,7 @@ const ViewAllTableData = ({
         8000,
         false,
         '',
-        true,
+        true
       );
     }
   };
@@ -236,10 +236,10 @@ const ViewAllTableData = ({
   const getAllIds = async (selected) => {
     let payload = {
       endDueDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
     };
     let ids = await getAllIdsFromServer(payload);
@@ -248,7 +248,7 @@ const ViewAllTableData = ({
         ids.data.invoices.map((item) => ({
           value: item,
           selected: selected,
-        })),
+        }))
       );
     }
   };
@@ -280,7 +280,7 @@ const ViewAllTableData = ({
         selectState.map((x) => ({
           value: x.value,
           selected: false,
-        })),
+        }))
       );
     } else {
       AlertMessage('SMS Failed', 'Something Went wrong...');
@@ -305,9 +305,8 @@ const ViewAllTableData = ({
       const updatedRow = newTableData.find((y) => y.id === x.value);
       if (!_isUndefined(updatedRow)) {
         updatedRow.isSelected = x?.selected;
-        newTableData[
-          newTableData.findIndex((y) => y.id === x.value)
-        ] = updatedRow;
+        newTableData[newTableData.findIndex((y) => y.id === x.value)] =
+          updatedRow;
       }
     });
 
@@ -321,7 +320,7 @@ const ViewAllTableData = ({
             return false;
           }
         })
-        .every((x) => x),
+        .every((x) => x)
     );
     setData(newTableData);
   }, [selectState]);
@@ -333,10 +332,10 @@ const ViewAllTableData = ({
     setLoading(true);
     let payload = {
       endDueDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 23:59:59`,
       startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
-        'YYYY-MM-DD',
+        'YYYY-MM-DD'
       )} 00:00:00`,
       customerCode: !_.isEmpty(filters.customerCode)
         ? [filters.customerCode]
@@ -408,7 +407,8 @@ const ViewAllTableData = ({
         width: '100%',
         overflow: 'hidden',
         height: '100%',
-      }}>
+      }}
+    >
       <View style={styles.header}>
         <Header
           title={title}
@@ -418,7 +418,7 @@ const ViewAllTableData = ({
               dateSelectedId,
               setOpenDateRangePickerModal,
               setDate,
-              openDateRangePickerModal,
+              openDateRangePickerModal
             );
             setSelectedId(dateSelectedId);
             setPageNo(1);
@@ -440,7 +440,8 @@ const ViewAllTableData = ({
             color: Colors.zonoWhite,
             marginRight: 10,
             marginBottom: 2,
-          }}>
+          }}
+        >
           {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
           {recordRanges.totalRecords}
         </Text>
@@ -473,7 +474,8 @@ const ViewAllTableData = ({
         style={[
           styles.detailsContainer,
           { height: selectedFilters && route.name === 'due' ? '80%' : '87%' },
-        ]}>
+        ]}
+      >
         {!isLoading ? (
           <TableData
             Columns={Columns}

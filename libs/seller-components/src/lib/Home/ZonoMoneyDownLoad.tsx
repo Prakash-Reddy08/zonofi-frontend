@@ -6,6 +6,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import ZonoDownload from '../../../Assets/ZonoDownload.png';
 import ZonoMoneyIcon from '../../../Assets/ZonoMoneyIcon.png';
 import Cancel from '../../../Assets/cancel.svg';
+
 const ZonoMoneyDownLoad = () => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
@@ -33,18 +34,21 @@ const ZonoMoneyDownLoad = () => {
             style={styles.buttonStyle}
             onPress={() => {
               console.log('Pressed');
-            }}>
+            }}
+          >
             <LinearGradient
               colors={['#CA3438', '#8645D8']}
               start={{ y: 0.0, x: 0.0 }}
               end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}>
+              style={styles.linearGradient}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p0,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Download
               </Text>
             </LinearGradient>

@@ -1,14 +1,12 @@
 import React from 'react';
-import {Colors} from '../../colors';
-
+import { Colors } from '../../colors';
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Pressable, Text, View} from 'react-native';
-import UPIIcon from 'Common/Components/Icons/upi';
-import {PaymentType} from 'Features/Invoices/types/constants';
-import {PaymentModeCode} from 'Features/Payments/types/enums';
-import {getMapOfPaymentsModeCode} from 'Features/Payments/helpers/helpers';
-import {useNavigation} from '@react-navigation/native';
+import { Pressable, Text, View } from 'react-native';
+import { UPIIcon } from '../../../Icons';
+import { PaymentType } from '../../types/constants';
+import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
+import { useNavigation } from '@react-navigation/native';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -35,7 +33,7 @@ export const Columns = (inviteId?: string) => [
     Header: () => {
       return <Text style={styles.header}>{'Payment ID'}</Text>;
     },
-    accessor: (data: {paymentRefCode: string; id: string}) => {
+    accessor: (data: { paymentRefCode: string; id: string }) => {
       // eslint-disable-next-line react-hooks/rules-of-hooks
       let navigation = useNavigation();
       return (
@@ -49,8 +47,9 @@ export const Columns = (inviteId?: string) => [
                 inviteId: inviteId,
               },
             });
-          }}>
-          <Text style={[styles.accessor, {textDecorationLine: 'underline'}]}>
+          }}
+        >
+          <Text style={[styles.accessor, { textDecorationLine: 'underline' }]}>
             {data.paymentRefCode}
           </Text>
         </Pressable>
@@ -68,7 +67,7 @@ export const Columns = (inviteId?: string) => [
           <UPIIcon />
           <View style={styles.paymentDetailsMainViewDetail}>
             <Text style={styles.accessor}>
-              {PaymentType.find(pt => pt.key === data.paymentType)?.value} -{' '}
+              {PaymentType.find((pt) => pt.key === data.paymentType)?.value} -{' '}
               {getMapOfPaymentsModeCode(data.paymentMode)}
             </Text>
             {getMoreDetails(data)?.length > 0 && (

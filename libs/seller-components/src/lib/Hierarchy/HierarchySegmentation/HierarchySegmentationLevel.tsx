@@ -1,8 +1,8 @@
 import React from 'react';
-import {View, Text, TouchableOpacity, TextInput} from 'react-native';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {EvilIcons, Ionicons} from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+import { EvilIcons, Ionicons } from '@expo/vector-icons';
 import HierarchyTextInput from './HierarchyTextInput';
 const HierarchySegmentationLevel = ({
   node,
@@ -19,7 +19,8 @@ const HierarchySegmentationLevel = ({
   entities,
 }) => {
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;
   let bgColor =
     node.level === 1 ? '#1f1b2a' : node.level === 2 ? '#281f3a' : '#30244a';
   const renderInput = (data) => {
@@ -45,13 +46,15 @@ const HierarchySegmentationLevel = ({
             backgroundColor: bgColor,
             borderRadius: 6,
             paddingBottom: entities.size === 7 ? 18 : 0,
-          }}>
+          }}
+        >
           {data?.isEditable ? (
             <View>{renderInput(data)}</View>
           ) : (
             <TouchableOpacity
-              style={{flexDirection: 'row', paddingLeft: 14}}
-              onPress={() => onSelectLevel(data)}>
+              style={{ flexDirection: 'row', paddingLeft: 14 }}
+              onPress={() => onSelectLevel(data)}
+            >
               {node.entitiesClub.map((item, index) => {
                 return (
                   <View
@@ -60,7 +63,8 @@ const HierarchySegmentationLevel = ({
                       flexDirection: 'row',
                       alignItems: 'center',
                       paddingLeft: 5,
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fontSize.p1,
@@ -69,7 +73,8 @@ const HierarchySegmentationLevel = ({
                           color: '#fff',
                           // paddingVertical: 18,
                         },
-                      ]}>
+                      ]}
+                    >
                       {entities.get(`${item}`).name}
                     </Text>
                     {node.entitiesClub.length > 1 &&
@@ -78,7 +83,8 @@ const HierarchySegmentationLevel = ({
                           style={{
                             color: '#9295a5',
                             paddingLeft: 5,
-                          }}>
+                          }}
+                        >
                           {'>'}
                         </Text>
                       )}
@@ -88,12 +94,13 @@ const HierarchySegmentationLevel = ({
               {data.isFocused && (
                 <TouchableOpacity
                   style={styles.editIcon}
-                  onPress={() => onEdit(data)}>
+                  onPress={() => onEdit(data)}
+                >
                   <EvilIcons
                     name="pencil"
                     size={20}
                     color="#9295a5"
-                    style={{alignItems: 'center', justifyContent: 'center'}}
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
                   />
                 </TouchableOpacity>
               )}
@@ -121,7 +128,8 @@ const HierarchySegmentationLevel = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                 },
-              ]}>
+              ]}
+            >
               <Ionicons name="add" color="#6c46a8" style={styles.addIcon} />
               <Text
                 style={[
@@ -132,7 +140,8 @@ const HierarchySegmentationLevel = ({
                     textTransform: 'uppercase',
                     letterSpacing: 1.2,
                   },
-                ]}>
+                ]}
+              >
                 Add new sub level
               </Text>
             </TouchableOpacity>
@@ -142,10 +151,10 @@ const HierarchySegmentationLevel = ({
     } else {
       let data = entities.get(`${node.entitiesClub[0]}`);
       return (
-        <View style={{backgroundColor: bgColor, borderRadius: 6}}>
+        <View style={{ backgroundColor: bgColor, borderRadius: 6 }}>
           {!node.isEditable ? (
             <TouchableOpacity
-              style={{flexDirection: 'row', alignItems: 'center'}}
+              style={{ flexDirection: 'row', alignItems: 'center' }}
               onPress={() => {
                 let obj = {
                   name: node.name,
@@ -155,8 +164,9 @@ const HierarchySegmentationLevel = ({
                   entitiesClub: node.entitiesClub,
                 };
                 onSelectLevel(obj);
-              }}>
-              <View style={{paddingLeft: 14, flexDirection: 'row'}}>
+              }}
+            >
+              <View style={{ paddingLeft: 14, flexDirection: 'row' }}>
                 {node.entitiesClub.map((item, index) => {
                   return (
                     <View
@@ -165,7 +175,8 @@ const HierarchySegmentationLevel = ({
                         flexDirection: 'row',
                         alignItems: 'center',
                         paddingLeft: 5,
-                      }}>
+                      }}
+                    >
                       <Text
                         style={[
                           fontSize.p1,
@@ -174,7 +185,8 @@ const HierarchySegmentationLevel = ({
                             color: '#9295a5',
                             paddingVertical: 18,
                           },
-                        ]}>
+                        ]}
+                      >
                         {entities.get(`${item}`).name}
                       </Text>
                       {node.entitiesClub.length > 1 &&
@@ -183,7 +195,8 @@ const HierarchySegmentationLevel = ({
                             style={{
                               color: '#9295a5',
                               paddingLeft: 5,
-                            }}>
+                            }}
+                          >
                             {'>'}
                           </Text>
                         )}
@@ -203,12 +216,13 @@ const HierarchySegmentationLevel = ({
                       entitiesClub: node.entitiesClub,
                     };
                     onEdit(obj);
-                  }}>
+                  }}
+                >
                   <EvilIcons
                     name="pencil"
                     size={20}
                     color="#9295a5"
-                    style={{alignItems: 'center', justifyContent: 'center'}}
+                    style={{ alignItems: 'center', justifyContent: 'center' }}
                   />
                 </TouchableOpacity>
               )}
@@ -222,7 +236,8 @@ const HierarchySegmentationLevel = ({
               marginBottom: 10,
               // backgroundColor: bgColor,
               borderRadius: 4,
-            }}>
+            }}
+          >
             <HierarchySegmentationLevel
               node={node.dimension}
               onAddSubLevel={onAddSubLevel}
@@ -278,7 +293,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   addIcon: {
-    justifyContent: 'center', 
+    justifyContent: 'center',
     alignItems: 'center',
     fontSize: '18rem',
     paddingTop: '2rem',

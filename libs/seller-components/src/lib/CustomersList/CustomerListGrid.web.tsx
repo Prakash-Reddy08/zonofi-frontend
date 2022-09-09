@@ -1,26 +1,28 @@
-import React, {useState, useMemo} from 'react';
-import {Text, TouchableOpacity, View, Modal} from 'react-native';
-import {TouchableRipple, useTheme} from 'react-native-paper';
-import {Entypo, AntDesign, Feather, Ionicons} from '@expo/vector-icons';
+import React, { useState, useMemo } from 'react';
+import { Text, TouchableOpacity, View, Modal } from 'react-native';
+import { TouchableRipple, useTheme } from 'react-native-paper';
+import { Entypo, AntDesign, Feather, Ionicons } from '@expo/vector-icons';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Snackbar} from 'react-native-paper';
-import {BlurView} from 'expo-blur';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../Common/Utils/image';
+import { Snackbar } from 'react-native-paper';
+import { BlurView } from 'expo-blur';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
-import {useLinkTo} from '@react-navigation/native';
+import { useLinkTo } from '@react-navigation/native';
+//TO-DO
 import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
+
 const CustomerListGrid = (props: any) => {
-  const {setInviteSuccessModal, inviteSuccessModal, onNavigationToGroup} =
+  const { setInviteSuccessModal, inviteSuccessModal, onNavigationToGroup } =
     props;
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
-  const {fonts, fontSize, colors} = theme;
+  const { fonts, fontSize, colors } = theme;
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [data, setData] = useState();
-  const getStatus = status => {
+  const getStatus = (status) => {
     switch (status) {
       case 'N':
         return 'Not Invited';
@@ -34,12 +36,13 @@ const CustomerListGrid = (props: any) => {
   const renderSuccess = () => (
     <Snackbar
       visible={snackBarMessage as any}
-      onDismiss={() => setSnackBarMessage('')}>
+      onDismiss={() => setSnackBarMessage('')}
+    >
       {snackBarMessage}
     </Snackbar>
   );
 
-  const onInviteViaEmail = async payload => {
+  const onInviteViaEmail = async (payload) => {
     console.log('onInviteViaEmail', 12345);
     const response = await props.inviteViaEmail(payload);
     console.log('onInviteViaEmail response', response);
@@ -59,7 +62,8 @@ const CustomerListGrid = (props: any) => {
           paddingBottom: 15,
           borderRadius: 4,
           width: 188,
-        }}>
+        }}
+      >
         <TouchableOpacity>
           <TouchableRipple
             rippleColor="rgba(0, 0, 0, .32)"
@@ -70,13 +74,15 @@ const CustomerListGrid = (props: any) => {
                 senderWorkspaceId,
                 reInviteType: 'Email',
               });
-            }}>
+            }}
+          >
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 paddingVertical: 8,
-              }}>
+              }}
+            >
               <AntDesign
                 name="mail"
                 // size={22}
@@ -90,7 +96,8 @@ const CustomerListGrid = (props: any) => {
                   {
                     color: '#fff',
                   },
-                ]}>
+                ]}
+              >
                 Invite with email
               </Text>
             </View>
@@ -104,13 +111,15 @@ const CustomerListGrid = (props: any) => {
                 senderWorkspaceId,
                 reInviteType: 'SMS',
               });
-            }}>
+            }}
+          >
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 paddingVertical: 8,
-              }}>
+              }}
+            >
               <AntDesign
                 name="message1"
                 color={'white'}
@@ -123,7 +132,8 @@ const CustomerListGrid = (props: any) => {
                   {
                     color: 'white',
                   },
-                ]}>
+                ]}
+              >
                 Invite with SMS
               </Text>
             </View>
@@ -136,7 +146,8 @@ const CustomerListGrid = (props: any) => {
               flexDirection: 'row',
               alignItems: 'center',
               paddingVertical: 8,
-            }}>
+            }}
+          >
             <Entypo name="link" color={'grey'} style={[styles.editIcon]} />
             <Text
               style={[
@@ -145,7 +156,8 @@ const CustomerListGrid = (props: any) => {
                 {
                   color: 'grey',
                 },
-              ]}>
+              ]}
+            >
               Share Link
             </Text>
           </View>
@@ -164,7 +176,8 @@ const CustomerListGrid = (props: any) => {
               alignItems: 'center',
               paddingVertical: 8,
               zIndex: 2,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
@@ -173,14 +186,16 @@ const CustomerListGrid = (props: any) => {
                 {
                   color: '#fff',
                 },
-              ]}>
+              ]}
+            >
               Re-Invite
             </Text>
           </View>
         }
         position={['bottom right']}
         on={['click']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         {inviteOptions(inviteId, senderWorkspaceId)}
       </Popup>
     );
@@ -196,7 +211,8 @@ const CustomerListGrid = (props: any) => {
               alignItems: 'center',
               paddingVertical: 8,
               zIndex: 2,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.semiBold,
@@ -204,21 +220,23 @@ const CustomerListGrid = (props: any) => {
                 {
                   color: '#fff',
                 },
-              ]}>
+              ]}
+            >
               Invite
             </Text>
           </View>
         }
         position={['bottom right']}
         on={['click']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         {inviteOptions(inviteId, senderWorkspaceId)}
       </Popup>
     );
   };
 
-  const renderPopOver = item => {
-    const {senderWorkspaceId} = item;
+  const renderPopOver = (item) => {
+    const { senderWorkspaceId } = item;
     const inviteId = item?.id;
     return (
       <View>
@@ -229,7 +247,8 @@ const CustomerListGrid = (props: any) => {
                 marginLeft: 'auto',
                 color: '#9295a5',
                 fontSize: 24,
-              }}>
+              }}
+            >
               {' '}
               &#8942;{' '}
             </Text>
@@ -237,7 +256,8 @@ const CustomerListGrid = (props: any) => {
           position={['top center', 'bottom right', 'bottom left']}
           on={['hover', 'focus']}
           closeOnDocumentClick
-          nested>
+          nested
+        >
           <View
             style={{
               backgroundColor: '#34353e',
@@ -246,7 +266,8 @@ const CustomerListGrid = (props: any) => {
               paddingBottom: 15,
               borderRadius: 4,
               width: 188,
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
@@ -257,19 +278,22 @@ const CustomerListGrid = (props: any) => {
                   marginBottom: 10,
                   letterSpacing: 1,
                 },
-              ]}>
+              ]}
+            >
               MORE OPTIONS
             </Text>
             <TouchableOpacity>
               <TouchableRipple
                 rippleColor="rgba(0, 0, 0, .32)"
-                onPress={() => props.onEdit(item)}>
+                onPress={() => props.onEdit(item)}
+              >
                 <View
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     paddingVertical: 8,
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
@@ -278,7 +302,8 @@ const CustomerListGrid = (props: any) => {
                       {
                         color: '#fff',
                       },
-                    ]}>
+                    ]}
+                  >
                     Edit
                   </Text>
                 </View>
@@ -289,13 +314,15 @@ const CustomerListGrid = (props: any) => {
                 renderReInviteOptions(inviteId, senderWorkspaceId)}
               <TouchableRipple
                 rippleColor="rgba(0, 0, 0, .32)"
-                onPress={() => onNavigationToGroup(item)}>
+                onPress={() => onNavigationToGroup(item)}
+              >
                 <View
                   style={{
                     flexDirection: 'row',
                     alignItems: 'center',
                     paddingVertical: 8,
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
@@ -304,7 +331,8 @@ const CustomerListGrid = (props: any) => {
                       {
                         color: '#fff',
                       },
-                    ]}>
+                    ]}
+                  >
                     Assign to a Group
                   </Text>
                 </View>
@@ -316,13 +344,15 @@ const CustomerListGrid = (props: any) => {
                   onPress={() => {
                     setShowModal(true);
                     setData(item);
-                  }}>
+                  }}
+                >
                   <View
                     style={{
                       flexDirection: 'row',
                       alignItems: 'center',
                       paddingVertical: 8,
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fonts.semiBold,
@@ -330,7 +360,8 @@ const CustomerListGrid = (props: any) => {
                         {
                           color: '#fff',
                         },
-                      ]}>
+                      ]}
+                    >
                       Edit Assigned Groups
                     </Text>
                   </View>
@@ -349,12 +380,14 @@ const CustomerListGrid = (props: any) => {
         visible={showModal}
         onDismiss={() => setShowModal(false)}
         animationType="fade"
-        transparent={true}>
+        transparent={true}
+      >
         <BlurView intensity={60} style={styles.ModalBackground}>
           <View style={styles.Modal}>
             <TouchableOpacity
               style={styles.iconViewStyle}
-              onPress={() => setShowModal(false)}>
+              onPress={() => setShowModal(false)}
+            >
               <Ionicons name="close-sharp" style={styles.iconStyles} />
             </TouchableOpacity>
             <EditGroupAssignmentLayout
@@ -371,7 +404,7 @@ const CustomerListGrid = (props: any) => {
     );
   };
 
-  const showPopupUser = item => {
+  const showPopupUser = (item) => {
     const id = item?.id;
     const invitedUser = item?.id;
     if (!id || !invitedUser) {
@@ -388,11 +421,16 @@ const CustomerListGrid = (props: any) => {
     return (
       <View
         key={id}
-        style={[styles.singleRowWrapper, {marginTop: 10, marginLeft: '27%'}]}>
+        style={[styles.singleRowWrapper, { marginTop: 10, marginLeft: '27%' }]}
+      >
         <View
-          style={[styles.imageStyle, {height: 42, width: 42, marginRight: 9}]}>
+          style={[styles.imageStyle, { height: 42, width: 42, marginRight: 9 }]}
+        >
           <CustomAvatar
-            style={[styles.imageStyle, {height: 42, width: 42, marginRight: 9}]}
+            style={[
+              styles.imageStyle,
+              { height: 42, width: 42, marginRight: 9 },
+            ]}
             userName={name}
             source={profilePic}
             title={imageTitle(name, 1)}
@@ -402,21 +440,25 @@ const CustomerListGrid = (props: any) => {
           style={{
             flex: 1,
             flexDirection: 'column',
-          }}>
+          }}
+        >
           <View
             style={{
               flexDirection: 'row',
               marginTop: 1,
-            }}>
+            }}
+          >
             <View
               style={{
                 alignItems: 'flex-start',
-              }}>
+              }}
+            >
               <View
                 style={{
                   flexDirection: 'row',
-                }}>
-                <Text style={[styles.name, {marginLeft: 1, fontSize: 14}]}>
+                }}
+              >
+                <Text style={[styles.name, { marginLeft: 1, fontSize: 14 }]}>
                   {name}
                 </Text>
 
@@ -428,8 +470,9 @@ const CustomerListGrid = (props: any) => {
               <Text
                 style={[
                   styles.pendingPhonePending,
-                  {marginLeft: 1, fontSize: 14, marginTop: 1},
-                ]}>
+                  { marginLeft: 1, fontSize: 14, marginTop: 1 },
+                ]}
+              >
                 {mobile}{' '}
               </Text>
             </View>
@@ -439,7 +482,7 @@ const CustomerListGrid = (props: any) => {
     );
   };
 
-  const renderGroups = customerGroups => {
+  const renderGroups = (customerGroups) => {
     if (customerGroups.length) {
       return (
         <View
@@ -453,7 +496,8 @@ const CustomerListGrid = (props: any) => {
               flexWrap: 'wrap',
               marginLeft: '9%',
             },
-          ]}>
+          ]}
+        >
           {customerGroups?.map((group, index) => {
             return (
               <View
@@ -468,7 +512,8 @@ const CustomerListGrid = (props: any) => {
                   paddingTop: 4,
                   marginRight: 4,
                   marginTop: 4,
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fonts.regular,
@@ -477,7 +522,8 @@ const CustomerListGrid = (props: any) => {
                       fontSize: 10,
                       textAlign: 'center',
                     },
-                  ]}>
+                  ]}
+                >
                   {group?.name}
                 </Text>
               </View>
@@ -497,7 +543,8 @@ const CustomerListGrid = (props: any) => {
               width: '260px',
               marginLeft: '9%',
             },
-          ]}>
+          ]}
+        >
           <Text
             style={[
               fonts.regular,
@@ -506,7 +553,8 @@ const CustomerListGrid = (props: any) => {
                 fontSize: 10,
                 textAlign: 'center',
               },
-            ]}>
+            ]}
+          >
             -
           </Text>
         </View>
@@ -527,7 +575,8 @@ const CustomerListGrid = (props: any) => {
                 borderBottomColor: '#292933',
                 width: '15rem',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -539,7 +588,8 @@ const CustomerListGrid = (props: any) => {
 
                     // paddingLeft: ['Date', 'Nominal'].includes(headerText) && '10px',
                   },
-                ]}>
+                ]}
+              >
                 Company Name
               </Text>
             </View>
@@ -565,11 +615,13 @@ const CustomerListGrid = (props: any) => {
                 paddingBottom: 5,
                 paddingTop: 5,
                 paddingRight: '10px',
-              }}>
+              }}
+            >
               <Text
                 onPress={() =>
                   linkTo(`/admin/invites/addcustomers?id=${data?.id}`)
-                }>
+                }
+              >
                 <CustomAvatar
                   style={[styles.imageStyle]}
                   userName={companyName}
@@ -594,10 +646,11 @@ const CustomerListGrid = (props: any) => {
                       whiteSpace: 'nowrap',
                       textOverflow: 'ellipsis',
                     },
-                  ]}>
+                  ]}
+                >
                   {companyName}
                 </Text>
-                <Text style={[fonts.regular, {color: '#aaa'}]}>{status}</Text>
+                <Text style={[fonts.regular, { color: '#aaa' }]}>{status}</Text>
               </View>
             </View>
           );
@@ -614,7 +667,8 @@ const CustomerListGrid = (props: any) => {
                 borderBottomColor: '#292933',
                 width: '10rem',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -624,13 +678,14 @@ const CustomerListGrid = (props: any) => {
 
                     // paddingLeft: ['Date', 'Nominal'].includes(headerText) && '10px',
                   },
-                ]}>
+                ]}
+              >
                 City Name
               </Text>
             </View>
           );
         },
-        accessor: (data: {cityName: string}) => {
+        accessor: (data: { cityName: string }) => {
           return (
             <View
               style={[
@@ -640,7 +695,8 @@ const CustomerListGrid = (props: any) => {
                   textAlign: 'center',
                   width: '10rem',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -653,7 +709,8 @@ const CustomerListGrid = (props: any) => {
                     width: '10rem',
                     flexWrap: 'wrap',
                   },
-                ]}>
+                ]}
+              >
                 {data?.cityName ?? '-'}
               </Text>
             </View>
@@ -671,7 +728,8 @@ const CustomerListGrid = (props: any) => {
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
                 width: '10rem',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -682,13 +740,14 @@ const CustomerListGrid = (props: any) => {
 
                     // paddingLeft: ['Date', 'Nominal'].includes(headerText) && '10px',
                   },
-                ]}>
+                ]}
+              >
                 Customer Code
               </Text>
             </View>
           );
         },
-        accessor: (data: {distributorCode: any}) => {
+        accessor: (data: { distributorCode: any }) => {
           let customerCode = data.distributorCode ?? '-';
           return (
             <View
@@ -699,7 +758,8 @@ const CustomerListGrid = (props: any) => {
                   textAlign: 'center',
                   width: '10rem',
                 },
-              ]}>
+              ]}
+            >
               {customerCode.length < 13 ? (
                 <Text
                   style={[
@@ -708,12 +768,13 @@ const CustomerListGrid = (props: any) => {
                     {
                       color: colors.white,
                     },
-                  ]}>
+                  ]}
+                >
                   {customerCode && customerCode.length > 0 ? customerCode : '-'}
                 </Text>
               ) : (
                 <Popup
-                  contentStyle={{marginTop: '-0.7%'}}
+                  contentStyle={{ marginTop: '-0.7%' }}
                   trigger={
                     <Text
                       style={[
@@ -731,12 +792,14 @@ const CustomerListGrid = (props: any) => {
                           whiteSpace: 'nowrap',
                           textOverflow: 'ellipsis',
                         },
-                      ]}>
+                      ]}
+                    >
                       {customerCode}
                     </Text>
                   }
                   on={'hover'}
-                  closeOnDocumentClick>
+                  closeOnDocumentClick
+                >
                   <View
                     style={{
                       backgroundColor: '#21222b',
@@ -744,7 +807,8 @@ const CustomerListGrid = (props: any) => {
                       alignItems: 'center',
                       justifyContent: 'center',
                       width: '110%',
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fonts.regular,
@@ -753,7 +817,8 @@ const CustomerListGrid = (props: any) => {
                           color: colors.white,
                           margin: '3%',
                         },
-                      ]}>
+                      ]}
+                    >
                       {customerCode}
                     </Text>
                   </View>
@@ -775,7 +840,8 @@ const CustomerListGrid = (props: any) => {
                 borderBottomColor: '#292933',
                 width: '10rem',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -784,13 +850,14 @@ const CustomerListGrid = (props: any) => {
                     color: '#9295a5',
                     // paddingLeft: ['Date', 'Nominal'].includes(headerText) && '10px',
                   },
-                ]}>
+                ]}
+              >
                 Mobile Number
               </Text>
             </View>
           );
         },
-        accessor: (data: {phone: any}) => {
+        accessor: (data: { phone: any }) => {
           let mobileNumber = data?.phone?.slice(1, 13) ?? '-';
           return (
             <View
@@ -801,7 +868,8 @@ const CustomerListGrid = (props: any) => {
                   alignItems: 'center',
                   justifyContent: 'center',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -813,7 +881,8 @@ const CustomerListGrid = (props: any) => {
                     // borderWidth: 1,
                     // borderColor: 'red',
                   },
-                ]}>
+                ]}
+              >
                 {mobileNumber}
               </Text>
             </View>
@@ -830,7 +899,8 @@ const CustomerListGrid = (props: any) => {
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -840,13 +910,14 @@ const CustomerListGrid = (props: any) => {
                     paddingLeft: '10px',
                     // paddingLeft: ['Date', 'Nominal'].includes(headerText) && '10px',
                   },
-                ]}>
+                ]}
+              >
                 Groups
               </Text>
             </View>
           );
         },
-        accessor: (data: {customerGroups: any}) => {
+        accessor: (data: { customerGroups: any }) => {
           let customerGroups = data?.customerGroups ?? [];
           return (
             <View>
@@ -856,7 +927,8 @@ const CustomerListGrid = (props: any) => {
                   position: 'absolute',
                   right: 5,
                   top: 10,
-                }}>
+                }}
+              >
                 {renderPopOver(data)}
               </View>
             </View>
@@ -864,7 +936,7 @@ const CustomerListGrid = (props: any) => {
         },
       },
     ],
-    [],
+    []
   );
 
   const renderModal = () => {
@@ -876,7 +948,8 @@ const CustomerListGrid = (props: any) => {
         visible={inviteSuccessModal}
         onRequestClose={() => {
           setInviteSuccessModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modal}>
             <View
@@ -884,7 +957,8 @@ const CustomerListGrid = (props: any) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginTop: '90px',
-              }}>
+              }}
+            >
               <View
                 style={[
                   styles.circleView,
@@ -893,7 +967,8 @@ const CustomerListGrid = (props: any) => {
                     justifyContent: 'center',
                     alignItems: 'center',
                   },
-                ]}>
+                ]}
+              >
                 <Feather
                   name="check"
                   size={80}
@@ -909,8 +984,9 @@ const CustomerListGrid = (props: any) => {
                 style={[
                   fontSize.h4,
                   fonts.bold,
-                  {color: colors.white, lineHeight: 30},
-                ]}>
+                  { color: colors.white, lineHeight: 30 },
+                ]}
+              >
                 {'Invite sent successfully!'}
               </Text>
             </View>
@@ -919,7 +995,8 @@ const CustomerListGrid = (props: any) => {
                 onPress={() => {
                   setInviteSuccessModal(false);
                 }}
-                style={[styles.actionButton]}>
+                style={[styles.actionButton]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
@@ -928,7 +1005,8 @@ const CustomerListGrid = (props: any) => {
                       color: 'white',
                       textAlign: 'center',
                     },
-                  ]}>
+                  ]}
+                >
                   Dismiss
                 </Text>
               </TouchableOpacity>
@@ -944,7 +1022,8 @@ const CustomerListGrid = (props: any) => {
       <View
         style={{
           position: 'relative',
-        }}>
+        }}
+      >
         <CustomerListTable
           columns={columns}
           data={props.customersList}

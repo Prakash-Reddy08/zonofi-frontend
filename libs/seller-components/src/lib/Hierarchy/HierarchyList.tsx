@@ -7,9 +7,11 @@ import { Entypo } from '@expo/vector-icons';
 import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
-import { hierarchyOperations } from '../../../State/Ducks/Hierarchy';
+import {
+  userOperations,
+  workspacesOperations,
+  hierarchyOperations,
+} from '@zonofi/seller-store';
 
 const HierarchyList = (props) => {
   const { workspaceData, getHierarchyList, hierarchyList } = props;

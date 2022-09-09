@@ -36,21 +36,25 @@ export function SelectColumnFilter({
               width: '60%',
               margin: 'auto',
               marginTop: '3%',
+              //@ts-ignore
               color: 'rgb(146, 149, 165)',
               padding: 5,
               borderRadius: 4,
-            }}>
+            }}
+          >
             <Text
               style={{
                 fontFamily: 'Fira Sans',
                 fontSize: 14,
                 color: 'white',
                 fontWeight: 'bold',
-              }}>
+              }}
+            >
               {selectedValue}
             </Text>
           </View>
-        }>
+        }
+      >
         <View
           style={{
             flex: 1,
@@ -59,27 +63,31 @@ export function SelectColumnFilter({
             backgroundColor: '#34353E',
             padding: 12,
             borderRadius: 10,
-          }}>
+          }}
+        >
           <TouchableOpacity
             style={{
               marginTop: 16,
             }}
             onPress={() => {
               handleSelectOption('All');
-            }}>
+            }}
+          >
             <View
               style={{
                 flexDirection: 'row',
                 flex: 1,
                 justifyContent: 'space-between',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
                   color: 'white',
-                }}>
+                }}
+              >
                 All
               </Text>
               {selectedValue === 'All' ? (
@@ -87,7 +95,8 @@ export function SelectColumnFilter({
                   style={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: 100,
-                  }}>
+                  }}
+                >
                   <img src={checkCircleIcon} />
                 </View>
               ) : (
@@ -103,20 +112,23 @@ export function SelectColumnFilter({
               }}
               onPress={() => {
                 handleSelectOption(option);
-              }}>
+              }}
+            >
               <View
                 style={{
                   flexDirection: 'row',
                   flex: 1,
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                }}>
+                }}
+              >
                 <Text
                   style={{
                     fontFamily: 'Fira Sans',
                     fontSize: 14,
                     color: 'white',
-                  }}>
+                  }}
+                >
                   {option}
                 </Text>
                 {selectedValue === option ? (
@@ -124,7 +136,8 @@ export function SelectColumnFilter({
                     style={{
                       backgroundColor: '#FFFFFF',
                       borderRadius: 100,
-                    }}>
+                    }}
+                  >
                     <img src={checkCircleIcon} />
                   </View>
                 ) : (

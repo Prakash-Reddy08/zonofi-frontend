@@ -4,8 +4,8 @@ import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Ionicons, Feather } from '@expo/vector-icons';
-import { groupOperations } from '../../State/Ducks/Groups';
-import { isWeb } from '../../Common/Utils/config';
+import { groupOperations } from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/seller-helpers';
 
 const CustomerGroupItem = (props) => {
   const theme: any = useTheme();
@@ -66,7 +66,8 @@ const CustomerGroupItem = (props) => {
           headerData.set(`${onselectGroupId}`, array);
           setHeader(headerData);
           setOldHeader(headerData);
-        }}>
+        }}
+      >
         <Text
           style={[
             fontSize.p1,
@@ -76,7 +77,8 @@ const CustomerGroupItem = (props) => {
               justifyContent: 'center',
               color: colors.white,
             },
-          ]}>
+          ]}
+        >
           {groupItem?.name}
         </Text>
         <View
@@ -86,7 +88,8 @@ const CustomerGroupItem = (props) => {
             groupItem.id === id
               ? { backgroundColor: '#00c17f' }
               : { borderWidth: 1.5, borderColor: '#34353e' },
-          ]}>
+          ]}
+        >
           {groupItem.id === id && (
             <Ionicons name="checkmark" style={styles.ionIconStyle} />
           )}
@@ -108,7 +111,8 @@ const CustomerGroupItem = (props) => {
               margin: 'auto',
               marginTop: '1%',
             },
-          ]}>
+          ]}
+        >
           <TouchableOpacity
             onPress={() => {
               setOnSelectGroupId(item?.id);
@@ -130,14 +134,16 @@ const CustomerGroupItem = (props) => {
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-            }}>
+            }}
+          >
             {item?.id === onselectGroupId && selectedHeaderArray?.length > 1 ? (
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}>
+                }}
+              >
                 <TouchableOpacity
                   style={{ marginLeft: -10, marginEnd: 10 }}
                   onPress={() => {
@@ -150,14 +156,16 @@ const CustomerGroupItem = (props) => {
                     setId(selectedArray.id);
                     setHeader(headerData);
                     setOldHeader(headerData);
-                  }}>
+                  }}
+                >
                   <Feather name="chevron-left" size={28} color="#fff" />
                 </TouchableOpacity>
                 {selectedHeaderArray.map((t: any, index) => {
                   return (
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
-                      key={index}>
+                      key={index}
+                    >
                       <TouchableOpacity
                         onPress={() => {
                           onSelectSubGroup(t?.id);
@@ -168,12 +176,13 @@ const CustomerGroupItem = (props) => {
                           let headerData = new Map(header);
                           let tempArr = selectedHeaderArray.slice(
                             0,
-                            selectedIndex + 1,
+                            selectedIndex + 1
                           );
                           headerData.set(`${onselectGroupId}`, tempArr);
                           setHeader(headerData);
                           setOldHeader(headerData);
-                        }}>
+                        }}
+                      >
                         <Text
                           style={[
                             fontSize.p1,
@@ -184,7 +193,8 @@ const CustomerGroupItem = (props) => {
                               color: t?.id === id ? colors.white : '#9295a5',
                               paddingRight: 5,
                             },
-                          ]}>
+                          ]}
+                        >
                           {t?.name}
                         </Text>
                       </TouchableOpacity>
@@ -203,7 +213,8 @@ const CustomerGroupItem = (props) => {
               </View>
             ) : (
               <Text
-                style={[fonts.regular, fontSize.p1, { color: colors.white }]}>
+                style={[fonts.regular, fontSize.p1, { color: colors.white }]}
+              >
                 {item?.name}
               </Text>
             )}
@@ -215,7 +226,8 @@ const CustomerGroupItem = (props) => {
                   ? { backgroundColor: '#00c17f' }
                   : { borderWidth: 1.5, borderColor: '#34353e' },
               ]}
-              pointerEvents="none">
+              pointerEvents="none"
+            >
               {id === item?.id && (
                 <Ionicons name="checkmark" style={styles.ionIconStyle} />
               )}
@@ -250,7 +262,8 @@ const CustomerGroupItem = (props) => {
               backgroundColor: colors.bgColorsList[index % 7],
               borderColor: colors.borderColorsList[index % 7],
             },
-          ]}>
+          ]}
+        >
           <TouchableOpacity
             onPress={() => {
               setOnSelectGroupId(item?.id);
@@ -272,14 +285,16 @@ const CustomerGroupItem = (props) => {
               flexDirection: 'row',
               justifyContent: 'space-between',
               alignItems: 'center',
-            }}>
+            }}
+          >
             {item?.id === onselectGroupId && selectedHeaderArray?.length > 1 ? (
               <View
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
-                }}>
+                }}
+              >
                 <TouchableOpacity
                   style={{ marginLeft: -10, marginEnd: 10 }}
                   onPress={() => {
@@ -292,14 +307,16 @@ const CustomerGroupItem = (props) => {
                     setId(selectedArray.id);
                     setHeader(headerData);
                     setOldHeader(headerData);
-                  }}>
+                  }}
+                >
                   <Feather name="chevron-left" size={28} color="#fff" />
                 </TouchableOpacity>
                 {selectedHeaderArray.map((t: any, index) => {
                   return (
                     <View
                       style={{ flexDirection: 'row', alignItems: 'center' }}
-                      key={index}>
+                      key={index}
+                    >
                       <TouchableOpacity
                         onPress={() => {
                           onSelectSubGroup(t?.id);
@@ -310,12 +327,13 @@ const CustomerGroupItem = (props) => {
                           let headerData = new Map(header);
                           let tempArr = selectedHeaderArray.slice(
                             0,
-                            selectedIndex + 1,
+                            selectedIndex + 1
                           );
                           headerData.set(`${onselectGroupId}`, tempArr);
                           setHeader(headerData);
                           setOldHeader(headerData);
-                        }}>
+                        }}
+                      >
                         <Text
                           style={[
                             fontSize.p1,
@@ -326,7 +344,8 @@ const CustomerGroupItem = (props) => {
                               color: t?.id === id ? colors.white : '#9295a5',
                               paddingRight: 5,
                             },
-                          ]}>
+                          ]}
+                        >
                           {t?.name}
                         </Text>
                       </TouchableOpacity>
@@ -345,7 +364,8 @@ const CustomerGroupItem = (props) => {
               </View>
             ) : (
               <Text
-                style={[fonts.regular, fontSize.p1, { color: colors.white }]}>
+                style={[fonts.regular, fontSize.p1, { color: colors.white }]}
+              >
                 {item?.name}
               </Text>
             )}
@@ -356,7 +376,8 @@ const CustomerGroupItem = (props) => {
                 id === item?.id
                   ? { backgroundColor: '#00c17f' }
                   : { borderWidth: 1.5, borderColor: '#34353e' },
-              ]}>
+              ]}
+            >
               {id === item?.id && (
                 <Ionicons name="checkmark" style={styles.ionIconStyle} />
               )}

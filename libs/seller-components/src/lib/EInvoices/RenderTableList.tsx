@@ -19,8 +19,8 @@ import {
   MaterialIcons,
 } from '@expo/vector-icons';
 import ReactTable from './ReactTable';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 import { invoicesOperations, dispatch } from '@zonofi/seller-store';
 
 const width = Dimensions.get('window').width;

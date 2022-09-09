@@ -10,9 +10,11 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import { hierarchyOperations } from '../../../State/Ducks/Hierarchy';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
+import {
+  hierarchyOperations,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
 import { useTheme, Button } from 'react-native-paper';
 import { EvilIcons, Ionicons } from '@expo/vector-icons';
 import Header from '../header';
@@ -107,7 +109,8 @@ const CreateGroups = (props) => {
       />
       <ScrollView
         style={{ marginBottom: 100 }}
-        keyboardShouldPersistTaps={'handled'}>
+        keyboardShouldPersistTaps={'handled'}
+      >
         <View style={{ marginTop: 22, justifyContent: 'center' }}>
           {Array.from(data.values()).map((group, index) => {
             return (
@@ -129,7 +132,8 @@ const CreateGroups = (props) => {
                 {group?.name && (
                   <TouchableOpacity
                     style={styles.crossIcon}
-                    onPress={() => onClearTextInput(index + 1)}>
+                    onPress={() => onClearTextInput(index + 1)}
+                  >
                     <EvilIcons
                       name="close"
                       size={25}
@@ -154,7 +158,8 @@ const CreateGroups = (props) => {
                 letterSpacing: 1.2,
                 textTransform: 'uppercase',
               },
-            ]}>
+            ]}
+          >
             {`Add ${route?.params?.name}`}
           </Text>
         </TouchableOpacity>
@@ -164,17 +169,20 @@ const CreateGroups = (props) => {
           colors={['#50c9ff', '#007ab2']}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={styles.linearGradient}>
+          style={styles.linearGradient}
+        >
           <Button
             uppercase={false}
             style={[styles.loginButton]}
-            onPress={onSave}>
+            onPress={onSave}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0, paddingRight: 10 },
-              ]}>
+              ]}
+            >
               Save and Continue
             </Text>
           </Button>
@@ -184,13 +192,15 @@ const CreateGroups = (props) => {
           <Button
             uppercase={false}
             disabled
-            style={[styles.loginButton, { backgroundColor: 'grey' }]}>
+            style={[styles.loginButton, { backgroundColor: 'grey' }]}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p2,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Create and Continue
             </Text>
           </Button>
@@ -259,6 +269,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     workspaceData,

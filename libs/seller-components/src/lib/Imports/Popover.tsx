@@ -1,18 +1,19 @@
 import React from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
-import {useTheme, TouchableRipple} from 'react-native-paper';
-import {useLinkTo} from '@react-navigation/native';
-import {Entypo} from '@expo/vector-icons';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { useTheme, TouchableRipple } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
+import { Entypo } from '@expo/vector-icons';
 import Popup from 'reactjs-popup';
 
 const Popover = (props) => {
-  const {row} = props;
+  const { row } = props;
   const linkTo = useLinkTo();
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;
 
   const onHandleMsgType = (item, type) => {
-    let {id} = item;
+    let { id } = item;
     console.log('item', item, type);
     switch (type) {
       case 'log':
@@ -24,17 +25,20 @@ const Popover = (props) => {
   };
 
   const renderItem = (item, text, type) => {
+    //@ts-ignore
     let textColor = type === 'delete' ? '#e85b49' : colors.white;
     return (
       <TouchableRipple
         onPress={() => onHandleMsgType(item, type)}
-        rippleColor="rgba(0, 0, 0, .32)">
+        rippleColor="rgba(0, 0, 0, .32)"
+      >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             paddingVertical: 8,
-          }}>
+          }}
+        >
           {type === 'log' && (
             <Entypo name="back-in-time" size={18} color={textColor} />
           )}
@@ -42,8 +46,9 @@ const Popover = (props) => {
             style={[
               fonts.regular,
               fontSize.p1,
-              {color: textColor, paddingLeft: 8},
-            ]}>
+              { color: textColor, paddingLeft: 8 },
+            ]}
+          >
             {text}
           </Text>
         </View>
@@ -61,14 +66,16 @@ const Popover = (props) => {
               color: '#9295a5',
               fontSize: 24,
             }}
-            onPress={() => {}}>
+            onPress={() => {}}
+          >
             {' '}
             &#8942;{' '}
           </Text>
         }
         position={['top center', 'bottom right', 'bottom left']}
         on={['hover', 'focus']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         <View
           style={{
             backgroundColor: '#34353e',
@@ -77,7 +84,8 @@ const Popover = (props) => {
             paddingBottom: 15,
             borderRadius: 4,
             width: 188,
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -88,7 +96,8 @@ const Popover = (props) => {
                 marginBottom: 10,
                 letterSpacing: 1,
               },
-            ]}>
+            ]}
+          >
             MORE OPTIONS
           </Text>
           <TouchableOpacity>

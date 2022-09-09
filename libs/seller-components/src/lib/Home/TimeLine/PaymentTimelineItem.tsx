@@ -1,6 +1,6 @@
 import React from 'react';
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import {Colors} from '../colors';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Colors } from '../colors';
 import checkCircle from '../../../Assets/Circle.svg';
 import checkCircleSeleted from '../../../Assets/CircleColor.svg';
 import {
@@ -10,7 +10,7 @@ import {
   InvoiceAddInfo,
   OrderAddInfo,
   PaymentAddInfo,
-} from '../../../State/Ducks/Events/model';
+} from '@zonofi/seller-store';
 import moment from 'moment';
 
 interface PaymentTimelineItemProps {
@@ -52,7 +52,7 @@ const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
             {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
             {addInfo?.memberInfo?.name && `| ${addInfo?.memberInfo?.name}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>
                 {addInfo?.clientInfo?.buyer?.name}
@@ -99,7 +99,7 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo) => {
             {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>{`Order # ${
                 addInfo?.erpOrderNumber ?? ''
@@ -142,7 +142,7 @@ const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
             {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text
                 style={styles.nameText}
@@ -176,7 +176,7 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
             {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             <View>
               <Text
                 style={styles.nameText}
@@ -216,13 +216,13 @@ const getTag = (text: string) => {
       color = '#1E4253';
       break;
     case EntityType.Claim:
-      color = TAG_COLORS.find(x => x.claim)?.claim;
+      color = TAG_COLORS.find((x) => x.claim)?.claim;
       break;
   }
   return (
     <View style={styles.tagContainer}>
       <Text
-        style={[styles.tagText, {backgroundColor: color}]}
+        style={[styles.tagText, { backgroundColor: color }]}
       >{` ${text} `}</Text>
     </View>
   );

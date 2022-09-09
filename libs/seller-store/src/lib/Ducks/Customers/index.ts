@@ -6,3 +6,5 @@ export * from './customersThunk';
 export const customersReducer = combineReducers({
   customers: customersData,
 });
+export * from './Operations';
+export * from './customerModel';

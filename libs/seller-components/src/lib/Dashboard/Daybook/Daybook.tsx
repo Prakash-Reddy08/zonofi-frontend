@@ -4,23 +4,23 @@ import { Colors } from '../colors';
 import moment from 'moment-timezone';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
+import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import { connect } from 'react-redux';
 import Header from './Header';
 import _ from 'lodash';
 import TodayDetails from './TodayDetails/TodayDetails';
-import { userOperations } from '../../../State/Ducks/User';
-import { paymentsOperations } from '../../../State/Ducks/Payments';
-import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
 import useDaybookPage from './custom-hooks/getDaybookScreen';
 import DayPickerModal from './DayPickerModal/DayPickerModal';
 import {
+  userOperations,
+  paymentsOperations,
+  paymentInvoiceOperations,
   getUserPreferencesState,
   updateFilterInfo,
-} from '../../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
-import { dispatch } from 'App';
+  useAppSelector,
+  UserPreferenceEnum,
+  dispatch,
+} from '@zonofi/seller-store';
 
 const Daybook = ({
   workspaceId,

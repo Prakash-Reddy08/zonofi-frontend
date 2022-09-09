@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
 import moment from 'moment';
-
-import { isWeb } from '@zonofi/seller-helpers';
-
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { getToday } from './util';
 import Events from './Events';
 import {
@@ -13,7 +11,6 @@ import {
   workspacesOperations,
   dispatch,
 } from '@zonofi/seller-store';
-import { AnalyticsService } from '../../Analytics';
 
 const isWebPlatform = isWeb();
 
@@ -134,6 +131,7 @@ const mapStateToProps = (props) => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
   const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     spaceName: workspaceData?.spaceName ?? '',

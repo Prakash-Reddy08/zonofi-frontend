@@ -4,12 +4,13 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Cell, PieChart, Pie, ResponsiveContainer, Legend } from 'recharts';
 import { View, Text, ActivityIndicator } from 'react-native';
-import moment from 'moment';
-import { getUserPreferencesState } from '../../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
 import _ from 'lodash';
-import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
+import {
+  getUserPreferencesState,
+  useAppSelector,
+  UserPreferenceEnum,
+} from '@zonofi/seller-store';
+import { EmptyStateView } from '../ZonoMoneyCustomers';
 import WarningIcon from '../../../Assets/warningSymbol.svg';
 
 interface PaymentsModeGraphProps {

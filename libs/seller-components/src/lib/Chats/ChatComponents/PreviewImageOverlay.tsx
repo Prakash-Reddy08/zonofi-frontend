@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, { useState } from 'react';
 import {
   Text,
   View,
@@ -10,29 +10,25 @@ import {
 import {
   Feather,
   Entypo,
-  MaterialCommunityIcons,
   MaterialIcons,
   AntDesign,
   Ionicons,
 } from '@expo/vector-icons';
-import {BlurView} from 'expo-blur';
-import {connect} from 'react-redux';
-import {useTheme} from 'react-native-paper';
+// import {BlurView} from 'expo-blur';
+import { connect } from 'react-redux';
+import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {isWeb} from '../../../Common/Utils/config';
-import ProgressiveImage from '../../../Common/Components/ProgressiveImage';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
-import {useLinkTo} from '@react-navigation/native';
-import {mediaOperations} from '../../../State/Ducks/Media';
-import {sessionOperations} from '../../../State/Ducks/Session';
-import {titleTruncate} from '../../../Common/Utils/titleTruncate';
+import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
+import ProgressiveImage from '../../ProgressiveImage';
+import CustomAvatar from '../../CustomAvatar';
+import { useLinkTo } from '@react-navigation/native';
+import { sessionOperations, mediaOperations } from '@zonofi/seller-store';
 import PreviewImageWrapper from './PreviewImageWrapper';
 
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
 const height = Dimensions.get('window').height;
-const PreviewImageOverlay = props => {
+const PreviewImageOverlay = (props) => {
   const theme = useTheme();
   const {
     mediaIDs,
@@ -46,27 +42,30 @@ const PreviewImageOverlay = props => {
     onShareToWhatsapp,
   } = props;
   const [selectedPosition, setIsSelectedPosition] = useState(0);
-  const {fonts, fontSize, colors} = theme;
+  //@ts-ignore
+  const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
   const onForward = () => {
     console.log('media item 09', mediaIDs);
     let mediaID = mediaIDs[selectedPosition];
+    //@ts-ignore
     let messageID = mediaOperations.getMediaItemById(mediaID).messageID;
     if (isWeb()) {
       let url = `/forward?mediaID=${mediaID}`;
       openForwardModal({
         param: 'rootModal',
-        value: {visible: true, url},
+        value: { visible: true, url },
       });
     } else {
       linkTo(`/admin/channels/forward?mediaID=${mediaID}`);
     }
     console.log(
       'forward url',
-      `/admin/channels/forward?messageID=${messageID}&mediaID=${mediaID}`,
+      `/admin/channels/forward?messageID=${messageID}&mediaID=${mediaID}`
     );
   };
   let mediaID = mediaIDs[selectedPosition];
+  //@ts-ignore
   const mediaItem = mediaOperations.getMediaItemById(mediaID);
 
   const renderInnerView = () => {
@@ -86,7 +85,8 @@ const PreviewImageOverlay = props => {
                 borderRightWidth: 1,
               },
             }),
-          }}>
+          }}
+        >
           <TouchableOpacity onPress={onCloseModal}>
             <Ionicons
               name="chevron-back"
@@ -106,14 +106,15 @@ const PreviewImageOverlay = props => {
             title={imageTitle(title, 1)}
           />
           <View>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{ flexDirection: 'row' }}>
               <Text
                 style={[
                   fonts.regular,
                   fontSize.h3,
                   styles.marginLeftStyles,
-                  {color: colors.white},
-                ]}>
+                  { color: colors.white },
+                ]}
+              >
                 {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
@@ -131,8 +132,9 @@ const PreviewImageOverlay = props => {
                   fonts.semiBold,
                   styles.subTitleTextStyle,
                   fontSize.p10,
-                  {color: '#9295a5', letterSpacing: 1.2},
-                ]}>
+                  { color: '#9295a5', letterSpacing: 1.2 },
+                ]}
+              >
                 {membersCount.count ? membersCount.count : membersCount} TEAM
                 MEMBERS
               </Text>
@@ -144,7 +146,8 @@ const PreviewImageOverlay = props => {
               position: 'absolute',
               right: isWeb() ? 75 : 100,
               top: 20,
-            }}>
+            }}
+          >
             <Entypo
               name="forward"
               size={25}
@@ -158,18 +161,20 @@ const PreviewImageOverlay = props => {
               right: isWeb() ? 30 : 55,
               top: 20,
             }}
-            onPress={() => onDownload(mediaIDs[selectedPosition])}>
+            onPress={() => onDownload(mediaIDs[selectedPosition])}
+          >
             <AntDesign name="download" size={25} color="#9295a5" />
           </TouchableOpacity>
 
           {!isWeb() && (
             <TouchableOpacity
-              style={{position: 'absolute', right: 10, top: 20}}
+              style={{ position: 'absolute', right: 10, top: 20 }}
               // onPress={}
               onPress={() => {
                 onShareToWhatsapp(mediaIDs[selectedPosition]);
                 onCloseModal();
-              }}>
+              }}
+            >
               <AntDesign
                 name="closecircleo"
                 // name="sharealt"
@@ -197,12 +202,13 @@ const PreviewImageOverlay = props => {
           )}
           {isWeb() && mediaIDs?.length > 1 && selectedPosition >= 1 && (
             <TouchableOpacity
-              style={{position: 'absolute', left: 20, top: '42%'}}
+              style={{ position: 'absolute', left: 20, top: '42%' }}
               onPress={() => {
                 if (selectedPosition !== 0) {
                   setIsSelectedPosition(selectedPosition - 1);
                 }
-              }}>
+              }}
+            >
               <Feather name="arrow-left-circle" size={30} color="#34353e" />
             </TouchableOpacity>
           )}
@@ -210,12 +216,13 @@ const PreviewImageOverlay = props => {
             mediaIDs?.length > 1 &&
             selectedPosition !== mediaIDs.length - 1 && (
               <TouchableOpacity
-                style={{position: 'absolute', right: 20, top: '42%'}}
+                style={{ position: 'absolute', right: 20, top: '42%' }}
                 onPress={() => {
                   if (selectedPosition !== mediaIDs.length - 1) {
                     setIsSelectedPosition(selectedPosition + 1);
                   }
-                }}>
+                }}
+              >
                 <Feather name="arrow-right-circle" size={30} color="#34353e" />
               </TouchableOpacity>
             )}
@@ -228,14 +235,16 @@ const PreviewImageOverlay = props => {
               alignSelf: 'center',
               paddingHorizontal: 10,
               maxWidth: '100%',
-            }}>
+            }}
+          >
             <View
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
                 marginTop: 15,
-              }}>
+              }}
+            >
               {mediaIDs?.map((item, index) => {
                 return (
                   <TouchableOpacity
@@ -252,7 +261,8 @@ const PreviewImageOverlay = props => {
                           outlineOffset: 0,
                         },
                       }),
-                    }}>
+                    }}
+                  >
                     <ProgressiveImage
                       imageStyle={[
                         styles.imageStyles,
@@ -277,9 +287,9 @@ const PreviewImageOverlay = props => {
   return (
     <View>
       {isWeb() ? (
-        <BlurView intensity={60} tint="light">
-          {renderInnerView()}
-        </BlurView>
+        // <BlurView intensity={60} tint="light">
+        // </BlurView>
+        renderInnerView()
       ) : (
         <View style={styles.modalContainer}>{renderInnerView()}</View>
       )}

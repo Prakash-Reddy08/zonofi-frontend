@@ -4,12 +4,13 @@ import { Colors } from '../../colors';
 import ArrowBack from '../../../../Common/Components/Icons/ArrowBack';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
-import DateRangePicker from '../DateRangePicker/DateRangePicker';
-import DateFilterPickerModal from '../DateFilterPickerModal/DateFilterPickerModal';
-import { DateFilterOption } from '../types/enum';
-import { InvoiceFilter } from 'Common/Components/InvoiceFilter/InvoiceFilter';
+import DateRangePicker from '../../DateRangePicker';
+import DateFilterPickerModal from '../../DateFilterPickerModal';
+import { DateFilterOption } from '../../enum';
+import { InvoiceFilter } from '../../../InvoiceFilter';
 import { useRoute } from '@react-navigation/native';
 import { ActivityIndicator } from 'react-native-paper';
+
 const Header = ({
   title,
   goBack,
@@ -29,7 +30,8 @@ const Header = ({
         <TouchableOpacity
           onPress={() => {
             goBack();
-          }}>
+          }}
+        >
           <ArrowBack color={Colors.zonoWhite} />
         </TouchableOpacity>
         <Text style={styles.headerText}>{title}</Text>
@@ -44,7 +46,8 @@ const Header = ({
                 smsState.disabled
                   ? styles.buttonDisabledStyle
                   : styles.buttonStyle
-              }>
+              }
+            >
               {!smsState.loading ? (
                 <Text style={styles.buttonText}>Send SMS</Text>
               ) : (
@@ -54,7 +57,8 @@ const Header = ({
             <View
               style={{
                 padding: 10,
-              }}>
+              }}
+            >
               <InvoiceFilter
                 setSelectedFilters={setSelectedFilters}
                 workspaceID={workspaceId}
@@ -70,7 +74,8 @@ const Header = ({
                 height: '100%',
                 width:
                   selectedId === DateFilterOption.Date_Range ? '50%' : '45%',
-              }}>
+              }}
+            >
               {selectedId === DateFilterOption.Date_Range ? (
                 <DateRangePicker
                   placeholder={dateRange}
@@ -89,7 +94,8 @@ const Header = ({
                 />
               )}
             </View>
-          }>
+          }
+        >
           <DateFilterPickerModal
             getDateSelectedId={(dateSelectedId) => {
               getDateSelectedId(dateSelectedId);
