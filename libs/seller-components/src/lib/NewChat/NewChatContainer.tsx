@@ -1,22 +1,25 @@
-import React, {useEffect, useState} from 'react';
-import {TouchableOpacity, FlatList, Text, View, Modal} from 'react-native';
-import {connect} from 'react-redux';
-import {useTheme} from 'react-native-paper';
-import {useLinkTo} from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { TouchableOpacity, FlatList, Text, View, Modal } from 'react-native';
+import { connect } from 'react-redux';
+import { useTheme } from 'react-native-paper';
+import { useLinkTo } from '@react-navigation/native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 
 import Header from './Header';
-import {userOperations} from '../../State/Ducks/User';
-import {channelsOperations} from '../../State/Ducks/Channels';
-import {ChannelPayload} from '../../State/Ducks/Channels/Types';
-import {isWeb} from '../../Common/Utils/config';
+import {
+  userOperations,
+  channelsOperations,
+  ChannelPayload,
+  UserPayload,
+  dispatch,
+  sessionOperations,
+} from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/seller-helpers';
 import ChannelsList from './ChannelsList';
 import _isEmpty from 'lodash/isEmpty';
 import moment from 'moment';
-import {dispatch} from '../../App';
-import {UserPayload} from '../../State/Ducks/User/Types';
-import {sessionOperations} from '../../State/Ducks/Session';
 
 interface NewChatProps {
   channels: ChannelPayload[];
@@ -30,10 +33,10 @@ interface NewChatProps {
 const isWebPlatform = isWeb();
 
 const NewChatContainer = (props: NewChatProps) => {
-  const {channels, route, userData, urlParams} = props;
+  const { channels, route, userData, urlParams } = props;
   const [selectedChannels, setSelectedChannels] = useState(new Map());
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   console.log('props', props.navigation, props.route);
 
@@ -49,13 +52,11 @@ const NewChatContainer = (props: NewChatProps) => {
     if (isWebPlatform) {
       props.closeNewChatModal({
         param: 'rootModal',
-        value: {visible: false, url: ''},
+        value: { visible: false, url: '' },
       });
     }
     linkTo(
-      `/admin/channels/chat?channelID=${
-        Array.from(selectedChannels.keys())[0]
-      }`,
+      `/admin/channels/chat?channelID=${Array.from(selectedChannels.keys())[0]}`
     );
   };
 
@@ -65,12 +66,13 @@ const NewChatContainer = (props: NewChatProps) => {
         style={{
           flex: 1,
           backgroundColor: '#21222b',
-        }}>
+        }}
+      >
         {!isWeb() ? (
           <Header goBack={() => props.navigation.goBack()} />
         ) : (
-          <View style={{alignSelf: 'center', marginTop: 25}}>
-            <Text style={[fonts.regular, fontSize.h1, {color: colors.white}]}>
+          <View style={{ alignSelf: 'center', marginTop: 25 }}>
+            <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
               Start New Chat With...
             </Text>
           </View>

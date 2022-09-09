@@ -1,26 +1,29 @@
-import React, {useEffect, useState} from 'react';
-import {FlatList, ScrollView, Text, View} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { FlatList, ScrollView, Text, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {useIsFocused, useLinkTo} from '@react-navigation/native';
-import {connect} from 'react-redux';
+import { useTheme } from 'react-native-paper';
+import { useIsFocused, useLinkTo } from '@react-navigation/native';
+import { connect } from 'react-redux';
 import Header from './header';
-import {userOperations} from '../../../State/Ducks/User';
-import {workspacesOperations} from '../../../State/Ducks/Workspaces';
-import {channelsOperations} from '../../../State/Ducks/Channels';
+import {
+  userOperations,
+  workspacesOperations,
+  channelsOperations,
+  linkedWorkspacesOperations,
+  sessionOperations,
+  dispatch,
+  Api,
+} from '@zonofi/seller-store';
 import ListItem from './ListItem';
-import {linkedWorkspacesOperations} from '../../../State/Ducks/LinkedWorkspaces';
 import LedgerFloatingNav from '../LedgerFloatingNav';
-import {sessionOperations} from '../../../State/Ducks/Session';
-import {dispatch} from '../../../App';
-import { Api } from '../../../State/Middlewares';
 
 const LedgerPartyList = (props) => {
-  const {workspaceData} = props;
+  const { workspaceData } = props;
   const theme = useTheme() as any;
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -35,7 +38,7 @@ const LedgerPartyList = (props) => {
         sessionOperations.writeSessionData({
           param: 'isLedgerFetching',
           value: true,
-        }),
+        })
       );
       const response: any = await Api.get(`ledgers/party/${workspaceData.id}`);
       setData(response.data);
@@ -43,7 +46,7 @@ const LedgerPartyList = (props) => {
         sessionOperations.writeSessionData({
           param: 'isLedgerFetching',
           value: false,
-        }),
+        })
       );
     } catch (error) {
       console.log('error');
@@ -63,13 +66,15 @@ const LedgerPartyList = (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
-                {color: '#9295a5', flex: 0.35, letterSpacing: 1.2},
-              ]}>
+                { color: '#9295a5', flex: 0.35, letterSpacing: 1.2 },
+              ]}
+            >
               PRINCIPALS
             </Text>
             <View
@@ -106,13 +111,15 @@ const LedgerPartyList = (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <Text
               style={[
                 fonts.regular,
                 fontSize.p0,
-                {color: '#9295a5', flex: 0.35, letterSpacing: 1.2},
-              ]}>
+                { color: '#9295a5', flex: 0.35, letterSpacing: 1.2 },
+              ]}
+            >
               CLIENTS
             </Text>
             <View
@@ -141,15 +148,17 @@ const LedgerPartyList = (props) => {
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <Header />
       {data?.clients?.length || data?.principals?.length ? (
         <View style={styles.container}>
-          <View style={{marginVertical: 20}}>
-            <Text style={[fonts.semiBold, fontSize.p3, {color: colors.white}]}>
+          <View style={{ marginVertical: 20 }}>
+            <Text
+              style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}
+            >
               Select a party
             </Text>
-            <Text style={[fonts.regular, fontSize.p1, {color: '#9295a5'}]}>
+            <Text style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}>
               View transaction details for individual firms
             </Text>
           </View>
@@ -165,9 +174,14 @@ const LedgerPartyList = (props) => {
             justifyContent: 'center',
             alignItems: 'center',
             marginHorizontal: 40,
-          }}>
+          }}
+        >
           <Text
-            style={[fonts.regular, {color: colors.white, textAlign: 'center'}]}>
+            style={[
+              fonts.regular,
+              { color: colors.white, textAlign: 'center' },
+            ]}
+          >
             There are no ledgers available at the moment{' '}
           </Text>
         </View>
@@ -214,6 +228,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     workspaceData,

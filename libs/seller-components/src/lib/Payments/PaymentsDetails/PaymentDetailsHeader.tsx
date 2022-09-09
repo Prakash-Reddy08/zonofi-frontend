@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -6,14 +6,16 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import {Colors} from '../colors';
+import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {RFPercentage} from 'react-native-responsive-fontsize';
-import {useNavigation} from '@react-navigation/native';
+//todo
+import { RFPercentage } from 'react-native-responsive-fontsize';
+import { useNavigation } from '@react-navigation/native';
 import backArrow from '../../../Assets/backArrow.svg';
-import FileDownload from '../../../Common/Components/Icons/FileDownload';
+import { FileDownload } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
-import {Button} from 'react-native-paper';
+import { Button } from 'react-native-paper';
 
 interface PaymentDetailsHeaderProps {
   paymentId: string;
@@ -24,7 +26,7 @@ interface PaymentDetailsHeaderProps {
   isOnlinePayment: boolean;
   isEditable?: boolean;
   setShowCancellationConfrimationModal: (
-    value: React.SetStateAction<boolean>,
+    value: React.SetStateAction<boolean>
   ) => void;
 }
 
@@ -43,7 +45,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   const goBack = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     navigation.goBack();
   };
@@ -51,7 +53,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
   const edit = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     //@ts-ignore
     navigation.navigate('payments', {
@@ -76,12 +78,14 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             paddingBottom: 10,
             paddingRight: 1,
             backgroundColor: hovered && '#2D2F39',
-          }}>
+          }}
+        >
           <Pressable
             onPress={goBack}
             style={{
               width: 10,
-            }}>
+            }}
+          >
             <img
               src={backArrow}
               onMouseEnter={() => {
@@ -98,7 +102,8 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
       <View
         style={{
           flexDirection: 'row',
-        }}>
+        }}
+      >
         {!isOnlinePayment && isEditable && (
           <>
             <Pressable
@@ -109,12 +114,14 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
                   goBack();
                 }
               }}
-              disabled={isOnlinePayment}>
+              disabled={isOnlinePayment}
+            >
               <LinearGradient
                 colors={['#49CCA0', '#00AA70']}
-                start={{x: 0, y: 1}}
-                end={{x: 1, y: 0}}
-                style={styles.button}>
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.button}
+              >
                 <Button
                   onPress={() => {
                     if (id) {
@@ -124,7 +131,8 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
                     }
                   }}
                   style={[styles.buttonStyle]}
-                  disabled={isOnlinePayment}>
+                  disabled={isOnlinePayment}
+                >
                   <Text style={styles.cancelButtonText}>CANCEL</Text>
                 </Button>
               </LinearGradient>
@@ -132,7 +140,8 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             <TouchableOpacity
               onPress={edit}
               disabled={false}
-              style={styles.downloadButtonStyle}>
+              style={styles.downloadButtonStyle}
+            >
               <Text style={styles.cancelButtonText}>Edit</Text>
             </TouchableOpacity>
           </>
@@ -141,7 +150,8 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
         <TouchableOpacity
           onPress={() => downloadPdf(id)}
           disabled={false}
-          style={styles.downloadButtonStyle}>
+          style={styles.downloadButtonStyle}
+        >
           {pdfLoading ? (
             <ActivityIndicator
               color={Colors.zonoDarkGrey}

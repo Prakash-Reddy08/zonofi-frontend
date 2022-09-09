@@ -1,7 +1,8 @@
 import React from 'react';
 import { Image, View } from 'react-native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import LoadingOverlay from '../../Common/Components/LoadingOverlay';
+import LoadingOverlay from '../LoadingOverlay';
 import Logo from '../../Assets/ZonoLogoSimple.png';
 import Header from './header';
 import Sidebar from './sidebar';

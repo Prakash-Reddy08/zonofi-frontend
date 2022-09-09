@@ -1,11 +1,11 @@
 import React from 'react';
-import {Text, View, ActivityIndicator} from 'react-native';
-import {useTheme, Button} from 'react-native-paper';
+import { Text, View, ActivityIndicator } from 'react-native';
+import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Feather, Entypo} from '@expo/vector-icons';
+//todo
+import { Feather, Entypo } from '@expo/vector-icons';
 
-import {isWeb} from '../../Common/Utils/config';
-import { AnalyticsService } from '../../Analytics';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();
 
@@ -17,44 +17,30 @@ interface Props {
 }
 
 const SuccessScreen = (props: Props) => {
-  const {isLoading, title, description, onClick} = props;
+  const { isLoading, title, description, onClick } = props;
 
   const theme: any = useTheme();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   return (
     <View style={styles.container}>
-      <View
-        style={styles.crossIconCircleView}>
+      <View style={styles.crossIconCircleView}>
         <Entypo
           onPress={onClick}
           style={styles.crossIconStyle}
-          name='cross'
+          name="cross"
           color={'#fff'}
           size={30}
         />
       </View>
-      {isLoading && <ActivityIndicator size='large' color='#fff' />}
+      {isLoading && <ActivityIndicator size="large" color="#fff" />}
       {!isLoading && (
-        <View
-          style={styles.circleView}>
-          <Feather
-            name='check'
-            size={120}
-            style={styles.iconStyle}
-          />
+        <View style={styles.circleView}>
+          <Feather name="check" size={120} style={styles.iconStyle} />
         </View>
       )}
-      <Text style={[styles.title, fonts.regular]}>
-        Workspace created for
-      </Text>
-      <Text style={[styles.workspaceName, fonts.semiBold]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.textStyle,
-          fonts.condensedRegular,
-        ]}>
+      <Text style={[styles.title, fonts.regular]}>Workspace created for</Text>
+      <Text style={[styles.workspaceName, fonts.semiBold]}>{title}</Text>
+      <Text style={[styles.textStyle, fonts.condensedRegular]}>
         {description}
       </Text>
       {!isLoading && (
@@ -72,13 +58,15 @@ const SuccessScreen = (props: Props) => {
               category: 'Create Firm',
               action: 'goto_workspace_clicked',
             });
-          }}>
+          }}
+        >
           <Text
             style={[
               styles.buttonText,
               fonts.semiBold,
-              {color: '#fff', fontSize: 16, letterSpacing: 0},
-            ]}>
+              { color: '#fff', fontSize: 16, letterSpacing: 0 },
+            ]}
+          >
             Visit Workspace
           </Text>
         </Button>

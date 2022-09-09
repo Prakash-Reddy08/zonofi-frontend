@@ -1,16 +1,17 @@
 import React from 'react';
-import {TouchableOpacity, View} from 'react-native';
-import {SwipeListView} from 'react-native-swipe-list-view';
+import { TouchableOpacity, View } from 'react-native';
+import { SwipeListView } from '.';
 import Icon from 'react-native-vector-icons/Ionicons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import TeamLists from './TeamLists';
-import {ISentInvites} from '../../State/Ducks/Invites/Types';
+import { ISentInvites } from '@zonofi/seller-store';
 
 interface Props {
   teamInvitesList: ISentInvites[];
 }
 const renderSwipeListView = (props: Props) => {
-  const {teamInvitesList} = props;
+  const { teamInvitesList } = props;
 
   const onRowDidOpen = (rowKey, rowMap) => {
     console.log('This row opened', rowKey);
@@ -27,9 +28,10 @@ const renderSwipeListView = (props: Props) => {
   };
 
   return (
-    <View style={{marginTop: 20}}>
+    <View style={{ marginTop: 20 }}>
       <SwipeListView
-        contentContainerStyle={{marginTop: 20}}
+        //@ts-ignore
+        contentContainerStyle={{ marginTop: 20 }}
         recalculateHiddenLayout={true}
         stopLeftSwipe={1}
         keyExtractor={(item) => item.id}
@@ -40,13 +42,14 @@ const renderSwipeListView = (props: Props) => {
         // previewRowKey="0"
         keyboardDismissMode="on-drag"
         ListFooterComponent={() => {
-          return <View style={{height: 100}} />;
+          return <View style={{ height: 100 }} />;
         }}
         renderHiddenItem={(data, rowMap) => (
           <View style={styles.rowBack}>
             <TouchableOpacity
               style={[styles.backRightBtn, styles.backRightBtnBackground]}
-              onPress={(_) => deleteRow(rowMap, data.item)}>
+              onPress={(_) => deleteRow(rowMap, data.item)}
+            >
               <Icon
                 style={{
                   color: 'white',

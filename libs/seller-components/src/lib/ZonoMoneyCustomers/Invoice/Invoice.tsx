@@ -1,20 +1,23 @@
-import React, {useState, useEffect} from 'react';
-import {View, ActivityIndicator} from 'react-native';
-import {Colors} from '../colors';
+import React, { useState, useEffect } from 'react';
+import { View, ActivityIndicator } from 'react-native';
+import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import CustomerTabs from '../CustomerTabs/CustomerTabs';
+import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
-import {connect} from 'react-redux';
-import {paymentInvoiceOperations} from '../../../State/Ducks/Invoices';
-import {userOperations} from '../../../State/Ducks/User';
+import { connect } from 'react-redux';
+import {
+  paymentInvoiceOperations,
+  userOperations,
+  customerOperations,
+  getCustomerState,
+  useAppSelector,
+} from '@zonofi/seller-store';
 import InvoicesScreen from './InvoicesScreen';
-import {customerOperations} from '../../../State/Ducks/Customers';
-import {getCustomerState} from 'State/Ducks/Customers/customersSlice';
-import {useAppSelector} from '../../../Hooks/useReduxHook';
 
-const Invoice = props => {
+const Invoice = (props) => {
   const {
     getCustomers,
     workspaceId,
@@ -32,16 +35,12 @@ const Invoice = props => {
     sortDirection: 'DESC',
     sortBy: 'createdDate',
   });
-  const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] = useState(
-    false,
-  );
-  const [
-    sortInvoiceAmountTableHeader,
-    setSortInvoiceAmountTableHeader,
-  ] = useState(false);
-  const [sortCreatedDateTableHeader, setSortCreatedDateTableHeader] = useState(
-    false,
-  );
+  const [sortInvoiceDateTableHeader, setSortInvoiceDateTableHeader] =
+    useState(false);
+  const [sortInvoiceAmountTableHeader, setSortInvoiceAmountTableHeader] =
+    useState(false);
+  const [sortCreatedDateTableHeader, setSortCreatedDateTableHeader] =
+    useState(false);
   const [searchDocNumber, setSearchDocNumber] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -211,7 +210,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = props => {
+const mapStateToProps = (props) => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
   const userName = user?.name ?? '';

@@ -1,16 +1,18 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../strings';
+//todo
 import moment from 'moment-timezone';
 import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
   getSettlementStatusCode,
 } from '../../helpers';
-import { PaymentsTransactionsEntity } from '../../../../State/Ducks/Payments/interfaces';
+import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
 import { Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { PaymentModeObj } from 'Features/Payments/constants';
+import { PaymentModeObj } from '../../constants';
 import _ from 'lodash';
 
 /**

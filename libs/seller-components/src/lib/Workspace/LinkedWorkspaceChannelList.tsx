@@ -3,17 +3,23 @@ import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _orderBy from 'lodash/orderBy';
 import moment from 'moment';
+//Todo
 import { Ionicons, Feather } from '@expo/vector-icons';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { imageTitle } from '../../Common/Utils/image';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { channelsOperations } from '../../State/Ducks/Channels';
+import {
+  imageTitle,
+  isWeb,
+  titleTruncate,
+  AnalyticsService,
+} from '@zonofi/seller-helpers';
+import CustomAvatar from '../CustomAvatar';
+import {
+  channelsOperations,
+  unreadMessegeCountMyChannels,
+} from '@zonofi/seller-store';
 import ChannelItem from './ChannelItem';
-import { AnalyticsService } from '../../Analytics';
 import ForwardChannelItem from '../Forward/ForwardChannelItem';
-import { unreadMessegeCountMyChannels } from '../../State/Ducks/Channels/Selectors';
 
 const LinkedWorkspaceChannelList = (props) => {
   const theme: any = useTheme();
@@ -33,12 +39,14 @@ const LinkedWorkspaceChannelList = (props) => {
   let unreadCountTotal: number;
 
   if (item.channels.length > 0) {
+    //@ts-ignore
     unreadCountTotal = unreadMessegeCountMyChannels(item.channels);
   }
 
   const renderItem = (item) => {
     let channels = item?.channels
-      ? channelsOperations.getChannelsById(item?.channels)
+      ? //@ts-ignore
+        channelsOperations.getChannelsById(item?.channels)
       : [];
     let orderedChannels = _orderBy(
       channels,
@@ -53,7 +61,7 @@ const LinkedWorkspaceChannelList = (props) => {
           return channel?.updatedDate ? moment(channel.updatedDate) : '';
         },
       ],
-      ['desc', 'desc', 'desc'],
+      ['desc', 'desc', 'desc']
     );
     if (item?.id === channelId) {
       return (
@@ -103,7 +111,8 @@ const LinkedWorkspaceChannelList = (props) => {
           backgroundColor: colors.bgColorsList[index % 7],
           borderColor: colors.borderColorsList[index % 7],
         },
-      ]}>
+      ]}
+    >
       <TouchableOpacity
         style={{
           flexDirection: 'row',
@@ -120,12 +129,14 @@ const LinkedWorkspaceChannelList = (props) => {
           } else {
             setChannelId(item.id);
           }
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <CustomAvatar
             style={styles.imageStyle}
             userName={channelName}
@@ -140,7 +151,8 @@ const LinkedWorkspaceChannelList = (props) => {
                 fontSize.p1,
                 fonts.semiBold,
                 styles.customerChannelParentName,
-              ]}>
+              ]}
+            >
               {isWeb()
                 ? titleTruncate(channelName, 22)
                 : titleTruncate(channelName, 43)}
@@ -153,7 +165,8 @@ const LinkedWorkspaceChannelList = (props) => {
                   theme.fonts.bold,
                   theme.fontSize.p0,
                   styles.unreadmsgCountText,
-                ]}>
+                ]}
+              >
                 {unreadCountTotal}
               </Text>
             </View>

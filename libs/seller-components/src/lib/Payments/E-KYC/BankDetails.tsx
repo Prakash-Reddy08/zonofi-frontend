@@ -8,23 +8,26 @@ import {
   ScrollView,
   ActivityIndicator,
 } from 'react-native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import closeIcon from '../../../Assets/closeIcon.svg';
 import ItemListLayout from './ItemListLayout';
 import ConfirmModal from './ConfirmModal';
 import Header from './Header';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
-import { isWeb } from '../../../Common/Utils/config';
+import { AlertMessage } from '../../AlertMessage';
+import { isWeb } from '@zonofi/seller-helpers';
 import { Strings } from '../constants';
-import Correct from '../../../Common/Components/Icons/Correct';
+import { Correct } from '../../Icons';
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
-import { userOperations } from '../../../State/Ducks/User';
-import { ekycOperations } from '../../../State/Ducks/Ekyc';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
+import {
+  userOperations,
+  ekycOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
 
 const isWebPlatform = isWeb();
@@ -123,7 +126,7 @@ const BankDetails = ({
   const getBankAccountData = () => {
     const data = ekycData?.kycSteps;
     const bankObj = data?.filter(
-      (item) => item?.kycStepType === KYCStatusEnum.BANK,
+      (item) => item?.kycStepType === KYCStatusEnum.BANK
     );
     return bankObj?.[0];
   };
@@ -166,7 +169,7 @@ const BankDetails = ({
     } else {
       AlertMessage(
         Strings.ACCOUNT_NUMBER_WRONG_TITLE,
-        Strings.ACCOUNT_NUMBER_WRONG_TOAST_TEXT,
+        Strings.ACCOUNT_NUMBER_WRONG_TOAST_TEXT
       );
     }
   };
@@ -180,13 +183,15 @@ const BankDetails = ({
             colors={['#50c9ff', '#007ab2']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradientModal}>
+            style={styles.linearGradientModal}
+          >
             <TouchableOpacity
               onPress={() => {
                 setShowModal(false);
                 setShowConfirmModal(true);
               }}
-              style={styles.startButtonContainer}>
+              style={styles.startButtonContainer}
+            >
               <Text style={styles.buttonText}>{Strings.CONTINUE_BUTTON}</Text>
             </TouchableOpacity>
           </LinearGradient>
@@ -198,14 +203,16 @@ const BankDetails = ({
             onPress={() => {
               setShowModal(false);
             }}
-            style={styles.cancelButtonContainer}>
+            style={styles.cancelButtonContainer}
+          >
             <Text
               style={[
                 styles.buttonText,
                 {
                   color: colors.textColor2,
                 },
-              ]}>
+              ]}
+            >
               {Strings.CANCEL_BUTTON}
             </Text>
           </TouchableOpacity>
@@ -216,138 +223,142 @@ const BankDetails = ({
   const bankIfscModal = () => {
     return (
       <Modal animationType="fade" transparent visible={showModal}>
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
-            {isWebPlatform ? (
-              <View style={styles.modalHeader}>
-                <View style={styles.headerText}>
-                  <Text style={styles.detailsTitleModal}>
-                    {Strings.IFSC_MODAL_HEADER}
-                  </Text>
-                </View>
-                <View style={styles.clearIconContainer}>
-                  <TouchableOpacity
-                    style={styles.clearIcon}
-                    onPress={() => setShowModal(false)}>
-                    <img src={closeIcon} />
-                  </TouchableOpacity>
-                </View>
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
+          {isWebPlatform ? (
+            <View style={styles.modalHeader}>
+              <View style={styles.headerText}>
+                <Text style={styles.detailsTitleModal}>
+                  {Strings.IFSC_MODAL_HEADER}
+                </Text>
               </View>
-            ) : (
-              <View style={styles.header}>
-                <Header
-                  gstin={workspaceData?.businessDetails?.gstin ?? ''}
-                  name={workspaceData?.businessDetails?.legalName ?? ''}
-                  currentStep={3}
-                  setCurrentStep={setCurrentStep}
-                  showBack={true}
-                />
-              </View>
-            )}
-
-            {/* Bank Name dropdown */}
-            <View style={styles.modalViewInput}>
-              <TouchableOpacity
-                onPress={() => handleBankDropdown()}
-                style={styles.checkCircleView}>
-                <View style={styles.modalInputContainer}>
-                  <Text style={styles.detailsSubTextDropdown}>
-                    {Strings.BANK_NAME}
-                  </Text>
-                  <Text style={styles.textInputModal}>{selectedBank.name}</Text>
-                </View>
-                {showCheckBank && <Correct width="26" height="26" />}
-              </TouchableOpacity>
-            </View>
-            {showBankList && (
-              <View style={styles.dropdown}>
-                <View style={styles.dropdownList}>
-                  <ScrollView
-                    style={{ width: '100%' }}
-                    contentContainerStyle={styles.containerStyle}>
-                    {dummyBank.map((item) => {
-                      return (
-                        <ItemListLayout
-                          key={item.id}
-                          setShowCheck={setShowCheckBank}
-                          setShowList={setShowBankList}
-                          setSelectedItem={setSelectedBank}
-                          item={item}
-                          isBank={true}
-                        />
-                      );
-                    })}
-                  </ScrollView>
-                </View>
-              </View>
-            )}
-
-            {/* Branch name dropdown */}
-            {!showBankList && (
-              <View style={styles.modalViewInput}>
+              <View style={styles.clearIconContainer}>
                 <TouchableOpacity
-                  onPress={() => handleBranchDropdown()}
-                  style={styles.checkCircleView}>
-                  <View style={styles.modalInputContainer}>
-                    <Text style={styles.detailsSubTextDropdown}>
-                      {Strings.BRANCH_NAME}
-                    </Text>
-                    <Text style={styles.textInputModal}>
-                      {selectedBranch.name}
-                    </Text>
-                    <Text style={styles.branchSubText}>
-                      {selectedBranch.subText}
-                    </Text>
-                  </View>
-                  {showCheckBranch && <Correct width="26" height="26" />}
+                  style={styles.clearIcon}
+                  onPress={() => setShowModal(false)}
+                >
+                  <img src={closeIcon} />
                 </TouchableOpacity>
               </View>
-            )}
-            {showBranchList && (
-              <View style={styles.dropdown}>
-                <View
-                  style={[styles.dropdownList, styles.branchDropdownHeight]}>
-                  <ScrollView
-                    style={{ width: '100%' }}
-                    contentContainerStyle={styles.containerStyle}>
-                    {dummyBranch.map((item) => {
-                      return (
-                        <ItemListLayout
-                          key={item.id}
-                          setShowCheck={setShowCheckBranch}
-                          setShowList={setShowBranchList}
-                          setSelectedItem={setSelectedBranch}
-                          item={item}
-                          isBank={false}
-                        />
-                      );
-                    })}
-                  </ScrollView>
+            </View>
+          ) : (
+            <View style={styles.header}>
+              <Header
+                gstin={workspaceData?.businessDetails?.gstin ?? ''}
+                name={workspaceData?.businessDetails?.legalName ?? ''}
+                currentStep={3}
+                setCurrentStep={setCurrentStep}
+                showBack={true}
+              />
+            </View>
+          )}
+
+          {/* Bank Name dropdown */}
+          <View style={styles.modalViewInput}>
+            <TouchableOpacity
+              onPress={() => handleBankDropdown()}
+              style={styles.checkCircleView}
+            >
+              <View style={styles.modalInputContainer}>
+                <Text style={styles.detailsSubTextDropdown}>
+                  {Strings.BANK_NAME}
+                </Text>
+                <Text style={styles.textInputModal}>{selectedBank.name}</Text>
+              </View>
+              {showCheckBank && <Correct width="26" height="26" />}
+            </TouchableOpacity>
+          </View>
+          {showBankList && (
+            <View style={styles.dropdown}>
+              <View style={styles.dropdownList}>
+                <ScrollView
+                  style={{ width: '100%' }}
+                  contentContainerStyle={styles.containerStyle}
+                >
+                  {dummyBank.map((item) => {
+                    return (
+                      <ItemListLayout
+                        key={item.id}
+                        setShowCheck={setShowCheckBank}
+                        setShowList={setShowBankList}
+                        setSelectedItem={setSelectedBank}
+                        item={item}
+                        isBank={true}
+                      />
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            </View>
+          )}
+
+          {/* Branch name dropdown */}
+          {!showBankList && (
+            <View style={styles.modalViewInput}>
+              <TouchableOpacity
+                onPress={() => handleBranchDropdown()}
+                style={styles.checkCircleView}
+              >
+                <View style={styles.modalInputContainer}>
+                  <Text style={styles.detailsSubTextDropdown}>
+                    {Strings.BRANCH_NAME}
+                  </Text>
+                  <Text style={styles.textInputModal}>
+                    {selectedBranch.name}
+                  </Text>
+                  <Text style={styles.branchSubText}>
+                    {selectedBranch.subText}
+                  </Text>
+                </View>
+                {showCheckBranch && <Correct width="26" height="26" />}
+              </TouchableOpacity>
+            </View>
+          )}
+          {showBranchList && (
+            <View style={styles.dropdown}>
+              <View style={[styles.dropdownList, styles.branchDropdownHeight]}>
+                <ScrollView
+                  style={{ width: '100%' }}
+                  contentContainerStyle={styles.containerStyle}
+                >
+                  {dummyBranch.map((item) => {
+                    return (
+                      <ItemListLayout
+                        key={item.id}
+                        setShowCheck={setShowCheckBranch}
+                        setShowList={setShowBranchList}
+                        setSelectedItem={setSelectedBranch}
+                        item={item}
+                        isBank={false}
+                      />
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            </View>
+          )}
+
+          {/* IFSC Field */}
+          {showCheckBank &&
+            !showBankList &&
+            showCheckBranch &&
+            !showBranchList && (
+              <View style={styles.modalViewInput}>
+                <View>
+                  <Text style={styles.detailsSubTextDropdown}>
+                    {Strings.IFSC_CODE}
+                  </Text>
+                  <Text style={styles.textInputModal}>HDFC00507</Text>
                 </View>
               </View>
             )}
-
-            {/* IFSC Field */}
-            {showCheckBank &&
-              !showBankList &&
-              showCheckBranch &&
-              !showBranchList && (
-                <View style={styles.modalViewInput}>
-                  <View>
-                    <Text style={styles.detailsSubTextDropdown}>
-                      {Strings.IFSC_CODE}
-                    </Text>
-                    <Text style={styles.textInputModal}>HDFC00507</Text>
-                  </View>
-                </View>
-              )}
-            {isWebPlatform ? (
-              modalButtons()
-            ) : (
-              <View style={styles.modalMobileButtons}>{modalButtons()}</View>
-            )}
-          </View>
-        </BlurView>
+          {isWebPlatform ? (
+            modalButtons()
+          ) : (
+            <View style={styles.modalMobileButtons}>{modalButtons()}</View>
+          )}
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -396,13 +407,15 @@ const BankDetails = ({
         end={{ y: 0.0, x: 1.0 }}
         style={
           isWebPlatform ? styles.linearGradient : styles.linearGradientMobile
-        }>
+        }
+      >
         <TouchableOpacity
           disabled={isLoading}
           onPress={() => {
             handleSubmit();
           }}
-          style={styles.startButtonContainer}>
+          style={styles.startButtonContainer}
+        >
           {isLoading && (
             <ActivityIndicator
               color={colors.white}
@@ -413,7 +426,8 @@ const BankDetails = ({
             />
           )}
           <Text
-            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}>
+            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}
+          >
             {Strings.CONTINUE_BUTTON}
           </Text>
         </TouchableOpacity>

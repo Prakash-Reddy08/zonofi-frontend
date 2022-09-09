@@ -1,15 +1,15 @@
-import React, {useState} from 'react';
-import {View} from 'react-native';
-import {Columns} from '../InvoiceTableData';
-import ReactTable from 'Common/Components/ReactTable';
-import {STRINGS} from '../../../Invoices/strings';
+import React, { useState } from 'react';
+import { View } from 'react-native';
+import { Columns } from '../InvoiceTableData';
+import ReactTable from '../../../ReactTable';
+import { STRINGS } from '../../../Invoices/strings';
 import ShareModal from '../../../Invoices/ShareModal';
-import {AlertMessage} from 'Common/Components/AlertMessage';
-import {useNavigation} from '@react-navigation/native';
+import { AlertMessage } from '../../../AlertMessage';
+import { useNavigation } from '@react-navigation/native';
 import WarningIcon from '../../../../Assets/warningSymbol.svg';
-import {EmptyStateView} from 'Features/ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../EmptyStateView';
 
-const InvoicesScreen = props => {
+const InvoicesScreen = (props) => {
   const {
     inviteId,
     invoiceDetails,
@@ -36,10 +36,10 @@ const InvoicesScreen = props => {
   const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
 
-  const navigateDetailPage = id => {
+  const navigateDetailPage = (id) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     //@ts-ignore
     navigation.navigate('invoices', {
@@ -117,7 +117,7 @@ const InvoicesScreen = props => {
             sortInvoiceAmountTableHeader,
             setSortInvoiceAmountTableHeader,
             sortCreatedDateTableHeader,
-            setSortCreatedDateTableHeader,
+            setSortCreatedDateTableHeader
           )}
           data={invoiceDetails ?? []}
           isCustomer={true}
@@ -125,7 +125,7 @@ const InvoicesScreen = props => {
         />
       ) : (
         <>
-          <View style={{marginTop: '10%'}}>
+          <View style={{ marginTop: '10%' }}>
             <EmptyStateView
               link={WarningIcon}
               title={'At the moment, there are no invoices for the customer.'}

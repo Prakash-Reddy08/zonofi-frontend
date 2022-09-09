@@ -1,20 +1,22 @@
 import React, { useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import CustomerTabs from '../CustomerTabs/CustomerTabs';
+import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
 import Copy from '../../../Assets/copyLink.svg';
-import { dispatch } from 'App';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
+import { dispatch } from '@zonofi/seller-store';
 import {
   getCustomerState,
   getInviteId,
-} from 'State/Ducks/Customers/Operations';
-import { getAccountDetails } from 'State/Ducks/Customers/Operations';
-import QRCode from '../QRCode/QRCode';
+  getAccountDetails,
+  useAppSelector,
+} from '@zonofi/seller-store';
+import QRCode from '../QRCode';
+//todo
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
 import { EmptyStateView } from '../EmptyStateView';

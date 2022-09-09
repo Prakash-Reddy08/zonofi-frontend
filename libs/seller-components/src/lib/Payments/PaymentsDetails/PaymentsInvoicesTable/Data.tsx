@@ -1,19 +1,20 @@
 import React from 'react';
-import {Colors} from '../../colors';
-import {STRINGS} from '../../strings';
-
+import { Colors } from '../../colors';
+import { STRINGS } from '../../strings';
+//todo
 import moment from 'moment-timezone';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Pressable, Text, View} from 'react-native';
-import {InvoicesEntity} from 'State/Ducks/Invoices/interfaces';
+import { Pressable, Text, View } from 'react-native';
+import { InvoicesEntity } from '@zonofi/seller-store';
 import checkbox from '../../../../Assets/checkbox.svg';
 import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import {
   PaymentInvoicesStatusParamCode,
-  PaymentSummaryStatus,
-} from 'Features/Invoices/types/enum';
-import {getInvoicePaymentStatusAsset} from 'Features/Invoices/helpers';
+  InvoicePaymentSummaryStatus,
+  getInvoicePaymentStatusAsset,
+} from '../../../Invoices';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -38,7 +39,7 @@ export const Columns = (paymentId: string) => [
                 )}
               </View>
               <View style={styles.flextNinetyStart}>
-                <Text style={[styles.accessor, {marginLeft: '1%'}]}>
+                <Text style={[styles.accessor, { marginLeft: '1%' }]}>
                   {moment(data.invoiceDate).format('Do MMMM, YYYY')}
                 </Text>
               </View>
@@ -84,19 +85,19 @@ export const Columns = (paymentId: string) => [
       function getStatus(status) {
         switch (status) {
           case PaymentInvoicesStatusParamCode.All_Payments:
-            return PaymentSummaryStatus.Default;
+            return InvoicePaymentSummaryStatus.Default;
           case PaymentInvoicesStatusParamCode.Pending:
-            return PaymentSummaryStatus.Pending;
+            return InvoicePaymentSummaryStatus.Pending;
           case PaymentInvoicesStatusParamCode.UnPaid:
-            return PaymentSummaryStatus.UnPaid;
+            return InvoicePaymentSummaryStatus.UnPaid;
           case PaymentInvoicesStatusParamCode.PartiallyPaid:
-            return PaymentSummaryStatus.PartiallyPaid;
+            return InvoicePaymentSummaryStatus.PartiallyPaid;
           case PaymentInvoicesStatusParamCode.Paid:
-            return PaymentSummaryStatus.Paid;
+            return InvoicePaymentSummaryStatus.Paid;
           case PaymentInvoicesStatusParamCode.OverDue:
-            return PaymentSummaryStatus.OverDue;
+            return InvoicePaymentSummaryStatus.OverDue;
           default:
-            return PaymentSummaryStatus.Default;
+            return InvoicePaymentSummaryStatus.Default;
         }
       }
       let statusInvoice = getStatus(data.invoiceStatus);
@@ -115,9 +116,10 @@ export const Columns = (paymentId: string) => [
           style={{
             flexDirection: 'row',
             flexWrap: 'wrap',
-          }}>
+          }}
+        >
           {getInvoicePaymentStatusAsset(getStatus(data.invoiceStatus))}
-          <Text style={[styles.accessor, {textDecorationLine: 'underline'}]}>
+          <Text style={[styles.accessor, { textDecorationLine: 'underline' }]}>
             {` ${data.docNumber} - ${statusInvoice}`}
           </Text>
         </Pressable>
@@ -130,7 +132,7 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.INVOICE_AMOUNT}</Text>;
     },
-    accessor: (data: {invoiceAmount: string}) => {
+    accessor: (data: { invoiceAmount: string }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
           ₹{' '}
@@ -150,7 +152,7 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.AMOUNT_CLEARED}</Text>;
     },
-    accessor: (data: {amountCleared: number}) => {
+    accessor: (data: { amountCleared: number }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
           ₹{' '}
@@ -170,7 +172,7 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.TOTAL_SETTELED}</Text>;
     },
-    accessor: (data: {invoiceAmount: string; pendingAmount: string}) => {
+    accessor: (data: { invoiceAmount: string; pendingAmount: string }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
           ₹{' '}
@@ -191,7 +193,7 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.TOTAL_PENDING}</Text>;
     },
-    accessor: (data: {pendingAmount: string}) => {
+    accessor: (data: { pendingAmount: string }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
           ₹{' '}
@@ -334,7 +336,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
   },
-  marginLeftOne: {marginLeft: 1},
+  marginLeftOne: { marginLeft: 1 },
   header: {
     display: 'flex',
     fontSize: '12px',

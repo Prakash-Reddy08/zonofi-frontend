@@ -1,6 +1,7 @@
 import { ParamListBase, RouteProp } from '@react-navigation/native';
 import { AxiosResponse } from 'axios';
 import _ from 'lodash';
+//todo
 import moment from 'moment-timezone';
 import React from 'react';
 import { mapSummaryStatusToInitialId } from '../helpers';
@@ -8,7 +9,7 @@ import {
   PaymentsTransactionsEntity,
   PaymentsTransactionsPayloadProps,
   PaymentsTransactionsResponse,
-} from '../../../State/Ducks/Payments/interfaces';
+} from '@zonofi/seller-store';
 import {
   PaymentAsyncStateStatus,
   PaymentsDateFilterOption,

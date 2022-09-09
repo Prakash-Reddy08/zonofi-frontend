@@ -6,7 +6,7 @@ import { sentPrincipalInvites } from './SentPrincipalInvites';
 import { teamMembersAndCustomers } from './TeamMembersAndCustomers';
 
 export * as invitesOperations from './Operations';
-
+export * from './Types';
 export const invitesReducer = combineReducers({
   sentTeamInvites,
   recievedTeamInvites,

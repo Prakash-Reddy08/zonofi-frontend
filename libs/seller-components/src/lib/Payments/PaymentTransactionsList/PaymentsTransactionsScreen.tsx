@@ -14,7 +14,12 @@ import {
   PaymentsTransactionsEntity,
   PaymentsTransactionsPayloadProps,
   PaymentsTransactionsResponse,
-} from '../../../State/Ducks/Payments/interfaces';
+  getUserPreferencesState,
+  updateFilterInfo,
+  useAppSelector,
+  UserPreferenceEnum,
+  dispatch,
+} from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';
 import PaymentsTransactionsTable from './PaymentsTransactionsTable/Table';
@@ -25,30 +30,28 @@ import rightArrowCircleIconActive from '../../../Assets/rightArrowCircleIconActi
 import usePaymentPage from '../custom-hooks/getPaymentScreen';
 import { Colors } from '../colors';
 import DateRangePickerModal from './DateFilter/DateRangePickerModal';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import closeIcon from '../../../Assets/closeIcon.svg';
 import searchIcon from '../../../Assets/searchIcon.svg';
 import { TextInput, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
+//todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { paymentStatuses } from '../helpers';
 import { Strings } from '../constants';
 import UploadPaymentsFloatingNav from './UploadPaymentsFloatingNav';
-import { AlertMessage } from 'Common/Components/AlertMessage';
-import { DocumentPicker } from '../../../Common/Utils';
-import DocumentDownloaderWeb from '../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
-import TabledUploadHistory from '../../../Common/UploadHistoryTable/Table';
-import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
-import _groupBy from 'lodash/groupBy';
+import { AlertMessage } from '../../AlertMessage';
 import {
-  getUserPreferencesState,
-  updateFilterInfo,
-} from '../../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../../State/Ducks/UserPreferences/userPreferencesModel';
-import { dispatch } from 'App';
+  DocumentPicker,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
+import TabledUploadHistory from '../../UploadHistoryTable';
+import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
+import _groupBy from 'lodash/groupBy';
+
 interface PaymentsScreenProps {
   getPaymentsTransactionsDataRecords: (
     payload: PaymentsTransactionsPayloadProps
@@ -394,21 +397,21 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
           setShowUploadPaymentsModal(false);
         }}
       >
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={styles.modalUploadHistory}>
-            <TabledUploadHistory
-              label={'Payment Upload Log'}
-              taskType={'PaymentMaster'}
-              onClose={setShowUploadPaymentsModal}
-              handleUpload={handlePaymentUpload}
-              downloadBatchLogCsv={downloadBatchLogCsv}
-              workspaceId={workspaceId}
-              getUploadHistory={getUploadPaymentHistory}
-              buttonText={'Upload Payment'}
-              isUploaded={isUploaded}
-            />
-          </View>
-        </BlurView>
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.modalUploadHistory}>
+          <TabledUploadHistory
+            label={'Payment Upload Log'}
+            taskType={'PaymentMaster'}
+            onClose={setShowUploadPaymentsModal}
+            handleUpload={handlePaymentUpload}
+            downloadBatchLogCsv={downloadBatchLogCsv}
+            workspaceId={workspaceId}
+            getUploadHistory={getUploadPaymentHistory}
+            buttonText={'Upload Payment'}
+            isUploaded={isUploaded}
+          />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -423,127 +426,127 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
           setShowCustomersModal(false);
         }}
       >
-        <BlurView intensity={100} style={styles.customerModalBackground}>
-          <View style={styles.customerModalUploadHistory}>
-            <View style={styles.customerModalTitle}>
-              <View style={styles.recordPaymentHeader}>
-                <Text style={styles.modalTitleText}>Record Payment</Text>
-              </View>
-              <View style={styles.closeIconView}>
-                <img
-                  src={closeIcon}
-                  style={{ position: 'absolute', marginRight: '2rem' }}
-                  onClick={() => {
-                    setShowCustomersModal(false);
-                  }}
-                />
-              </View>
+        {/* <BlurView intensity={100} style={styles.customerModalBackground}> */}
+        <View style={styles.customerModalUploadHistory}>
+          <View style={styles.customerModalTitle}>
+            <View style={styles.recordPaymentHeader}>
+              <Text style={styles.modalTitleText}>Record Payment</Text>
             </View>
-            <View style={styles.searchInputContainer}>
-              <TextInput
-                ref={inputRef}
-                mode="outlined"
-                label="Customer Name"
-                style={styles.searchInput}
-                onChangeText={(text) => {
-                  setSearchCustomerText(text);
-                }}
-                value={searchCustomerText}
-                placeholderTextColor="#9295a5"
-                onFocus={() => {
-                  setShowCustomerList(true);
-                }}
-              />
+            <View style={styles.closeIconView}>
               <img
-                src={searchIcon}
-                style={{
-                  marginLeft: '-2rem',
-                  marginTop: '0.5rem',
-                  zIndex: 999,
-                  color: '#9295a5',
+                src={closeIcon}
+                style={{ position: 'absolute', marginRight: '2rem' }}
+                onClick={() => {
+                  setShowCustomersModal(false);
                 }}
               />
             </View>
-            {showCustomerList && (
-              <View style={styles.customerListContainer}>
-                <ScrollView
-                  style={styles.customerList}
-                  showsVerticalScrollIndicator={true}
-                  persistentScrollbar={true}
-                >
-                  {customers.map((customer) => {
-                    return (
-                      <Text
-                        style={styles.customerListItem}
-                        onPress={() => {
-                          setSelectedCustomer(customer);
-                          setSearchCustomerText(customer.companyName);
-                          setShowCustomerList(false);
-                          inputRef.current.blur();
-                        }}
-                      >
-                        {customer.companyName}
-                        {customer?.distributorCode &&
-                          ` (${customer?.distributorCode})`}
-                      </Text>
-                    );
-                  })}
-                </ScrollView>
-              </View>
-            )}
-            <Pressable
-              onPress={() => {
-                setShowCustomersModal(false);
-                navigation.reset({
-                  //@ts-ignore
-                  routes: [{ name: 'channels' }],
-                });
-                // navigation.navigate('records', {
-                //   id: '',
-                //   inviteId: selectedCustomer?.id,
-                // });
-                //@ts-ignore
-                navigation.navigate('payments', {
-                  screen: 'records',
-                  params: {
-                    inviteId: selectedCustomer?.id,
-                  },
-                });
-              }}
-            >
-              <View style={styles.modalButtonContainer}>
-                <LinearGradient
-                  colors={['#50C9FF', '#007AB2']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.modalButton}
-                >
-                  <Button
-                    onPress={() => {
-                      setShowCustomersModal(false);
-                      //@ts-ignore
-                      navigation.navigate('payments', {
-                        screen: 'records',
-                        params: {
-                          inviteId: selectedCustomer?.id,
-                        },
-                      });
-                      // navigation.navigate('records', {
-                      //   inviteId: selectedCustomer?.id,
-                      // });
-                    }}
-                    uppercase={false}
-                    disabled={selectedCustomer?.companyName?.length === 0}
-                  >
-                    <Text style={styles.recordPaymentButtonLabel}>
-                      Record Payment
-                    </Text>
-                  </Button>
-                </LinearGradient>
-              </View>
-            </Pressable>
           </View>
-        </BlurView>
+          <View style={styles.searchInputContainer}>
+            <TextInput
+              ref={inputRef}
+              mode="outlined"
+              label="Customer Name"
+              style={styles.searchInput}
+              onChangeText={(text) => {
+                setSearchCustomerText(text);
+              }}
+              value={searchCustomerText}
+              placeholderTextColor="#9295a5"
+              onFocus={() => {
+                setShowCustomerList(true);
+              }}
+            />
+            <img
+              src={searchIcon}
+              style={{
+                marginLeft: '-2rem',
+                marginTop: '0.5rem',
+                zIndex: 999,
+                color: '#9295a5',
+              }}
+            />
+          </View>
+          {showCustomerList && (
+            <View style={styles.customerListContainer}>
+              <ScrollView
+                style={styles.customerList}
+                showsVerticalScrollIndicator={true}
+                persistentScrollbar={true}
+              >
+                {customers.map((customer) => {
+                  return (
+                    <Text
+                      style={styles.customerListItem}
+                      onPress={() => {
+                        setSelectedCustomer(customer);
+                        setSearchCustomerText(customer.companyName);
+                        setShowCustomerList(false);
+                        inputRef.current.blur();
+                      }}
+                    >
+                      {customer.companyName}
+                      {customer?.distributorCode &&
+                        ` (${customer?.distributorCode})`}
+                    </Text>
+                  );
+                })}
+              </ScrollView>
+            </View>
+          )}
+          <Pressable
+            onPress={() => {
+              setShowCustomersModal(false);
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'channels' }],
+              });
+              // navigation.navigate('records', {
+              //   id: '',
+              //   inviteId: selectedCustomer?.id,
+              // });
+              //@ts-ignore
+              navigation.navigate('payments', {
+                screen: 'records',
+                params: {
+                  inviteId: selectedCustomer?.id,
+                },
+              });
+            }}
+          >
+            <View style={styles.modalButtonContainer}>
+              <LinearGradient
+                colors={['#50C9FF', '#007AB2']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.modalButton}
+              >
+                <Button
+                  onPress={() => {
+                    setShowCustomersModal(false);
+                    //@ts-ignore
+                    navigation.navigate('payments', {
+                      screen: 'records',
+                      params: {
+                        inviteId: selectedCustomer?.id,
+                      },
+                    });
+                    // navigation.navigate('records', {
+                    //   inviteId: selectedCustomer?.id,
+                    // });
+                  }}
+                  uppercase={false}
+                  disabled={selectedCustomer?.companyName?.length === 0}
+                >
+                  <Text style={styles.recordPaymentButtonLabel}>
+                    Record Payment
+                  </Text>
+                </Button>
+              </LinearGradient>
+            </View>
+          </Pressable>
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };

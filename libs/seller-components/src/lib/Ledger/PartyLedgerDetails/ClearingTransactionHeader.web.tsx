@@ -1,10 +1,12 @@
 import React from 'react';
-import {View, Pressable, Text, TouchableOpacity} from 'react-native';
-import {useTheme} from 'react-native-paper';
+import { View, Pressable, Text, TouchableOpacity } from 'react-native';
+import { useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Ionicons} from '@expo/vector-icons';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
+//todo
+import { Ionicons } from '@expo/vector-icons';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 
 export default (props) => {
   const {
@@ -14,7 +16,7 @@ export default (props) => {
     customerName,
   } = props;
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
 
   return (
     <View>
@@ -27,13 +29,15 @@ export default (props) => {
           borderLeftWidth: 1,
           borderLeftColor: '#34353e',
           justifyContent: 'space-between',
-        }}>
-        <View style={{flexDirection: 'row', alignItems: 'center'}}>
+        }}
+      >
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Pressable
             onPress={() => {
               setIsShowTransaction(false);
               setClearingTransactionData([]);
-            }}>
+            }}
+          >
             <Ionicons
               name="chevron-back"
               color={theme.colors.white}
@@ -47,7 +51,7 @@ export default (props) => {
             source={linkedWorkSpaceData?.profilePic}
             title={imageTitle(
               linkedWorkSpaceData?.spaceName ?? customerName,
-              1,
+              1
             )}
           />
           <Text
@@ -55,8 +59,9 @@ export default (props) => {
               theme.fonts.regular,
               theme.fontSize.h4,
               styles.marginLeftStyles,
-              {color: theme.colors.white},
-            ]}>
+              { color: theme.colors.white },
+            ]}
+          >
             {linkedWorkSpaceData?.spaceName ?? customerName}
           </Text>
         </View>
@@ -84,7 +89,8 @@ export default (props) => {
           onPress={() => {
             setIsShowTransaction(false);
             setClearingTransactionData([]);
-          }}>
+          }}
+        >
           <Ionicons name="ios-close" size={24} color="#9295a5" />
         </TouchableOpacity>
       </View>
@@ -98,14 +104,16 @@ export default (props) => {
           borderLeftColor: '#34353e',
           justifyContent: 'space-between',
           paddingLeft: 20,
-        }}>
+        }}
+      >
         <View>
           <Text
             style={[
               fonts.regular,
               fontSize.p2,
-              {color: colors.white, lineHeight: 26},
-            ]}>
+              { color: colors.white, lineHeight: 26 },
+            ]}
+          >
             Transaction Details
           </Text>
         </View>

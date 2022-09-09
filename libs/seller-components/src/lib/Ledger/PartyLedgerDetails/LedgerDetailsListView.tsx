@@ -1,12 +1,13 @@
 import React from 'react';
-import {SectionList, Text, View, ActivityIndicator} from 'react-native';
+import { SectionList, Text, View, ActivityIndicator } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import TransactionDetailsItem from './TransactionDetailsItem';
 
 const LedgerDetailsListView = (props) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const {
     ledgerItems,
     onPagination,
@@ -33,17 +34,18 @@ const LedgerDetailsListView = (props) => {
             alignSelf: 'center',
             marginBottom: 100,
             marginTop: 10,
-          }}>
+          }}
+        >
           <ActivityIndicator size="large" color="#1ebf7e" />
         </View>
       );
     } else {
-      return <View style={{height: 50}} />;
+      return <View style={{ height: 50 }} />;
     }
   };
 
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       {ledgerItems?.length ? (
         <SectionList
           ListFooterComponent={renderFooterItem}
@@ -51,9 +53,9 @@ const LedgerDetailsListView = (props) => {
           onScroll={onScroll}
           // stickySectionHeadersEnabled={true}
           // alwaysBounceVertical={true}
-          style={{marginTop: 6}}
+          style={{ marginTop: 6 }}
           keyExtractor={(item, index) => item + index}
-          renderItem={({item}) => (
+          renderItem={({ item }) => (
             <TransactionDetailsItem
               item={item}
               onOpenExpandView={onOpenExpandView}
@@ -61,7 +63,7 @@ const LedgerDetailsListView = (props) => {
           )}
           scrollEventThrottle={16}
           stickyHeaderIndices={[0]}
-          renderSectionHeader={({section: {title}}) => (
+          renderSectionHeader={({ section: { title } }) => (
             <Text
               style={[
                 fonts.regular,
@@ -72,7 +74,8 @@ const LedgerDetailsListView = (props) => {
                   paddingLeft: 20,
                   // marginTop: !headerScrollHeight ? -250 : 0,
                 },
-              ]}>
+              ]}
+            >
               {title}
             </Text>
           )}
@@ -95,8 +98,9 @@ const LedgerDetailsListView = (props) => {
             alignItems: 'center',
             flex: 1,
             marginTop: selectedFilter?.size ? 0 : 200,
-          }}>
-          <Text style={[fonts.regular, {color: colors.white}]}>
+          }}
+        >
+          <Text style={[fonts.regular, { color: colors.white }]}>
             {selectedFilter?.size
               ? 'There are no transactions as per the selected filters.'
               : 'There are no transactions in the given dates.'}

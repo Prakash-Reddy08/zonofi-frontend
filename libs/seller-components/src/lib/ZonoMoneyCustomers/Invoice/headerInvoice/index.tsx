@@ -1,19 +1,22 @@
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { View, TouchableOpacity, Text, TextInput } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import DateRangePicker from '../../../../Features/Invoices/DateRangePicker/DateRangePicker';
-import DateFilterPickerModal from '../../../../Features/Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
+import { DateRangePicker } from '../../../Invoices';
+import { DateFilterPickerModal } from '../../../Invoices';
+//todo
 import Popup from 'reactjs-popup';
-import { DateFilterOption } from '../../../../Features/Payments/types/enums';
-import DateRangePickerModal from '../../../../Features/Invoices/DateRangePickerModal/DateRangePickerModal';
+import { InvoicesDateFilterOption } from '../../../Invoices';
+import { DateRangePickerModal } from '../../../Invoices';
 import { getSelectedDate } from '../../Ledger/DatePicker';
-import { dispatch } from 'App';
 import {
+  dispatch,
   getCustomerState,
   invoiceInformation,
-} from '../../../../State/Ducks/Customers/customersSlice';
-import { useAppSelector } from '../../../../Hooks/useReduxHook';
+  useAppSelector,
+} from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
 import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
 import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconActive.svg';
@@ -40,9 +43,8 @@ const InvoiceHeader = (props) => {
   } = props;
   const [date, setDate] = useState({});
   const [selectedId, setSelectedId] = useState('');
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(
-    false,
-  );
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
   const data = useAppSelector(getCustomerState);
 
   const getDateSelectedId = (dateSelectedId) => {
@@ -53,7 +55,7 @@ const InvoiceHeader = (props) => {
       setOpenDateRangePickerModal,
       setDate,
       openDateRangePickerModal,
-      invoiceInformation,
+      invoiceInformation
     );
     setSelectedId(dateSelectedId);
   };
@@ -89,7 +91,8 @@ const InvoiceHeader = (props) => {
             onPress={() => {
               setSearchDocNumber('');
             }}
-            style={styles.closeButton}>
+            style={styles.closeButton}
+          >
             <img src={closeIcon} />
           </TouchableOpacity>
         </View>
@@ -104,7 +107,8 @@ const InvoiceHeader = (props) => {
           onPress={() => {
             setSearchDocNumber('');
             setIsSearchOpen(false);
-          }}>
+          }}
+        >
           CANCEL{` `}
         </Text>
       </View>
@@ -115,23 +119,27 @@ const InvoiceHeader = (props) => {
     <View
       style={{
         height:
-          data?.invoiceFilterInputs?.type === DateFilterOption.Date_Range
+          data?.invoiceFilterInputs?.type ===
+          InvoicesDateFilterOption.Date_Range
             ? 40
             : 30,
         width:
-          data?.invoiceFilterInputs?.type === DateFilterOption.Date_Range
+          data?.invoiceFilterInputs?.type ===
+          InvoicesDateFilterOption.Date_Range
             ? '50%'
             : '40%',
         flexDirection: 'row',
         justifyContent: 'flex-end',
-      }}>
+      }}
+    >
       {!isSearchOpen ? (
         <TouchableOpacity
           style={styles.searchIconTouchable}
           onPress={() => {
             setSearchDocNumber('');
             setIsSearchOpen(true);
-          }}>
+          }}
+        >
           <img src={searchIcon} />
         </TouchableOpacity>
       ) : (
@@ -140,7 +148,8 @@ const InvoiceHeader = (props) => {
             alignItems: 'center',
             marginRight: '1%',
             width: '20rem',
-          }}>
+          }}
+        >
           {headerSearchForWeb()}
         </View>
       )}
@@ -152,16 +161,17 @@ const InvoiceHeader = (props) => {
                 height: '94%',
                 width:
                   data?.invoiceFilterInputs?.type ===
-                  DateFilterOption.Date_Range
+                  InvoicesDateFilterOption.Date_Range
                     ? '48%'
                     : '29%',
                 marginRight: '5%',
-              }}>
+              }}
+            >
               {data?.invoiceFilterInputs?.type ===
-              DateFilterOption.Date_Range ? (
+              InvoicesDateFilterOption.Date_Range ? (
                 <DateRangePicker
                   placeholder={getDateRangeString()}
-                  selectedId={DateFilterOption.Date_Range}
+                  selectedId={InvoicesDateFilterOption.Date_Range}
                 />
               ) : (
                 <DateRangePicker
@@ -170,7 +180,8 @@ const InvoiceHeader = (props) => {
                 />
               )}
             </View>
-          }>
+          }
+        >
           <DateFilterPickerModal
             getDateSelectedId={(dateSelectedId) => {
               getDateSelectedId(dateSelectedId);
@@ -210,7 +221,8 @@ const InvoiceHeader = (props) => {
           onPress={() => {
             onPreviousPage();
           }}
-          style={styles.leftArrowStyle}>
+          style={styles.leftArrowStyle}
+        >
           <img
             src={pageNo === 1 ? leftArrowCircleIcon : leftArrowCircleIconActive}
           />
@@ -220,7 +232,8 @@ const InvoiceHeader = (props) => {
           onPress={() => {
             onNextPage();
           }}
-          style={styles.rightArrowStyle}>
+          style={styles.rightArrowStyle}
+        >
           <img
             src={
               endRecord === totalCount

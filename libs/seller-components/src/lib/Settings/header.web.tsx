@@ -1,6 +1,8 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+//todo
 import { Ionicons } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 

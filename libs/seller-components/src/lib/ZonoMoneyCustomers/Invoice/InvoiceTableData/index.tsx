@@ -1,17 +1,19 @@
-import React, {useState} from 'react';
-import {Colors} from '../../colors';
-import {STRINGS} from '../../../Invoices/strings';
-import {getInvoicePaymentStatusAsset} from '../../../Invoices/helpers';
+import React, { useState } from 'react';
+import { Colors } from '../../colors';
+import { STRINGS } from '../../../Invoices/strings';
+import { getInvoicePaymentStatusAsset } from '../../../Invoices/helpers';
+//todo
 import Popup from 'reactjs-popup';
-import {MoreOptionArray2} from '../../../Invoices/helpers';
-import {InvoicesEntity} from 'State/Ducks/Invoices/interfaces';
+import { MoreOptionArray2 } from '../../../Invoices/helpers';
+import { InvoicesEntity } from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
-import {getFitlerSelectionOptionQueryParamCode} from '../../../Invoices/helpers/helpers';
+import { getFitlerSelectionOptionQueryParamCode } from '../../../Invoices/helpers/helpers';
 import {
   PaymentInvoicesStatusParamCode,
-  SortDirection,
+  InvoiceSortDirection,
 } from '../../../Invoices/types/enum';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import sortbyIcon from '../../../../Assets/sortbyIcon.svg';
 
 /**
@@ -26,7 +28,7 @@ export const Columns = (
   sortInvoiceAmountTableHeader,
   setSortInvoiceAmountTableHeader,
   sortCreatedDateTableHeader,
-  setSortCreatedDateTableHeader,
+  setSortCreatedDateTableHeader
 ) => {
   let navigation = useNavigation();
 
@@ -34,18 +36,18 @@ export const Columns = (
     return flip ? (
       <img
         src={sortbyIcon}
-        style={{transform: 'rotate(180deg)', marginLeft: '5px'}}
+        style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
       />
     ) : (
-      <img src={sortbyIcon} style={{marginLeft: '5px'}} />
+      <img src={sortbyIcon} style={{ marginLeft: '5px' }} />
     );
   };
 
   const getSortDirectionValue = (flip: boolean) => {
     if (flip) {
-      return SortDirection.ascending;
+      return InvoiceSortDirection.ascending;
     } else {
-      return SortDirection.descending;
+      return InvoiceSortDirection.descending;
     }
   };
 
@@ -63,7 +65,8 @@ export const Columns = (
               width: 100,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-            }}>
+            }}
+          >
             {STRINGS.INVOICE_DATE}
             <div
               style={{
@@ -73,11 +76,12 @@ export const Columns = (
                 setSortCreatedDateTableHeader(!sortCreatedDateTableHeader);
                 setSortValue({
                   sortDirection: getSortDirectionValue(
-                    sortCreatedDateTableHeader,
+                    sortCreatedDateTableHeader
                   ),
                   sortBy: 'createdDate',
                 });
-              }}>
+              }}
+            >
               {getSvgComponent(sortCreatedDateTableHeader)}
             </div>
           </div>
@@ -94,7 +98,8 @@ export const Columns = (
               marginLeft: 10,
               fontSize: 14,
               fontFamily: 'Fira Sans',
-            }}>
+            }}
+          >
             {moment(data.invoiceDate).format('Do MMMM, YYYY')}
           </div>
         );
@@ -112,7 +117,8 @@ export const Columns = (
               marginLeft: 10,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-            }}>
+            }}
+          >
             {STRINGS.INVOICE_NUMBER}
           </div>
         );
@@ -128,7 +134,8 @@ export const Columns = (
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-            }}>
+            }}
+          >
             {data.docNumber}
           </div>
         );
@@ -150,7 +157,8 @@ export const Columns = (
               width: 100,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-            }}>
+            }}
+          >
             {STRINGS.DUE_ON}
             <div
               style={{
@@ -160,11 +168,12 @@ export const Columns = (
                 setSortInvoiceDateTableHeader(!sortInvoiceDateTableHeader);
                 setSortValue({
                   sortDirection: getSortDirectionValue(
-                    sortInvoiceDateTableHeader,
+                    sortInvoiceDateTableHeader
                   ),
                   sortBy: 'dueDate',
                 });
-              }}>
+              }}
+            >
               {getSvgComponent(sortInvoiceDateTableHeader)}
             </div>
           </div>
@@ -181,7 +190,8 @@ export const Columns = (
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-            }}>
+            }}
+          >
             {data.dueDate ? moment(data.dueDate).format('Do MMMM, YYYY') : ''}
           </div>
         );
@@ -203,7 +213,8 @@ export const Columns = (
               width: 100,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-            }}>
+            }}
+          >
             {STRINGS.AMOUNT}
             <div
               style={{
@@ -213,11 +224,12 @@ export const Columns = (
                 setSortInvoiceAmountTableHeader(!sortInvoiceAmountTableHeader);
                 setSortValue({
                   sortDirection: getSortDirectionValue(
-                    sortInvoiceAmountTableHeader,
+                    sortInvoiceAmountTableHeader
                   ),
                   sortBy: 'invoiceAmount',
                 });
-              }}>
+              }}
+            >
               {getSvgComponent(sortInvoiceAmountTableHeader)}
             </div>
           </div>
@@ -235,7 +247,8 @@ export const Columns = (
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-            }}>
+            }}
+          >
             ₹{data.invoiceAmount}
           </div>
         );
@@ -254,7 +267,8 @@ export const Columns = (
               width: 80,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-            }}>
+            }}
+          >
             {STRINGS.PAYMENT_ID}
           </div>
         );
@@ -265,19 +279,21 @@ export const Columns = (
             style={{
               display: 'flex',
               flexDirection: 'column',
-            }}>
+            }}
+          >
             {data.payments?.length > 0 ? (
-              data.payments.slice(0, 1).map(p => {
+              data.payments.slice(0, 1).map((p) => {
                 return (
                   <a
-                    onClick={event => {
+                    onClick={(event) => {
                       event.stopPropagation();
                       //@ts-ignore
                       navigation.navigate('payments', {
                         screen: 'details',
-                        params: {id: p.id, inviteId: data.inviteId},
+                        params: { id: p.id, inviteId: data.inviteId },
                       });
-                    }}>
+                    }}
+                  >
                     <div
                       style={{
                         alignItems: 'center',
@@ -288,7 +304,8 @@ export const Columns = (
                         fontSize: 14,
                         fontFamily: 'Fira Sans',
                         textDecorationLine: 'underline',
-                      }}>
+                      }}
+                    >
                       {p.paymentRefCode?.length > 12
                         ? `${p.paymentRefCode.substring(0, 12)}...`
                         : p.paymentRefCode}
@@ -306,7 +323,8 @@ export const Columns = (
                   marginLeft: 10,
                   fontSize: 14,
                   fontFamily: 'Fira Sans',
-                }}>
+                }}
+              >
                 -
               </div>
             )}
@@ -327,7 +345,8 @@ export const Columns = (
               width: 70,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-            }}>
+            }}
+          >
             {STRINGS.STATUS}
           </div>
         );
@@ -345,14 +364,15 @@ export const Columns = (
               flexDirection: 'row',
               alignItems: 'center',
               width: '100%',
-            }}>
+            }}
+          >
             {getInvoicePaymentStatusAsset(
               getFitlerSelectionOptionQueryParamCode(
                 isOverDue
                   ? PaymentInvoicesStatusParamCode.OverDue
                   : data.invoiceStatus,
-                false,
-              ),
+                false
+              )
             )}
             <div
               style={{
@@ -363,7 +383,8 @@ export const Columns = (
                 marginLeft: 10,
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {`${
                 data.invoiceStatus === 'PP' && isOverDue
                   ? 'Partially Paid - '
@@ -372,7 +393,7 @@ export const Columns = (
                 isOverDue
                   ? PaymentInvoicesStatusParamCode.OverDue
                   : data.invoiceStatus,
-                false,
+                false
               )}`}
             </div>{' '}
           </div>
@@ -407,8 +428,9 @@ export const Columns = (
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-            }}>
-            {MoreOptionArray2.map(value => {
+            }}
+          >
+            {MoreOptionArray2.map((value) => {
               return (
                 <Popup
                   position={'bottom right'}
@@ -418,14 +440,16 @@ export const Columns = (
                         marginRight: '22px',
                         padding: '3px',
                       }}
-                      onClick={event => {
+                      onClick={(event) => {
                         event.stopPropagation();
                         moreOptionsEventHandler(value.text, data);
-                      }}>
+                      }}
+                    >
                       {value.icon}
                     </a>
                   }
-                  on={'hover'}>
+                  on={'hover'}
+                >
                   <div
                     style={{
                       display: 'flex',
@@ -438,14 +462,16 @@ export const Columns = (
                       padding: 5,
                       borderRadius: 5,
                       justifyContent: 'flex-start',
-                    }}>
+                    }}
+                  >
                     {value.icon}
                     <div
                       style={{
                         fontFamily: 'Fira Sans',
                         fontSize: 14,
                         color: Colors.zonoWhite,
-                      }}>
+                      }}
+                    >
                       {value.text}
                     </div>
                   </div>

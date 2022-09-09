@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { connect } from 'react-redux';
-import { userOperations } from '../../State/Ducks/User';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
+import {
+  userOperations,
+  workspacesOperations,
+  sessionOperations,
+} from '@zonofi/seller-store';
 import Login from './Login';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
-import { sessionOperations } from '../../State/Ducks/Session';
+import { AlertMessage } from '../AlertMessage';
 
 const Container = (props) => {
   const [showOTPForm, setOTPForm] = useState(false);
@@ -34,7 +36,7 @@ const Container = (props) => {
       // if (envConfig.getConfigValue('ENV') === 'QA')
       if (response?.payload?.data?.loginAttemptsLeftmessage) {
         setLoginAttemptsMessage(
-          response?.payload?.data?.loginAttemptsLeftmessage,
+          response?.payload?.data?.loginAttemptsLeftmessage
         );
         setFailedCounts(response?.payload?.data?.attemptsLeft);
         setResendAttemptsCount(response?.payload?.data?.resendAttemptsLeft);
@@ -87,7 +89,7 @@ const Container = (props) => {
 
       if (response?.payload?.data?.loginAttemptsLeftmessage) {
         setLoginAttemptsMessage(
-          response?.payload?.data?.loginAttemptsLeftmessage,
+          response?.payload?.data?.loginAttemptsLeftmessage
         );
         setFailedCounts(response?.payload?.data?.attemptsLeft);
         setResendAttemptsCount(response?.payload?.data?.resendAttemptsLeft);
@@ -137,6 +139,7 @@ interface StateProps {
 
 const mapStateToProps = ({ usersData }) => {
   const userState = usersData?.users;
+  //@ts-ignore
   const workSpacesPresentInStore = !!workspacesOperations.getWorkspacesCount();
 
   return {

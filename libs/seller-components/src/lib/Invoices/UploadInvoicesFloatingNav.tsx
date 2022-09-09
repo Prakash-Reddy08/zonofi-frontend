@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useTheme } from 'react-native-paper';
+//todo
 import { FloatingAction } from 'react-native-floating-action';
-import { AnalyticsService } from 'Analytics/index.js';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 import UploadInvoiceHistory from '../../Assets/uploadInvoiceHistory.svg';
 import UploadInvoice from '../../Assets/uploadInvoice.svg';
 import HelpInformation from '../../Assets/helpInformation.svg';

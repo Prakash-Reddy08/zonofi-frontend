@@ -1,13 +1,17 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import StepIndicator from 'react-native-step-indicator';
-import UserActive from '../../../Common/Components/Icons/UserActive';
-import UserComplete from '../../../Common/Components/Icons/UserComplete';
-import FileActive from '../../../Common/Components/Icons/FileActive';
-import FileComplete from '../../../Common/Components/Icons/FileComplete';
-import FileIncomplete from '../../../Common/Components/Icons/FileIncomplete';
+import {
+  UserActive,
+  UserComplete,
+  FileActive,
+  FileComplete,
+  FileIncomplete,
+} from '../../Icons';
 import { useTheme } from 'react-native-paper';
 
 const isWebPlatform = isWeb();

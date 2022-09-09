@@ -11,30 +11,28 @@ import _isEmpty from 'lodash/isEmpty';
 import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import { connect } from 'react-redux';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
+import { FloatingTextInput } from '../../FloatingTextInput';
+//todo
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
 import { Styles } from '../../InviteCustomers/index.styles';
-import { channelsOperations } from '../../../State/Ducks/Channels';
+import { channelsOperations, threadOperations } from '@zonofi/seller-store';
 import Header from './header';
-import { isWeb } from '../../../Common/Utils/config';
-import { ResizeImages } from '../../../Common/Utils';
-import { imageTitle } from '../../../Common/Utils/image';
+import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import ActionSheetForMobile from '../../Chats/ChatActions/ActionSheetForMobile';
-import { mediaService } from '../../../Media/MediaService';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { threadOperations } from '../../../State/Ducks/Threads';
+import CustomAvatar from '../../CustomAvatar';
 
 const EditChannel = (props) => {
   const { onClose, channelData, editChannel } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   const [channelName, setChannelName] = useState(
-    channelData?.channelName ?? '',
+    channelData?.channelName ?? ''
   );
   const [description, setDescription] = useState(
-    channelData?.description ?? '',
+    channelData?.description ?? ''
   );
   const [isActionSheet, setIsActionSheet] = useState(false);
   const [images, setImages] = useState([]);
@@ -102,7 +100,8 @@ const EditChannel = (props) => {
       />
       <ScrollView
         style={styles.container}
-        showsHorizontalScrollIndicator={false}>
+        showsHorizontalScrollIndicator={false}
+      >
         {images.length ? (
           <TouchableOpacity
             style={styles.imageStyle}
@@ -112,7 +111,8 @@ const EditChannel = (props) => {
               } else {
                 setIsActionSheet(true);
               }
-            }}>
+            }}
+          >
             <Image
               style={styles.imageView}
               source={{
@@ -135,9 +135,11 @@ const EditChannel = (props) => {
                   } else {
                     setIsActionSheet(true);
                   }
-                }}>
+                }}
+              >
                 <Text
-                  style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}>
+                  style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}
+                >
                   {imageTitle(channelData?.channelName, 1)}
                 </Text>
                 <View style={styles.addImageStyle}>
@@ -153,7 +155,8 @@ const EditChannel = (props) => {
                   } else {
                     setIsActionSheet(true);
                   }
-                }}>
+                }}
+              >
                 <CustomAvatar
                   style={[styles.imageView]}
                   source={channelData?.avatar}
@@ -210,7 +213,8 @@ const EditChannel = (props) => {
             fontSize.p0,
             fonts.regular,
             { color: '#9295a5', lineHeight: 18 },
-          ]}>
+          ]}
+        >
           Add description to help others to find and understand the intent of
           the thread.
         </Text>
@@ -219,17 +223,20 @@ const EditChannel = (props) => {
         colors={['#50c9ff', '#007ab2']}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradient}>
+        style={styles.linearGradient}
+      >
         <Button
           uppercase={false}
           style={[styles.loginButton]}
-          onPress={updateChannel}>
+          onPress={updateChannel}
+        >
           <Text
             style={[
               fonts.semiBold,
               fontSize.p2,
               { color: colors.white, letterSpacing: 0 },
-            ]}>
+            ]}
+          >
             Save Changes
           </Text>
         </Button>
@@ -242,7 +249,8 @@ const EditChannel = (props) => {
           } else {
             props.navigation.goBack();
           }
-        }}>
+        }}
+      >
         <Text style={[fonts.semiBold, fontSize.p2, { color: colors.white }]}>
           Cancel
         </Text>

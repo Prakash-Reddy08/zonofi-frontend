@@ -1,9 +1,11 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//todo
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
+import CustomAvatar from '../CustomAvatar';
 import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 
 const ChannelMemberItem = (props) => {

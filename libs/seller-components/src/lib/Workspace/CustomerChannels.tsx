@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
+//todo
 import { Ionicons, Feather, Entypo } from '@expo/vector-icons';
 import _orderBy from 'lodash/orderBy';
 import moment from 'moment';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
+import { isWeb, titleTruncate, AnalyticsService } from '@zonofi/seller-helpers';
 import ChannelItem from './ChannelItem';
-import { groupOperations } from '../../State/Ducks/Groups';
-import { AnalyticsService } from '../../Analytics';
+import { groupOperations } from '@zonofi/seller-store';
 import ForwardChannelItem from '../Forward/ForwardChannelItem';
 const CustomerChannels = (props) => {
   const theme: any = useTheme();
@@ -49,7 +49,7 @@ const CustomerChannels = (props) => {
           return channel?.updatedDate ? moment(channel.updatedDate) : '';
         },
       ],
-      ['desc', 'desc', 'desc'],
+      ['desc', 'desc', 'desc']
     );
     // let orderedChannels = channels;
     if (item?.customerGroupId === channelId) {
@@ -106,14 +106,16 @@ const CustomerChannels = (props) => {
           };
           headerData.set(`${group?.customerGroupId}`, obj);
           setHeader(headerData);
-        }}>
+        }}
+      >
         <View style={styles.unreadCountMainView}>
           <Text
             style={[
               fontSize.p1,
               fonts.regular,
               styles.customerChannelParentName,
-            ]}>
+            ]}
+          >
             {group?.customerGroupName}
           </Text>
           {group?.unreadMessageCount > 0 && (
@@ -123,7 +125,8 @@ const CustomerChannels = (props) => {
                   theme.fonts.bold,
                   theme.fontSize.p0,
                   styles.unreadmsgCountText,
-                ]}>
+                ]}
+              >
                 {group?.unreadMessageCount}
               </Text>
             </View>
@@ -142,7 +145,8 @@ const CustomerChannels = (props) => {
           backgroundColor: colors.bgColorsList[index % 7],
           borderColor: colors.borderColorsList[index % 7],
         },
-      ]}>
+      ]}
+    >
       <TouchableOpacity
         style={{
           flexDirection: 'row',
@@ -171,14 +175,16 @@ const CustomerChannels = (props) => {
             setHeader(headerData);
             setChannelId(item.customerGroupId);
           }
-        }}>
+        }}
+      >
         {header.size > 1 ? (
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             <TouchableOpacity
               style={{ marginLeft: -10, marginEnd: 10 }}
               onPress={() => {
@@ -190,14 +196,16 @@ const CustomerChannels = (props) => {
                   headerData.delete(`${id}`);
                 });
                 setHeader(headerData);
-              }}>
+              }}
+            >
               <Feather name="chevron-left" size={28} color="#fff" />
             </TouchableOpacity>
             {Array.from(header.values()).map((t, index) => {
               return (
                 <View
                   style={{ flexDirection: 'row', alignItems: 'center' }}
-                  key={index}>
+                  key={index}
+                >
                   <TouchableOpacity
                     onPress={() => {
                       setOnSelectId(t?.customerGroupId);
@@ -207,7 +215,8 @@ const CustomerChannels = (props) => {
                         headerData.delete(`${id}`);
                       });
                       setHeader(headerData);
-                    }}>
+                    }}
+                  >
                     <Text
                       style={[
                         fontSize.p1,
@@ -221,7 +230,8 @@ const CustomerChannels = (props) => {
                               : '#9295a5',
                           paddingRight: 5,
                         },
-                      ]}>
+                      ]}
+                    >
                       {t?.customerGroupName}
                     </Text>
                   </TouchableOpacity>
@@ -244,7 +254,8 @@ const CustomerChannels = (props) => {
                 fontSize.p1,
                 fonts.semiBold,
                 styles.customerChannelParentName,
-              ]}>
+              ]}
+            >
               {isWeb()
                 ? titleTruncate(channelName, 22)
                 : titleTruncate(channelName, 43)}
@@ -256,7 +267,8 @@ const CustomerChannels = (props) => {
                     theme.fonts.bold,
                     theme.fontSize.p0,
                     styles.unreadmsgCountText,
-                  ]}>
+                  ]}
+                >
                   {channelCounts}
                 </Text>
               </View>

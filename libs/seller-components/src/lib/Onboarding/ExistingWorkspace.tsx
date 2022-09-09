@@ -1,12 +1,14 @@
 import React from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
-import { onBoardingOperations } from 'State/Ducks/OnBoarding';
+import { onBoardingOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import axios from 'axios';
-import { envConfig } from '../../Config/envConfig';
+import { envConfig } from '@zonofi/seller-helpers';
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 const height = Dimensions.get('window').height;
 const width = Dimensions.get('window').width;
@@ -57,7 +59,8 @@ const ExistingWorkspace = (props) => {
         height: height,
         backgroundColor: 'rgba(68, 68, 68, 0.6)',
         width: width,
-      }}>
+      }}
+    >
       <View style={styles.modalContainer}>
         <View style={styles.panelSymbol} />
         <View style={styles.container}>
@@ -72,7 +75,8 @@ const ExistingWorkspace = (props) => {
                   textAlign: 'center',
                   marginTop: '25px',
                 },
-              ]}>
+              ]}
+            >
               User already exists with the following workspace
               <Text
                 style={[
@@ -81,7 +85,8 @@ const ExistingWorkspace = (props) => {
                     color: 'white',
                     fontSize: 18,
                   },
-                ]}>
+                ]}
+              >
                 {` ${spaceName}`}
               </Text>
             </Text>
@@ -89,7 +94,8 @@ const ExistingWorkspace = (props) => {
               style={[
                 fonts.regular,
                 { color: 'white', fontSize: 18, textAlign: 'center' },
-              ]}>
+              ]}
+            >
               Do you want to continue.
             </Text>
           </View>
@@ -99,7 +105,8 @@ const ExistingWorkspace = (props) => {
                 acceptPrincipalInvite();
                 // linkTo('/onboarding/success');
               }}
-              style={[styles.actionButton]}>
+              style={[styles.actionButton]}
+            >
               <Text
                 style={[
                   //   fonts.semiBold,
@@ -108,7 +115,8 @@ const ExistingWorkspace = (props) => {
                     color: 'white',
                     textAlign: 'center',
                   },
-                ]}>
+                ]}
+              >
                 Continue
               </Text>
             </TouchableOpacity>

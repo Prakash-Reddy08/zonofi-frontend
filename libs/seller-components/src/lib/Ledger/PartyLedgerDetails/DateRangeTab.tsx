@@ -1,11 +1,13 @@
 import React from 'react';
-import {Text, View, TouchableOpacity} from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-import {MaterialCommunityIcons} from '@expo/vector-icons';
+//todo
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import MonthlyTab from './MonthlyTab';
-import { AnalyticsService } from '../../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const DayTab = (props) => {
   const {
@@ -21,9 +23,9 @@ const DayTab = (props) => {
     setFiscalYearEnd,
   } = props;
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   return (
-    <View style={{marginTop: !isSearchOpen ? 20 : 0}}>
+    <View style={{ marginTop: !isSearchOpen ? 20 : 0 }}>
       {!isSearchOpen && (
         <TouchableOpacity
           onPress={() => {
@@ -34,7 +36,7 @@ const DayTab = (props) => {
                 .startOf('month')
                 .add(1, 'year')
                 .subtract(1, 'days')
-                .toDate(),
+                .toDate()
             );
             AnalyticsService.logEvent({
               category: 'Ledgers',
@@ -47,13 +49,15 @@ const DayTab = (props) => {
             paddingHorizontal: 15,
             justifyContent: 'space-between',
             marginBottom: isSearchOpen ? 15 : 0,
-          }}>
+          }}
+        >
           <View
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <View style={styles.dateInputStyle}>
               <MaterialCommunityIcons
                 name="calendar-month"
@@ -64,17 +68,18 @@ const DayTab = (props) => {
                 style={[
                   fontSize.p1,
                   fonts.regular,
-                  {color: colors.white, marginLeft: 10},
-                ]}>
+                  { color: colors.white, marginLeft: 10 },
+                ]}
+              >
                 {`${moment(startDate).format('DD MMMM YYYY')} • ${moment(
-                  endDate,
+                  endDate
                 ).format('DD MMMM YYYY')}`}
               </Text>
               <MaterialCommunityIcons
                 name="pencil-outline"
                 size={20}
                 color="#9295a5"
-                style={{marginLeft: 'auto'}}
+                style={{ marginLeft: 'auto' }}
               />
             </View>
           </View>

@@ -1,11 +1,12 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import closeIcon from '../../../../Assets/closeIcon.svg';
 import { Strings } from '../../constants';
-import { isWeb } from '../../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 
 const isWebPlatform = isWeb();
@@ -16,62 +17,69 @@ const ConfirmModal = ({ showModal, setShowModal, setCurrentStep }) => {
   const styles = makeStyles(colors);
   return (
     <Modal animationType="fade" transparent visible={showModal}>
-      <BlurView intensity={100} style={styles.modalBackground}>
-        <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
-          {isWebPlatform && (
-            <TouchableOpacity
-              style={styles.clearIcon}
-              onPress={() => setShowModal(false)}>
-              <img src={closeIcon} />
-            </TouchableOpacity>
-          )}
-          <View
+      {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+      <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
+        {isWebPlatform && (
+          <TouchableOpacity
+            style={styles.clearIcon}
+            onPress={() => setShowModal(false)}
+          >
+            <img src={closeIcon} />
+          </TouchableOpacity>
+        )}
+        <View
+          style={
+            isWebPlatform ? styles.modalContent : styles.modalContentMobile
+          }
+        >
+          <Text
             style={
-              isWebPlatform ? styles.modalContent : styles.modalContentMobile
-            }>
-            <Text
-              style={
-                isWebPlatform ? styles.detailsTitle : styles.detailsTitleMobile
-              }>
-              {Strings.BANK_CONFIRM_MODAL_HEADER}
-            </Text>
-            <Text
-              style={
-                isWebPlatform ? styles.detailsText : styles.detailsTextMobile
-              }>
-              {isWebPlatform
-                ? Strings.BANK_CONFIRM_MODAL_TEXT
-                : Strings.BANK_CONFIRM_MODAL_TEXT_MOBILE}
-            </Text>
-            <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={
-                isWebPlatform
-                  ? styles.linearGradient
-                  : styles.linearGradientMobile
-              }>
+              isWebPlatform ? styles.detailsTitle : styles.detailsTitleMobile
+            }
+          >
+            {Strings.BANK_CONFIRM_MODAL_HEADER}
+          </Text>
+          <Text
+            style={
+              isWebPlatform ? styles.detailsText : styles.detailsTextMobile
+            }
+          >
+            {isWebPlatform
+              ? Strings.BANK_CONFIRM_MODAL_TEXT
+              : Strings.BANK_CONFIRM_MODAL_TEXT_MOBILE}
+          </Text>
+          <LinearGradient
+            colors={['#50c9ff', '#007ab2']}
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 0.0, x: 1.0 }}
+            style={
+              isWebPlatform
+                ? styles.linearGradient
+                : styles.linearGradientMobile
+            }
+          >
+            <TouchableOpacity
+              onPress={() => {
+                setCurrentStep(3);
+              }}
+              style={styles.startButtonContainer}
+            >
+              <Text style={styles.buttonText}>{Strings.CONFIRM_BUTTON}</Text>
+            </TouchableOpacity>
+          </LinearGradient>
+          {!isWebPlatform && (
+            <View style={styles.linearGradientMobile}>
               <TouchableOpacity
-                onPress={() => {
-                  setCurrentStep(3);
-                }}
-                style={styles.startButtonContainer}>
-                <Text style={styles.buttonText}>{Strings.CONFIRM_BUTTON}</Text>
+                onPress={() => setShowModal(false)}
+                style={styles.startButtonContainer}
+              >
+                <Text style={styles.buttonText}>{Strings.CANCEL_BUTTON}</Text>
               </TouchableOpacity>
-            </LinearGradient>
-            {!isWebPlatform && (
-              <View style={styles.linearGradientMobile}>
-                <TouchableOpacity
-                  onPress={() => setShowModal(false)}
-                  style={styles.startButtonContainer}>
-                  <Text style={styles.buttonText}>{Strings.CANCEL_BUTTON}</Text>
-                </TouchableOpacity>
-              </View>
-            )}
-          </View>
+            </View>
+          )}
         </View>
-      </BlurView>
+      </View>
+      {/* </BlurView> */}
     </Modal>
   );
 };

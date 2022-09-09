@@ -7,19 +7,21 @@ import {
   Animated,
   TouchableOpacity,
 } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import Header from './header';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
+import {
+  userOperations,
+  workspacesOperations,
+  sessionOperations,
+  ledgerOperations,
+  dispatch,
+} from '@zonofi/seller-store';
 import ListItem from './ListItem.web';
-import { sessionOperations } from '../../../State/Ducks/Session';
-import { ledgerOperations } from '../../../State/Ducks/Ledger';
-import { dispatch } from '../../../App';
-import PrincipalEmptyIcon from '../../../Common/Components/Icons/PrincipalEmptyIcon';
-import CustomersEmptyIcon from '../../../Common/Components/Icons/CustomersEmptyIcon';
+import { PrincipalEmptyIcon, CustomersEmptyIcon } from '../../Icons';
 import LedgerFloatingNav from '../LedgerFloatingNav';
 
 const LedgerPartyList = (props) => {
@@ -47,7 +49,7 @@ const LedgerPartyList = (props) => {
         sessionOperations.writeSessionData({
           param: 'isLedgerFetching',
           value: true,
-        }),
+        })
       );
       console.log('workspaceData', workspaceData);
       const payload: any = {
@@ -68,7 +70,7 @@ const LedgerPartyList = (props) => {
         sessionOperations.writeSessionData({
           param: 'isLedgerFetching',
           value: false,
-        }),
+        })
       );
     } catch (error) {
       console.log('error');
@@ -81,9 +83,7 @@ const LedgerPartyList = (props) => {
 
   const handleLoadMore = (items) => {
     setScrollData(
-      scrollData.concat(
-        items.slice(scrollData.length, scrollData.length + 200),
-      ),
+      scrollData.concat(items.slice(scrollData.length, scrollData.length + 200))
     );
   };
 
@@ -94,7 +94,8 @@ const LedgerPartyList = (props) => {
           {!showSearchCount ? (
             <>
               <Text
-                style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}>
+                style={[fonts.semiBold, fontSize.p3, { color: colors.white }]}
+              >
                 Select a party
               </Text>
               <Text
@@ -106,7 +107,8 @@ const LedgerPartyList = (props) => {
                     textTransform: 'capitalize',
                     lineHeight: 28,
                   },
-                ]}>
+                ]}
+              >
                 View transaction details for individual firms
               </Text>
             </>
@@ -120,7 +122,8 @@ const LedgerPartyList = (props) => {
                   textTransform: 'capitalize',
                   lineHeight: 28,
                 },
-              ]}>
+              ]}
+            >
               {items.length} result{items.length > 1 && 's'} for the search "
               <Text
                 style={[
@@ -132,7 +135,8 @@ const LedgerPartyList = (props) => {
                     lineHeight: 28,
                     fontStyle: 'italic',
                   },
-                ]}>
+                ]}
+              >
                 {searchString}
               </Text>
               "
@@ -144,13 +148,15 @@ const LedgerPartyList = (props) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.semiBold,
               fontSize.p0,
               { color: '#9295a5', flex: 0.15, letterSpacing: 1.2 },
-            ]}>
+            ]}
+          >
             {sectionName}
           </Text>
           <View
@@ -214,21 +220,24 @@ const LedgerPartyList = (props) => {
       <Animated.View
         style={{
           backgroundColor: '#21222b',
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
             marginTop: 25,
             marginBottom: 0,
-          }}>
+          }}
+        >
           <View style={styles.tabView}>
             <TouchableOpacity
               onPress={() => {
                 // setPageNo(1);
                 setTabIndex(0);
                 setScrollData([]);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -238,7 +247,8 @@ const LedgerPartyList = (props) => {
                     textTransform: 'capitalize',
                     paddingBottom: 6,
                   },
-                ]}>
+                ]}
+              >
                 Principal
               </Text>
               {tabIndex === 0 && (
@@ -257,7 +267,8 @@ const LedgerPartyList = (props) => {
                 // setPageNo(1);
                 setTabIndex(1);
                 setScrollData([]);
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -268,7 +279,8 @@ const LedgerPartyList = (props) => {
                     paddingLeft: 20,
                     paddingBottom: 6,
                   },
-                ]}>
+                ]}
+              >
                 Customer/Clients
               </Text>
               {tabIndex === 1 && (
@@ -299,13 +311,15 @@ const LedgerPartyList = (props) => {
             justifyContent: 'center',
             alignItems: 'center',
             marginHorizontal: 40,
-          }}>
+          }}
+        >
           {tabIndex === 0 ? <PrincipalEmptyIcon /> : <CustomersEmptyIcon />}
           <Text
             style={[
               fonts.regular,
               { color: colors.white, textAlign: 'center', marginTop: '12px' },
-            ]}>
+            ]}
+          >
             {tabIndex === 0
               ? 'No principals to be displayed'
               : 'No Customers to be displayed'}
@@ -365,6 +379,7 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = () => {
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     workspaceData,

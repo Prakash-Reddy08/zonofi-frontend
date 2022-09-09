@@ -1,6 +1,7 @@
 import fileUpload from '../../Assets/fileUpload.svg';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { ProgressBar } from 'react-native-paper';
 
@@ -19,14 +20,16 @@ const UploadProgressBar = (props: UploadProgressBarProps) => {
             style={{
               height: 24,
               width: 24,
-            }}>
+            }}
+          >
             <img src={fileUpload} />
           </View>
           <Text
             style={[
               styles.uploadText,
               { font: 'normal normal normal 12px/15px Fira Sans' },
-            ]}>
+            ]}
+          >
             Uploading
           </Text>
         </View>

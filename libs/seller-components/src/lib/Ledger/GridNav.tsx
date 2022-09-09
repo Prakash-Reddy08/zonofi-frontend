@@ -1,20 +1,21 @@
 import React from 'react';
-import {Text, View, TouchableOpacity, ScrollView} from 'react-native';
+import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
+//todo
 import Popup from 'reactjs-popup';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import GridIcon from '../../Common/Components/Icons/GridIcon';
-import {useLinkTo} from '@react-navigation/native';
-import {Foundation} from '@expo/vector-icons';
-import {AnalyticsService} from '../../Analytics';
-import {envConfig} from '../../Config/envConfig';
-import {isWeb} from '../../Common/Utils/config';
+import { useTheme } from 'react-native-paper';
+import { GridIcon } from '../Icons';
+import { useLinkTo } from '@react-navigation/native';
+//todo
+import { Foundation } from '@expo/vector-icons';
+import { isWeb, envConfig, AnalyticsService } from '@zonofi/seller-helpers';
 
 const APP_ENV = envConfig.getConfigValue('ENV');
 const GridNav = (props) => {
   const theme = useTheme();
   const linkTo = useLinkTo();
-  const {colors, fonts} = theme;
+  const { colors, fonts } = theme;
 
   const actions = [
     {
@@ -24,7 +25,7 @@ const GridNav = (props) => {
       position: 1,
       color: '#9295a5',
       buttonSize: 40,
-      textStyle: [{color: '#ffffff', fontSize: 14}],
+      textStyle: [{ color: '#ffffff', fontSize: 14 }],
       textBackground: '#252630',
     },
     {
@@ -32,7 +33,7 @@ const GridNav = (props) => {
       name: 'chequeBookReport',
       position: 2,
       text: 'Cheque Book Report',
-      textStyle: [{color: '#ffffff', fontSize: 14}],
+      textStyle: [{ color: '#ffffff', fontSize: 14 }],
       textBackground: '#252630',
       color: '#9295a5',
       buttonSize: 40,
@@ -64,7 +65,7 @@ const GridNav = (props) => {
   console.log('ENVIRONMENT', APP_ENV);
   return (
     // (!isWeb() || APP_ENV !== 'production') &&
-    <TouchableOpacity style={{marginRight: 10}}>
+    <TouchableOpacity style={{ marginRight: 10 }}>
       <Popup
         trigger={
           <View>
@@ -73,13 +74,15 @@ const GridNav = (props) => {
         }
         position={['bottom right']}
         on={['click']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         <View style={styles.popOver}>
           <ScrollView
             style={{
               backgroundColor: '#34353e',
               marginTop: '8px',
-            }}>
+            }}
+          >
             {actions?.map((item, index) => {
               return (
                 <TouchableOpacity
@@ -87,9 +90,11 @@ const GridNav = (props) => {
                   key={index}
                   onPress={() => {
                     onPressItem(item.name);
-                  }}>
+                  }}
+                >
                   <Text
-                    style={[fonts.regular, {color: '#ffffff', fontSize: 14}]}>
+                    style={[fonts.regular, { color: '#ffffff', fontSize: 14 }]}
+                  >
                     {item.text}
                   </Text>
                 </TouchableOpacity>

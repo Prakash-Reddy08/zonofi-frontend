@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
 import { TouchableOpacity, Text, ScrollView, View } from 'react-native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useTheme, Snackbar } from 'react-native-paper';
+//Todo
 import { FontAwesome5 } from '@expo/vector-icons';
-
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import MobileActionModal from '../../Common/Components/MobileActionModal';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
+import MobileActionModal from '../MobileActionModal';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -48,16 +49,17 @@ export default (props) => {
   // }
 
   const teamMembers = invitesList.filter(
-    (invite) => invite.inviteStatus === ACCEPTED,
+    (invite) => invite.inviteStatus === ACCEPTED
   );
   const pendingTeamMembers = invitesList.filter(
     (invite) =>
-      invite.inviteStatus === PENDING || invite.inviteStatus === NON_INVITED,
+      invite.inviteStatus === PENDING || invite.inviteStatus === NON_INVITED
   );
   const renderSuccess = () => (
     <Snackbar
       visible={snackBarMessage as any}
-      onDismiss={() => setSnackBarMessage('')}>
+      onDismiss={() => setSnackBarMessage('')}
+    >
       {snackBarMessage}
     </Snackbar>
   );
@@ -108,7 +110,8 @@ export default (props) => {
             style={{
               flex: 1,
               flexDirection: 'row',
-            }}>
+            }}
+          >
             <Text style={[fonts.medium, styles.name]}> {name} </Text>
             {member?.userRole === 'admin' && (
               <Text style={[fontSize.p10, fonts.semiBold, styles.textStyle]}>
@@ -121,7 +124,8 @@ export default (props) => {
             style={[
               fonts.regular,
               { ...styles.phone, marginTop: !customerGroups ? -15 : null },
-            ]}>
+            ]}
+          >
             {' '}
             {mobile}{' '}
           </Text>
@@ -150,13 +154,15 @@ export default (props) => {
             backgroundColor: colors.bgColorsList[index % 7],
             borderColor: colors.borderColorsList[index % 7],
           },
-        ]}>
+        ]}
+      >
         <Text
           style={[
             fonts.semiBold,
             styles.customerGroupNameStyle,
             { color: colors.borderColorsList[index % 7] },
-          ]}>
+          ]}
+        >
           {customerGroup?.customerGroupName.toUpperCase()}
         </Text>
       </View>
@@ -199,18 +205,21 @@ export default (props) => {
           style={{
             flex: 1,
             flexDirection: 'column',
-          }}>
+          }}
+        >
           <View
             style={{
               height: 30,
-            }}>
+            }}
+          >
             <Text
               style={{
                 color: 'white',
                 marginLeft: 16,
                 fontSize: 16,
                 marginTop: 6,
-              }}>
+              }}
+            >
               {name}{' '}
             </Text>
           </View>
@@ -221,7 +230,8 @@ export default (props) => {
         </View>
         <Text
           style={styles.pendingAction}
-          onPress={() => onTiggerAction(member)}>
+          onPress={() => onTiggerAction(member)}
+        >
           {' '}
           &#8942;{' '}
         </Text>
@@ -239,7 +249,7 @@ export default (props) => {
             <Text style={[fonts.semiBold, styles.title]}>
               {' '}
               {applyLetterSpacing(
-                `${memberCount} TEAM MEMBER${CountStringSuffix}`,
+                `${memberCount} TEAM MEMBER${CountStringSuffix}`
               )}
             </Text>
           </View>
@@ -276,7 +286,8 @@ export default (props) => {
     <>
       <ScrollView
         style={styles.wrapper}
-        contentContainerStyle={{ marginBottom: 100 }}>
+        contentContainerStyle={{ marginBottom: 100 }}
+      >
         {!!teamMembers.length && renderTeamMembers()}
         {!!pendingTeamMembers.length && renderPendingTeamMembers()}
         {showModal && (

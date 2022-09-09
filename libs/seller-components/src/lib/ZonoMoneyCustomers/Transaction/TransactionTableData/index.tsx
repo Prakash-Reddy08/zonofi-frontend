@@ -1,13 +1,14 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../../Payments/strings';
+//todo
 import moment from 'moment-timezone';
 import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
 } from '../../../Payments/helpers';
-import { PaymentsTransactionsEntity } from '../../../../State/Ducks/Payments/interfaces';
-import { PaymentModeObj } from 'Features/Payments/constants';
+import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
+import { PaymentModeObj } from '../../../Payments';
 import _ from 'lodash';
 
 /**

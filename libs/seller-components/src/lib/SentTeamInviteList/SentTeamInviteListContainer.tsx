@@ -1,24 +1,29 @@
-import React, {useEffect, useState} from 'react';
-import {TouchableOpacity, Text, View, Modal} from 'react-native';
-import {connect} from 'react-redux';
-import {useTheme} from 'react-native-paper';
-import {useIsFocused, useLinkTo} from '@react-navigation/native';
+import React, { useEffect, useState } from 'react';
+import { TouchableOpacity, Text, View, Modal } from 'react-native';
+import { connect } from 'react-redux';
+import { useTheme } from 'react-native-paper';
+import { useIsFocused, useLinkTo } from '@react-navigation/native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-import {BlurView} from 'expo-blur';
-import {Ionicons, MaterialCommunityIcons} from '@expo/vector-icons';
+// import {BlurView} from 'expo-blur';
+//todo
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import Header from './Header';
-import {userOperations} from '../../State/Ducks/User';
-import {invitesOperations} from '../../State/Ducks/Invites';
-import {ISentInvites} from '../../State/Ducks/Invites/Types';
-import {workspacesOperations} from '../../State/Ducks/Workspaces';
-import {WorkspacePayload} from 'State/Ducks/Workspaces/Types';
-import {isWeb} from '../../Common/Utils/config';
+import {
+  userOperations,
+  invitesOperations,
+  ISentInvites,
+  workspacesOperations,
+  WorkspacePayload,
+  sessionOperations,
+} from '@zonofi/seller-store';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ListView from './ListView';
+//Todo
 import AddTeamInvite from '../../Layouts/Mobile/AddTeamInvite';
-import {AnalyticsService} from '../../Analytics';
-import {sessionOperations} from '../../State/Ducks/Session';
-import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
+import { GroupOperations } from '../GroupOperations';
+// import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
 
 interface TeamLIstProps {
   getTeamInvite: (arg1) => void;
@@ -47,21 +52,21 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
   } = props;
   const theme = useTheme() as any;
   const isFocused = useIsFocused();
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   useEffect(() => {
-    getTeamInvite({workspaceId: workspaceData.id});
+    getTeamInvite({ workspaceId: workspaceData.id });
   }, [isFocused, showModal]);
 
   const onAddTeamClick = () => {
     linkTo('/admin/teaminvites/addTeams');
   };
 
-  const onNavigationToGroup = member => {
+  const onNavigationToGroup = (member) => {
     linkTo(
       `/admin/invites/selectionhiearachy?id=${member?.id}&senderWorkspaceId=${
         member?.senderWorkspace?.id
-      }&teammember=${true}`,
+      }&teammember=${true}`
     );
   };
 
@@ -71,15 +76,16 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
         visible={showModal}
         onDismiss={() => setShowModal(false)}
         animationType="fade"
-        transparent={true}>
-        <BlurView intensity={60} style={styles.ModalBackground}>
-          <View style={styles.Modal}>
-            <AddTeamInvite
-              isModal={true}
-              onModalClose={() => setShowModal(false)}
-            />
-          </View>
-        </BlurView>
+        transparent={true}
+      >
+        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.Modal}>
+          <AddTeamInvite
+            isModal={true}
+            onModalClose={() => setShowModal(false)}
+          />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -88,7 +94,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
     setShowModal(true);
   };
 
-  const onPromoteAsAdmin = async member => {
+  const onPromoteAsAdmin = async (member) => {
     promoteTeamMemberAsAdmin({
       userRole: 'admin',
       workspaceId: member?.senderWorkspace?.id,
@@ -97,7 +103,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
     });
   };
 
-  const onRevokeAccess = async member => {
+  const onRevokeAccess = async (member) => {
     revokeAccessForTeamMember({
       workspaceId: member?.senderWorkspace?.id,
       userId: member?.userId,
@@ -111,15 +117,16 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
         visible={showModal}
         // onDismiss={() => setShowModal(false)}
         animationType="fade"
-        transparent={true}>
-        <BlurView intensity={60} style={styles.ModalBackground}>
-          <View style={styles.Modal}>
-            <EditGroupAssignmentLayout
-              isModal={true}
-              onModalClose={() => setShowModal(false)}
-            />
-          </View>
-        </BlurView>
+        transparent={true}
+      >
+        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.Modal}>
+          <EditGroupAssignmentLayout
+            isModal={true}
+            onModalClose={() => setShowModal(false)}
+          />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -127,7 +134,9 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
   const renderEmptyScreen = () => {
     if (!teamInvitesList?.length) {
       return (
-        <View style={{justifyContent: 'center', alignItems: 'center', flex: 1}}>
+        <View
+          style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}
+        >
           <MaterialCommunityIcons
             name="account-group"
             size={60}
@@ -143,7 +152,8 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
                 textAlign: 'center',
                 lineHeight: 24,
               },
-            ]}>
+            ]}
+          >
             There is no one in your team. {'\n'} To get started, send an invite.
           </Text>
           {workspaceData?.role === 'admin' && (
@@ -159,19 +169,21 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
                 } else {
                   onAddTeamClick();
                 }
-              }}>
+              }}
+            >
               <Ionicons
                 name="add-outline"
                 size={22}
                 color={colors.white}
-                style={{paddingRight: 2, paddingTop: 3}}
+                style={{ paddingRight: 2, paddingTop: 3 }}
               />
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p1,
-                  {color: colors.white, paddingTop: isWeb() ? 3 : 0},
-                ]}>
+                  { color: colors.white, paddingTop: isWeb() ? 3 : 0 },
+                ]}
+              >
                 {isWeb() ? 'Add Team Member' : 'Send Invite'}
               </Text>
             </TouchableOpacity>
@@ -185,11 +197,12 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
     <>
       <LinearGradient
         colors={['#21222b', '#000000']}
-        start={{y: 0.0, x: 0.0}}
-        end={{y: 1.0, x: 0.0}}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 1.0, x: 0.0 }}
         style={{
           flex: 1,
-        }}>
+        }}
+      >
         <Header
           goBack={() => {
             props.navigation.goBack();
@@ -242,7 +255,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   let user = userOperations.getUser();
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
@@ -264,5 +277,5 @@ const mapDispatchToProps = {
 
 export default connect(
   mapStateToProps,
-  mapDispatchToProps,
+  mapDispatchToProps
 )(SentTeamInviteListContainer);

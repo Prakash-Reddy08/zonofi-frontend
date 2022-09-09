@@ -1,8 +1,9 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
+import CustomAvatar from '../CustomAvatar';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { imageTitle } from '../../Common/Utils/image';
+import { imageTitle } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 
 const TeamLists = ({ item }) => {
@@ -16,7 +17,8 @@ const TeamLists = ({ item }) => {
     <View>
       <TouchableOpacity
         activeOpacity={1}
-        style={[styles.container, { backgroundColor: colors.bgColor1 }]}>
+        style={[styles.container, { backgroundColor: colors.bgColor1 }]}
+      >
         <CustomAvatar
           style={[styles.imageStyle]}
           userName={userName}
@@ -33,7 +35,8 @@ const TeamLists = ({ item }) => {
         </View>
         <View style={styles.statusView}>
           <Text
-            style={[fonts.regular, fontSize.p1, { color: 'red', width: 80 }]}>
+            style={[fonts.regular, fontSize.p1, { color: 'red', width: 80 }]}
+          >
             {status}
           </Text>
         </View>

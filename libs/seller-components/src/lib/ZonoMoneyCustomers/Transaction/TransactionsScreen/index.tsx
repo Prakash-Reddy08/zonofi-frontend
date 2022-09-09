@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import { Columns } from '../TransactionTableData';
-import ReactTable from 'Common/Components/ReactTable';
+import ReactTable from '../../../ReactTable';
 import { useNavigation } from '@react-navigation/native';
 import WarningIcon from '../../../../Assets/warningSymbol.svg';
-import { EmptyStateView } from 'Features/ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../EmptyStateView';
 
 const TransactionsScreen = (props) => {
   const { inviteId, paymentDetails } = props;
@@ -13,7 +13,7 @@ const TransactionsScreen = (props) => {
 
   const navigateDetailPage = (id) => {
     navigation.reset({
-       //@ts-ignore
+      //@ts-ignore
       routes: [{ name: 'payments' }],
     });
     //@ts-ignore

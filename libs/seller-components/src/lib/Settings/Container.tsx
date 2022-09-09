@@ -1,21 +1,23 @@
-import React, {useState, useEffect} from 'react';
-import {connect} from 'react-redux';
-import {useNavigation, useRoute} from '@react-navigation/native';
+import React, { useState, useEffect } from 'react';
+import { connect } from 'react-redux';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { AlertMessage } from '../AlertMessage';
+import {
+  userOperations,
+  workspacesOperations,
+  hierarchyOperations,
+} from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/seller-helpers';
 
-import {AlertMessage} from '../../Common/Components/AlertMessage';
-import {userOperations} from '../../State/Ducks/User';
-import {workspacesOperations} from '../../State/Ducks/Workspaces';
-import {hierarchyOperations} from '../../State/Ducks/Hierarchy';
-import {isWeb} from '../../Common/Utils/config';
-
-import {USERPROFILE, GSTPROFILE} from './constants';
+import { USERPROFILE, GSTPROFILE } from './constants';
 import Settings from './Settings';
-
 
 const Container = (props) => {
   const navigation = useNavigation();
   const route = useRoute();
-  const [activeTab, setActiveTab] = useState(route.params ? GSTPROFILE : USERPROFILE);
+  const [activeTab, setActiveTab] = useState(
+    route.params ? GSTPROFILE : USERPROFILE
+  );
   const {
     workspaceData,
     hierarchyList,
@@ -27,27 +29,27 @@ const Container = (props) => {
     getHierarchyList,
   } = props;
 
-  const [isLoading, setIsLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     getWorkspace();
-    buildData()
+    buildData();
   }, []);
 
   const buildData = () => {
-    getHierarchyList({workspaceId: workspaceId});
-  }
+    getHierarchyList({ workspaceId: workspaceId });
+  };
 
   const throwError = () => {
     setIsLoading(false);
     AlertMessage('SOMETHING WENT WRONG', 'Please try again!');
-  }
+  };
 
-  const onSetActiveTab = tab => {
-    if(tab !== activeTab) {
+  const onSetActiveTab = (tab) => {
+    if (tab !== activeTab) {
       setActiveTab(tab);
     }
-  }
+  };
 
   return (
     <Settings
@@ -66,11 +68,12 @@ const Container = (props) => {
       isLoading={isLoading}
       navigation={navigation}
     />
-  )
+  );
 };
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let hierarchyList = hierarchyOperations.getHierarchyItems();
   console.log('I was in settings state', user);
@@ -79,8 +82,8 @@ const mapStateToProps = state => {
     workspaceId: user.workspaceId,
     userData: user,
     hierarchyList,
-  }
-}
+  };
+};
 export default connect(mapStateToProps, {
   updateWorkspaceDetails: workspacesOperations.updateWorkspaceDetails,
   updateWorkspaceCredentials: workspacesOperations.updateWorkspaceCredentials,

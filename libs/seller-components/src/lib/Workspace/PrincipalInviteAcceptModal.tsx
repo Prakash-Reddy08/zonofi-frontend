@@ -1,12 +1,13 @@
-import React, {useState} from 'react';
-import {Text, View, Modal, TouchableOpacity, Platform} from 'react-native';
+import React, { useState } from 'react';
+import { Text, View, Modal, TouchableOpacity, Platform } from 'react-native';
+// Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {MaterialIcons, Ionicons as Icon} from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+//Todo
+import { MaterialIcons, Ionicons as Icon } from '@expo/vector-icons';
 
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../Common/Utils/image';
-import {isWeb} from '../../Common/Utils/config';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();
 
@@ -20,12 +21,12 @@ export default ({
 }) => {
   const [currentInviteId, setCurrentInviteId] = useState('');
   const theme = useTheme();
-  const {colors, fonts, fontSize} = theme as any;
+  const { colors, fonts, fontSize } = theme as any;
 
   const onCloseModal = () => setShowAcceptModal(false);
   const onAccept = () => {
     setAcceptPrincipalInvite(true);
-    onAcceptInvite({inviteId: currentInviteId});
+    onAcceptInvite({ inviteId: currentInviteId });
   };
 
   const renderAcceptModal = () => {
@@ -35,15 +36,18 @@ export default ({
           animationType="none"
           transparent
           visible={showAcceptModal}
-          onRequestClose={onCloseModal}>
+          onRequestClose={onCloseModal}
+        >
           <View style={styles.confirmDealModal}>
             <View
-              style={[styles.container, {backgroundColor: colors.bgColor1}]}>
+              style={[styles.container, { backgroundColor: colors.bgColor1 }]}
+            >
               <TouchableOpacity
                 style={styles.negotiateCloseButton}
-                onPress={onCloseModal}>
+                onPress={onCloseModal}
+              >
                 <Icon
-                  style={{color: colors.textColor2, fontSize: 30}}
+                  style={{ color: colors.textColor2, fontSize: 30 }}
                   name="md-close-circle"
                 />
               </TouchableOpacity>
@@ -52,8 +56,9 @@ export default ({
                   paddingTop: 20,
                   justifyContent: 'center',
                   alignItems: 'center',
-                }}>
-                <Text style={[fontSize.h4, fonts.bold, {color: colors.blue}]}>
+                }}
+              >
+                <Text style={[fontSize.h4, fonts.bold, { color: colors.blue }]}>
                   Accept Principal Connect
                 </Text>
                 <Text
@@ -61,8 +66,9 @@ export default ({
                     fontSize.p2,
                     fonts.regular,
                     styles.subTitle,
-                    {color: colors.white},
-                  ]}>
+                    { color: colors.white },
+                  ]}
+                >
                   The connection enables you to get the communication from your
                   principal for orders, ledgers and claim management
                 </Text>
@@ -76,9 +82,11 @@ export default ({
                     },
                   ]}
                   disabled={acceptPricipleInvite}
-                  onPress={onAccept}>
+                  onPress={onAccept}
+                >
                   <Text
-                    style={[fontSize.p2, fonts.bold, {color: colors.white}]}>
+                    style={[fontSize.p2, fonts.bold, { color: colors.white }]}
+                  >
                     Yes, Connect me to the Principal
                   </Text>
                 </TouchableOpacity>
@@ -94,15 +102,16 @@ export default ({
     const id = item?.id;
     const name = item?.senderWorkspace?.spaceName ?? 'johnson & johnson';
     const profilePic = item?.senderWorkspace?.profilePic ?? '';
-    const additionalProps = isWebPlatform ? {} : {numberOfLines: 1};
+    const additionalProps = isWebPlatform ? {} : { numberOfLines: 1 };
     return (
       <TouchableOpacity
         onPress={() => {
           setCurrentInviteId(id);
           setShowAcceptModal(true);
         }}
-        style={isWebPlatform ? styles.wrapperWeb : styles.wrapper}>
-        <View style={{flexDirection: 'row'}}>
+        style={isWebPlatform ? styles.wrapperWeb : styles.wrapper}
+      >
+        <View style={{ flexDirection: 'row' }}>
           <View style={isWebPlatform ? styles.imageView : {}}>
             <CustomAvatar
               style={[styles.imageStyle]}

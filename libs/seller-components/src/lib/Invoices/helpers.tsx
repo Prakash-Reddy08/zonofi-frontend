@@ -7,9 +7,7 @@ import cancelled from '../../../src/Assets/cancelled.svg';
 import mail from '../../Assets/mail.svg';
 import whatsapp from '../../Assets/whatsapp.svg';
 import sms from '../../Assets/sms.svg';
-import Switch from '../../Common/Components/Icons/Switch';
-import SendReminder from '../../Common/Components/Icons/SendReminder';
-import Help from '../../Common/Components/Icons/Help';
+import { Switch, SendReminder, Help } from '../Icons';
 import { Colors } from './colors';
 import { RightShareArrow } from './helpers/RightShareArrow';
 

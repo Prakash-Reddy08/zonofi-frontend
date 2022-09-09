@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { useTheme } from 'react-native-paper';
+//Todo
 import { FloatingAction } from 'react-native-floating-action';
-import { AnalyticsService } from 'Analytics/index.js';
+import {
+  AnalyticsService,
+  envConfig,
+  DocumentDownloader,
+} from '@zonofi/seller-helpers';
 import UploadInvoiceHistory from '../../../Assets/uploadInvoiceHistory.svg';
 import UploadInvoice from '../../../Assets/uploadInvoice.svg';
 import HelpInformation from '../../../Assets/helpInformation.svg';
-import { envConfig } from 'Config/envConfig';
-import { DocumentDownloader } from 'Common/Utils';
 
 const UploadPaymentsFloatingNav = (props) => {
   const { navigateToImports, handlePaymentUpload, handleRecordPayment } = props;
@@ -79,7 +82,7 @@ const UploadPaymentsFloatingNav = (props) => {
         const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
         DocumentDownloader.downloadFile(
           `${publicLink}${'assets/templates/SamplePaymentUploadFile.csv'}`,
-          'SamplePaymentUploadFile.csv',
+          'SamplePaymentUploadFile.csv'
         );
         break;
       case 'uploadHistory':

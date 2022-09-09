@@ -2,17 +2,17 @@ import React, { useEffect } from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import { Colors } from 'Features/Invoices/colors';
+import { Colors } from '../../Invoices/colors';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import LedgerHeader from '../Ledger/headerLedger';
 import InvoiceHeader from '../Invoice/headerInvoice';
-import { dispatch } from 'App';
 import {
   ledgerInformation,
   invoiceInformation,
   paymentInformation,
-} from '../../../State/Ducks/Customers/customersSlice';
+  dispatch,
+} from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import TransactionHeader from '../Transaction/headerTransaction';
 

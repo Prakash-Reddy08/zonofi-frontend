@@ -1,18 +1,21 @@
 import React, { useState } from 'react';
 import { View, Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { RecordDetails } from '../../../State/Ducks/Payments/interfaces';
+import { RecordDetails } from '@zonofi/seller-store';
 import { Colors } from '../colors';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
-import { isWeb } from '../../../Common/Utils/config';
+import { FloatingTextInput } from '../../FloatingTextInput';
+import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsMode, getMapOfPaymentsModeCode } from '../helpers';
 import { PaymentMode, PaymentModeCode } from '../types/enums';
+//todo
 import moment from 'moment-timezone';
 import { Strings } from '../constants';
 import 'rc-datepicker/lib/style.css';
 import './style.css';
 import SelectDropDown from './selectDropDown';
+//todo
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 

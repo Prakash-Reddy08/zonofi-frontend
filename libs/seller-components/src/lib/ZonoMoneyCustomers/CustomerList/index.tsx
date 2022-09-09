@@ -1,34 +1,37 @@
-import React, {useMemo, useState} from 'react';
-import {Colors} from '../colors';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../../Common/Utils/image';
+import React, { useMemo, useState } from 'react';
+import { Colors } from '../colors';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
 import { Entypo, AntDesign, Feather, Ionicons } from '@expo/vector-icons';
 import Popup from 'reactjs-popup';
-import {useNavigation, useLinkTo} from '@react-navigation/native';
+import { useNavigation, useLinkTo } from '@react-navigation/native';
 import arrowNavigate from '../../../Assets/arrowNavigate.svg';
 import createIcon from '../../../Assets/createIcon.svg';
 import user from '../../../Assets/user.svg';
 import userAddIcon from '../../../Assets/userAddIcon.svg';
-import ReactTable from '../../../Common/Components/ReactTable';
-import { BlurView } from 'expo-blur';
+import ReactTable from '../../ReactTable';
+// import { BlurView } from 'expo-blur';
 import { Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 import { useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {dispatch} from 'State/ReduxStore';
 import {
   invoiceInformation,
   ledgerInformation,
   paymentInformation,
-} from 'State/Ducks/Customers/customersSlice';
-import {updateInviteId} from 'State/Ducks/Customers/Operations';
+  updateInviteId,
+  dispatch,
+} from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
-import EditGroupAssignmentLayout from 'Layouts/Web/GroupOperations';
+import { GroupOperations } from '../../GroupOperations';
+
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
-  const {fonts, fontSize, colors} = theme;
+  const { fonts, fontSize, colors } = theme;
   const linkTo = useLinkTo();
   const navigation = useNavigation();
-  const getStatus = status => {
+  const getStatus = (status) => {
     switch (status) {
       case 'P':
         return 'Request Pending';
@@ -46,7 +49,7 @@ const CustomerList = (props: any) => {
     props.getCustomer(id);
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'zonoCustomers'}],
+      routes: [{ name: 'zonoCustomers' }],
     });
     //@ts-ignore
     navigation.navigate('ledger');
@@ -60,24 +63,24 @@ const CustomerList = (props: any) => {
     props.getCustomer(id);
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'zonoCustomers'}],
+      routes: [{ name: 'zonoCustomers' }],
     });
     //@ts-ignore
     navigation.navigate('profile');
   };
-  const onNavigationToGroup = item => {
+  const onNavigationToGroup = (item) => {
     linkTo(
-      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}&from=zonomoney`,
+      `/admin/invites/selectionhiearachy?id=${item?.id}&senderWorkspaceId=${item.senderWorkspaceId}&clientWorkspaceId=${item?.invitedWorkspaceId}&from=zonomoney`
     );
   };
 
-  const navigateDetailPage = id => {
+  const navigateDetailPage = (id) => {
     dispatch(updateInviteId(id));
     props.getCustomer(id);
 
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'zonoCustomers'}],
+      routes: [{ name: 'zonoCustomers' }],
     });
     //@ts-ignore
     navigation.navigate('profile');
@@ -94,18 +97,18 @@ const CustomerList = (props: any) => {
         startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
         type: 'This Month',
-      }),
+      })
     );
     dispatch(
       paymentInformation({
         startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
         type: 'This Month',
-      }),
+      })
     );
   };
 
-  const onInviteViaEmail = async payload => {
+  const onInviteViaEmail = async (payload) => {
     const response = await props.inviteViaEmail(payload);
     if (response?.status === 200) {
       setInviteSuccessModal(true);
@@ -124,7 +127,8 @@ const CustomerList = (props: any) => {
           width: 188,
           display: 'flex',
           flexDirection: 'column',
-        }}>
+        }}
+      >
         <a
           onClick={() =>
             onInviteViaEmail({
@@ -138,10 +142,11 @@ const CustomerList = (props: any) => {
             alignItems: 'center',
             padding: '8px 0px',
             cursor: 'pointer',
-          }}>
+          }}
+        >
           <AntDesign
             name="mail"
-            style={{fontSize: 18, marginRight: 10}}
+            style={{ fontSize: 18, marginRight: 10 }}
             color={'white'}
           />
 
@@ -151,7 +156,8 @@ const CustomerList = (props: any) => {
               fontFamily: 'Fira Sans',
               fontWeight: 'bolder',
               color: Colors.zonoWhite,
-            }}>
+            }}
+          >
             Invite with email
           </span>
         </a>
@@ -168,11 +174,12 @@ const CustomerList = (props: any) => {
             alignItems: 'center',
             padding: '8px 0px',
             cursor: 'pointer',
-          }}>
+          }}
+        >
           <AntDesign
             name="message1"
             color={'white'}
-            style={{fontSize: 18, marginRight: 10}}
+            style={{ fontSize: 18, marginRight: 10 }}
           />
           <span
             style={{
@@ -180,7 +187,8 @@ const CustomerList = (props: any) => {
               fontFamily: 'Fira Sans',
               fontWeight: 'bolder',
               color: Colors.zonoWhite,
-            }}>
+            }}
+          >
             Invite with SMS
           </span>
         </a>
@@ -190,11 +198,12 @@ const CustomerList = (props: any) => {
             alignItems: 'center',
             padding: '8px, 0px',
             cursor: 'pointer',
-          }}>
+          }}
+        >
           <Entypo
             name="link"
             color={'grey'}
-            style={{fontSize: 18, marginRight: 10}}
+            style={{ fontSize: 18, marginRight: 10 }}
           />
           <span
             style={{
@@ -202,7 +211,8 @@ const CustomerList = (props: any) => {
               fontFamily: 'Fira Sans',
               fontWeight: 'bolder',
               color: Colors.zonoDarkGrey,
-            }}>
+            }}
+          >
             Share Link
           </span>
         </a>
@@ -221,21 +231,24 @@ const CustomerList = (props: any) => {
               padding: '8px, 0px',
               zIndex: 2,
               cursor: 'pointer',
-            }}>
+            }}
+          >
             <span
               style={{
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 fontWeight: 'bolder',
                 color: '#fff',
-              }}>
+              }}
+            >
               Re-Invite
             </span>
           </div>
         }
         position={['bottom right']}
         on={['click']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         {inviteOptions(inviteId, senderWorkspaceId)}
       </Popup>
     );
@@ -252,28 +265,31 @@ const CustomerList = (props: any) => {
               padding: '8px, 0px',
               zIndex: 2,
               cursor: 'pointer',
-            }}>
+            }}
+          >
             <span
               style={{
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 fontWeight: 'bolder',
                 color: '#fff',
-              }}>
+              }}
+            >
               Invite
             </span>
           </div>
         }
         position={['bottom right']}
         on={['click']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         {inviteOptions(inviteId, senderWorkspaceId)}
       </Popup>
     );
   };
 
-  const renderPopOver = item => {
-    const {senderWorkspaceId} = item;
+  const renderPopOver = (item) => {
+    const { senderWorkspaceId } = item;
     const inviteId = item?.id;
     return (
       <div>
@@ -284,7 +300,8 @@ const CustomerList = (props: any) => {
                 marginLeft: 'auto',
                 color: '#9295a5',
                 fontSize: 24,
-              }}>
+              }}
+            >
               {' '}
               &#8942;{' '}
             </span>
@@ -292,7 +309,8 @@ const CustomerList = (props: any) => {
           position={['top center', 'bottom right', 'bottom left']}
           on={['hover', 'focus']}
           closeOnDocumentClick
-          nested>
+          nested
+        >
           <div
             style={{
               backgroundColor: '#34353e',
@@ -302,14 +320,16 @@ const CustomerList = (props: any) => {
               paddingTop: 15,
               borderRadius: 4,
               width: 188,
-            }}>
+            }}
+          >
             <p
               style={{
                 fontSize: 12,
                 fontFamily: 'Fira Sans',
                 color: '#9295a5',
                 letterSpacing: 1,
-              }}>
+              }}
+            >
               MORE OPTIONS
             </p>
             <div>
@@ -325,14 +345,16 @@ const CustomerList = (props: any) => {
                   alignItems: 'center',
                   height: '32px',
                   cursor: 'pointer',
-                }}>
+                }}
+              >
                 <p
                   style={{
                     fontSize: 14,
                     fontFamily: 'Fira Sans',
                     fontWeight: 'bolder',
                     color: '#fff',
-                  }}>
+                  }}
+                >
                   Assign to a Group
                 </p>
               </a>
@@ -344,7 +366,8 @@ const CustomerList = (props: any) => {
                   flexDirection: 'row',
                   alignItems: 'center',
                   paddingVertical: 8,
-                }}>
+                }}
+              >
                 <Pressable
                   onPress={() => {
                     setShowModal(true);
@@ -356,7 +379,8 @@ const CustomerList = (props: any) => {
                     {
                       color: '#fff',
                     },
-                  ]}>
+                  ]}
+                >
                   Edit Assigned Groups
                 </Pressable>
               </View>
@@ -376,7 +400,8 @@ const CustomerList = (props: any) => {
         visible={inviteSuccessModal}
         onRequestClose={() => {
           setInviteSuccessModal(false);
-        }}>
+        }}
+      >
         <BlurView intensity={100} style={styles.modalBackground}>
           <View style={styles.modal}>
             <View
@@ -384,7 +409,8 @@ const CustomerList = (props: any) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 marginTop: '90px',
-              }}>
+              }}
+            >
               <View
                 style={[
                   styles.circleView,
@@ -393,7 +419,8 @@ const CustomerList = (props: any) => {
                     justifyContent: 'center',
                     alignItems: 'center',
                   },
-                ]}>
+                ]}
+              >
                 <Feather
                   name="check"
                   size={80}
@@ -409,8 +436,9 @@ const CustomerList = (props: any) => {
                 style={[
                   fontSize.h4,
                   fonts.bold,
-                  {color: colors.white, lineHeight: 30},
-                ]}>
+                  { color: colors.white, lineHeight: 30 },
+                ]}
+              >
                 {'Invite sent successfully!'}
               </Text>
             </View>
@@ -419,7 +447,8 @@ const CustomerList = (props: any) => {
                 onPress={() => {
                   setInviteSuccessModal(false);
                 }}
-                style={[styles.actionButton]}>
+                style={[styles.actionButton]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
@@ -428,7 +457,8 @@ const CustomerList = (props: any) => {
                       color: 'white',
                       textAlign: 'center',
                     },
-                  ]}>
+                  ]}
+                >
                   Dismiss
                 </Text>
               </TouchableOpacity>
@@ -457,12 +487,11 @@ const CustomerList = (props: any) => {
     return (
       <View
         key={id}
-        style={[styles.singleRowWrapper, { marginTop: 10, marginLeft: '28%' }]}>
+        style={[styles.singleRowWrapper, { marginTop: 10, marginLeft: '28%' }]}
+      >
         <View
-          style={[
-            styles.imageStyle,
-            { height: 42, width: 42, marginRight: 9 },
-          ]}>
+          style={[styles.imageStyle, { height: 42, width: 42, marginRight: 9 }]}
+        >
           <CustomAvatar
             style={[
               styles.imageStyle,
@@ -477,22 +506,27 @@ const CustomerList = (props: any) => {
           style={{
             flex: 1,
             flexDirection: 'column',
-          }}>
+          }}
+        >
           <View
             style={{
               flexDirection: 'row',
               marginTop: 1,
-            }}>
+            }}
+          >
             <View
               style={{
                 alignItems: 'flex-start',
-              }}>
+              }}
+            >
               <View
                 style={{
                   flexDirection: 'row',
-                }}>
+                }}
+              >
                 <Text
-                  style={[styles.nameStyle, { marginLeft: 1, fontSize: 14 }]}>
+                  style={[styles.nameStyle, { marginLeft: 1, fontSize: 14 }]}
+                >
                   {name}
                 </Text>
 
@@ -505,7 +539,8 @@ const CustomerList = (props: any) => {
                 style={[
                   styles.pendingPhonePending,
                   { marginLeft: 1, fontSize: 14, marginTop: 1 },
-                ]}>
+                ]}
+              >
                 {mobile}{' '}
               </Text>
             </View>
@@ -521,12 +556,14 @@ const CustomerList = (props: any) => {
         visible={showModal}
         onDismiss={() => setShowModal(false)}
         animationType="fade"
-        transparent={true}>
+        transparent={true}
+      >
         <BlurView intensity={60} style={styles.ModalBackground}>
           <View style={styles.Modal}>
             <TouchableOpacity
               style={styles.iconViewStyle}
-              onPress={() => setShowModal(false)}>
+              onPress={() => setShowModal(false)}
+            >
               <Ionicons name="close-sharp" style={styles.iconStyles} />
             </TouchableOpacity>
             <EditGroupAssignmentLayout
@@ -554,7 +591,8 @@ const CustomerList = (props: any) => {
             flexDirection: 'row',
             width: '100%',
             flex: 'wrap',
-          }}>
+          }}
+        >
           {customerGroups?.map((group, index) => {
             const colors = ['#6C46A8', '#86D1FA', '#64E6BA', '#FD6159'];
             return (
@@ -569,14 +607,16 @@ const CustomerList = (props: any) => {
                   paddingTop: 4,
                   marginRight: 6,
                   marginTop: 4,
-                }}>
+                }}
+              >
                 <span
                   style={{
                     color: Colors.zonoWhite,
                     fontSize: 10,
                     fontFamily: 'Fira Sans',
                     textAlign: 'center',
-                  }}>
+                  }}
+                >
                   {group?.name}
                 </span>
               </div>
@@ -594,13 +634,15 @@ const CustomerList = (props: any) => {
             flexDirection: 'row',
             flexWrap: 'wrap',
             width: '100%',
-          }}>
+          }}
+        >
           <span
             style={{
               color: Colors.zonoWhite,
               fontSize: 10,
               textAlign: 'center',
-            }}>
+            }}
+          >
             -
           </span>
         </div>
@@ -623,7 +665,8 @@ const CustomerList = (props: any) => {
                 display: 'flex',
                 justifyContent: 'flex-start',
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <span
                 style={{
                   fontFamily: 'Fira Sans',
@@ -632,7 +675,8 @@ const CustomerList = (props: any) => {
                   color: '#9295a5',
                   textAlign: 'left',
                   paddingLeft: '25px',
-                }}>
+                }}
+              >
                 Company Name
               </span>
             </div>
@@ -660,8 +704,9 @@ const CustomerList = (props: any) => {
                 alignItems: 'center',
                 paddingBottom: 5,
                 paddingTop: 5,
-              }}>
-              <span style={{textDecoration: 'none'}}>
+              }}
+            >
+              <span style={{ textDecoration: 'none' }}>
                 <CustomAvatar
                   style={{
                     width: 48,
@@ -683,7 +728,8 @@ const CustomerList = (props: any) => {
                   flexDirection: 'column',
                   width: '10rem',
                   maxWidth: '70%',
-                }}>
+                }}
+              >
                 <span
                   style={{
                     textDecoration: 'none',
@@ -696,7 +742,8 @@ const CustomerList = (props: any) => {
                     overflow: 'hidden',
                     whiteSpace: 'nowrap',
                     textOverflow: 'ellipsis',
-                  }}>
+                  }}
+                >
                   {companyName}
                 </span>
                 {customerCode.length < 13 ? (
@@ -705,7 +752,8 @@ const CustomerList = (props: any) => {
                       fontSize: 12,
                       fontFamily: 'Fira Sans',
                       color: '#aaa',
-                    }}>
+                    }}
+                  >
                     {customerCode && customerCode.length > 0
                       ? `Customer Code - ${customerCode}`
                       : '-'}
@@ -724,12 +772,14 @@ const CustomerList = (props: any) => {
                           overflow: 'hidden',
                           whiteSpace: 'nowrap',
                           textOverflow: 'ellipsis',
-                        }}>
+                        }}
+                      >
                         Customer Code - {customerCode}
                       </span>
                     }
                     on={'hover'}
-                    closeOnDocumentClick>
+                    closeOnDocumentClick
+                  >
                     <div
                       style={{
                         backgroundColor: '#21222b',
@@ -738,13 +788,15 @@ const CustomerList = (props: any) => {
                         justifyContent: 'center',
                         width: '100%',
                         padding: 5,
-                      }}>
+                      }}
+                    >
                       <span
                         style={{
                           fontSize: 12,
                           fontFamily: 'Fira Sans',
                           color: Colors.zonoWhite,
-                        }}>
+                        }}
+                      >
                         {customerCode}
                       </span>
                     </div>
@@ -764,7 +816,8 @@ const CustomerList = (props: any) => {
                     display: 'flex',
                     flexDirection: 'row',
                     alignItems: 'center',
-                  }}>
+                  }}
+                >
                   <img src={userAddIcon} />
                   <span
                     style={{
@@ -772,7 +825,8 @@ const CustomerList = (props: any) => {
                       fontFamily: 'Fira Sans',
                       color: '#E6E4E4',
                       marginLeft: 5,
-                    }}>
+                    }}
+                  >
                     Request Pending
                   </span>
                 </div>
@@ -792,20 +846,22 @@ const CustomerList = (props: any) => {
                 borderBottomColor: '#292933',
                 width: '6rem',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <span
                 style={{
                   fontFamily: 'Fira Sans',
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                }}>
+                }}
+              >
                 Mobile Number
               </span>
             </div>
           );
         },
-        accessor: (data: {phone: any}) => {
+        accessor: (data: { phone: any }) => {
           let mobileNumber = data?.phone?.slice(1, 13) ?? '-';
           return (
             <div
@@ -814,7 +870,8 @@ const CustomerList = (props: any) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <span
                 style={{
                   fontFamily: 'Fira Sans',
@@ -822,7 +879,8 @@ const CustomerList = (props: any) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                }}>
+                }}
+              >
                 {mobileNumber}
               </span>
             </div>
@@ -840,20 +898,22 @@ const CustomerList = (props: any) => {
                 borderBottomColor: '#292933',
                 width: '8rem',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <span
                 style={{
                   fontWeight: 500,
                   fontSize: 12,
                   fontFamily: 'Fira Sans',
                   color: '#9295a5',
-                }}>
+                }}
+              >
                 City Name
               </span>
             </div>
           );
         },
-        accessor: (data: {cityName: string}) => {
+        accessor: (data: { cityName: string }) => {
           return (
             <div
               style={{
@@ -862,7 +922,8 @@ const CustomerList = (props: any) => {
                 padding: '5px 0px',
                 textAlign: 'center',
                 width: '8rem',
-              }}>
+              }}
+            >
               <span
                 style={{
                   fontSize: 14,
@@ -874,7 +935,8 @@ const CustomerList = (props: any) => {
                   textAlign: 'center',
                   width: '8rem',
                   flexWrap: 'wrap',
-                }}>
+                }}
+              >
                 {data?.cityName ?? '-'}
               </span>
             </div>
@@ -892,7 +954,8 @@ const CustomerList = (props: any) => {
                 borderBottomColor: '#292933',
                 display: 'flex',
                 width: '13rem',
-              }}>
+              }}
+            >
               <span
                 style={{
                   fontFamily: 'Fira Sans',
@@ -900,16 +963,17 @@ const CustomerList = (props: any) => {
                   fontWeight: 500,
                   color: '#9295a5',
                   paddingLeft: '10px',
-                }}>
+                }}
+              >
                 Groups
               </span>
             </div>
           );
         },
-        accessor: (data: {customerGroups: any}) => {
+        accessor: (data: { customerGroups: any }) => {
           let customerGroups = data?.customerGroups ?? [];
           return (
-            <div style={{width: '13rem'}}>{renderGroups(customerGroups)}</div>
+            <div style={{ width: '13rem' }}>{renderGroups(customerGroups)}</div>
           );
         },
       },
@@ -924,10 +988,11 @@ const CustomerList = (props: any) => {
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
                 width: '5rem',
-              }}></div>
+              }}
+            ></div>
           );
         },
-        accessor: (data: {id: any}) => {
+        accessor: (data: { id: any }) => {
           let id = data?.id ?? '';
           return (
             <div
@@ -939,9 +1004,10 @@ const CustomerList = (props: any) => {
                 padding: '5px 16px',
                 textAlign: 'center',
                 width: '100%',
-              }}>
+              }}
+            >
               <a
-                onClick={event => viewLedger(event, id)}
+                onClick={(event) => viewLedger(event, id)}
                 style={{
                   fontSize: 12,
                   fontWeight: 600,
@@ -953,9 +1019,10 @@ const CustomerList = (props: any) => {
                   flexWrap: 'wrap',
                   display: 'flex',
                   flexDirection: 'row',
-                }}>
+                }}
+              >
                 View Ledger
-                <img src={arrowNavigate} style={{marginLeft: 5}} />
+                <img src={arrowNavigate} style={{ marginLeft: 5 }} />
               </a>
             </div>
           );
@@ -972,10 +1039,11 @@ const CustomerList = (props: any) => {
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
                 width: '5rem',
-              }}></div>
+              }}
+            ></div>
           );
         },
-        accessor: (data: {id: any}) => {
+        accessor: (data: { id: any }) => {
           let id = data?.id ?? '';
           return (
             <div
@@ -986,15 +1054,18 @@ const CustomerList = (props: any) => {
                 width: '100%',
                 display: 'flex',
                 flexDirection: 'row',
-              }}>
+              }}
+            >
               <a
-                onClick={event => editCustomer(event, id)}
-                style={{marginRight: '15%'}}>
+                onClick={(event) => editCustomer(event, id)}
+                style={{ marginRight: '15%' }}
+              >
                 <img src={createIcon} />
               </a>
               <a
-                onClick={event => viewProfile(event, id)}
-                style={{marginRight: '15%'}}>
+                onClick={(event) => viewProfile(event, id)}
+                style={{ marginRight: '15%' }}
+              >
                 <img src={user} />
               </a>
               {renderPopOver(data)}
@@ -1003,7 +1074,7 @@ const CustomerList = (props: any) => {
         },
       },
     ],
-    [],
+    []
   );
 
   return (

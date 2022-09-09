@@ -1,8 +1,10 @@
-import ReactTable from 'Common/Components/ReactTable';
-import { Colors } from 'Features/ZonoMoneyCustomers/colors';
+import ReactTable from '../../../ReactTable';
+import { Colors } from '../../colors';
+//todo
 import moment from 'moment-timezone';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getTransactionType } from '../DatePicker';
 const CustomerLedgerTable = (props) => {
@@ -24,7 +26,8 @@ const CustomerLedgerTable = (props) => {
                 width: 40,
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Date
             </div>
           );
@@ -44,7 +47,8 @@ const CustomerLedgerTable = (props) => {
                 borderColor: 'red',
                 fontFamily: 'Fira Sans',
                 paddingLeft: '5%',
-              }}>
+              }}
+            >
               {transactionDate}
             </div>
           );
@@ -64,7 +68,8 @@ const CustomerLedgerTable = (props) => {
                 height: 14,
                 width: 74,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Document No
             </div>
           );
@@ -81,7 +86,8 @@ const CustomerLedgerTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
-              }}>
+              }}
+            >
               {id}
             </div>
           );
@@ -103,7 +109,8 @@ const CustomerLedgerTable = (props) => {
                 font: 'normal normal normal 12px/15px Fira Sans',
                 borderColor: 'red',
                 borderWidth: 2,
-              }}>
+              }}
+            >
               Transaction type
             </div>
           );
@@ -121,7 +128,8 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {transactionType}
             </div>
           );
@@ -141,7 +149,8 @@ const CustomerLedgerTable = (props) => {
                 width: 40,
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Narration
             </div>
           );
@@ -157,7 +166,8 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {narration}
             </div>
           );
@@ -175,7 +185,8 @@ const CustomerLedgerTable = (props) => {
                 width: '50%',
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Credit
             </div>
           );
@@ -194,7 +205,8 @@ const CustomerLedgerTable = (props) => {
                 fontFamily: 'Fira Sans',
                 width: '32.3%',
                 justifyContent: 'right',
-              }}>
+              }}
+            >
               {creditedAmount}
             </div>
           );
@@ -214,7 +226,8 @@ const CustomerLedgerTable = (props) => {
                 width: 100,
                 color: Colors.zonoDarkGrey,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Debit
             </div>
           );
@@ -234,7 +247,8 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {DebitedAmount}
             </div>
           );
@@ -254,7 +268,8 @@ const CustomerLedgerTable = (props) => {
                 width: 100,
                 color: Colors.zonoDarkGrey,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Balance
             </div>
           );
@@ -272,14 +287,15 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {balanceAmount}
             </div>
           );
         },
       },
     ],
-    [],
+    []
   );
 
   return (

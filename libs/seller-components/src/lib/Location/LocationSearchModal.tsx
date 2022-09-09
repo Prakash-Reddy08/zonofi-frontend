@@ -10,12 +10,13 @@ import {
   Platform,
   StyleSheet,
 } from 'react-native';
+//todo
 import Modal from 'react-native-modal';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/Ionicons';
 import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-import {IAutoCompletePayload} from '../../State/Declarations/Autocomplete/Types';
-import {isWeb} from '../../Common/Utils/config';
+import { IAutoCompletePayload } from '@zonofi/seller-store';
+import { isWeb } from '@zonofi/seller-helpers';
 
 const modalHeight = Dimensions.get('screen').height;
 const width = Dimensions.get('screen').width;
@@ -43,8 +44,8 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
     onSelection,
   } = props;
   const theme: any = useTheme();
-  const {colors, fonts, fontSize} = theme;
-  const inputStyle = isWeb() ? {outline: 'none'} : null;
+  const { colors, fonts, fontSize } = theme;
+  const inputStyle = isWeb() ? { outline: 'none' } : null;
   return (
     <View>
       <Modal
@@ -64,24 +65,33 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
           width: width,
         }}
         useNativeDriver={true}
-        hideModalContentWhileAnimating>
+        hideModalContentWhileAnimating
+      >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'android' ? undefined : 'position'}
-          enabled>
+          enabled
+        >
           <View
-            style={[styles.modalContainer, {backgroundColor: colors.bgColor1}]}>
+            style={[
+              styles.modalContainer,
+              { backgroundColor: colors.bgColor1 },
+            ]}
+          >
             <View
-              style={[styles.panelSymbol, {backgroundColor: colors.bgColor2}]}
+              style={[styles.panelSymbol, { backgroundColor: colors.bgColor2 }]}
             />
-            <Text style={[fonts.semiBold, fontSize.h3, {color: colors.white}]}>
+            <Text
+              style={[fonts.semiBold, fontSize.h3, { color: colors.white }]}
+            >
               Search your Location
             </Text>
             <View>
               <View
                 style={[
                   styles.inputContainer,
-                  {backgroundColor: colors.bgColor2},
-                ]}>
+                  { backgroundColor: colors.bgColor2 },
+                ]}
+              >
                 <Icon
                   name="search"
                   style={{
@@ -102,7 +112,7 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                     fontSize.p2,
                     fonts.regular,
                     inputStyle,
-                    {color: colors.white},
+                    { color: colors.white },
                   ]}
                 />
               </View>
@@ -110,9 +120,10 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                 <TouchableOpacity
                   style={[
                     styles.searchIconView,
-                    {backgroundColor: colors.black},
+                    { backgroundColor: colors.black },
                   ]}
-                  onPress={onClearText}>
+                  onPress={onClearText}
+                >
                   <Icon
                     name="ios-close"
                     style={{
@@ -132,7 +143,8 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                 flexDirection: 'row',
                 marginVertical: 12,
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <MaterialIcons
                 name="my-location"
                 style={{
@@ -147,8 +159,9 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                   styles.locTextStyle,
                   fontSize.p2,
                   fonts.semiBold,
-                  {color: colors.buttonColor},
-                ]}>
+                  { color: colors.buttonColor },
+                ]}
+              >
                 Use your current location
               </Text>
             </TouchableOpacity>
@@ -159,11 +172,12 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                     key={index}
                     onPress={() => {
                       onSelection(item.place_id);
-                    }}>
-                    <View style={{flexDirection: 'row'}}>
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row' }}>
                       <Icon
                         name="md-location-sharp"
-                        style={[styles.icon, {color: colors.white}]}
+                        style={[styles.icon, { color: colors.white }]}
                       />
                       <View>
                         <Text
@@ -171,8 +185,9 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                             styles.locationTitleText,
                             fontSize.p2,
                             fonts.semiBold,
-                            {color: colors.white},
-                          ]}>
+                            { color: colors.white },
+                          ]}
+                        >
                           {item.structured_formatting.main_text}
                         </Text>
                         <Text
@@ -180,8 +195,9 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                             styles.locationSubTitleText,
                             fontSize.p1,
                             fonts.regular,
-                            {color: colors.textColor2},
-                          ]}>
+                            { color: colors.textColor2 },
+                          ]}
+                        >
                           {item.structured_formatting.secondary_text}
                         </Text>
                       </View>

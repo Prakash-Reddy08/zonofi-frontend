@@ -11,11 +11,13 @@ import {
   PaymentStatusCode,
   PaymentSummaryStatus,
 } from '../types/enums';
+//todo
 import moment from 'moment-timezone';
 import switchIcon from '../../../Assets/switchIcon.svg';
 import helpIcon from '../../../Assets/helpIcon.svg';
 import cancelled from '../../../Assets/cancelled.svg';
 import { Colors } from '../colors';
+//Todo
 import { AntDesign } from '@expo/vector-icons';
 
 export const getPaymentsStatusAsset = (type: string) => {

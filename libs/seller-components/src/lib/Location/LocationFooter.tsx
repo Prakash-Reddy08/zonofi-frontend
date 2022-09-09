@@ -1,11 +1,16 @@
 import React from 'react';
-import {Text, View, TouchableOpacity, StyleSheet, Platform} from 'react-native';
-import {useTheme, Button} from 'react-native-paper';
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from 'react-native';
+import { useTheme, Button } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-
-import { isWeb } from '../../Common/Utils/config';
-import { AnalyticsService } from '../../Analytics';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();
 interface Props {
@@ -27,23 +32,24 @@ const LocationFooter = (props: Props) => {
     isButtonLoading,
   } = props;
   const theme: any = useTheme();
-  const {colors, fontSize, fonts} = theme;
+  const { colors, fontSize, fonts } = theme;
   return (
     <View style={isWebPlatform ? styles.containerWeb : styles.container}>
-      {!isWebPlatform && <Text style={[fonts.semiBold, styles.firmLocationTitle]}>FIRM LOCATION</Text>}
+      {!isWebPlatform && (
+        <Text style={[fonts.semiBold, styles.firmLocationTitle]}>
+          FIRM LOCATION
+        </Text>
+      )}
       <Text style={[fonts.semiBold, styles.firmName]}>{firmName}</Text>
-      <Text
-        style={[
-          styles.locationText,
-          fonts.condensedRegular,
-        ]}>
+      <Text style={[styles.locationText, fonts.condensedRegular]}>
         {firmAddress}
       </Text>
       <LinearGradient
         colors={['#50c9ff', '#007ab2']}
-        start={{y: 0.0, x: 0.0}}
-        end={{y: 0.0, x: 1.0}}
-        style={styles.linearGradient}>
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 0.0, x: 1.0 }}
+        style={styles.linearGradient}
+      >
         <Button
           uppercase={false}
           style={[styles.loginButton]}
@@ -54,8 +60,15 @@ const LocationFooter = (props: Props) => {
               action: 'location_submitted',
             });
             onConfirm();
-          }}>
-          <Text style={[fonts.semiBold, fontSize.p2, {color: colors.white, letterSpacing: 0}]}>
+          }}
+        >
+          <Text
+            style={[
+              fonts.semiBold,
+              fontSize.p2,
+              { color: colors.white, letterSpacing: 0 },
+            ]}
+          >
             Confirm Location
           </Text>
         </Button>

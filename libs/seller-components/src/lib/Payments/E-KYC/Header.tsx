@@ -1,10 +1,10 @@
 import React from 'react';
 import { View, Text, Pressable, BackHandler } from 'react-native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo } from '@react-navigation/native';
-import ArrowBack from '../../../Common/Components/Icons/ArrowBack';
-import Dot from '../../../Common/Components/Icons/Dot';
-import { isWeb } from '../../../Common/Utils/config';
+import { ArrowBack, Dot } from '../../Icons';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 
 const isWebPlatform = isWeb();
@@ -19,12 +19,15 @@ const Header = ({ showBack, currentStep, setCurrentStep, gstin, name }) => {
 
   return (
     <View style={styles.headerContainer}>
-      { showBack && <Pressable
-        onPress={() => {
-          backHandler();
-        }}>
-        <ArrowBack color={colors.white} />
-      </Pressable>}
+      {showBack && (
+        <Pressable
+          onPress={() => {
+            backHandler();
+          }}
+        >
+          <ArrowBack color={colors.white} />
+        </Pressable>
+      )}
       {isWebPlatform ? (
         <>
           <Text
@@ -33,23 +36,26 @@ const Header = ({ showBack, currentStep, setCurrentStep, gstin, name }) => {
               {
                 textTransform: 'capitalize',
               },
-            ]}>
+            ]}
+          >
             Digital payment
             {name && <Dot color={colors.white} />}
             {name}
             {gstin && <Dot color={colors.white} />}
           </Text>
-          {gstin && <Text
-            style={[
-              styles.headerText,
-              {
-                textTransform: 'uppercase',
-                fontWeight: '600',
-              },
-            ]}>
-            gstin: {gstin}
-          </Text>
-          }
+          {gstin && (
+            <Text
+              style={[
+                styles.headerText,
+                {
+                  textTransform: 'uppercase',
+                  fontWeight: '600',
+                },
+              ]}
+            >
+              gstin: {gstin}
+            </Text>
+          )}
         </>
       ) : (
         <View>
@@ -59,15 +65,14 @@ const Header = ({ showBack, currentStep, setCurrentStep, gstin, name }) => {
               {
                 textTransform: 'capitalize',
               },
-            ]}>
+            ]}
+          >
             Digital payment
           </Text>
           <Text style={styles.headerSubText}>
             {name}
             <Dot color={colors.textColor2} />
-            <Text style={{ textTransform: 'uppercase' }}>
-              gstin: {gstin}
-            </Text>
+            <Text style={{ textTransform: 'uppercase' }}>gstin: {gstin}</Text>
           </Text>
         </View>
       )}

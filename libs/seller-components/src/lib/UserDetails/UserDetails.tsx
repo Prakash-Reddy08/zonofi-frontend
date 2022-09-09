@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { connect } from 'react-redux';
-import { UserPayload } from '../../State/Ducks/User/Types';
-import { userOperations } from '../../State/Ducks/User';
+import {
+  UserPayload,
+  invitesOperations,
+  userOperations,
+  IRecievedInvites,
+} from '@zonofi/seller-store';
 import UserDetailsForm from './UserDetailsForm';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { IRecievedInvites } from '../../State/Ducks/Invites/Types';
-import { AnalyticsService } from '../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 interface Props {
   onUpdateUserToServer: Function;
   userData: UserPayload;

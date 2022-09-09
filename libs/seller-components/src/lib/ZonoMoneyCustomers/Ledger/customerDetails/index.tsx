@@ -1,12 +1,11 @@
-import { useAppSelector } from '../../../../Hooks/useReduxHook';
+import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-import { getCustomerState } from '../../../../State/Ducks/Customers/customersSlice';
 import CustomerLedgerTable from '../customerLedgerTable';
-import TransationSummary from '../transactionSummary';
+import { TransationSummary } from '../transactionSummary';
 import WarningIcon from '../../../../Assets/warningSymbol.svg';
-import { EmptyStateView } from 'Features/ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../EmptyStateView';
 
 const LedgerDetails = (props) => {
   const { tableLoader, selectedFilter, searchKey } = props;
@@ -21,8 +20,7 @@ const LedgerDetails = (props) => {
       <>
         {!tableLoader ? (
           !_.isEmpty(
-            customerState.data[customerState.inviteId]?.Ledger
-              ?.partyAccountBook,
+            customerState.data[customerState.inviteId]?.Ledger?.partyAccountBook
           ) ? (
             <View>
               <CustomerLedgerTable

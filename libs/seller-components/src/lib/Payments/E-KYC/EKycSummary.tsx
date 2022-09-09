@@ -1,22 +1,27 @@
-import React, {useEffect, useState} from 'react';
-import {View, Text, TouchableOpacity} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import SubmitSummary from '../../../Common/Components/Icons/SubmitSummary';
-import Watch from '../../../Common/Components/Icons/Watch';
-import FailedSummary from '../../../Common/Components/Icons/FailedSummary';
-import Correct from '../../../Common/Components/Icons/Correct';
+import {
+  SubmitSummary,
+  Watch,
+  FailedSummary,
+  Correct,
+  Incorrect,
+  SuccessSummary,
+} from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
-import Incorrect from '../../../Common/Components/Icons/Incorrect';
-import SuccessSummary from '../../../Common/Components/Icons/SuccessSummary';
-import {Strings} from '../constants';
-import {useLinkTo, useNavigation} from '@react-navigation/native';
-import {isWeb} from '../../../Common/Utils/config';
-import {useTheme} from 'react-native-paper';
-import {connect} from 'react-redux';
-import {ekycOperations} from '../../../State/Ducks/Ekyc';
-import {userOperations} from '../../../State/Ducks/User';
-import {workspacesOperations} from '../../../State/Ducks/Workspaces';
-import {KYCStatusEnum, KYCStepStatusEnum} from '../types/enums';
+import { Strings } from '../constants';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { isWeb } from '@zonofi/seller-helpers';
+import { useTheme } from 'react-native-paper';
+import { connect } from 'react-redux';
+import {
+  ekycOperations,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+import { KYCStatusEnum, KYCStepStatusEnum } from '../types/enums';
 
 const isWebPlatform = isWeb();
 
@@ -35,7 +40,7 @@ const EKycSummary = ({
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const styles = makeStyles(colors);
 
   useEffect(() => {
@@ -47,16 +52,16 @@ const EKycSummary = ({
     setFailedItem(getFailedItem()?.[0]?.kycStepType);
   }, [ekycData]);
 
-  const getKycData = type => {
+  const getKycData = (type) => {
     const data = ekycData?.kycSteps;
-    const panObj = data?.filter(item => item?.kycStepType === type);
+    const panObj = data?.filter((item) => item?.kycStepType === type);
     return panObj?.[0];
   };
 
   const getPendingItems = () => {
     const data = ekycData?.kycSteps;
     const pendingItems = data?.filter(
-      item => item?.kycStepStatus === KYCStepStatusEnum.PENDING,
+      (item) => item?.kycStepStatus === KYCStepStatusEnum.PENDING
     );
     return pendingItems;
   };
@@ -64,7 +69,7 @@ const EKycSummary = ({
   const getFailedItem = () => {
     const data = ekycData?.kycSteps;
     const failedItems = data?.filter(
-      item => item?.kycStepStatus === KYCStepStatusEnum.REJECTED,
+      (item) => item?.kycStepStatus === KYCStepStatusEnum.REJECTED
     );
     return failedItems;
   };
@@ -89,10 +94,10 @@ const EKycSummary = ({
 
   const successHandler = async () => {
     //@ts-ignore
-    navigation.navigate('payments', {screen: 'invoices'});
+    navigation.navigate('payments', { screen: 'invoices' });
   };
 
-  const summaryItem = summary => {
+  const summaryItem = (summary) => {
     return (
       <View style={styles.summaryRow}>
         <Watch />
@@ -114,16 +119,18 @@ const EKycSummary = ({
     return (
       <LinearGradient
         colors={['#50c9ff', '#007ab2']}
-        start={{y: 0.0, x: 0.0}}
-        end={{y: 0.0, x: 1.0}}
+        start={{ y: 0.0, x: 0.0 }}
+        end={{ y: 0.0, x: 1.0 }}
         style={
           isWebPlatform ? styles.linearGradient : styles.linearGradientMobile
-        }>
+        }
+      >
         <TouchableOpacity
           onPress={() => {
             pressHandler();
           }}
-          style={styles.startButtonContainer}>
+          style={styles.startButtonContainer}
+        >
           <Text style={styles.buttonText}>{buttonText}</Text>
         </TouchableOpacity>
       </LinearGradient>
@@ -141,11 +148,11 @@ const EKycSummary = ({
           <View style={styles.summaryDetails}>
             <View>
               {summaryItem(
-                `${Strings.BUSINESS_NAME}: ${workspaceData?.spaceName ?? ''}`,
+                `${Strings.BUSINESS_NAME}: ${workspaceData?.spaceName ?? ''}`
               )}
               {summaryItem(`${Strings.PANCARD_NUMBER_PLACEHOLDER}: ${pan}`)}
               {summaryItem(
-                `${Strings.AADHARCARD_NUMBER_PLACEHOLDER}: ${aadhar}`,
+                `${Strings.AADHARCARD_NUMBER_PLACEHOLDER}: ${aadhar}`
               )}
               {summaryItem(`${Strings.BANK_ACCOUNT_PLACEHOLDER}: ${bank}`)}
             </View>
@@ -172,19 +179,19 @@ const EKycSummary = ({
             <View>
               {summaryFailedItem(
                 `${Strings.BUSINESS_NAME}: ${workspaceData?.spaceName ?? ''}`,
-                false,
+                false
               )}
               {summaryFailedItem(
                 `${Strings.PANCARD_NUMBER_PLACEHOLDER}: ${pan}`,
-                failedItem === KYCStatusEnum.PAN,
+                failedItem === KYCStatusEnum.PAN
               )}
               {summaryFailedItem(
                 `${Strings.AADHARCARD_NUMBER_PLACEHOLDER}: ${aadhar}`,
-                failedItem === KYCStatusEnum.AADHAR,
+                failedItem === KYCStatusEnum.AADHAR
               )}
               {summaryFailedItem(
                 `${Strings.BANK_ACCOUNT_PLACEHOLDER}: ${bank}`,
-                failedItem === KYCStatusEnum.BANK,
+                failedItem === KYCStatusEnum.BANK
               )}
               <Text style={styles.failedText}>
                 {Strings.SUMMARY_FAILED_TEXT}

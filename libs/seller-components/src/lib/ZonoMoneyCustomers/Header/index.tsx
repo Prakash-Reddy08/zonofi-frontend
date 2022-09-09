@@ -1,20 +1,17 @@
-import React, {useState, useEffect} from 'react';
-import {View, Text, TouchableOpacity, TextInput} from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Colors} from '../colors';
-import {useTheme} from 'react-native-paper';
+import { Colors } from '../colors';
+import { useTheme } from 'react-native-paper';
 import leftArrowCircleIconActive from '../../../Assets/leftArrowCircleIconActive.svg';
 import rightArrowCircleIconActive from '../../../Assets/rightArrowCircleIconActive.svg';
 import leftArrowCircleIcon from '../../../Assets/leftArrowCircleIcon.svg';
 import rightArrowCircleIcon from '../../../Assets/rightArrowCircleIcon.svg';
 import searchIcon from '../../../Assets/searchIcon.svg';
 import closeIcon from '../../../Assets/closeIcon.svg';
-import ArrowBack from '../../../Common/Components/Icons/ArrowBack';
+import ArrowBack from '../../Icons/ArrowBack';
 import { useNavigation } from '@react-navigation/native';
-import {
-  InvoiceFilter,
-  FilterType,
-} from 'Common/Components/InvoiceFilter/InvoiceFilter';
+import { InvoiceFilter, FilterType } from '../../InvoiceFilter/InvoiceFilter';
 
 const Header = (props) => {
   let {
@@ -35,22 +32,22 @@ const Header = (props) => {
   const navigation = useNavigation();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isCustomerListPage, setIsCustomerListPage] = useState(
-    screenName === 'list',
+    screenName === 'list'
   );
   const theme = useTheme() as any;
-  const {fontSize} = theme;
+  const { fontSize } = theme;
 
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'customers'}],
+      routes: [{ name: 'customers' }],
     });
     //@ts-ignore
     navigation.navigate('list');
   };
 
-  const handleKeyDown = e => {
+  const handleKeyDown = (e) => {
     if (e.nativeEvent.key === 'Enter') {
       setCustomerSearch(customerSearch);
     }
@@ -65,13 +62,15 @@ const Header = (props) => {
         justifyContent: isCustomerListPage ? 'flex-end' : 'flex-start',
         alignItems: 'center',
         width: isCustomerListPage ? '55%' : '100%',
-      }}>
+      }}
+    >
       {isCustomerListPage ? (
         <>
           {!isSearchOpen ? (
             <TouchableOpacity
               onPress={() => setIsSearchOpen(true)}
-              style={styles.searchButton}>
+              style={styles.searchButton}
+            >
               <img src={searchIcon} />
             </TouchableOpacity>
           ) : (
@@ -89,7 +88,8 @@ const Header = (props) => {
                   setCustomerSearch('');
                   setIsSearchOpen(false);
                 }}
-                style={styles.closeButton}>
+                style={styles.closeButton}
+              >
                 <img src={closeIcon} />
               </TouchableOpacity>
             </View>
@@ -97,7 +97,8 @@ const Header = (props) => {
           <View
             style={{
               padding: 10,
-            }}>
+            }}
+          >
             <InvoiceFilter
               setSelectedFilters={setSelectedFilters}
               workspaceID={workspaceId}
@@ -115,7 +116,8 @@ const Header = (props) => {
                 onPress={() => {
                   onPreviousPage();
                 }}
-                style={styles.leftArrowStyle}>
+                style={styles.leftArrowStyle}
+              >
                 <img
                   src={
                     startRecord === 1
@@ -129,7 +131,8 @@ const Header = (props) => {
                 onPress={() => {
                   onNextPage();
                 }}
-                style={styles.rightArrowStyle}>
+                style={styles.rightArrowStyle}
+              >
                 <img
                   src={
                     endRecord === totalRecords
@@ -146,7 +149,8 @@ const Header = (props) => {
           <TouchableOpacity
             onPress={() => {
               customerNavigation();
-            }}>
+            }}
+          >
             <ArrowBack color={Colors.zonoWhite} />
           </TouchableOpacity>
           <Text style={styles.headerText}>Customer Details</Text>

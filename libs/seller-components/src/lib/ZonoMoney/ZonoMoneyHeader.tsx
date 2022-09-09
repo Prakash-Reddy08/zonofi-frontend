@@ -1,24 +1,26 @@
 import React from 'react';
-import {Animated, TouchableOpacity, View, Text} from 'react-native';
+import { Animated, TouchableOpacity, View, Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {RFPercentage} from 'react-native-responsive-fontsize';
-import {Colors} from 'Features/Invoices/colors';
-import {useTheme} from 'react-native-paper';
-import {useNavigation, useRoute} from '@react-navigation/native';
-import DashboardIcon from '../../Common/Components/Icons/DashboardIcon';
+//todo
+import { RFPercentage } from 'react-native-responsive-fontsize';
+import { Colors } from '../Invoices/colors';
+import { useTheme } from 'react-native-paper';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import DashboardIcon from '../Icons/DashboardIcon';
 
 interface ZonoMoneyHeaderProps {}
 
 const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
   const theme = useTheme() as any;
-  const {fonts, fontSize} = theme;
+  const { fonts, fontSize } = theme;
   const route = useRoute();
   const navigation = useNavigation();
 
   const navigateTo = (screen: string) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     //@ts-ignore
     navigation.navigate(screen);
@@ -33,12 +35,14 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
             <TouchableOpacity
               onPress={() => {
                 navigateTo('dashboard');
-              }}>
+              }}
+            >
               <View
                 style={[
                   route.name === 'dashboard' ? styles.selectedTab : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 <DashboardIcon
                   color={route.name === 'dashboard' ? '#e85b49' : '#909195'}
                 />
@@ -53,26 +57,28 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '26%'}}
+              style={{ marginLeft: '26%' }}
               onPress={() => {
                 navigateTo('daybook');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p1,
                   fonts.bold,
                   ['details', 'collection', 'due', 'deposited'].includes(
-                    route.name,
+                    route.name
                   )
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Daybook
               </Text>
               {['details', 'collection', 'due', 'deposited'].includes(
-                route.name,
+                route.name
               ) && (
                 <View
                   style={[
@@ -83,10 +89,11 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '26%'}}
+              style={{ marginLeft: '26%' }}
               onPress={() => {
                 navigateTo('invoices');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -96,7 +103,8 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Invoices
               </Text>
               {['all', 'paid', 'unPaid', 'overDue'].includes(route.name) && (
@@ -109,10 +117,11 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '26%'}}
+              style={{ marginLeft: '26%' }}
               onPress={() => {
                 navigateTo('transactions');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -122,7 +131,8 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Payments
               </Text>
               {route.name === 'transactions' && (
@@ -135,10 +145,11 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '26%'}}
+              style={{ marginLeft: '26%' }}
               onPress={() => {
                 navigateTo('customers');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -155,7 +166,8 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Customers
               </Text>
               {[
@@ -216,7 +228,7 @@ const styles = EStyleSheet.create({
     //height: '8.75%',
     width: '45%',
   },
-  leftView: {flexDirection: 'row', padding: 20, alignItems: 'center'},
+  leftView: { flexDirection: 'row', padding: 20, alignItems: 'center' },
   headerLeftText: {
     fontFamily: 'Fira Sans',
     fontSize: RFPercentage(1.55),

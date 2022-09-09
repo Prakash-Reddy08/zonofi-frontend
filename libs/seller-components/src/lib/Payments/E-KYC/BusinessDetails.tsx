@@ -8,23 +8,19 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import MoreVertIcon from '../../../Common/Components/Icons/MoreVertIcon';
-import FileUpload from '../../../Common/Components/Icons/FileUpload';
+import { MoreVertIcon, FileUpload, PdfIcon } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
-import { mediaService } from '../../../Media/MediaService';
+import { AlertMessage } from '../../AlertMessage';
 // import ImagePicker from 'react-native-image-crop-picker';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
-import { isWeb } from '../../../Common/Utils/config';
-import { ResizeImages } from '../../../Common/Utils';
+import { isWeb, ResizeImages, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
-import { userOperations } from '../../../State/Ducks/User';
-import { ekycOperations } from '../../../State/Ducks/Ekyc';
+import { userOperations, ekycOperations } from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
+import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
-import PdfIcon from '../../../Common/Components/Icons/PdfIcon';
 
 const isWebPlatform = isWeb();
 
@@ -68,7 +64,7 @@ const BusinessDetails = ({
   const getPanCardData = () => {
     const data = ekycData?.kycSteps;
     const panObj = data?.filter(
-      (item) => item?.kycStepType === KYCStatusEnum.PAN,
+      (item) => item?.kycStepType === KYCStatusEnum.PAN
     );
     return panObj?.[0];
   };
@@ -88,7 +84,7 @@ const BusinessDetails = ({
       setPic(response?.data?.presignedUrl);
       setContentType(type === 'pdf' ? 'application/pdf' : 'image/png');
       getBase64FromUrl(response?.data?.presignedUrl).then((result: string) =>
-        setBase64(result.replace('data:', '').replace(/^.+,/, '')),
+        setBase64(result.replace('data:', '').replace(/^.+,/, ''))
       );
       setDocumentDate(moment().format(Strings.DATE_FORMAT_API));
     } else {
@@ -135,7 +131,7 @@ const BusinessDetails = ({
     } else {
       AlertMessage(
         Strings.PANCARD_NUMBER_TOAST_TITLE,
-        Strings.PANCARD_NUMBER_TOAST_TEXT,
+        Strings.PANCARD_NUMBER_TOAST_TEXT
       );
     }
   };
@@ -211,7 +207,8 @@ const BusinessDetails = ({
               <TouchableOpacity
                 onPress={() => {
                   isWebPlatform ? uploadPanImage() : uploadPanImageMobile();
-                }}>
+                }}
+              >
                 <MoreVertIcon
                   height={22}
                   width={20}
@@ -225,7 +222,8 @@ const BusinessDetails = ({
             onPress={() => {
               isWebPlatform ? uploadPanImage() : uploadPanImageMobile();
             }}
-            style={styles.uploadImage}>
+            style={styles.uploadImage}
+          >
             <FileUpload color={colors.white} />
             <Text style={styles.uploadText}>{Strings.UPLOAD_PAN}</Text>
           </TouchableOpacity>
@@ -237,13 +235,15 @@ const BusinessDetails = ({
         end={{ y: 0.0, x: 1.0 }}
         style={
           isWebPlatform ? styles.linearGradient : styles.linearGradientMobile
-        }>
+        }
+      >
         <TouchableOpacity
           disabled={isLoading}
           onPress={() => {
             handleSubmit();
           }}
-          style={styles.startButtonContainer}>
+          style={styles.startButtonContainer}
+        >
           {isLoading && (
             <ActivityIndicator
               color={colors.white}
@@ -254,7 +254,8 @@ const BusinessDetails = ({
             />
           )}
           <Text
-            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}>
+            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}
+          >
             {Strings.CONTINUE_BUTTON}
           </Text>
         </TouchableOpacity>

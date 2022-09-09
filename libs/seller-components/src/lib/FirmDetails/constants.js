@@ -37,3 +37,17 @@ export const stateOptions = [
   'Uttarakhand',
   'West Bengal',
 ];
+export const currencyOptions = ['INR', 'USD', 'USN', 'PEN', 'RSD', 'Yen'];
+export const timeZoneOptions = [
+  'Asia/Kolkata',
+  'Asia/Kathmandu',
+  'Asia/Almaty',
+  'Asia/Dhaka',
+  'Asia/Singapore',
+  'Asia/Shanghai',
+  'Asia/Dubai',
+  'Europe/Moscow',
+  'Europe/Berlin',
+  'Europe/London',
+  'America/New_York',
+];

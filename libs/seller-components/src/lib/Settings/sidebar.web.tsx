@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, Pressable } from 'react-native';
+//Todo
 import { Ionicons, Entypo, Foundation } from '@expo/vector-icons';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
@@ -9,7 +11,7 @@ import {
   GSTPROFILE,
   CUSTOMSETTINGS,
 } from './constants';
-import { AnalyticsService } from '../../Analytics';
+import { AnalyticsService } from '@zonofi/seller-helpers';
 
 export default (props) => {
   const theme = useTheme() as any;
@@ -53,14 +55,16 @@ export default (props) => {
           {
             backgroundColor: profile || isUserProfileActive ? '#1A1B23' : '',
           },
-        ]}>
+        ]}
+      >
         <div
           onMouseEnter={() => setProfile(true)}
           onMouseLeave={() => setProfile(false)}
           style={{
             width: '100%',
             padding: 5,
-          }}>
+          }}
+        >
           <Ionicons
             name="person"
             size={12}
@@ -73,7 +77,8 @@ export default (props) => {
               styles.title,
               userprofileFont,
               { color: userProfileFontColor },
-            ]}>
+            ]}
+          >
             Profile
           </Text>
         </div>
@@ -93,14 +98,16 @@ export default (props) => {
             category: 'Setting',
             action: 'firm_details',
           });
-        }}>
+        }}
+      >
         <div
           onMouseEnter={() => setFirmHover(true)}
           onMouseLeave={() => setFirmHover(false)}
           style={{
             width: '100%',
             padding: 5,
-          }}>
+          }}
+        >
           <Entypo
             name="shop"
             size={12}
@@ -112,7 +119,8 @@ export default (props) => {
               styles.title,
               firmDetailsFont,
               { color: firmDetailsFontColor },
-            ]}>
+            ]}
+          >
             Firm Details
           </Text>
         </div>
@@ -146,14 +154,16 @@ export default (props) => {
             backgroundColor: gstHover || isGSTProfileActive ? '#1a1b23' : '',
           },
         ]}
-        onPress={() => setActiveTab(GSTPROFILE)}>
+        onPress={() => setActiveTab(GSTPROFILE)}
+      >
         <div
           onMouseEnter={() => setGstHover(true)}
           onMouseLeave={() => setGstHover(false)}
           style={{
             width: '100%',
             padding: 5,
-          }}>
+          }}
+        >
           <Foundation
             name="page"
             size={12}
@@ -165,7 +175,8 @@ export default (props) => {
               styles.title,
               GSTProfileFont,
               { color: GSTProfileFontColor },
-            ]}>
+            ]}
+          >
             GST portal credentials
           </Text>
         </div>
@@ -185,14 +196,16 @@ export default (props) => {
             category: 'Setting',
             action: 'settings',
           });
-        }}>
+        }}
+      >
         <div
           onMouseEnter={() => setSettingsHover(true)}
           onMouseLeave={() => setSettingsHover(false)}
           style={{
             width: '100%',
             padding: 5,
-          }}>
+          }}
+        >
           <Ionicons
             name="settings-sharp"
             size={12}
@@ -200,7 +213,8 @@ export default (props) => {
             style={styles.icon}
           />
           <Text
-            style={[styles.title, settingsFont, { color: settingsFontColor }]}>
+            style={[styles.title, settingsFont, { color: settingsFontColor }]}
+          >
             Settings
           </Text>
         </div>

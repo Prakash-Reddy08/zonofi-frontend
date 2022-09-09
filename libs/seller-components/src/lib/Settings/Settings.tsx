@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { BackHandler } from 'react-native';
-import LoadingOverlay from '../../Common/Components/LoadingOverlay';
+import LoadingOverlay from '../LoadingOverlay';
 import Header from './header';
 import Sidebar from './sidebar';
 import FirmDetails from './FirmDetails/Container';

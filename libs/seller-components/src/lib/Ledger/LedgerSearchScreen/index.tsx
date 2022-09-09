@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Text,
   View,
@@ -6,27 +6,31 @@ import {
   TouchableOpacity,
   SectionList,
 } from 'react-native';
+//todo
 import Modal from 'react-native-modal';
 import moment from 'moment';
 import LinearGradient from 'react-native-linear-gradient';
-import {useTheme} from 'react-native-paper';
+import { useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {connect} from 'react-redux';
-import {MaterialIcons} from '@expo/vector-icons';
+import { connect } from 'react-redux';
+//todo
+import { MaterialIcons } from '@expo/vector-icons';
 import _groupBy from 'lodash/groupBy';
 import _orderBy from 'lodash/orderBy';
-import {ledgerOperations} from '../../../State/Ducks/Ledger';
-import {userOperations} from '../../../State/Ducks/User';
-import {workspacesOperations} from '../../../State/Ducks/Workspaces';
-import {linkedWorkspacesOperations} from '../../../State/Ducks/LinkedWorkspaces';
+import {
+  ledgerOperations,
+  userOperations,
+  workspacesOperations,
+  linkedWorkspacesOperations,
+} from '@zonofi/seller-store';
 import LedgerDetailsListView from '../PartyLedgerDetails/LedgerDetailsListView';
 import Header from '../PartyLedgerDetails/header.native';
 import TransactionDetailsItem from '../PartyLedgerDetails/TransactionDetailsItem';
 
-
 const LedgerScreen = (props) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const {
     getLedgerTransactionSearch,
     workspaceData,
@@ -37,7 +41,7 @@ const LedgerScreen = (props) => {
   const [clearingTransactionItem, setClearingTransactionItem] = useState(null);
   const [clearTransactionData, setTransactionData] = useState([]);
   const [searchText, setSearchText] = useState(
-    props.route?.params?.searchText ?? '',
+    props.route?.params?.searchText ?? ''
   );
   const [stopFetching, setStopFetching] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -71,14 +75,14 @@ const LedgerScreen = (props) => {
     const descLedgerItems = _orderBy(
       item?.clearingTransactions,
       ['postingDate'],
-      ['desc'],
+      ['desc']
     );
     const groupedLedgerItems = _groupBy(descLedgerItems, (i) => {
       return moment(i.postingDate).format('MMMM Do YYYY');
     });
     let data = [];
     Object.entries(groupedLedgerItems).map(([key, value]) => {
-      data.push({title: key, data: value});
+      data.push({ title: key, data: value });
     });
     setTransactionData(data);
     // setIsSearchOpen(false);
@@ -110,7 +114,8 @@ const LedgerScreen = (props) => {
         style={{
           backgroundColor: '#020203',
           height: 65,
-        }}>
+        }}
+      >
         <View
           style={{
             backgroundColor: '#1f2023',
@@ -119,14 +124,15 @@ const LedgerScreen = (props) => {
             marginVertical: 15,
           }}
         />
-        <View style={{flexDirection: 'row'}}>
-          <View style={{width: '46%'}}>
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ width: '46%' }}>
             <Text
               style={[
                 fontSize.p0,
                 fonts.regular,
-                {color: '#a1a3b4', marginLeft: 15},
-              ]}>
+                { color: '#a1a3b4', marginLeft: 15 },
+              ]}
+            >
               Transaction Details
             </Text>
           </View>
@@ -135,24 +141,27 @@ const LedgerScreen = (props) => {
               flexDirection: 'row',
               width: '54%',
               // justifyContent: 'space-around',
-            }}>
-            <View style={{flex: 0.5}}>
+            }}
+          >
+            <View style={{ flex: 0.5 }}>
               <Text
                 style={[
                   fontSize.p0,
                   fonts.regular,
-                  {color: '#a1a3b4', paddingLeft: 3},
-                ]}>
+                  { color: '#a1a3b4', paddingLeft: 3 },
+                ]}
+              >
                 Credited
               </Text>
             </View>
-            <View style={{flex: 0.5}}>
+            <View style={{ flex: 0.5 }}>
               <Text
                 style={[
                   fontSize.p0,
                   fonts.regular,
-                  {color: '#a1a3b4', marginLeft: -6},
-                ]}>
+                  { color: '#a1a3b4', marginLeft: -6 },
+                ]}
+              >
                 Debited
               </Text>
             </View>
@@ -162,9 +171,8 @@ const LedgerScreen = (props) => {
     );
   };
 
-
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <View style={styles.headerView}>
         <View
           style={{
@@ -173,7 +181,8 @@ const LedgerScreen = (props) => {
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'space-around',
-          }}>
+          }}
+        >
           <View style={styles.inputView}>
             <TextInput
               value={searchText}
@@ -184,7 +193,7 @@ const LedgerScreen = (props) => {
               style={[
                 fontSize.p1,
                 fonts.regular,
-                {color: colors.white, width: '94%', paddingVertical: 0},
+                { color: colors.white, width: '94%', paddingVertical: 0 },
               ]}
             />
             <TouchableOpacity onPress={() => setSearchText('')}>
@@ -196,8 +205,9 @@ const LedgerScreen = (props) => {
               style={[
                 fonts.semiBold,
                 fontSize.p0,
-                {color: '#a1a3b4', letterSpacing: 1.2},
-              ]}>
+                { color: '#a1a3b4', letterSpacing: 1.2 },
+              ]}
+            >
               CANCEL
             </Text>
           </TouchableOpacity>
@@ -217,9 +227,14 @@ const LedgerScreen = (props) => {
             justifyContent: 'center',
             flex: 1,
             marginHorizontal: 40,
-          }}>
+          }}
+        >
           <Text
-            style={[fonts.regular, {color: colors.white, textAlign: 'center'}]}>
+            style={[
+              fonts.regular,
+              { color: colors.white, textAlign: 'center' },
+            ]}
+          >
             There are no transactions found for the search keyword
           </Text>
         </View>
@@ -238,7 +253,8 @@ const LedgerScreen = (props) => {
           hideModalContentWhileAnimating
           style={{
             margin: 0,
-          }}>
+          }}
+        >
           <Header
             linkedWorkSpaceData={linkedWorkSpaceData}
             goBack={() => {
@@ -254,9 +270,10 @@ const LedgerScreen = (props) => {
           />
           <LinearGradient
             colors={['#21222b', '#000000']}
-            start={{y: 0.0, x: 0.0}}
-            end={{y: 1.0, x: 0.0}}
-            style={{flex: 1}}>
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 1.0, x: 0.0 }}
+            style={{ flex: 1 }}
+          >
             <View>
               {renderHeaderItem()}
               <TransactionDetailsItem
@@ -267,17 +284,18 @@ const LedgerScreen = (props) => {
             <SectionList
               sections={clearTransactionData}
               keyExtractor={(item, index) => item + index}
-              renderSectionHeader={({section: {title}}) => (
+              renderSectionHeader={({ section: { title } }) => (
                 <Text
                   style={[
                     fonts.regular,
                     fontSize.p0,
-                    {color: colors.white, paddingTop: 8, paddingLeft: 50},
-                  ]}>
+                    { color: colors.white, paddingTop: 8, paddingLeft: 50 },
+                  ]}
+                >
                   {title}
                 </Text>
               )}
-              renderItem={({item}) => (
+              renderItem={({ item }) => (
                 <TransactionDetailsItem
                   item={item}
                   isClearingTransaction={true}
@@ -312,11 +330,12 @@ const styles = EStyleSheet.create({
 const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.id ?? '';
   let user = userOperations.getUser();
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let ledgerItems = ledgerOperations.getLedgerItemsGroupBy({});
-  let linkedWorkSpaceData = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    id,
-  );
+  //@ts-ignore
+  let linkedWorkSpaceData =
+    linkedWorkspacesOperations.getLinkedWorkspaceById(id);
   return {
     workspaceData,
     ledgerItems,

@@ -1,24 +1,23 @@
-import React, {useEffect, useState} from 'react';
-import {Text, View} from 'react-native';
-import {useTheme, Button} from 'react-native-paper';
+import React, { useEffect, useState } from 'react';
+import { Text, View } from 'react-native';
+import { useTheme, Button } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {isWeb} from '../../Common/Utils/config';
-import {useLinkTo} from '@react-navigation/native';
+import { isWeb, imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
+import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import {imageTitle} from '../../Common/Utils/image';
-import {AlertMessage} from '../../Common/Components/AlertMessage';
-import {AnalyticsService} from '../../Analytics';
+import { AlertMessage } from '../AlertMessage';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
 const FirmDetails = (props: any) => {
-  const {data} = props;
+  const { data } = props;
   const [companyName, setCompanyName] = useState(data?.companyName ?? '');
   const [distributorCode, setDistributorCode] = useState(data?.distributorCode);
   const [status, setStatus] = useState(data?.invite?.status);
   const linkTo = useLinkTo();
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   useEffect(() => {
     setCompanyName(data?.companyName);
     setDistributorCode(data?.distributorCode);
@@ -34,11 +33,12 @@ const FirmDetails = (props: any) => {
         flex: 1,
         flexDirection: 'column',
         alignItems: 'center',
-      }}>
-      <View style={{paddingTop: '4rem'}}>
-        <View style={{justifyContent: 'space-between', alignItems: 'center'}}>
+      }}
+    >
+      <View style={{ paddingTop: '4rem' }}>
+        <View style={{ justifyContent: 'space-between', alignItems: 'center' }}>
           <View style={styles.imageView}>
-            <Text style={[fonts.regular, {color: '#1ec17f', fontSize: 51}]}>
+            <Text style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}>
               {imageTitle(senderWorkspace?.spaceName, 1)}
             </Text>
           </View>
@@ -51,7 +51,8 @@ const FirmDetails = (props: any) => {
                 textAlign: 'center',
                 paddingTop: '10px',
               },
-            ]}>
+            ]}
+          >
             {senderWorkspace?.spaceName}
           </Text>
         </View>
@@ -60,7 +61,8 @@ const FirmDetails = (props: any) => {
             justifyContent: 'center',
             alignItems: 'center',
             padding: '25px',
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.regular,
@@ -69,7 +71,8 @@ const FirmDetails = (props: any) => {
                 fontSize: '14px',
                 textAlign: 'center',
               },
-            ]}>
+            ]}
+          >
             You have been invited to the
           </Text>
           <Text
@@ -79,13 +82,15 @@ const FirmDetails = (props: any) => {
                 color: 'white',
                 fontSize: '18px',
               },
-            ]}>
+            ]}
+          >
             {senderWorkspace?.spaceName}
             <Text
               style={[
                 fonts.regular,
-                {color: 'white', fontSize: '14px', textAlign: 'center'},
-              ]}>
+                { color: 'white', fontSize: '14px', textAlign: 'center' },
+              ]}
+            >
               {' '}
               customer network.
             </Text>
@@ -100,7 +105,8 @@ const FirmDetails = (props: any) => {
               textAlign: 'center',
               paddingBottom: '20px',
             },
-          ]}>
+          ]}
+        >
           Please accept the invite to register and participate.
         </Text>
         <View style={styles.form}>
@@ -109,13 +115,14 @@ const FirmDetails = (props: any) => {
               backgroundColor: '#1d1e26',
               paddingVertical: '15px',
               paddingLeft: '15px',
-            }}>
-            <Text style={[fonts.regular, {color: 'white'}]}>
+            }}
+          >
+            <Text style={[fonts.regular, { color: 'white' }]}>
               Details of the invited company
             </Text>
           </View>
-          <View style={{margin: '20px'}}>
-            <View style={{marginBottom: '20px'}}>
+          <View style={{ margin: '20px' }}>
+            <View style={{ marginBottom: '20px' }}>
               <Text
                 style={[
                   fonts.regular,
@@ -124,7 +131,8 @@ const FirmDetails = (props: any) => {
                     fontSize: 16,
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Name
               </Text>
               <Text
@@ -135,7 +143,8 @@ const FirmDetails = (props: any) => {
                     fontSize: 18,
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 {companyName}
               </Text>
             </View>
@@ -148,7 +157,8 @@ const FirmDetails = (props: any) => {
                     fontSize: 16,
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Customer code
               </Text>
               <Text
@@ -159,7 +169,8 @@ const FirmDetails = (props: any) => {
                     fontSize: 18,
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 {distributorCode}
               </Text>
             </View>
@@ -167,9 +178,10 @@ const FirmDetails = (props: any) => {
           {status !== 'A' && companyName ? (
             <LinearGradient
               colors={['#50c9ff', '#007ab2']}
-              start={{y: 0.0, x: 0.0}}
-              end={{y: 0.0, x: 1.0}}
-              style={[styles.linearGradient]}>
+              start={{ y: 0.0, x: 0.0 }}
+              end={{ y: 0.0, x: 1.0 }}
+              style={[styles.linearGradient]}
+            >
               {' '}
               <Button
                 uppercase={false}
@@ -180,13 +192,15 @@ const FirmDetails = (props: any) => {
                     action: 'onboarding_FirmDetails_clicked',
                   });
                 }}
-                style={[styles.loginButton]}>
+                style={[styles.loginButton]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
-                    {color: colors.white, letterSpacing: 0},
-                  ]}>
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
                   Accept Invitation
                 </Text>
               </Button>
@@ -196,13 +210,15 @@ const FirmDetails = (props: any) => {
               <Button
                 uppercase={false}
                 disabled
-                style={[styles.loginButton, {backgroundColor: 'grey'}]}>
+                style={[styles.loginButton, { backgroundColor: 'grey' }]}
+              >
                 <Text
                   style={[
                     fonts.semiBold,
                     fontSize.p2,
-                    {color: colors.white, letterSpacing: 0},
-                  ]}>
+                    { color: colors.white, letterSpacing: 0 },
+                  ]}
+                >
                   Accept Invitation
                 </Text>
               </Button>

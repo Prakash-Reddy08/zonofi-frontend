@@ -1,11 +1,13 @@
 import React from 'react';
 import { connect, ConnectedProps } from 'react-redux';
-import { userOperations } from '../../../src/State/Ducks/User';
-import { paymentsOperations } from '../../State/Ducks/Payments';
+import {
+  userOperations,
+  paymentsOperations,
+  invitesOperations,
+  importOperations,
+  paymentInvoiceOperations,
+} from '@zonofi/seller-store';
 import PaymentsTransactionsScreen from './PaymentTransactionsList/PaymentsTransactionsScreen';
-import { invitesOperations } from '../../State/Ducks/Invites';
-import { importOperations } from '../../State/Ducks/Imports';
-import { paymentInvoiceOperations } from '../../State/Ducks/Invoices';
 
 interface Props extends PropsFromRedux {}
 
@@ -41,7 +43,8 @@ const ReduxContainerPaymentsScreen = (props: Props) => {
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
-  const paymentTransactionsRecords = paymentsOperations.getPaymentsTransactionsRecords();
+  const paymentTransactionsRecords =
+    paymentsOperations.getPaymentsTransactionsRecords();
 
   const userName = user?.name ?? '';
 

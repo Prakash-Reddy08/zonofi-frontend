@@ -1,25 +1,24 @@
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import { MaterialIcons } from '@expo/vector-icons';
-import { isWeb } from '../../Common/Utils/config';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
+import {
+  isWeb,
+  imageTitle,
+  mediaService,
+  ResizeImages,
+} from '@zonofi/seller-helpers';
+import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
-import { mediaService } from '../../Media/MediaService';
 import ActionSheetForMobile from '../Chats/ChatActions/ActionSheetForMobile';
 // import ImagePicker from 'react-native-image-crop-picker';
-import { ResizeImages } from '../../Common/Utils';
 
 export default (props) => {
-  const {
-    username,
-    setIsSaveActive,
-    setContentType,
-    userData,
-    throwError,
-  } = props;
+  const { username, setIsSaveActive, setContentType, userData, throwError } =
+    props;
   const theme = useTheme() as any;
   const { fonts } = theme;
   const [images, setImages] = useState([]);
@@ -80,7 +79,8 @@ export default (props) => {
             } else {
               setIsActionSheet(true);
             }
-          }}>
+          }}
+        >
           <Image
             style={styles.imageView}
             source={{
@@ -103,10 +103,12 @@ export default (props) => {
                 } else {
                   setIsActionSheet(true);
                 }
-              }}>
+              }}
+            >
               <View style={styles.imageView}>
                 <Text
-                  style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}>
+                  style={[fonts.regular, { color: '#1ec17f', fontSize: 51 }]}
+                >
                   {imageTitle(userData?.firstName, 1)}
                 </Text>
               </View>
@@ -123,7 +125,8 @@ export default (props) => {
                 } else {
                   setIsActionSheet(true);
                 }
-              }}>
+              }}
+            >
               <CustomAvatar
                 style={styles.imageView}
                 userName={username}

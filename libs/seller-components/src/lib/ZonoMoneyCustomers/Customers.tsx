@@ -1,25 +1,27 @@
-import React, {useEffect, useState} from 'react';
-import {View, ActivityIndicator} from 'react-native';
-import {Colors} from './colors';
+import React, { useEffect, useState } from 'react';
+import { View, ActivityIndicator } from 'react-native';
+import { Colors } from './colors';
 import LinearGradient from 'react-native-linear-gradient';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
-import {connect} from 'react-redux';
-import {userOperations} from '../../State/Ducks/User';
+import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
+import { connect } from 'react-redux';
+import {
+  userOperations,
+  paymentInvoiceOperations,
+  useAppSelector,
+  customerOperations,
+  getCustomerState,
+  onBoardingOperations,
+} from '@zonofi/seller-store';
 import Header from './Header';
 import CustomerList from './CustomerList';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
-import { AlertMessage } from '../../Common/Components/AlertMessage';
-import { DocumentDownloader, DocumentPicker } from '../../Common/Utils';
-import { paymentInvoiceOperations } from '../../State/Ducks/Invoices';
-import { envConfig } from '../../Config/envConfig';
-import { useAppSelector } from '../../Hooks/useReduxHook';
-import { customerOperations } from '../../State/Ducks/Customers';
-import { getCustomerState } from '../../State/Ducks/Customers/Operations';
-import { onBoardingOperations } from '../../State/Ducks/OnBoarding';
-import { FilterInputs } from '../../Common/Components/InvoiceFilter/InvoiceFilter';
-import { AppliedFiltersView } from '../../Common/Components/InvoiceFilter/AppliedFiltersView';
+import { AlertMessage } from '../AlertMessage';
+import { DocumentDownloader, DocumentPicker } from '@zonofi/seller-helpers';
+import { envConfig } from '@zonofi/seller-helpers';
+import { FilterInputs, AppliedFiltersView } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
 
@@ -47,7 +49,7 @@ const Customers = (props) => {
   const data = Object.values(customerState?.data);
   const customerList = data.slice(
     startRecord - 1,
-    Math.ceil(endRecord / 10) * 10,
+    Math.ceil(endRecord / 10) * 10
   );
   const searchList =
     customerState.searchedCustomer &&
@@ -60,7 +62,7 @@ const Customers = (props) => {
 
   useEffect(() => {
     customerSearch?.length >= 3 &&
-      buildSearchData({workspaceId: workspaceId, searchKey: customerSearch});
+      buildSearchData({ workspaceId: workspaceId, searchKey: customerSearch });
   }, [customerSearch]);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ const Customers = (props) => {
     } else {
       setPageNo(1);
       setEndRecord(
-        customerState?.totalCount > 9 ? 10 : customerState?.totalCount ?? 0,
+        customerState?.totalCount > 9 ? 10 : customerState?.totalCount ?? 0
       );
       setTotalCount(customerState?.totalCount ?? 0);
     }
@@ -94,7 +96,7 @@ const Customers = (props) => {
     }
   };
 
-  const buildSearchData = async payloadObj => {
+  const buildSearchData = async (payloadObj) => {
     setIsLoading(true);
     const response = await getCustomerSearchList(payloadObj);
     if (response) {
@@ -120,10 +122,10 @@ const Customers = (props) => {
   const navigateToCustomerHelpSection = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'invites'}],
+      routes: [{ name: 'invites' }],
     });
     //@ts-ignore
-    navigation.navigate('invites', {screen: 'helpCustomer'});
+    navigation.navigate('invites', { screen: 'helpCustomer' });
   };
 
   const onAddCustomerClick = () => {
@@ -138,7 +140,7 @@ const Customers = (props) => {
           files: fileUploadResult.output,
           onSuccess: () => {},
         },
-        'Customer',
+        'Customer'
       );
     } else {
       AlertMessage('Customer Upload Issue', 'Please upload csv file only');
@@ -159,7 +161,7 @@ const Customers = (props) => {
     const publicLink = envConfig.getConfigValue('S3_BUCKET_PUBLIC');
     DocumentDownloader.downloadFile(
       `${publicLink}${'assets/templates/customerUpload.csv'}`,
-      'SampleCustomerUploadFile.csv',
+      'SampleCustomerUploadFile.csv'
     );
   };
 
@@ -206,13 +208,14 @@ const Customers = (props) => {
   return (
     <LinearGradient
       colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
-      start={{y: 0.0, x: 0.0}}
-      end={{y: 1.0, x: 0.0}}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
       style={{
         width: '100%',
         overflow: 'hidden',
         height: '100%',
-      }}>
+      }}
+    >
       <View style={styles.header}>
         <ZonoMoneyHeader />
         <Header
@@ -248,7 +251,8 @@ const Customers = (props) => {
           display: isLoading ? 'none' : 'flex',
           height: '91%',
           width: '100%',
-        }}>
+        }}
+      >
         {selectedFilters && (
           <View style={styles.filterView}>
             <AppliedFiltersView
@@ -261,7 +265,8 @@ const Customers = (props) => {
           style={[
             styles.detailsContainer,
             { height: appliedFilterState(appliedFilters) ? '95%' : '100%' },
-          ]}>
+          ]}
+        >
           <CustomerList
             customersList={
               customerSearch?.length >= 3 || customerGroupId.length > 0

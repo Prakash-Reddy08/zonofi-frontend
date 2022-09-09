@@ -1,19 +1,19 @@
-import React, {useState} from 'react';
-import {Text} from 'react-native';
-import {useLinkTo} from '@react-navigation/native';
-import {useTheme} from 'react-native-paper';
-import {FloatingAction} from 'react-native-floating-action';
-import {Foundation} from '@expo/vector-icons';
-import {AnalyticsService} from '../../Analytics';
-import {envConfig} from '../../Config/envConfig';
-import {isWeb} from '../../Common/Utils/config';
+import React, { useState } from 'react';
+import { Text } from 'react-native';
+import { useLinkTo } from '@react-navigation/native';
+import { useTheme } from 'react-native-paper';
+//todo
+import { FloatingAction } from 'react-native-floating-action';
+//todo
+import { Foundation } from '@expo/vector-icons';
+import { AnalyticsService, envConfig, isWeb } from '@zonofi/seller-helpers';
 
 const APP_ENV = envConfig.getConfigValue('ENV');
 const LedgerFloatingNav = (props) => {
   const [floatingIcon, setFloatingIcon] = useState(false);
   const theme: any = useTheme();
   const linkTo = useLinkTo();
-  const {colors, fonts} = theme;
+  const { colors, fonts } = theme;
 
   const actions = [
     {
@@ -23,7 +23,7 @@ const LedgerFloatingNav = (props) => {
       position: 1,
       color: '#9295a5',
       buttonSize: 40,
-      textStyle: [{color: colors.white}, fonts.semiBold],
+      textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: '#252630',
     },
     {
@@ -31,7 +31,7 @@ const LedgerFloatingNav = (props) => {
       name: 'chequeBookReport',
       position: 2,
       text: 'Cheque Book Report',
-      textStyle: [{color: colors.white}, fonts.semiBold],
+      textStyle: [{ color: colors.white }, fonts.semiBold],
       textBackground: '#252630',
       color: '#9295a5',
       buttonSize: 40,

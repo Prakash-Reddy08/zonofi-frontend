@@ -1,11 +1,12 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import { Feather } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../../Common/Utils/image';
-import { AnalyticsService } from '../../../Analytics';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 
 const ListItem = (props) => {
   const theme = useTheme() as any;
@@ -20,7 +21,8 @@ const ListItem = (props) => {
           category: 'Ledgers',
           action: 'ledger_party_clicked',
         });
-      }}>
+      }}
+    >
       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <CustomAvatar
           style={styles.imageStyle}
@@ -33,13 +35,15 @@ const ListItem = (props) => {
             flexDirection: 'column',
             justifyContent: 'center',
             alignItems: 'center',
-          }}>
+          }}
+        >
           <Text
             style={[
               fonts.semiBold,
               fontSize.p1,
               { color: colors.white, flexWrap: 'wrap', width: 200 },
-            ]}>
+            ]}
+          >
             {item?.customerName}
           </Text>
           {tabIndex === 1 && (
@@ -52,7 +56,8 @@ const ListItem = (props) => {
                   width: 200,
                   fontSize: 12,
                 },
-              ]}>
+              ]}
+            >
               {item?.customerCode ?? ''}
             </Text>
           )}

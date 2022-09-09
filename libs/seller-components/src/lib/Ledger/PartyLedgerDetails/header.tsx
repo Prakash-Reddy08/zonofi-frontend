@@ -8,12 +8,13 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import { Ionicons, Feather, Entypo } from '@expo/vector-icons';
 import moment from 'moment';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../../Common/Utils/image';
-import { AnalyticsService } from '../../../Analytics';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 import Calendar from './Calender.web';
 import RenderFilterOption from './RenderFilterOption';
 
@@ -53,7 +54,7 @@ export default (props) => {
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
   let date = `${moment(startDate).format('MMM DD')} -${moment(endDate).format(
-    'MMM DD',
+    'MMM DD'
   )}`;
   let isOpeningBalancePostive = Math.sign(balanceData?.openingBalance) !== -1;
   let isClosingBalance = Math.sign(balanceData?.closingBalance) !== -1;
@@ -83,13 +84,15 @@ export default (props) => {
           borderLeftWidth: 1,
           borderLeftColor: '#34353e',
           justifyContent: 'space-between',
-        }}>
+        }}
+      >
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <Pressable onPress={goBack}>
             <Ionicons
               name="chevron-back"
@@ -104,7 +107,7 @@ export default (props) => {
             source={linkedWorkSpaceData?.profilePic}
             title={imageTitle(
               linkedWorkSpaceData?.spaceName ?? customerName,
-              1,
+              1
             )}
           />
           <Text
@@ -113,7 +116,8 @@ export default (props) => {
               theme.fontSize.h4,
               styles.marginLeftStyles,
               { color: theme.colors.white },
-            ]}>
+            ]}
+          >
             {linkedWorkSpaceData?.spaceName ?? customerName}
           </Text>
           <View style={{ paddingLeft: 20 }}>
@@ -122,7 +126,8 @@ export default (props) => {
                 fonts.regular,
                 fontSize.p0,
                 { color: '#a1a3b4', lineHeight: 16 },
-              ]}>
+              ]}
+            >
               {date}
             </Text>
             <Text
@@ -130,7 +135,8 @@ export default (props) => {
                 fonts.regular,
                 fontSize.p2,
                 { color: colors.white, lineHeight: 26 },
-              ]}>
+              ]}
+            >
               Transaction Details
             </Text>
           </View>
@@ -141,7 +147,8 @@ export default (props) => {
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             {!isFilterOpen && (
               <View
                 style={{
@@ -152,7 +159,8 @@ export default (props) => {
                   justifyContent: 'center',
                   alignItems: 'center',
                   marginRight: 10,
-                }}>
+                }}
+              >
                 <TouchableOpacity
                   onPress={() => {
                     setIsSearchOpen(true);
@@ -160,7 +168,8 @@ export default (props) => {
                       category: 'Ledger',
                       action: 'ledger_search_opened',
                     });
-                  }}>
+                  }}
+                >
                   <Feather name="search" size={18} color="#9295a5" />
                 </TouchableOpacity>
               </View>
@@ -177,7 +186,8 @@ export default (props) => {
                 onPress={() => {
                   setSelectedFilter(new Map());
                   setIsFilterOpen(false);
-                }}>
+                }}
+              >
                 <Ionicons name="ios-close" size={28} color="#9295a5" />
               </TouchableOpacity>
             )}
@@ -198,7 +208,8 @@ export default (props) => {
                     justifyContent: 'center',
                     alignItems: 'center',
                     marginRight: 10,
-                  }}>
+                  }}
+                >
                   <Pressable
                     onPress={() => {
                       handleCSV();
@@ -206,7 +217,8 @@ export default (props) => {
                         category: 'Ledgers',
                         action: 'ledger_download_clicked',
                       });
-                    }}>
+                    }}
+                  >
                     <Feather
                       name="download"
                       size={18}
@@ -226,7 +238,8 @@ export default (props) => {
               justifyContent: 'center',
               alignItems: 'center',
               marginRight: 20,
-            }}>
+            }}
+          >
             <View style={styles.inputView}>
               <TextInput
                 value={text}
@@ -254,7 +267,8 @@ export default (props) => {
                 flexDirection: 'row',
                 justifyContent: 'center',
                 alignSelf: 'center',
-              }}>
+              }}
+            >
               <TouchableOpacity
                 onPress={() => {
                   setSearchText(text);
@@ -262,7 +276,8 @@ export default (props) => {
                     category: 'Ledger',
                     action: 'ledger_search_go_clicked',
                   });
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fontSize.semiBold,
@@ -272,7 +287,8 @@ export default (props) => {
                       letterSpacing: 1.2,
                       paddingRight: 10,
                     },
-                  ]}>
+                  ]}
+                >
                   GO
                 </Text>
               </TouchableOpacity>
@@ -283,7 +299,8 @@ export default (props) => {
                 }}
                 onPress={() => {
                   onSearchCancel();
-                }}>
+                }}
+              >
                 <Text
                   style={[
                     fontSize.semiBold,
@@ -293,7 +310,8 @@ export default (props) => {
                       letterSpacing: 1.2,
                       paddingRight: 10,
                     },
-                  ]}>
+                  ]}
+                >
                   CANCEL
                 </Text>{' '}
               </TouchableOpacity>
@@ -308,7 +326,8 @@ export default (props) => {
           alignItems: 'center',
           borderLeftWidth: 1,
           borderLeftColor: '#34353e',
-        }}>
+        }}
+      >
         {!isShowTransaction && (
           <View style={styles.topContainer}>
             <View style={styles.childView}>
@@ -323,7 +342,8 @@ export default (props) => {
                     color: isOpeningBalancePostive ? '#1ec17f' : '#e85b49',
                     lineHeight: 24,
                   },
-                ]}>
+                ]}
+              >
                 ₹
                 {(balanceData?.openingBalance ?? 0)
                   .toFixed(2)
@@ -340,7 +360,8 @@ export default (props) => {
                   fontSize.p3,
                   fonts.regular,
                   { color: '#1ec17f', lineHeight: 24 },
-                ]}>
+                ]}
+              >
                 ₹
                 {(balanceData?.creditAmount ?? 0)
                   .toFixed(2)
@@ -358,7 +379,8 @@ export default (props) => {
                   fontSize.p3,
                   fonts.regular,
                   { color: '#e85b49', lineHeight: 24 },
-                ]}>
+                ]}
+              >
                 ₹
                 {(balanceData?.debitAmount ?? 0)
                   .toFixed(2)
@@ -379,7 +401,8 @@ export default (props) => {
                     color: isClosingBalance ? '#1ec17f' : '#e85b49',
                     lineHeight: 24,
                   },
-                ]}>
+                ]}
+              >
                 ₹
                 {Math.abs(balanceData?.closingBalance ?? 0)
                   .toFixed(2)
@@ -393,13 +416,15 @@ export default (props) => {
             flex: 0.5,
             alignItems: 'flex-end',
             justifyContent: 'flex-end',
-          }}>
+          }}
+        >
           <View
             style={{
               flexDirection: 'row',
               justifyContent: 'center',
               alignItems: 'center',
-            }}>
+            }}
+          >
             <Calendar
               startDate={startDate}
               endDate={endDate}
@@ -412,13 +437,15 @@ export default (props) => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 // marginTop: 5,
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
                   fontSize.p1,
                   { color: colors.white, paddingRight: 4 },
-                ]}>
+                ]}
+              >
                 {startRecord}-{endRecord} of {totalRecords}
                 {/* {`${startRecord}-${endRecord} of ${totalInvoices}`} */}
               </Text>
@@ -427,7 +454,8 @@ export default (props) => {
                   if (pageNo > 1) {
                     onPreviousPage();
                   }
-                }}>
+                }}
+              >
                 <Entypo
                   name="chevron-left"
                   size={24}
@@ -439,7 +467,8 @@ export default (props) => {
                   if (pageNo < isNextPageDisable) {
                     onNextPage();
                   }
-                }}>
+                }}
+              >
                 <Entypo
                   name="chevron-right"
                   size={24}

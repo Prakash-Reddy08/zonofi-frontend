@@ -1,17 +1,17 @@
 import React from 'react';
-import {View, StatusBar, Pressable, ActivityIndicator} from 'react-native';
-import {Appbar, useTheme} from 'react-native-paper';
+import { View, StatusBar, Pressable, ActivityIndicator } from 'react-native';
+import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import {
   MaterialIcons,
   Ionicons,
   Feather,
   MaterialCommunityIcons,
 } from '@expo/vector-icons';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 import SearchView from './SearchView';
-import {AnalyticsService} from '../../../Analytics';
 
 export default (props) => {
   const {
@@ -32,7 +32,7 @@ export default (props) => {
   return (
     <View>
       <StatusBar backgroundColor="#020203" />
-      <Appbar.Header style={{backgroundColor: '#020203'}}>
+      <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <Pressable onPress={goBack}>
           <Ionicons
             name="chevron-back"
@@ -53,16 +53,16 @@ export default (props) => {
             theme.fonts.regular,
             theme.fontSize.h1,
             styles.marginLeftStyles,
-            {color: theme.colors.white},
+            { color: theme.colors.white },
           ]}
         />
         {!showExpandView ? (
-          <View style={{flexDirection: 'row'}}>
+          <View style={{ flexDirection: 'row' }}>
             {isSearchView && (
               <Pressable
                 style={[
                   styles.searchIconView,
-                  {backgroundColor: 'transparent'},
+                  { backgroundColor: 'transparent' },
                 ]}
                 onPress={() => {
                   searchOpen();
@@ -70,7 +70,8 @@ export default (props) => {
                     category: 'Ledger',
                     action: 'ledger_search_opened',
                   });
-                }}>
+                }}
+              >
                 <MaterialIcons
                   name="search"
                   color={theme.colors.textColor1}
@@ -93,7 +94,8 @@ export default (props) => {
                     category: 'Ledgers',
                     action: 'ledger_download_clicked',
                   });
-                }}>
+                }}
+              >
                 <Feather
                   name="download"
                   size={30}
@@ -106,7 +108,7 @@ export default (props) => {
               <ActivityIndicator
                 size="large"
                 color="#fff"
-                style={{marginLeft: 12}}
+                style={{ marginLeft: 12 }}
               />
             ) : (
               <Pressable
@@ -116,7 +118,8 @@ export default (props) => {
                     category: 'Ledgers',
                     action: 'ledger_share_clicked',
                   });
-                }}>
+                }}
+              >
                 <Ionicons
                   name="md-share-social-outline"
                   size={30}

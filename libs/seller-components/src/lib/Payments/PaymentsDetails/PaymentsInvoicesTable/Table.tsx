@@ -1,27 +1,30 @@
 import React, { useEffect, useMemo, useState } from 'react';
+//todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { PaymentsInvoicesEntity } from '../../../../State/Ducks/Payments/interfaces';
-import _ from 'lodash';
-import { Container, Table } from 'react-bootstrap';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import {
+  PaymentsInvoicesEntity,
   InvoicesEntity,
   PaymentInvoices,
   PaymentInvoicesPayloadProps,
-} from 'State/Ducks/Invoices/interfaces';
+} from '@zonofi/seller-store';
+import _ from 'lodash';
+//todo
+import { Container, Table } from 'react-bootstrap';
+import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
+import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 interface PaymentsInvoicesTableProps {
   id: string;
   workspaceId: string;
   getPaymentInvoiceRecords: (
-    payload: PaymentInvoicesPayloadProps,
+    payload: PaymentInvoicesPayloadProps
   ) => Promise<AxiosResponse<PaymentInvoices>>;
   selectedIds: string[];
   setSelectedIds: (value: React.SetStateAction<string[]>) => void;
@@ -52,13 +55,15 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
           style={[
             styles.maiHeaderLeftContentViewWidth,
             styles.mainHeaderLeftContent,
-          ]}>
+          ]}
+        >
           <Text style={styles.mainHeaderLeftContentLabel}>Paid Invoices</Text>
         </View>
         <View style={styles.mainHeaderRightContent}></View>
       </View>
       <Container
-        style={{ display: 'block', height: isChequeMode ? '66%' : '82%' }}>
+        style={{ display: 'block', height: isChequeMode ? '66%' : '82%' }}
+      >
         <Table
           {...getTableProps()}
           style={{
@@ -67,7 +72,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             flexDirection: 'column',
             width: '100%',
             height: '100%',
-          }}>
+          }}
+        >
           <th
             style={{
               borderTopColor: Colors.zonoMidnightGrety,
@@ -83,7 +89,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
               alignItems: 'center',
               width: '98%',
               marginLeft: '1%',
-            }}>
+            }}
+          >
             {headerGroups.map((headerGroup) => (
               <tr
                 {...headerGroup.getHeaderGroupProps()}
@@ -92,7 +99,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                   alignItems: 'center',
                   width: '100%',
                   display: 'flex',
-                }}>
+                }}
+              >
                 {headerGroup.headers.map((column) => (
                   <th
                     {...column.getHeaderProps()}
@@ -102,12 +110,14 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                       display: 'flex',
                       justifyContent: (column as any)?.alignment ?? 'center',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     <Container
                       style={{ flexDirection: 'row' }}
                       onClick={() => {
                         console.log(column.id);
-                      }}>
+                      }}
+                    >
                       {column.render('Header')}
                     </Container>
                   </th>
@@ -121,7 +131,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
               overflowX: 'hidden',
               display: 'block',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             {rows.map((row, i) => {
               prepareRow(row);
 
@@ -138,7 +149,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                     display: 'flex',
                     backgroundColor: i % 2 === 1 ? '#21222b' : '',
                     marginLeft: '1%',
-                  }}>
+                  }}
+                >
                   {row.cells.map((cell) => {
                     return (
                       <td
@@ -153,7 +165,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                           justifyContent:
                             (cell.column as any)?.alignment ?? 'center',
                           flex: 1,
-                        }}>
+                        }}
+                      >
                         {cell.render('Cell')}
                       </td>
                     );

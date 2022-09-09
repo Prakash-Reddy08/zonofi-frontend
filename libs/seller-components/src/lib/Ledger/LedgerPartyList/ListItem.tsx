@@ -1,16 +1,17 @@
 import React from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Feather} from '@expo/vector-icons';
-import {useTheme} from 'react-native-paper';
-import CustomAvatar from '../../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../../Common/Utils/image';
-import { AnalyticsService } from '../../../Analytics';
+//todo
+import { Feather } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 
 const ListItem = (props) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
-  const {item, onPressChannel, id} = props;
+  const { colors, fonts, fontSize } = theme;
+  const { item, onPressChannel, id } = props;
 
   return (
     <TouchableOpacity
@@ -21,8 +22,9 @@ const ListItem = (props) => {
           category: 'Ledgers',
           action: 'ledger_party_clicked',
         });
-      }}>
-      <View style={{flexDirection: 'row', alignItems: 'center'}}>
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         <CustomAvatar
           style={styles.imageStyle}
           userName={item?.customerName}
@@ -33,8 +35,9 @@ const ListItem = (props) => {
           style={[
             fonts.semiBold,
             fontSize.p3,
-            {color: colors.white, width: '72%'},
-          ]}>
+            { color: colors.white, width: '72%' },
+          ]}
+        >
           {item?.customerName}
         </Text>
       </View>

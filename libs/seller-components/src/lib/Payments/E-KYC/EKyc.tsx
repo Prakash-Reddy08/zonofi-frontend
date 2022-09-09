@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';
 import EKycSteps from './EKycSteps';
@@ -9,9 +10,11 @@ import AadharCardDetails from './AadharCardDetails';
 import ConfirmEKycDetail from './ConfirmEKycDetail';
 import EKycSummary from './EKycSummary';
 import { connect } from 'react-redux';
-import { ekycOperations } from '../../../State/Ducks/Ekyc';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
+import {
+  ekycOperations,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
 import { KYCStatusEnum } from '../types/enums';
 
 const Ekyc = (props) => {
@@ -20,13 +23,15 @@ const Ekyc = (props) => {
   const [detailsCompleted, setDetailsCompleted] = useState(false);
 
   useEffect(() => {
-    if([
-      KYCStatusEnum.SUBMIT, 
-      KYCStatusEnum.REJECTED, 
-      KYCStatusEnum.APPROVED].includes(ekycData?.kycStatus)){
-        setDetailsCompleted(true);
-      }
-    else{
+    if (
+      [
+        KYCStatusEnum.SUBMIT,
+        KYCStatusEnum.REJECTED,
+        KYCStatusEnum.APPROVED,
+      ].includes(ekycData?.kycStatus)
+    ) {
+      setDetailsCompleted(true);
+    } else {
       setDetailsCompleted(false);
       setCurrentStep(ekycData?.kycSteps?.length || 0);
     }
@@ -64,9 +69,12 @@ const Ekyc = (props) => {
         <ScrollView
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="always"
-          contentContainerStyle={styles.kycStepsView}>
-          {(currentStep >=0 || !ekycData?.kycStatus) && <EKycSteps currentStep={currentStep} />}
-          {(currentStep >=0 || !ekycData?.kycStatus) && stepScreen()}
+          contentContainerStyle={styles.kycStepsView}
+        >
+          {(currentStep >= 0 || !ekycData?.kycStatus) && (
+            <EKycSteps currentStep={currentStep} />
+          )}
+          {(currentStep >= 0 || !ekycData?.kycStatus) && stepScreen()}
         </ScrollView>
       ) : (
         <EKycSummary
@@ -92,6 +100,7 @@ const styles = EStyleSheet.create({
 const mapStateToProps = () => {
   const ekycData = ekycOperations.getEkycData();
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     ekycData,

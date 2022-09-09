@@ -1,13 +1,14 @@
-import React, {useState, Dispatch, SetStateAction} from 'react';
-import {Text, View, Modal, TouchableOpacity, Platform} from 'react-native';
+import React, { useState, Dispatch, SetStateAction } from 'react';
+import { Text, View, Modal, TouchableOpacity, Platform } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {MaterialIcons, Ionicons as Icon} from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+//todo
+import { MaterialIcons, Ionicons as Icon } from '@expo/vector-icons';
 
-import {IRecievedInvites} from '../../State/Ducks/Invites/Types';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import {imageTitle} from '../../Common/Utils/image';
-import {isWeb} from '../../Common/Utils/config';
+import { IRecievedInvites } from '@zonofi/seller-store';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();
 
@@ -26,7 +27,7 @@ const AcceptModal = (props: IProps) => {
     setAcceptPendingTeamInvite,
   } = props;
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const [visible, setVisible] = useState(true);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const [selectInviteId, setSelectInviteId] = useState('');
@@ -49,17 +50,20 @@ const AcceptModal = (props: IProps) => {
           animationType="none"
           transparent
           visible={isModalVisible}
-          onRequestClose={oncloseModal}>
+          onRequestClose={oncloseModal}
+        >
           <View style={styles.confirmDealModal}>
             <View
-              style={[styles.container, {backgroundColor: colors.bgColor1}]}>
+              style={[styles.container, { backgroundColor: colors.bgColor1 }]}
+            >
               <View
                 style={{
                   paddingTop: 20,
                   justifyContent: 'center',
                   alignItems: 'center',
-                }}>
-                <Text style={[fontSize.h4, fonts.bold, {color: colors.blue}]}>
+                }}
+              >
+                <Text style={[fontSize.h4, fonts.bold, { color: colors.blue }]}>
                   Accept Team Invite
                 </Text>
                 <Text
@@ -67,8 +71,9 @@ const AcceptModal = (props: IProps) => {
                     fontSize.p2,
                     fonts.regular,
                     styles.subTitle,
-                    {color: colors.white},
-                  ]}>
+                    { color: colors.white },
+                  ]}
+                >
                   The connection adds you to the team to collaborate &
                   communicate with other members of the team
                 </Text>
@@ -82,18 +87,21 @@ const AcceptModal = (props: IProps) => {
                     },
                   ]}
                   disabled={acceptPendingTeamInvite}
-                  onPress={onAccept}>
+                  onPress={onAccept}
+                >
                   <Text
-                    style={[fontSize.p2, fonts.bold, {color: colors.white}]}>
+                    style={[fontSize.p2, fonts.bold, { color: colors.white }]}
+                  >
                     Yes, Connect me to the team
                   </Text>
                 </TouchableOpacity>
               </View>
               <TouchableOpacity
                 style={styles.negotiateCloseButton}
-                onPress={oncloseModal}>
+                onPress={oncloseModal}
+              >
                 <Icon
-                  style={{color: colors.textColor2, fontSize: 30}}
+                  style={{ color: colors.textColor2, fontSize: 30 }}
                   name="md-close-circle"
                 />
               </TouchableOpacity>
@@ -107,15 +115,16 @@ const AcceptModal = (props: IProps) => {
   const renderNotification = (item) => {
     let name = item?.senderWorkspace?.spaceName ?? 'johnson & johnson';
     let profilePic = item?.senderWorkspace?.profilePic ?? '';
-    const additionalProps = isWebPlatform ? {} : {numberOfLines: 1};
+    const additionalProps = isWebPlatform ? {} : { numberOfLines: 1 };
     return (
       <TouchableOpacity
         onPress={() => {
           setSelectInviteId(item.id);
           setIsModalVisible(true);
         }}
-        style={isWebPlatform ? styles.wrapperWeb : styles.wrapper}>
-        <View style={{flexDirection: 'row'}}>
+        style={isWebPlatform ? styles.wrapperWeb : styles.wrapper}
+      >
+        <View style={{ flexDirection: 'row' }}>
           <View style={isWebPlatform ? styles.imageView : {}}>
             <CustomAvatar
               style={[styles.imageStyle]}

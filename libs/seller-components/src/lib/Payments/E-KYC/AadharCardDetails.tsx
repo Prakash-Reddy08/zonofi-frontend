@@ -18,15 +18,14 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import closeIcon from '../../../Assets/closeIcon.svg';
-import RefreshIcon from '../../../Common/Components/Icons/RefreshIcon';
+import { RefreshIcon } from '../../Icons';
 import { Strings } from '../constants';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
-import { isWeb } from '../../../Common/Utils/config';
+import { AlertMessage } from '../../AlertMessage';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
-import { userOperations } from '../../../State/Ducks/User';
-import { ekycOperations } from '../../../State/Ducks/Ekyc';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
+import { userOperations, ekycOperations } from '@zonofi/seller-store';
+import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
 
 const isWebPlatform = isWeb();
@@ -72,7 +71,7 @@ const AadharCardDetails = ({
   const getAadharData = () => {
     const data = ekycData?.kycSteps;
     const aadharObj = data?.filter(
-      (item) => item?.kycStepType === KYCStatusEnum.AADHAR,
+      (item) => item?.kycStepType === KYCStatusEnum.AADHAR
     );
     return aadharObj?.[0];
   };
@@ -92,7 +91,8 @@ const AadharCardDetails = ({
         style={styles.resendView}
         onPress={() => {
           setValue('');
-        }}>
+        }}
+      >
         <Text style={styles.resendTextStyle}>{Strings.RESEND_CODE}</Text>
         <RefreshIcon />
       </TouchableOpacity>
@@ -136,7 +136,7 @@ const AadharCardDetails = ({
     } else {
       AlertMessage(
         Strings.AADHARCARD_NUMBER_TOAST_TITLE,
-        Strings.AADHARCARD_NUMBER_TOAST_TEXT,
+        Strings.AADHARCARD_NUMBER_TOAST_TEXT
       );
     }
   };
@@ -149,14 +149,16 @@ const AadharCardDetails = ({
             {isWebPlatform && (
               <TouchableOpacity
                 style={styles.clearIcon}
-                onPress={() => setShowModal(false)}>
+                onPress={() => setShowModal(false)}
+              >
                 <img src={closeIcon} />
               </TouchableOpacity>
             )}
             <View
               style={
                 isWebPlatform ? styles.modalContent : styles.modalContentMobile
-              }>
+              }
+            >
               <Text style={styles.otpTitle}>{Strings.AADHAR_OTP_HEADER}</Text>
               <View style={styles.otpContainer}>
                 <Text style={styles.otpContainerText}>
@@ -187,7 +189,8 @@ const AadharCardDetails = ({
                       <Text
                         key={index}
                         style={[styles.cell, isFocused && styles.focusCell]}
-                        onLayout={getCellOnLayoutHandler(index)}>
+                        onLayout={getCellOnLayoutHandler(index)}
+                      >
                         {symbol || (isFocused ? <Cursor /> : null)}
                       </Text>
                     )}
@@ -201,12 +204,14 @@ const AadharCardDetails = ({
                 end={{ y: 0.0, x: 1.0 }}
                 style={
                   isWebPlatform ? styles.otpButtonWeb : styles.otpButtonMobile
-                }>
+                }
+              >
                 <TouchableOpacity
                   onPress={() => {
                     setCurrentStep(2);
                   }}
-                  style={styles.startButtonContainer}>
+                  style={styles.startButtonContainer}
+                >
                   <Text style={styles.buttonText}>
                     {Strings.CONFIRM_AADHAR_OTP}
                   </Text>
@@ -249,13 +254,15 @@ const AadharCardDetails = ({
         end={{ y: 0.0, x: 1.0 }}
         style={
           isWebPlatform ? styles.linearGradient : styles.linearGradientMobile
-        }>
+        }
+      >
         <TouchableOpacity
           disabled={isLoading}
           onPress={() => {
             handleSubmit();
           }}
-          style={styles.startButtonContainer}>
+          style={styles.startButtonContainer}
+        >
           {isLoading && (
             <ActivityIndicator
               color={colors.white}
@@ -266,7 +273,8 @@ const AadharCardDetails = ({
             />
           )}
           <Text
-            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}>
+            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}
+          >
             {Strings.CONTINUE_BUTTON}
           </Text>
         </TouchableOpacity>

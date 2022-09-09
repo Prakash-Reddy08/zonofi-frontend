@@ -4,11 +4,14 @@ import moreVertIcon from '../../../Assets/moreVertIcon.svg';
 import InvoiceDoc from '../../../Assets/invoice_doc.svg';
 import { STRINGS } from '../strings';
 import searchIcon from '../../../Assets/searchIcon.svg';
-import DateRangePicker from '../../../Features/Invoices/DateRangePicker/DateRangePicker';
+import { DateRangePicker } from '../../Invoices';
 import RenderFilterOption from './RenderFilterOption';
 import { useTheme } from 'react-native-paper';
+//todo
 import { Entypo } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import Popup from 'reactjs-popup';
 import DateFilterPickerModal from './DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../types/enums';
@@ -17,8 +20,9 @@ import { Button, Text } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { PaymentsMoreOptionArray1 } from '../helpers';
+//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import FileDownload from '../../../Common/Components/Icons/FileDownload';
+import { FileDownload } from '../../Icons';
 
 interface PaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;

@@ -1,8 +1,11 @@
 import React from 'react';
 import { Text, View, Pressable, Image } from 'react-native';
+//Todo
 import { Entypo, FontAwesome, Foundation, Ionicons } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
+//todo
 import { MaterialIcons } from '@expo/vector-icons';
 import LinearGradient from 'react-native-linear-gradient';
 import Logo from '../../Assets/ZonoSettingsLogo.png';
@@ -13,8 +16,8 @@ import {
   CUSTOMSETTINGS,
 } from './constants';
 import RenderImage from './renderProfileImage';
-import { AnalyticsService } from '../../Analytics';
-import Email from '../../Common/Components/Icons/email';
+import { AnalyticsService } from '@zonofi/seller-helpers';
+import { Email } from '../Icons';
 
 export default (props) => {
   const theme = useTheme() as any;
@@ -57,7 +60,8 @@ export default (props) => {
           onPress={() => {
             setActiveTab(USERPROFILE);
             AnalyticsService.logEvent({ action: 'edit_profile' });
-          }}>
+          }}
+        >
           <Text style={[styles.editProfileText, fonts.regular]}>
             EDIT PROFILE
           </Text>
@@ -73,10 +77,12 @@ export default (props) => {
         colors={['#21222b', '#000000']}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
-        style={styles.linearGradient}>
+        style={styles.linearGradient}
+      >
         <Pressable
           style={[styles.button]}
-          onPress={() => setActiveTab(FIRMDETAILS)}>
+          onPress={() => setActiveTab(FIRMDETAILS)}
+        >
           <Entypo
             name="shop"
             size={28}
@@ -98,7 +104,8 @@ export default (props) => {
         </Pressable>
         <Pressable
           style={[styles.button]}
-          onPress={() => setActiveTab(GSTPROFILE)}>
+          onPress={() => setActiveTab(GSTPROFILE)}
+        >
           <Foundation
             name="page"
             size={28}
@@ -122,7 +129,8 @@ export default (props) => {
         </Pressable>
         <Pressable
           style={[styles.button]}
-          onPress={() => setActiveTab(CUSTOMSETTINGS)}>
+          onPress={() => setActiveTab(CUSTOMSETTINGS)}
+        >
           <Ionicons
             name="settings-sharp"
             size={30}

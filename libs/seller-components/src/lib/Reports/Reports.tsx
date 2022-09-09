@@ -1,3 +1,4 @@
+//todo
 import { Entypo } from '@expo/vector-icons';
 import { useLinkTo } from '@react-navigation/native';
 import moment from 'moment';
@@ -23,7 +24,8 @@ const Reports = (props) => {
       colors={['#21222B', '#000000']}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
-      style={styles.gradientContainer}>
+      style={styles.gradientContainer}
+    >
       <View style={styles.headerContainer}>
         <Header />
       </View>
@@ -35,16 +37,16 @@ const Reports = (props) => {
             {renderButton('Payment Collection Summary', () =>
               linkTo(
                 `/admin/payments/daybook/collection?endDate=${moment().format(
-                  'DD-MM-YYYY',
-                )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`,
-              ),
+                  'DD-MM-YYYY'
+                )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
+              )
             )}
             {renderButton('Cheque Deposited', () =>
               linkTo(
                 `/admin/payments/daybook/deposited?endDate=${moment().format(
-                  'DD-MM-YYYY',
-                )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`,
-              ),
+                  'DD-MM-YYYY'
+                )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
+              )
             )}
           </View>
         </View>
@@ -56,9 +58,9 @@ const Reports = (props) => {
             {renderButton('Outstanding Summary', () =>
               linkTo(
                 `/admin/payments/daybook/due?endDate=${moment().format(
-                  'DD-MM-YYYY',
-                )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`,
-              ),
+                  'DD-MM-YYYY'
+                )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
+              )
             )}
           </View>
         </View>

@@ -1,13 +1,17 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import moment from 'moment-timezone';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { customerOperations } from '../../../State/Ducks/Customers';
+import {
+  customerOperations,
+  getCustomerState,
+  useAppSelector,
+} from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
-import { getCustomerState } from '../../../State/Ducks/Customers/customersSlice';
 const Details = (props) => {
   const linkTo = useLinkTo();
   const customerState = useAppSelector(getCustomerState);
@@ -68,23 +72,23 @@ const Details = (props) => {
         </View>
         {details(
           'Total Outstanding',
-          `₹ ${customer?.partyAccountBook?.outStandingBalance ?? 0}`,
+          `₹ ${customer?.partyAccountBook?.outStandingBalance ?? 0}`
         )}
         {details(
           'Last Due Invoice',
           `₹ ${
             customer?.partyAccountBook?.dueInvoice?.invoiceAmount ?? 0
           } on ${moment(
-            customer?.partyAccountBook?.dueInvoice?.createdDate,
-          ).format('Do MMM')}`,
+            customer?.partyAccountBook?.dueInvoice?.createdDate
+          ).format('Do MMM')}`
         )}
         {details(
           'Last Payment Amount & Date',
           `₹ ${
             customer?.partyAccountBook?.lastPayment?.amountPaid ?? 0
           } on ${moment(
-            customer?.partyAccountBook?.lastPayment?.createdDate,
-          ).format('Do MMM')}`,
+            customer?.partyAccountBook?.lastPayment?.createdDate
+          ).format('Do MMM')}`
         )}
       </View>
     </View>

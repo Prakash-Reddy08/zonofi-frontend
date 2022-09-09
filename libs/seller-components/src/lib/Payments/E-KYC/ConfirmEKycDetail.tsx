@@ -6,15 +6,15 @@ import {
   TextInput,
   ActivityIndicator,
 } from 'react-native';
+//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
-import { isWeb } from '../../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { KYCStatusEnum } from '../types/enums';
 import { connect } from 'react-redux';
-import { userOperations } from '../../../State/Ducks/User';
-import { ekycOperations } from '../../../State/Ducks/Ekyc';
+import { userOperations, ekycOperations } from '@zonofi/seller-store';
 
 const isWebPlatform = isWeb();
 
@@ -99,13 +99,15 @@ const ConfirmEKycDetail = ({
         end={{ y: 0.0, x: 1.0 }}
         style={
           isWebPlatform ? styles.linearGradient : styles.linearGradientMobile
-        }>
+        }
+      >
         <TouchableOpacity
           disabled={isLoading}
           onPress={() => {
             submitDetails();
           }}
-          style={styles.startButtonContainer}>
+          style={styles.startButtonContainer}
+        >
           {isLoading && (
             <ActivityIndicator
               color={colors.white}
@@ -116,7 +118,8 @@ const ConfirmEKycDetail = ({
             />
           )}
           <Text
-            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}>
+            style={isLoading ? styles.buttonTextDisabled : styles.buttonText}
+          >
             {Strings.SUBMIT}
           </Text>
         </TouchableOpacity>

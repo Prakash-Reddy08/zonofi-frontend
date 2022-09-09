@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import SearchIcon from 'Common/Components/Icons/SearchIcon';
+import { SearchIcon } from '../../Icons';
 
 interface HeaderProps {}
 export const Header: React.FC<HeaderProps> = () => {

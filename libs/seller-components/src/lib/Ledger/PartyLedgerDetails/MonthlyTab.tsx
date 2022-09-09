@@ -1,8 +1,10 @@
 import React from 'react';
-import {Text, View, ScrollView, TouchableOpacity} from 'react-native';
+import { Text, View, ScrollView, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {useTheme} from 'react-native-paper';
-import {MaterialIcons} from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+//todo
+import { MaterialIcons } from '@expo/vector-icons';
 import LinearGradient from 'react-native-linear-gradient';
 import LedgerDetailsListView from './LedgerDetailsListView';
 import LedgerDetailsChartView from './LedgerDetailsChartView';
@@ -18,9 +20,9 @@ const MonthlyTab = (props) => {
     tabIndex,
   } = props;
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   let date = `${moment(startDate).format('MMM DD')} -${moment(endDate).format(
-    'MMM DD',
+    'MMM DD'
   )}`;
 
   let isOpeningBalancePostive = Math.sign(balanceData?.openingBalance) !== -1;
@@ -31,10 +33,10 @@ const MonthlyTab = (props) => {
       {!isSearchOpen && (
         <View style={styles.topBox}>
           <View style={styles.topBoxInnerView}>
-            <Text style={[fontSize.p0, fonts.regular, {color: '#a1a3b4'}]}>
+            <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
               Opening Balance
             </Text>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{ flexDirection: 'row' }}>
               <Text
                 style={[
                   fonts.regular,
@@ -43,7 +45,8 @@ const MonthlyTab = (props) => {
                     fontSize: 8,
                     marginTop: 4,
                   },
-                ]}>
+                ]}
+              >
                 ₹
               </Text>
               <Text
@@ -53,7 +56,8 @@ const MonthlyTab = (props) => {
                   {
                     color: isOpeningBalancePostive ? '#1ec17f' : '#e85b49',
                   },
-                ]}>
+                ]}
+              >
                 {(balanceData?.openingBalance ?? 0)
                   ?.toFixed(2)
                   .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
@@ -66,17 +70,20 @@ const MonthlyTab = (props) => {
                     fontSize: 8,
                     marginTop: 4,
                   },
-                ]}>
+                ]}
+              >
                 Cr
               </Text>
             </View>
           </View>
-          <View style={{height: 30, backgroundColor: '#2d2f38', width: 1.5}} />
+          <View
+            style={{ height: 30, backgroundColor: '#2d2f38', width: 1.5 }}
+          />
           <View style={styles.topBoxInnerView}>
-            <Text style={[fontSize.p0, fonts.regular, {color: '#a1a3b4'}]}>
+            <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
               {!isClosingBalance ? 'To Pay' : 'To Receive'}
             </Text>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{ flexDirection: 'row' }}>
               <Text
                 style={[
                   fonts.regular,
@@ -85,15 +92,17 @@ const MonthlyTab = (props) => {
                     fontSize: 8,
                     marginTop: 4,
                   },
-                ]}>
+                ]}
+              >
                 ₹
               </Text>
               <Text
                 style={[
                   fontSize.p3,
                   fonts.regular,
-                  {color: isClosingBalance ? '#1ec17f' : '#e85b49'},
-                ]}>
+                  { color: isClosingBalance ? '#1ec17f' : '#e85b49' },
+                ]}
+              >
                 {Math.abs(balanceData?.closingBalance ?? 0)
                   .toFixed(2)
                   .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')}
@@ -106,7 +115,8 @@ const MonthlyTab = (props) => {
                     fontSize: 8,
                     marginTop: 4,
                   },
-                ]}>
+                ]}
+              >
                 Dr
               </Text>
             </View>
@@ -144,23 +154,24 @@ const MonthlyTab = (props) => {
         </ScrollView>
       )} */}
       <View style={[styles.dividerLine]} />
-      <View style={{flexDirection: 'row', padding: 15}}>
-        <View style={{width: '35%'}}>
-          <Text style={[fontSize.p0, fonts.regular, {color: '#a1a3b4'}]}>
+      <View style={{ flexDirection: 'row', padding: 15 }}>
+        <View style={{ width: '35%' }}>
+          <Text style={[fontSize.p0, fonts.regular, { color: '#a1a3b4' }]}>
             {date}
           </Text>
-          <Text style={[fontSize.p1, fonts.regular, {color: colors.white}]}>
+          <Text style={[fontSize.p1, fonts.regular, { color: colors.white }]}>
             {isListView ? 'Details' : 'Summary'}
           </Text>
         </View>
-        <View style={{flexDirection: 'row'}}>
-          <View style={{minWidth: 90}}>
+        <View style={{ flexDirection: 'row' }}>
+          <View style={{ minWidth: 90 }}>
             <Text
               style={[
                 fontSize.p0,
                 fonts.regular,
-                {color: '#a1a3b4', textAlign: 'center'},
-              ]}>
+                { color: '#a1a3b4', textAlign: 'center' },
+              ]}
+            >
               Credited
             </Text>
             <View
@@ -168,7 +179,8 @@ const MonthlyTab = (props) => {
                 flexDirection: 'row',
                 alignItems: 'center',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -178,14 +190,16 @@ const MonthlyTab = (props) => {
                     marginTop: -8,
                     textAlign: 'center',
                   },
-                ]}>
+                ]}
+              >
                 ₹
               </Text>
               <Text
                 style={[
                   fonts.regular,
-                  {color: '#1ec17f', fontSize: 15, textAlign: 'center'},
-                ]}>
+                  { color: '#1ec17f', fontSize: 15, textAlign: 'center' },
+                ]}
+              >
                 {(balanceData?.creditAmount ?? 0)
                   .toFixed(2)
                   .toString()
@@ -193,24 +207,26 @@ const MonthlyTab = (props) => {
               </Text>
             </View>
           </View>
-          <View style={{paddingLeft: 25}}>
+          <View style={{ paddingLeft: 25 }}>
             <Text
               style={[
                 fontSize.p0,
                 fonts.regular,
-                {color: '#a1a3b4', textAlign: 'center'},
-              ]}>
+                { color: '#a1a3b4', textAlign: 'center' },
+              ]}
+            >
               Debited
             </Text>
-            <View style={{flexDirection: 'row'}}>
+            <View style={{ flexDirection: 'row' }}>
               <Text
                 style={[
                   fonts.regular,
-                  {color: '#e85b49', fontSize: 8, marginTop: 2},
-                ]}>
+                  { color: '#e85b49', fontSize: 8, marginTop: 2 },
+                ]}
+              >
                 ₹
               </Text>
-              <Text style={[fonts.regular, {color: '#e85b49', fontSize: 15}]}>
+              <Text style={[fonts.regular, { color: '#e85b49', fontSize: 15 }]}>
                 {(balanceData?.debitAmount ?? 0)
                   .toFixed(2)
                   .toString()

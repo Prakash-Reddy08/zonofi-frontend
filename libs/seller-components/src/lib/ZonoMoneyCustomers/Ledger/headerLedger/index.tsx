@@ -1,29 +1,32 @@
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { Text, TextInput, TouchableOpacity, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import DateRangePicker from '../../../../Features/Invoices/DateRangePicker/DateRangePicker';
-import DateFilterPickerModal from '../../../../Features/Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
+import { DateRangePicker } from '../../../Invoices';
+import { DateFilterPickerModal } from '../../../Payments/PaymentTransactionsList/DateFilter';
+//todo
 import Popup from 'reactjs-popup';
-import { DateFilterOption } from '../../../../Features/Payments/types/enums';
-import DateRangePickerModal from '../../../../Features/Invoices/DateRangePickerModal/DateRangePickerModal';
+import { PaymentsDateFilterOption } from '../../../Payments';
+import { DateRangePickerModal } from '../../../Invoices';
 import { getSelectedDate } from '../DatePicker';
-import { dispatch } from 'App';
 import {
   getCustomerState,
   ledgerInformation,
-} from '../../../../State/Ducks/Customers/customersSlice';
-import { useAppSelector } from '../../../../Hooks/useReduxHook';
+  dispatch,
+  useAppSelector,
+  userOperations,
+} from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
 import searchIcon from '../../../../Assets/searchIcon.svg';
 import closeIcon from '../../../../Assets/closeIcon.svg';
-import { userOperations } from 'State/Ducks/User';
 import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
 import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconActive.svg';
 import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconActive.svg';
 import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import { PopUp } from '../popUp';
-import FileDownload from 'Common/Components/Icons/FileDownload';
+import FileDownload from '../../../Icons/FileDownload';
 import { ActivityIndicator } from 'react-native-paper';
 
 const LedgerHeader = (props) => {
@@ -40,9 +43,8 @@ const LedgerHeader = (props) => {
 
   const [date, setDate] = useState({});
   const [selectedId, setSelectedId] = useState('');
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(
-    false,
-  );
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
   const [customerSearch, setCustomerSearch] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState('All');
@@ -85,7 +87,7 @@ const LedgerHeader = (props) => {
       setOpenDateRangePickerModal,
       setDate,
       openDateRangePickerModal,
-      ledgerInformation,
+      ledgerInformation
     );
     setSelectedId(dateSelectedId);
   };
@@ -120,7 +122,8 @@ const LedgerHeader = (props) => {
             onPress={() => {
               setCustomerSearch('');
             }}
-            style={styles.searchButton}>
+            style={styles.searchButton}
+          >
             <img src={closeIcon} />
           </TouchableOpacity>
         </View>
@@ -133,7 +136,8 @@ const LedgerHeader = (props) => {
             opacity: 1,
             alignSelf: 'center',
           }}
-          onPress={() => cancelSearch()}>
+          onPress={() => cancelSearch()}
+        >
           CANCEL{` `}
         </Text>
       </View>
@@ -144,16 +148,19 @@ const LedgerHeader = (props) => {
     <View
       style={{
         height:
-          data?.ledgerSearchFilterInputs?.type === DateFilterOption.Date_Range
+          data?.ledgerSearchFilterInputs?.type ===
+          PaymentsDateFilterOption.Date_Range
             ? 40
             : 30,
         width:
-          data?.ledgerSearchFilterInputs?.type === DateFilterOption.Date_Range
+          data?.ledgerSearchFilterInputs?.type ===
+          PaymentsDateFilterOption.Date_Range
             ? '50%'
             : '40%',
         flexDirection: 'row',
         justifyContent: 'flex-end',
-      }}>
+      }}
+    >
       {!isSearchOpen && (
         <TouchableOpacity
           style={[
@@ -165,7 +172,8 @@ const LedgerHeader = (props) => {
                   : '-0.5%',
             },
           ]}
-          onPress={downloadLedgerPdf}>
+          onPress={downloadLedgerPdf}
+        >
           {!pdfDownloading ? (
             <FileDownload color="#9295A5" height="20px" width="20px" />
           ) : (
@@ -187,7 +195,8 @@ const LedgerHeader = (props) => {
           onPress={() => {
             setCustomerSearch('');
             setIsSearchOpen(true);
-          }}>
+          }}
+        >
           <img src={searchIcon} />
         </TouchableOpacity>
       )}
@@ -204,7 +213,8 @@ const LedgerHeader = (props) => {
             alignItems: 'center',
             marginRight: '1%',
             width: '20rem',
-          }}>
+          }}
+        >
           {headerSearchForWeb()}
         </View>
       )}
@@ -216,7 +226,7 @@ const LedgerHeader = (props) => {
                 height: 35,
                 width:
                   data?.ledgerSearchFilterInputs?.type ===
-                  DateFilterOption.Date_Range
+                  PaymentsDateFilterOption.Date_Range
                     ? '48%'
                     : '33%',
                 borderWidth: 1,
@@ -225,15 +235,16 @@ const LedgerHeader = (props) => {
                 opacity: 1,
                 marginTop:
                   data?.ledgerSearchFilterInputs?.type ===
-                  DateFilterOption.Date_Range
+                  PaymentsDateFilterOption.Date_Range
                     ? '0.5%'
                     : '-0.6%',
-              }}>
+              }}
+            >
               {data?.ledgerSearchFilterInputs?.type ===
-              DateFilterOption.Date_Range ? (
+              PaymentsDateFilterOption.Date_Range ? (
                 <DateRangePicker
                   placeholder={getDateRangeString()}
-                  selectedId={DateFilterOption.Date_Range}
+                  selectedId={PaymentsDateFilterOption.Date_Range}
                 />
               ) : (
                 <DateRangePicker
@@ -242,7 +253,8 @@ const LedgerHeader = (props) => {
                 />
               )}
             </View>
-          }>
+          }
+        >
           <DateFilterPickerModal
             getDateSelectedId={(dateSelectedId) => {
               getDateSelectedId(dateSelectedId);
@@ -283,7 +295,8 @@ const LedgerHeader = (props) => {
           padding: 15,
           marginTop:
             data.ledgerSearchFilterInputs.type === 'Date Range' ? '0.8%' : '0%',
-        }}>
+        }}
+      >
         <View style={{ flexDirection: 'row' }}>
           <Text style={[styles.totalRecordText]}>
             {`${pagination.startRecord ?? 0}-${pagination.endRecord ?? 0} of ${
@@ -295,7 +308,8 @@ const LedgerHeader = (props) => {
             onPress={() => {
               onPreviousPage();
             }}
-            style={styles.leftArrowStyle}>
+            style={styles.leftArrowStyle}
+          >
             <img
               style={{ height: '20px', width: '20px' }}
               src={
@@ -312,7 +326,8 @@ const LedgerHeader = (props) => {
             onPress={() => {
               onNextPage();
             }}
-            style={styles.rightArrowStyle}>
+            style={styles.rightArrowStyle}
+          >
             <img
               style={{ height: '20px', width: '20px' }}
               src={

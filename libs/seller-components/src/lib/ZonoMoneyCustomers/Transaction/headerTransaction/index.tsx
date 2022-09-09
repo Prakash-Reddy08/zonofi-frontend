@@ -1,19 +1,22 @@
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, TextInput } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import DateRangePicker from '../../../../Features/Invoices/DateRangePicker/DateRangePicker';
-import DateFilterPickerModal from '../../../../Features/Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
+import { DateRangePicker } from '../../../Invoices';
+import { DateFilterPickerModal } from '../../../Payments/PaymentTransactionsList/DateFilter';
+//todo
 import Popup from 'reactjs-popup';
-import { DateFilterOption } from '../../../../Features/Payments/types/enums';
-import DateRangePickerModal from '../../../../Features/Invoices/DateRangePickerModal/DateRangePickerModal';
+import { PaymentsDateFilterOption } from '../../../Payments';
+import { DateRangePickerModal } from '../../../Invoices';
 import { getSelectedDate } from '../../Ledger/DatePicker';
-import { dispatch } from 'App';
 import {
+  dispatch,
   getCustomerState,
   paymentInformation,
-} from '../../../../State/Ducks/Customers/customersSlice';
-import { useAppSelector } from '../../../../Hooks/useReduxHook';
+  useAppSelector,
+} from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
 import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
 import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconActive.svg';
@@ -40,9 +43,8 @@ const TransactionHeader = (props) => {
   } = props;
   const [date, setDate] = useState({});
   const [selectedId, setSelectedId] = useState('');
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(
-    false,
-  );
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
   const data = useAppSelector(getCustomerState);
   const [search, setSearch] = useState('');
 
@@ -54,7 +56,7 @@ const TransactionHeader = (props) => {
       setOpenDateRangePickerModal,
       setDate,
       openDateRangePickerModal,
-      paymentInformation,
+      paymentInformation
     );
     setSelectedId(dateSelectedId);
   };
@@ -95,7 +97,8 @@ const TransactionHeader = (props) => {
             onPress={() => {
               setSearch('');
             }}
-            style={styles.closeButton}>
+            style={styles.closeButton}
+          >
             <img src={closeIcon} />
           </TouchableOpacity>
         </View>
@@ -111,7 +114,8 @@ const TransactionHeader = (props) => {
             setSearch('');
             setSearchPaymentId('');
             setIsSearchOpen(false);
-          }}>
+          }}
+        >
           CANCEL{` `}
         </Text>
       </View>
@@ -122,23 +126,27 @@ const TransactionHeader = (props) => {
     <View
       style={{
         height:
-          data?.paymentFilterInputs?.type === DateFilterOption.Date_Range
+          data?.paymentFilterInputs?.type ===
+          PaymentsDateFilterOption.Date_Range
             ? 40
             : 30,
         width:
-          data?.paymentFilterInputs?.type === DateFilterOption.Date_Range
+          data?.paymentFilterInputs?.type ===
+          PaymentsDateFilterOption.Date_Range
             ? '50%'
             : '40%',
         flexDirection: 'row',
         justifyContent: 'flex-end',
-      }}>
+      }}
+    >
       {!isSearchOpen ? (
         <TouchableOpacity
           style={styles.searchIconTouchable}
           onPress={() => {
             setSearchPaymentId('');
             setIsSearchOpen(true);
-          }}>
+          }}
+        >
           <img src={searchIcon} />
         </TouchableOpacity>
       ) : (
@@ -147,7 +155,8 @@ const TransactionHeader = (props) => {
             alignItems: 'center',
             marginRight: '1%',
             width: '20rem',
-          }}>
+          }}
+        >
           {headerSearchForWeb()}
         </View>
       )}
@@ -159,16 +168,17 @@ const TransactionHeader = (props) => {
                 height: '94%',
                 width:
                   data?.paymentFilterInputs?.type ===
-                  DateFilterOption.Date_Range
+                  PaymentsDateFilterOption.Date_Range
                     ? '48%'
                     : '29%',
                 marginRight: '5%',
-              }}>
+              }}
+            >
               {data?.paymentFilterInputs?.type ===
-              DateFilterOption.Date_Range ? (
+              PaymentsDateFilterOption.Date_Range ? (
                 <DateRangePicker
                   placeholder={getDateRangeString()}
-                  selectedId={DateFilterOption.Date_Range}
+                  selectedId={PaymentsDateFilterOption.Date_Range}
                 />
               ) : (
                 <DateRangePicker
@@ -177,7 +187,8 @@ const TransactionHeader = (props) => {
                 />
               )}
             </View>
-          }>
+          }
+        >
           <DateFilterPickerModal
             getDateSelectedId={(dateSelectedId) => {
               getDateSelectedId(dateSelectedId);
@@ -217,7 +228,8 @@ const TransactionHeader = (props) => {
           onPress={() => {
             onPreviousPage();
           }}
-          style={styles.leftArrowStyle}>
+          style={styles.leftArrowStyle}
+        >
           <img
             src={pageNo === 1 ? leftArrowCircleIcon : leftArrowCircleIconActive}
           />
@@ -227,7 +239,8 @@ const TransactionHeader = (props) => {
           onPress={() => {
             onNextPage();
           }}
-          style={styles.rightArrowStyle}>
+          style={styles.rightArrowStyle}
+        >
           <img
             src={
               endRecord === totalCount

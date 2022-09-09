@@ -1,10 +1,10 @@
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
+import { AlertMessage } from '../../AlertMessage';
 import {
   isValidEmail,
   isValidName,
   isValidPostcode,
   isValidState,
-} from '../../../Common/Utils';
+} from '@zonofi/seller-helpers';
 import React, { useState, useEffect } from 'react';
 
 import FirmDetails from './FirmDetails';
@@ -45,7 +45,7 @@ const Container = (props) => {
     setName(workspaceData?.businessDetails?.companyName || '');
     setApartment(physicalAddress?.apartment ?? initialAddress?.apartment ?? '');
     setNeighborhood(
-      physicalAddress?.neighborhood ?? initialAddress?.neighborhood ?? '',
+      physicalAddress?.neighborhood ?? initialAddress?.neighborhood ?? ''
     );
     setSubUrb(physicalAddress?.suburb ?? initialAddress?.suburb ?? '');
     setCity(physicalAddress?.city ?? initialAddress?.city ?? '');

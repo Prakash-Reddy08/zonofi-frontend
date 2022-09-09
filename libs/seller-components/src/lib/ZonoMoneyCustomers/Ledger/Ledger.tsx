@@ -1,19 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import CustomerTabs from '../CustomerTabs/CustomerTabs';
+import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
 import LedgerDetails from './customerDetails';
-import { userOperations } from '../../../State/Ducks/User';
+import {
+  userOperations,
+  getCustomerState,
+  customerOperations,
+  useAppSelector,
+} from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import { customerOperations } from '../../../State/Ducks/Customers';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
+//todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
-import { getCustomerState } from '../../../State/Ducks/Customers/customersSlice';
-import DocumentDownloaderWeb from '../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
 const Ledger = (props) => {
   const {
@@ -185,7 +189,8 @@ const Ledger = (props) => {
               width: '100%',
               overflow: 'hidden',
               height: '82%',
-            }}>
+            }}
+          >
             <View style={styles.header}>
               <CustomerTabs
                 onNextPage={onNextPage}

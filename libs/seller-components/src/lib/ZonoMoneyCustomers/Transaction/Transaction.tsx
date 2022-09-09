@@ -1,17 +1,19 @@
 import React, { useState, useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import CustomerTabs from '../CustomerTabs/CustomerTabs';
+import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
 import CustomersList from '../CustomerDetails/CustomersListView';
 import Details from '../CustomerDetails/Details';
 import TransactionsScreen from './TransactionsScreen';
-import { customerOperations } from '../../../State/Ducks/Customers';
-import { getCustomerState } from 'State/Ducks/Customers/customersSlice';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-
-import { userOperations } from '../../../State/Ducks/User';
+import {
+  customerOperations,
+  getCustomerState,
+  useAppSelector,
+  userOperations,
+} from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 
 const Transaction = (props) => {
@@ -49,7 +51,7 @@ const Transaction = (props) => {
       searchKey: searchPaymentId,
     };
     const response = await getPaymentsTableList(
-      searchPaymentId.length > 2 ? payloadObj : requestObject,
+      searchPaymentId.length > 2 ? payloadObj : requestObject
     );
     if (response?.status === 200) {
       setIsTableLoading(false);
@@ -71,64 +73,64 @@ const Transaction = (props) => {
 
   return (
     <>
-    <View style={styles.transactionContainer}>
-      <View style={styles.header}>
-        <Header screenName={'transactions'} />
-      </View>
-      <View style={styles.customerDetails}>
-        <View style={styles.customerListStyle}>
-          <CustomersList />
+      <View style={styles.transactionContainer}>
+        <View style={styles.header}>
+          <Header screenName={'transactions'} />
         </View>
-        <View style={styles.detailsStyle}>
-          <Details />
-          <View
-            style={{
-              width: '100%',
-              overflow: 'hidden',
-              height: '82%',
-            }}>
-            <View style={styles.header}>
-              <CustomerTabs
-                onNextPage={onNextPage}
-                onPreviousPage={onPreviousPage}
-                totalCount={totalCount}
-                endRecord={endRecord}
-                startRecord={startRecord}
-                lastPage={lastPage}
-                pageNo={pageNo}
-                setPageNo={setPageNo}
-                searchPaymentId={searchPaymentId}
-                setSearchPaymentId={setSearchPaymentId}
-                isSearchOpen={isSearchOpen}
-                setIsSearchOpen={setIsSearchOpen}
-              />
+        <View style={styles.customerDetails}>
+          <View style={styles.customerListStyle}>
+            <CustomersList />
+          </View>
+          <View style={styles.detailsStyle}>
+            <Details />
+            <View
+              style={{
+                width: '100%',
+                overflow: 'hidden',
+                height: '82%',
+              }}
+            >
+              <View style={styles.header}>
+                <CustomerTabs
+                  onNextPage={onNextPage}
+                  onPreviousPage={onPreviousPage}
+                  totalCount={totalCount}
+                  endRecord={endRecord}
+                  startRecord={startRecord}
+                  lastPage={lastPage}
+                  pageNo={pageNo}
+                  setPageNo={setPageNo}
+                  searchPaymentId={searchPaymentId}
+                  setSearchPaymentId={setSearchPaymentId}
+                  isSearchOpen={isSearchOpen}
+                  setIsSearchOpen={setIsSearchOpen}
+                />
+              </View>
+              <View style={styles.horizontalLine} />
+              {isTableLoading ? (
+                <ActivityIndicator
+                  color={Colors.zonoDarkGrey}
+                  size={'large'}
+                  style={{
+                    height: '9.25vh',
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                  }}
+                />
+              ) : (
+                <TransactionsScreen
+                  inviteId={inviteId}
+                  paymentDetails={
+                    customerData?.data[inviteId]?.Payments?.payments
+                  }
+                />
+              )}
             </View>
-            <View style={styles.horizontalLine} />
-            {isTableLoading ? (
-              <ActivityIndicator
-                color={Colors.zonoDarkGrey}
-                size={'large'}
-                style={{
-                  height: '9.25vh',
-                  flex: 1,
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                }}
-              />
-            ) : (
-              <TransactionsScreen
-                inviteId={inviteId}
-                paymentDetails={
-                  customerData?.data[inviteId]?.Payments?.payments
-                }
-              />
-            )}
           </View>
         </View>
       </View>
-    </View>
     </>
-    
   );
 };
 

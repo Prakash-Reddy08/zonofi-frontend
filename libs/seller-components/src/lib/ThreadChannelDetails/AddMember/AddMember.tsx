@@ -7,19 +7,22 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { connect } from 'react-redux';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button, useTheme } from 'react-native-paper';
 import _differenceBy from 'lodash/differenceBy';
-import { channelsOperations } from '../../../State/Ducks/Channels';
-import { invitesOperations } from '../../../State/Ducks/Invites';
+import {
+  channelsOperations,
+  invitesOperations,
+  userOperations,
+  workspacesOperations,
+  threadOperations,
+} from '@zonofi/seller-store';
+
 import Header from './header';
 import MembersList from './MembersList';
-import { userOperations } from '../../../State/Ducks/User';
-import { workspacesOperations } from '../../../State/Ducks/Workspaces';
-import { isWeb } from '../../../Common/Utils/config';
-import { AnalyticsService } from '../../../Analytics';
-import { threadOperations } from '../../../State/Ducks/Threads';
+import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';
 
 const AddMember = (props) => {
@@ -70,6 +73,7 @@ const AddMember = (props) => {
   const onSelect = async () => {
     let channelMembers = Array.from(selectMember.values());
     let threadObj: any = {
+      //@ts-ignore
       ...threadOperations.getThreadsById(props.route?.params?.threadChannelID),
     };
 
@@ -137,7 +141,8 @@ const AddMember = (props) => {
           alignItems: 'center',
           justifyContent: 'center',
           marginVertical: 12,
-        }}>
+        }}
+      >
         <Text
           style={[
             fonts.semiBold,
@@ -149,7 +154,8 @@ const AddMember = (props) => {
               lineHeight: 14,
               marginLeft: '4%',
             },
-          ]}>
+          ]}
+        >
           {addMembersList.length ?? 0} TEAM MEMBERS
         </Text>
         <View style={styles.divider} />
@@ -179,12 +185,14 @@ const AddMember = (props) => {
         <View
           style={{
             height: 100,
-          }}>
+          }}
+        >
           <LinearGradient
             colors={['#50c9ff', '#007ab2']}
             start={{ y: 0.0, x: 0.0 }}
             end={{ y: 0.0, x: 1.0 }}
-            style={styles.linearGradient}>
+            style={styles.linearGradient}
+          >
             <Button
               uppercase={false}
               style={[styles.loginButton]}
@@ -194,13 +202,15 @@ const AddMember = (props) => {
                   category: 'Channel',
                   action: 'channel_addmember_clicked',
                 });
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p2,
                   { color: colors.white, letterSpacing: 0 },
-                ]}>
+                ]}
+              >
                 Add {selectMember.size} Members to Thread
               </Text>
             </Button>
@@ -279,7 +289,8 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.threadChannelID ?? '';
-  let teamMembersAndAllCustomers = invitesOperations.getAllTeamMembersAndCustomers();
+  let teamMembersAndAllCustomers =
+    invitesOperations.getAllTeamMembersAndCustomers();
   let channelMembers = channelsOperations.getChannelById(id);
   let user = userOperations.getUser();
   let members = channelMembers?.members?.map((member: any) => {

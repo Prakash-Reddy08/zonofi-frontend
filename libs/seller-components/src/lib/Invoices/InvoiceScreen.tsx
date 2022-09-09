@@ -17,9 +17,15 @@ import {
   InvoicesEntity,
   PaymentInvoices,
   PaymentInvoicesPayloadProps,
-} from 'State/Ducks/Invoices/interfaces';
+  getUserPreferencesState,
+  updateFilterInfo,
+  useAppSelector,
+  UserPreferenceEnum,
+  dispatch,
+} from '@zonofi/seller-store';
 import { AxiosResponse } from 'axios';
 import { mapInitialIdToSummaryStatus } from './helpers/helpers';
+//todo
 import moment from 'moment-timezone';
 import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
@@ -30,25 +36,20 @@ import leftArrowCircleIconActive from '../../Assets/leftArrowCircleIconActive.sv
 import rightArrowCircleIconActive from '../../Assets/rightArrowCircleIconActive.svg';
 import useInvoicePage from './custom-hooks/getInvoiceScreen';
 import UploadInvoicesFloatingNav from './UploadInvoicesFloatingNav';
-import { DocumentPicker } from '../../Common/Utils';
-import { BlurView } from 'expo-blur';
-import TabledUploadHistory from '../../Common/UploadHistoryTable/Table';
+import {
+  DocumentPicker,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
+// import { BlurView } from 'expo-blur';
+import TabledUploadHistory from '../../UploadHistoryTable';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';
-import DocumentDownloaderWeb from '../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
 import { InvoiceColumnTypes } from './types/enum';
-import { AlertMessage } from 'Common/Components/AlertMessage';
-import ZonoMoneyHeader from 'Features/ZonoMoney/ZonoMoneyHeader';
-import { FilterInputs } from 'Common/Components/InvoiceFilter/InvoiceFilter';
-import { AppliedFiltersView } from 'Common/Components/InvoiceFilter/AppliedFiltersView';
+import { AlertMessage } from '../AlertMessage';
+import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
+import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
-import {
-  getUserPreferencesState,
-  updateFilterInfo,
-} from '../../State/Ducks/UserPreferences/Operations';
-import { useAppSelector } from '../../Hooks/useReduxHook';
-import { UserPreferenceEnum } from '../../State/Ducks/UserPreferences/userPreferencesModel';
-import { dispatch } from 'App';
 
 interface SelectState {
   value: string;
@@ -473,21 +474,21 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setShowUploadInvoicesModal(false);
         }}
       >
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={styles.modalUploadHistory}>
-            <TabledUploadHistory
-              label={'Invoice Upload Log'}
-              taskType={'InvoiceMaster'}
-              onClose={setShowUploadInvoicesModal}
-              handleUpload={handlePaymentInvoiceUpload}
-              downloadBatchLogCsv={downloadBatchLogCsv}
-              workspaceId={workspaceId}
-              getUploadHistory={getUploadInvoiceHistory}
-              buttonText={'Upload Invoice'}
-              isUploaded={isUploaded}
-            />
-          </View>
-        </BlurView>
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.modalUploadHistory}>
+          <TabledUploadHistory
+            label={'Invoice Upload Log'}
+            taskType={'InvoiceMaster'}
+            onClose={setShowUploadInvoicesModal}
+            handleUpload={handlePaymentInvoiceUpload}
+            downloadBatchLogCsv={downloadBatchLogCsv}
+            workspaceId={workspaceId}
+            getUploadHistory={getUploadInvoiceHistory}
+            buttonText={'Upload Invoice'}
+            isUploaded={isUploaded}
+          />
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };

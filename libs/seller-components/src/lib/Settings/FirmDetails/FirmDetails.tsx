@@ -1,17 +1,17 @@
 import React, { useState } from 'react';
 import { View, ScrollView, Text, Dimensions } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
-import { isWeb } from '../../../Common/Utils/config';
-import { FloatingTextInput } from '../../../Common/Components/FloatingTextInput';
+import { isWeb } from '@zonofi/seller-helpers';
+import { FloatingTextInput } from '../../FloatingTextInput';
 import SelectDropDown from '../selectDropDown';
-
 import {
   stateOptions,
   currencyOptions,
   timeZoneOptions,
-} from '../../../Common/Constants/SelectOptions';
+} from '../../FirmDetails/constants';
 import {
   GST_NAME,
   ADDRESS_DETAILS,
@@ -85,18 +85,21 @@ export default (props) => {
         colors={gradientColor}
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradient}>
+        style={styles.linearGradient}
+      >
         <Button
           uppercase={false}
           style={[styles.button]}
           disabled={!isSaveActive}
-          onPress={onSaveClick}>
+          onPress={onSaveClick}
+        >
           <Text
             style={[
               fonts.semiBold,
               fontSize.p3,
               { color: colors.white, letterSpacing: 0 },
-            ]}>
+            ]}
+          >
             Save Changes
           </Text>
         </Button>
@@ -108,7 +111,8 @@ export default (props) => {
     <ScrollView
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="always"
-      contentContainerStyle={[styles.container, props.containerStyle]}>
+      contentContainerStyle={[styles.container, props.containerStyle]}
+    >
       <View>
         <View style={styles.labelView}>
           <Text style={[styles.number, fonts.semiBold]}>1</Text>

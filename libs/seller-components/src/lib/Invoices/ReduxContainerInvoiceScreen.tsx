@@ -1,8 +1,10 @@
 import React from 'react';
 import { connect, ConnectedProps } from 'react-redux';
-import { importOperations } from '../../State/Ducks/Imports';
-import { paymentInvoiceOperations } from '../../State/Ducks/Invoices';
-import { userOperations } from '../../State/Ducks/User';
+import {
+  importOperations,
+  paymentInvoiceOperations,
+  userOperations,
+} from '@zonofi/seller-store';
 import InvoiceScreen from './InvoiceScreen';
 
 interface Props extends PropsFromRedux {}

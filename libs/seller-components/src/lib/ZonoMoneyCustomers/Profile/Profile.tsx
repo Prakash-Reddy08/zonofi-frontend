@@ -2,19 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { View, TouchableOpacity, Text, ActivityIndicator } from 'react-native';
 import { Colors } from '../colors';
 import LinearGradient from 'react-native-linear-gradient';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import CustomerTabs from '../CustomerTabs/CustomerTabs';
+import CustomerTabs from '../CustomerTabs';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import { connect } from 'react-redux';
 import CompanyDetails from './CompanyDetails';
 import CheckInDetails from './CheckInDetails';
-import MessagesHistory from './MessagesHistory';
+import { MessagesHistory } from './MessagesHistory';
 import Details from '../CustomerDetails/Details';
 import CustomersListView from '../CustomerDetails/CustomersListView';
 import Header from '../Header';
-import { useAppSelector } from '../../../Hooks/useReduxHook';
-import { customerOperations } from '../../../State/Ducks/Customers';
-import { getCustomerState } from '../../../State/Ducks/Customers/customersSlice';
+import {
+  useAppSelector,
+  customerOperations,
+  getCustomerState,
+} from '@zonofi/seller-store';
 
 const Profile = (props) => {
   const customerData = useAppSelector(getCustomerState);
@@ -49,7 +52,8 @@ const Profile = (props) => {
                 width: '100%',
                 overflow: 'hidden',
                 height: '82%',
-              }}>
+              }}
+            >
               <View style={styles.header}>
                 <CustomerTabs />
               </View>

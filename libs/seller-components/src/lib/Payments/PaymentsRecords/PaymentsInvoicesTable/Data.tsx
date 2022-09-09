@@ -1,11 +1,12 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../strings';
-
+//todo
 import moment from 'moment-timezone';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, View } from 'react-native';
-import { InvoicesEntity } from 'State/Ducks/Invoices/interfaces';
+import { InvoicesEntity } from '@zonofi/seller-store';
 import checkbox from '../../../../Assets/checkbox.svg';
 import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
 

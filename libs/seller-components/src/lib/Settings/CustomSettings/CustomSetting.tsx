@@ -1,12 +1,13 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme, Button } from 'react-native-paper';
-import { isWeb } from '../../../Common/Utils/config';
-import CheckBox from '../../../Common/Components/Icons/CheckBox';
-import CheckBoxGreen from '../../../Common/Components/Icons/CheckBoxGreen';
-import Email from '../../../Common/Components/Icons/email';
+import { isWeb } from '@zonofi/seller-helpers';
+import { CheckBox } from '../../Icons';
+import { CheckBoxGreen } from '../../Icons';
+import { Email } from '../../Icons';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = 20;
@@ -43,18 +44,21 @@ export default (props) => {
           colors={gradientColor}
           start={{ y: 0.0, x: 0.0 }}
           end={{ y: 0.0, x: 1.0 }}
-          style={gradientStyle}>
+          style={gradientStyle}
+        >
           <Button
             uppercase={false}
             style={[styles.button]}
             disabled={!isSaveActive}
-            onPress={onSaveClick}>
+            onPress={onSaveClick}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p3,
                 { color: colors.white, letterSpacing: 0 },
-              ]}>
+              ]}
+            >
               Save Changes
             </Text>
           </Button>
@@ -74,7 +78,8 @@ export default (props) => {
               fonts.reglar,
               styles.label,
               { marginLeft: isWeb() ? '0.8%' : '2%' },
-            ]}>
+            ]}
+          >
             Communication Preferences
           </Text>
         </View>
@@ -90,7 +95,8 @@ export default (props) => {
             onPress={() => {
               setIsSandBox(!isSandBox);
               setIsSaveActive(true);
-            }}>
+            }}
+          >
             {isSandBox ? <CheckBoxGreen /> : <CheckBox />}
           </TouchableOpacity>
           <Text style={styles.checkBoxText}>

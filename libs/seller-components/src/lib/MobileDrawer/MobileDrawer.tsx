@@ -1,5 +1,6 @@
 import React from 'react';
 import { SafeAreaView, Text, TouchableOpacity, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
@@ -9,13 +10,13 @@ import {
   useLinkTo,
 } from '@react-navigation/native';
 import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
-
-import { dispatch } from '../../App';
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { isWeb } from '../../Common/Utils/config';
-import { imageTitle } from '../../Common/Utils/image';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import { sessionOperations } from '../../State/Ducks/Session';
+import {
+  dispatch,
+  workspacesOperations,
+  sessionOperations,
+} from '@zonofi/seller-store';
+import CustomAvatar from '../CustomAvatar';
+import { isWeb, imageTitle } from '@zonofi/seller-helpers';
 // import codePush from 'react-native-code-push';
 
 const isWebPlatform = isWeb();
@@ -39,7 +40,7 @@ export default ({ workspaceTitle, ...drawerProps }) => {
     itemStyle,
     sessionData,
     userfirstName,
-    mobile
+    mobile,
   } = drawerProps;
 
   let title = workspaceTitle.split(' ').join('');
@@ -53,13 +54,14 @@ export default ({ workspaceTitle, ...drawerProps }) => {
             sessionOperations.writeSessionData({
               param: 'isWorkspaceCreationFlowInApp',
               value: true,
-            }),
+            })
           );
           setTimeout(() => {
             // linkTo('/workspace/create/form');
             navigation.navigate('CreateWorkspace');
           }, 0);
-        }}>
+        }}
+      >
         <Text style={styles.addIcon}>+</Text>
       </TouchableOpacity>
     );
@@ -95,12 +97,14 @@ export default ({ workspaceTitle, ...drawerProps }) => {
               key={id}
               style={{
                 opacity: workspaceId === id ? 1 : 0.5,
-              }}>
+              }}
+            >
               <TouchableOpacity
                 style={styles.workspaceIconView}
                 onPress={() =>
                   dispatch(workspacesOperations.switchWorkspace(id))
-                }>
+                }
+              >
                 <CustomAvatar
                   style={styles.workspaceIconStyle}
                   userName={spaceName}
@@ -119,18 +123,17 @@ export default ({ workspaceTitle, ...drawerProps }) => {
 
   return (
     <SafeAreaView
-      style={{ flex: 1, backgroundColor: '#21222b', flexDirection: 'row' }}>
+      style={{ flex: 1, backgroundColor: '#21222b', flexDirection: 'row' }}
+    >
       <View style={styles.workspacesColumn}>{renderWorkspaces()}</View>
       <View style={styles.contentColumn}>
         <View style={styles.container}>
           <Text style={styles.title}>
-
             {workspaceTitle}
-            {userfirstName == workspaceTitle ? "" : "/"}
-            {userfirstName == workspaceTitle ? "" : userfirstName}
-
+            {userfirstName == workspaceTitle ? '' : '/'}
+            {userfirstName == workspaceTitle ? '' : userfirstName}
           </Text>
-          <Text style={styles.subtitle} >+{mobile?.slice(1)}</Text>
+          <Text style={styles.subtitle}>+{mobile?.slice(1)}</Text>
           <Text style={styles.subtitle}>zonoapp.com/{title.toLowerCase()}</Text>
           {/** TODO: Add dynamic value */}
           {renderFetchDataKeys()}
@@ -140,9 +143,8 @@ export default ({ workspaceTitle, ...drawerProps }) => {
             {state.routes.map((route, i) => {
               if (route.name === 'App') return;
               const focused = i === state.index;
-              const { title, drawerLabel, drawerIcon } = descriptors[
-                route.key
-              ].options;
+              const { title, drawerLabel, drawerIcon } =
+                descriptors[route.key].options;
 
               return (
                 <>
@@ -156,8 +158,8 @@ export default ({ workspaceTitle, ...drawerProps }) => {
                         drawerLabel !== undefined
                           ? drawerLabel
                           : title !== undefined
-                            ? title
-                            : route.name
+                          ? title
+                          : route.name
                       }
                       icon={drawerIcon}
                       // focused={focused}
@@ -184,8 +186,8 @@ export default ({ workspaceTitle, ...drawerProps }) => {
                         drawerLabel !== undefined
                           ? drawerLabel
                           : title !== undefined
-                            ? title
-                            : route.name
+                          ? title
+                          : route.name
                       }
                       icon={drawerIcon}
                       // focused={focused}
@@ -200,7 +202,7 @@ export default ({ workspaceTitle, ...drawerProps }) => {
                           sessionOperations.writeSessionData({
                             param: 'isLoggedOut',
                             value: true,
-                          }),
+                          })
                         );
                       }}
                     />

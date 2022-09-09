@@ -1,3 +1,4 @@
+//todo
 import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
 import {
@@ -7,15 +8,17 @@ import {
   TouchableOpacity,
   Modal,
 } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect, ConnectedProps } from 'react-redux';
-import { paymentInvoiceOperations } from '../../../State/Ducks/Invoices';
-import { paymentsOperations } from '../../../State/Ducks/Payments';
 import {
+  paymentInvoiceOperations,
+  paymentsOperations,
   PaymentsTransactionDetailPayloadProps,
   RecordDetails,
-} from '../../../State/Ducks/Payments/interfaces';
-import { userOperations } from '../../../State/Ducks/User';
+  userOperations,
+  invitesOperations,
+} from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
 import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
@@ -23,15 +26,14 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import PaymentDetailsView from './PaymentDetailsView';
 import { getMapOfPaymentsMode } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
-import { invitesOperations } from '../../../State/Ducks/Invites';
 import _ from 'lodash';
-import DocumentDownloaderWeb from '../../../Common/Utils/Documents/DocumentDownloader/DocumentDownloader.web';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import PendingPayment from '../../../Common/Components/Icons/PendingPayment';
-import PaymentFailed from '../../../Common/Components/Icons/PaymentFailed';
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
+import { PendingPayment, PaymentFailed } from '../../Icons';
+import { AlertMessage } from '../../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import { Strings } from '../constants';
 
 interface Props extends PropsFromRedux {}
@@ -339,47 +341,47 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
           setShowCancellationConfrimationModal(false);
         }}
       >
-        <BlurView intensity={100} style={styles.modalBackground}>
-          <View style={styles.modalRecordConfirmation}>
-            <View style={styles.recordModalTitle}>
-              {/* <View style={styles.recordPaymentHeader}> */}
+        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.modalRecordConfirmation}>
+          <View style={styles.recordModalTitle}>
+            {/* <View style={styles.recordPaymentHeader}> */}
 
-              <Text style={styles.modalTitleTextSecondary}>
-                Do you want to cancel this payment?
-              </Text>
-            </View>
-            <View style={[styles.recordModalButton]}>
-              <TouchableOpacity
-                style={[styles.buttonWidthHeight, styles.marginBottomTwo]}
-                onPress={onCancel}
-              >
-                <LinearGradient
-                  colors={['#21222b', '#000000']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.modalButton}
-                >
-                  <Text style={styles.buttonText}>Yes</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.buttonWidthHeight}
-                onPress={() => {
-                  setShowCancellationConfrimationModal(false);
-                }}
-              >
-                <LinearGradient
-                  colors={['#49CCA0', '#00AA70']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
-                  style={styles.modalButton}
-                >
-                  <Text style={styles.buttonText}>No</Text>
-                </LinearGradient>
-              </TouchableOpacity>
-            </View>
+            <Text style={styles.modalTitleTextSecondary}>
+              Do you want to cancel this payment?
+            </Text>
           </View>
-        </BlurView>
+          <View style={[styles.recordModalButton]}>
+            <TouchableOpacity
+              style={[styles.buttonWidthHeight, styles.marginBottomTwo]}
+              onPress={onCancel}
+            >
+              <LinearGradient
+                colors={['#21222b', '#000000']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.modalButton}
+              >
+                <Text style={styles.buttonText}>Yes</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.buttonWidthHeight}
+              onPress={() => {
+                setShowCancellationConfrimationModal(false);
+              }}
+            >
+              <LinearGradient
+                colors={['#49CCA0', '#00AA70']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.modalButton}
+              >
+                <Text style={styles.buttonText}>No</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          </View>
+        </View>
+        {/* </BlurView> */}
       </Modal>
     );
   };

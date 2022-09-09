@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { View, Text, Image, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Correct from '../../../../Common/Components/Icons/Correct';
+import { Correct } from '../../../Icons';
 import { useTheme } from 'react-native-paper';
 
 const ItemListLayout = ({
@@ -29,8 +30,7 @@ const ItemListLayout = ({
             <Image
               style={styles.logo}
               source={{
-                uri:
-                  'http://www.logotaglines.com/wp-content/uploads/2016/08/HDFC_Bank_Logo.jpg',
+                uri: 'http://www.logotaglines.com/wp-content/uploads/2016/08/HDFC_Bank_Logo.jpg',
               }}
             />
           )}

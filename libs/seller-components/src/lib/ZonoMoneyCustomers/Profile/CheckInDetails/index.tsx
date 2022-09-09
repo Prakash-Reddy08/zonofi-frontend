@@ -1,15 +1,18 @@
 import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { dispatch } from 'App';
-import { useAppSelector } from '../../../../Hooks/useReduxHook';
-import { getCustomerState } from '../../../../State/Ducks/Customers/customersSlice';
-import { getCheckinDetails } from 'State/Ducks/Customers/Operations';
+import {
+  dispatch,
+  useAppSelector,
+  getCustomerState,
+  getCheckinDetails,
+} from '@zonofi/seller-store';
 import _ from 'lodash';
 import checkIn from '../../../../Assets/checkIn.svg';
 import location from '../../../../Assets/locationPin.svg';
-import { EmptyStateView } from 'Features/ZonoMoneyCustomers/common/EmptyStateView';
+import { EmptyStateView } from '../../EmptyStateView';
 
 const CheckInDetails = () => {
   const customerState = useAppSelector(getCustomerState);
@@ -61,7 +64,8 @@ const CheckInDetails = () => {
             style={{
               marginLeft: '30%',
               width: '100%',
-            }}>
+            }}
+          >
             <EmptyStateView
               link={location}
               title={
@@ -76,24 +80,26 @@ const CheckInDetails = () => {
                 style={{
                   justifyContent: 'center',
                   marginTop: '6%',
-                }}>
+                }}
+              >
                 {displayDetails(
                   'No Of Visits',
                   `${
                     (customer?.visits && customer?.visits?.length) ?? '0'
                   } Visits`,
-                  'View',
+                  'View'
                 )}
               </Text>
               <Text
                 style={{
                   justifyContent: 'center',
                   marginTop: '8%',
-                }}>
+                }}
+              >
                 {displayDetails(
                   'Last Visit Details',
                   (customer?.visits && customer?.visits[0]?.visitedDateTime) ??
-                    ' ',
+                    ' '
                 )}
               </Text>
             </View>
@@ -105,7 +111,8 @@ const CheckInDetails = () => {
           marginTop: '-3%',
           width: '37%',
           height: '0.4%',
-        }}>
+        }}
+      >
         {!_.isEmpty(customer?.visits) && (
           <img src={checkIn} height="301px" width="201px" />
         )}

@@ -3,14 +3,16 @@ import { View, StatusBar } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
-import { sessionOperations } from '../../State/Ducks/Session';
-import { dispatch } from '../../App';
-import { userOperations } from '../../State/Ducks/User';
-import { WorkspacePayload } from '../../State/Ducks/Workspaces/Types';
+import {
+  workspacesOperations,
+  sessionOperations,
+  userOperations,
+  dispatch,
+  WorkspacePayload,
+} from '@zonofi/seller-store';
 import SuccessScreen from './SuccessScreen';
 import { useLinkTo } from '@react-navigation/native';
-import { isWeb } from '../../Common/Utils/config';
+import { isWeb } from '@zonofi/seller-helpers';
 
 interface Props {
   getWorkspaces: (arg1) => void;

@@ -1,16 +1,17 @@
 import React from 'react';
 import { TouchableOpacity, Text, FlatList, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
+//todo
 import { Entypo, Octicons } from '@expo/vector-icons';
-
-import CustomAvatar from '../../Common/Components/CustomAvatar';
-import { imageTitle } from '../../Common/Utils/image';
-import { linkedWorkspacesOperations } from '../../State/Ducks/LinkedWorkspaces';
-import { workspacesOperations } from '../../State/Ducks/Workspaces';
+import CustomAvatar from '../CustomAvatar';
+import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';
+import {
+  linkedWorkspacesOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
-import { isWeb } from '../../Common/Utils/config';
-import { titleTruncate } from '../../Common/Utils/titleTruncate';
 
 const isWebPlatform = isWeb();
 
@@ -27,7 +28,7 @@ export default (props) => {
   console.log(
     'I am in channels list',
     channels,
-    Array.from(selectedChannels.values()),
+    Array.from(selectedChannels.values())
   );
 
   const renderChannelItem = (item) => {
@@ -36,12 +37,16 @@ export default (props) => {
     let name = item?.channelName ? imageTitle(item.channelName, 1) : '';
     let companyName = '';
     if (item.linkedWorkspaceId) {
+      //@ts-ignore
       companyName = linkedWorkspacesOperations.getLinkedWorkspaceById(
-        item.linkedWorkspaceId,
+        //@ts-ignore
+        item.linkedWorkspaceId
       ).spaceName;
     } else {
-      companyName = workspacesOperations.getWorkspaceById(item.workspaceId)
-        .spaceName;
+      //@ts-ignore
+      companyName = workspacesOperations.getWorkspaceById(
+        item.workspaceId
+      ).spaceName;
     }
 
     let profilePic = item?.avatar ?? '';
@@ -53,7 +58,8 @@ export default (props) => {
         style={styles.container}
         onPress={() => {
           onChannelClicked(item);
-        }}>
+        }}
+      >
         <View style={{ flexDirection: 'row', alignItems: 'center', flex: 0.9 }}>
           <CustomAvatar
             style={styles.imageStyle}
@@ -64,7 +70,8 @@ export default (props) => {
           <View style={{ marginHorizontal: 12 }}>
             <View style={{ flexDirection: 'row' }}>
               <Text
-                style={[fonts.regular, fontSize.p2, { color: colors.white }]}>
+                style={[fonts.regular, fontSize.p2, { color: colors.white }]}
+              >
                 {titleTruncate(item?.channelName, 25)}
               </Text>
               {isChannel && (
@@ -74,7 +81,8 @@ export default (props) => {
                     fonts.semiBold,
                     { color: colors.white },
                     styles.textStyle,
-                  ]}>
+                  ]}
+                >
                   CHANNEL
                 </Text>
               )}
@@ -82,7 +90,8 @@ export default (props) => {
             <Text
               style={[fonts.regular, fontSize.p1, { color: '#9295a5' }]}
               numberOfLines={1}
-              ellipsizeMode={'tail'}>
+              ellipsizeMode={'tail'}
+            >
               {companyName}
             </Text>
           </View>
@@ -93,7 +102,8 @@ export default (props) => {
             isSelected
               ? { backgroundColor: '#00c17f' }
               : { borderWidth: 1.5, borderColor: '#34353e' },
-          ]}>
+          ]}
+        >
           {
             <Octicons
               name="check"
@@ -131,7 +141,8 @@ export default (props) => {
     return (
       <View style={styles.titleView}>
         <Text
-          style={[theme.fonts.semiBold, fontSize.p0, styles.titleTextStyle]}>
+          style={[theme.fonts.semiBold, fontSize.p0, styles.titleTextStyle]}
+        >
           {'RECENT CHATS'}
         </Text>
         <View
@@ -179,12 +190,14 @@ export default (props) => {
               colors={['#50c9ff', '#007ab2']}
               start={{ y: 0.0, x: 0.0 }}
               end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}>
+              style={styles.linearGradient}
+            >
               <Button
                 uppercase={false}
                 style={[styles.newchatButton]}
                 disabled={false}
-                onPress={onProceed}>
+                onPress={onProceed}
+              >
                 <Entypo name="forward" style={styles.editIcon} color="#fff" />
                 <Text
                   style={[
@@ -192,7 +205,8 @@ export default (props) => {
                     fontSize.p2,
                     styles.newchatText,
                     { color: colors.white },
-                  ]}>
+                  ]}
+                >
                   {`Click here to chat`}
                 </Text>
               </Button>
@@ -213,7 +227,8 @@ export default (props) => {
         colors={['#000', '#21222b']}
         start={{ y: 1.0, x: 0.0 }}
         end={{ y: 0.0, x: 1.0 }}
-        style={styles.linearGradientContainer}>
+        style={styles.linearGradientContainer}
+      >
         {renderScreen()}
       </LinearGradient>
     );

@@ -1,17 +1,19 @@
 import React from 'react';
-import {View, StatusBar, Pressable} from 'react-native';
-import {Appbar, useTheme} from 'react-native-paper';
+import { View, StatusBar, Pressable } from 'react-native';
+import { Appbar, useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {MaterialIcons, Foundation} from '@expo/vector-icons';
+//todo
+import { MaterialIcons, Foundation } from '@expo/vector-icons';
 
 export default (props) => {
-  const {headerTitle = 'Ledger'} = props;
+  const { headerTitle = 'Ledger' } = props;
   const theme = useTheme() as any;
 
   return (
     <View>
       <StatusBar backgroundColor="#020203" />
-      <Appbar.Header style={{backgroundColor: '#020203'}}>
+      <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <Foundation
           name="clipboard-pencil"
           color={theme.colors.white}
@@ -24,7 +26,7 @@ export default (props) => {
             theme.fonts.regular,
             theme.fontSize.h1,
             styles.marginLeftStyles,
-            {color: theme.colors.white},
+            { color: theme.colors.white },
           ]}
         />
         {/* <View style={[styles.searchIconView, {backgroundColor: 'transparent'}]}>
@@ -51,7 +53,7 @@ const styles = EStyleSheet.create({
   imageStyle: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: '15rem'
+    marginLeft: '15rem',
   },
   marginLeftStyles: {
     marginLeft: '-10rem',

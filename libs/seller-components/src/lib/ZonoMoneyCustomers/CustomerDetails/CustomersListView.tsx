@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -7,27 +7,30 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import {Colors} from '../colors';
+import { Colors } from '../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import searchIcon from '../../../Assets/searchIcon.svg';
 import closeIcon from '../../../Assets/closeIcon.svg';
-import {useAppSelector} from '../../../Hooks/useReduxHook';
-import {customerOperations} from '../../../State/Ducks/Customers';
-import {userOperations} from '../../../State/Ducks/User';
-import {useNavigation} from '@react-navigation/native';
-import {connect} from 'react-redux';
-import CustomersItem from './CustomersItem';
-import {dispatch} from 'App';
 import {
+  customerOperations,
+  userOperations,
+  dispatch,
   ledgerInformation,
   invoiceInformation,
   paymentInformation,
   getCustomerState,
-} from 'State/Ducks/Customers/customersSlice';
-import {updateInviteId, getInviteId} from 'State/Ducks/Customers/Operations';
+  updateInviteId,
+  getInviteId,
+  useAppSelector,
+} from '@zonofi/seller-store';
+import { useNavigation } from '@react-navigation/native';
+import { connect } from 'react-redux';
+import CustomersItem from './CustomersItem';
+//todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
-const CustomersList = props => {
+const CustomersList = (props) => {
   const {
     getCustomerList,
     workspaceId,
@@ -50,7 +53,7 @@ const CustomersList = props => {
   console.log(selectedId, 'selectedID');
   useEffect(() => {
     customerSearch?.length >= 3 &&
-      buildSearchData({workspaceId: workspaceId, searchKey: customerSearch});
+      buildSearchData({ workspaceId: workspaceId, searchKey: customerSearch });
   }, [customerSearch]);
 
   const currentPage = () => {
@@ -77,15 +80,15 @@ const CustomersList = props => {
   //   setSelectedId(customerId);
   // }, [customerId]);
 
-  const buildSearchData = async payloadObj => {
+  const buildSearchData = async (payloadObj) => {
     getCustomerSearchList(payloadObj);
   };
 
-  const buildData = async payloadObj => {
+  const buildData = async (payloadObj) => {
     getCustomerList(payloadObj);
   };
 
-  const handleKeyDown = e => {
+  const handleKeyDown = (e) => {
     if (e.nativeEvent.key === 'Enter') {
       setCustomerSearch(customerSearch);
     }
@@ -99,7 +102,7 @@ const CustomersList = props => {
       )
     );
   };
-  const onCustomerPress = async id => {
+  const onCustomerPress = async (id) => {
     //setSelectedId(id);
     dispatch(updateInviteId(id));
 
@@ -121,26 +124,26 @@ const CustomersList = props => {
         endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
         type: 'This Month',
         searchKey: '',
-      }),
+      })
     );
     dispatch(
       invoiceInformation({
         startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
         type: 'This Month',
-      }),
+      })
     );
     dispatch(
       paymentInformation({
         startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
         endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
         type: 'This Month',
-      }),
+      })
     );
 
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'zonoCustomers'}],
+      routes: [{ name: 'zonoCustomers' }],
     });
     //@ts-ignore
     navigation.navigate('profile');
@@ -151,7 +154,7 @@ const CustomersList = props => {
     }
   };
 
-  const renderCustomers = ({item, index}) => {
+  const renderCustomers = ({ item, index }) => {
     return (
       item && (
         <View style={styles.mainContainer}>
@@ -183,7 +186,8 @@ const CustomersList = props => {
           {!customerSearch ? (
             <TouchableOpacity
               onPress={() => handleKeyDown}
-              style={styles.searchButton}>
+              style={styles.searchButton}
+            >
               <img src={searchIcon} />
             </TouchableOpacity>
           ) : (
@@ -191,7 +195,8 @@ const CustomersList = props => {
               onPress={() => {
                 setCustomerSearch('');
               }}
-              style={styles.searchButton}>
+              style={styles.searchButton}
+            >
               <img src={closeIcon} />
             </TouchableOpacity>
           )}
@@ -208,7 +213,8 @@ const CustomersList = props => {
               style={{
                 height: 65,
                 alignItems: 'center',
-              }}>
+              }}
+            >
               {headerSearchForWeb()}
             </View>
             <FlatList
@@ -277,7 +283,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = state => {
+const mapStateToProps = (state) => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
   return {

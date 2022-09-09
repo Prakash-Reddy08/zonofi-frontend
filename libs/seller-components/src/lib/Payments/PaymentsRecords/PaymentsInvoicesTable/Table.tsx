@@ -1,20 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
+//todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { PaymentsInvoicesEntity } from '../../../../State/Ducks/Payments/interfaces';
-import _ from 'lodash';
-import { Container, Table } from 'react-bootstrap';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import {
+  PaymentsInvoicesEntity,
   InvoicesEntity,
   PaymentInvoices,
   PaymentInvoicesPayloadProps,
-} from 'State/Ducks/Invoices/interfaces';
+} from '@zonofi/seller-store';
+import _ from 'lodash';
+//todo
+import { Container, Table } from 'react-bootstrap';
+import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
+import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from './FilterInputTextField';
 
@@ -22,12 +25,12 @@ interface PaymentsInvoicesTableProps {
   id: string;
   workspaceId: string;
   getPaymentInvoiceRecords: (
-    payload: PaymentInvoicesPayloadProps,
+    payload: PaymentInvoicesPayloadProps
   ) => Promise<AxiosResponse<PaymentInvoices>>;
   selectedIds: string[];
   setSelectedIds: (value: React.SetStateAction<string[]>) => void;
   setSelectedInvoices: (
-    value: React.SetStateAction<PaymentsInvoicesEntity[]>,
+    value: React.SetStateAction<PaymentsInvoicesEntity[]>
   ) => void;
   invoicesWithDetail: InvoicesEntity[];
   amountPaid: number;
@@ -54,9 +57,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [pageLimit, setPageLimit] = useState(20);
   const [searchText, setSearchText] = useState('');
-  const [totalAmountToBeSettled, setTotalAmountToBeSettled] = useState(
-    amountPaid,
-  );
+  const [totalAmountToBeSettled, setTotalAmountToBeSettled] =
+    useState(amountPaid);
   const [settledInvoices, setSettledInvoices] = useState([]);
 
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
@@ -107,7 +109,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         : [];
     const dataFromServer = await getPaymentInvoiceRecords(requestObject);
     let unPaidInvoices = (dataFromServer.data.invoices as any[]).filter(
-      (i) => !paidInvoices.some((pi) => pi.docNumber === i.docNumber),
+      (i) => !paidInvoices.some((pi) => pi.docNumber === i.docNumber)
     );
     let dataCopy = [...paidInvoices, ...unPaidInvoices].map((d) => ({
       ...d,
@@ -155,7 +157,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       d.amountPending = +d.amountPending + +d.amountCleared;
       d.amountCleared = 0;
       let tempRow = tempData.find(
-        (td: PaymentsInvoicesEntity) => td.id === d.id,
+        (td: PaymentsInvoicesEntity) => td.id === d.id
       );
 
       if (amountToBeSettle > 0) {
@@ -180,14 +182,14 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       }
     }
     tempSettledData = tempSettledData.filter(
-      (ts) => selectedIdsToRemove.findIndex((si) => ts.id !== si) === -1,
+      (ts) => selectedIdsToRemove.findIndex((si) => ts.id !== si) === -1
     );
     tempSelectedIds = tempSelectedIds.filter(
-      (ts) => selectedIdsToRemove.findIndex((si) => ts !== si) === -1,
+      (ts) => selectedIdsToRemove.findIndex((si) => ts !== si) === -1
     );
 
     let notYetSettled = tempData.filter(
-      (t) => tempSelectedIds.findIndex((s) => s === t.id) === -1,
+      (t) => tempSelectedIds.findIndex((s) => s === t.id) === -1
     );
     for (let index = 0; index < notYetSettled.length; index++) {
       const d = notYetSettled[index];
@@ -210,7 +212,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
     setSelectedIds(
       tempSettledData.map((ts) => {
         return ts.id;
-      }),
+      })
     );
     setTotalAmountToBeSettled(amountToBeSettle);
   };
@@ -239,7 +241,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
         if (totalAmountToBeSettled >= pendingAmount) {
           tempRow.pendingAmount = '0';
           setTotalAmountToBeSettled(
-            totalAmountToBeSettled - +tempRow.paidAmount,
+            totalAmountToBeSettled - +tempRow.paidAmount
           );
         } else {
           tempRow.pendingAmount = (
@@ -253,13 +255,13 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
       } else {
         tempSelectedIds = tempSelectedIds.filter((d) => d !== tempRow.id);
         tempSettledInvoices = tempSettledInvoices.filter(
-          (d) => d.id !== tempRow.id,
+          (d) => d.id !== tempRow.id
         );
         setTotalAmountToBeSettled(
           totalAmountToBeSettled +
             (+tempRow.invoiceAmount -
               +tempRow.paidAmount -
-              +tempRow.pendingAmount),
+              +tempRow.pendingAmount)
         );
         tempRow.pendingAmount = (
           +tempRow.invoiceAmount - +tempRow.paidAmount
@@ -270,7 +272,7 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
     setSelectedIds(
       tempSettledInvoices.map((ts) => {
         return ts.id;
-      }),
+      })
     );
     setData(tempData);
   };
@@ -295,7 +297,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
               ? styles.maiHeaderLeftContentViewWidth
               : styles.maiHeaderLeftContentWidth,
             styles.mainHeaderLeftContent,
-          ]}>
+          ]}
+        >
           <Text style={styles.mainHeaderLeftContentLabel}>
             {id ? 'Paid Invoices' : 'Settle Invoices with this payment'}
           </Text>
@@ -313,7 +316,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                   ? onSelectAll
                   : onDeselectAll
               }
-              style={styles.mainHeaderRightContentLabel}>
+              style={styles.mainHeaderRightContentLabel}
+            >
               {settledInvoices.length === 0 && amountPaid
                 ? 'Select'
                 : 'Deselect'}{' '}
@@ -345,14 +349,16 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={nextPage}
-              style={{ marginLeft: '0.3rem', width: '12%' }}>
+              style={{ marginLeft: '0.3rem', width: '12%' }}
+            >
               <img src={rightArrowCircleIcon} />
             </TouchableOpacity>
           </View>
         )}
       </View>
       <Container
-        style={{ display: 'block', height: isChequeMode ? '66%' : '82%' }}>
+        style={{ display: 'block', height: isChequeMode ? '66%' : '82%' }}
+      >
         <Table
           {...getTableProps()}
           style={{
@@ -361,7 +367,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             flexDirection: 'column',
             width: '100%',
             height: '100%',
-          }}>
+          }}
+        >
           <th
             style={{
               borderTopColor: Colors.zonoMidnightGrety,
@@ -377,7 +384,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
               alignItems: 'center',
               width: '98%',
               marginLeft: '1%',
-            }}>
+            }}
+          >
             {headerGroups.map((headerGroup) => (
               <tr
                 {...headerGroup.getHeaderGroupProps()}
@@ -386,7 +394,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                   alignItems: 'center',
                   width: '100%',
                   display: 'flex',
-                }}>
+                }}
+              >
                 {headerGroup.headers.map((column) => (
                   <th
                     {...column.getHeaderProps()}
@@ -396,12 +405,14 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                       display: 'flex',
                       justifyContent: (column as any)?.alignment ?? 'center',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     <Container
                       style={{ flexDirection: 'row' }}
                       onClick={() => {
                         console.log(column.id);
-                      }}>
+                      }}
+                    >
                       {column.render('Header')}
                     </Container>
                   </th>
@@ -415,7 +426,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
               overflowX: 'hidden',
               display: 'block',
               justifyContent: 'center',
-            }}>
+            }}
+          >
             {rows.map((row, i) => {
               prepareRow(row);
 
@@ -432,7 +444,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                     display: 'flex',
                     backgroundColor: i % 2 === 1 ? '#21222b' : '',
                     marginLeft: '1%',
-                  }}>
+                  }}
+                >
                   {row.cells.map((cell) => {
                     return (
                       <td
@@ -450,7 +463,8 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
                           justifyContent:
                             (cell.column as any)?.alignment ?? 'center',
                           flex: 1,
-                        }}>
+                        }}
+                      >
                         {cell.render('Cell')}
                       </td>
                     );

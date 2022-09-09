@@ -1,5 +1,5 @@
-import { AlertMessage } from '../../../Common/Components/AlertMessage';
-import { isValidEmail, isValidName } from '../../../Common/Utils';
+import { AlertMessage } from '../../AlertMessage';
+import { isValidEmail, isValidName } from '@zonofi/seller-helpers';
 import React, { useState, useEffect } from 'react';
 
 import UserProfile from './UserProfile';

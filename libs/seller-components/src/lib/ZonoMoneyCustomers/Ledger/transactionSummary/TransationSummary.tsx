@@ -1,9 +1,9 @@
-import { useAppSelector } from '../../../../Hooks/useReduxHook';
+import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
 import _ from 'lodash';
 import React from 'react';
 import { View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { getCustomerState } from '../../../../State/Ducks/Customers/customersSlice';
 import { Colors } from '../../colors';
 import Summaryinfo from './summaryInfo';
 

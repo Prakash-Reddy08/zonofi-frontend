@@ -1,11 +1,12 @@
-import React, {useState} from 'react';
-import {View, Text, Pressable, TouchableOpacity} from 'react-native';
-import {Colors} from '../colors';
+import React, { useState } from 'react';
+import { View, Text, Pressable, TouchableOpacity } from 'react-native';
+import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {RFPercentage} from 'react-native-responsive-fontsize';
-import {useNavigation} from '@react-navigation/native';
+//todo
+import { RFPercentage } from 'react-native-responsive-fontsize';
+import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import {Button} from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import backArrow from '../../../Assets/backArrow.svg';
 
 interface PaymentRecordsHeaderProps {
@@ -18,7 +19,7 @@ interface PaymentRecordsHeaderProps {
   downloadPdf: any;
   isSelectedIds: boolean;
   setShowRecordConfrimationModal: (
-    value: React.SetStateAction<boolean>,
+    value: React.SetStateAction<boolean>
   ) => void;
 }
 
@@ -39,7 +40,7 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
   const goBack = () => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     if (id) {
       //@ts-ignore
@@ -52,7 +53,7 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
       });
     } else {
       //@ts-ignore
-      navigation.navigate('payments', {screen: 'transactions'});
+      navigation.navigate('payments', { screen: 'transactions' });
     }
   };
   return (
@@ -64,7 +65,8 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
             borderRadius: 47,
             padding: 10,
             backgroundColor: hovered && '#2D2F39',
-          }}>
+          }}
+        >
           <Pressable onPress={goBack}>
             <img
               src={backArrow}
@@ -89,9 +91,10 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
         <Pressable onPress={goBack}>
           <LinearGradient
             colors={['#49CCA0', '#00AA70']}
-            start={{x: 0, y: 1}}
-            end={{x: 1, y: 0}}
-            style={styles.button}>
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 0 }}
+            style={styles.button}
+          >
             <Button onPress={goBack} style={[styles.buttonStyle]}>
               <Text style={styles.cancelButtonText}>CANCEL</Text>
             </Button>
@@ -100,13 +103,15 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
         <Pressable onPress={onSubmit} disabled={!canSubmit}>
           <LinearGradient
             colors={['#50C9FF', '#007AB2']}
-            start={{x: 0, y: 1}}
-            end={{x: 1, y: 0}}
-            style={[styles.button, styles.marginLeftTen]}>
+            start={{ x: 0, y: 1 }}
+            end={{ x: 1, y: 0 }}
+            style={[styles.button, styles.marginLeftTen]}
+          >
             <Button
               onPress={onSubmit}
               disabled={!canSubmit}
-              style={[styles.buttonStyle]}>
+              style={[styles.buttonStyle]}
+            >
               <Text style={canSubmit ? styles.whiteText : styles.fadeText}>
                 SAVE
               </Text>

@@ -1,10 +1,12 @@
-import React, {useMemo, useState} from 'react';
-import {useTable} from 'react-table';
-import {Columns} from './Data';
-import {Colors} from '../../colors';
-import {PaymentsTransactionsEntity} from '../../../../State/Ducks/Payments/interfaces';
-import {Table} from 'react-bootstrap';
-import {useNavigation} from '@react-navigation/native';
+import React, { useMemo, useState } from 'react';
+//todo
+import { useTable } from 'react-table';
+import { Columns } from './Data';
+import { Colors } from '../../colors';
+import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
+//todo
+import { Table } from 'react-bootstrap';
+import { useNavigation } from '@react-navigation/native';
 
 interface PaymentsTransactionsTableProps {
   loadingStatus: {
@@ -22,7 +24,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
 }) => {
   const MemomizedColumns = useMemo(() => Columns, []);
 
-  const {getTableProps, headerGroups, rows, prepareRow} = useTable({
+  const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
     data: tableData,
   });
@@ -31,7 +33,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
   const navigateRecordDetailPage = (id: string, inviteId: string) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     if (id) {
       //@ts-ignore
@@ -70,7 +72,8 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
         flexDirection: 'column',
         width: '100%',
         height: '100%',
-      }}>
+      }}
+    >
       <thead
         style={{
           borderTopColor: Colors.zonoMidnightGrety,
@@ -86,16 +89,18 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
           alignItems: 'center',
           width: '98%',
           marginLeft: '1%',
-        }}>
-        {headerGroups.map(headerGroup => (
+        }}
+      >
+        {headerGroups.map((headerGroup) => (
           <tr
             {...headerGroup.getHeaderGroupProps()}
             style={{
               alignItems: 'center',
               width: '100%',
               display: 'flex',
-            }}>
-            {headerGroup.headers.map(column => (
+            }}
+          >
+            {headerGroup.headers.map((column) => (
               <th
                 {...column.getHeaderProps()}
                 style={{
@@ -103,7 +108,8 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
                   display: 'flex',
                   flex: 1,
                   justifyContent: (column as any)?.alignment ?? 'flex-start',
-                }}>
+                }}
+              >
                 {column.render('Header')}
               </th>
             ))}
@@ -116,7 +122,8 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
           overflowY: 'scroll',
           display: 'block',
           overflowX: 'hidden',
-        }}>
+        }}
+      >
         {rows.map((row, index) => {
           prepareRow(row);
           return (
@@ -125,7 +132,7 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
               onClick={() => {
                 navigateRecordDetailPage(
                   row.original.id,
-                  row.original.inviteId,
+                  row.original.inviteId
                 );
               }}
               onMouseEnter={() => {
@@ -152,8 +159,9 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
                     : '',
                 borderRadius: '6px',
                 marginLeft: '1%',
-              }}>
-              {row.cells.map(cell => {
+              }}
+            >
+              {row.cells.map((cell) => {
                 return (
                   <td
                     {...cell.getCellProps()}
@@ -164,7 +172,8 @@ const PaymentsTransactionsTable: React.FC<PaymentsTransactionsTableProps> = ({
                         (cell.column as any)?.alignment ?? 'flex-start',
                       display: 'flex',
                       flex: 1,
-                    }}>
+                    }}
+                  >
                     {cell.render('Cell')}
                   </td>
                 );

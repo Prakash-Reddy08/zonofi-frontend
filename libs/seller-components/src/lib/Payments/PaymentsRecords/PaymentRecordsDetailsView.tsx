@@ -1,10 +1,12 @@
 import React from 'react';
 import { View, Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { RecordDetails } from '../../../State/Ducks/Payments/interfaces';
+import { RecordDetails } from '@zonofi/seller-store';
 import { Colors } from '../colors';
-import { isWeb } from 'Common/Utils/config';
+//todo
+import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsModeCode, paymentStatuses } from '../helpers';
 import { PaymentModeCode } from '../types/enums';
 import { PaymentModeObj } from '../constants';

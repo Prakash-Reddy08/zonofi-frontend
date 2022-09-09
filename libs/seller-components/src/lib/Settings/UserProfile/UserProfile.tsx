@@ -1,10 +1,11 @@
 import React from 'react';
-import {Text, View} from 'react-native';
-import {useTheme, Button} from 'react-native-paper';
+import { Text, View } from 'react-native';
+import { useTheme, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {isWeb} from '../../../Common/Utils/config';
-import {FloatingTextInput} from '../../../Common/Components/FloatingTextInput';
+import { isWeb } from '@zonofi/seller-helpers';
+import { FloatingTextInput } from '../../FloatingTextInput';
 import RenderImage from '../renderProfileImage';
 
 const isWebPlatform = isWeb();
@@ -12,7 +13,7 @@ const TEXT_INPUT_SIZE = 20;
 
 export default (props) => {
   const theme = useTheme() as any;
-  const {colors, fontSize, fonts} = theme;
+  const { colors, fontSize, fonts } = theme;
   const {
     username,
     emailId,
@@ -31,7 +32,7 @@ export default (props) => {
     userData.avatar,
     phone,
     phone.slice(0, phone.length - 11),
-    phone.slice(3),
+    phone.slice(3)
   );
   const onChangeText = (v, callBack) => {
     setIsSaveActive(true);
@@ -52,20 +53,23 @@ export default (props) => {
       <View style={saveViewStyles}>
         <LinearGradient
           colors={gradientColor}
-          start={{y: 0.0, x: 0.0}}
-          end={{y: 0.0, x: 1.0}}
-          style={gradientStyle}>
+          start={{ y: 0.0, x: 0.0 }}
+          end={{ y: 0.0, x: 1.0 }}
+          style={gradientStyle}
+        >
           <Button
             uppercase={false}
             style={[styles.button]}
             disabled={!isSaveActive}
-            onPress={onSaveClick}>
+            onPress={onSaveClick}
+          >
             <Text
               style={[
                 fonts.semiBold,
                 fontSize.p3,
-                {color: colors.white, letterSpacing: 0},
-              ]}>
+                { color: colors.white, letterSpacing: 0 },
+              ]}
+            >
               Save Changes
             </Text>
           </Button>
@@ -85,7 +89,7 @@ export default (props) => {
             updateUserToServer={updateUserToServer}
           />
         )}
-        <View style={{flexDirection}}>
+        <View style={{ flexDirection }}>
           <FloatingTextInput
             containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
             placeholderTextstyle={[
@@ -97,7 +101,7 @@ export default (props) => {
             textInputStyles={[
               styles.textInputStyle,
               theme.fonts.regular,
-              {color: theme.colors.white},
+              { color: theme.colors.white },
             ]}
             title="Full Name"
             value={username}
@@ -114,14 +118,14 @@ export default (props) => {
             textInputStyles={[
               styles.textInputStyle,
               theme.fonts.regular,
-              {color: theme.colors.white},
+              { color: theme.colors.white },
             ]}
             title="Email ID"
             value={emailId}
             onChangeText={(v) => onChangeText(v, setEmailId)}
           />
         </View>
-        <View style={{flexDirection}}>
+        <View style={{ flexDirection }}>
           <FloatingTextInput
             containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
             placeholderTextstyle={[
@@ -133,7 +137,7 @@ export default (props) => {
             textInputStyles={[
               styles.textInputStyle,
               theme.fonts.regular,
-              {color: theme.colors.white, paddingTop: isWeb() ? 8 : 3},
+              { color: theme.colors.white, paddingTop: isWeb() ? 8 : 3 },
             ]}
             title="Phone Number"
             isMobileNumber
@@ -145,7 +149,9 @@ export default (props) => {
             onChangeText={(v) => v}
           />
         </View>
-        {isWebPlatform && <View style={{flexDirection}}>{renderButton()}</View>}
+        {isWebPlatform && (
+          <View style={{ flexDirection }}>{renderButton()}</View>
+        )}
       </View>
       {!isWebPlatform && renderButton()}
     </>
