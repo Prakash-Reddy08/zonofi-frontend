@@ -17,7 +17,6 @@ import {
 } from './constants';
 import RenderImage from './renderProfileImage';
 import { AnalyticsService } from '@zonofi/seller-helpers';
-import { Email } from '../Icons';
 
 export default (props) => {
   const theme = useTheme() as any;

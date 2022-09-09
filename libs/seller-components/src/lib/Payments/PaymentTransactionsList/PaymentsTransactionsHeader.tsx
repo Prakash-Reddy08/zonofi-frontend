@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import { View, TouchableOpacity, TextInput, Pressable } from 'react-native';
-import moreVertIcon from '../../../Assets/moreVertIcon.svg';
-import InvoiceDoc from '../../../Assets/invoice_doc.svg';
-import { STRINGS } from '../strings';
 import searchIcon from '../../../Assets/searchIcon.svg';
 import { DateRangePicker } from '../../Invoices';
 import RenderFilterOption from './RenderFilterOption';
@@ -16,10 +13,8 @@ import Popup from 'reactjs-popup';
 import DateFilterPickerModal from './DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../types/enums';
 import { Colors } from '../colors';
-import { Button, Text } from 'react-native-paper';
-import LinearGradient from 'react-native-linear-gradient';
+import { Text } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import { PaymentsMoreOptionArray1 } from '../helpers';
 //todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload } from '../../Icons';

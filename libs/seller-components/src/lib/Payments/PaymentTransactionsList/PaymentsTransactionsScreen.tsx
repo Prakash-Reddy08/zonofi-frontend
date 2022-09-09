@@ -22,14 +22,14 @@ import {
 } from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';
-import PaymentsTransactionsTable from './PaymentsTransactionsTable/Table';
+import { PaymentsTransactionsTable } from './PaymentsTransactionsTable';
 import leftArrowCircleIcon from '../../../Assets/leftArrowCircleIcon.svg';
 import rightArrowCircleIcon from '../../../Assets/rightArrowCircleIcon.svg';
 import leftArrowCircleIconActive from '../../../Assets/leftArrowCircleIconActive.svg';
 import rightArrowCircleIconActive from '../../../Assets/rightArrowCircleIconActive.svg';
 import usePaymentPage from '../custom-hooks/getPaymentScreen';
 import { Colors } from '../colors';
-import DateRangePickerModal from './DateFilter/DateRangePickerModal';
+import { DateRangePickerModal } from './DateFilter';
 // import { BlurView } from 'expo-blur';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -45,10 +45,10 @@ import { Strings } from '../constants';
 import UploadPaymentsFloatingNav from './UploadPaymentsFloatingNav';
 import { AlertMessage } from '../../AlertMessage';
 import {
-  DocumentPicker,
+  DocumentPickerWeb as DocumentPicker,
   DocumentDownloader as DocumentDownloaderWeb,
 } from '@zonofi/seller-helpers';
-import TabledUploadHistory from '../../UploadHistoryTable';
+import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
 

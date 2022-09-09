@@ -2,8 +2,9 @@ import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 //todo
 import Popup from 'reactjs-popup';
-#//todo
+//todo
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 
@@ -11,12 +12,8 @@ const RenderWebOptions = (props) => {
   const theme = useTheme();
   //@ts-ignore
   const { colors, fonts, fontSize } = theme;
-  const {
-    changeChannelType,
-    leaveChannel,
-    channelType,
-    isLinkedWorkspace,
-  } = props;
+  const { changeChannelType, leaveChannel, channelType, isLinkedWorkspace } =
+    props;
   const renderActions = (title, actionType) => {
     return (
       <TouchableOpacity
@@ -27,7 +24,8 @@ const RenderWebOptions = (props) => {
           flexDirection: 'row',
           paddingVertical: 10,
           alignItems: 'center',
-        }}>
+        }}
+      >
         {/* {actionType === 'remove' && (
           <MaterialIcons
             name="person-remove-alt-1"
@@ -40,11 +38,13 @@ const RenderWebOptions = (props) => {
             fonts.regular,
             fontSize.p1,
             {
+              //@ts-ignore
               color: colors.white,
               paddingLeft: 8,
               alignItems: 'center',
             },
-          ]}>
+          ]}
+        >
           {title}
         </Text>
       </TouchableOpacity>
@@ -82,7 +82,8 @@ const RenderWebOptions = (props) => {
         }
         position={'left center'}
         on={['hover', 'focus']}
-        closeOnDocumentClick>
+        closeOnDocumentClick
+      >
         <View style={styles.popOverView}>
           <Text style={[styles.popOverTitle, fonts.regular, fontSize.p10]}>
             MORE OPTIONS

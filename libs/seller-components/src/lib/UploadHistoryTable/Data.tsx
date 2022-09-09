@@ -3,7 +3,9 @@ import { Text, TouchableOpacity } from 'react-native';
 import { Colors } from './colors';
 import { STRINGS } from './strings';
 import circleDown from '../../Assets/circleDown.svg';
+//todo
 import moment from 'moment-timezone';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 /**
@@ -71,7 +73,8 @@ export const Columns = (downloadCsv: any) => {
             style={[
               styles.textAccessor,
               data.failedRecords > 0 ? styles.redColor : styles.whiteColor,
-            ]}>
+            ]}
+          >
             {data.failedRecords}
           </Text>
         );
@@ -107,7 +110,8 @@ export const Columns = (downloadCsv: any) => {
               styles.textAccessorProgress,
               isFailed ? styles.redColor : styles.greenColor,
               styles.italic,
-            ]}>
+            ]}
+          >
             {isFailed
               ? 'Failed'
               : (+percentage < 100 ? percentage + '%' : '') + ' Completed'}
@@ -122,7 +126,8 @@ export const Columns = (downloadCsv: any) => {
           <TouchableOpacity
             onPress={() => {
               downloadCsv(data.id);
-            }}>
+            }}
+          >
             <img src={circleDown} />
           </TouchableOpacity>
         );

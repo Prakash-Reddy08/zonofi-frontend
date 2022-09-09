@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 //todo
-import MapView, { Marker } from 'react-native-maps';
+import MapView from 'react-native-maps';
 import { useTheme } from 'react-native-paper';
 // import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
 //todo
@@ -38,11 +38,18 @@ const LocationMapView = React.memo(
       >
         <TouchableOpacity
           onPress={onHandleCurrentLocation}
-          style={[styles.locationView, { backgroundColor: colors.bgDark2 }]}
+          style={[
+            styles.locationView,
+            {
+              //@ts-ignore
+              backgroundColor: colors.bgDark2,
+            },
+          ]}
         >
           <MaterialIcons
             name="my-location"
             style={{
+              //@ts-ignore
               color: colors.white,
               fontSize: 35,
               alignItems: 'center',

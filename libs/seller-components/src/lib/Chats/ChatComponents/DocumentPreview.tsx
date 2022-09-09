@@ -7,7 +7,7 @@ import {
   Keyboard,
   Modal,
 } from 'react-native';
-import { BlurView } from 'expo-blur';
+// import { BlurView } from 'expo-blur';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
@@ -73,58 +73,46 @@ const DocumentPreview = (props) => {
       onBackdropPress={onCloseModal}
       onRequestClose={onCloseModal}
     >
-      <BlurView intensity={100} style={styles.modalBackground}>
-        <View style={styles.modal}>
-          <View
-            style={{
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+      {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+      <View style={styles.modal}>
+        <View
+          style={{
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <Text
+            style={[
+              fonts.regular,
+              { color: colors.white, fontSize: 18, textAlign: 'center' },
+            ]}
           >
-            <Text
-              style={[
-                fonts.regular,
-                { color: colors.white, fontSize: 18, textAlign: 'center' },
-              ]}
-            >
-              Send{' '}
-              <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
-                “{selectedImage?.contentUrl ?? ''}“
-              </Text>{' '}
-              to channel {title}?
-            </Text>
-          </View>
-          <View
-            style={{
-              flexDirection: 'column',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
+            Send{' '}
+            <Text style={[fonts.bold, { color: colors.white, fontSize: 18 }]}>
+              “{selectedImage?.contentUrl ?? ''}“
+            </Text>{' '}
+            to channel {title}?
+          </Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'column',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          <LinearGradient
+            colors={['#50c9ff', '#007ab2']}
+            start={{ y: 0.0, x: 0.0 }}
+            end={{ y: 0.0, x: 1.0 }}
+            style={styles.linearGradient}
           >
-            <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}
+            <Button
+              uppercase={false}
+              style={[styles.loginButton]}
+              onPress={onSuccessModal}
             >
-              <Button
-                uppercase={false}
-                style={[styles.loginButton]}
-                onPress={onSuccessModal}
-              >
-                <Text
-                  style={[
-                    fonts.semiBold,
-                    fontSize.p2,
-                    { color: colors.white, letterSpacing: 0 },
-                  ]}
-                >
-                  Send
-                </Text>
-              </Button>
-            </LinearGradient>
-            <TouchableOpacity onPress={onCloseModal}>
               <Text
                 style={[
                   fonts.semiBold,
@@ -132,12 +120,24 @@ const DocumentPreview = (props) => {
                   { color: colors.white, letterSpacing: 0 },
                 ]}
               >
-                Cancel
+                Send
               </Text>
-            </TouchableOpacity>
-          </View>
+            </Button>
+          </LinearGradient>
+          <TouchableOpacity onPress={onCloseModal}>
+            <Text
+              style={[
+                fonts.semiBold,
+                fontSize.p2,
+                { color: colors.white, letterSpacing: 0 },
+              ]}
+            >
+              Cancel
+            </Text>
+          </TouchableOpacity>
         </View>
-      </BlurView>
+      </View>
+      {/* </BlurView> */}
     </Modal>
   );
 };

@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   Image,
   ActivityIndicator,
 } from 'react-native';
@@ -13,7 +12,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Strings } from '../constants';
 import { AlertMessage } from '../../AlertMessage';
 // import ImagePicker from 'react-native-image-crop-picker';
-import { isWeb, ResizeImages, mediaService } from '@zonofi/seller-helpers';
+import { isWeb, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
 import { userOperations, ekycOperations } from '@zonofi/seller-store';
@@ -177,6 +176,7 @@ const BusinessDetails = ({
       <View style={styles.panDetailContainer}>
         <Text style={styles.detailsTitle}>{Strings.PANCARD_NUMBER}</Text>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={styles.viewInput}
           placeholderTextstyle={[
             theme.fonts.regular,

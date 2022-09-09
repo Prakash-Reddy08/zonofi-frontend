@@ -12,11 +12,13 @@ import { Entypo } from '@expo/vector-icons';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
+
 const HeaderSearchNative = (props) => {
   const navigation = useNavigation();
   const { setText, text, user } = props;
   let userName = user ?? 'Unknown';
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
 
   const { goBack = () => {} } = props;
@@ -48,11 +50,16 @@ const HeaderSearchNative = (props) => {
   };
   return (
     <View>
-      <StatusBar backgroundColor="#020203" barStyle="#020203" />
+      <StatusBar
+        backgroundColor="#020203"
+        //@ts-ignore
+        barStyle="#020203"
+      />
       <Appbar.Header style={{ backgroundColor: '#020203', height: 75 }}>
         <Pressable onPress={goBack}>
           <Icon
             name="chevron-back"
+            //@ts-ignore
             color={colors.white}
             size={32}
             style={{ alignItems: 'center', justifyContent: 'center' }}

@@ -1,5 +1,5 @@
-import React, {Component} from 'react';
-import {Text, View} from 'react-native';
+import React from 'react';
+import { View } from 'react-native';
 import LedgerGrid from './LedgerGrid.web';
 import _orderBy from 'lodash/orderBy';
 import _groupBy from 'lodash/groupBy';
@@ -35,7 +35,7 @@ const ClearingTransactionView = (props) => {
   });
   console.log(data, 'DATTTTAA');
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <LedgerGrid
         data={data}
         isFilterOpen={isFilterOpen}

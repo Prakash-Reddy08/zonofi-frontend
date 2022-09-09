@@ -157,6 +157,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
         <View style={styles.inputContainer}>
           {fieldTitle(Strings.AMOUNT_TEXT)}
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
             placeholderTextstyle={[
               theme.fonts.regular,
@@ -187,6 +188,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
           <View style={styles.inputContainer}>
             {fieldTitle(Strings.CHEQUE_NUMBER_TEXT)}
             <FloatingTextInput
+              //@ts-ignore
               containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
               placeholderTextstyle={[
                 theme.fonts.regular,
@@ -249,6 +251,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
           <View style={styles.inputContainer}>
             {fieldTitle(Strings.BANK_NAME)}
             <FloatingTextInput
+              //@ts-ignore
               containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
               placeholderTextstyle={[
                 theme.fonts.regular,
@@ -279,6 +282,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
           <View style={styles.inputContainer}>
             {fieldTitle(Strings.TRANSACTION_ID_TEXT)}
             <FloatingTextInput
+              //@ts-ignore
               containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
               placeholderTextstyle={[
                 theme.fonts.regular,
@@ -329,6 +333,7 @@ const PaymentRecordsDetails: React.FC<PaymentRecordsDetailsProps> = ({
         <View style={styles.inputContainerNotes}>
           {fieldTitle(Strings.NOTES_TEXT)}
           <FloatingTextInput
+            //@ts-ignore
             containerStyle={[
               styles.inputContainerStyleNotes,
               theme.fonts.regular,

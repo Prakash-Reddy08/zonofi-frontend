@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //Todo
 import { MaterialCommunityIcons } from '@expo/vector-icons';

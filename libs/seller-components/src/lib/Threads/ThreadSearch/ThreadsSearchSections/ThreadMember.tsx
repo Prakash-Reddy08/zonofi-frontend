@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import CustomAvatar from '../../../CustomAvatar';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 import { useLinkTo } from '@react-navigation/native';

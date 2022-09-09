@@ -7,7 +7,6 @@ import {
   CommonActions,
   DrawerActions,
   useLinkBuilder,
-  useLinkTo,
 } from '@react-navigation/native';
 import { DrawerContentScrollView, DrawerItem } from '@react-navigation/drawer';
 import {

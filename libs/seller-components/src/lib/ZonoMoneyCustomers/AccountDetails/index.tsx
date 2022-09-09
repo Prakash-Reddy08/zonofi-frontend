@@ -5,8 +5,7 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
-import CustomersListView from '../CustomerDetails/CustomersListView';
-import Details from '../CustomerDetails/Details';
+import { CustomersListView, Details } from '../CustomerDetails';
 import Copy from '../../../Assets/copyLink.svg';
 import { dispatch } from '@zonofi/seller-store';
 import {

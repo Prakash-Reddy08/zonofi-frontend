@@ -1,7 +1,7 @@
 import { connect } from 'react-redux';
 import React, { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
-import { useTheme, Button } from 'react-native-paper';
+import { View } from 'react-native';
+import { useTheme } from 'react-native-paper';
 import { onBoardingOperations } from '@zonofi/seller-store';
 import FirmDetails from './FirmDetails';
 import { AlertMessage } from '../AlertMessage';

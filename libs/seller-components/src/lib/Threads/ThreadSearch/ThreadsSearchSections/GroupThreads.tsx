@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomAvatar from '../../Web/Avtar';
 import { isWeb, imageTitle } from '@zonofi/seller-helpers';
@@ -7,6 +8,7 @@ import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 const GroupThread = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const { searchThread, setThreadSearch } = props;
   const linkTo = useLinkTo();
@@ -16,10 +18,11 @@ const GroupThread = (props) => {
         numberOfLines={1}
         ellipsizeMode="tail"
         style={[
+          //@ts-ignore
           theme.fonts.semiBold,
-
           styles.titleTextStyle,
           {
+            //@ts-ignore
             color: theme.colors.white,
             font: 'normal normal medium 14px/21px Fira Sans',
             marginLeft: 5,

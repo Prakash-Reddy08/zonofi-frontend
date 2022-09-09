@@ -176,6 +176,7 @@ const EditChannel = (props) => {
         </Text>
         <View style={{ marginTop: 30 }}>
           <FloatingTextInput
+            //@ts-ignore
             maxLength={100}
             containerStyle={[Styles.inputContainerStyle, fonts.regular]}
             placeholderTextstyle={fonts.regular}
@@ -391,12 +392,10 @@ const styles = EStyleSheet.create({
 
 const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.threadChannelID ?? '';
-
-  console.log('here', 4);
+  //@ts-ignore
   let channel = channelsOperations.getChannelById(id);
-
+  //@ts-ignore
   let thread: any = threadOperations.getThreadsById(id);
-
   const channelData = {
     ...thread,
     membersCount: thread?.membersCount?.count ?? 0,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
 import { isWeb } from '@zonofi/seller-helpers';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';

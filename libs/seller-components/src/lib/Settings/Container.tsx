@@ -7,8 +7,6 @@ import {
   workspacesOperations,
   hierarchyOperations,
 } from '@zonofi/seller-store';
-import { isWeb } from '@zonofi/seller-helpers';
-
 import { USERPROFILE, GSTPROFILE } from './constants';
 import Settings from './Settings';
 

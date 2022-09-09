@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _orderBy from 'lodash/orderBy';
@@ -19,7 +19,7 @@ import {
   unreadMessegeCountMyChannels,
 } from '@zonofi/seller-store';
 import ChannelItem from './ChannelItem';
-import ForwardChannelItem from '../Forward/ForwardChannelItem';
+import { ForwardChannelItem } from '../Forward';
 
 const LinkedWorkspaceChannelList = (props) => {
   const theme: any = useTheme();

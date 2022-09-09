@@ -21,7 +21,7 @@ import {
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import PaymentDetailsHeader from './PaymentDetailsHeader';
-import PaymentsInvoicesTable from './PaymentsInvoicesTable/Table';
+import { PaymentsInvoicesTable } from './PaymentsInvoicesTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import PaymentDetailsView from './PaymentDetailsView';
 import { getMapOfPaymentsMode } from '../helpers';

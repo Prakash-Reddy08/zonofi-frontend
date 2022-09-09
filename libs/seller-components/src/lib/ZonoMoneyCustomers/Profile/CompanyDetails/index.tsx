@@ -1,7 +1,9 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+
 const CompanyDetails = (props) => {
   const { customer } = props;
   const address = JSON.parse(customer?.physicalAddress);
@@ -37,7 +39,7 @@ const CompanyDetails = (props) => {
               address?.address2 ? `${address?.address2}, ` : ''
             }${customer?.cityName ? `${customer?.cityName}, ` : ''}${
               customer?.postalCode ? `${customer?.postalCode}` : ''
-            }`,
+            }`
           )}
         </View>
       </View>

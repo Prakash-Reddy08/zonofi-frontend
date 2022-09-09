@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
+//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../../Invoices/colors';
 import { useTheme } from 'react-native-paper';
@@ -13,6 +15,7 @@ import {
   paymentInformation,
   dispatch,
 } from '@zonofi/seller-store';
+//todo
 import moment from 'moment-timezone';
 import TransactionHeader from '../Transaction/headerTransaction';
 

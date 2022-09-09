@@ -4,6 +4,7 @@ import { Text, View, TouchableOpacity } from 'react-native';
 import Popup from 'reactjs-popup';
 //todo
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 
@@ -37,6 +38,7 @@ const RenderWebAction = (props) => {
             fonts.regular,
             fontSize.p1,
             {
+              //@ts-ignore
               color: actionType === 'delete' ? '#e85b49' : colors.white,
               paddingLeft: 8,
               alignItems: 'center',

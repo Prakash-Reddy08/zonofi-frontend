@@ -1,36 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import {
-  TextInput,
-  View,
-  Modal,
-  Image,
-  TouchableOpacity,
-  Platform,
-} from 'react-native';
+import { View, TouchableOpacity, Platform } from 'react-native';
 import { Text, Button, useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import OTPInputView from '@twotalltotems/react-native-otp-input';
 import LinearGradient from 'react-native-linear-gradient';
 //todo
-import {
-  MaterialCommunityIcons,
-  MaterialIcons,
-  Entypo,
-  AntDesign,
-  FontAwesome5,
-  Ionicons,
-} from '@expo/vector-icons';
+import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
 import { isWeb } from '@zonofi/seller-helpers';
-import Logo from '../../Assets/ZonoLogoSimple.png';
-import LoadingOverlay from '../LoadingOverlay';
 import { AlertMessage } from '../AlertMessage';
-import {
-  userOperations,
-  dispatch,
-  onBoardingOperations,
-} from '@zonofi/seller-store';
+import { userOperations, onBoardingOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import { useLinkTo, useNavigation } from '@react-navigation/native';
+import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
 import {
   CodeField,
@@ -40,12 +20,6 @@ import {
 } from 'react-native-confirmation-code-field';
 import OTP from './OTPInput';
 //todo
-import SnackBar from 'rn-snackbar';
-import {
-  sessionOperations,
-  workspacesOperations,
-  invitesOperations,
-} from '@zonofi/seller-store';
 import ExistingWorkspace from './ExistingWorkspace';
 
 const isWebPlatform = isWeb();
@@ -74,6 +48,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
   const [loginType, setLoginType] = useState('');
   const linkTo = useLinkTo();
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const isButtonDisabled =
     value.length !== 4 ||
@@ -195,8 +170,10 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
         <Text
           style={[
             styles.editTextStyle,
+            //@ts-ignore
             fonts.semiBold,
             fontSize.p0,
+            //@ts-ignore
             { color: colors.textColor2 },
           ]}
         >
@@ -212,13 +189,14 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
         style={{
           justifyContent: 'center',
           alignItems: 'center',
-          flexDirection: 'colummn',
+          flexDirection: 'column',
         }}
       >
         <Text
           numberOfLines={3}
           style={{
             fontSize: 12,
+            //@ts-ignore
             color: colors.white,
             letterSpacing: 0,
             textAlign: 'center',
@@ -237,6 +215,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
             numberOfLines={3}
             style={{
               fontSize: 12,
+              //@ts-ignore
               color: colors.white,
               letterSpacing: 0,
               textAlign: 'center',
@@ -287,6 +266,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
           numberOfLines={3}
           style={{
             fontSize: 12,
+            //@ts-ignore
             color: colors.white,
             letterSpacing: 0,
             textAlign: 'center',
@@ -328,7 +308,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
   return (
     <View
       style={{
-        flex: '1',
+        flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
       }}
@@ -353,7 +333,14 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
           />
           <View style={[styles.topform]}>
             <Text
-              style={[fonts.regular, fontSize.p1, { color: colors.textColor2 }]}
+              style={[
+                fonts.regular,
+                fontSize.p1,
+                {
+                  //@ts-ignore
+                  color: colors.textColor2,
+                },
+              ]}
             >
               We sent you a code on
             </Text>
@@ -368,6 +355,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
                 style={[
                   styles.otpboxcaption,
                   fontSize.p1,
+                  //@ts-ignore
                   { color: colors.textColor2 },
                 ]}
               >
@@ -414,6 +402,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
                   numberOfLines={3}
                   style={{
                     fontSize: 12,
+                    //@ts-ignore
                     color: colors.white,
                     letterSpacing: 0,
                     textAlign: 'center',
@@ -435,8 +424,10 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
                 >
                   <Text
                     style={[
+                      //@ts-ignore
                       fonts.semiBold,
                       fontSize.p2,
+                      //@ts-ignore
                       { color: colors.white, letterSpacing: 0 },
                     ]}
                   >
@@ -463,8 +454,10 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
                 >
                   <Text
                     style={[
+                      //@ts-ignore
                       fonts.semiBold,
                       fontSize.p2,
+                      //@ts-ignore
                       { color: colors.white, letterSpacing: 0 },
                     ]}
                   >

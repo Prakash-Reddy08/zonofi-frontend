@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { FlatList, ScrollView, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
@@ -9,8 +9,6 @@ import Header from './header';
 import {
   userOperations,
   workspacesOperations,
-  channelsOperations,
-  linkedWorkspacesOperations,
   sessionOperations,
   dispatch,
   Api,

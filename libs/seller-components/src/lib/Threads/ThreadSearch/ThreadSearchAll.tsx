@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView } from 'react-native';
-import Members from './ThreadsSearchSections/ThreadMember';
-import GroupThread from './ThreadsSearchSections/GroupThreads';
-import IssueThread from './ThreadsSearchSections/IssueThread';
+import {
+  ThreadMembers as Members,
+  GroupThread,
+  IssueThread,
+} from './ThreadsSearchSections';
 import { threadOperations, userOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { isWeb } from '@zonofi/seller-helpers';

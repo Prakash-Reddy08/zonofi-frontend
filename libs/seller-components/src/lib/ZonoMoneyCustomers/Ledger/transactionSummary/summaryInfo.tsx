@@ -1,5 +1,6 @@
 import React from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const Summaryinfo = ({ label, amount, textLabel, balance }) => {

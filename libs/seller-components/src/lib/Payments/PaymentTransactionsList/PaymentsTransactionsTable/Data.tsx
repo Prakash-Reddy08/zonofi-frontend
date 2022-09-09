@@ -6,7 +6,6 @@ import moment from 'moment-timezone';
 import {
   getPaymentsStatusAsset,
   getPaymentStatusFromCode,
-  getSettlementStatusCode,
 } from '../../helpers';
 import { PaymentsTransactionsEntity } from '@zonofi/seller-store';
 import { Text } from 'react-native';

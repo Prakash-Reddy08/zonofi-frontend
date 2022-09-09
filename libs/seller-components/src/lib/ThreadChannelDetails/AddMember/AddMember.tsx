@@ -16,10 +16,8 @@ import {
   channelsOperations,
   invitesOperations,
   userOperations,
-  workspacesOperations,
   threadOperations,
 } from '@zonofi/seller-store';
-
 import Header from './header';
 import MembersList from './MembersList';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
@@ -291,6 +289,7 @@ const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.threadChannelID ?? '';
   let teamMembersAndAllCustomers =
     invitesOperations.getAllTeamMembersAndCustomers();
+  //@ts-ignore
   let channelMembers = channelsOperations.getChannelById(id);
   let user = userOperations.getUser();
   let members = channelMembers?.members?.map((member: any) => {

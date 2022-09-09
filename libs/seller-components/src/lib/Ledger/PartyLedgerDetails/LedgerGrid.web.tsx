@@ -1,17 +1,19 @@
-import React, {useMemo, useState} from 'react';
-import {Text, View, Dimensions} from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View, Dimensions } from 'react-native';
 import LedgerTable from './LedgerTable.web';
 import moment from 'moment';
-import {Feather} from '@expo/vector-icons';
-import {useTheme} from 'react-native-paper';
-import {voucherType} from '../voucherType';
+//todo
+import { Feather } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
+import { voucherType } from '../voucherType';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 const windoWidth = Dimensions.get('window').width;
 
 const LedgerGrid = (props: any) => {
   const theme = useTheme() as any;
-  const {colors, fonts, fontSize} = theme;
+  const { colors, fonts, fontSize } = theme;
   const {
     data,
     isFilterOpen,
@@ -27,7 +29,9 @@ const LedgerGrid = (props: any) => {
         id: 'Date',
         Header: () => {
           return (
-            <View style={[styles.headerRows, {width: (12 * windoWidth) / 100}]}>
+            <View
+              style={[styles.headerRows, { width: (12 * windoWidth) / 100 }]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -37,22 +41,24 @@ const LedgerGrid = (props: any) => {
                     textAlign: 'left',
                     paddingLeft: '6px',
                   },
-                ]}>
+                ]}
+              >
                 Date
               </Text>
             </View>
           );
         },
-        accessor: (data: {postingDate: any; isDisabled: boolean}) => {
+        accessor: (data: { postingDate: any; isDisabled: boolean }) => {
           return (
-            <View style={{width: (12 * windoWidth) / 100}}>
+            <View style={{ width: (12 * windoWidth) / 100 }}>
               {!data.isDisabled && (
                 <Text
                   style={[
                     fonts.regular,
                     fontSize.p1,
-                    {color: colors.white, paddingLeft: '12px'},
-                  ]}>
+                    { color: colors.white, paddingLeft: '12px' },
+                  ]}
+                >
                   {moment(data.postingDate).format('DD MMMM, YYYY')}
                 </Text>
               )}
@@ -71,7 +77,8 @@ const LedgerGrid = (props: any) => {
                   width: (12 * windoWidth) / 100,
                   paddingLeft: '20px',
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -80,20 +87,24 @@ const LedgerGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Doc No.
               </Text>
             </View>
           );
         },
-        accessor: (data: {docNumber: any}) => {
+        accessor: (data: { docNumber: any }) => {
           return (
             <View
               style={{
                 width: (12 * windoWidth) / 100,
                 paddingLeft: '20px',
-              }}>
-              <Text style={[fonts.regular, fontSize.p1, {color: colors.white}]}>
+              }}
+            >
+              <Text
+                style={[fonts.regular, fontSize.p1, { color: colors.white }]}
+              >
                 {data?.docNumber}
               </Text>
             </View>
@@ -110,7 +121,8 @@ const LedgerGrid = (props: any) => {
                 {
                   width: (16 * windoWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -119,20 +131,22 @@ const LedgerGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Doc Type
               </Text>
             </View>
           );
         },
-        accessor: (data: {docNumber: any; voucherType: any}) => {
+        accessor: (data: { docNumber: any; voucherType: any }) => {
           return (
             <View
               style={{
                 width: (15 * windoWidth) / 100,
                 alignItems: 'flex-start',
                 justifyContent: 'flex-start',
-              }}>
+              }}
+            >
               <View
                 style={{
                   backgroundColor: '#2f303a',
@@ -140,7 +154,8 @@ const LedgerGrid = (props: any) => {
                   borderRadius: 4,
                   flexWrap: 'wrap',
                   paddingHorizontal: 6,
-                }}>
+                }}
+              >
                 {voucherType.map((voucher, index) => {
                   if (voucher.type === data.voucherType) {
                     return (
@@ -155,7 +170,8 @@ const LedgerGrid = (props: any) => {
                             textTransform: 'uppercase',
                             textAlign: 'center',
                           },
-                        ]}>
+                        ]}
+                      >
                         {voucher.name}
                       </Text>
                     );
@@ -170,7 +186,9 @@ const LedgerGrid = (props: any) => {
         id: 'Narration',
         Header: () => {
           return (
-            <View style={[styles.headerRows, {width: (29 * windoWidth) / 100}]}>
+            <View
+              style={[styles.headerRows, { width: (29 * windoWidth) / 100 }]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -179,21 +197,24 @@ const LedgerGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Narration
               </Text>
             </View>
           );
         },
-        accessor: (data: {narration: any}) => {
+        accessor: (data: { narration: any }) => {
           return (
             <View
               style={{
                 width: (28 * windoWidth) / 100,
                 paddingLeft: '10px',
-              }}>
+              }}
+            >
               <Text
-                style={[fonts.regular, {color: colors.white, fontSize: 14}]}>
+                style={[fonts.regular, { color: colors.white, fontSize: 14 }]}
+              >
                 {data?.narration}
               </Text>
             </View>
@@ -210,7 +231,8 @@ const LedgerGrid = (props: any) => {
                 {
                   width: (10 * windoWidth) / 100,
                 },
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -219,13 +241,14 @@ const LedgerGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Credited
               </Text>
             </View>
           );
         },
-        accessor: (data: {creditAmount: any}) => {
+        accessor: (data: { creditAmount: any }) => {
           return (
             <View
               style={{
@@ -233,15 +256,18 @@ const LedgerGrid = (props: any) => {
                 alignItems: 'flex-start',
                 justifyContent: 'center',
                 marginLeft: '-5px',
-              }}>
+              }}
+            >
               {data?.creditAmount ? (
-                <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                   <Text
-                    style={[fonts.regular, {color: '#1ec17f', fontSize: 10}]}>
+                    style={[fonts.regular, { color: '#1ec17f', fontSize: 10 }]}
+                  >
                     ₹
                   </Text>
                   <Text
-                    style={[fonts.regular, fontSize.p1, {color: '#1ebf7e'}]}>
+                    style={[fonts.regular, fontSize.p1, { color: '#1ebf7e' }]}
+                  >
                     {data?.creditAmount
                       ? data?.creditAmount
                           .toFixed(2)
@@ -268,7 +294,9 @@ const LedgerGrid = (props: any) => {
         id: 'Debited',
         Header: () => {
           return (
-            <View style={[styles.headerRows, {width: (10 * windoWidth) / 100}]}>
+            <View
+              style={[styles.headerRows, { width: (10 * windoWidth) / 100 }]}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -277,32 +305,36 @@ const LedgerGrid = (props: any) => {
                     color: '#9295a5',
                     textAlign: 'left',
                   },
-                ]}>
+                ]}
+              >
                 Debited
               </Text>
             </View>
           );
         },
-        accessor: (data: {debitAmount: any; clearingTransactions: any}) => {
+        accessor: (data: { debitAmount: any; clearingTransactions: any }) => {
           return (
             <View
               style={{
                 width: (12 * windoWidth) / 100,
                 alignItems: 'flex-start',
                 justifyContent: 'center',
-              }}>
+              }}
+            >
               {data?.debitAmount ? (
-                <View style={{flexDirection: 'row'}}>
+                <View style={{ flexDirection: 'row' }}>
                   <Text
-                    style={[fonts.regular, {color: '#e85b49', fontSize: 10}]}>
+                    style={[fonts.regular, { color: '#e85b49', fontSize: 10 }]}
+                  >
                     ₹
                   </Text>
                   <Text
                     style={[
                       fonts.regular,
                       fontSize.p1,
-                      {color: '#e85b49', fontSize: 14},
-                    ]}>
+                      { color: '#e85b49', fontSize: 14 },
+                    ]}
+                  >
                     {data?.debitAmount
                       ? data?.debitAmount
                           .toFixed(2)
@@ -322,7 +354,9 @@ const LedgerGrid = (props: any) => {
                 />
               )}
               {data?.clearingTransactions?.length && (
-                <View style={{position: 'absolute', right: 15, paddingTop: 2}}>
+                <View
+                  style={{ position: 'absolute', right: 15, paddingTop: 2 }}
+                >
                   <Feather
                     name="arrow-right-circle"
                     size={24}
@@ -342,11 +376,11 @@ const LedgerGrid = (props: any) => {
       fontSize.p10,
       fonts.regular,
       fonts.semiBold,
-    ],
+    ]
   );
 
   return (
-    <div style={{flex: 1}}>
+    <div style={{ flex: 1 }}>
       <LedgerTable
         columns={columns}
         data={data}

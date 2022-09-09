@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView } from 'react-native';
+import { View, ScrollView } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './Header';

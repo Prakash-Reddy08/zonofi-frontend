@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable, BackHandler } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 //Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo } from '@react-navigation/native';

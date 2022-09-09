@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { useTheme } from 'react-native-paper';
@@ -9,9 +10,9 @@ import leftArrowCircleIcon from '../../../Assets/leftArrowCircleIcon.svg';
 import rightArrowCircleIcon from '../../../Assets/rightArrowCircleIcon.svg';
 import searchIcon from '../../../Assets/searchIcon.svg';
 import closeIcon from '../../../Assets/closeIcon.svg';
-import ArrowBack from '../../Icons/ArrowBack';
+import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
-import { InvoiceFilter, FilterType } from '../../InvoiceFilter/InvoiceFilter';
+import { InvoiceFilter, FilterType } from '../../InvoiceFilter';
 
 const Header = (props) => {
   let {

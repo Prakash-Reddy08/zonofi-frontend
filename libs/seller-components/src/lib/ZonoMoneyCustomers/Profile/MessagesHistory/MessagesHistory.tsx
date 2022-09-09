@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { NoMessagesView } from './NoMessagesView';
 

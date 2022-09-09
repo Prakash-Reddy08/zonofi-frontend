@@ -1,13 +1,8 @@
 import React from 'react';
-import { Text, View, ScrollView, TouchableOpacity } from 'react-native';
+import { Text, View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//todo
-import { MaterialIcons } from '@expo/vector-icons';
-import LinearGradient from 'react-native-linear-gradient';
-import LedgerDetailsListView from './LedgerDetailsListView';
-import LedgerDetailsChartView from './LedgerDetailsChartView';
 import moment from 'moment';
 
 const MonthlyTab = (props) => {

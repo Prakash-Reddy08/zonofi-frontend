@@ -1,9 +1,10 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import searchIcon from '../../../../Assets/searchIcon.svg';
 import { Colors } from '../../colors';
-import _, { filter } from 'lodash';
+import _ from 'lodash';
 import { TouchableOpacity, Text, View, TextInput } from 'react-native';
 import closeIcon from '../../../../Assets/closeIcon.svg';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface ColumnProps {
@@ -42,13 +43,15 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
       return (
         <TouchableOpacity
           style={{ flex: 1, marginLeft: '11px' }}
-          onPress={openCalendarSearch}>
+          onPress={openCalendarSearch}
+        >
           <Text
             style={{
               color: Colors.zonoDarkGrey,
               fontSize: 12,
               fontFamily: 'Fira Sans',
-            }}>
+            }}
+          >
             {placeholder}
           </Text>
         </TouchableOpacity>
@@ -88,7 +91,8 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
           onPress={() => {
             onSearchPress(inputTextValue);
           }}
-          style={styles.searchButton}>
+          style={styles.searchButton}
+        >
           <img src={searchIcon} />
         </TouchableOpacity>
       ) : (
@@ -97,7 +101,8 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
             setInputTextValue('');
             removeCloseIcon();
           }}
-          style={styles.closeIcon}>
+          style={styles.closeIcon}
+        >
           <img src={closeIcon} />
         </TouchableOpacity>
       )}

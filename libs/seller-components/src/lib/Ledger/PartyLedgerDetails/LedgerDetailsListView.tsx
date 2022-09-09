@@ -1,7 +1,5 @@
 import React from 'react';
 import { SectionList, Text, View, ActivityIndicator } from 'react-native';
-//todo
-import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import TransactionDetailsItem from './TransactionDetailsItem';
 

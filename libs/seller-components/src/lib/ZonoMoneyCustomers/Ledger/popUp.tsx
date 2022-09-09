@@ -5,6 +5,7 @@ import FilterIcon from '../../Icons/FilterIcon';
 import { Text, View, TouchableOpacity } from 'react-native';
 //todo
 import { Ionicons } from '@expo/vector-icons';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
@@ -83,9 +84,9 @@ export const PopUp = (props) => {
                       ]}
                     >
                       {isSelected === item && (
-                        //@ts-ignore
                         <Ionicons
                           name="checkmark"
+                          //@ts-ignore
                           color={colors.white}
                           style={styles.iconStyle}
                         />

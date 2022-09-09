@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Text,
-  View,
-  TouchableOpacity,
-  StyleSheet,
-  Platform,
-} from 'react-native';
+import { Text, View } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';

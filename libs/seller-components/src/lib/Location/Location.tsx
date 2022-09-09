@@ -8,6 +8,7 @@ import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 //todo
 import LocationServicesDialogBox from 'react-native-android-location-services-dialog-box';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
@@ -126,7 +127,10 @@ const Location = (props) => {
       >
         {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
         <View style={styles.Modal}>
-          <SuccessWorkspace workspaceId={workspace.id} />
+          <SuccessWorkspace
+            //@ts-ignore
+            workspaceId={workspace.id}
+          />
         </View>
         {/* </BlurView> */}
       </Modal>
@@ -318,7 +322,13 @@ const Location = (props) => {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bgColor1 }}>
+    <View
+      style={{
+        flex: 1,
+        //@ts-ignore
+        backgroundColor: colors.bgColor1,
+      }}
+    >
       <LocationHeader
         goBack={() => {
           props.navigation.goBack();

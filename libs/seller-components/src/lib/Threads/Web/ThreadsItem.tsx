@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { Text, View, TouchableOpacity, Platform } from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { AnalyticsService, imageTitle } from '@zonofi/seller-helpers';

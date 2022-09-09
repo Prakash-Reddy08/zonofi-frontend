@@ -3,7 +3,6 @@ import {
   View,
   Text,
   TouchableOpacity,
-  TextInput,
   Modal,
   ScrollView,
   ActivityIndicator,
@@ -372,6 +371,7 @@ const BankDetails = ({
       <View style={styles.inputContainer}>
         <Text style={styles.detailsTitle}>{Strings.BANK_ACCOUNT_NUMBER}</Text>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={styles.viewInput}
           placeholderTextstyle={[
             theme.fonts.regular,
@@ -388,6 +388,7 @@ const BankDetails = ({
       <View style={styles.inputContainer}>
         <Text style={styles.detailsTitle}>{Strings.BANK_IFSC_CODE}</Text>
         <FloatingTextInput
+          //@ts-ignore
           containerStyle={styles.viewInput}
           placeholderTextstyle={[
             theme.fonts.regular,
@@ -711,6 +712,7 @@ const makeStyles = (colors: any) =>
 const mapStateToProps = (state) => {
   const user = userOperations.getUser();
   const ekycData = ekycOperations.getEkycData();
+  //@ts-ignore
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   return {
     workspaceId: user.workspaceId,

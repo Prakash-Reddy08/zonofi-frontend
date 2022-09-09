@@ -1,14 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 //todo
-import {
-  useTable,
-  useFilters,
-  usePagination,
-  useSortBy,
-  useRowSelect,
-} from 'react-table';
+import { useTable, useFilters, usePagination, useSortBy } from 'react-table';
 //todo
-import { Table, Pagination, Container, Row, Col } from 'react-bootstrap';
+import { Table, Container, Row, Col } from 'react-bootstrap';
 import './style.css';
 import { AnalyticsService } from '@zonofi/seller-helpers';
 

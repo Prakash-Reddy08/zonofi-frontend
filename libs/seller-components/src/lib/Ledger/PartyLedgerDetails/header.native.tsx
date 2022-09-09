@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StatusBar, Pressable, ActivityIndicator } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import {
@@ -11,7 +12,6 @@ import {
 } from '@expo/vector-icons';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
-import SearchView from './SearchView';
 
 export default (props) => {
   const {

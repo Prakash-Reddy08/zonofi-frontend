@@ -1,25 +1,21 @@
-import React, { useEffect, useState } from 'react';
-import { TouchableOpacity, FlatList, Text, View, Modal } from 'react-native';
+import React, { useState } from 'react';
+import { Text, View } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import LinearGradient from 'react-native-linear-gradient';
-
 import Header from './Header';
 import {
   userOperations,
   channelsOperations,
   ChannelPayload,
   UserPayload,
-  dispatch,
   sessionOperations,
 } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 import ChannelsList from './ChannelsList';
 import _isEmpty from 'lodash/isEmpty';
-import moment from 'moment';
 
 interface NewChatProps {
   channels: ChannelPayload[];

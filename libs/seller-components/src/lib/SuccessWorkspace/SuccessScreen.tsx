@@ -1,10 +1,10 @@
 import React from 'react';
 import { Text, View, ActivityIndicator } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
+//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import { Feather, Entypo } from '@expo/vector-icons';
-
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();
