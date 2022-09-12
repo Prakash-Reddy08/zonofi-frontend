@@ -1,9 +1,8 @@
 import React from 'react';
 import { Text, View, Pressable } from 'react-native';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { Foundation } from '@expo/vector-icons';
 import {
   INVOICE_REGISTER,
   GSTR_1,
@@ -60,7 +59,8 @@ export default (props) => {
         style={[styles.button, firmDetailsActiveStyle]}
         onPress={() => setActiveTab(INVOICE_REGISTER)}
       >
-        <Foundation
+        <Icon
+          type="foundation"
           name="page"
           size={12}
           color={firmDetailsFontColor}
@@ -80,7 +80,8 @@ export default (props) => {
         style={[styles.button, isCreditActiveStyle]}
         onPress={() => setActiveTab(CREDIT_NOTE_REGISTER)}
       >
-        <Foundation
+        <Icon
+          type="foundation"
           name="page"
           size={12}
           color={creditProfileFontColor}
@@ -105,7 +106,8 @@ export default (props) => {
         style={[styles.button, isHsnActiveStyle]}
         onPress={() => setActiveTab(HSN_SUMMARY)}
       >
-        <Foundation
+        <Icon
+          type="foundation"
           name="page"
           size={12}
           color={hsnProfileFontColor}
@@ -121,7 +123,8 @@ export default (props) => {
         style={[styles.button, nilInvoiceProfileActiveStyle]}
         onPress={() => setActiveTab(NIL_INVOICE)}
       >
-        <Foundation
+        <Icon
+          type="foundation"
           name="page"
           size={12}
           color={nilProfileFontColor}
@@ -137,7 +140,8 @@ export default (props) => {
         style={[styles.button, userProfileActiveStyle]}
         onPress={() => setActiveTab(GSTR_1)}
       >
-        <Foundation
+        <Icon
+          type="foundation"
           name="page"
           size={12}
           color={userProfileFontColor}
@@ -157,7 +161,8 @@ export default (props) => {
         style={[styles.button, GSTProfileActiveStyle]}
         onPress={() => setActiveTab(GST_INVOICE_REGISTER)}
       >
-        <Foundation
+        <Icon
+          type="foundation"
           name="page"
           size={12}
           color={GSTProfileFontColor}

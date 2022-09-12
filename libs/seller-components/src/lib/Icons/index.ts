@@ -36,6 +36,8 @@ export { default as InvoiceArrow } from './InvoiceArrow';
 export { default as LedgerIcon } from './LedgerIcon';
 export { default as LocationIcon } from './LocationIcon';
 export { default as MoreVertIcon } from './MoreVertIcon';
+export { default as ThreadsIcon } from './Threads';
+export { default as CustomersIcon } from './Customers';
 
 export { default as OrderIcon } from './OrderIcon';
 export { default as PaymentFailed } from './PaymentFailed';

@@ -1,12 +1,14 @@
-import React, {useState} from 'react';
-import {Text, View} from 'react-native';
+import React, { useState } from 'react';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import ThreadAddMembers from '../../../Features/ThreadChannelDetails/AddMember';
 
-import ThreadEditChannel from '../../../Features/ThreadChannelDetails/EditChannel';
-import ThreadChannelDetails from '../../../Features/ThreadChannelDetails';
+import {
+  ThreadChannelDetails,
+  ThreadEditChannel,
+  ThreadAddMember,
+} from '@zonofi/seller-components';
 
-const ChannelDetailsLayout = (props) => {
+export const ThreadChannelDetailsLayout = (props) => {
   const [showMembers, setShowMembers] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
 
@@ -15,9 +17,10 @@ const ChannelDetailsLayout = (props) => {
       style={{
         flex: 1,
         backgroundColor: '#21222b',
-      }}>
+      }}
+    >
       {showMembers && (
-        <ThreadAddMembers route={props} onClose={() => setShowMembers(false)} />
+        <ThreadAddMember route={props} onClose={() => setShowMembers(false)} />
       )}
       {showEdit && (
         <ThreadEditChannel route={props} onClose={() => setShowEdit(false)} />
@@ -33,5 +36,3 @@ const ChannelDetailsLayout = (props) => {
     </View>
   );
 };
-
-export default ChannelDetailsLayout;

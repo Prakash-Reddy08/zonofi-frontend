@@ -29,3 +29,4 @@ export * from './lib/Media';
 export * from './lib/SelectOptions';
 export * from './lib/ChannelConstansts';
 export * from './lib/Analytics';
+export * from './lib/Notifications';

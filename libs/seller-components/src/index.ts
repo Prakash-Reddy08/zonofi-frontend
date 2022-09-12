@@ -12,7 +12,7 @@ export { default as PinchableBox } from './lib/PinchableBox';
 export { default as ProgressiveDocuments } from './lib/ProgressiveDocuments';
 export { default as ProgressiveImage } from './lib/ProgressiveImage';
 export { default as ReactTable } from './lib/ReactTable';
-export { default as SuccessScreen } from './lib/SuccessScreen';
+export { default as CommonSuccessScreen } from './lib/SuccessScreen';
 export { default as Tooltip } from './lib/Tooltip';
 export * from './lib/Invoices';
 export * from './lib/Ledger';

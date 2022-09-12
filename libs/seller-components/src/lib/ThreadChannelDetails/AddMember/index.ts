@@ -1,3 +1,3 @@
-export { default as AddMember } from './AddMember';
-export { default as AddMemberHeader } from './header';
-export { default as MembersList } from './MembersList';
+export { default as ThreadAddMember } from './AddMember';
+export { default as ThreadsAddMemberHeader } from './header';
+export { default as ThreadsMembersList } from './MembersList';

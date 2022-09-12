@@ -2,7 +2,7 @@ export { default as B2bInvoices } from './b2bInvoices';
 export { default as B2cInvoices } from './b2cInvoices';
 export * from './constants';
 export { default as CreditTable } from './CreditTable';
-export { default as DateInput } from './DateInput';
+export { default as GstrDateInput } from './DateInput';
 export { default as DebitTable } from './DebitTable';
 export { default as ExportInvoices } from './exportInvoices';
 export { default as GstInvoiceRegister } from './GstInvoiceRegister';

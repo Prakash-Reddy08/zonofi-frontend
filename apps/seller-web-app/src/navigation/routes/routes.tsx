@@ -12,17 +12,11 @@ import { StackNavigationProp } from '@react-navigation/stack';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import {
-  MaterialIcons,
-  Feather,
-  Ionicons,
-  FontAwesome,
-  MaterialCommunityIcons,
-  Octicons,
-  FontAwesome5,
-} from '@expo/vector-icons';
-import SuccessScreen from '../Layouts/Web/OnBoarding/Success';
-import UserDetails from '../Layouts/Web/UserDetails';
-import TeamInvite from '../Layouts/Web/AcceptTeamInvite';
+  SuccessScreen,
+  UserDetailsLayout,
+  SuccessInviteLayout,
+} from '../../screens';
+import { AcceptTeamInvite } from '@zonofi/seller-components';
 import {
   ekycOperations,
   channelsOperations,
@@ -34,12 +28,11 @@ import {
   paymentInvoiceOperations,
 } from '@zonofi/seller-store';
 import { dispatch } from '@zonofi/seller-store';
-import TeamInviteSuccess from '../Layouts/Web/SuccessInviteScreen';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
 import { CustomAvatar, Tooltip, LedgerIcon } from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
-import RootModal from '../Common/RootModal';
+import RootModal from '../RootModal';
 import {
   bugsnagService,
   envConfig,
@@ -47,17 +40,22 @@ import {
   chatUtils,
 } from '@zonofi/seller-helpers';
 import BugsnagPluginReact from '@bugsnag/plugin-react';
-import { AnalyticsService } from '../Analytics';
+import {
+  AnalyticsService,
+  PushNotificationsHandler,
+} from '@zonofi/seller-helpers';
 import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
 } from '@zonofi/seller-navigation';
-import PushNotificationsHandler from '../Notifications/PushNotificationHandler';
 import moment from 'moment-timezone';
+import { screens } from '../stacks';
 import Home from '../Assets/Home.svg';
 import HomeG from '../Assets/Subtraction.svg';
+import Icon from 'react-native-easy-icon';
 const env = envConfig.getConfigValue('ENV');
+
 const WorkspaceListVertical = (props: {
   workspaces: any;
   workspaceId: any;
@@ -110,6 +108,7 @@ const WorkspaceListVertical = (props: {
 
 const mapStateToPropsWorkspaceList = () => {
   const user = userOperations.getUser();
+  //@ts-ignore
   const workspaces = workspacesOperations.getAllWorkspaces();
 
   return {
@@ -122,106 +121,105 @@ const WorkspaceList = connect(mapStateToPropsWorkspaceList)(
   WorkspaceListVertical
 );
 
-const WithLayout =
-  (WrappedComponent: JSX.IntrinsicAttributes) =>
-  (props: JSX.IntrinsicAttributes) => {
-    // const {onPress, event, eventParams = {}, ...otherProps} = props;
-    const { navigation, threadCount, channelCount, isInZonoMoney } = props;
+const WithLayout = (WrappedComponent) => (props) => {
+  // const {onPress, event, eventParams = {}, ...otherProps} = props;
+  const { navigation, threadCount, channelCount, isInZonoMoney } = props;
 
-    console.log(props);
+  console.log(props);
 
-    console.log('render Layout', navigation);
+  console.log('render Layout', navigation);
 
-    const renderAddWorkSpaceIcon = () => {
-      return (
-        <TouchableOpacity
+  const renderAddWorkSpaceIcon = () => {
+    return (
+      <TouchableOpacity
+        style={{
+          width: 40,
+          height: 40,
+          borderRadius: 20,
+          backgroundColor: '#34353e',
+          justifyContent: 'center',
+          alignItems: 'center',
+          marginTop: 15,
+        }}
+        onPress={() => {
+          dispatch(
+            sessionOperations.writeSessionData({
+              param: 'isWorkspaceCreationFlowInApp',
+              value: true,
+            })
+          );
+          setTimeout(() => {
+            // linkTo('/workspace/create/form');
+            navigation.navigate('CreateWorkspace');
+          }, 0);
+        }}
+      >
+        <Text
           style={{
-            width: 40,
-            height: 40,
-            borderRadius: 20,
-            backgroundColor: '#34353e',
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginTop: 15,
-          }}
-          onPress={() => {
-            dispatch(
-              sessionOperations.writeSessionData({
-                param: 'isWorkspaceCreationFlowInApp',
-                value: true,
-              })
-            );
-            setTimeout(() => {
-              // linkTo('/workspace/create/form');
-              navigation.navigate('CreateWorkspace');
-            }, 0);
+            color: '#fff',
+            alignSelf: 'center',
+            fontSize: 30,
           }}
         >
-          <Text
+          +
+        </Text>
+      </TouchableOpacity>
+    );
+  };
+  return (
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ flex: 1, backgroundColor: 'yellow' }}>
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          <View
             style={{
-              color: '#fff',
-              alignSelf: 'center',
-              fontSize: 30,
+              flex: 0.07,
+              minWidth: 70,
+              backgroundColor: '#2d2f39',
+              justifyContent: 'space-between',
+              paddingTop: 20,
+              alignItems: 'center',
             }}
           >
-            +
-          </Text>
-        </TouchableOpacity>
-      );
-    };
-    return (
-      <View style={{ flex: 1, flexDirection: 'row' }}>
-        <View style={{ flex: 1, backgroundColor: 'yellow' }}>
-          <View style={{ flexDirection: 'row', flex: 1 }}>
+            <View>
+              {renderAppSidebar(
+                screens,
+                navigation,
+                threadCount,
+                channelCount,
+                isInZonoMoney
+              )}
+            </View>
             <View
               style={{
-                flex: 0.07,
-                minWidth: 70,
-                backgroundColor: '#2d2f39',
-                justifyContent: 'space-between',
-                paddingTop: 20,
+                // width: 45,
+                // backgroundColor: '#fd6159',
+                justifyContent: 'center',
+                marginBottom: 15,
+                // height: 45,
+                // borderRadius: 50,
                 alignItems: 'center',
               }}
             >
-              <View>
-                {renderAppSidebar(
-                  screens,
-                  navigation,
-                  threadCount,
-                  channelCount,
-                  isInZonoMoney
-                )}
-              </View>
-              <View
-                style={{
-                  // width: 45,
-                  // backgroundColor: '#fd6159',
-                  justifyContent: 'center',
-                  marginBottom: 15,
-                  // height: 45,
-                  // borderRadius: 50,
-                  alignItems: 'center',
-                }}
-              >
-                <Tooltip />
-                <WorkspaceList />
-                {env !== 'production' && renderAddWorkSpaceIcon()}
-              </View>
+              <Tooltip />
+              <WorkspaceList />
+              {env !== 'production' && renderAddWorkSpaceIcon()}
             </View>
+          </View>
 
-            <View style={{ flexGrow: 1, backgroundColor: 'black' }}>
-              <WrappedComponent {...props} />
-            </View>
+          <View style={{ flexGrow: 1, backgroundColor: 'black' }}>
+            <WrappedComponent {...props} />
           </View>
         </View>
       </View>
-    );
-  };
+    </View>
+  );
+};
 
 const Stack = createStackNavigator();
 
 const getValidPath = (path: string) => {
   // const storeData = store.getState();
+  //@ts-ignore
   const workSpacesPresentInStore = workspacesOperations.getWorkspacesCount();
   const user = userOperations.getUser();
   const isUserDetailsVisible = !user?.firstName;
@@ -846,7 +844,10 @@ function Routes({
             !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
-                  <Stack.Screen name="userDetails" component={UserDetails} />
+                  <Stack.Screen
+                    name="userDetails"
+                    component={UserDetailsLayout}
+                  />
                 ) : (
                   <>
                     {!isTeamInviteScreenVisible ? (
@@ -858,7 +859,7 @@ function Routes({
                       <>
                         <Stack.Screen
                           name="TeamInvite"
-                          component={TeamInvite}
+                          component={AcceptTeamInvite}
                           options={{
                             animationEnabled: true,
                             headerShown: false,
@@ -866,7 +867,7 @@ function Routes({
                         />
                         <Stack.Screen
                           name="TeamInviteSuccess"
-                          component={TeamInviteSuccess}
+                          component={SuccessInviteLayout}
                           options={{
                             animationEnabled: true,
                             headerShown: false,
@@ -1062,8 +1063,9 @@ const renderAppSidebar = (
                   height: 49,
                 }}
               >
-                <FontAwesome5
+                <Icon
                   name="broadcast-tower"
+                  type="font-awesome5"
                   size={24}
                   color={
                     path.includes('admin/threads/chat') ||
@@ -1073,6 +1075,7 @@ const renderAppSidebar = (
                   }
                   style={{ alignSelf: 'center', marginBottom: -10 }}
                 />
+
                 <Text
                   style={{
                     marginVertical: 10,
@@ -1100,7 +1103,7 @@ const renderAppSidebar = (
                       left: 18,
                     }}
                   >
-                    <Octicons name="dot" size={20} color="red" />
+                    <Icon type="octicon" name="dot" size={20} color="red" />
                   </View>
                 )}
               </View>
@@ -1136,12 +1139,14 @@ const renderAppSidebar = (
             )}
             {prop.path === 'invites' && (
               <View>
-                <FontAwesome
+                <Icon
+                  type="font-awesome"
                   name="group"
                   color={path.includes('admin/invites') ? '#64e6ba' : '#a1a3b4'}
                   size={24}
                   style={{ alignSelf: 'center', marginBottom: -10 }}
                 />
+
                 <Text
                   style={{
                     marginVertical: 10,
@@ -1188,12 +1193,14 @@ const renderAppSidebar = (
             )}
             {prop.path === 'invoices' && (
               <View>
-                <Feather
+                <Icon
                   name="file-text"
+                  type="feather"
                   size={24}
                   color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
                   style={{ alignSelf: 'center', marginBottom: -10 }}
                 />
+
                 <Text
                   style={{
                     marginVertical: 10,
@@ -1209,12 +1216,14 @@ const renderAppSidebar = (
             )}
             {prop.path === 'reports' && (
               <View>
-                <FontAwesome
+                <Icon
+                  type="font-awesome"
                   name="file-text"
                   size={24}
                   color={path === 'admin/reports' ? '#64e6ba' : '#a1a3b4'}
                   style={{ alignSelf: 'center', marginBottom: -10 }}
                 />
+
                 <Text
                   style={{
                     marginVertical: 10,
@@ -1230,8 +1239,9 @@ const renderAppSidebar = (
             )}
 
             {prop.path === 'settings' && (
-              <Ionicons
+              <Icon
                 name="settings-sharp"
+                type="ionicon"
                 size={24}
                 color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
                 style={{ alignSelf: 'center', marginBottom: -10 }}
@@ -1247,9 +1257,12 @@ const renderAppSidebar = (
 };
 
 const mapStateToProps = ({ sessionData }) => {
+  //@ts-ignore
   const workSpacesPresentInStore = workspacesOperations.getWorkspacesCount();
   const authenticationToken = authenticationTokenOperations.getAllTokens();
   const user = userOperations.getUser();
+  //@ts-ignore
+
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   const isLoginScreenVisible = !authenticationToken?.token || !user?.mobile;
   const isSuccess = sessionData?.session?.isSuccess ?? false;

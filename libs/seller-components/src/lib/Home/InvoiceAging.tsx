@@ -16,7 +16,7 @@ export interface InvoiceAgingProps {
   workspaceID: string;
   invoiceAgingData: any;
 }
-export const InvoiceAging: React.FC<InvoiceAgingProps> = ({
+export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   workspaceID,
   invoiceAgingData,
 }) => {

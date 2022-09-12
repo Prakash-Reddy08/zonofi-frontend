@@ -1,11 +1,9 @@
 import React, { Component } from 'react';
 import { View, Animated, TextInput, Platform, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { Picker } from '@react-native-picker/picker';
-//Todo
-import { Entypo } from '@expo/vector-icons';
 import { isWeb } from '@zonofi/seller-helpers';
+import Icon from 'react-native-easy-icon';
 
 const isWebPlatform = isWeb();
 export class FloatingTextInput extends Component {
@@ -156,6 +154,7 @@ export class FloatingTextInput extends Component {
           marginLeft: 5,
         };
     return (
+      //@ts-ignore
       <View style={[Styles.container, this.props.containerStyle]}>
         {isLableShow && (
           <Animated.Text
@@ -278,7 +277,8 @@ export class FloatingTextInput extends Component {
           {
             //@ts-ignore
             !!this.props.isDeleteIconVisible && (
-              <Entypo
+              <Icon
+                type="entypo"
                 //@ts-ignore
                 onPress={this.props.onDelete}
                 name="circle-with-cross"

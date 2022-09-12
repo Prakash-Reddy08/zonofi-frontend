@@ -7,7 +7,7 @@ import {
   Platform,
   ScrollView,
 } from 'react-native';
-import { Colors } from '../colors';
+import { DashboardColors } from '../colors';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
@@ -348,7 +348,7 @@ const DashboardHome = ({
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={[DashboardColors.zonoPrimaryDark, DashboardColors.zonoBlack]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -541,7 +541,7 @@ const styles = EStyleSheet.create({
   },
   container: {
     display: 'flex',
-    backgroundColor: Colors.zonoPrimaryDark,
+    backgroundColor: DashboardColors.zonoPrimaryDark,
     alignItems: 'center',
     width: '49.5%',
     height: '100%',
@@ -590,7 +590,7 @@ const styles = EStyleSheet.create({
     paddingRight: 20,
   },
   refreshTimeText: {
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
     fontSize: 12,
     fontWeight: 'bold',
     fontFamily: 'Fira Sans',

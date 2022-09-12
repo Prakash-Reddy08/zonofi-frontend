@@ -11,5 +11,5 @@ export * from './Transaction';
 export * from './types/enums';
 export * as ZonoMoneyColors from './colors';
 export { default as Customers } from './Customers';
-export { default as CustomersFloatingNav } from './CustomersFloatingNav';
+export { default as ZonoCustomersFloatingNav } from './CustomersFloatingNav';
 export * from './EmptyStateView';

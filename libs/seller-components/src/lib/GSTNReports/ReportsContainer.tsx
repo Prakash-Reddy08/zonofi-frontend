@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Dimensions, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Button, useTheme } from 'react-native-paper';
 import moment from 'moment';
 import { connect } from 'react-redux';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
 import Header from './header.web';
 import Sidebar from './Sidebar';
 import {
@@ -31,6 +29,7 @@ import {
   workspacesOperations,
   Api,
 } from '@zonofi/seller-store';
+import Icon from 'react-native-easy-icon';
 const ReportsContainer = (props) => {
   const theme = useTheme();
   //@ts-ignore
@@ -166,11 +165,18 @@ const ReportsContainer = (props) => {
             style={styles.linearGradient}
           >
             <Button uppercase={false} style={[styles.buttonStyle]}>
-              <Ionicons name="md-download-outline" size={16} color="white" />
+              <Icon
+                type="ionicon"
+                name="md-download-outline"
+                size={16}
+                color="white"
+              />
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
-                  fontSize.p0,
+                  fontSize.p0, //@ts-ignore
+
                   { color: colors.white, marginTop: -6, letterSpacing: 0 },
                 ]}
               >

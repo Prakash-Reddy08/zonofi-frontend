@@ -8,14 +8,9 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-//Todo
-import {
-  Ionicons,
-  MaterialIcons,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
 import CustomAvatar from '../CustomAvatar';
 import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
+import Icon from 'react-native-easy-icon';
 
 export default (props) => {
   const {
@@ -50,7 +45,8 @@ export default (props) => {
           }}
         >
           <Pressable onPress={goBack}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={colors.white}
               size={32}
@@ -84,7 +80,8 @@ export default (props) => {
                 {titleTruncate(title, 20)}
               </Text>
               {accessType === 'PVT' && (
-                <MaterialIcons
+                <Icon
+                  type="material"
                   name="lock"
                   size={18}
                   color="#fff"
@@ -115,7 +112,12 @@ export default (props) => {
             >
               <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
                 {role === 'admin' && (
-                  <MaterialIcons name="mode-edit" size={24} color="#fff" />
+                  <Icon
+                    type="material"
+                    name="mode-edit"
+                    size={24}
+                    color="#fff"
+                  />
                 )}
               </Pressable>
               {isDefaultChannel && (
@@ -123,7 +125,8 @@ export default (props) => {
                   onPress={onShowChannelDetailsModal}
                   style={styles.verticalDotStyle}
                 >
-                  <MaterialCommunityIcons
+                  <Icon
+                    type="material-community"
                     name="dots-vertical"
                     size={24}
                     color="#fff"
@@ -155,7 +158,8 @@ export default (props) => {
             CHANNEL INFORMATION
           </Text>
           <TouchableOpacity onPress={onCloseChannelDetails}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="close"
               color="#9295a5"
               size={26}

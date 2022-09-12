@@ -3,8 +3,7 @@ import { Text, View } from 'react-native';
 import { FastImage, mediaService, hash } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
-//Todo
-import { FontAwesome } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 const CustomAvatar = (props) => {
   const theme = useTheme();
@@ -80,7 +79,12 @@ const CustomAvatar = (props) => {
           style={[style, { backgroundColor: title ? bgColor : 'transparent' }]}
         >
           {channelThreadCheck ? (
-            <FontAwesome name="group" size={22} color="whitesmoke" />
+            <Icon
+              type="font-awesome"
+              name="group"
+              size={22}
+              color="whitesmoke"
+            />
           ) : (
             <Text
               style={[

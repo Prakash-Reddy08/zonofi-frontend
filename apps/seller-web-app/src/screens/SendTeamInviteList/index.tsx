@@ -1,14 +1,11 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import SendTeamInviteList from '../../../Features/SentTeamInviteList';
+import { SentTeamInviteListContainer } from '@zonofi/seller-components';
 
-const SentTeamInviteListLayout = (props) => {
-  
+export const SentTeamInviteListLayout = (props) => {
   return (
     <View style={{ flex: 1 }}>
-      <SendTeamInviteList {...props} />
+      <SentTeamInviteListContainer {...props} />
     </View>
   );
 };
-
-export default SentTeamInviteListLayout;

@@ -7,16 +7,20 @@ import {
   useRoute,
 } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-import ThreadContainer from '../../../Features/Threads/Web';
-import ChannelDetailsLayout from '../ThreadChannelDetails';
-import Events from '../../../Features/Events';
-import { dispatch } from '../../../App';
-import { pubnubOperations } from '../../../State/Ducks/Pubnub';
-import Chats from '../../../Features/Chats';
-import { unreadMessegeCountThread } from '../../../State/Ducks/Threads/Selectors';
-import { threadOperations } from '../../../State/Ducks/Threads';
+import { ThreadChannelDetailsLayout } from '../ThreadChannelDetails';
+import {
+  ChatsContainer,
+  Events,
+  ThreadContainer,
+} from '@zonofi/seller-components';
+import {
+  threadOperations,
+  unreadMessegeCountThread,
+  pubnubOperations,
+  dispatch,
+} from '@zonofi/seller-store';
 
-const ThreadsLayout = (props) => {
+export const ThreadsLayout = (props) => {
   const { width, height } = Dimensions.get('window');
   const [channelItem, setChannelItem] = useState();
   const [showChannelDetails, setShowChannelDetails] = useState(false);
@@ -24,7 +28,7 @@ const ThreadsLayout = (props) => {
   const [showEvents, setShowEvents] = useState(true);
   const linkTo = useLinkTo();
   const route = useRoute();
-
+  //@ts-ignore
   const channelID = route?.params?.threadChannelID ?? '';
   console.log('route in chats layout', route);
   const state = useNavigationState((state) => state);
@@ -55,7 +59,7 @@ const ThreadsLayout = (props) => {
     dispatch(
       pubnubOperations.addFCMChannel({
         fcmToken: fcmToken || '',
-      }),
+      })
     );
   };
 
@@ -63,7 +67,7 @@ const ThreadsLayout = (props) => {
     if (params.startsWith('/threadDetails')) {
       return (
         <View style={{ flex: 0.7 }}>
-          <ChannelDetailsLayout
+          <ThreadChannelDetailsLayout
             {...route}
             onCloseChannelDetails={() =>
               linkTo(`/admin/threads/chat?threadChannelID=${channelID}`)
@@ -85,8 +89,9 @@ const ThreadsLayout = (props) => {
       dispatch(
         threadOperations.updateThread({
           id: channelID,
+          //@ts-ignore
           unreadMessageCount: 0,
-        }),
+        })
       );
     }
   }, [route]);
@@ -97,6 +102,7 @@ const ThreadsLayout = (props) => {
         <View style={{ flexDirection: 'row', flex: 1 }}>
           <LinearGradient
             colors={
+              //@ts-ignore
               strechInput > 0 ? ['#21222b', '#21222b'] : ['#21222b', '#000000']
             }
             start={{ y: 0.0, x: 0.0 }}
@@ -105,10 +111,12 @@ const ThreadsLayout = (props) => {
               width:
                 channelID ||
                 params.startsWith('/threadDetails') ||
+                //@ts-ignore
                 strechInput > 0
                   ? 296
                   : '100%',
-            }}>
+            }}
+          >
             <ThreadContainer
               onChannelPress={onChannelPress}
               selectedChannelId={channelID}
@@ -124,16 +132,17 @@ const ThreadsLayout = (props) => {
                 <View
                   style={{
                     flex: 1,
-                  }}>
+                  }}
+                >
                   {!!channelID && (
-                    <Chats
+                    <ChatsContainer
                       channelItem={channelItem}
                       {...props}
                       isThreadChannel={true}
                       onShowChannelDetails={() => setShowChannelDetails(true)}
                       onShowEvents={() => {
                         linkTo(
-                          `/admin/threads/chat?threadChannelID=${channelID}`,
+                          `/admin/threads/chat?threadChannelID=${channelID}`
                         );
                         setShowEvents(true);
                       }}
@@ -150,7 +159,8 @@ const ThreadsLayout = (props) => {
                 end={{ y: 1.0, x: 0.0 }}
                 style={{
                   height: '237rem',
-                }}></LinearGradient>
+                }}
+              ></LinearGradient>
             )}
           </View>
         </View>
@@ -158,5 +168,3 @@ const ThreadsLayout = (props) => {
     </View>
   );
 };
-
-export default ThreadsLayout;

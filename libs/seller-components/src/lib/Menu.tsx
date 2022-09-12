@@ -1,16 +1,8 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import {
-  MaterialIcons,
-  FontAwesome,
-  MaterialCommunityIcons,
-  Ionicons,
-  Entypo,
-} from '@expo/vector-icons';
 import { connect } from 'react-redux';
-import { useTheme } from 'react-native-paper';
+import { IconButton, useTheme } from 'react-native-paper';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import {
   userOperations,
@@ -19,6 +11,7 @@ import {
 } from '@zonofi/seller-store';
 import { CommonActions } from '@react-navigation/native';
 import { configureStore } from '@zonofi/seller-store';
+import Icon from 'react-native-easy-icon';
 
 const Menu = (props) => {
   const {
@@ -63,7 +56,8 @@ const Menu = (props) => {
           onPress={() => linkTo('/admin/teaminvites')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
-          <MaterialIcons
+          <Icon
+            type="material"
             name="person-add-alt-1"
             color="#fff"
             size={20}
@@ -96,7 +90,8 @@ const Menu = (props) => {
           }}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="md-settings"
             color="#fff"
             size={20}
@@ -110,7 +105,8 @@ const Menu = (props) => {
           onPress={() => linkTo('/admin/imports')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="file-search"
             color="#fff"
             size={20}
@@ -127,7 +123,8 @@ const Menu = (props) => {
             }}
             style={{ flexDirection: 'row', alignItems: 'center' }}
           >
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="login-variant"
               color="#fff"
               size={20}
@@ -138,36 +135,13 @@ const Menu = (props) => {
             </Text>
           </TouchableOpacity>
         )}
-        {/* <TouchableOpacity
-          onPress={() => {
-            dispatch(
-              sessionOperations.writeSessionData({
-                param: 'isWorkspaceCreationFlowInApp',
-                value: true,
-              }),
-            );
-            setTimeout(() => {
-              // linkTo('/workspace/create/form');
-              navigation.navigate('CreateWorkspace');
-            }, 0);
-          }}
-          style={{flexDirection: 'row', alignItems: 'center'}}>
-          <MaterialCommunityIcons
-            name="file-search"
-            color="#fff"
-            size={20}
-            style={styles.iconStyle}
-          />
-          <Text style={[fonts.regular, fontSize.p1, styles.textStyle]}>
-            Create Workspace
-          </Text>
-        </TouchableOpacity> */}
         <View style={styles['divider']} />
         <TouchableOpacity
           onPress={() => linkTo('/admin/settings')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="md-settings"
             color="#fff"
             size={20}
@@ -181,7 +155,8 @@ const Menu = (props) => {
           onPress={() => linkTo('/admin/help')}
           style={{ flexDirection: 'row', alignItems: 'center' }}
         >
-          <Entypo
+          <Icon
+            type="entypo"
             name="help-with-circle" // Placeholder Icon Only
             color="#fff"
             size={20}
@@ -207,7 +182,8 @@ const Menu = (props) => {
           }}
           style={[styles['logout']]}
         >
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="logout-variant" // Placeholder Icon Only
             color="#fff"
             size={20}
@@ -271,6 +247,7 @@ const styles = EStyleSheet.create({
 });
 
 const mapStateToProps = ({}, props) => {
+  //@ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(props.id);
   let hierarchyList = hierarchyOperations.getHierarchyItems();
   const workspaceTitle = workspaceData?.spaceName || '';

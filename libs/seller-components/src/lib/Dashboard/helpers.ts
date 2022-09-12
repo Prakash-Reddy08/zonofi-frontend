@@ -1,13 +1,13 @@
 //Todo
 import moment from 'moment-timezone';
-import { Colors } from './colors';
+import { DashboardColors } from './colors';
 import {
   DateFilterOption,
   SummaryStatus,
-  PaymentMode,
-  PaymentModeCode,
+  DashboardPaymentMode,
+  DashboardPaymentModeCode,
   InvoiceAging,
-  InvoiceAgingCode,
+  InvoiceAgingCode
 } from './enum';
 
 export const getSummaryCardType = (type: string) => {
@@ -15,22 +15,22 @@ export const getSummaryCardType = (type: string) => {
     case SummaryStatus.All_Payments:
       return {
         text: SummaryStatus.All_Payments,
-        color: Colors.zonoWhite,
+        color: DashboardColors.zonoWhite
       };
     case SummaryStatus.OverDue:
       return {
         text: SummaryStatus.OverDue,
-        color: Colors.zonoBrightRed,
+        color: DashboardColors.zonoBrightRed
       };
     case SummaryStatus.Paid:
       return {
         text: SummaryStatus.Paid,
-        color: Colors.zonoChristmasGreen,
+        color: DashboardColors.zonoChristmasGreen
       };
     case SummaryStatus.UnPaid:
       return {
         text: SummaryStatus.UnPaid,
-        color: Colors.zonoMellowYellow,
+        color: DashboardColors.zonoMellowYellow
       };
     default:
       break;
@@ -39,26 +39,26 @@ export const getSummaryCardType = (type: string) => {
 
 export const getMapOfPaymentsModeCode = (code: string) => {
   switch (code) {
-    case PaymentModeCode.OfflineCash:
-      return PaymentMode.OfflineCash;
-    case PaymentModeCode.OfflineCheque:
-      return PaymentMode.OfflineCheque;
-    case PaymentModeCode.Online:
-      return PaymentMode.Online;
-    case PaymentModeCode.NetBanking:
-      return PaymentMode.NetBanking;
-    case PaymentModeCode.OfflineBankTransfer:
-      return PaymentMode.OfflineBankTransfer;
-    case PaymentModeCode.UPI:
-      return PaymentMode.UPI;
-    case PaymentModeCode.Wallet:
-      return PaymentMode.Wallet;
-    case PaymentModeCode.offlineDD:
-      return PaymentMode.offlineDD;
-    case PaymentModeCode.Card:
-      return PaymentMode.Card;
-    case PaymentModeCode.creditCard:
-      return PaymentMode.creditCard;
+    case DashboardPaymentModeCode.OfflineCash:
+      return DashboardPaymentMode.OfflineCash;
+    case DashboardPaymentModeCode.OfflineCheque:
+      return DashboardPaymentMode.OfflineCheque;
+    case DashboardPaymentModeCode.Online:
+      return DashboardPaymentMode.Online;
+    case DashboardPaymentModeCode.NetBanking:
+      return DashboardPaymentMode.NetBanking;
+    case DashboardPaymentModeCode.OfflineBankTransfer:
+      return DashboardPaymentMode.OfflineBankTransfer;
+    case DashboardPaymentModeCode.UPI:
+      return DashboardPaymentMode.UPI;
+    case DashboardPaymentModeCode.Wallet:
+      return DashboardPaymentMode.Wallet;
+    case DashboardPaymentModeCode.offlineDD:
+      return DashboardPaymentMode.offlineDD;
+    case DashboardPaymentModeCode.Card:
+      return DashboardPaymentMode.Card;
+    case DashboardPaymentModeCode.creditCard:
+      return DashboardPaymentMode.creditCard;
     default:
       return null;
   }
@@ -84,37 +84,37 @@ export const DateSelectionOptions = {
     label: DateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
-      endDate: moment().format('DD/MM/YYYY'),
-    },
+      endDate: moment().format('DD/MM/YYYY')
+    }
   },
   Yesterday: {
     label: DateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
+    }
   },
   Month: {
     label: DateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
+    }
   },
   Quarter: {
     label: DateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
+    }
   },
   Year: {
     label: DateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
-    },
-  },
+      endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
+    }
+  }
 };
 
 export const DateSelectionOptionsArray = [
@@ -122,51 +122,51 @@ export const DateSelectionOptionsArray = [
     label: DateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
-      endDate: moment().format('DD/MM/YYYY'),
-    },
+      endDate: moment().format('DD/MM/YYYY')
+    }
   },
   {
     label: DateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
+    }
   },
   {
     label: DateFilterOption.This_Week,
     dateTime: {
       startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('week').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().endOf('week').format('DD/MM/YYYY').toString()
+    }
   },
   {
     label: DateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
+    }
   },
   {
     label: DateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
+    }
   },
   {
     label: DateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
-    },
+      endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
+    }
   },
   {
     label: DateFilterOption.Date_Range,
     dateTime: {
       startDate: null,
-      endDate: null,
-    },
-  },
+      endDate: null
+    }
+  }
 ];
 export const splitStrToKeyValuePair = (searchString: string) => {
   const searchValue = searchString.split(':');

@@ -10,5 +10,5 @@ export { default as LedgerGrid } from './LedgerGrid.web';
 export { default as LedgerTable } from './LedgerTable.web';
 export { default as MonthlyTab } from './MonthlyTab';
 export { default as LedgerFilterOption } from './RenderFilterOption';
-export { default as SearchView } from './SearchView';
+export { default as LedgerSearchView } from './SearchView';
 export { default as TransactionDetailsItem } from './TransactionDetailsItem';

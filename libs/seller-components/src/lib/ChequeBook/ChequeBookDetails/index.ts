@@ -1,13 +1,13 @@
-export { default as Calendar } from './Calender.web';
+export { default as ChequeBookCalendar } from './Calender.web';
 export { default as ChequeBookDetails } from './ChequeBookDetails';
 export { default as ChequeBookDetailsListView } from './ChequeBookDetailsListView.web';
 export { default as ChequeBookGrid } from './ChequeBookGrid.web';
 export { default as ChequeBookTable } from './ChequeBookTable.web';
 export { default as ChequeBookSubComponent } from './ChequeBookTableSubComponent';
-export { default as DayTab } from './DateRangeTab';
-export { default as Header } from './header';
+export { default as ChequeBookDayTab } from './DateRangeTab';
+export { default as ChequeBookHeader } from './header';
 export * from './interfaces';
 export { default as Item } from './Item';
-export { default as ListView } from './ListView';
+export { default as ChequeBookListView } from './ListView';
 export { default as RenderFilterOption } from './RenderFilterOption';
-export { default as SearchView } from './SearchView';
+export { default as ChequeBookSearchView } from './SearchView';

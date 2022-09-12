@@ -17,7 +17,7 @@ export enum DateFilterOption {
   Date_Range = 'Date Range'
 }
 
-export enum PaymentModeCode {
+export enum DashboardPaymentModeCode {
   OfflineCash = 'CASH',
   OfflineCheque = 'CHQ',
   Online = 'ONLINE',
@@ -30,7 +30,7 @@ export enum PaymentModeCode {
   creditCard = 'CREDIT_CARD'
 }
 
-export enum PaymentMode {
+export enum DashboardPaymentMode {
   OfflineCash = 'Cash',
   OfflineCheque = 'Cheque',
   Online = 'Online',

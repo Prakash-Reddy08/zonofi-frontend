@@ -7,8 +7,8 @@ import {
   PartyAccountBook,
   Visits,
   AccountDetails,
-  PaymentInvoices,
-  PaymentTransactions,
+  CustomerPaymentInvoices,
+  PaymentTransactions
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -19,7 +19,7 @@ import {
   updatePatyAccountBook,
   updateVisits,
   updateInvoices,
-  updatePayments,
+  updatePayments
 } from './customersSlice';
 import { addCustomerList } from './customersSlice';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -53,7 +53,7 @@ export const getLedgerTableList = (payload) => async (dispatch) => {
     dispatch(
       updateLedger({
         ledgerListResponse: response?.data,
-        id: payload.inviteId,
+        id: payload.inviteId
       })
     );
   }
@@ -62,14 +62,14 @@ export const getLedgerTableList = (payload) => async (dispatch) => {
 
 export const getInvoicesTableList = (payload) => async (dispatch) => {
   const { workspaceId, ...payloadObj } = payload;
-  const response = await Api.get<PaymentInvoices>(
+  const response = await Api.get<CustomerPaymentInvoices>(
     `invoiceservice/invoices/${workspaceId}?${getParams(payloadObj)}`
   );
   if (response) {
     dispatch(
       updateInvoices({
         invoicesListResponse: response?.data,
-        id: payload.inviteId,
+        id: payload.inviteId
       })
     );
   }
@@ -85,7 +85,7 @@ export const getPaymentsTableList = (payload) => async (dispatch) => {
     dispatch(
       updatePayments({
         paymentsListResponse: response?.data,
-        id: payload.inviteId,
+        id: payload.inviteId
       })
     );
   }
@@ -110,7 +110,7 @@ export const getCustomerPartyAccount = (payload) => async (dispatch) => {
         totalCredit: customer?.totalCredit,
         totalDebit: customer?.totalDebit,
         lastPayment: customer?.lastPayment,
-        dueInvoice: customer?.dueInvoice,
+        dueInvoice: customer?.dueInvoice
       };
       dispatch(
         updatePatyAccountBook({ partyAccountBook: patyAccount, id: inviteId })
@@ -143,6 +143,7 @@ export const getCustomerSearchList = createAsyncThunk(
       .map((key) => {
         const qString: string[] = [];
         if (Array.isArray(params[key])) {
+          //@ts-ignore
           for (let index = 0; index < params[key].length; index++) {
             const value = params[key][index];
             qString.push(

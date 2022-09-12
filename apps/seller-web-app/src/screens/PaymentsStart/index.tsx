@@ -1,20 +1,19 @@
 import React from 'react';
-import {Text, View} from 'react-native';
+import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import PaymentsStart from '../../../Features/Payments/GetStarted';
+import { GetStarted } from '@zonofi/seller-components';
 
-const PaymentsStartLayout = (props) => {
+export const PaymentsStartLayout = (props) => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
-      start={{y: 0.0, x: 0.0}}
-      end={{y: 1.0, x: 0.0}}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
-      <PaymentsStart {...props} />
+      }}
+    >
+      <GetStarted {...props} />
     </LinearGradient>
   );
 };
-
-export default PaymentsStartLayout;

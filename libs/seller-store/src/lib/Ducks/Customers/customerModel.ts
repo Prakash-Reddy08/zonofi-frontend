@@ -39,7 +39,7 @@ export interface Customer {
   Ledger: LedgerListResponse;
   visits: Visits[];
   accountDetails: AccountDetails;
-  Invoices: PaymentInvoices;
+  Invoices: CustomerPaymentInvoices;
   Payments: PaymentTransactions;
 }
 
@@ -79,8 +79,8 @@ export interface CustomerListResponse {
   endRecord: number;
 }
 
-export interface PaymentInvoices {
-  invoices?: InvoicesEntity[] | null;
+export interface CustomerPaymentInvoices {
+  invoices?: CustomerInvoicesEntity[] | null;
   totalInvoices: number;
   startRecord: number;
   endRecord: number;
@@ -88,14 +88,14 @@ export interface PaymentInvoices {
 }
 
 export interface PaymentTransactions {
-  payments?: PaymentsTransactionsEntity[] | null;
+  payments?: CustomerPaymentsTransactionsEntity[] | null;
   total: number;
   startRecord: number;
   endRecord: number;
   pageNo?: number;
 }
 
-export interface PaymentsTransactionsEntity {
+export interface CustomerPaymentsTransactionsEntity {
   id: string;
   transactionId: number;
   customerName: string;
@@ -114,7 +114,10 @@ export interface PaymentsTransactionsEntity {
   createdDate: string;
   updatedDate: string;
   invoices?: string[];
-  paymentInvoiceMap?: { invoice: InvoicesEntity; amountCleared: number }[];
+  paymentInvoiceMap?: {
+    invoice: CustomerInvoicesEntity;
+    amountCleared: number;
+  }[];
   teamMemberId: string;
   channel?: string;
   cardNumber?: string;
@@ -130,12 +133,12 @@ export interface PaymentsTransactionsEntity {
   errorDetails?: {
     responseCode: string;
     paymentResponseMsg: string;
-    paymentResponse: PaymentErrorDetails;
+    paymentResponse: CustomerPaymentErrorDetails;
   };
   bankReference?: string;
 }
 
-export interface PaymentErrorDetails {
+export interface CustomerPaymentErrorDetails {
   orderAmount?: string;
   orderId?: string;
   paymentMode?: string;
@@ -146,7 +149,7 @@ export interface PaymentErrorDetails {
   txTime?: string;
 }
 
-export interface InvoicesEntity {
+export interface CustomerInvoicesEntity {
   id: string;
   createdDate: string;
   updatedDate: string;

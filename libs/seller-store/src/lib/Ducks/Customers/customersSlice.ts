@@ -9,8 +9,8 @@ import {
   PartyAccountBook,
   Visits,
   AccountDetails,
-  PaymentInvoices,
-  PaymentTransactions,
+  CustomerPaymentInvoices,
+  PaymentTransactions
 } from './customerModel';
 import { getCustomerSearchList } from './customersThunk';
 
@@ -34,13 +34,13 @@ export enum CustomerState {
   LOADING = 'LOADING',
   SUCCESS = 'SUCCESS',
   ERROR = 'ERROR',
-  IDLE = 'IDLE',
+  IDLE = 'IDLE'
 }
 
 const defaultFilterInfo = {
   startDate: moment().startOf('month').format('YYYY-MM-DD').toString(),
   endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
-  type: 'This Month',
+  type: 'This Month'
 };
 
 type Customers = { [id: string]: Customer };
@@ -58,7 +58,7 @@ const initialState: CustomersState = {
     endDate: moment().endOf('month').format('YYYY-MM-DD').toString(),
     type: 'This Month',
     searchKey: '',
-    filter: '',
+    filter: ''
   },
   invoiceFilterInputs: defaultFilterInfo,
   paymentFilterInputs: defaultFilterInfo,
@@ -66,8 +66,8 @@ const initialState: CustomersState = {
   customerFilterInfo: {
     startRecord: null,
     endRecord: null,
-    totalCount: null,
-  },
+    totalCount: null
+  }
 };
 
 const customersSlice = createSlice({
@@ -103,7 +103,7 @@ const customersSlice = createSlice({
     updateInvoices(
       state,
       action: PayloadAction<{
-        invoicesListResponse: PaymentInvoices;
+        invoicesListResponse: CustomerPaymentInvoices;
         id: string;
       }>
     ) {
@@ -165,13 +165,13 @@ const customersSlice = createSlice({
       state.ledgerSearchFilterInputs = initialState.ledgerSearchFilterInputs;
       state.invoiceFilterInputs = initialState.invoiceFilterInputs;
       state.inviteId = initialState.inviteId;
-    },
+    }
   },
   extraReducers: {
     [getCustomerSearchList.fulfilled as unknown as string]: (state, action) => {
       customersSlice.caseReducers.searchedList(state, action);
-    },
-  },
+    }
+  }
 });
 
 export const getCustomerState = createSelector(
@@ -214,7 +214,7 @@ export const {
   addAccountDetails,
   clearSession,
   updateInvoices,
-  updatePayments,
+  updatePayments
 } = customersSlice.actions;
 
 export default customersSlice.reducer;

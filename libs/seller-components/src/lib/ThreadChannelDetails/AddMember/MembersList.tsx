@@ -4,11 +4,11 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 //todo
-import { Ionicons } from '@expo/vector-icons';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
+import Icon from 'react-native-easy-icon';
 
-const MembersList = (props) => {
+const ThreadsMembersList = (props) => {
   const { item, selectMember, itemClicked } = props;
   const theme = useTheme() as any;
   const { colors, fonts, fontSize } = theme;
@@ -50,7 +50,7 @@ const MembersList = (props) => {
         ]}
       >
         {isSelected && (
-          <Ionicons name="checkmark" style={styles.ionIconStyle} />
+          <Icon type="ionicon" name="checkmark" style={styles.ionIconStyle} />
         )}
       </View>
     </TouchableOpacity>
@@ -100,4 +100,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default MembersList;
+export default ThreadsMembersList;

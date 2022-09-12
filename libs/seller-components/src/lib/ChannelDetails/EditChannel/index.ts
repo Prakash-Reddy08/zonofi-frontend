@@ -1,2 +1,2 @@
 export { default as EditChannel } from './EditChannel';
-export { default as Header } from './header';
+export { default as EditChannelHeader } from './header';

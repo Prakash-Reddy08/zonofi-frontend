@@ -1,10 +1,10 @@
-export { default as useDaybookPage } from './custom-hooks/getDaybookScreen';
-export { default as DateRangePickerModalDaybook } from './DateRangePickerModal/DateRangePickerModal';
-export { default as DateSelectionOptionDaybook } from './DateSelectionOption/DateSelectionOpen';
-export { default as DateSelectionOptionGroupDaybook } from './DaySelectionOptionGroup/DaySelectionOptionGroup';
-export { default as DayPicker } from './DayPicker/DayPicker';
-export { default as DayPickerModal } from './DayPickerModal/DayPickerModal';
-export { default as DaybookHeader } from './Header';
+export { default as useDashboardDaybookPage } from './custom-hooks/getDaybookScreen';
+export { default as DashboardDateRangePickerModalDaybook } from './DateRangePickerModal/DateRangePickerModal';
+export { default as DashboardDateSelectionOptionDaybook } from './DateSelectionOption/DateSelectionOpen';
+export { default as DashboardDateSelectionOptionGroupDaybook } from './DaySelectionOptionGroup/DaySelectionOptionGroup';
+export { default as DashboardDayPicker } from './DayPicker/DayPicker';
+export { default as DashboardDayPickerModal } from './DayPickerModal/DayPickerModal';
+export { default as DashboardDaybookHeader } from './Header';
 export { default as TableData } from './Table/Table';
 export * from './TodayDetails';
 export { default as DashboardDaybook } from './Daybook';

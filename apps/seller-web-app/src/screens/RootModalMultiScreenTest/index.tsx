@@ -1,12 +1,13 @@
-import React, {useEffect, useState} from 'react';
-import {Text, View} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import CreateWorkspaceContainer from '../../../Features/CreateWorkspace';
-import FirmDetails from '../../../Features/FirmDetails';
-import Location from '../../../Features/Location';
-import SuccessWorkspace from '../../../Features/SuccessWorkspace';
+import React, { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import {
+  SuccessWorkspace,
+  Location,
+  FirmDetails,
+  CreateWorkspaceContainer,
+} from '@zonofi/seller-components';
 
-const CreateWorkspaceInsideAppLayout = (props) => {
+export const CreateWorkspaceInsideAppLayout = (props) => {
   const [screen, setScreen] = useState(props.url.split('/')[3]);
   //   const onNextScreen = (id) => {
   //     setId(id);
@@ -18,7 +19,7 @@ const CreateWorkspaceInsideAppLayout = (props) => {
   const handleGoBack = () => {};
 
   return (
-    <View style={{flex: 1, marginHorizontal: 70, marginBottom: 10}}>
+    <View style={{ flex: 1, marginHorizontal: 70, marginBottom: 10 }}>
       {screen === 'form' ? (
         // <AddChannel {...props} id={id} goBackOnModal={() => setId('')} />
         <CreateWorkspaceContainer {...props} />
@@ -32,5 +33,3 @@ const CreateWorkspaceInsideAppLayout = (props) => {
     </View>
   );
 };
-
-export default CreateWorkspaceInsideAppLayout;
