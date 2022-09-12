@@ -76,8 +76,8 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
             : '',
         instrumentDate:
           getMode() && !_.isEmpty(formValues)
-            ? getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
-                ?.value
+            ? moment(getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
+            ?.value, 'DD/MM/YYYY')?.format('YYYY-MM-DD hh:mm')
             : '',
         bankName:
           getMode() && !_.isEmpty(formValues)
