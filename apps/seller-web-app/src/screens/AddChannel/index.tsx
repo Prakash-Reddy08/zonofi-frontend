@@ -3,7 +3,7 @@ import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { CreateChannel, AddChannel } from '@zonofi/seller-components';
 
-const AddChannelLayout = (props) => {
+export const AddChannelLayout = (props) => {
   const [id, setId] = useState('');
   const [name, setName] = useState('');
   const onNextScreen = (id, name) => {
@@ -25,5 +25,3 @@ const AddChannelLayout = (props) => {
     </View>
   );
 };
-
-export default AddChannelLayout;

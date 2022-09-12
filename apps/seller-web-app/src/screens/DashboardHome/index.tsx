@@ -1,8 +1,8 @@
-import Home from 'Features/Dashboard/Home/index';
+import { DashboardHome } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-const DashboardHomeLayout = (props) => {
+export const DashboardHomeLayout = (props) => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -10,10 +10,9 @@ const DashboardHomeLayout = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
-      <Home {...props} />
+      }}
+    >
+      <DashboardHome {...props} />
     </LinearGradient>
   );
 };
-
-export default DashboardHomeLayout;

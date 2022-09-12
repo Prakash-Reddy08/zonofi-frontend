@@ -1,8 +1,8 @@
-import Profile from 'Features/ZonoMoneyCustomers/Profile/index';
+import { Profile } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-const CustomerProfileLayout = (props) => {
+export const CustomerProfileLayout = (props) => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -10,10 +10,9 @@ const CustomerProfileLayout = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <Profile {...props} />
     </LinearGradient>
   );
 };
-
-export default CustomerProfileLayout;

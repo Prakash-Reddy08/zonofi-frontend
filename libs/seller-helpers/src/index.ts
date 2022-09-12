@@ -26,3 +26,6 @@ export * from './lib/image';
 export * from './lib/Pubnub';
 export * from './lib/enum-types';
 export * from './lib/Media';
+export * from './lib/SelectOptions';
+export * from './lib/ChannelConstansts';
+export * from './lib/Analytics';

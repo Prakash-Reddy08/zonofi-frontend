@@ -1,8 +1,8 @@
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-import InvoiceHelpSectionScreen from '../../../Features/InvoiceHelpSection';
+import { InvoiceHelpSectionScreenWrapper } from '@zonofi/seller-components';
 
-const InvoiceHelpSectionLayout = (props) => {
+export const InvoiceHelpSectionLayout = (props) => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -10,10 +10,9 @@ const InvoiceHelpSectionLayout = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
-      <InvoiceHelpSectionScreen {...props} />
+      }}
+    >
+      <InvoiceHelpSectionScreenWrapper {...props} />
     </LinearGradient>
   );
 };
-
-export default InvoiceHelpSectionLayout;

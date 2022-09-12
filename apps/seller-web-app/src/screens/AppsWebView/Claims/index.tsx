@@ -36,8 +36,10 @@ const ClaimsAppWebView = (props) => {
     : props?.inviteId;
   const token = authenticationTokenOperations.getAllTokens().token;
   const userWorkspaceId = props?.user.workspaceId;
+  //@ts-ignore
   let channel = channelsOperations.getChannelById(id);
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
+  //@ts-ignore
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
     channel?.linkedWorkspaceId
   );
@@ -78,18 +80,23 @@ const ClaimsAppWebView = (props) => {
   // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
 
   let payload = {};
+  //@ts-ignore
   payload.token = token;
+  //@ts-ignore
   payload.workspaceId =
     channelType === 'P'
       ? linkedWorkspace?.principalWorkspaceId
       : user.workspaceId;
+  //@ts-ignore
   payload.inviteId = linkedWorkspace?.inviteId;
+  //@ts-ignore
   payload.userWorkspaceId = userWorkspaceId;
 
   const params = _pickBy(payload, _identity);
 
   const queryParams = Object.keys(params)
     .map(
+      //@ts-ignore
       (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
     )
     .join('&');

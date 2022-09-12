@@ -1,12 +1,12 @@
-import React, {useState} from 'react';
-import {Text, View} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import ChannelDetails from '../../../Features/ChannelDetails';
-import AddMembers from '../../../Features/ChannelDetails/AddMember';
+import { useState } from 'react';
+import { View } from 'react-native';
+import {
+  ChannelDetails,
+  AddMember,
+  EditChannel,
+} from '@zonofi/seller-components';
 
-import EditChannel from '../../../Features/ChannelDetails/EditChannel';
-
-const ChannelDetailsLayout = (props) => {
+export const ChannelDetailsLayout = (props) => {
   const [showMembers, setShowMembers] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
 
@@ -15,9 +15,10 @@ const ChannelDetailsLayout = (props) => {
       style={{
         flex: 1,
         backgroundColor: '#21222b',
-      }}>
+      }}
+    >
       {showMembers && (
-        <AddMembers route={props} onClose={() => setShowMembers(false)} />
+        <AddMember route={props} onClose={() => setShowMembers(false)} />
       )}
       {showEdit && (
         <EditChannel route={props} onClose={() => setShowEdit(false)} />
@@ -33,5 +34,3 @@ const ChannelDetailsLayout = (props) => {
     </View>
   );
 };
-
-export default ChannelDetailsLayout;

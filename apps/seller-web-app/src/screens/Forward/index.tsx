@@ -1,14 +1,11 @@
 import React from 'react';
-import {Text, View} from 'react-native';
-import ForwardContainer from '../../../Features/Forward';
+import { Text, View } from 'react-native';
+import { ForwardContainer } from '@zonofi/seller-components';
 
-const ForwardLayout = (props) => {
-  console.log('props in forward layout', props);
+export const ForwardLayout = (props) => {
   return (
-    <View style={{flex: 1, width: '100%', paddingHorizontal: 25}}>
+    <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
       <ForwardContainer {...props} />
     </View>
   );
 };
-
-export default ForwardLayout;

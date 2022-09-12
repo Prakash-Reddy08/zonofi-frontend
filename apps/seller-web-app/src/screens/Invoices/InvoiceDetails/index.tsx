@@ -1,15 +1,16 @@
-import InvoiceDetailsScreen from 'Features/Invoices/InvoiceDetails/InvoiceDetailsScreen';
+import { InvoiceDetailsScreen } from '@zonofi/seller-components';
 import React from 'react';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 
-const InvoiceDetailsLayout = () => {
+export const InvoiceDetailsLayout = () => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
-      style={styles.linearGradient}>
+      style={styles.linearGradient}
+    >
       <InvoiceDetailsScreen />
     </LinearGradient>
   );
@@ -20,5 +21,3 @@ const styles = EStyleSheet.create({
     flex: 1,
   },
 });
-
-export default InvoiceDetailsLayout;

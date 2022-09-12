@@ -1,8 +1,8 @@
-import AccountDetail from 'Features/ZonoMoneyCustomers/AccountDetails/index';
+import { AccountDetails } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-const CustomerAccountLayout = (props) => {
+export const CustomerAccountLayout = (props) => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -10,10 +10,9 @@ const CustomerAccountLayout = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
-      <AccountDetail {...props} />
+      }}
+    >
+      <AccountDetails {...props} />
     </LinearGradient>
   );
 };
-
-export default CustomerAccountLayout;

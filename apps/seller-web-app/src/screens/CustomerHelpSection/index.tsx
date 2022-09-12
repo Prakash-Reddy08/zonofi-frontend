@@ -1,8 +1,8 @@
-import CustomerHelpSectionScreenWrapper from 'Features/CustomerHelpSection';
+import { CustomerHelpSectionScreenWrapper } from '@zonofi/seller-components';
 import React from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 
-const CustomerHelpSectionLayout = (props) => {
+export const CustomerHelpSectionLayout = (props) => {
   return (
     <LinearGradient
       colors={['#21222b', '#000000']}
@@ -10,10 +10,9 @@ const CustomerHelpSectionLayout = (props) => {
       end={{ y: 1.0, x: 0.0 }}
       style={{
         flex: 1,
-      }}>
+      }}
+    >
       <CustomerHelpSectionScreenWrapper {...props} />
     </LinearGradient>
   );
 };
-
-export default CustomerHelpSectionLayout;

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Dimensions, InteractionManager, BackHandler } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
-//Todo
-import AsyncStorage from '@react-native-community/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   useIsFocused,
   useLinkTo,

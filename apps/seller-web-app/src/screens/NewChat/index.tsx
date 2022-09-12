@@ -1,13 +1,11 @@
 import React from 'react';
-import {Text, View} from 'react-native';
-import NewChatContainer from '../../../Features/NewChat';
+import { Text, View } from 'react-native';
+import { NewChatContainer } from '@zonofi/seller-components';
 
-const NewChatLayout = (props) => {
+export const NewChatLayout = (props) => {
   return (
-    <View style={{flex: 1}}>
+    <View style={{ flex: 1 }}>
       <NewChatContainer {...props} urlParams={props.route?.params || {}} />
     </View>
   );
 };
-
-export default NewChatLayout;

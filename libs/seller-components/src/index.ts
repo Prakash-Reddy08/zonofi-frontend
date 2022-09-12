@@ -61,4 +61,5 @@ export * from './lib/Imports';
 export * from './lib/InviteCustomers';
 export * from './lib/InvoiceFilter';
 export * from './lib/InvoiceHelpSection';
+export * from './lib/ZonoMoneyCustomers';
 export * from './lib/UploadHistoryTable';
