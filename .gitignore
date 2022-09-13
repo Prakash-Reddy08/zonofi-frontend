@@ -108,3 +108,8 @@ node_modules/
 node_modules/
 
 apps/field-collection-native-app-e2e/artifacts
+## Nested node_modules
+
+node_modules/
+
+apps/seller-native-app-e2e/artifacts
