@@ -1,0 +1,40 @@
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ChannelsStackParamList } from './stack-param-list';
+import React from 'react';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/helpers';
+import {
+  CustomerScreen,
+  MyChannelScreen,
+  PrincipalChannelScreen,
+  ThreadsScreen,
+} from '../screens';
+
+const Stack = createNativeStackNavigator<ChannelsStackParamList>();
+type ChannelsStackProps = {};
+
+export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
+  return (
+    <Stack.Navigator>
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.MY_CHANNEL_SCREEN}
+        component={MyChannelScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_CHANNEL_SCREEN}
+        component={PrincipalChannelScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMER_SCREEN}
+        component={CustomerScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.THREAD_SCREEN}
+        component={ThreadsScreen}
+        options={{ headerShown: false }}
+      />
+    </Stack.Navigator>
+  );
+};

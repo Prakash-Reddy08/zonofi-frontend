@@ -1,0 +1,50 @@
+import { RouteProp } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+
+export type AuthStackParamList = {
+  LoginScreen: undefined;
+  OtpScreen: { mobileNumber: string };
+};
+export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
+  navigation: NativeStackNavigationProp<AuthStackParamList, T>;
+  route: RouteProp<AuthStackParamList, T>;
+};
+
+export type HomeStackParamList = {
+  PrincipalScreen: undefined;
+  FeedsScreen: undefined;
+  ZonoMoneyScreen: undefined;
+};
+export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
+  navigation: NativeStackNavigationProp<HomeStackParamList, T>;
+  route: RouteProp<HomeStackParamList, T>;
+};
+
+export type ChannelsStackParamList = {
+  MyChannelScreen: undefined;
+  PrincipalChannelScreen: undefined;
+  CustomerScreen: undefined;
+  ThreadsScreen: undefined;
+};
+export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
+  navigation: NativeStackNavigationProp<ChannelsStackParamList, T>;
+  route: RouteProp<ChannelsStackParamList, T>;
+};
+
+export type PrincipalStackParamList = {};
+export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
+  navigation: NativeStackNavigationProp<PrincipalStackParamList, T>;
+  route: RouteProp<PrincipalStackParamList, T>;
+};
+
+export type ZonoMoneyStackParamList = {};
+export type ZonoMoneyStackNavProps<T extends keyof ZonoMoneyStackParamList> = {
+  navigation: NativeStackNavigationProp<ZonoMoneyStackParamList, T>;
+  route: RouteProp<ZonoMoneyStackParamList, T>;
+};
+
+export type MoreStackParamList = {};
+export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
+  navigation: NativeStackNavigationProp<MoreStackParamList, T>;
+  route: RouteProp<MoreStackParamList, T>;
+};
