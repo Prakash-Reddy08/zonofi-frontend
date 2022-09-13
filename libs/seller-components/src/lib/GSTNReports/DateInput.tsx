@@ -15,6 +15,8 @@ const DateInput = (props) => {
         style={[
           fonts.regular,
           fontSize.p2,
+          //@ts-ignore
+
           { color: colors.white, marginHorizontal: 8 },
         ]}
       >
@@ -34,6 +36,7 @@ const DateInput = (props) => {
         style={[
           fonts.regular,
           fontSize.p2,
+          //@ts-ignore
           { color: colors.white, marginHorizontal: 14 },
         ]}
       >

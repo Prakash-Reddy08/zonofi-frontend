@@ -41,6 +41,7 @@ const ReactTable = (props) => {
       >
         {rows.map((row, i) => {
           let evenRow = i % 2 === 0;
+          //@ts-ignore
           let rowId = row.original.id;
           prepareRow(row);
           return (
@@ -59,11 +60,17 @@ const ReactTable = (props) => {
                 borderRadius: '6px',
               }}
               {...row.getRowProps()}
+              //@ts-ignore
+
               onClick={() => props.navigation(row.original.id)}
               onMouseEnter={() => {
+                //@ts-ignore
+
                 setHoveredItemId(row.original.id);
               }}
               onMouseLeave={() => {
+                //@ts-ignore
+
                 if (hoveredItemId === row.original.id) {
                   setHoveredItemId('');
                 }

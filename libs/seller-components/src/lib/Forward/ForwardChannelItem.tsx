@@ -13,13 +13,20 @@ const ChannelItem = (props) => {
   const [isOpenModal, setIsOpenModal] = useState(false);
   let channelName = channel?.channelName;
   let title = imageTitle(channelName, 1);
+  //@ts-ignore
   let titleFontstyle = theme.fontSize.h4;
+  //@ts-ignore
+
   let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
   let unreadMessageCountFontStyle = channel?.unreadMessageCount
-    ? theme.fonts.bold
+    ? //@ts-ignore
+
+      theme.fonts.bold
     : theme.fonts.regular;
   let unreadMessageCountFontColor = channel?.unreadMessageCount
-    ? theme.colors.white
+    ? //@ts-ignore
+
+      theme.colors.white
     : '#9295a5';
 
   const leaveChannel = () => {
@@ -49,6 +56,7 @@ const ChannelItem = (props) => {
             userName={channelName}
             title={title}
             source={''}
+            //@ts-ignore
             titleStyle={[titleFontstyle, theme.fonts.semiBold]}
           />
           <Text

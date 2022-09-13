@@ -451,7 +451,9 @@ const ChequeBookDetails = (props) => {
         </Text>
       )}
 
-      <DatePickerModal
+      {
+        //Todo
+        /* <DatePickerModal
         mode="range"
         visible={openDateRange}
         onDismiss={onDismiss}
@@ -463,7 +465,8 @@ const ChequeBookDetails = (props) => {
         // startLabel="From" // optional
         // endLabel="To" // optional
         // animationType="slide" // optional, default is slide on ios/android and none on web
-      />
+      /> */
+      }
     </View>
   );
 };

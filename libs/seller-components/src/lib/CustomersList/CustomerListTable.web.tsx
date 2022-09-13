@@ -34,11 +34,19 @@ function CustomerListTable({ columns, data, initialState }) {
   );
 
   // Use the state and functions returned from useTable to build your UI
+  //@ts-ignore
+  //Todo
   const { getTableBodyProps, headerGroups, rows, prepareRow, page } = useTable(
     {
       columns,
       data,
+      //@ts-ignore
+      //Todo
+
       defaultColumn, // Be sure to pass the defaultColumn option
+      //@ts-ignore
+      //Todo
+
       filterTypes,
       initialState,
       // initialState: { pageIndex: 2, pageSize: 20 },
@@ -61,9 +69,12 @@ function CustomerListTable({ columns, data, initialState }) {
             style,
           })}
           onMouseEnter={() => {
+            //@ts-ignore
             setHoveredItemId(row.original.id);
           }}
           onMouseLeave={() => {
+            //@ts-ignore
+
             if (hoveredItemId === row.original.id) {
               setHoveredItemId('');
             }

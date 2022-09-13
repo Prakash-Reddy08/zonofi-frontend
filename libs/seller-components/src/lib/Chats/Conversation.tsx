@@ -657,9 +657,9 @@ const Conversation = (props) => {
                 shadowOffset: { width: 0, height: 0 },
                 shadowRadius: 1,
               }
-            : ''
+            : null
         }
-        scrollToBottomComponent={isWeb() ? renderScrollToBottomComponent : ''}
+        scrollToBottomComponent={isWeb() ? renderScrollToBottomComponent : null}
       />
       {isModalImage && (
         <View

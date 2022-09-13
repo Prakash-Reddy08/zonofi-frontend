@@ -113,6 +113,7 @@ const ImageModal = (props) => {
                   fonts.regular,
                   fontSize.h3,
                   styles.marginLeftStyles,
+                  //@ts-ignore
                   { color: colors.white },
                 ]}
               >
@@ -131,6 +132,8 @@ const ImageModal = (props) => {
             {accessType === 'PVT' && (
               <Text
                 style={[
+                  //@ts-ignore
+
                   fonts.semiBold,
                   styles.subTitleTextStyle,
                   fontSize.p10,
@@ -182,6 +185,8 @@ const ImageModal = (props) => {
               style={[
                 fontSize.p1,
                 fonts.regular,
+                //@ts-ignore
+
                 { color: colors.white, paddingLeft: 20, width: '90%' },
               ]}
             />
@@ -306,7 +311,7 @@ const ImageModal = (props) => {
     <View>
       {isWeb() ? (
         // <BlurView intensity={40} tint="light">
-        { renderInnerView(); }
+        renderInnerView()
       ) : (
         // </BlurView>
         <View>{renderInnerView()}</View>
