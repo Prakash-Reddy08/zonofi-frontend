@@ -1,10 +1,7 @@
 import { fontConfig } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { ManualTabs, Strings, useAppSelector } from '@zonofi/helpers';
-import {
-  getAmountPaid,
-  updateManualPaymentSelectedTab,
-} from '@zonofi/store';
+import { getAmountPaid, updateManualPaymentSelectedTab } from '@zonofi/store';
 import _ from 'lodash';
 import React from 'react';
 

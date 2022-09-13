@@ -15,10 +15,11 @@ import {
 } from '@zonofi/helpers';
 import { updateFormValid, updateManualPaymentForm } from '@zonofi/store';
 import { cloneDeep } from 'lodash';
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { Button, Platform, StyleSheet, View, Text } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 interface ManualInputFormFieldsProps {
   index: number;
@@ -29,6 +30,27 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
   index,
   totalAmount,
 }) => {
+  const [date, setDate] = useState(new Date(1598051730000));
+  const [mode, setMode] = useState('date');
+  const [show, setShow] = useState(false);
+
+  const onChange = (event: any, selectedDate: any) => {
+    const currentDate = selectedDate;
+    setShow(false);
+    setDate(currentDate);
+  };
+  const showMode = (currentMode: React.SetStateAction<string>) => {
+    if (Platform.OS === 'android') {
+      setShow(false);
+      // for iOS, add a button that closes the picker
+    }
+    setMode(currentMode);
+  };
+
+  const showDatepicker = () => {
+    showMode('date');
+  };
+
   const dispatch = useDispatch();
   const InputFormValues: Inputs[] = [
     {
@@ -42,17 +64,17 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
       backgroundColor: colors.chineseBlack.color,
       cursorHidden: false,
     },
-    {
-      key: RecordPaymentInputFormKeys.CHQDAY,
-      label: Strings.CHEQUE_DATE,
-      initialValue: '',
-      inputKeyBoardType: InputKeyboardType.PHONE,
-      mask: 'DD/MM/YYYY',
-      maskType: 'datetime',
-      validationRules: [dateValidation],
-      backgroundColor: colors.chineseBlack.color,
-      cursorHidden: false,
-    },
+    // {
+    //   key: RecordPaymentInputFormKeys.CHQDAY,
+    //   label: Strings.CHEQUE_DATE,
+    //   initialValue: '',
+    //   inputKeyBoardType: InputKeyboardType.PHONE,
+    //   mask: 'DD/MM/YYYY',
+    //   maskType: 'datetime',
+    //   validationRules: [dateValidation],
+    //   backgroundColor: colors.chineseBlack.color,
+    //   cursorHidden: false,
+    // },
     {
       key: RecordPaymentInputFormKeys.BANK_BRANCH_NAME,
       label: Strings.BANK_BRANCH_NAME,
@@ -99,6 +121,22 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
           }}
         />
       }
+      <View>
+        <Button onPress={showDatepicker} title="Show date picker!" />
+        <Text>selected: {date.toLocaleString()}</Text>
+        {show && (
+          <DateTimePicker
+            testID="dateTimePicker"
+            value={date}
+            // mode="date"
+            maximumDate={new Date(2300, 10, 20)}
+            minimumDate={new Date(1950, 0, 1)}
+            // mode={mode}
+            // is24Hour={true}
+            onChange={onChange}
+          />
+        )}
+      </View>
     </View>
   ) : (
     <View style={styles.form}>
@@ -115,7 +153,9 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
       />
       {
         <InputForm
-          inputs={InputFormValues.filter((x) => x.key === RecordPaymentInputFormKeys.NOTES)}
+          inputs={InputFormValues.filter(
+            (x) => x.key === RecordPaymentInputFormKeys.NOTES
+          )}
           onValuesChanged={(values) => {
             dispatch(updateManualPaymentForm(cloneDeep(values)));
             dispatch(

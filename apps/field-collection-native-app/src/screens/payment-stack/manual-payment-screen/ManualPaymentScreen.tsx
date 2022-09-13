@@ -4,10 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/design-system';
-import {
-  FIELD_COLLECTION_ROUTES,
-  ManualTabs,
-} from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, ManualTabs } from '@zonofi/helpers';
 import {
   ClearedInvoicesCard,
   ManualInputFormButton,
@@ -33,7 +30,7 @@ export const ManualPaymentScreen: React.FC<
   useEffect(() => {
     dispatch(updateFormValid(false));
     dispatch(updateManualPaymentSelectedTab(ManualTabs.CASH));
-  }, [])
+  }, []);
 
   return (
     <GradientView>

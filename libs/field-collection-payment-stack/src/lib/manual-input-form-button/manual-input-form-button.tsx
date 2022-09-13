@@ -86,10 +86,9 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
                 formValues
               )?.value
             : '',
-        narration: getDefaultOnNull(getValueFromKey(
-          RecordPaymentInputFormKeys.NOTES,
-          formValues
-        )?.value),
+        narration: getDefaultOnNull(
+          getValueFromKey(RecordPaymentInputFormKeys.NOTES, formValues)?.value
+        ),
         invoice: clearedInvoices.map((x) => {
           return { docNumber: x.docNumber };
         }),
