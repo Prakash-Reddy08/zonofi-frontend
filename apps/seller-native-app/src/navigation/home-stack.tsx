@@ -1,3 +1,4 @@
+import * as React from "react";
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/helpers';
 import { FeedsScreen, PrincipalScreen, ZonoMoneyScreen } from '../screens';
