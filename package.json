@@ -13,6 +13,7 @@
     "build-web:qa": "npx env-cmd -f .env.development nx build web-app",
     "publish-web:qa": "aws s3 cp dist/apps/web-app/ s3://stage.app.zono.money --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2HRK4Y67G3L1O --paths /index.html",
     "publish-web:prod": "aws s3 cp dist/apps/web-app/ s3://app.zono.money --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E13R5WA1R0NV16 --paths /index.html",
+    "start-seller-app:web:qa": "npx env-cmd -f .env.qa nx serve seller-web-app",
     "android:staging": "nx run-android native-app --variant=stagingdebug",
     "android:staging-release": "nx run-android native-app --variant=stagingrelease",
     "android:dev": "nx run-android native-app --variant=developmentdebug",
