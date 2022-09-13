@@ -64,6 +64,7 @@ export const InputForm: React.FC<InputFormProps> = ({
         pasteDisabled={value.pasteDisabled}
         backgroundColor={value.backgroundColor}
         cursorHidden={value.cursorHidden}
+        calendarInput={value.calendarInput}
       />
     );
   });

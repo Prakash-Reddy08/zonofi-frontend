@@ -55,6 +55,11 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
     }
   }, [response]);
 
+  console.log(
+    getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)?.value,
+    '££££££'
+  );
+
   const getMode = () => {
     return selectedTab === ManualTabs.CHQ ? true : false;
   };

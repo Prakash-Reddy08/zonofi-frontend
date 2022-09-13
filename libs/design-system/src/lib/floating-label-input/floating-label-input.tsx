@@ -17,13 +17,14 @@ import {
 } from '@zonofi/helpers';
 import { fontConfig } from '../fonts/fonts';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
-import _ from 'lodash';
+import _, { isUndefined } from 'lodash';
 import { colors } from '../colors/colors';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-
+import moment from 'moment';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
   mode?: string;
@@ -54,6 +55,7 @@ export interface FloatingLabelInputProps {
   backgroundColor?: string;
   cursorHidden?: boolean;
   cursorColor?: string;
+  calendarInput?: boolean;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -85,6 +87,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   cursorHidden = true,
   cursorColor = colors.zonoWhite.color,
   backgroundColor = 'transparent',
+  calendarInput = false,
 }) => {
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
@@ -102,6 +105,12 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     }
     setIsValid(isValid);
   };
+  const [date, setDate] = useState(new Date());
+  const onChange = (event: any, selectedDate?: Date) => {
+    const currentDate = selectedDate;
+    setDate(currentDate ?? date);
+  };
+
   return (
     <View style={{ marginVertical: hp(0.5) }}>
       <View
@@ -164,7 +173,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             }}
             contextMenuHidden={true}
             placeholder={placeholder}
-            value={value}
+            value={
+              calendarInput ? moment(date).format('YYYY-MM-DD  hh:mm') : value
+            }
             maxLength={maxLength}
             keyboardType={keyboardType}
             style={isNative() && [styles.textFontStyle, { height: height }]}
@@ -206,6 +217,22 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                       paddingRight: wp(1),
                     },
                   ]}
+                />
+              )
+            }
+            right={
+              calendarInput && (
+                <TextInput.Icon
+                  name={'calendar-month'}
+                  color={colors.labelColor.grey}
+                  onPress={() => {
+                    DateTimePickerAndroid.open({
+                      value: new Date(),
+                      mode: 'date',
+                      display: 'calendar',
+                      onChange: onChange,
+                    });
+                  }}
                 />
               )
             }

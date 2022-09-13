@@ -43,6 +43,7 @@ export interface Inputs {
   pasteDisabled?: boolean;
   backgroundColor?: string;
   cursorHidden?: boolean;
+  calendarInput?: boolean;
 }
 
 export type RootState = ReturnType<typeof store.getState>;
