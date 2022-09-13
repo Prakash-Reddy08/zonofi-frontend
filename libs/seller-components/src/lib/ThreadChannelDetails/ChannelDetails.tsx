@@ -170,7 +170,12 @@ const ChannelDetails = (props) => {
                         marginLeft: '3%',
                       }}
                     >
-                      <MaterialIcons name="lock" size={12} color="#fff" />
+                      <Icon
+                        type="material"
+                        name="lock"
+                        size={12}
+                        color="#fff"
+                      />
                       <Text
                         style={[
                           fonts.semiBold,
@@ -229,7 +234,12 @@ const ChannelDetails = (props) => {
                       }
                     }}
                   >
-                    <MaterialIcons name="mode-edit" size={24} color="#a1a3b4" />
+                    <Icon
+                      type="material"
+                      name="mode-edit"
+                      size={24}
+                      color="#a1a3b4"
+                    />
                   </TouchableOpacity>
                 )}
 
@@ -351,7 +361,12 @@ const ChannelDetails = (props) => {
                   }
                 }}
               >
-                <MaterialCommunityIcons name="plus" size={24} color="#9295a5" />
+                <Icon
+                  type="material-community"
+                  name="plus"
+                  size={24}
+                  color="#9295a5"
+                />
 
                 <Text
                   style={[fonts.semiBold, fontSize.p2, { color: '#9295a5' }]}
@@ -512,7 +527,8 @@ const ChannelDetails = (props) => {
           }}
         >
           <Pressable onPress={() => navigation.goBack()}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={colors.white}
               size={32}
@@ -540,11 +556,12 @@ const ChannelDetails = (props) => {
                 }
               }}
             >
-              <MaterialIcons name="mode-edit" size={24} color="#fff" />
+              <Icon type="material" name="mode-edit" size={24} color="#fff" />
             </Pressable>
             {!channelDetails?.isDefault && (
               <Pressable onPress={() => setIsChannelDetailsModal(true)}>
-                <MaterialCommunityIcons
+                <Icon
+                  type="material-community"
                   name="dots-vertical"
                   size={24}
                   color="#fff"
@@ -597,7 +614,7 @@ const ChannelDetails = (props) => {
                   borderRadius: 3,
                 }}
               >
-                <MaterialIcons name="lock" size={12} color="#fff" />
+                <Icon type="material" name="lock" size={12} color="#fff" />
                 <Text
                   style={[
                     fonts.semiBold,

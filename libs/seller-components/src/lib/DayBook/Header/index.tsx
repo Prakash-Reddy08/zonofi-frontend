@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
 import { Colors } from '../colors';
-//Todo
 import Popup from 'reactjs-popup';
 import DayPicker from '../DateFilter/DayPicker/DayPicker';
 import DayFilterPickerModal from '../DateFilter/DayFilterPickerModal/DayFilterPickerModal';

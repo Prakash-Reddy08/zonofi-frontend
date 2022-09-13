@@ -1,20 +1,10 @@
-import React, { useMemo } from 'react';
-//Todo
-import {
-  useTable,
-  useFilters,
-  usePagination,
-  useSortBy,
-  useRowSelect,
-  useExpanded,
-} from 'react-table';
-//Todo
-import { Table, Pagination, Container, Row, Col } from 'react-bootstrap';
+import React from 'react';
+import { useTable, useFilters, useSortBy, useExpanded } from 'react-table';
+import { Table } from 'react-bootstrap';
 import './style.css';
-import { useLinkTo, useTheme } from '@react-navigation/native';
-import { Text, View, Dimensions } from 'react-native';
+import { useTheme } from '@react-navigation/native';
+import { Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import moment from 'moment';
 const windowWidth = Dimensions.get('window').width;
 
 function ChequeBookSubComponent({ data, columns }) {

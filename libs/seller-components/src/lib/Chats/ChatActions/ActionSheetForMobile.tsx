@@ -1,8 +1,6 @@
 import React from 'react';
 import { Text, View, TouchableOpacity, Dimensions } from 'react-native';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
-//Todo
+import Icon from 'react-native-easy-icon';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -27,7 +25,8 @@ const ActionSheetForMobile = (props) => {
         style={[styles.actionButton, { backgroundColor: backgroundColor }]}
       >
         {actionType === 'gallery' && (
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="image"
             size={22}
             color="#9295a5"
@@ -35,7 +34,8 @@ const ActionSheetForMobile = (props) => {
           />
         )}
         {actionType === 'camera' && (
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="camera"
             size={24}
             color="#9295a5"

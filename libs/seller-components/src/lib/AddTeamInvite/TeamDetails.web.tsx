@@ -4,8 +4,7 @@ import { Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 // import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-//Todo
-import { MaterialCommunityIcons as Icon } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { FloatingTextInput } from '../FloatingTextInput';
 
@@ -93,7 +92,12 @@ const TeamDetails = (props: TeamListProps) => {
   return (
     <View style={[{ backgroundColor }, styles.wrapper]}>
       <View style={styles.labelView}>
-        <Icon name="account-group-outline" color={'white'} size={97} />
+        <Icon
+          type="material-community"
+          name="account-group-outline"
+          color={'white'}
+          size={97}
+        />
         <Text
           style={{
             width: '356px',

@@ -51,7 +51,8 @@ export default (props) => {
           }}
         >
           <Pressable onPress={goBack}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={colors.white}
               size={32}
@@ -89,7 +90,8 @@ export default (props) => {
                 {titleTruncate(title, 20)}
               </Text>
               {accessType === 'PVT' && (
-                <MaterialIcons
+                <Icon
+                  type="material"
                   name="lock"
                   size={18}
                   color="#fff"
@@ -120,7 +122,12 @@ export default (props) => {
             >
               <Pressable onPress={onPressEdit} style={styles.editIconStyle}>
                 {role === 'admin' && (
-                  <MaterialIcons name="mode-edit" size={24} color="#fff" />
+                  <Icon
+                    type="material"
+                    name="mode-edit"
+                    size={24}
+                    color="#fff"
+                  />
                 )}
               </Pressable>
 
@@ -129,7 +136,8 @@ export default (props) => {
                   onPress={onShowChannelDetailsModal}
                   style={styles.verticalDotStyle}
                 >
-                  <MaterialCommunityIcons
+                  <Icon
+                    type="material-community"
                     name="dots-vertical"
                     size={24}
                     color="#fff"
@@ -160,7 +168,8 @@ export default (props) => {
             THREAD INFORMATION
           </Text>
           <TouchableOpacity onPress={onCloseChannelDetails}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="close"
               color="#9295a5"
               size={26}

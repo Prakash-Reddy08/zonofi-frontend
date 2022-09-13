@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
 import {
   LineChart,
   Line,
@@ -12,7 +11,6 @@ import {
   ResponsiveContainer,
   LabelList,
 } from 'recharts';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import _ from 'lodash';
 import {

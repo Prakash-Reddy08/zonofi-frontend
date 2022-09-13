@@ -6,16 +6,12 @@ import {
   TextInput,
   TouchableOpacity,
 } from 'react-native';
-//Todo
 import { useTable } from 'react-table';
-//Todo
 import { FixedSizeList } from 'react-window';
-//Todo
 import InfiniteLoader from 'react-window-infinite-loader';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import 'rc-datepicker/lib/style.css';
 
 import NoInvoices from './NoInvoices';
@@ -95,7 +91,8 @@ const ReactTable = ({
             placeholder={'Search Customer'}
             placeholderTextColor="#9295a5"
           />
-          <MaterialIcons
+          <Icon
+            type="material"
             style={styles.searchIcon}
             name="search"
             color={'#9295a5'}
@@ -110,7 +107,8 @@ const ReactTable = ({
             placeholder={'Search'}
             placeholderTextColor="#9295a5"
           />
-          <MaterialIcons
+          <Icon
+            type="material"
             style={styles.searchIcon}
             name="search"
             color={'#9295a5'}
@@ -163,6 +161,7 @@ const ReactTable = ({
                       style={[
                         fonts.regular,
                         styles.textStyle,
+                        //@ts-ignore
                         { color: colors.white },
                       ]}
                     >
@@ -208,6 +207,7 @@ const ReactTable = ({
             {isSwitchOn && renderSearchRow()}
           </View>
           {!!rows.length && (
+            //@ts-ignore
             <InfiniteLoader
               // isItemLoaded={isItemLoaded}
               // itemCount={itemCount}
@@ -218,6 +218,7 @@ const ReactTable = ({
                   itemCount={rows.length}
                   height={isSwitchOn ? height - 230 : height - 160}
                   itemSize={65}
+                  //@ts-ignore
                   minimumBatchSize={10}
                   width={width}
                   onItemsRendered={onItemsRendered}

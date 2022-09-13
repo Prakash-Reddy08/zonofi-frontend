@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Data } from './data';
 import InvoiceHelpSingleSectionContent from './InvoiceHelpSingleSectionComponent';

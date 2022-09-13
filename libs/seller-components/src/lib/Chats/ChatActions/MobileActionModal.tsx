@@ -42,13 +42,28 @@ const MobileActionModal = (props) => {
         style={[styles.actionButton, { backgroundColor: backgroundColor }]}
       >
         {actionType === 'reply' && (
-          <MaterialIcons name="reply" style={styles.editIcon} color="#9295a5" />
+          <Icon
+            type="material"
+            name="reply"
+            style={styles.editIcon}
+            color="#9295a5"
+          />
         )}
         {actionType === 'forward' && (
-          <Entypo name="forward" style={styles.editIcon} color="#9295a5" />
+          <Icon
+            type="entypo"
+            name="forward"
+            style={styles.editIcon}
+            color="#9295a5"
+          />
         )}
         {actionType === 'delete' && (
-          <AntDesign name="delete" style={styles.editIcon} color="#e85b49" />
+          <Icon
+            type="antdesign"
+            name="delete"
+            style={styles.editIcon}
+            color="#e85b49"
+          />
         )}
         <Text style={[fonts.semiBold, fontSize.p2, { color: textColor }]}>
           {title}

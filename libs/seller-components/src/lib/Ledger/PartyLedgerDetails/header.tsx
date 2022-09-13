@@ -94,7 +94,8 @@ export default (props) => {
           }}
         >
           <Pressable onPress={goBack}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={theme.colors.white}
               size={32}
@@ -170,7 +171,12 @@ export default (props) => {
                     });
                   }}
                 >
-                  <Feather name="search" size={18} color="#9295a5" />
+                  <Icon
+                    type="feather"
+                    name="search"
+                    size={18}
+                    color="#9295a5"
+                  />
                 </TouchableOpacity>
               </View>
             )}
@@ -188,7 +194,12 @@ export default (props) => {
                   setIsFilterOpen(false);
                 }}
               >
-                <Ionicons name="ios-close" size={28} color="#9295a5" />
+                <Icon
+                  type="ionicon"
+                  name="ios-close"
+                  size={28}
+                  color="#9295a5"
+                />
               </TouchableOpacity>
             )}
             {isDownload && !isFilterOpen ? (
@@ -219,7 +230,8 @@ export default (props) => {
                       });
                     }}
                   >
-                    <Feather
+                    <Icon
+                      type="feather"
                       name="download"
                       size={18}
                       color={'#9295a5'}
@@ -255,7 +267,8 @@ export default (props) => {
                 ]}
                 onKeyPress={handleKeyDown}
               />
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => setText('')}
                 name="cross"
                 color="#9295a5"
@@ -456,7 +469,8 @@ export default (props) => {
                   }
                 }}
               >
-                <Entypo
+                <Icon
+                  type="entypo"
                   name="chevron-left"
                   size={24}
                   color={pageNo > 1 ? '#9295a5' : '#34353e'}
@@ -469,7 +483,8 @@ export default (props) => {
                   }
                 }}
               >
-                <Entypo
+                <Icon
+                  type="entypo"
                   name="chevron-right"
                   size={24}
                   color={pageNo < isNextPageDisable ? '#9295a5' : '#34353e'}

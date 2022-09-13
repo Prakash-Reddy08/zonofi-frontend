@@ -99,7 +99,8 @@ const RenderFilterOption = (props) => {
                     ]}
                   >
                     {isSelected && (
-                      <Ionicons
+                      <Icon
+                        type="ionicon"
                         name="checkmark"
                         //@ts-ignore
                         color={colors.white}

@@ -2,8 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { EvilIcons, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import HierarchyTextInput from './HierarchyTextInput';
 const HierarchySegmentationLevel = ({
   node,
@@ -97,7 +96,8 @@ const HierarchySegmentationLevel = ({
                   style={styles.editIcon}
                   onPress={() => onEdit(data)}
                 >
-                  <EvilIcons
+                  <Icon
+                    type="evilicon"
                     name="pencil"
                     size={20}
                     color="#9295a5"
@@ -131,9 +131,15 @@ const HierarchySegmentationLevel = ({
                 },
               ]}
             >
-              <Ionicons name="add" color="#6c46a8" style={styles.addIcon} />
+              <Icon
+                type="ionicon"
+                name="add"
+                color="#6c46a8"
+                style={styles.addIcon}
+              />
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
                   fontSize.p0,
                   {
@@ -219,7 +225,8 @@ const HierarchySegmentationLevel = ({
                     onEdit(obj);
                   }}
                 >
-                  <EvilIcons
+                  <Icon
+                    type="evilicon"
                     name="pencil"
                     size={20}
                     color="#9295a5"

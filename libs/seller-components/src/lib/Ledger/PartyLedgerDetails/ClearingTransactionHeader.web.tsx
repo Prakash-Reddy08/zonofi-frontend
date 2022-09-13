@@ -38,7 +38,8 @@ export default (props) => {
               setClearingTransactionData([]);
             }}
           >
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={theme.colors.white}
               size={32}
@@ -91,7 +92,7 @@ export default (props) => {
             setClearingTransactionData([]);
           }}
         >
-          <Ionicons name="ios-close" size={24} color="#9295a5" />
+          <Icon type="ionicon" name="ios-close" size={24} color="#9295a5" />
         </TouchableOpacity>
       </View>
       <View

@@ -24,6 +24,14 @@ Run `nx g @nrwl/react:application app-name` to generate a library.
 
 Libraries are shareable across libraries and applications. They can be imported from `@zonofi/mylib`.
 
+## Creating a new React Native app
+
+Run `nx g @nrwl/react-native:application app-name` to generate a library.
+
+> You can use `nx g @nrwl/react-native:application --help` to find out more helpful commands
+
+Libraries are shareable across libraries and applications. They can be imported from `@zonofi/mylib`.
+
 ## Running the React Native App - 
 If you're cloning the branch for the first time - 
 Please run this commands on the parent folder realtive-system-path zonofi%

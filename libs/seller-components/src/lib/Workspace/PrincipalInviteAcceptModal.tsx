@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { Text, View, Modal, TouchableOpacity, Platform } from 'react-native';
-// Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { MaterialIcons, Ionicons as Icon } from '@expo/vector-icons';
-
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 
@@ -47,6 +44,7 @@ export default ({
                 onPress={onCloseModal}
               >
                 <Icon
+                  type="ionicon"
                   style={{ color: colors.textColor2, fontSize: 30 }}
                   name="md-close-circle"
                 />
@@ -128,7 +126,8 @@ export default ({
               </Text>
             </View>
             <View style={styles.rightSection}>
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="keyboard-arrow-right"
                 color="#fff"
                 size={30}

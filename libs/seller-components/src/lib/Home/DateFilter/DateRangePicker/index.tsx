@@ -1,11 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import calendar from '../../../../Assets/calendar.svg';
 import createIcon from '../../../../Assets/createIcon.svg';
 import { Colors } from '../../colors';
-import { DateFilterOption } from '../../types/enum';
+import { HomeDateFilterOption } from '../../types/enum';
 
 interface DateRangePickerPlaceholder {
   placeholder: string;
@@ -35,25 +34,28 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         paddingHorizontal: 9,
       }}
     >
-      {selectedId === DateFilterOption.Date_Range && <img src={calendar} />}
+      {selectedId === HomeDateFilterOption.Date_Range && <img src={calendar} />}
       <Text
         style={{
           color:
-            selectedId === DateFilterOption.Date_Range
+            selectedId === HomeDateFilterOption.Date_Range
               ? Colors.zonoDarkGrey
               : Colors.zonoWhite,
           fontFamily: 'Fira Sans',
           fontSize:
-            selectedId === DateFilterOption.Date_Range ? RFPercentage(1) : 15,
-          marginRight: selectedId === DateFilterOption.Date_Range ? '15%' : 0,
+            selectedId === HomeDateFilterOption.Date_Range
+              ? RFPercentage(1)
+              : 15,
+          marginRight:
+            selectedId === HomeDateFilterOption.Date_Range ? '15%' : 0,
         }}
       >
         {placeholder}
       </Text>
-      {selectedId === DateFilterOption.Date_Range ? (
+      {selectedId === HomeDateFilterOption.Date_Range ? (
         <TouchableOpacity
           onPress={() => {
-            getDateSelectedId(DateFilterOption.Date_Range);
+            getDateSelectedId(HomeDateFilterOption.Date_Range);
           }}
         >
           <img src={createIcon} />

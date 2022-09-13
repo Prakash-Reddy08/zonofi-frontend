@@ -1,10 +1,8 @@
 import React, { useMemo } from 'react';
 import { Text, ActivityIndicator, View } from 'react-native';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { Table } from 'react-bootstrap';
-//Todo
 import { useTable, HeaderGroup } from 'react-table';
 import checkbox from '../../../../Assets/checkbox.svg';
 import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
@@ -126,10 +124,10 @@ const TableData = ({
     >
       <thead
         style={{
-          borderTopColor: Colors.zonoMidnightGrety,
+          borderTopColor: DashboardColors.zonoMidnightGrety,
           borderTopWidth: '2px',
           borderTopStyle: 'solid',
-          borderBottomColor: Colors.zonoMidnightGrety,
+          borderBottomColor: DashboardColors.zonoMidnightGrety,
           borderBottomWidth: '2px',
           borderBottomStyle: 'solid',
           height: '3.5rem',
@@ -173,7 +171,7 @@ const TableData = ({
       </thead>
       {isLoading ? (
         <ActivityIndicator
-          color={Colors.zonoDarkGrey}
+          color={DashboardColors.zonoDarkGrey}
           size={'large'}
           style={{
             height: '9.25vh',

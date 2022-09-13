@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { Text, View, TouchableOpacity, FlatList } from 'react-native';
-import Icon from 'react-native-vector-icons/Ionicons';
+import Icon from 'react-native-easy-icon';
+
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
-//Todo
-import { Entypo } from '@expo/vector-icons';
+
 import { useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
@@ -69,7 +69,12 @@ const HierarchyList = (props) => {
                   {item.name}
                 </Text>
               </View>
-              <Entypo name="chevron-thin-right" size={24} color="#929098" />
+              <Icon
+                type="entypo"
+                name="chevron-thin-right"
+                size={24}
+                color="#929098"
+              />
             </TouchableOpacity>
           );
         }}
@@ -78,7 +83,7 @@ const HierarchyList = (props) => {
         style={styles.iconView}
         onPress={() => linkTo('/admin/hierarchy/create')}
       >
-        <Icon name="ios-add-outline" style={styles.iconStyle} />
+        <Icon type="ionicon" name="ios-add-outline" style={styles.iconStyle} />
       </TouchableOpacity>
     </View>
   );

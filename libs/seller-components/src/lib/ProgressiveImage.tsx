@@ -1,8 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, ActivityIndicator, Text, Pressable, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { MaterialIcons, AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { dispatch, mediaOperations } from '@zonofi/seller-store';
 import { isWeb, mediaService, FastImage } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
@@ -152,7 +151,7 @@ const ProgressiveImage = (props) => {
                 // backgroundColor: '#21222b',
               }}
             >
-              <AntDesign name="upload" size={25} color="#9295a5" />
+              <Icon type="antdesign" name="upload" size={25} color="#9295a5" />
               <Text
                 //@ts-ignore
                 style={[fonts.regular, fontSize.p2, { color: colors.white }]}
@@ -178,7 +177,12 @@ const ProgressiveImage = (props) => {
               onPress={downloadMedia}
               style={{ alignItems: 'center', justifyContent: 'center' }}
             >
-              <AntDesign name="download" size={25} color="#9295a5" />
+              <Icon
+                type="antdesign"
+                name="download"
+                size={25}
+                color="#9295a5"
+              />
               <Text
                 //@ts-ignore
                 style={[fonts.regular, fontSize.p2, { color: colors.white }]}
@@ -201,7 +205,7 @@ const ProgressiveImage = (props) => {
             ]}
           >
             <View style={{ alignItems: 'center', justifyContent: 'center' }}>
-              <MaterialIcons name="report" size={24} color="#9295a5" />
+              <Icon type="material" name="report" size={24} color="#9295a5" />
               <Text
                 //@ts-ignore
                 style={[fonts.regular, fontSize.p2, { color: colors.white }]}

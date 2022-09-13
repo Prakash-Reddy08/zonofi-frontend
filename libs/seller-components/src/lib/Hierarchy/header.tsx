@@ -1,11 +1,9 @@
-//Todo
-import { SimpleLineIcons } from '@expo/vector-icons';
 import React, { useEffect, useState } from 'react';
 import { Text, Pressable, View, StatusBar, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { isWeb } from '@zonofi/seller-helpers';
+import Icon from 'react-native-easy-icon';
 
 export default (props) => {
   const {
@@ -36,6 +34,7 @@ export default (props) => {
       >
         <Pressable onPress={goBack}>
           <Icon
+            type="ionicon"
             name="chevron-back"
             color={theme.colors.white}
             size={32}
@@ -111,7 +110,8 @@ export default (props) => {
               style={{ marginHorizontal: '2%' }}
               onPress={() => setEdit(true)}
             >
-              <SimpleLineIcons
+              <Icon
+                type="simple-line-icon"
                 name="pencil"
                 color={theme.colors.white}
                 size={30}

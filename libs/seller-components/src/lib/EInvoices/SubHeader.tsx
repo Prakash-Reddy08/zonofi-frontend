@@ -2,8 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme, Switch } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { EvilIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 const SubHeader = (props) => {
   const theme: any = useTheme();
@@ -63,7 +62,8 @@ const SubHeader = (props) => {
               }
             }}
           >
-            <EvilIcons
+            <Icon
+              type="evilicon"
               name="arrow-left"
               size={22}
               color={pageNo === 1 ? '#4a4c58' : '#9295a5'}
@@ -76,7 +76,8 @@ const SubHeader = (props) => {
               }
             }}
           >
-            <EvilIcons
+            <Icon
+              type="evilicon"
               name="arrow-right"
               size={22}
               color={pageNo === isNextPageDisable ? '#4a4c58' : '#9295a5'}

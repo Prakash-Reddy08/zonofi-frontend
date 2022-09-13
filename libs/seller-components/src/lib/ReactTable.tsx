@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-//Todo
 import { useTable } from 'react-table';
-//Todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 
 const ReactTable = (props) => {

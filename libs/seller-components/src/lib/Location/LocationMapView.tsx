@@ -46,7 +46,8 @@ const LocationMapView = React.memo(
             },
           ]}
         >
-          <MaterialIcons
+          <Icon
+            type="material"
             name="my-location"
             style={{
               //@ts-ignore

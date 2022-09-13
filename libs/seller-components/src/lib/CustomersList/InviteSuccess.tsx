@@ -47,7 +47,8 @@ const InviteSuccess = (props) => {
               },
             ]}
           >
-            <Feather
+            <Icon
+              type="feather"
               name="check"
               size={60}
               style={{

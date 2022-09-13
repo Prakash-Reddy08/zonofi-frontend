@@ -14,8 +14,7 @@ import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { FloatingTextInput } from '../../FloatingTextInput';
-//Todo
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { Styles } from '../../InviteCustomers/index.styles';
 import { channelsOperations } from '@zonofi/seller-store';
 import Header from './header';
@@ -120,7 +119,11 @@ const EditChannel = (props) => {
               resizeMode="cover"
             />
             <View style={styles.addImageStyle}>
-              <MaterialIcons name="mode-edit" style={styles.editIconStyle} />
+              <Icon
+                type="material"
+                name="mode-edit"
+                style={styles.editIconStyle}
+              />
             </View>
           </TouchableOpacity>
         ) : (
@@ -142,7 +145,11 @@ const EditChannel = (props) => {
                   {imageTitle(channelData?.channelName, 1)}
                 </Text>
                 <View style={styles.addImageStyle}>
-                  <Ionicons name="ios-add-outline" style={styles.iconStyle} />
+                  <Icon
+                    type="ionicon"
+                    name="ios-add-outline"
+                    style={styles.iconStyle}
+                  />
                 </View>
               </TouchableOpacity>
             ) : (
@@ -161,7 +168,8 @@ const EditChannel = (props) => {
                   source={channelData?.avatar}
                 />
                 <View style={styles.addImageStyle}>
-                  <MaterialIcons
+                  <Icon
+                    type="material"
                     name="mode-edit"
                     style={styles.editIconStyle}
                   />

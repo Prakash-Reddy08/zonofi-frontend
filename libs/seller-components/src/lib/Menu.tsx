@@ -70,7 +70,7 @@ const Menu = (props) => {
         {/* <TouchableOpacity
           onPress={() => linkTo('/admin/invites')}
           style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <FontAwesome
+          <Icon type='font-awesome'
             name="group"
             color="#fff"
             size={20}

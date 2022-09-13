@@ -2,7 +2,6 @@ import React from 'react';
 import { Pressable } from 'react-native';
 import { Button, Text } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import LinearGradient from 'react-native-linear-gradient';
 

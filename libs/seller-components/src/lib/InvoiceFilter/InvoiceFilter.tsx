@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-//Todo
-import { FontAwesome5, MaterialCommunityIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import {
   FlatList,
   StyleSheet,
@@ -9,7 +8,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-//Todo
 import Popup from 'reactjs-popup';
 import { Accordion } from './Accordion';
 import { colors } from './colors';
@@ -31,7 +29,6 @@ import {
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
 import { CheckListItem } from './CheckListItem';
-//Todo
 import { Picker } from '@react-native-picker/picker';
 
 export enum FilterType {
@@ -424,7 +421,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         </>
       ),
       icon: (
-        <MaterialCommunityIcons
+        <Icon
+          type="material-community"
           name={'account-outline'}
           size={20}
           style={{ paddingHorizontal: 5 }}
@@ -495,7 +493,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         </>
       ),
       icon: (
-        <FontAwesome5
+        <Icon
+          type="font-awesome5"
           name={'route'}
           size={20}
           style={{ paddingHorizontal: 5 }}
@@ -522,7 +521,12 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         </>
       ),
       icon: (
-        <FontAwesome5 name={'at'} size={20} style={{ paddingHorizontal: 5 }} />
+        <Icon
+          type="font-awesome5"
+          name={'at'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
       ),
     },
     {
@@ -568,7 +572,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         </>
       ),
       icon: (
-        <MaterialCommunityIcons
+        <Icon
+          type="material-community"
           name={'progress-clock'}
           size={20}
           style={{ paddingHorizontal: 5 }}

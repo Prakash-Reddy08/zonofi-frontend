@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { TouchableOpacity, View, Text } from 'react-native';
 import { connect } from 'react-redux';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { Entypo as Icon } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 
 import TeamDetails from './TeamDetails';
@@ -77,6 +76,7 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
       <Text style={[fonts.regular, styles['header']]}> Add Team </Text>
       <TouchableOpacity style={styles['iconView']} onPress={onModalClose}>
         <Icon
+          type="entypo"
           style={{ marginLeft: 'auto' }}
           name="circle-with-cross"
           color={'#34353e'}

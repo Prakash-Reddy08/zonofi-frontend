@@ -1,21 +1,12 @@
 import React from 'react';
 import { Text, View, Dimensions, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
-//Todo
-import {
-  MaterialIcons,
-  Entypo,
-  AntDesign,
-  FontAwesome5,
-  Ionicons,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
 import _isEmpty from 'lodash/isEmpty';
 import CustomAvatar from './CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
+import Icon from 'react-native-easy-icon';
 const height = Dimensions.get('window').height;
 const width = Dimensions.get('window').width;
 const MobileActionModal = (props) => {
@@ -82,27 +73,40 @@ const MobileActionModal = (props) => {
         style={[styles.actionButton, { backgroundColor: backgroundColor }]}
       >
         {actionType === 'reply' && (
-          <MaterialIcons
+          <Icon
+            type="material"
             name="reply"
             style={styles.editIcon}
             color={textColor}
           />
         )}
         {actionType === 'forward' && (
-          <Entypo name="forward" style={styles.editIcon} color={textColor} />
+          <Icon
+            type="entypo"
+            name="forward"
+            style={styles.editIcon}
+            color={textColor}
+          />
         )}
         {actionType === 'share' && (
-          <MaterialIcons
+          <Icon
+            type="material"
             name="share"
             style={styles.editIcon}
             color={textColor}
           />
         )}
         {actionType === 'delete' && (
-          <AntDesign name="delete" style={styles.editIcon} color={textColor} />
+          <Icon
+            type="antdesign"
+            name="delete"
+            style={styles.editIcon}
+            color={textColor}
+          />
         )}
         {actionType === 'remove' && (
-          <MaterialIcons
+          <Icon
+            type="material"
             name="person-remove-alt-1"
             size={24}
             color={textColor}
@@ -110,44 +114,64 @@ const MobileActionModal = (props) => {
           />
         )}
         {actionType === 'gallery' && (
-          <Ionicons name="image" color={textColor} style={styles.editIcon} />
+          <Icon
+            type="ionicon"
+            name="image"
+            color={textColor}
+            style={styles.editIcon}
+          />
         )}
         {actionType === 'pin' && (
-          <Entypo name="pin" color={textColor} style={styles.editIcon} />
+          <Icon
+            type="entypo"
+            name="pin"
+            color={textColor}
+            style={styles.editIcon}
+          />
         )}
         {actionType === 'camera' && (
-          <Ionicons name="camera" color={textColor} style={styles.editIcon} />
+          <Icon
+            type="ionicon"
+            name="camera"
+            color={textColor}
+            style={styles.editIcon}
+          />
         )}
         {actionType === 'document' && (
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="file-document"
             color={textColor}
             style={styles.editIcon}
           />
         )}
         {channelType === 'ALL' && actionType === 'changeChannelType' && (
-          <MaterialIcons
+          <Icon
+            type="material"
             name="lock"
             size={22}
             style={[styles.editIcon, { color: textColor }]}
           />
         )}
         {channelType === 'PVT' && actionType === 'changeChannelType' && (
-          <FontAwesome5
+          <Icon
+            type="font-awesome5"
             name="unlock-alt"
             size={24}
             style={[styles.editIcon, { color: textColor }]}
           />
         )}
         {actionType === 'leave' && (
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="md-exit"
             size={24}
             style={[styles.editIcon, { color: textColor }]}
           />
         )}
         {actionType === 'inviteViaEmail' && (
-          <AntDesign
+          <Icon
+            type="antdesign"
             name="mail"
             size={24}
             style={[styles.editIcon]}
@@ -155,7 +179,8 @@ const MobileActionModal = (props) => {
           />
         )}
         {actionType === 'inviteViaSMS' && (
-          <AntDesign
+          <Icon
+            type="antdesign"
             name="message1"
             size={24}
             color={'white'}
@@ -163,7 +188,8 @@ const MobileActionModal = (props) => {
           />
         )}
         {actionType === 'shareLink' && (
-          <Entypo
+          <Icon
+            type="entypo"
             name="link"
             size={24}
             color={'white'}

@@ -1,11 +1,9 @@
 import React from 'react';
-//Todo
 import { Cell } from 'react-table';
 import FilterInputTextField from '../FilterInputTextField';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { InvoiceColumnTypes } from '../types/enum';
-//Todo
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';

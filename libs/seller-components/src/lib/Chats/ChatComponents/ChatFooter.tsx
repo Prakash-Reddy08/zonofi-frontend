@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { View, Image, Platform, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { MaterialIcons, AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
-import EntypoIcon from 'react-native-vector-icons/Entypo';
 import { isWeb } from '@zonofi/seller-helpers';
 import _ from 'lodash';
 
@@ -19,7 +17,8 @@ const ChatFooter = (props) => {
     return (
       <View style={styles.footerContainer}>
         <View style={styles.footerContainer1}>
-          <MaterialIcons
+          <Icon
+            type="material"
             name="reply"
             size={25}
             color="#9295a5"
@@ -54,7 +53,8 @@ const ChatFooter = (props) => {
               replyingFor.contentType !== 'document' &&
               replyingFor.text.length === 0 && (
                 <Text style={styles.repliedForText} numberOfLines={2}>
-                  <EntypoIcon
+                  <Icon
+                    type="entypo"
                     style={{ color: '#3683c1' }}
                     name="location-pin"
                   />
@@ -103,7 +103,8 @@ const ChatFooter = (props) => {
               activeOpacity={0.7}
               onPress={() => resetReplyingFor()}
             >
-              <AntDesign
+              <Icon
+                type="antdesign"
                 name="closecircleo"
                 size={24}
                 color="#9295a5"

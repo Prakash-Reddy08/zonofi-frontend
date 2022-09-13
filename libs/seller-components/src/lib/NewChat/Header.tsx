@@ -22,7 +22,8 @@ export default (props) => {
       >
         {!isWebPlatform && (
           <Pressable onPress={goBack}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={theme.colors.white}
               size={30}
@@ -40,7 +41,7 @@ export default (props) => {
           ]}
         />
         {/* <View style={[styles.searchIconView, {backgroundColor: 'transparent'}]}>
-          <MaterialIcons
+          <Icon type='material'
             name="search"
             color={theme.colors.textColor1}
             size={30}

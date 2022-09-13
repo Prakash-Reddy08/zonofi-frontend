@@ -999,7 +999,7 @@ const renderAppSidebar = (
                 }}
               >
                 <View>
-                  {/* <FontAwesome
+                  {/* <Icon type='font-awesome'
                   name="home"
                   size={26}
                   color={path.includes('admin/home') ? '#64e6ba' : '#a1a3b4'}
@@ -1044,7 +1044,7 @@ const renderAppSidebar = (
                   </Text>
                 </View>
                 {/* {channelCount > 0 && (
-                <Octicons
+                <Icon type="octicon"
                   name="dot"
                   size={20}
                   color="red"

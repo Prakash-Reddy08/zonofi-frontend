@@ -10,10 +10,9 @@ import InvoicesGraph from './InvoicesGraph';
 import PaymentsGraph from './PaymentsGraph';
 import PaymentsModeGraph from './PaymentsModeGraph';
 import { connect } from 'react-redux';
-import { InvoiceAging } from './InvoiceAging';
+import { HomeInvoiceAging } from './InvoiceAging';
 import { Orders } from './OrdersClaims/Orders';
 import { Claims } from './OrdersClaims/Claims';
-//Todo
 import moment from 'moment-timezone';
 import useHomePage from './DateFilter/custom-hooks/getHomeScreen';
 import DateRangePickerModal from './DateFilter/DateRangePickerModal/index';
@@ -50,7 +49,7 @@ const Home = (props) => {
     claimsData,
     getOrders,
     getEvents,
-    InvoiceAgingData,
+    HomeInvoiceAgingData,
     paymentData,
     events,
   } = props;
@@ -212,9 +211,9 @@ const Home = (props) => {
                   />
                 </View>
                 <View style={styles.graphViewTwo}>
-                  <InvoiceAging
+                  <HomeInvoiceAging
                     workspaceID={workspace?.id}
-                    invoiceAgingData={InvoiceAgingData}
+                    invoiceAgingData={HomeInvoiceAgingData}
                   />
                   <PaymentsModeGraph
                     workspaceID={workspace?.id}
@@ -360,7 +359,7 @@ const mapDispatchToProps = {
   claimsData: claimsOperations.getClaims,
   getOrders: ordersOperations.ordersData,
   getEvents: eventsOperations.getEventsFromServer,
-  InvoiceAgingData: dayBookOperations.getDueByCustomerSegemnts,
+  HomeInvoiceAgingData: dayBookOperations.getDueByCustomerSegemnts,
   paymentData: paymentsOperations.getPaymentsChartData,
 };
 

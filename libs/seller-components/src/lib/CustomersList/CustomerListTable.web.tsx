@@ -1,7 +1,5 @@
 import React, { useState } from 'react';
-//Todo
 import { useTable, useFilters, usePagination, useSortBy } from 'react-table';
-//Todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 import { View } from 'react-native';
 

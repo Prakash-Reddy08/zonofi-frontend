@@ -1,57 +1,66 @@
-import React, {memo} from 'react';
-import {Text, View} from 'react-native';
+import React, { memo } from 'react';
+import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import {Entypo, Feather, MaterialCommunityIcons} from '@expo/vector-icons'
-import {useTheme} from 'react-native-paper';
+import { Entypo, Feather, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useTheme } from 'react-native-paper';
 
-const Header = props => {
+const Header = (props) => {
   const theme = useTheme() as any;
-  const {
-    setTimelineView,
-    timelineView,
-    onCloseEvent,
-  } = props;
-  const {fonts} = theme;
+  const { setTimelineView, timelineView, onCloseEvent } = props;
+  const { fonts } = theme;
   const isDayView = timelineView === 'day';
   const iconSize = 26;
   const iconColor = '#9295a5';
   const selectedIconColor = '#fff';
-  const selectedBackgroundColor = {backgroundColor: '#e85b49'};
+  const selectedBackgroundColor = { backgroundColor: '#e85b49' };
   const title = isDayView ? 'DAY VIEW' : 'MONTH VIEW';
 
   return (
     <View style={styles.headerView}>
       <Text style={[styles.headerTitle, fonts.semiBold]}>{title}</Text>
       <View style={styles.viewSwitcher}>
-        <View style={[styles.viewSwitcherIcon, isDayView ? selectedBackgroundColor : {}]}>
-          <Feather
+        <View
+          style={[
+            styles.viewSwitcherIcon,
+            isDayView ? selectedBackgroundColor : {},
+          ]}
+        >
+          <Icon
+            type="feather"
             color={isDayView ? selectedIconColor : iconColor}
-            name='list'
+            name="list"
             size={iconSize}
             style={[styles.iconStyle]}
             onPress={() => setTimelineView('day')}
           />
         </View>
-        <View style={[styles.viewSwitcherIcon, isDayView ? {} : selectedBackgroundColor]}>
-          <MaterialCommunityIcons
+        <View
+          style={[
+            styles.viewSwitcherIcon,
+            isDayView ? {} : selectedBackgroundColor,
+          ]}
+        >
+          <Icon
+            type="material-community"
             color={!isDayView ? selectedIconColor : iconColor}
-            name='calendar-month'
+            name="calendar-month"
             size={iconSize}
             style={[styles.iconStyle]}
             onPress={() => setTimelineView('month')}
           />
         </View>
       </View>
-      <Entypo
+      <Icon
+        type="entypo"
         onPress={onCloseEvent}
         style={styles.crossIconStyle}
-        name='cross'
+        name="cross"
         color={iconColor}
         size={iconSize}
       />
     </View>
-  )
-}
+  );
+};
 
 const styles = EStyleSheet.create({
   headerView: {
@@ -92,6 +101,7 @@ const styles = EStyleSheet.create({
   },
 });
 
-const preventReRender = (prevProps, nextProps) => prevProps.timelineView === nextProps.timelineView;
+const preventReRender = (prevProps, nextProps) =>
+  prevProps.timelineView === nextProps.timelineView;
 
 export default memo(Header, preventReRender);

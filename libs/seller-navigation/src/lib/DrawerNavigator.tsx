@@ -1,5 +1,5 @@
-import React, {useEffect, useState} from 'react';
-import {Text} from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Text } from 'react-native';
 // import {createDrawerNavigator} from '@react-navigation/drawer';
 import {
   MaterialIcons,
@@ -9,9 +9,9 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ZonoIconSet from '../Config/ZonoIconSet';
 import MobileDrawer from '../Features/MobileDrawer';
-import {ConnectTabNavigator} from './index.native';
+import { ConnectTabNavigator } from './index.native';
 import Help from '../Layouts/Mobile/Help';
-import {CreateWorkspaceStackNavigator} from './CreateWorkSpaceStackNavigator';
+import { CreateWorkspaceStackNavigator } from './CreateWorkSpaceStackNavigator';
 import {
   InvitesScreenNavigator,
   TeamInvitesScreenNavigator,
@@ -19,9 +19,9 @@ import {
 } from './InviteScreenNavigator.native';
 import Settings from '../Layouts/Mobile/Settings';
 import Hierarchy from '../Layouts/Mobile/Hierarchy/HierarchyList';
-import {connect} from 'react-redux';
+import { connect } from 'react-redux';
 import LoginOnBehalfLayout from '../Layouts/Mobile/LoginOnBehalf';
-import {createDrawerNavigator} from '@react-navigation/drawer';
+import { createDrawerNavigator } from '@react-navigation/drawer';
 // Drawer
 const Drawer = createDrawerNavigator();
 const drawerIconColor = '#fff';
@@ -38,7 +38,7 @@ const DrawerNavigator = (props) => {
     setScreenParam(props?.route?.params?.screen ?? '');
   }, [props?.route?.params?.screen]);
 
-  const drawerStyle = {width: '90%'};
+  const drawerStyle = { width: '90%' };
   return (
     <Drawer.Navigator
       initialRouteName="App"
@@ -46,12 +46,13 @@ const DrawerNavigator = (props) => {
       drawerContentOptions={{
         inactiveTintColor: 'white',
         activeTintColor: '#3cb371',
-        itemStyle: {marginVertical: 0},
+        itemStyle: { marginVertical: 0 },
       }}
       drawerStyle={drawerStyle}
       drawerContent={(props) => (
         <MobileDrawer {...props} screen={screenParam} />
-      )}>
+      )}
+    >
       <Drawer.Screen
         name="App"
         component={ConnectTabNavigator}
@@ -72,7 +73,8 @@ const DrawerNavigator = (props) => {
         options={{
           headerShown: false,
           drawerIcon: () => (
-            <MaterialIcons
+            <Icon
+              type="material"
               name="person-add-alt-1"
               color={drawerIconColor}
               style={styles.iconStyle}
@@ -91,7 +93,8 @@ const DrawerNavigator = (props) => {
         options={{
           headerShown: false,
           drawerIcon: () => (
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="login-variant"
               style={styles.iconStyle}
               color={drawerIconColor}
@@ -105,7 +108,7 @@ const DrawerNavigator = (props) => {
         options={{
           headerShown: false,
           drawerIcon: () => (
-            <MaterialCommunityIcons
+            <Icon type='material-community'
               name="file-search"
               style={styles.iconStyle}
               color={drawerIconColor}
@@ -166,7 +169,8 @@ const DrawerNavigator = (props) => {
         options={{
           headerShown: false,
           drawerIcon: () => (
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="logout-variant"
               style={styles.iconStyle}
               color={drawerIconColor}
@@ -184,7 +188,7 @@ const styles = EStyleSheet.create({
     // marginTop: '10rem',
   },
 });
-const mapStateToProps = ({sessionData}) => {
+const mapStateToProps = ({ sessionData }) => {
   const isWorkspaceCreated = sessionData?.session?.isSucccess ?? false;
   return {
     isWorkspaceCreated,

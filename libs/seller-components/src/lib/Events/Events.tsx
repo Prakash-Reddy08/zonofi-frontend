@@ -322,7 +322,12 @@ const Events = (props) => {
       <Text style={[styles.footerText, fonts.regular]}>
         Swipe right for home
       </Text>
-      <Feather style={styles.footerIcon} name="arrow-right-circle" size={18} />
+      <Icon
+        type="feather"
+        style={styles.footerIcon}
+        name="arrow-right-circle"
+        size={18}
+      />
     </View>
   );
 

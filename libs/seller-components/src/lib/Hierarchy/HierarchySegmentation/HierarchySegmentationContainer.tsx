@@ -3,8 +3,7 @@ import { Text, View, Keyboard, ScrollView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import Header from '../header';
@@ -335,7 +334,7 @@ const HierarchySegmentationContainer = (props) => {
               alignItems: 'center',
             }}
           >
-            <Ionicons name="layers-outline" size={50} color="#fff" />
+            <Icon type="ionicon" name="layers-outline" size={50} color="#fff" />
             <Text
               style={[
                 fonts.regular,

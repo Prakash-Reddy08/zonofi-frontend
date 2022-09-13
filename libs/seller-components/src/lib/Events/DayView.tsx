@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { Pressable, FlatList } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 import Item from './Item';
 
@@ -74,7 +74,8 @@ const DayView = (props) => {
         onPress={scrollToIndex}
         style={[styles.scrollToTop, { opacity: arrowOpacity }]}
       >
-        <AntDesign
+        <Icon
+          type="antdesign"
           style={styles.scrollToTopIcon}
           name="arrowup"
           size={20}

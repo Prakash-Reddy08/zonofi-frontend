@@ -8,13 +8,7 @@ import {
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import {
-  Entypo,
-  MaterialIcons,
-  Ionicons,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
 
 export default (props) => {
@@ -94,7 +88,8 @@ export default (props) => {
         {!isSearchOpen ? (
           <View style={[styles.searchIconView]}>
             <TouchableOpacity onPress={() => setIsSearchOpen(true)}>
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="search"
                 color={colors.textColor1}
                 size={25}
@@ -119,7 +114,8 @@ export default (props) => {
                 placeholderTextColor="#9295a5"
                 onKeyPress={handleKeyDown}
               />
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => {
                   setText('');
                   onSearchCancel();
@@ -156,7 +152,8 @@ export default (props) => {
             onPress={() => filterRemove()}
             style={styles.filterRemoveStyle}
           >
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="filter-variant-remove"
               size={24}
               color={colors.textColor1}
@@ -167,7 +164,12 @@ export default (props) => {
             onPress={() => filterByGroups()}
             style={styles.filterAddStyle}
           >
-            <Ionicons name="filter" size={24} color={colors.textColor1} />
+            <Icon
+              type="ionicon"
+              name="filter"
+              size={24}
+              color={colors.textColor1}
+            />
           </TouchableOpacity>
         )}
         <View style={styles.paginationWeb}>
@@ -186,7 +188,12 @@ export default (props) => {
                       onPreviousPage();
                     }}
                   >
-                    <Entypo name="chevron-left" size={24} color={'#9295a5'} />
+                    <Icon
+                      type="entypo"
+                      name="chevron-left"
+                      size={24}
+                      color={'#9295a5'}
+                    />
                   </TouchableOpacity>
                   <TouchableOpacity
                     onPress={() => {
@@ -194,7 +201,12 @@ export default (props) => {
                     }}
                     disabled={lastPage === getPageNoChannels() ? true : false}
                   >
-                    <Entypo name="chevron-right" size={24} color={'#9295a5'} />
+                    <Icon
+                      type="entypo"
+                      name="chevron-right"
+                      size={24}
+                      color={'#9295a5'}
+                    />
                   </TouchableOpacity>
                 </>
               )}

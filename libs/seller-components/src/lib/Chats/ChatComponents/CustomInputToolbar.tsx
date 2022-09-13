@@ -1,11 +1,9 @@
 /* eslint-disable no-tabs */
 import React, { useState } from 'react';
 import { View, Keyboard, Text, Platform, TouchableOpacity } from 'react-native';
-//Todo
-import { Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { Send } from 'react-native-gifted-chat';
 import CustomComposer from './CustomComposer';
 import { withTheme } from 'react-native-paper';
@@ -43,7 +41,12 @@ const InputToolbar = (props) => {
           }
         }}
       >
-        <Entypo name="attachment" color="#9295a5" style={styles.iconStyle} />
+        <Icon
+          type="entypo"
+          name="attachment"
+          color="#9295a5"
+          style={styles.iconStyle}
+        />
       </TouchableOpacity>
     );
   };

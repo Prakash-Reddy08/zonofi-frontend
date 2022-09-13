@@ -1,11 +1,9 @@
-//Todo
 import moment from 'moment-timezone';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
-//Todo
 import { Calendar } from 'react-date-range';
 // import { BlurView } from 'expo-blur';
 import { Constants } from '../constants';

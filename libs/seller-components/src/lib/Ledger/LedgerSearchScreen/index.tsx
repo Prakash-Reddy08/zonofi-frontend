@@ -197,7 +197,7 @@ const LedgerScreen = (props) => {
               ]}
             />
             <TouchableOpacity onPress={() => setSearchText('')}>
-              <MaterialIcons name="close" size={26} color="#9295a5" />
+              <Icon type="material" name="close" size={26} color="#9295a5" />
             </TouchableOpacity>
           </View>
           <TouchableOpacity onPress={() => props.navigation.goBack()}>

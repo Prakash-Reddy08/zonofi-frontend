@@ -2,11 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Text, View, TouchableOpacity, Platform, Modal } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
-//Todo
 import moment from 'moment-timezone';
 import axios from 'axios';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 import UploadView from './UploadView';
@@ -549,7 +547,7 @@ const Invoices = (props) => {
           handleUpload();
         }}
       >
-        <Ionicons name="ios-add-outline" style={styles.iconStyle} />
+        <Icon type="ionicon" name="ios-add-outline" style={styles.iconStyle} />
       </TouchableOpacity>
       <View style={{ position: 'absolute', bottom: 20, right: 90 }}>
         {props.progressInvoices.length && showUploadView && (

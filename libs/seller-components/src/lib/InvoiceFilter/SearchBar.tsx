@@ -18,7 +18,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <View style={styles.container}>
       <TextInput
-      defaultValue={defaultValue}
+        defaultValue={defaultValue}
         placeholder={placeholder}
         placeholderTextColor={colors.manatee}
         autoFocus
@@ -29,7 +29,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           setSearchTerm(e.target.value);
         }}
       />
-      <MaterialIcons name="search" color={colors.manatee} size={20} />
+      <Icon type="material" name="search" color={colors.manatee} size={20} />
     </View>
   );
 };

@@ -3,8 +3,7 @@ import { View, TextInput, TouchableOpacity, Text } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { LedgerIcon } from '../../Icons';
-//Todo
-import { MaterialIcons, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { GridNav } from '../../Ledger';
 
 export default (props) => {
@@ -58,7 +57,8 @@ export default (props) => {
             style={[styles.searchIconView, { backgroundColor: 'transparent' }]}
           >
             <TouchableOpacity onPress={() => setIsSearchOpen(true)}>
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="search"
                 color={colors.textColor1}
                 size={30}
@@ -80,7 +80,8 @@ export default (props) => {
                 placeholderTextColor="#9295a5"
                 onKeyPress={handleKeyDown}
               />
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => setText('')}
                 name="cross"
                 color="#9295a5"

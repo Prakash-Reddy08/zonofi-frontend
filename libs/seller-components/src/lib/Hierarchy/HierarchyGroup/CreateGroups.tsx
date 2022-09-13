@@ -134,7 +134,8 @@ const CreateGroups = (props) => {
                     style={styles.crossIcon}
                     onPress={() => onClearTextInput(index + 1)}
                   >
-                    <EvilIcons
+                    <Icon
+                      type="evilicon"
                       name="close"
                       size={25}
                       color="#9295a5"
@@ -148,7 +149,12 @@ const CreateGroups = (props) => {
         </View>
 
         <TouchableOpacity style={styles.button} onPress={onAddGroup}>
-          <Ionicons name="add" color="#6c46a8" style={styles.addIcon} />
+          <Icon
+            type="ionicon"
+            name="add"
+            color="#6c46a8"
+            style={styles.addIcon}
+          />
           <Text
             style={[
               fonts.semiBold,

@@ -41,7 +41,8 @@ const ListItem = (props) => {
           {item?.customerName}
         </Text>
       </View>
-      <Feather
+      <Icon
+        type="feather"
         name="chevron-right"
         size={34}
         color="#9295a5"

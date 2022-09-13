@@ -1,6 +1,5 @@
 import { Text, View, TouchableOpacity } from 'react-native';
-//Todo
-import { Feather, AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { dispatch } from '@zonofi/seller-store';
 
@@ -14,7 +13,8 @@ export default ({
 
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-      <Feather
+      <Icon
+        type="feather"
         name="file-text"
         size={60}
         color="#9295a5"
@@ -59,7 +59,7 @@ export default ({
           flexDirection: 'row',
         }}
       >
-        <AntDesign name="upload" size={16} color="#fff" />
+        <Icon type="antdesign" name="upload" size={16} color="#fff" />
         <Text
           style={[
             fonts.semiBold,

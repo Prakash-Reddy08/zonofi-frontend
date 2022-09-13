@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import { getPaymentSummaryCardType } from '../helpers/helpers';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface SummaryCardProps {

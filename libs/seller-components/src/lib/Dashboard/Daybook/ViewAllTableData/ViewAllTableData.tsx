@@ -5,10 +5,9 @@ import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconA
 import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
 import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { CollectionColumns, DueColumns, DepositedColumns } from './Data';
-//Todo
 import moment from 'moment-timezone';
 import Header from './Header';
 import { useRoute } from '@react-navigation/native';
@@ -401,7 +400,7 @@ const ViewAllTableData = ({
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={[DashboardColors.zonoPrimaryDark, DashboardColors.zonoBlack]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{
@@ -438,7 +437,7 @@ const ViewAllTableData = ({
           style={{
             fontFamily: 'Fira Sans',
             fontSize: 14,
-            color: Colors.zonoWhite,
+            color: DashboardColors.zonoWhite,
             marginRight: 10,
             marginBottom: 2,
           }}

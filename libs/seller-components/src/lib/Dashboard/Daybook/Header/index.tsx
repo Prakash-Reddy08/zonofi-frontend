@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
-import { Colors } from '../../colors';
-//Todo
+import { DashboardColors } from '../../colors';
 import Popup from 'reactjs-popup';
 import DayPicker from '../DayPicker/DayPicker';
 import { DaybookDayFilterPickerModal as DayFilterPickerModal } from '../../../DayBook';
-import { DayFilterOption } from '../../../Home';
+import { HomeDayFilterOption } from '../../../Home';
 
 const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
   return (
@@ -13,7 +12,7 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: DashboardColors.zonoPrimaryDark,
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',
@@ -28,10 +27,10 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
               marginRight: 20,
             }}
           >
-            {selectedId === DayFilterOption.Select_Date ? (
+            {selectedId === HomeDayFilterOption.Select_Date ? (
               <DayPicker
                 placeholder={selectedDay}
-                selectedId={DayFilterOption.Select_Date}
+                selectedId={HomeDayFilterOption.Select_Date}
                 getDateSelectedId={(dateSelectedId) => {
                   getDateSelectedId(dateSelectedId);
                 }}

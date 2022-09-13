@@ -1,5 +1,4 @@
-//Todo
-import { AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import React, { ReactChild } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
@@ -202,7 +201,12 @@ export const Card: React.FC<CardProps> = ({
                   {footer[0].value}
                 </Text>
               </View>
-              <AntDesign name="arrowright" color={'#FFFFFF'} size={18} />
+              <Icon
+                type="antdesign"
+                name="arrowright"
+                color={'#FFFFFF'}
+                size={18}
+              />
               <View>
                 <Text style={styles.ordersFooterHeading}>
                   {footer[1].heading}

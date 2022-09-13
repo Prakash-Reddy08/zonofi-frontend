@@ -16,7 +16,7 @@ const LedgerFloatingNav = (props) => {
 
   const actions = [
     {
-      icon: <Foundation name="page" size={22} color="#fff" />,
+      icon: <Icon type="foundation" name="page" size={22} color="#fff" />,
       name: 'ledger',
       text: 'Ledger',
       position: 1,
@@ -26,7 +26,7 @@ const LedgerFloatingNav = (props) => {
       textBackground: '#252630',
     },
     {
-      icon: <Foundation name="page" size={22} color="#fff" />,
+      icon: <Icon type="foundation" name="page" size={22} color="#fff" />,
       name: 'chequeBookReport',
       position: 2,
       text: 'Cheque Book Report',
@@ -36,7 +36,7 @@ const LedgerFloatingNav = (props) => {
       buttonSize: 40,
     },
     // {
-    //   icon: <Foundation name='page' size={22} color="#fff" />,
+    //   icon: <Icon type='foundation' name='page' size={22} color="#fff" />,
     //   name: 'transactionReport',
     //   position: 3,
     //   text: 'Transaction Report',

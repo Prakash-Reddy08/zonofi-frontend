@@ -1,5 +1,4 @@
-//Todo
-import { AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useEffect } from 'react';
@@ -193,7 +192,8 @@ export const Orders: React.FC<OrdersProps> = ({
             value: (
               <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                 <Text style={styles.valueText}>{order?.lineCount?.total}</Text>
-                <AntDesign
+                <Icon
+                  type="antdesign"
                   name="arrowright"
                   color={'#FFFFFF'}
                   size={14}

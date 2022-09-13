@@ -1,5 +1,4 @@
 import { TouchableOpacity } from 'react-native';
-//Todo
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import { RenderSystemMessage } from './RenderSystemMessage';
 import { useTheme } from 'react-native-paper';
@@ -54,6 +53,7 @@ const ChatMessage = (props) => {
               ? 'today'
               : 'MMMM D[,] YYYY'
           }
+          //@ts-ignore
           textStyle={[fonts.semiBold]}
         />
       );
@@ -102,6 +102,7 @@ const ChatMessage = (props) => {
           textFontSize,
           fonts.regular,
           {
+            //@ts-ignore
             color: colors.white,
             lineHeight: 20,
           },
@@ -142,6 +143,7 @@ const ChatMessage = (props) => {
           onShowPreviewImage(true);
         }}
         renderTime={renderTime}
+        //@ts-ignore
         usernameStyle={[fonts.semiBold, { color: colors.white }]}
       />
     );

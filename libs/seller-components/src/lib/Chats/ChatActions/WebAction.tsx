@@ -1,14 +1,7 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//Todo
 import Popup from 'reactjs-popup';
-//Todo
-import {
-  MaterialIcons,
-  AntDesign,
-  Entypo,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { ThreadTypesEnum } from '@zonofi/seller-helpers';
@@ -44,22 +37,33 @@ const WebAction = (props) => {
         }}
       >
         {actionType === 'reply' && (
-          <MaterialIcons name="reply" style={styles.editIcon} color="#fff" />
+          <Icon
+            type="material"
+            name="reply"
+            style={styles.editIcon}
+            color="#fff"
+          />
         )}
         {actionType === 'forward' && (
-          <Entypo name="forward" style={styles.editIcon} color="#fff" />
+          <Icon
+            type="entypo"
+            name="forward"
+            style={styles.editIcon}
+            color="#fff"
+          />
         )}
         {/* {actionType === 'share' && (
-          <Entypo name="share" style={styles.editIcon} color="#fff" />
+          <Icon type='entypo' name="share" style={styles.editIcon} color="#fff" />
         )} */}
         {actionType === 'delete' && (
-          <AntDesign name="delete" size={14} color="#e85b49" />
+          <Icon type="antdesign" name="delete" size={14} color="#e85b49" />
         )}
         <Text
           style={[
             fonts.regular,
             fontSize.p1,
             {
+              //@ts-ignore
               color: actionType === 'delete' ? '#e85b49' : colors.white,
               paddingLeft: 8,
               alignItems: 'center',
@@ -95,7 +99,8 @@ const WebAction = (props) => {
       <Popup
         trigger={
           <View>
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="dots-vertical"
               size={30}
               color="#a1a3b4"

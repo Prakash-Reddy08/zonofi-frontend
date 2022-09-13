@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import {
   BarChart,
   Bar,

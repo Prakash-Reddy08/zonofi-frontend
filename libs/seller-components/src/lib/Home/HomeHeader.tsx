@@ -1,10 +1,9 @@
 import React from 'react';
 import { View } from 'react-native';
-//Todo
 import Popup from 'reactjs-popup';
 import DateRangePicker from './DateFilter/DateRangePicker/index';
 import DateFilterPickerModal from './DateFilter/DateFilterPickerModal/index';
-import { DateFilterOption } from './types/enum';
+import { HomeDateFilterOption } from './types/enum';
 const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
   return (
     <View
@@ -21,14 +20,15 @@ const Header = ({ getDateSelectedId, selectedId, selectedDay }) => {
           <View
             style={{
               height: '56%',
-              width: selectedId === DateFilterOption.Date_Range ? '35%' : '25%',
+              width:
+                selectedId === HomeDateFilterOption.Date_Range ? '35%' : '25%',
               marginRight: 20,
             }}
           >
-            {selectedId === DateFilterOption.Date_Range ? (
+            {selectedId === HomeDateFilterOption.Date_Range ? (
               <DateRangePicker
                 placeholder={selectedDay}
-                selectedId={DateFilterOption.Date_Range}
+                selectedId={HomeDateFilterOption.Date_Range}
                 getDateSelectedId={(dateSelectedId) => {
                   getDateSelectedId(dateSelectedId);
                 }}

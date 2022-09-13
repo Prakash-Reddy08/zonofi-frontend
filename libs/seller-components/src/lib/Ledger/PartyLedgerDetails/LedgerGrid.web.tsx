@@ -357,7 +357,8 @@ const LedgerGrid = (props: any) => {
                 <View
                   style={{ position: 'absolute', right: 15, paddingTop: 2 }}
                 >
-                  <Feather
+                  <Icon
+                    type="feather"
                     name="arrow-right-circle"
                     size={24}
                     color="#9295a5"

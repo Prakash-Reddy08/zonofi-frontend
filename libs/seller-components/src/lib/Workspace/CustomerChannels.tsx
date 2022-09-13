@@ -133,7 +133,7 @@ const CustomerChannels = (props) => {
             </View>
           )}
         </View>
-        <Entypo name="chevron-right" size={24} color="#fff" />
+        <Icon type="entypo" name="chevron-right" size={24} color="#fff" />
       </TouchableOpacity>
     );
   };
@@ -199,7 +199,7 @@ const CustomerChannels = (props) => {
                 setHeader(headerData);
               }}
             >
-              <Feather name="chevron-left" size={28} color="#fff" />
+              <Icon type="feather" name="chevron-left" size={28} color="#fff" />
             </TouchableOpacity>
             {Array.from(header.values()).map((t, index) => {
               return (
@@ -237,7 +237,8 @@ const CustomerChannels = (props) => {
                     </Text>
                   </TouchableOpacity>
                   {header.size > 1 && header.size - 1 !== index && (
-                    <Feather
+                    <Icon
+                      type="feather"
                       name="arrow-right"
                       size={14}
                       color="#9295a5"
@@ -278,14 +279,16 @@ const CustomerChannels = (props) => {
         )}
 
         {item?.customerGroupId === channelId ? (
-          <Feather
+          <Icon
+            type="feather"
             name="minus"
             size={28}
             color="#9295a5"
             style={{ marginRight: 8 }}
           />
         ) : (
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="add-outline"
             size={30}
             color="#fff"

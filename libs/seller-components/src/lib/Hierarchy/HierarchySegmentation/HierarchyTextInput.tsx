@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Text, View, TextInput, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { EvilIcons, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
+
 const HierarchyTextInput = (props) => {
   const { text, onEnter, setText, data, level, isModify, onModifyText } = props;
   const theme: any = useTheme();
@@ -49,7 +49,8 @@ const HierarchyTextInput = (props) => {
             }}
             style={styles.crossIcon}
           >
-            <EvilIcons
+            <Icon
+              type="evilicon"
               name="close"
               size={25}
               color="#9295a5"
@@ -66,7 +67,8 @@ const HierarchyTextInput = (props) => {
             }}
             style={[styles.crossIcon, { backgroundColor: '#194a3b' }]}
           >
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="checkmark"
               size={25}
               color="#1ec17f"

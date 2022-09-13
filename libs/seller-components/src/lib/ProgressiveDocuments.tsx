@@ -6,8 +6,8 @@ import {
   DocumentDownloader,
   mediaService,
 } from '@zonofi/seller-helpers';
-//Todo
-import { AntDesign } from '@expo/vector-icons';
+
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { mediaOperations } from '@zonofi/seller-store';
 
@@ -90,7 +90,8 @@ const ProgressiveDocuments = (props) => {
             flexDirection: 'row',
           }}
         >
-          <AntDesign
+          <Icon
+            type="antdesign"
             name="pdffile1"
             size={25}
             color="#c82031"
@@ -111,7 +112,7 @@ const ProgressiveDocuments = (props) => {
             }
           </Text>
         </View>
-        {/* <AntDesign name="download" size={20} color="#a1a3b4" /> */}
+        {/* <Icon type='antdesign' name="download" size={20} color="#a1a3b4" /> */}
       </View>
     </a>
   ) : (
@@ -148,7 +149,8 @@ const ProgressiveDocuments = (props) => {
             alignItems: 'center',
           }}
         >
-          <AntDesign
+          <Icon
+            type="antdesign"
             name="pdffile1"
             size={30}
             color="#c82031"
@@ -184,7 +186,7 @@ const ProgressiveDocuments = (props) => {
             style={styles.loadingStyle}
           />
         ) : (
-          <AntDesign name="download" size={20} color="#a1a3b4" />
+          <Icon type="antdesign" name="download" size={20} color="#a1a3b4" />
         )}
       </View>
     </TouchableOpacity>

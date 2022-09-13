@@ -72,7 +72,7 @@ const SearchView = (props) => {
               ]}
             />
             <TouchableOpacity onPress={navigateToSearchScreen}>
-              <EvilIcons name="search" size={30} color="#9295a5" />
+              <Icon type="evilicon" name="search" size={30} color="#9295a5" />
             </TouchableOpacity>
           </View>
           <TouchableOpacity onPress={onCloseSearch}>
@@ -121,7 +121,8 @@ const SearchView = (props) => {
                 ]}
               >
                 {isSelected && (
-                  <Ionicons
+                  <Icon
+                    type="ionicon"
                     name="checkmark"
                     color={colors.white}
                     style={styles.iconStyle}

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Text, View, Pressable } from 'react-native';
-//Todo
-import { Ionicons, Entypo, Foundation } from '@expo/vector-icons';
-//Todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import {
@@ -65,7 +63,8 @@ export default (props) => {
             padding: 5,
           }}
         >
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="person"
             size={12}
             color={userProfileFontColor}
@@ -108,7 +107,8 @@ export default (props) => {
             padding: 5,
           }}
         >
-          <Entypo
+          <Icon
+            type="entypo"
             name="shop"
             size={12}
             color={firmDetailsFontColor}
@@ -126,7 +126,7 @@ export default (props) => {
         </div>
       </Pressable>
       {/* <Pressable style={[styles.button, styles.buttonActive]}>
-        <Ionicons
+        <Icon type='ionicon'
           name='settings-sharp'
           size={12}
           color='#fff'
@@ -138,7 +138,7 @@ export default (props) => {
         style={[styles.button, userProfileActiveStyle]}
         onPress={() => setActiveTab(USERPROFILE)}
       >
-        <FontAwesome
+        <Icon type='font-awesome'
           name='user-circle-o'
           size={12}
           color={userProfileFontColor}
@@ -164,7 +164,8 @@ export default (props) => {
             padding: 5,
           }}
         >
-          <Foundation
+          <Icon
+            type="foundation"
             name="page"
             size={12}
             color={GSTProfileFontColor}
@@ -206,7 +207,8 @@ export default (props) => {
             padding: 5,
           }}
         >
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="settings-sharp"
             size={12}
             color={settingsFontColor}

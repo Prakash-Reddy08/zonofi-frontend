@@ -2,8 +2,7 @@ import React from 'react';
 import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 
 export default (props) => {
@@ -35,7 +34,8 @@ export default (props) => {
         style={{ backgroundColor: isWeb() ? '#21222b' : '#020203' }}
       >
         <Pressable onPress={goBack}>
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="chevron-back"
             color={colors.white}
             size={32}

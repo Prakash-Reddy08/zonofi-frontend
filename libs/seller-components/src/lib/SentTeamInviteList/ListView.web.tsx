@@ -318,7 +318,7 @@ export default (props) => {
             style={styles.iconViewStyle}
             onPress={() => setShowModal(false)}
           >
-            <Ionicons name="close-sharp" style={styles.iconStyles} />
+            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
           </TouchableOpacity>
           <EditGroupAssignmentLayout
             data={data}
@@ -491,7 +491,12 @@ export default (props) => {
     return (
       <View key={id} style={styles.singleRowWrapper}>
         <View style={styles.imageStyle}>
-          <FontAwesome5 name="user-alt" size={30} color="#21222b" />
+          <Icon
+            type="font-awesome5"
+            name="user-alt"
+            size={30}
+            color="#21222b"
+          />
         </View>
         <View
           style={{

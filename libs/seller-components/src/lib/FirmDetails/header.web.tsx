@@ -26,13 +26,19 @@ export default (props) => {
               fontSize: 26,
             },
             theme.fonts.regular,
-          ]}>
+          ]}
+        >
           {' '}
           Firm Details{' '}
         </Text>
       </View>
       <TouchableOpacity style={styles.crossIconView} onPress={goBack}>
-        <Entypo name="circle-with-cross" color={'#34353e'} size={30} />
+        <Icon
+          type="entypo"
+          name="circle-with-cross"
+          color={'#34353e'}
+          size={30}
+        />
       </TouchableOpacity>
     </View>
   );

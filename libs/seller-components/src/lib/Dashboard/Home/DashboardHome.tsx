@@ -24,13 +24,11 @@ import InvoicesChart from './ChartContainer/InvoicesChart';
 import PaymentsChart from './ChartContainer/PaymentsChart';
 import PaymentModeChart from './ChartContainer/PaymentModeChart';
 import InvoiceAgingChart from './ChartContainer/InvoiceAgingChart';
-//Todo
 import Popup from 'reactjs-popup';
 import DateRangePicker from '../DateRangePicker';
 import DateFilterPickerModal from '../DateFilterPickerModal';
 import DateRangePickerModal from './DateRangePickerModal/DateRangePickerModal';
 import { connect } from 'react-redux';
-//Todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import useDashboardPage from './custom-hooks/getDashboardScreen';

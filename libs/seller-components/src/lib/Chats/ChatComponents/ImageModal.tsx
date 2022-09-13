@@ -11,13 +11,7 @@ import {
   KeyboardAvoidingView,
   Keyboard,
 } from 'react-native';
-//Todo
-import {
-  Ionicons,
-  EvilIcons,
-  MaterialIcons,
-  AntDesign,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 // import { BlurView } from 'expo-blur';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -93,7 +87,8 @@ const ImageModal = (props) => {
           }}
         >
           <TouchableOpacity onPress={onCloseModal}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               //@ts-ignore
               color={colors.white}
@@ -124,7 +119,8 @@ const ImageModal = (props) => {
                 {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
-                <MaterialIcons
+                <Icon
+                  type="material"
                   name="lock"
                   size={18}
                   color="#fff"
@@ -157,14 +153,15 @@ const ImageModal = (props) => {
             }}
           >
             {isWeb() ? (
-              <AntDesign
+              <Icon
+                type="antdesign"
                 name="closecircleo"
                 size={25}
                 color="#9295a5"
                 // style={{marginRight: 10}}
               />
             ) : (
-              <MaterialIcons name="delete" size={30} color="red" />
+              <Icon type="material" name="delete" size={30} color="red" />
             )}
           </TouchableOpacity>
         </View>
@@ -197,7 +194,8 @@ const ImageModal = (props) => {
                 }
               }}
             >
-              <EvilIcons
+              <Icon
+                type="evilicon"
                 name="sc-telegram"
                 size={30}
                 style={{
@@ -267,7 +265,8 @@ const ImageModal = (props) => {
                             handleDeleteImage(image);
                           }}
                         >
-                          <AntDesign
+                          <Icon
+                            type="antdesign"
                             name="closecircle"
                             size={20}
                             color="#9295a5"
@@ -288,7 +287,12 @@ const ImageModal = (props) => {
                     },
                   ]}
                 >
-                  <Ionicons name="add-sharp" size={40} color="#64e6ba" />
+                  <Icon
+                    type="ionicon"
+                    name="add-sharp"
+                    size={40}
+                    color="#64e6ba"
+                  />
                 </TouchableOpacity>
               </View>
             </ScrollView>

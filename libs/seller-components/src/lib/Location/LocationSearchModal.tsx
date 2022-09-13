@@ -145,7 +145,8 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
                 alignItems: 'center',
               }}
             >
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="my-location"
                 style={{
                   color: colors.white,

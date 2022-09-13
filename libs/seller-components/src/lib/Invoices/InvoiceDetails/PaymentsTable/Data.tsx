@@ -1,6 +1,5 @@
 import React from 'react';
 import { Colors } from '../../colors';
-//Todo
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Pressable, Text, View } from 'react-native';

@@ -1,9 +1,8 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//Todo
 import Popup from 'reactjs-popup';
-//Todo
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
+
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 
@@ -26,7 +25,7 @@ const RenderWebOptions = (props) => {
         }}
       >
         {/* {actionType === 'remove' && (
-          <MaterialIcons
+          <Icon type='material'
             name="person-remove-alt-1"
             size={24}
             style={styles.editIcon}
@@ -72,7 +71,8 @@ const RenderWebOptions = (props) => {
       <Popup
         trigger={
           <View>
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="dots-vertical"
               size={30}
               color="#a1a3b4"

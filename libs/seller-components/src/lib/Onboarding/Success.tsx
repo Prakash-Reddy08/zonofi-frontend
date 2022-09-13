@@ -63,7 +63,8 @@ const SuccessScreen = (props) => {
               },
             ]}
           >
-            <Feather
+            <Icon
+              type="feather"
               name="check"
               size={60}
               style={{

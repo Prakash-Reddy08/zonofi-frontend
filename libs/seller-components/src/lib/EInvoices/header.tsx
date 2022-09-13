@@ -8,8 +8,7 @@ import {
 } from 'react-native';
 import { Appbar, useTheme, Button, Menu } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { Feather, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 
@@ -31,7 +30,8 @@ const Header = (props) => {
           {props.text === 'Imports' ? (
             props.haveBackButton ? (
               <Pressable onPress={goBack}>
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="chevron-back"
                   color={colors.white}
                   size={28}
@@ -39,7 +39,8 @@ const Header = (props) => {
                 />
               </Pressable>
             ) : (
-              <Ionicons
+              <Icon
+                type="ionicon"
                 name="download-outline"
                 color="#9295a5"
                 size={28}
@@ -51,7 +52,8 @@ const Header = (props) => {
               />
             )
           ) : (
-            <Feather
+            <Icon
+              type="feather"
               name="file-text"
               size={28}
               color={colors.white}
@@ -87,7 +89,7 @@ const Header = (props) => {
               flexDirection: 'row',
             }}
           >
-            <Feather name="refresh-cw" size={16} color="white" />
+            <Icon type="feather" name="refresh-cw" size={16} color="white" />
             <Text
               style={[
                 fonts.regular,
@@ -119,7 +121,8 @@ const Header = (props) => {
                       uppercase={false}
                       style={[styles.buttonStyle]}
                     >
-                      <Ionicons
+                      <Icon
+                        type="ionicon"
                         name="md-download-outline"
                         size={18}
                         color="white"

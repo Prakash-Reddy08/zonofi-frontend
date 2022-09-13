@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
 //todo
-import { FontAwesome, MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
@@ -133,7 +133,12 @@ const Calendar = (props) => {
           }}
         >
           <div>
-            <FontAwesome name="calendar" size={24} color="#9295a5" />
+            <Icon
+              type="font-awesome"
+              name="calendar"
+              size={24}
+              color="#9295a5"
+            />
           </div>
           <div
             className="dateRangeInputContent"
@@ -149,7 +154,7 @@ const Calendar = (props) => {
             ).format('DD MMMM YYYY')}`}
           </div>
         </div>
-        <MaterialIcons name="edit" size={24} color="#9295a5" />
+        <Icon type="material" name="edit" size={24} color="#9295a5" />
       </div>
       {openModal && (
         <div

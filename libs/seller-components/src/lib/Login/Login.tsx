@@ -262,7 +262,8 @@ export default ({
             }}
           >
             {acceptTerms ? (
-              <Ionicons
+              <Icon
+                type="ionicon"
                 // type="ionicon"
                 name="checkmark"
                 size={16}
@@ -427,7 +428,8 @@ export default ({
           >
             {errMessage.split('.')[1]}.
           </Text>
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="information-outline"
             size={25}
             color="#50c9ff"
@@ -493,7 +495,8 @@ export default ({
         <Text style={[fonts.regular, fontSize.p1, styles.resendTextStyle]}>
           Resend Code
         </Text>
-        <MaterialIcons
+        <Icon
+          type="material"
           name="refresh"
           style={{
             color: '#64e6ba',
@@ -681,7 +684,7 @@ export default ({
         }}
       >
         {renderLogo()}
-        {/* <Ionicons name="share-social" size={32} color="green" /> */}
+        {/* <Icon type='ionicon' name="share-social" size={32} color="green" /> */}
         {!showOTPForm && renderTitle()}
         {showOTPForm && renderSubTitle()}
         {!showOTPForm && renderLoginForm()}

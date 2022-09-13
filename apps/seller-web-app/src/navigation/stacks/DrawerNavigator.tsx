@@ -72,7 +72,7 @@ import { Text } from 'react-native';
 //         options={{
 //           headerShown: false,
 //           drawerIcon: () => (
-//             <MaterialIcons
+//             <Icon type='material'
 //               name="person-add-alt-1"
 //               color={drawerIconColor}
 //               style={styles.iconStyle}
@@ -91,7 +91,7 @@ import { Text } from 'react-native';
 //         options={{
 //           headerShown: false,
 //           drawerIcon: () => (
-//             <MaterialCommunityIcons
+//             <Icon type='material-community'
 //               name="login-variant"
 //               style={styles.iconStyle}
 //               color={drawerIconColor}
@@ -105,7 +105,7 @@ import { Text } from 'react-native';
 //         options={{
 //           headerShown: false,
 //           drawerIcon: () => (
-//             <MaterialCommunityIcons
+//             <Icon type='material-community'
 //               name="file-search"
 //               style={styles.iconStyle}
 //               color={drawerIconColor}
@@ -166,7 +166,7 @@ import { Text } from 'react-native';
 //         options={{
 //           headerShown: false,
 //           drawerIcon: () => (
-//             <MaterialCommunityIcons
+//             <Icon type='material-community'
 //               name="logout-variant"
 //               style={styles.iconStyle}
 //               color={drawerIconColor}

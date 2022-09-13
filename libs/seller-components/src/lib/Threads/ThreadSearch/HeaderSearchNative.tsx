@@ -35,7 +35,8 @@ const HeaderSearchNative = (props) => {
           style={styles.inPutSearchThread}
         />
         <TouchableOpacity onPress={() => setText('')}>
-          <Entypo
+          <Icon
+            type="entypo"
             onPress={() => setText('')}
             name="cross"
             color="#9295a5"

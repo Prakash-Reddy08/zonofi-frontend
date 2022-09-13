@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Colors } from '../colors';
-//Todo
+import { DashboardColors } from '../colors';
 import moment from 'moment-timezone';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -56,7 +55,7 @@ const Daybook = ({
 
   return (
     <LinearGradient
-      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      colors={[DashboardColors.zonoPrimaryDark, DashboardColors.zonoBlack]}
       start={{ y: 0.0, x: 0.0 }}
       end={{ y: 1.0, x: 0.0 }}
       style={{

@@ -1,5 +1,4 @@
 import React from 'react';
-//Todo
 import {
   useTable,
   useFilters,
@@ -7,7 +6,6 @@ import {
   useSortBy,
   useExpanded,
 } from 'react-table';
-//Todo
 import { Table, Container, Row, Col } from 'react-bootstrap';
 import './style.css';
 import ChequeBookSubComponent from './ChequeBookTableSubComponent';

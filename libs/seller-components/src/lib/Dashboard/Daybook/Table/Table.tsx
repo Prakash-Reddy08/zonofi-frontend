@@ -1,9 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-//Todo
 import { useTable, useSortBy, HeaderGroup } from 'react-table';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-//Todo
 import { Table } from 'react-bootstrap';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation } from '@react-navigation/native';
@@ -116,7 +114,7 @@ const TableData = ({
           height: '100%',
           overflow: 'hidden',
           borderWidth: '2px',
-          borderColor: Colors.zonoMidnightGrety,
+          borderColor: DashboardColors.zonoMidnightGrety,
           borderRadius: '6px',
           borderStyle: 'solid',
           position: 'relative',
@@ -124,7 +122,7 @@ const TableData = ({
       >
         <thead
           style={{
-            borderBottomColor: Colors.zonoMidnightGrety,
+            borderBottomColor: DashboardColors.zonoMidnightGrety,
             borderBottomWidth: '2px',
             borderBottomStyle: 'solid',
             height: '3rem',
@@ -163,7 +161,7 @@ const TableData = ({
         </thead>
         {isLoading ? (
           <ActivityIndicator
-            color={Colors.zonoDarkGrey}
+            color={DashboardColors.zonoDarkGrey}
             size={'large'}
             style={{
               height: '9.25vh',
@@ -217,10 +215,10 @@ const styles = EStyleSheet.create({
     marginTop: 15,
     padding: 10,
     borderRadius: 4,
-    backgroundColor: Colors.zonoMidnightSkyBackground,
+    backgroundColor: DashboardColors.zonoMidnightSkyBackground,
   },
   uploadText: {
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
     fontFamily: 'Fira Sans',
     fontSize: 12,
     paddingHorizontal: 10,
@@ -235,7 +233,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   errorText: {
-    color: Colors.zonoDarkGrey,
+    color: DashboardColors.zonoDarkGrey,
     fontFamily: 'Fira Sans',
     fontSize: 20,
     marginTop: 5,

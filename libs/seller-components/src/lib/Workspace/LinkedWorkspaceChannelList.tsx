@@ -3,9 +3,7 @@ import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _orderBy from 'lodash/orderBy';
 import moment from 'moment';
-//Todo
-import { Ionicons, Feather } from '@expo/vector-icons';
-//Todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   imageTitle,
@@ -173,14 +171,16 @@ const LinkedWorkspaceChannelList = (props) => {
           )}
         </View>
         {item?.id === channelId ? (
-          <Feather
+          <Icon
+            type="feather"
             name="minus"
             size={28}
             color="#9295a5"
             style={{ marginRight: 8 }}
           />
         ) : (
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="add-outline"
             size={30}
             color="#fff"

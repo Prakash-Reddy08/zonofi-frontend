@@ -62,7 +62,8 @@ export default (props) => {
             style={[styles.searchIconView, { backgroundColor: 'transparent' }]}
           >
             <TouchableOpacity onPress={() => setIsSearchOpen(true)}>
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="search"
                 color={colors.textColor1}
                 size={30}
@@ -84,7 +85,8 @@ export default (props) => {
                 placeholderTextColor="#9295a5"
                 onKeyPress={handleKeyDown}
               />
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => setText('')}
                 name="cross"
                 color="#9295a5"

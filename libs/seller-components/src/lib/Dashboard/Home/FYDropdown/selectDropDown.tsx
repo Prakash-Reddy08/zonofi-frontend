@@ -4,11 +4,9 @@ import dropdownIcon from '../../../../Assets/dropdownIcon.svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import circleIcon from '../../../../Assets/circleIcon.svg';
 import checkCircleIcon from '../../../../Assets/checkCircleIcon.svg';
-//Todo
 import Popup from 'reactjs-popup';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import { isWeb } from '@zonofi/seller-helpers';
-//Todo
 import moment from 'moment-timezone';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
@@ -41,7 +39,7 @@ const SelectDropDown = (props) => {
             style={{
               fontFamily: 'Fira Sans',
               fontSize: 14,
-              color: Colors.zonoWhite,
+              color: DashboardColors.zonoWhite,
             }}
           >
             {selectedValue} FY
@@ -73,7 +71,7 @@ const SelectDropDown = (props) => {
                     style={{
                       fontFamily: 'Fira Sans',
                       fontSize: 14,
-                      color: Colors.zonoWhite,
+                      color: DashboardColors.zonoWhite,
                     }}
                   >
                     {label.year}
@@ -81,7 +79,7 @@ const SelectDropDown = (props) => {
                   {selectedValue === label.year ? (
                     <View
                       style={{
-                        backgroundColor: Colors.zonoWhite,
+                        backgroundColor: DashboardColors.zonoWhite,
                         borderRadius: 100,
                       }}
                     >
@@ -130,7 +128,7 @@ const styles = EStyleSheet.create({
     flex: 1,
     flexDirection: 'column',
     width: '11vw',
-    backgroundColor: Colors.zonoMidnightSkyBackground,
+    backgroundColor: DashboardColors.zonoMidnightSkyBackground,
     padding: 12,
     borderRadius: 10,
   },

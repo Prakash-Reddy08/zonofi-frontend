@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import DateRangePicker from '../DateRangePicker';
 import { Colors } from '../colors';
 import DateFilterPickerModal from '../DateFilterPickerModal';
-//Todo
 import Popup from 'reactjs-popup';
 import { InvoicesDateFilterOption } from '../types/enum';
 import UploadProgressBar from '../UploadProgressBar';

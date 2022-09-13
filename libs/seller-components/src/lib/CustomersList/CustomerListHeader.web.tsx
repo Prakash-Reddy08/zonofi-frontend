@@ -2,8 +2,7 @@ import { Appbar, useTheme } from 'react-native-paper';
 import React from 'react';
 import { Pressable, StatusBar, View } from 'react-native';
 import { isWeb } from '@zonofi/seller-helpers';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 export const CustomersListHeaderWeb = (props) => {
@@ -24,7 +23,8 @@ export const CustomersListHeaderWeb = (props) => {
         }}
       >
         <Pressable onPress={goBack}>
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="chevron-back"
             color={colors.white}
             size={32}

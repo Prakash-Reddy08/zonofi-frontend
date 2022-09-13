@@ -12,7 +12,8 @@ export default (props: any) => {
 
   return (
     <View style={styles.wrapper}>
-      <Ionicons
+      <Icon
+        type="ionicon"
         name="settings-sharp"
         size={32}
         color="#fff"

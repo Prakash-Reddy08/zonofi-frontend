@@ -14,8 +14,7 @@ import {
   userOperations,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { envConfig } from '@zonofi/seller-helpers';
 import { SelectColumnFilter } from './Filter';
@@ -86,6 +85,7 @@ const BatchLogs = (props) => {
         description: '',
       };
       let errorDescription = [];
+      //@ts-ignore
       for (let j = 0; j < error.length; j++) {
         const element = error[j];
         console.log('error', error);
@@ -537,7 +537,8 @@ const BatchLogs = (props) => {
                   marginTop: 5,
                 }}
               >
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="alert"
                   size={15}
                   //@ts-ignore

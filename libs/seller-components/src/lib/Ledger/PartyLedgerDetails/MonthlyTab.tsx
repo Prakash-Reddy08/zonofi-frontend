@@ -142,7 +142,7 @@ const MonthlyTab = (props) => {
                   ]}>
                   {item}
                 </Text>
-                <MaterialIcons name="close" size={20} color="#34353e" />
+                <Icon type='material' name="close" size={20} color="#34353e" />
               </TouchableOpacity>
             );
           })}

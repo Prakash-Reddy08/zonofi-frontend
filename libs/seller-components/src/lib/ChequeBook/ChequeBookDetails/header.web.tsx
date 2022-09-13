@@ -9,8 +9,7 @@ import {
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { Ionicons, Feather, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 import Calendar from './Calender.web';
@@ -92,7 +91,8 @@ export default (props) => {
           }}
         >
           <Pressable onPress={goBack}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
               color={theme.colors.white}
               size={32}
@@ -157,7 +157,7 @@ export default (props) => {
                   });
                 }}
               >
-                <Feather name="search" size={24} color="#9295a5" />
+                <Icon type="feather" name="search" size={24} color="#9295a5" />
               </TouchableOpacity>
             )}
             <RenderFilterOption
@@ -178,7 +178,12 @@ export default (props) => {
                   });
                 }}
               >
-                <Ionicons name="ios-close" size={28} color="#9295a5" />
+                <Icon
+                  type="ionicon"
+                  name="ios-close"
+                  size={28}
+                  color="#9295a5"
+                />
               </TouchableOpacity>
             )}
             {isDownload ? (
@@ -223,7 +228,8 @@ export default (props) => {
                       });
                     }}
                   >
-                    <Feather
+                    <Icon
+                      type="feather"
                       name="download"
                       size={26}
                       color={'#9295a5'}
@@ -258,7 +264,8 @@ export default (props) => {
                 ]}
                 onKeyPress={handleKeyDown}
               />
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => setText('')}
                 name="cross"
                 color="#9295a5"
@@ -384,7 +391,8 @@ export default (props) => {
                 }
               }}
             >
-              <Entypo
+              <Icon
+                type="entypo"
                 name="chevron-left"
                 size={24}
                 color={pageNo > 1 ? '#9295a5' : '#34353e'}
@@ -398,7 +406,8 @@ export default (props) => {
                 }
               }}
             >
-              <Entypo
+              <Icon
+                type="entypo"
                 name="chevron-right"
                 size={24}
                 color={pageNo < isNextPageDisable ? '#9295a5' : '#34353e'}

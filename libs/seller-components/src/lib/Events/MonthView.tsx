@@ -1,7 +1,6 @@
 import React, { memo } from 'react';
 import { View, Text } from 'react-native';
-//Todo
-import { MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -36,7 +35,8 @@ const MonthView = (props) => {
   const renderArrow = (direction) => {
     const name: any = `keyboard-arrow-${direction}`;
     return (
-      <MaterialIcons
+      <Icon
+        type="material"
         style={styles.iconStyle}
         name={name}
         color={'#b5b5be'}

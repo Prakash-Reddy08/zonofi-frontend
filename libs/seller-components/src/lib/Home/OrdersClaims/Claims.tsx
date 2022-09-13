@@ -1,5 +1,4 @@
-//Todo
-import { AntDesign, Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
 import _ from 'lodash';
 import moment from 'moment';
@@ -396,7 +395,12 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <AntDesign name="infocirlceo" size={21.3} color={'#FFFFFF'} />
+              <Icon
+                type="antdesign"
+                name="infocirlceo"
+                size={21.3}
+                color={'#FFFFFF'}
+              />
             ),
             value: `For the Month of ${
               claimsState.claim?.claimMonth
@@ -409,7 +413,12 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <AntDesign name="infocirlceo" size={21.3} color={'#FFFFFF'} />
+              <Icon
+                type="antdesign"
+                name="infocirlceo"
+                size={21.3}
+                color={'#FFFFFF'}
+              />
             ),
             value: `For the Month of ${
               claimsState.claim?.claimMonth
@@ -421,7 +430,14 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.SUBMITTED:
         return [
           {
-            icon: <Feather name="check-circle" size={21.3} color={'#E8A549'} />,
+            icon: (
+              <Icon
+                type="feather"
+                name="check-circle"
+                size={21.3}
+                color={'#E8A549'}
+              />
+            ),
             value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
               claimsState.claim?.claimYear
             } is submitted on ${moment(
@@ -432,7 +448,14 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.ABI_APPROVED:
         return [
           {
-            icon: <Feather name="check-circle" size={21.3} color={'#00A66D'} />,
+            icon: (
+              <Icon
+                type="feather"
+                name="check-circle"
+                size={21.3}
+                color={'#00A66D'}
+              />
+            ),
             value: (
               <Text style={styles.footerContent}>
                 Claim is approved by ABI - einvoice not generated
@@ -449,7 +472,14 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.EINVOICE_GENERATED:
         return [
           {
-            icon: <Feather name="check-circle" size={21.3} color={'#00A66D'} />,
+            icon: (
+              <Icon
+                type="feather"
+                name="check-circle"
+                size={21.3}
+                color={'#00A66D'}
+              />
+            ),
             value: `Claim is approved by ABI - einvoice generated with IRN ${
               !_.isNull(claimsState.claim?.irn) ? claimsState.claim?.irn : '-'
             }`,
@@ -459,7 +489,12 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <AntDesign name="closecircleo" size={21.3} color={'#E85B49'} />
+              <Icon
+                type="antdesign"
+                name="closecircleo"
+                size={21.3}
+                color={'#E85B49'}
+              />
             ),
             value: `Claim is rejected by ABI - Resubmit by ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
@@ -471,7 +506,14 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.FT_APPROVED:
         return [
           {
-            icon: <Feather name="check-circle" size={21.3} color={'#00A66D'} />,
+            icon: (
+              <Icon
+                type="feather"
+                name="check-circle"
+                size={21.3}
+                color={'#00A66D'}
+              />
+            ),
             value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
               claimsState.claim?.claimYear
             } is approved by Finance team on ${moment(
@@ -483,7 +525,12 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <AntDesign name="closecircleo" size={21.3} color={'#E85B49'} />
+              <Icon
+                type="antdesign"
+                name="closecircleo"
+                size={21.3}
+                color={'#E85B49'}
+              />
             ),
             value: `Claim is rejected by Finance team on ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
@@ -495,7 +542,14 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.CREDIT_NOTE_GEN:
         return [
           {
-            icon: <Feather name="check-circle" size={21.3} color={'#4CA6D0'} />,
+            icon: (
+              <Icon
+                type="feather"
+                name="check-circle"
+                size={21.3}
+                color={'#4CA6D0'}
+              />
+            ),
             value: `Credit Note of ₹ ${
               claimsState.claim?.creditNoteAmount
             } for the claim generated on ${moment(
