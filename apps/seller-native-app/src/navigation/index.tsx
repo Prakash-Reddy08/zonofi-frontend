@@ -8,6 +8,7 @@ import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
 import { PrincipalStack } from './principal-stack';
 import { ZonoMoneyStack } from './zono-money-stack';
+import { BottomNavigationStack } from './bottom-navigation-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -43,8 +44,8 @@ const AppNavigator = () => {
   return (
     <>
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
-        component={HomeStack}
+        name={SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK}
+        component={BottomNavigationStack}
         options={{ headerShown: false }}
       />
       <Stack.Screen
