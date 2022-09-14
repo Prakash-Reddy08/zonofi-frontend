@@ -24,7 +24,9 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import moment from 'moment';
-import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+// import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import { BlurView } from '@react-native-community/blur';
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
   mode?: string;
@@ -106,11 +108,25 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
     setIsValid(isValid);
   };
   const [date, setDate] = useState(new Date());
-  const onChange = (event: any, selectedDate?: Date) => {
-    const currentDate = selectedDate;
-    setDate(currentDate ?? date);
+  // const onChange = (event: any, selectedDate?: Date) => {
+  //   const currentDate = selectedDate;
+  //   setDate(currentDate ?? date);
+  // };
+  const [isDatePickerVisible, setDatePickerVisibility] = useState(false);
+
+  const showDatePicker = () => {
+    setDatePickerVisibility(true);
   };
 
+  const hideDatePicker = () => {
+    setDatePickerVisibility(false);
+  };
+
+  const handleConfirm = (date: any) => {
+    // console.warn('A date has been picked: ', date);
+    setDate(date);
+    hideDatePicker();
+  };
   return (
     <View style={{ marginVertical: hp(0.5) }}>
       <View
@@ -226,12 +242,13 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
                   name={'calendar-month'}
                   color={colors.labelColor.grey}
                   onPress={() => {
-                    DateTimePickerAndroid.open({
-                      value: new Date(),
-                      mode: 'date',
-                      display: 'calendar',
-                      onChange: onChange,
-                    });
+                    showDatePicker();
+                    // DateTimePickerAndroid.open({
+                    //   value: new Date(),
+                    //   mode: 'date',
+                    //   display: 'calendar',
+                    //   onChange: onChange,
+                    // });
                   }}
                 />
               )
@@ -252,6 +269,12 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
         </Text>
         // </View>
       )}
+      <DateTimePickerModal
+        isVisible={isDatePickerVisible}
+        mode="date"
+        onConfirm={handleConfirm}
+        onCancel={hideDatePicker}
+      />
     </View>
   );
 };
