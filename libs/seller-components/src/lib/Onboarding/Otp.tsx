@@ -330,7 +330,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
             type="material-community"
             name="message-processing-outline"
             style={{
-              fontSize: '30px',
+              fontSize: 30,
             }}
             color={'white'}
           />

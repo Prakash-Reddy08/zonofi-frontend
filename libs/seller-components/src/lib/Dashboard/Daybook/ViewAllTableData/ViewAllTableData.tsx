@@ -214,6 +214,7 @@ const ViewAllTableData = ({
     }
   };
 
+  //@ts-ignore
   const getHeaderTitle = (name) => {
     switch (name) {
       case 'collection':

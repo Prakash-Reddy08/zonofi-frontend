@@ -9,6 +9,8 @@ function getCustomWebpackConfig(webpackConfig) {
       'react-native': 'react-native-web',
       'react-native-linear-gradient': 'react-native-web-linear-gradient',
       'react-native-localization': 'react-localization',
+      'react-native-maps': 'react-native-web-maps',
+      'victory-native': 'victory',
     };
 
     config.resolve.extensions.unshift('.web.js');
@@ -30,17 +32,24 @@ function getCustomWebpackConfig(webpackConfig) {
           return (
             /node_modules/.test(content) &&
             !/\/react-native-paper\//.test(content) &&
+            !/\/victory-native\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
+            !/\/react-native-maps\//.test(content) &&
+            !/\/react-native-floating-action\//.test(content) &&
+            !/\/react-native-gifted-chat\//.test(content) &&
             !/\/react-native-otp-input\//.test(content) &&
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-pg-react-native-sdk\//.test(content) && 
+            !/\/react-native-pg-react-native-sdk\//.test(content) &&
             !/\/react-native-blob-util\//.test(content)
           );
         },
         include: function (content) {
-          return !/\/react-native-reanimated\//.test(content);
+          return (
+            !/\/react-native-reanimated\//.test(content) &&
+            !/\/react-native-easy-icon\//.test(content)
+          );
         },
         use: {
           loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
@@ -63,6 +72,8 @@ function getCustomWebpackConfig(webpackConfig) {
                     'react-native-linear-gradient':
                       'react-native-web-linear-gradient',
                     'react-native-localization': 'react-localization',
+                    'react-native-maps': 'react-native-web-maps',
+                    'victory-native': 'victory',
                   },
                 },
               ],

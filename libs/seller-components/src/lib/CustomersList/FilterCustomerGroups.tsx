@@ -154,27 +154,30 @@ const FilterCustomerGroups = (props) => {
             Choose which group you want to filter the member
           </Text>
           <View style={{ paddingVertical: 15 }}>
-            {customerGroupData.map((group, index) => {
-              if (group?.isParent) {
-                return (
-                  <CustomerGroupItem
-                    item={group}
-                    index={index}
-                    key={index}
-                    id={id}
-                    setId={setId}
-                    onSelectSubGroup={onSelectSubGroup}
-                    onselectGroupId={onselectGroupId}
-                    setOnSelectGroupId={setOnSelectGroupId}
-                    header={header}
-                    oldHeader={oldHeader}
-                    setHeader={setHeader}
-                    setOldHeader={setOldHeader}
-                    workspaceId={workspaceId}
-                  />
-                );
-              }
-            })}
+            {
+              //@ts-ignore
+              customerGroupData.map((group, index) => {
+                if (group?.isParent) {
+                  return (
+                    <CustomerGroupItem
+                      item={group}
+                      index={index}
+                      key={index}
+                      id={id}
+                      setId={setId}
+                      onSelectSubGroup={onSelectSubGroup}
+                      onselectGroupId={onselectGroupId}
+                      setOnSelectGroupId={setOnSelectGroupId}
+                      header={header}
+                      oldHeader={oldHeader}
+                      setHeader={setHeader}
+                      setOldHeader={setOldHeader}
+                      workspaceId={workspaceId}
+                    />
+                  );
+                }
+              })
+            }
           </View>
         </ScrollView>
         {isWeb() ? (
@@ -333,6 +336,8 @@ const mapStateToProps = ({}, props) => {
   let user = userOperations.getUser();
   //@ts-ignore
   let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
+  //@ts-ignore
+
   let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
     if (
       item?.clientWorkspaceId === props?.route?.params?.clientWorkspaceId &&

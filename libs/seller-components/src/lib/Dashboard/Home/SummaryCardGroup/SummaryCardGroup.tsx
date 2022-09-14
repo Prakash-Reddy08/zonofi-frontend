@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import SummaryCard from '../SummaryCard/SummaryCard';
 import { SummaryCardGroupType } from '../../enum';
 
@@ -15,6 +15,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
   LoadingStatus,
   selectedStatusId,
 }) => {
+  //@ts-ignore
   const getSummaryCards = (
     SummaryCards: SummaryCardGroupType,
     Loading: { loading: boolean; error: string }
@@ -22,7 +23,7 @@ const SummaryCardGroup: React.FC<SummaryCardGroupProps> = ({
     if (Loading.loading) {
       return (
         <ActivityIndicator
-          color={Colors.zonoDarkGrey}
+          color={DashboardColors.zonoDarkGrey}
           size={'large'}
           style={{
             height: '9.25vh',

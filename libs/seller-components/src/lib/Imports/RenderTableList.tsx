@@ -1,5 +1,5 @@
 import { Image, View } from 'react-native';
-import Logo from '../../Assets/ZonoLogoSimple.png';
+import Logo from '../Assets/ZonoLogoSimple.png';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import NoImports from './NoImports';
 import ReactTable from './ReactTable';

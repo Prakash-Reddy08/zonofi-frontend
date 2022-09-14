@@ -264,7 +264,7 @@ export default ({
                 // type="ionicon"
                 name="checkmark"
                 size={16}
-                iconStyle={{
+                style={{
                   color: 'white',
                   alignItems: 'center',
                   justifyContent: 'center',

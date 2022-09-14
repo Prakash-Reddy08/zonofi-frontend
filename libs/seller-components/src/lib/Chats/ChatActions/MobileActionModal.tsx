@@ -1,5 +1,5 @@
 import { Text, View, TouchableOpacity, Dimensions } from 'react-native';
-import { MaterialIcons, AntDesign, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import Modal from 'react-native-modal';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -65,7 +65,15 @@ const MobileActionModal = (props) => {
             color="#e85b49"
           />
         )}
-        <Text style={[fonts.semiBold, fontSize.p2, { color: textColor }]}>
+
+        <Text
+          style={[
+            //@ts-ignore
+            fonts.semiBold,
+            fontSize.p2,
+            { color: textColor },
+          ]}
+        >
           {title}
         </Text>
       </TouchableOpacity>
@@ -118,6 +126,7 @@ const MobileActionModal = (props) => {
           <Text
             style={[
               styles.heading,
+              //@ts-ignore
               fonts.semiBold,
               fontSize.p1,
               { color: '#9295a5' },

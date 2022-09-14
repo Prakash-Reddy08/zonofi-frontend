@@ -6,7 +6,7 @@ import {
   useNavigationState,
   useLinkTo,
 } from '@react-navigation/native';
-import { useIsDrawerOpen } from '@react-navigation/drawer';
+import { useDrawerStatus } from '@react-navigation/drawer';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 
@@ -20,7 +20,7 @@ const Header = (props) => {
   const { colors } = theme;
   let linkTo = useLinkTo();
 
-  const isDrawerOpen = useIsDrawerOpen();
+  const isDrawerOpen = useDrawerStatus();
 
   useEffect(() => {
     const isTab = type === 'tab';
@@ -29,7 +29,7 @@ const Header = (props) => {
       Array.isArray(history) &&
       (history[history.length - 1] as any).key.includes('Home');
     const screen = isHome ? 'home' : '';
-    if (!isDrawerOpen) {
+    if (isDrawerOpen !== 'open') {
       navigation.navigate('Drawer', { screen });
     }
   }, [isDrawerOpen, history]);

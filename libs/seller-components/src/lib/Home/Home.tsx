@@ -370,6 +370,7 @@ const mapStateToProps = () => {
   let linkedWorkSpaces = linkedWorkspacesOperations
     //@ts-ignore
     ?.getAllLinkedWorkspaces()
+    //@ts-ignore
     ?.filter((item) => {
       if (item?.clientWorkspaceId === workspace?.id) {
         return item;

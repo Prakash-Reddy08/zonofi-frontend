@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useState, useRef } from 'react';
 import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import { Button, useTheme } from 'react-native-paper';

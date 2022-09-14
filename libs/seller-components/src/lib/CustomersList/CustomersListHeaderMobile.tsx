@@ -9,12 +9,9 @@ import {
 } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import IonIcon from 'react-native-vector-icons/Ionicons';
-import { isWeb } from '../../Common/Utils/config';
-import { Entypo, EvilIcons, MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
-import { Ionicons } from '@expo/vector-icons';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+
 export default (props) => {
   const {
     headerTitle = 'Customers',
@@ -80,7 +77,8 @@ export default (props) => {
         {!isSearchOpen && (
           <>
             <Pressable onPress={goBack}>
-              <IonIcon
+              <Icon
+                type="ionicon"
                 name="chevron-back"
                 size={32}
                 style={styles.backButton}

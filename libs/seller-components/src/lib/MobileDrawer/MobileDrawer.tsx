@@ -140,6 +140,7 @@ export default ({ workspaceTitle, ...drawerProps }) => {
           <View style={styles.border} />
           <DrawerContentScrollView {...drawerProps}>
             {state.routes.map((route, i) => {
+              //@ts-ignore
               if (route.name === 'App') return;
               const focused = i === state.index;
               const { title, drawerLabel, drawerIcon } =

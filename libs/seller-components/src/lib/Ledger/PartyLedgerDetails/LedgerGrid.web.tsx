@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useMemo } from 'react';
 import { Text, View, Dimensions } from 'react-native';
 import LedgerTable from './LedgerTable.web';

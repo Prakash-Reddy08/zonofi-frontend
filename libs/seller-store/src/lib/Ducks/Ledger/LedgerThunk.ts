@@ -1,3 +1,4 @@
+//@ts-nocheck
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import Api from '../../Middlewares/Api';
@@ -88,21 +89,21 @@ export const getLedgerTransaction = (payload) => async (dispatch) => {
       `ledgers/transactions/${workspaceId}?${queryParams}`
     );
     if (paramObject?.paginate) {
-      let ledgerItems = response.data?.records;
+      const ledgerItems = response.data?.records;
       dispatch(
         getLedgerSuccess({
           ledgerItems: ledgerItems,
-          pageNo: paramObject.pageNo,
+          pageNo: paramObject.pageNo
         })
       );
       console.log('ledger data', response.data);
       return response;
     } else {
-      let ledgerItems = response.data;
+      const ledgerItems = response.data;
       dispatch(
         getLedgerSuccess({
           ledgerItems: ledgerItems,
-          pageNo: paramObject.pageNo,
+          pageNo: paramObject.pageNo
         })
       );
       console.log('ledger data', response.data);
@@ -133,21 +134,21 @@ export const getLedgerTransactionSearch = (payload) => async (dispatch) => {
       `ledger/transactions/search/${workspaceId}?${queryParams}`
     );
     if (paramObject?.paginate) {
-      let ledgerItems = response.data?.records;
+      const ledgerItems = response.data?.records;
       dispatch(
         getLedgerSuccess({
           ledgerItems: ledgerItems,
-          pageNo: paramObject.pageNo,
+          pageNo: paramObject.pageNo
         })
       );
       console.log('ledger data', response.data);
       return response;
     } else {
-      let ledgerItems = response.data;
+      const ledgerItems = response.data;
       dispatch(
         getLedgerSuccess({
           ledgerItems: ledgerItems,
-          pageNo: paramObject.pageNo,
+          pageNo: paramObject.pageNo
         })
       );
       console.log('ledger data', response.data);
@@ -176,7 +177,7 @@ export const downloadLedger = (payload) => async (dispatch) => {
         taskType,
         createdDate,
         workspaceId,
-        queryParams,
+        queryParams
       } = response.data;
       const { partyWorkspaceId } = queryParams;
       dispatch(
@@ -188,8 +189,8 @@ export const downloadLedger = (payload) => async (dispatch) => {
           contentType: downloadContentType,
           workspaceId,
           data: {
-            partyWorkspaceId,
-          },
+            partyWorkspaceId
+          }
         })
       );
       return response.data;

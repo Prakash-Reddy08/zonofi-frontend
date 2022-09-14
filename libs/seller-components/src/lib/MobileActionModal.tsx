@@ -365,11 +365,14 @@ const MobileActionModal = (props) => {
             </View>
           )}
           <View style={{ marginTop: 5 }}>
-            {actionButton.map((item) => {
-              if (!_isEmpty(item)) {
-                return renderItem(item?.title, item?.type);
-              }
-            })}
+            {
+              //@ts-ignore
+              actionButton.map((item) => {
+                if (!_isEmpty(item)) {
+                  return renderItem(item?.title, item?.type);
+                }
+              })
+            }
           </View>
         </View>
       </View>

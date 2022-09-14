@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { customerGroupAdapter } from './CustomerGroupSlice';
 import { store } from '../../../root/root';
 
@@ -29,8 +30,8 @@ export const getCustomerGroupItemsCount = (
 ) => eventsNativeSelectors.selectTotal(customerGroup);
 
 export const getCustomerGroupsByParentId = (parentGroupId) => {
-  let groups = getCustomerGroupItems();
-  let filterByParentId = groups.filter((group) => {
+  const groups = getCustomerGroupItems();
+  const filterByParentId = groups.filter((group) => {
     if (group?.parentGroupId === parentGroupId) {
       return group;
     }

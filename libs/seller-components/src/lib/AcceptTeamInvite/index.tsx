@@ -74,7 +74,7 @@ const AcceptTeamInvite = (props) => {
     }
   };
 
-  const renderLogo = () => <Image style={styles.logo} source={Logo} />;
+  const renderLogo = () => <Image style={styles.logo} source={{ uri: Logo }} />;
 
   const inviteeName = teamInviteData[0]?.senderWorkspace?.userName ?? '';
   const workspaceName =

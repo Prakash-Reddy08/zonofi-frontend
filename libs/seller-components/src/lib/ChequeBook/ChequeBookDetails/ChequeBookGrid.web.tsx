@@ -85,12 +85,6 @@ const ChequeBookGrid = (props: any) => {
     }
   };
 
-  const convertPxToVw = (px: number) => {
-    if (px) {
-      return (100 * px) / window.innerWidth;
-    }
-  };
-
   const columns = useMemo(
     () => [
       {

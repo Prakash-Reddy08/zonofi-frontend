@@ -95,6 +95,7 @@ const DashboardHome = ({
       return '';
     }
   };
+  //@ts-ignore
   const getChart = (value: any) => {
     switch (value) {
       case 'Invoices':

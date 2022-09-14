@@ -1,3 +1,4 @@
+//@ts-nocheck
 import moment from 'moment';
 
 import { ledgerAdapter } from './LedgerSlice';
@@ -31,7 +32,7 @@ export const getLedgerItemsGroupBy = ({ ledger = getLedgerStore() }) => {
   const groupedLedgerItems = _groupBy(descLedgerItems, (item) => {
     return moment(item.postingDate).format('DD MMMM, YYYY');
   });
-  let ledgerItemArray = [];
+  const ledgerItemArray = [];
   Object.entries(groupedLedgerItems).map(([key, value]) => {
     ledgerItemArray.push({ title: key, data: value });
   });

@@ -27,6 +27,7 @@ const ClaimCard = (props) => {
     { code: 'LU', name: 'Ledger Updated', color: '#CC9241' },
   ];
 
+  //@ts-ignore
   const calculateTimeLeft = () => {
     let startTime = moment(new Date()).format('HH:mm:ss');
     let endTime = currentMessage?.data?.orderConfirmationETA;

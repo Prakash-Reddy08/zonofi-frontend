@@ -1,7 +1,6 @@
-import { getUserData, store } from "@zonofi/store";
+import { getUserData, store, RewardNotification } from "@zonofi/store";
 import { usePubNub } from "pubnub-react";
 import { useState, useEffect } from "react";
-import { RewardNotification } from "../../../store/src/lib/user-auth/userAuth.interface";
 
 export function usePubNubService() {
   const pubNub = usePubNub();
@@ -28,6 +27,7 @@ export function usePubNubService() {
         pubNub.unsubscribeAll();
       };
     } catch (error) {
+       //@ts-ignore
       return;
     }
   }, []);

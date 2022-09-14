@@ -1,3 +1,4 @@
+//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import React, { ReactChild } from 'react';

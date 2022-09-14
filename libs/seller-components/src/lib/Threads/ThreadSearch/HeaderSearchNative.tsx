@@ -57,7 +57,8 @@ const HeaderSearchNative = (props) => {
       <Appbar.Header style={{ backgroundColor: '#020203', height: 75 }}>
         <Pressable onPress={goBack}>
           <Icon
-            type='entypo'
+            type="entypo"
+            name="chevron-back"
             //@ts-ignore
             color={colors.white}
             size={32}

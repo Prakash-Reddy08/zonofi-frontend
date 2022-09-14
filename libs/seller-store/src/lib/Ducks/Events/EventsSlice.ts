@@ -2,15 +2,12 @@ import moment from 'moment';
 import {
   createEntityAdapter,
   createSlice,
-  PayloadAction,
+  PayloadAction
 } from '@reduxjs/toolkit';
-import {EventPayload} from './Types';
+import { EventPayload } from './Types';
 
-import {AlertMessage} from '../../../Common/Components/AlertMessage';
-import {
-  getEventsFromServer,
-  getEventsSummaryFromServer,
-} from './EventsThunk';
+import { AlertMessage } from '@zonofi/seller-components';
+import { getEventsFromServer, getEventsSummaryFromServer } from './EventsThunk';
 
 interface State {
   isLoading: boolean;
@@ -19,11 +16,11 @@ interface State {
 
 const initialState: State = {
   isLoading: false,
-  monthCount: [],
+  monthCount: []
 };
 
 export const eventsAdapter = createEntityAdapter<EventPayload>({
-  selectId: (event) => event.id,
+  selectId: (event) => event.id
 });
 
 const eventsSlice = createSlice({
@@ -46,36 +43,36 @@ const eventsSlice = createSlice({
     },
     updateMonthCount(state, action: PayloadAction<any>) {
       state.monthCount = action.payload;
-      return state
+      return state;
     }
   },
   extraReducers: {
-    [(getEventsFromServer.pending as unknown) as string]: (state) => {
+    [getEventsFromServer.pending as unknown as string]: (state) => {
       state.isLoading = true;
     },
-    [(getEventsFromServer.fulfilled as unknown) as string]: (state, action) => {
+    [getEventsFromServer.fulfilled as unknown as string]: (state, action) => {
       state.isLoading = false;
       if (action?.payload) {
         eventsAdapter.upsertMany(state, action.payload);
       }
     },
-    [(getEventsFromServer.rejected as unknown) as string]: (state) => {
+    [getEventsFromServer.rejected as unknown as string]: (state) => {
       state.isLoading = false;
       AlertMessage('Network failure!', 'Events could not be fetched');
     },
-    [(getEventsSummaryFromServer.pending as unknown) as string]: (state) => {},
-    [(getEventsSummaryFromServer.fulfilled as unknown) as string]: (
+    [getEventsSummaryFromServer.pending as unknown as string]: (state) => {},
+    [getEventsSummaryFromServer.fulfilled as unknown as string]: (
       state,
-      action,
+      action
     ) => {
       if (action?.payload) {
         state.monthCount = action.payload;
       }
     },
-    [(getEventsSummaryFromServer.rejected as unknown) as string]: (state) => {
+    [getEventsSummaryFromServer.rejected as unknown as string]: (state) => {
       AlertMessage('Network failure!', 'Events could not be fetched');
-    },
-  },
+    }
+  }
 });
 
 export const {
@@ -83,7 +80,7 @@ export const {
   // getcataloguesFromServer,
   getEventsSuccess,
   getEventsFailed,
-  updateMonthCount,
+  updateMonthCount
 } = eventsSlice.actions;
 
 export default eventsSlice.reducer;

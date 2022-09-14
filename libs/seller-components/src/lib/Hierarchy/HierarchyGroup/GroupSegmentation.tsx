@@ -92,6 +92,7 @@ const GroupSegmentation = (props) => {
     }
   };
 
+  //@ts-ignore
   const renderButton = (data, parentGroupId) => {
     if (!_.isEmpty(data)) {
       return (
@@ -134,7 +135,8 @@ const GroupSegmentation = (props) => {
           }}
         >
           {!_.isEmpty(groupsArray)
-            ? groupsArray.map((item, index) => {
+            ? //@ts-ignore
+              groupsArray.map((item, index) => {
                 if (
                   groupsData.get(`${item}`).parentGroupId === id ||
                   (nodeData.level === 1 && isOpen)

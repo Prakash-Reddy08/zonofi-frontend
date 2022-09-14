@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { messagesNativeSelectors } from './Adapter';
 import { store } from '../../root/root';
 import { queueMessagesAdapter } from './QueueMessagesSlice';

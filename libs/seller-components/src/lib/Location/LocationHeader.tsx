@@ -4,7 +4,7 @@ import { Pressable, View, StatusBar } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 //todo
-import { Ionicons as Icon } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 import { isWeb } from '@zonofi/seller-helpers';
 
@@ -25,6 +25,7 @@ export default (props) => {
         <Pressable onPress={goBack}>
           <Icon
             name="chevron-back"
+            type="ionicon"
             color={theme.colors.white}
             style={styles.iconStyle}
           />

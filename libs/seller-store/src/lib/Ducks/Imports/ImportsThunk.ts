@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { Api } from '../../Middlewares';
 import { userOperations } from '../User';
 import { updateImport, getImportsSuccess } from './importsSlice';
@@ -18,12 +19,12 @@ export const getAuthorizationToken = (payload) => async (dispatch) => {
     const user = userOperations.getUser();
     const userObj = {
       id: user.id,
-      integrationToken: response.data.token,
+      integrationToken: response.data.token
     };
     if (userObj) {
       await dispatch(
         userOperations.updateUserToServer({
-          userObj,
+          userObj
         })
       );
       return response.data.token;
@@ -55,12 +56,12 @@ export const getBatchesList = (payload) => async (dispatch) => {
       )
       .join('&');
     console.log('queryParams', queryParams);
-    let url = `api/batches/list?${queryParams}`;
+    const url = `api/batches/list?${queryParams}`;
     const response = await Api.get(url, {
       headers: {
         module: 'integration',
-        workspaceId: user.workspaceId,
-      },
+        workspaceId: user.workspaceId
+      }
     });
     console.log('response', response);
     if (response.data) {
@@ -99,12 +100,12 @@ export const getBulkBatchesList = (payload) => async (dispatch) => {
       )
       .join('&');
     console.log('queryParams', queryParams);
-    let url = `api/batches/bulk/logs?${queryParams}`;
+    const url = `api/batches/bulk/logs?${queryParams}`;
     const response = await Api.get(url, {
       headers: {
         module: 'integration',
-        workspaceId: user.workspaceId,
-      },
+        workspaceId: user.workspaceId
+      }
     });
     console.log('response', response);
     if (response.data) {
@@ -168,15 +169,15 @@ export const uploadFile = (payload, uploadType) => async (dispatch) => {
         const reqPayload = {
           records: file.data,
           workspaceId: user.workspaceId,
-          fileName: file.name,
+          fileName: file.name
         };
         console.log('reqPayload', reqPayload, url);
         // const response = await axios.post(url, reqPayload, {headers: headers});
         const response = await Api.post(url, reqPayload, {
           headers: {
             module: 'integration',
-            workspaceId: user.workspaceId,
-          },
+            workspaceId: user.workspaceId
+          }
         }).catch((err) => {
           console.log('err', err.response.status);
         });
@@ -221,8 +222,8 @@ export const getBatchLogs = (payload) => async (dispatch) => {
     const response = await Api.get(`api/batches/logs?${queryParams}`, {
       headers: {
         module: 'integration',
-        workspaceId: user.workspaceId,
-      },
+        workspaceId: user.workspaceId
+      }
     });
     return response.data;
   } catch (err) {
@@ -239,8 +240,8 @@ export const getBatchLogsForCsvDownload = (payload) => async (dispatch) => {
       {
         headers: {
           module: 'integration',
-          workspaceId: user.workspaceId,
-        },
+          workspaceId: user.workspaceId
+        }
       }
     );
     return response.data;

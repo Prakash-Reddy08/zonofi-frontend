@@ -35,6 +35,7 @@ const LedgerPartyList = (props) => {
     );
   };
 
+  //@ts-ignore
   const renderPrincipals = () => {
     if (data?.principals.length > 0) {
       return (
@@ -80,6 +81,7 @@ const LedgerPartyList = (props) => {
     }
   };
 
+  //@ts-ignore
   const renderClients = () => {
     if (data?.clients.length > 0) {
       return (

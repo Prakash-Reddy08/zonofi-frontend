@@ -84,6 +84,7 @@ const Bubble = (props) => {
     );
   };
 
+  //@ts-ignore
   const renderThreadDetails = () => {
     const { currentMessage } = props;
 

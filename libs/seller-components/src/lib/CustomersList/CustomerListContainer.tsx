@@ -332,6 +332,7 @@ const Container = (props) => {
     );
   };
 
+  //@ts-ignore
   const renderEmptyScreen = () => {
     if (!customersList?.length) {
       return (

@@ -15,6 +15,7 @@
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
     "noUnusedLocals": false,
+    "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
       "@zonofi/auth-stack": ["libs/auth-stack/src/index.ts"],

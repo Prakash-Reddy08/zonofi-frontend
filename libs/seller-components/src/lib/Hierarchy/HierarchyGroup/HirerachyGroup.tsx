@@ -160,6 +160,7 @@ const HirerachyGroup = (props) => {
 
     let tempGroupsMap = new Map();
     let tempArray = [];
+    //@ts-ignore
     arr.map((obj: any) => {
       if (obj.groups) {
         let groupArr = [];

@@ -75,6 +75,7 @@ const HierarchySegmentationContainer = (props) => {
     let modifiedEntityMap = new Map(entities);
     let modifiedObj = {};
     let modifiedArray = [];
+    //@ts-ignore
     Array.from(entities.values()).filter((obj) => {
       if (obj.isEditable) {
         modifiedObj = {
@@ -103,6 +104,7 @@ const HierarchySegmentationContainer = (props) => {
     let modifiedEntityMap = new Map(entities);
     let modifiedObj = {};
     let modifiedArray = [];
+    //@ts-ignore
     Array.from(entities.values()).filter((obj) => {
       if (obj.isFocused) {
         modifiedObj = {

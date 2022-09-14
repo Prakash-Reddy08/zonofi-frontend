@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Text, View, KeyboardAvoidingView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import { useLinkTo } from '@react-navigation/native';
 import Header from './header';
@@ -54,7 +54,9 @@ const CreateHierarchy = (props) => {
             </Text>
           </View>
           <View style={{ marginHorizontal: 25, marginTop: 26 }}>
-            <FloatingTextInput
+            {
+              //Todo
+              /* <FloatingTextInput
               maxLength={60}
               containerStyle={[Styles.inputContainerStyle, fonts.regular]}
               placeholderTextstyle={fonts.regular}
@@ -68,7 +70,8 @@ const CreateHierarchy = (props) => {
               title="Hierarchy name"
               value={name}
               onChangeText={setName}
-            />
+            /> */
+            }
           </View>
         </View>
       </KeyboardAvoidingView>
