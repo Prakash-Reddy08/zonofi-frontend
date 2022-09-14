@@ -81,6 +81,7 @@ export const WEBROUTES = {
 
 export const SELLER_NATIVE_APP_ROUTES = {
   AUTHSTACK: 'AuthStack',
+  BOTTOMNAVIGATIONSTACK: 'BottomNavigationStack',
   HOMESTACK: 'HomeStack',
   CHANNELSSTACK: 'ChannelsStack',
   PRINCIPALSTACK: 'PrincipalStack',

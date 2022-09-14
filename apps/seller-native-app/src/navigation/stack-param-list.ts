@@ -10,6 +10,14 @@ export type AuthStackNavProps<T extends keyof AuthStackParamList> = {
   route: RouteProp<AuthStackParamList, T>;
 };
 
+export type BottomNavigationStackParamList = {};
+export type BottomNavigationStackNavProps<
+  T extends keyof BottomNavigationStackParamList
+> = {
+  navigation: NativeStackNavigationProp<BottomNavigationStackParamList, T>;
+  route: RouteProp<BottomNavigationStackParamList, T>;
+};
+
 export type HomeStackParamList = {
   PrincipalScreen: undefined;
   FeedsScreen: undefined;

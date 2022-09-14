@@ -48,6 +48,11 @@ const AppNavigator = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
+        component={HomeStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
         options={{ headerShown: false }}
