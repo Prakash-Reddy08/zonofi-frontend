@@ -18,7 +18,7 @@ import { DocumentDownloader } from '@zonofi/seller-helpers';
 
 import { AlertMessage } from '../../Common/Components/AlertMessage';
 
-import { Api } from '../../State/Middlewares';
+import { Api } from '@zonofi/seller-store';
 export default class SpecialMessageProcessor {
   constructor(msg, userId) {
     this.msg = msg;

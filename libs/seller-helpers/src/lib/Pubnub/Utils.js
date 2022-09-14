@@ -1,12 +1,8 @@
 import _isEmpty from 'lodash/isEmpty';
 import _forEach from 'lodash/forEach';
-import { userOperations } from '../State/Ducks/User';
-import { contactsOperations } from '../State/Ducks/Contacts';
+import { userOperations, contactsOperations } from '@zonofi/seller-store';
 import { dispatch } from '../App';
-import { channelsOperations } from '../State/Ducks/Channels';
 import { pubnubService } from './PubnubService';
-import { threadOperations } from '../State/Ducks/Threads';
-import { getThreadSorted } from '../State/Ducks/Threads/Selectors';
 // import {getContactName} from '../State/Utils/getContactName';
 
 /*
@@ -29,7 +25,7 @@ export const getLastHistoryTimeStamp = () => {
   console.log(
     'LAST HISTORY TIME STAMP 1',
     user.historyTimestamp,
-    historyTimeStamp,
+    historyTimeStamp
   );
 
   return historyTimeStamp;
@@ -54,7 +50,7 @@ export const getLastMessageTimetoken = async () => {
   console.log(
     'LAST Message TIME STAMP',
     user.lastMessageTimetoken,
-    lastMessageTimetoken,
+    lastMessageTimetoken
   );
 
   return lastMessageTimetoken;
@@ -91,7 +87,7 @@ export const replacementText = (msg, contactsInPubnubMessage) => {
     }
 
     const filteredContacts = contactsOperations.getAllContacts.filter(
-      (contact) => contact.id === '${contactID}',
+      (contact) => contact.id === '${contactID}'
     );
     if (filteredContacts.length > 0) {
       // return getContactName(contactObj);
@@ -104,7 +100,7 @@ export const replacementText = (msg, contactsInPubnubMessage) => {
   if (msg.text) {
     return msg.text.replace(
       /{\w+}/g,
-      (all) => replacement(all.slice(1, -1)) || all,
+      (all) => replacement(all.slice(1, -1)) || all
     );
   }
   return '';
@@ -113,13 +109,14 @@ export const replacementText = (msg, contactsInPubnubMessage) => {
 export const getContactObj = (contactObj) => {
   console.log('con check', contactObj.mobile);
   const currentContactObj = contactsOperations.getContactById(
-    contactObj.mobile,
+    contactObj.mobile
   );
   if (!_isEmpty(currentContactObj)) {
     contactObj.id = currentContactObj.id;
     contactObj.isTappitUser = currentContactObj.isTappitUser;
     contactObj.isWebUser = currentContactObj.isWebUser;
-    contactObj.name = `${currentContactObj.firstName} ${currentContactObj.lastName}`.trim();
+    contactObj.name =
+      `${currentContactObj.firstName} ${currentContactObj.lastName}`.trim();
     contactObj.registeredOn = currentContactObj.registeredOn;
     contactObj.firstName = currentContactObj.firstName;
     contactObj.lastName = currentContactObj.lastName;
@@ -176,12 +173,12 @@ export const extractContactsFromMsg = (msg, objectType) => {
 
         const getValuesFromAdditionalInfo = getValueByName(
           chatMessage.additionalInfo,
-          ['selectedContacts', 'addedBy', 'acceptedBy'],
+          ['selectedContacts', 'addedBy', 'acceptedBy']
         );
 
         if (getValuesFromAdditionalInfo.selectedContacts) {
           const selectedContacts = JSON.parse(
-            getValuesFromAdditionalInfo.selectedContacts,
+            getValuesFromAdditionalInfo.selectedContacts
           );
           _forEach(selectedContacts, (selectedContact) => {
             contacts[`${selectedContact._id}`] = selectedContact;

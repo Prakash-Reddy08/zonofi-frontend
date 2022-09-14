@@ -5,10 +5,8 @@ import {
   isMessageTypeVersionSupported,
   isMessageTypeVersionHigher,
 } from '../../Common/Utils/Chats/MessageVersion';
-import { messagesOperations } from '../../State/Ducks/Messages';
-import { channelsOperations } from '../../State/Ducks/Channels';
+import { messagesOperations } from '@zonofi/seller-store';
 import { dispatch } from '../../App';
-import { userOperations } from '../../State/Ducks/User';
 
 export default class HistoryChatMessageProcessor {
   constructor(

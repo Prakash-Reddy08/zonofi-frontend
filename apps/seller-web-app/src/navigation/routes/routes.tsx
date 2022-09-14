@@ -48,7 +48,8 @@ import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
-} from '@zonofi/seller-navigation';
+} from '../stacks';
+
 import moment from 'moment-timezone';
 import { screens } from '../stacks';
 import Home from '../Assets/Home.svg';

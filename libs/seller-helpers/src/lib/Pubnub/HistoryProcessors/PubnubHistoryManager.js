@@ -2,12 +2,15 @@
 import HistoryChatMessageProcessor from './HistoryChatMessageProcessor';
 
 import { dispatch } from '../../App';
-import { userOperations } from '../../State/Ducks/User';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { contactsOperations } from '../../State/Ducks/Contacts';
-import { messagesOperations } from '../../State/Ducks/Messages';
-import { mediaOperations } from '../../State/Ducks/Media';
-import { threadOperations } from '../../State/Ducks/Threads';
+import {
+  threadOperations,
+  mediaOperations,
+  messagesOperations,
+  channelsOperations,
+  contactsOperations,
+  userOperations,
+} from '@zonofi/seller-store';
+
 export default class PubNubHistoryManager {
   constructor(messages, userId) {
     this.channelNames = [];
@@ -27,7 +30,7 @@ export default class PubNubHistoryManager {
       'before insertion history',
       this.channels,
       this.contacts,
-      this.messagesMap,
+      this.messagesMap
     );
 
     const channels = Object.values(this.channels);
@@ -59,7 +62,7 @@ export default class PubNubHistoryManager {
       contacts,
       finalMessages,
       finalMedia,
-      this.latestMessageTime,
+      this.latestMessageTime
     );
 
     const user = {
@@ -112,7 +115,7 @@ export default class PubNubHistoryManager {
     dispatch(
       messagesOperations.updateMessagesWithoutChannelID({
         messages: finalMessages,
-      }),
+      })
     );
     dispatch(userOperations.updateLastMessageTimetoken(user));
   };
@@ -127,7 +130,7 @@ export default class PubNubHistoryManager {
       this.messagesMap,
       this.isFirstTime,
       timetoken,
-      this.latestMessageTime,
+      this.latestMessageTime
     );
     if (msg?._id && msg._id !== '') process.execute();
   };
