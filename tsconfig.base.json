@@ -47,6 +47,7 @@
       "@zonofi/reward-stack": ["libs/reward-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller-components/src/index.ts"],
       "@zonofi/seller-helpers": ["libs/seller-helpers/src/index.ts"],
+      "@zonofi/seller-home-stack": ["libs/seller-home-stack/src/index.ts"],
       "@zonofi/seller-store": ["libs/seller-store/src/index.ts"],
       "@zonofi/seller-styles": ["libs/seller-styles/src/index.ts"],
       "@zonofi/store": ["libs/store/src/index.ts"],

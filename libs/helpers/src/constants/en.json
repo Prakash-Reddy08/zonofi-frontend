@@ -290,5 +290,9 @@
   "APP_VERSION": "App Version",
   "NO_INTERNET": "Oops! Looks like your device is not connected to the internet",
   "CONNECTION_ERROR": "Connection Error",
-  "PROCEED_PAYMENT": "Proceed to Payment"
+  "PROCEED_PAYMENT": "Proceed to Payment",
+  "PRINCIPAL_LEDGER": "Principal Ledger",
+  "LATEST_ORDERS": "Latest Orders",
+  "LATEST_CLAIMS": "Latest Claims",
+  "ALL_NOTIFICATIONS": "All Notifications"
 }
