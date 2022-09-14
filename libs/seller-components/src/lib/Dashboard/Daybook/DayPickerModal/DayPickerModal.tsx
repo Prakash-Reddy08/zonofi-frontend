@@ -1,14 +1,11 @@
-//Todo
 import moment from 'moment-timezone';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors } from '../../colors';
-//Todo
+import { DashboardColors } from '../../colors';
 import { Calendar } from 'react-date-range';
 // import { BlurView } from 'expo-blur';
 import closeIcon from '../../../../Assets/closeIcon.svg';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface DayPickerModalProps {
@@ -42,7 +39,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
         }}> */}
       <View
         style={{
-          backgroundColor: Colors.zonoPrimaryDark,
+          backgroundColor: DashboardColors.zonoPrimaryDark,
           width: '32%',
           height: 515,
           alignItems: 'center',
@@ -65,7 +62,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
           >
             <Text
               style={{
-                color: Colors.zonoWhite,
+                color: DashboardColors.zonoWhite,
                 fontFamily: 'Fira Sans',
                 fontSize: RFPercentage(1.8),
                 flex: 1,
@@ -86,7 +83,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
           <Text
             style={{
               alignSelf: 'center',
-              color: Colors.zonoWhite,
+              color: DashboardColors.zonoWhite,
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.9),
               paddingBottom: 10,
@@ -144,7 +141,7 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
               >
                 <Text
                   style={{
-                    color: Colors.zonoWhite,
+                    color: DashboardColors.zonoWhite,
                     fontFamily: 'Fira Sans',
                     fontSize: 17,
                     textAlign: 'center',

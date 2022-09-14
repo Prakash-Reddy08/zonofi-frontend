@@ -3,8 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import _findIndex from 'lodash/findIndex';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { Ionicons, Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { groupOperations } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
 
@@ -92,7 +91,7 @@ const CustomerGroupItem = (props) => {
           ]}
         >
           {groupItem.id === id && (
-            <Ionicons name="checkmark" style={styles.ionIconStyle} />
+            <Icon type="ionicon" name="checkmark" style={styles.ionIconStyle} />
           )}
         </View>
       </TouchableOpacity>
@@ -159,7 +158,12 @@ const CustomerGroupItem = (props) => {
                     setOldHeader(headerData);
                   }}
                 >
-                  <Feather name="chevron-left" size={28} color="#fff" />
+                  <Icon
+                    type="feather"
+                    name="chevron-left"
+                    size={28}
+                    color="#fff"
+                  />
                 </TouchableOpacity>
                 {selectedHeaderArray.map((t: any, index) => {
                   return (
@@ -201,7 +205,8 @@ const CustomerGroupItem = (props) => {
                       </TouchableOpacity>
                       {selectedHeaderArray.length > 1 &&
                         selectedHeaderArray.length - 1 !== index && (
-                          <Feather
+                          <Icon
+                            type="feather"
                             name="arrow-right"
                             size={14}
                             color="#9295a5"
@@ -230,11 +235,19 @@ const CustomerGroupItem = (props) => {
               pointerEvents="none"
             >
               {id === item?.id && (
-                <Ionicons name="checkmark" style={styles.ionIconStyle} />
+                <Icon
+                  type="ionicon"
+                  name="checkmark"
+                  style={styles.ionIconStyle}
+                />
               )}
               {id === item?.id ||
                 (id === selectedGroupId && (
-                  <Ionicons name="checkmark" style={styles.ionIconStyle} />
+                  <Icon
+                    type="ionicon"
+                    name="checkmark"
+                    style={styles.ionIconStyle}
+                  />
                 ))}
             </View>
           </TouchableOpacity>
@@ -310,7 +323,12 @@ const CustomerGroupItem = (props) => {
                     setOldHeader(headerData);
                   }}
                 >
-                  <Feather name="chevron-left" size={28} color="#fff" />
+                  <Icon
+                    type="feather"
+                    name="chevron-left"
+                    size={28}
+                    color="#fff"
+                  />
                 </TouchableOpacity>
                 {selectedHeaderArray.map((t: any, index) => {
                   return (
@@ -352,7 +370,8 @@ const CustomerGroupItem = (props) => {
                       </TouchableOpacity>
                       {selectedHeaderArray.length > 1 &&
                         selectedHeaderArray.length - 1 !== index && (
-                          <Feather
+                          <Icon
+                            type="feather"
                             name="arrow-right"
                             size={14}
                             color="#9295a5"
@@ -380,7 +399,11 @@ const CustomerGroupItem = (props) => {
               ]}
             >
               {id === item?.id && (
-                <Ionicons name="checkmark" style={styles.ionIconStyle} />
+                <Icon
+                  type="ionicon"
+                  name="checkmark"
+                  style={styles.ionIconStyle}
+                />
               )}
             </View>
           </TouchableOpacity>

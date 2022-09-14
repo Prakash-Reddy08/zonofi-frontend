@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-//Todo
-import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 
 const ProgressiveInvoicesList = (props) => {
@@ -67,7 +66,7 @@ const ProgressiveInvoicesList = (props) => {
       }}
     >
       <View style={{ flexDirection: 'row' }}>
-        <AntDesign name="filetext1" size={24} color="white" />
+        <Icon type="antdesign" name="filetext1" size={24} color="white" />
         <View style={{ justifyContent: 'center', paddingLeft: 5 }}>
           <Text style={[fontSize.p0, fonts.regular, { color: colors.white }]}>
             {item.name}{' '}
@@ -76,7 +75,8 @@ const ProgressiveInvoicesList = (props) => {
         </View>
       </View>
       {item.status === 'S' && (
-        <Feather
+        <Icon
+          type="feather"
           name="check"
           size={14}
           color="#00c17f"
@@ -84,7 +84,8 @@ const ProgressiveInvoicesList = (props) => {
         />
       )}
       {item.status === 'F' && (
-        <Ionicons
+        <Icon
+          type="ionicon"
           name="close-outline"
           size={14}
           color="#e85b49"

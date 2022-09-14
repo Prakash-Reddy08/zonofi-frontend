@@ -9,13 +9,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
-//Todo
-import {
-  Ionicons,
-  MaterialCommunityIcons,
-  MaterialIcons,
-  Entypo,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import {
   imageTitle,
@@ -86,6 +80,7 @@ export default (props) => {
                     fonts.regular,
                     h3,
                     styles.marginLeftStyles,
+                    //@ts-ignore
                     { color: colors.white, alignItems: 'center' },
                   ]}
                 >
@@ -94,7 +89,8 @@ export default (props) => {
                     : titleTruncate(title, 22)}
                 </Text>
                 {accessType === 'PVT' && (
-                  <MaterialIcons
+                  <Icon
+                    type="material"
                     name="lock"
                     size={18}
                     color="#fff"
@@ -105,6 +101,7 @@ export default (props) => {
               {accessType === 'PVT' && (
                 <Text
                   style={[
+                    //@ts-ignore
                     fonts.semiBold,
                     styles.subTitleTextStyle,
                     fontSize.p10,
@@ -222,7 +219,8 @@ export default (props) => {
                 position: 'relative',
               }}
             >
-              <MaterialCommunityIcons
+              <Icon
+                type="material-community"
                 name="information-outline"
                 size={30}
                 color="#9295a5"
@@ -259,7 +257,8 @@ export default (props) => {
                   position: 'relative',
                 }}
               >
-                <Entypo
+                <Icon
+                  type="entypo"
                   name="back-in-time"
                   size={30}
                   color="#9295a5"
@@ -292,8 +291,10 @@ export default (props) => {
           }}
         >
           <Pressable onPress={goBack}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
+              //@ts-ignore
               color={colors.white}
               size={32}
               style={{ alignItems: 'center', justifyContent: 'center' }}
@@ -314,13 +315,15 @@ export default (props) => {
                   fonts.regular,
                   h3,
                   styles.marginLeftStyles,
+                  //@ts-ignore
                   { color: colors.white },
                 ]}
               >
                 {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 22)}
               </Text>
               {accessType === 'PVT' && (
-                <MaterialIcons
+                <Icon
+                  type="material"
                   name="lock"
                   size={18}
                   color="#fff"
@@ -331,6 +334,7 @@ export default (props) => {
             {accessType === 'PVT' && (
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
                   styles.subTitleTextStyle,
                   fontSize.p10,
@@ -374,7 +378,8 @@ export default (props) => {
               </TouchableOpacity>
             ) : null}
             <Pressable onPress={navigateToChannelDetailsScreen}>
-              <MaterialCommunityIcons
+              <Icon
+                type="material-community"
                 name="information-outline"
                 size={30}
                 color="#9295a5"

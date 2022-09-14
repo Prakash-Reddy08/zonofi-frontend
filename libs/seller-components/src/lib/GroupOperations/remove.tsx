@@ -7,8 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-//Todo
-import { AntDesign, Feather, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { AlertMessage } from '../AlertMessage';
 import _ from 'lodash';
 
@@ -169,7 +168,7 @@ function Item({
               color: '#E85B49',
             }}
           >
-            <AntDesign name="delete" size={12} color="#E85B49" />
+            <Icon type="antdesign" name="delete" size={12} color="#E85B49" />
           </Text>
           <Text
             style={{
@@ -202,7 +201,7 @@ function Item({
         {'  '}
 
         {i > -1 && i < limit && (
-          <AntDesign name="arrowright" size={12} color="white" />
+          <Icon type="antdesign" name="arrowright" size={12} color="white" />
         )}
       </Text>
     );
@@ -241,14 +240,16 @@ function Item({
           onPress={() => updateData(hierachyId)}
         >
           {toggle ? (
-            <Feather
+            <Icon
+              type="feather"
               name="minus"
               size={28}
               color="#9295a5"
               style={{ marginRight: 8 }}
             />
           ) : (
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="add-outline"
               size={28}
               color="#fff"

@@ -44,7 +44,8 @@ const GroupSegmentation = (props) => {
             setOpenEditModal(true);
             setPath(getPath(item));
           }}
-          style={styles.editButton}>
+          style={styles.editButton}
+        >
           <Text style={styles.editButtonText}>EDIT</Text>
         </TouchableOpacity>
         {openEditModal && (
@@ -69,7 +70,8 @@ const GroupSegmentation = (props) => {
           {!_.isEmpty(item) &&
             groupsData.get(`${item}`).isEditable &&
             renderEditButton(item)}
-          <Feather
+          <Icon
+            type="feather"
             name="minus"
             size={26}
             color="#fff"
@@ -79,7 +81,8 @@ const GroupSegmentation = (props) => {
       );
     } else {
       return (
-        <Ionicons
+        <Icon
+          type="ionicon"
           name="add-outline"
           size={26}
           color="#fff"
@@ -95,8 +98,10 @@ const GroupSegmentation = (props) => {
         <TouchableOpacity
           onPress={() => onAddGroups(data, parentGroupId)}
           style={styles.button}
-          disabled={openEditModal}>
-          <Ionicons
+          disabled={openEditModal}
+        >
+          <Icon
+            type="ionicon"
             name="add"
             color="#6c46a8"
             size={18}
@@ -111,7 +116,8 @@ const GroupSegmentation = (props) => {
                 textTransform: 'uppercase',
                 letterSpacing: 1.2,
               },
-            ]}>
+            ]}
+          >
             Add {data?.name}
           </Text>
         </TouchableOpacity>
@@ -125,7 +131,8 @@ const GroupSegmentation = (props) => {
         <View
           style={{
             margin: 15,
-          }}>
+          }}
+        >
           {!_.isEmpty(groupsArray)
             ? groupsArray.map((item, index) => {
                 if (
@@ -155,12 +162,13 @@ const GroupSegmentation = (props) => {
                 marginHorizontal: 15,
                 marginBottom: 10,
                 borderRadius: 4,
-              }}>
+              }}
+            >
               {groupsArray.map((item, index) => {
                 let childArray = Array.from(groupsData.values()).filter(
                   (i: any) => {
                     return i?.parentGroupId === item;
-                  },
+                  }
                 );
                 let childGroup = childArray.map((item: any) => {
                   return item.id;
@@ -172,11 +180,13 @@ const GroupSegmentation = (props) => {
                       backgroundColor: '#6C46A826',
                       marginVertical: 13,
                       borderRadius: 6,
-                    }}>
+                    }}
+                  >
                     <TouchableOpacity
                       onPress={() => onExpand(item)}
                       style={styles.nodeContainer}
-                      disabled={openEditModal}>
+                      disabled={openEditModal}
+                    >
                       <Text
                         style={[
                           styles.textStyle,
@@ -185,7 +195,8 @@ const GroupSegmentation = (props) => {
                               ? '#9295a5'
                               : '#fff',
                           },
-                        ]}>
+                        ]}
+                      >
                         {`${groupsData.get(`${item}`).name}`}
                       </Text>
                       {renderIcon(groupsData.get(`${item}`).isOpen, item)}
@@ -209,12 +220,14 @@ const GroupSegmentation = (props) => {
       <TouchableOpacity
         onPress={() => setIsOpen(!isOpen)}
         style={styles.nodeContainer}
-        disabled={openEditModal}>
+        disabled={openEditModal}
+      >
         <Text
           style={{
             color: isOpen ? '#9295a5' : '#fff',
             paddingVertical: 18,
-          }}>
+          }}
+        >
           {nodeData.name}
         </Text>
         {renderIcon(isOpen)}

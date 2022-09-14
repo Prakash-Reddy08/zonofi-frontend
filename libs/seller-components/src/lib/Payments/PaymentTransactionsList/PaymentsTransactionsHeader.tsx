@@ -102,7 +102,8 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
             ]}
             onKeyPress={handleKeyPress}
           />
-          <Entypo
+          <Icon
+            type="entypo"
             onPress={() => setText('')}
             name="cross"
             color="#9295a5"

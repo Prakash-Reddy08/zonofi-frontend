@@ -6,10 +6,8 @@ import {
   Platform,
   TouchableOpacity,
 } from 'react-native';
-//Todo
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { MessageImage, Time } from 'react-native-gifted-chat';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, isWeb, NavigationService } from '@zonofi/seller-helpers';
@@ -76,7 +74,7 @@ const Bubble = (props) => {
     const { currentMessage } = props;
     let userName = currentMessage.user?.firstName ?? 'Unknown';
     return (
-      <View style={styles.usernameView}>
+      <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
         <Text style={[styles.left.username, props.usernameStyle]}>
           {userName}
         </Text>
@@ -100,7 +98,7 @@ const Bubble = (props) => {
       console.log('Thread details', threadDetails);
       let threadLink = `/admin/threads/chat?threadChannelID=${currentMessage.threadId}`;
       return (
-        <View style={styles.usernameView}>
+        <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
           <Text
             onPress={() => NavigationService.navigateToPath(threadLink)}
             style={[
@@ -138,7 +136,7 @@ const Bubble = (props) => {
 
     return (
       linkedWorkspace && (
-        <View style={styles.usernameView}>
+        <View style={{ flexDirection: 'row', marginHorizontal: 10 }}>
           <Text
             style={[
               styles.left.username,
@@ -189,7 +187,8 @@ const Bubble = (props) => {
         {isWeb() ? (
           <View>{renderWebActions()}</View>
         ) : (
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="dots-vertical"
             size={30}
             color="#a1a3b4"

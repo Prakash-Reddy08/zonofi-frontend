@@ -11,8 +11,7 @@ import axios from 'axios';
 import EStyleSheet from 'react-native-extended-stylesheet';
 // import {BlurView} from 'expo-blur';
 import moment from 'moment';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { AlertMessage } from '../AlertMessage';
 import { envConfig, bugsnagService } from '@zonofi/seller-helpers';
@@ -95,10 +94,17 @@ const RenderUploadLogModal = (props) => {
         {/* <BlurView intensity={60} style={styles.modalBackground}> */}
         <View style={styles.modal}>
           <TouchableOpacity style={styles.iconView} onPress={oncloseModal}>
-            <Ionicons name="close-outline" style={styles.iconStyles} />
+            <Icon
+              type="ionicon"
+              name="close-outline"
+              style={styles.iconStyles}
+            />
           </TouchableOpacity>
           <View style={{ alignSelf: 'center', marginTop: 25 }}>
-            <Text style={[fonts.regular, fontSize.h1, { color: colors.white }]}>
+            <Text
+              //@ts-ignore
+              style={[fonts.regular, fontSize.h1, { color: colors.white }]}
+            >
               Upload log
             </Text>
           </View>
@@ -206,6 +212,7 @@ const RenderUploadLogModal = (props) => {
                     >
                       Acknowledgement No:{' '}
                       <Text
+                        //@ts-ignore
                         style={[{ fontStyle: 'italic', color: colors.white }]}
                       >
                         {
@@ -313,9 +320,11 @@ const RenderUploadLogModal = (props) => {
                       ]}
                     >
                       {item.status === 'U' ? (
-                        <Ionicons
+                        <Icon
+                          type="ionicon"
                           name="checkmark"
                           size={18}
+                          //@ts-ignore
                           color={colors.white}
                           style={{
                             alignItems: 'center',
@@ -323,9 +332,11 @@ const RenderUploadLogModal = (props) => {
                           }}
                         />
                       ) : (
-                        <Ionicons
+                        <Icon
+                          type="ionicon"
                           name="alert"
                           size={18}
+                          //@ts-ignore
                           color={colors.white}
                           style={{
                             alignItems: 'center',
@@ -339,6 +350,7 @@ const RenderUploadLogModal = (props) => {
                         style={[
                           fonts.regular,
                           fontSize.p1,
+                          //@ts-ignore
                           { color: colors.white, lineHeight: 25 },
                         ]}
                       >

@@ -224,7 +224,8 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
           >
             {errMessage.split('.')[1]}.
           </Text>
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="information-outline"
             size={25}
             color="#50c9ff"
@@ -291,7 +292,8 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
         <Text style={[fonts.regular, fontSize.p1, styles.resendTextStyle]}>
           Resend Code
         </Text>
-        <MaterialIcons
+        <Icon
+          type="material"
           name="refresh"
           style={{
             color: '#64e6ba',
@@ -324,7 +326,8 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
         />
       ) : (
         <>
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="message-processing-outline"
             style={{
               fontSize: '30px',

@@ -2,13 +2,13 @@ import React from 'react';
 import { Text, View } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 const CreateNewThread = (props) => {
   return (
     <View style={isWeb() && { marginTop: '13%' }}>
-      <MaterialCommunityIcons
+      <Icon
+        type="material-community"
         name="message-text-outline"
         size={54}
         color="#9295A5"

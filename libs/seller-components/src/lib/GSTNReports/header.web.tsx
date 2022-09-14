@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-//Todo
-import { MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 
@@ -35,7 +34,8 @@ export default (props) => {
 
   return (
     <View style={styles.wrapper}>
-      <MaterialIcons
+      <Icon
+        type="material"
         name="table-chart"
         size={32}
         color="#fff"

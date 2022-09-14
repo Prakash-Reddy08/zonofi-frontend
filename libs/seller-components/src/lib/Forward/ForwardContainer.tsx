@@ -23,8 +23,7 @@ import {
   groupOperations,
 } from '@zonofi/seller-store';
 import LinearGradient from 'react-native-linear-gradient';
-//Todo
-import { Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 interface ForwardProps {
   channels: channelModel[];
@@ -334,7 +333,12 @@ const ForwardContainer = (props: ForwardProps) => {
               disabled={false}
               onPress={onForwardClick}
             >
-              <Entypo name="forward" style={styles.editIcon} color="#fff" />
+              <Icon
+                type="entypo"
+                name="forward"
+                style={styles.editIcon}
+                color="#fff"
+              />
               <Text
                 style={[
                   fonts.semiBold,

@@ -1,9 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import { ArrowBack } from '../../../Icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import Popup from 'reactjs-popup';
 import DateRangePicker from '../../DateRangePicker';
 import DateFilterPickerModal from '../../DateFilterPickerModal';
@@ -33,7 +32,7 @@ const Header = ({
             goBack();
           }}
         >
-          <ArrowBack color={Colors.zonoWhite} />
+          <ArrowBack color={DashboardColors.zonoWhite} />
         </TouchableOpacity>
         <Text style={styles.headerText}>{title}</Text>
       </View>
@@ -113,7 +112,7 @@ const styles = EStyleSheet.create({
   headerContainer: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: Colors.zonoPrimaryDark,
+    backgroundColor: DashboardColors.zonoPrimaryDark,
     alignItems: 'center',
     width: '100%',
     paddingRight: 20,
@@ -128,7 +127,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   headerText: {
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
     letterSpacing: 0,
     textAlign: 'left',
     opacity: 1,

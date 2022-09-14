@@ -2,7 +2,6 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
-//Todo
 import { utils } from 'react-native-gifted-chat';
 import _ from 'lodash';
 import { useTheme } from 'react-native-paper';

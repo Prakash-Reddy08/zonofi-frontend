@@ -9,12 +9,9 @@ import {
 import { useTheme, Snackbar } from 'react-native-paper';
 import { connect } from 'react-redux';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
-//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { FloatingAction } from 'react-native-floating-action';
-//Todo
-import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import WorkspaceTitle from './WorkspaceTitle';
 import ChannelItem from './ChannelItem';
 import ForwardChannelItem from '../Forward/ForwardChannelItem';
@@ -61,7 +58,14 @@ const WorkspaceContainer = (props) => {
   const [pricipalChannelArray, setPricipalChannelArray] = useState();
   const actions = [
     {
-      icon: <Ionicons name="chatbox-ellipses-outline" size={22} color="#fff" />,
+      icon: (
+        <Icon
+          type="ionicon"
+          name="chatbox-ellipses-outline"
+          size={22}
+          color="#fff"
+        />
+      ),
       name: 'chat',
       text: 'New Chat',
       position: 1,
@@ -72,7 +76,14 @@ const WorkspaceContainer = (props) => {
       textBackground: '#24252e',
     },
     {
-      icon: <FontAwesome5 name="broadcast-tower" size={18} color="#fff" />,
+      icon: (
+        <Icon
+          type="font-awesome5"
+          name="broadcast-tower"
+          size={18}
+          color="#fff"
+        />
+      ),
       name: 'channel',
       position: 2,
       text: 'New Channel',

@@ -99,7 +99,12 @@ const CustomAvatar = (props) => {
               },
             ]}
           >
-            <FontAwesome name="group" size={22} color="whitesmoke" />
+            <Icon
+              type="font-awesome"
+              name="group"
+              size={22}
+              color="whitesmoke"
+            />
           </Text>
         </View>
       );

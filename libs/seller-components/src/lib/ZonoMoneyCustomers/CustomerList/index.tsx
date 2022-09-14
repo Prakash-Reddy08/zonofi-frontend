@@ -146,7 +146,8 @@ const CustomerList = (props: any) => {
             cursor: 'pointer',
           }}
         >
-          <AntDesign
+          <Icon
+            type="antdesign"
             name="mail"
             style={{ fontSize: 18, marginRight: 10 }}
             color={'white'}
@@ -178,7 +179,8 @@ const CustomerList = (props: any) => {
             cursor: 'pointer',
           }}
         >
-          <AntDesign
+          <Icon
+            type="antdesign"
             name="message1"
             color={'white'}
             style={{ fontSize: 18, marginRight: 10 }}
@@ -202,7 +204,8 @@ const CustomerList = (props: any) => {
             cursor: 'pointer',
           }}
         >
-          <Entypo
+          <Icon
+            type="entypo"
             name="link"
             color={'grey'}
             style={{ fontSize: 18, marginRight: 10 }}
@@ -423,7 +426,8 @@ const CustomerList = (props: any) => {
                 },
               ]}
             >
-              <Feather
+              <Icon
+                type="feather"
                 name="check"
                 size={80}
                 style={{
@@ -566,7 +570,7 @@ const CustomerList = (props: any) => {
             style={styles.iconViewStyle}
             onPress={() => setShowModal(false)}
           >
-            <Ionicons name="close-sharp" style={styles.iconStyles} />
+            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
           </TouchableOpacity>
           <EditGroupAssignmentLayout
             data={data}

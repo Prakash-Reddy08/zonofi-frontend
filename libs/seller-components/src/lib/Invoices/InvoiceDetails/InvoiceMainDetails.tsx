@@ -4,11 +4,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
 import { isWeb } from '@zonofi/seller-helpers';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { InvoiceArrow } from '../../Icons';
 import { BillDetail, InvoicesEntity } from '@zonofi/seller-store';
-//Todo
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';

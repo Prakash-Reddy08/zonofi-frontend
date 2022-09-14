@@ -1,10 +1,7 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//Todo
 import Popup from 'reactjs-popup';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
-//todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { FilterIcon } from '../../Icons';
@@ -67,7 +64,8 @@ const RenderFilterOption = (props) => {
                     ]}
                   >
                     {isSelected && (
-                      <Ionicons
+                      <Icon
+                        type="ionicon"
                         name="checkmark"
                         //@ts-ignore
                         color={colors.white}

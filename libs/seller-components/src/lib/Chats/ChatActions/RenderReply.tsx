@@ -33,7 +33,12 @@ const RenderReply = (props) => {
                     paddingRight: tempMsg.contentType === 'image' ? 10 : 0,
                   }}
                 >
-                  <MaterialIcons name="reply" color="#9295a5" size={16} />
+                  <Icon
+                    type="material"
+                    name="reply"
+                    color="#9295a5"
+                    size={16}
+                  />
                   <Text
                     style={[fonts.regular, fontSize.p0, { color: '#9295a5' }]}
                   >
@@ -76,7 +81,12 @@ const RenderReply = (props) => {
                         {tempMsg.text.length > 0 ? '• ' + tempMsg.text : ' • '}
                       </Text>
                       {!tempMsg.text.length && (
-                        <EvilIcons name="image" size={15} color="#9295a5" />
+                        <Icon
+                          type="evilicon"
+                          name="image"
+                          size={15}
+                          color="#9295a5"
+                        />
                       )}
                       <Text
                         style={[
@@ -112,7 +122,12 @@ const RenderReply = (props) => {
                           : ' • '}
                       </Text>
                       {!tempMsg.text.length && (
-                        <Entypo name="attachment" size={12} color="#9295a5" />
+                        <Icon
+                          type="entypo"
+                          name="attachment"
+                          size={12}
+                          color="#9295a5"
+                        />
                       )}
                       <Text
                         style={[

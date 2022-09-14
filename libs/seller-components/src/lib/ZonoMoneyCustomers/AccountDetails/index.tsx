@@ -82,7 +82,8 @@ const AccountDetails = () => {
                       {`${accountDetails?.virtualVpaId ?? ''}  `}
                     </Text>
                     {accountDetails?.virtualVpaId && (
-                      <MaterialIcons
+                      <Icon
+                        type="material"
                         name="check-circle"
                         color="#00C17F"
                         size={17}

@@ -3,8 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
-//Todo
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import _flatMap from 'lodash/flatMap';
 import _compact from 'lodash/compact';
 
@@ -264,7 +263,12 @@ const Item = (props) => {
                       });
                     }}
                   >
-                    <Feather name={iconName} size={24} color="#4a4c57" />
+                    <Icon
+                      type="feather"
+                      name={iconName}
+                      size={24}
+                      color="#4a4c57"
+                    />
                   </TouchableOpacity>
                 ) : null}
               </View>

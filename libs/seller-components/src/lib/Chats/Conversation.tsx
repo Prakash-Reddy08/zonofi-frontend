@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { View, Platform, Text } from 'react-native';
 import moment from 'moment';
-//Todo
 import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
-//Todo
-import { AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import {
   createUUID,
   isWeb,
@@ -586,7 +584,7 @@ const Conversation = (props) => {
     setSelectedImages(images);
   };
   const renderScrollToBottomComponent = () => {
-    return <AntDesign name="arrowdown" size={24} color="black" />;
+    return <Icon type="antdesign" name="arrowdown" size={24} color="black" />;
   };
 
   const messageActionButtons = [
@@ -659,9 +657,9 @@ const Conversation = (props) => {
                 shadowOffset: { width: 0, height: 0 },
                 shadowRadius: 1,
               }
-            : ''
+            : null
         }
-        scrollToBottomComponent={isWeb() ? renderScrollToBottomComponent : ''}
+        scrollToBottomComponent={isWeb() ? renderScrollToBottomComponent : null}
       />
       {isModalImage && (
         <View

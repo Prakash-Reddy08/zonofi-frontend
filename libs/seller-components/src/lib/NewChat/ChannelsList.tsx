@@ -105,7 +105,8 @@ export default (props) => {
           ]}
         >
           {
-            <Octicons
+            <Icon
+              type="octicon"
               name="check"
               style={[
                 styles.ionIconStyle,
@@ -198,7 +199,12 @@ export default (props) => {
                 disabled={false}
                 onPress={onProceed}
               >
-                <Entypo name="forward" style={styles.editIcon} color="#fff" />
+                <Icon
+                  type="entypo"
+                  name="forward"
+                  style={styles.editIcon}
+                  color="#fff"
+                />
                 <Text
                   style={[
                     fonts.semiBold,

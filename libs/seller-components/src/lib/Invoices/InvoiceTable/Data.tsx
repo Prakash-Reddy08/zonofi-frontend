@@ -4,7 +4,6 @@ import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { getInvoicePaymentStatusAsset } from '../helpers';
 import { InvoicesEntity } from '@zonofi/seller-store';
-//Todo
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';

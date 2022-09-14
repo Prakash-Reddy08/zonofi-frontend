@@ -1,7 +1,5 @@
 import React from 'react';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
-//Todo
 import {
   BarChart,
   Bar,

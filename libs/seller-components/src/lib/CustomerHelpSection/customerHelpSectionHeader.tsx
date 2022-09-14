@@ -4,7 +4,6 @@ import { STRINGS } from './strings';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text } from 'react-native-paper';
 import { Colors } from './colors';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useNavigation } from '@react-navigation/native';
 import { Info } from '../Icons';

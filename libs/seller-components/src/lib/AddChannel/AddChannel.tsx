@@ -13,8 +13,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { connect } from 'react-redux';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import Header from './header';
 import {
   userOperations,
@@ -129,7 +128,8 @@ const AddChannel = (props) => {
             style={{ position: 'absolute', left: '-3vw', top: -2 }}
             onPress={goBackOnModal}
           >
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back-outline"
               style={styles.cameraIconStyle}
             />
@@ -201,9 +201,13 @@ const AddChannel = (props) => {
               }
             }}
           >
-            <Ionicons name="camera" style={styles.cameraIconStyle} />
+            <Icon type="ionicon" name="camera" style={styles.cameraIconStyle} />
             <View style={styles.addImageStyle}>
-              <Ionicons name="ios-add-outline" style={styles.iconStyle} />
+              <Icon
+                type="ionicon"
+                name="ios-add-outline"
+                style={styles.iconStyle}
+              />
             </View>
           </TouchableOpacity>
         )}

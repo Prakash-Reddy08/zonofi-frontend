@@ -2,9 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { useTheme, TouchableRipple } from 'react-native-paper';
 import { useLinkTo } from '@react-navigation/native';
-//Todo
-import { Entypo } from '@expo/vector-icons';
-//Todo
+import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 
 const Popover = (props) => {
@@ -42,7 +40,12 @@ const Popover = (props) => {
           }}
         >
           {type === 'log' && (
-            <Entypo name="back-in-time" size={18} color={textColor} />
+            <Icon
+              type="entypo"
+              name="back-in-time"
+              size={18}
+              color={textColor}
+            />
           )}
           <Text
             style={[

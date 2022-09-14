@@ -1,9 +1,7 @@
 import React from 'react';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
-//Todo
 import {
   AreaChart,
   Area,
@@ -146,7 +144,7 @@ const InvoicesChart = ({ data }) => {
 const styles = EStyleSheet.create({
   container: {
     display: 'flex',
-    backgroundColor: Colors.zonoPrimaryDark,
+    backgroundColor: DashboardColors.zonoPrimaryDark,
     alignItems: 'center',
     width: '49%',
     height: '50%',

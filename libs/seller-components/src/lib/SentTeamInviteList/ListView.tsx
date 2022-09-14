@@ -1,11 +1,8 @@
 import React, { useState } from 'react';
 import { TouchableOpacity, Text, ScrollView, View } from 'react-native';
-//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Icon from 'react-native-vector-icons/Ionicons';
 import { useTheme, Snackbar } from 'react-native-paper';
-//Todo
-import { FontAwesome5 } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import MobileActionModal from '../MobileActionModal';
@@ -199,7 +196,12 @@ export default (props) => {
           title={imageTitle(name, 1)}
         /> */}
         <View style={styles.imageStyle}>
-          <FontAwesome5 name="user-alt" size={30} color="#21222b" />
+          <Icon
+            type="font-awesome5"
+            name="user-alt"
+            size={30}
+            color="#21222b"
+          />
         </View>
         <View
           style={{
@@ -336,7 +338,11 @@ export default (props) => {
       </ScrollView>
       {isAdmin && (
         <TouchableOpacity style={styles.iconView} onPress={onAddTeamClick}>
-          <Icon name="ios-add-outline" style={styles.iconStyle} />
+          <Icon
+            type="ionicon"
+            name="ios-add-outline"
+            style={styles.iconStyle}
+          />
         </TouchableOpacity>
       )}
       {renderSuccess()}

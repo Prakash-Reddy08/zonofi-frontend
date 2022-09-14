@@ -8,8 +8,7 @@ import {
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
-//Todo
-import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import DateInput from '../EInvoices/DatePicker';
@@ -527,7 +526,8 @@ const Imports = (props) => {
                 Time of Upload
               </Text>
               {sortByName ? (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
@@ -535,7 +535,8 @@ const Imports = (props) => {
                   color={colors.textColor2}
                 />
               ) : (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
@@ -884,7 +885,8 @@ const Imports = (props) => {
                   justifyContent: 'center',
                 }}
               >
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="checkmark"
                   size={15}
                   //@ts-ignore
@@ -903,7 +905,8 @@ const Imports = (props) => {
                   justifyContent: 'center',
                 }}
               >
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="close-outline"
                   size={15}
                   //@ts-ignore
@@ -922,7 +925,8 @@ const Imports = (props) => {
                   backgroundColor: '#e85b49',
                 }}
               >
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="alert"
                   size={15}
                   //@ts-ignore

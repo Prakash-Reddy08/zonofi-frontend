@@ -14,7 +14,8 @@ const CreateNewThread = (props) => {
         margin: 'auto',
       }}
     >
-      <MaterialCommunityIcons
+      <Icon
+        type="material-community"
         name="message-text-outline"
         size={54}
         color="#9295A5"

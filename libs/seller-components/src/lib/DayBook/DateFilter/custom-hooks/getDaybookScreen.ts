@@ -1,4 +1,3 @@
-//Todo
 import moment from 'moment-timezone';
 import React from 'react';
 import { DaybookDateFilterOption, DayFilterOption } from '../../types/enum';

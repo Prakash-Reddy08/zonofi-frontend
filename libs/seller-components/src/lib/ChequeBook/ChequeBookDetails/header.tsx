@@ -2,13 +2,7 @@ import React from 'react';
 import { View, StatusBar, Pressable, ActivityIndicator } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import {
-  MaterialIcons,
-  Ionicons,
-  Feather,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 
@@ -30,7 +24,8 @@ export default (props) => {
       <StatusBar backgroundColor="#020203" />
       <Appbar.Header style={{ backgroundColor: '#020203' }}>
         <Pressable onPress={goBack}>
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="chevron-back"
             color={theme.colors.white}
             size={32}
@@ -68,7 +63,8 @@ export default (props) => {
                   });
                 }}
               >
-                <MaterialIcons
+                <Icon
+                  type="material"
                   name="search"
                   color={theme.colors.textColor1}
                   size={30}
@@ -86,7 +82,8 @@ export default (props) => {
                   });
                 }}
               >
-                <Feather
+                <Icon
+                  type="feather"
                   name="download"
                   size={30}
                   color={theme.colors.textColor1}
@@ -97,7 +94,7 @@ export default (props) => {
               <ActivityIndicator size="small" color="#fff" />
             )}
             {/* <Pressable>
-              <Ionicons
+              <Icon type='ionicon'
                 name="md-share-social-outline"
                 size={30}
                 color={theme.colors.textColor1}
@@ -107,12 +104,13 @@ export default (props) => {
           </View>
         ) : (
           <Pressable style={styles.circleView} onPress={onCloseExpandView}>
-            <MaterialIcons name="close" size={24} color="#4a4c57" />
+            <Icon type="material" name="close" size={24} color="#4a4c57" />
           </Pressable>
         )}
         {!isSearchView && (
           <Pressable style={styles.crossIcon} onPress={goBack}>
-            <MaterialCommunityIcons
+            <Icon
+              type="material-community"
               name="close-thick"
               size={24}
               color="#4a4c57"

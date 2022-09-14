@@ -59,7 +59,7 @@ export default (props) => {
   };
   const filterByGroups = () => {
     linkTo(
-      `/admin/invites/filterCustomerGroups?&workspaceId=${workspaceData.id}`,
+      `/admin/invites/filterCustomerGroups?&workspaceId=${workspaceData.id}`
     );
   };
 
@@ -75,7 +75,8 @@ export default (props) => {
         style={{
           backgroundColor: '#020203',
           height: 80,
-        }}>
+        }}
+      >
         {!isSearchOpen && (
           <>
             <Pressable onPress={goBack}>
@@ -95,7 +96,8 @@ export default (props) => {
         {!isSearchOpen ? (
           <View style={[styles.searchIconView]}>
             <TouchableOpacity onPress={() => setIsSearchOpen(true)}>
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="search"
                 color={colors.textColor1}
                 size={25}
@@ -112,7 +114,8 @@ export default (props) => {
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'space-around',
-                }}>
+                }}
+              >
                 <View style={styles.inputView}>
                   <TextInput
                     placeholder="Search Customers"
@@ -129,7 +132,12 @@ export default (props) => {
                     onKeyPress={handleKeyDown}
                   />
                   <TouchableOpacity onPress={() => handleAdd()}>
-                    <EvilIcons name="search" size={30} color="#9295a5" />
+                    <Icon
+                      type="evilicon"
+                      name="search"
+                      size={30}
+                      color="#9295a5"
+                    />
                   </TouchableOpacity>
                 </View>
                 <TouchableOpacity
@@ -139,7 +147,8 @@ export default (props) => {
                   }}
                   style={{
                     marginLeft: '3%',
-                  }}>
+                  }}
+                >
                   <Text
                     style={[
                       fonts.semiBold,
@@ -148,7 +157,8 @@ export default (props) => {
                         color: '#a1a3b4',
                         letterSpacing: 1.2,
                       },
-                    ]}>
+                    ]}
+                  >
                     CANCEL
                   </Text>
                 </TouchableOpacity>
@@ -160,8 +170,10 @@ export default (props) => {
           (senderIdState ? (
             <TouchableOpacity
               onPress={() => filterRemove()}
-              style={styles.filterRemoveStyle}>
-              <MaterialCommunityIcons
+              style={styles.filterRemoveStyle}
+            >
+              <Icon
+                type="material-community"
                 name="filter-variant-remove"
                 size={24}
                 color={colors.textColor1}
@@ -170,8 +182,14 @@ export default (props) => {
           ) : (
             <TouchableOpacity
               onPress={() => filterByGroups()}
-              style={styles.filterAddStyle}>
-              <Ionicons name="filter" size={24} color={colors.textColor1} />
+              style={styles.filterAddStyle}
+            >
+              <Icon
+                type="ionicon"
+                name="filter"
+                size={24}
+                color={colors.textColor1}
+              />
             </TouchableOpacity>
           ))}
       </Appbar.Header>

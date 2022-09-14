@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import TableData from '../Table/Table';
 import { CollectionColumns, DepositedColumns, DueColumns } from './Data';
-//Todo
 import moment from 'moment-timezone';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
@@ -225,7 +224,7 @@ const TodayDetails = ({
           >
             {/* {buttonText === 'Send Reminder' && (
               <SendReminder
-                style={{ color: Colors.zonoWhite, marginRight: 9 }}
+                style={{ color: DashboardColors.zonoWhite, marginRight: 9 }}
               />
             )} */}
             <Text style={styles.buttonText}>{buttonText}</Text>
@@ -342,7 +341,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
+    backgroundColor: DashboardColors.zonoPrimaryDark,
     marginBottom: 20,
   },
   title: {
@@ -357,7 +356,7 @@ const styles = EStyleSheet.create({
     height: '34rem',
     width: '20%',
     borderRadius: 6,
-    backgroundColor: Colors.zonoMidnightSkyBackground,
+    backgroundColor: DashboardColors.zonoMidnightSkyBackground,
     marginRight: 9,
     display: 'flex',
     flexDirection: 'row',
@@ -365,7 +364,7 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
   },
   buttonText: {
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
     fontSize: '12rem',
     lineHeight: '15rem',
     fontFamily: 'Fira Sans',
@@ -384,19 +383,19 @@ const styles = EStyleSheet.create({
     width: '48%',
     display: 'flex',
     justifyContent: 'center',
-    backgroundColor: Colors.zonoPrimaryDark,
+    backgroundColor: DashboardColors.zonoPrimaryDark,
     borderRadius: 6,
     padding: 20,
   },
   cardTitle: {
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
     fontSize: '20rem',
     lineHeight: '21rem',
     fontFamily: 'Fira Sans',
     fontWeight: 'bold',
   },
   cardText: {
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
     fontSize: '20rem',
     lineHeight: '24rem',
     fontFamily: 'Fira Sans',

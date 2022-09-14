@@ -1,10 +1,8 @@
 import React from 'react';
 import { View, Dimensions } from 'react-native';
-//Todo
 import { useTable, useFilters } from 'react-table';
 import 'rc-datepicker/lib/style.css';
 import NoImports from './NoImports';
-//Todo
 import { Table } from 'react-bootstrap';
 
 const width = Dimensions.get('window').width;
@@ -55,7 +53,9 @@ const ReactTable = ({
   const getItemSize = (index) => {
     console.log('index', rows[index]);
     let rowHeight;
+    //@ts-ignore
     if (rows[index].original.description) {
+      //@ts-ignore
       rowHeight = 30 + rows[index].original.description.length * 20;
     } else {
       rowHeight = 70;

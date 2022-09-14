@@ -1,6 +1,5 @@
 import React from 'react';
 import { Image, View } from 'react-native';
-//Todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
 import Logo from '../../Assets/ZonoLogoSimple.png';

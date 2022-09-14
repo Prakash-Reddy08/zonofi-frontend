@@ -59,7 +59,8 @@ const DayTab = (props) => {
             }}
           >
             <View style={styles.dateInputStyle}>
-              <MaterialCommunityIcons
+              <Icon
+                type="material-community"
                 name="calendar-month"
                 size={18}
                 color="#9295a5"
@@ -75,7 +76,8 @@ const DayTab = (props) => {
                   endDate
                 ).format('DD MMMM YYYY')}`}
               </Text>
-              <MaterialCommunityIcons
+              <Icon
+                type="material-community"
                 name="pencil-outline"
                 size={20}
                 color="#9295a5"

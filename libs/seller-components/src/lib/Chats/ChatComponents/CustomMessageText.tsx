@@ -1,9 +1,7 @@
 import React from 'react';
 import { Linking, View, Platform, Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import ParsedText from 'react-native-parsed-text';
-//Todo
 import Communications from 'react-native-communications';
 
 const width = Dimensions.get('window').width;
@@ -66,7 +64,7 @@ const MessageText = (props) => {
   return (
     <View style={[styles.left.container, props.containerStyle]}>
       <ParsedText
-        style={[styles.text, props.textStyle, props.customTextStyle]}
+        style={[styles.left.text, props.textStyle, props.customTextStyle]}
         parse={[
           // ...this.props.parsePatterns(linkStyle),
           { type: 'url', style: linkStyle, onPress: onUrlPress },

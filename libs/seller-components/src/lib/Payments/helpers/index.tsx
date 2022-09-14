@@ -17,15 +17,14 @@ import switchIcon from '../../../Assets/switchIcon.svg';
 import helpIcon from '../../../Assets/helpIcon.svg';
 import cancelled from '../../../Assets/cancelled.svg';
 import { Colors } from '../colors';
-//Todo
-import { AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 export const getPaymentsStatusAsset = (type: string) => {
   switch (type) {
     case PaymentStatus.SuccessFull:
       return (
         <Text>
-          <AntDesign name="checkcircle" size={13} color="#4CA6D0" />
+          <Icon type="antdesign" name="checkcircle" size={13} color="#4CA6D0" />
         </Text>
       );
     case PaymentStatus.UnSucessFull:

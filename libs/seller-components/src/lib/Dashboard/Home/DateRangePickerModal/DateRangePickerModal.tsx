@@ -1,14 +1,11 @@
-//Todo
-import moment from 'moment-timezone';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
+import moment from 'moment-timezone';
 import LinearGradient from 'react-native-linear-gradient';
-import { Colors } from '../../colors';
-//Todo
+import { DashboardColors } from '../../colors';
 import { DateRangePicker } from 'react-date-range';
 // import { BlurView } from 'expo-blur';
 import closeIcon from '../../../../Assets/closeIcon.svg';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface DateRangePickerModalProps {
@@ -68,7 +65,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
         }}> */}
       <View
         style={{
-          backgroundColor: Colors.zonoPrimaryDark,
+          backgroundColor: DashboardColors.zonoPrimaryDark,
           width: '32%',
           height: 515,
           alignItems: 'center',
@@ -91,7 +88,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
           >
             <Text
               style={{
-                color: Colors.zonoWhite,
+                color: DashboardColors.zonoWhite,
                 fontFamily: 'Fira Sans',
                 fontSize: RFPercentage(1.95),
                 flex: 1,
@@ -112,7 +109,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
           <Text
             style={{
               alignSelf: 'center',
-              color: Colors.zonoWhite,
+              color: DashboardColors.zonoWhite,
               fontFamily: 'Fira Sans',
               fontSize: RFPercentage(0.9),
               paddingBottom: 10,
@@ -134,7 +131,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                 });
               }}
               showMonthAndYearPickers={false}
-              rangeColors={['#e85b49']}
+              rangeDashboardColors={['#e85b49']}
             />
           </View>
           <Pressable
@@ -183,7 +180,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               >
                 <Text
                   style={{
-                    color: Colors.zonoWhite,
+                    color: DashboardColors.zonoWhite,
                     fontFamily: 'Fira Sans',
                     fontSize: 17,
                     textAlign: 'center',

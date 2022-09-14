@@ -1,9 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { Text, TouchableOpacity, View, Modal } from 'react-native';
 import { TouchableRipple, useTheme } from 'react-native-paper';
-//Todo
-import { Entypo, AntDesign, Feather, Ionicons } from '@expo/vector-icons';
-//Todo
+import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
@@ -12,8 +10,7 @@ import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
 import { useLinkTo } from '@react-navigation/native';
-//TO-DO
-import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
+import { GroupOperations } from '../GroupOperations';
 
 const CustomerListGrid = (props: any) => {
   const { setInviteSuccessModal, inviteSuccessModal, onNavigationToGroup } =
@@ -85,7 +82,8 @@ const CustomerListGrid = (props: any) => {
                 paddingVertical: 8,
               }}
             >
-              <AntDesign
+              <Icon
+                type="antdesign"
                 name="mail"
                 // size={22}
                 style={[styles.editIcon]}
@@ -122,7 +120,8 @@ const CustomerListGrid = (props: any) => {
                 paddingVertical: 8,
               }}
             >
-              <AntDesign
+              <Icon
+                type="antdesign"
                 name="message1"
                 color={'white'}
                 style={[styles.editIcon]}
@@ -150,7 +149,12 @@ const CustomerListGrid = (props: any) => {
               paddingVertical: 8,
             }}
           >
-            <Entypo name="link" color={'grey'} style={[styles.editIcon]} />
+            <Icon
+              type="entypo"
+              name="link"
+              color={'grey'}
+              style={[styles.editIcon]}
+            />
             <Text
               style={[
                 fonts.semiBold,
@@ -390,16 +394,18 @@ const CustomerListGrid = (props: any) => {
             style={styles.iconViewStyle}
             onPress={() => setShowModal(false)}
           >
-            <Ionicons name="close-sharp" style={styles.iconStyles} />
+            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
           </TouchableOpacity>
-          <EditGroupAssignmentLayout
-            data={data}
-            showPopupUser={showPopupUser}
-            customerPage={true}
-            setShowModal={setShowModal}
-            pageNo={props.pageNo}
-            getCustomersList={props.getCustomersList}
-          />
+          <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
+            <GroupOperations
+              data={data}
+              showPopupUser={showPopupUser}
+              customerPage={true}
+              setShowModal={setShowModal}
+              pageNo={props.pageNo}
+              getCustomersList={props.getCustomersList}
+            />
+          </View>
         </View>
         {/* </BlurView> */}
       </Modal>
@@ -971,7 +977,8 @@ const CustomerListGrid = (props: any) => {
                 },
               ]}
             >
-              <Feather
+              <Icon
+                type="feather"
                 name="check"
                 size={80}
                 style={{

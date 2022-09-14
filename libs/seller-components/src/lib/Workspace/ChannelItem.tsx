@@ -125,7 +125,7 @@ const ChannelItem = (props) => {
         {/* <TouchableOpacity
           style={{marginRight: 10}}
           onPress={() => setIsOpenModal(true)}>
-          <MaterialCommunityIcons
+          <Icon type='material-community'
             name="dots-horizontal"
             size={30}
             color="#9295a5"

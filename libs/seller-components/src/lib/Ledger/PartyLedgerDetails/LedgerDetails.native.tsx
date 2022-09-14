@@ -840,7 +840,8 @@ const LedgerDetails = (props) => {
                       { backgroundColor: !isListView ? '#e85b49' : '#1a1b23' },
                     ]}
                   >
-                    <MaterialIcons
+                    <Icon
+                      type="material"
                       name="bar-chart"
                       size={24}
                       color={!isListView ? colors.white : '#9295a5'}
@@ -859,7 +860,8 @@ const LedgerDetails = (props) => {
                       { backgroundColor: isListView ? '#e85b49' : '#1a1b23' },
                     ]}
                   >
-                    <Ionicons
+                    <Icon
+                      type="ionicon"
                       name="list"
                       size={24}
                       color={isListView ? colors.white : '#9295a5'}

@@ -37,7 +37,7 @@ const CreateHierarchy = (props) => {
               alignItems: 'center',
             }}
           >
-            <MaterialIcons name="group" size={50} color="#fff" />
+            <Icon type="material" name="group" size={50} color="#fff" />
             <Text
               style={[
                 fonts.regular,

@@ -5,8 +5,7 @@ import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ChequeBookTable from './ChequeBookTable.web';
 import { statusType, voucherTypes } from './ChequeBookDetails.web';
-//Todo
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { ChequeReportDetails } from './interfaces';
 import { AnalyticsService } from '@zonofi/seller-helpers';
@@ -472,9 +471,15 @@ const ChequeBookGrid = (props: any) => {
             {row.original.chequeAmount &&
             row.original.clearingTransactions.length ? (
               row.isExpanded ? (
-                <Feather name={'arrow-down-circle'} size={24} color="#4a4c57" />
+                <Icon
+                  type="feather"
+                  name={'arrow-down-circle'}
+                  size={24}
+                  color="#4a4c57"
+                />
               ) : (
-                <Feather
+                <Icon
+                  type="feather"
                   name={'arrow-right-circle'}
                   size={24}
                   color="#4a4c57"

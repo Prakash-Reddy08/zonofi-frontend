@@ -1,10 +1,9 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import calendar from '../../../../Assets/calendar.svg';
 import createIcon from '../../../../Assets/createIcon.svg';
-import { Colors } from './colors';
+import { DashboardColors } from './colors';
 import { DateFilterOption } from './enum';
 
 interface DateRangePickerPlaceholder {
@@ -27,8 +26,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         height: 33,
         justifyContent: 'space-between',
         alignItems: 'center',
-        backgroundColor: Colors.zonoPrimaryDark,
-        borderColor: Colors.zonoDarkGrey,
+        backgroundColor: DashboardColors.zonoPrimaryDark,
+        borderColor: DashboardColors.zonoDarkGrey,
         borderStyle: 'solid',
         borderWidth: 1,
         borderRadius: 6,
@@ -40,8 +39,8 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         style={{
           color:
             selectedId === DateFilterOption.Date_Range
-              ? Colors.zonoDarkGrey
-              : Colors.zonoWhite,
+              ? DashboardColors.zonoDarkGrey
+              : DashboardColors.zonoWhite,
           fontFamily: 'Fira Sans',
           fontSize:
             selectedId === DateFilterOption.Date_Range ? RFPercentage(1) : 15,

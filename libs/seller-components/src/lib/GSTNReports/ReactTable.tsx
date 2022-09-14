@@ -1,11 +1,6 @@
 import React from 'react';
-import { Text, Dimensions } from 'react-native';
-//Todo
-import { useTable, useBlockLayout } from 'react-table';
-//Todo
-import { FixedSizeList } from 'react-window';
-//Todo
-import InfiniteLoader from 'react-window-infinite-loader';
+import { Dimensions } from 'react-native';
+import { useTable } from 'react-table';
 
 const width = Dimensions.get('window').width;
 

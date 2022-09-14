@@ -76,14 +76,16 @@ const WorkspaceTitle = (props) => {
         </>
       )}
       {isOpen ? (
-        <Feather
+        <Icon
+          type="feather"
           name="minus"
           size={28}
           color="#9295a5"
           style={{ marginRight: 8 }}
         />
       ) : (
-        <Ionicons
+        <Icon
+          type="ionicon"
           name="add-outline"
           size={30}
           color="#fff"

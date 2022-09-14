@@ -1,4 +1,3 @@
-//Todo
 import moment from 'moment-timezone';
 import { DashboardColors } from './colors';
 import {

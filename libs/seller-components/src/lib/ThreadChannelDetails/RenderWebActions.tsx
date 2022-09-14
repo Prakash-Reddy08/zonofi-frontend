@@ -27,7 +27,7 @@ const RenderWebAction = (props) => {
         }}
       >
         {/* {actionType === 'remove' && (
-          <MaterialIcons
+          <Icon type='material'
             name="person-remove-alt-1"
             size={24}
             style={styles.editIcon}
@@ -72,7 +72,8 @@ const RenderWebAction = (props) => {
           <Popup
             trigger={
               <View>
-                <MaterialCommunityIcons
+                <Icon
+                  type="material-community"
                   name="dots-vertical"
                   size={30}
                   color="#a1a3b4"

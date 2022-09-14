@@ -2,8 +2,7 @@ import React from 'react';
 import { Text, View, TouchableOpacity, Image } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { EvilIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
 import CustomAvatar from '../../CustomAvatar';
@@ -211,7 +210,12 @@ const OrderCard = (props) => {
                 .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}{' '}
               • {currentMessage?.data?.itemCount} Items
             </Text>
-            <EvilIcons name="arrow-right" size={24} color="#4a4c57" />
+            <Icon
+              type="evilicon"
+              name="arrow-right"
+              size={24}
+              color="#4a4c57"
+            />
           </View>
         </TouchableOpacity>
       )}

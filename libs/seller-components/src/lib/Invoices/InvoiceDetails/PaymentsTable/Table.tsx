@@ -1,14 +1,11 @@
 import React, { useMemo } from 'react';
-//Todo
 import { useTable } from 'react-table';
 import { Columns } from './Data';
 import { Colors } from '../../colors';
 import { View, Text } from 'react-native';
 import _ from 'lodash';
-//Todo
 import { Table } from 'react-bootstrap';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface PaymentsTableProps {

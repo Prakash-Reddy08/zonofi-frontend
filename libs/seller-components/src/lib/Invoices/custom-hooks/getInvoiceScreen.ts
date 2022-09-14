@@ -1,21 +1,20 @@
 import { ParamListBase, RouteProp } from '@react-navigation/native';
 import { AxiosResponse } from 'axios';
 import _ from 'lodash';
-//Todo
 import moment from 'moment-timezone';
 import React from 'react';
 import {
   InvoicesEntity,
   PaymentInvoices,
-  PaymentInvoicesPayloadProps,
+  PaymentInvoicesPayloadProps
 } from '@zonofi/seller-store';
 import {
   mapSummaryStatusToInitialId,
-  splitStrToKeyValuePair,
+  splitStrToKeyValuePair
 } from '../helpers/helpers';
 import {
   InvoiceAsyncStateStatus,
-  InvoicesDateFilterOption,
+  InvoicesDateFilterOption
 } from '../types/enum';
 
 const useInvoicePage = (
@@ -98,7 +97,7 @@ const useInvoicePage = (
       pageSize: 20,
       sortBy: sortValue.sortBy,
       sortDirection: sortValue.sortDirection,
-      workspaceId: workspaceId,
+      workspaceId: workspaceId
     };
 
     if (routeNameToCode(routeName)) {
@@ -112,7 +111,7 @@ const useInvoicePage = (
       requestObject = {
         ...searchDocObject,
         ...searchCustomerObject,
-        ...requestObject,
+        ...requestObject
       };
     } else if (searchDate) {
       requestObject = { invoiceDate: searchDate, ...requestObject };
@@ -132,7 +131,7 @@ const useInvoicePage = (
     if (pendingAmountOperation?.length > 0) {
       requestObject = {
         pendingAmountOperation: pendingAmountOperation,
-        ...requestObject,
+        ...requestObject
       };
     }
 
@@ -147,19 +146,19 @@ const useInvoicePage = (
             setRecordRanges({
               endRecord: response.data.totalInvoices,
               startRecord: response.data.startRecord,
-              totalRecords: response.data.totalInvoices,
+              totalRecords: response.data.totalInvoices
             });
           } else {
             setRecordRanges({
               endRecord: response.data.endRecord,
               startRecord: response.data.startRecord,
-              totalRecords: response.data.totalInvoices,
+              totalRecords: response.data.totalInvoices
             });
           }
           if (_.isEmpty(response.data.invoices)) {
             setFetchInvoiceRecordsLoading({
               error: 'You do not have any invoices.',
-              loading: false,
+              loading: false
             });
             setTableData(response.data.invoices);
           } else {
@@ -168,31 +167,31 @@ const useInvoicePage = (
               setRecordRanges({
                 endRecord: response.data.totalInvoices,
                 startRecord: response.data.startRecord,
-                totalRecords: response.data.totalInvoices,
+                totalRecords: response.data.totalInvoices
               });
             } else {
               setRecordRanges({
                 endRecord: response.data.endRecord,
                 startRecord: response.data.startRecord,
-                totalRecords: response.data.totalInvoices,
+                totalRecords: response.data.totalInvoices
               });
             }
             setFetchInvoiceRecordsLoading({
               error: '',
-              loading: false,
+              loading: false
             });
           }
         }
       } else {
         setFetchInvoiceRecordsLoading({
           error: 'We are facing some problem to fetch your data',
-          loading: false,
+          loading: false
         });
       }
     } else {
       setFetchInvoiceRecordsLoading({
         loading: false,
-        error: 'There seems to  be some problem',
+        error: 'There seems to  be some problem'
       });
     }
   };
@@ -316,7 +315,7 @@ const useInvoicePage = (
     previosPage,
     nextPage,
     getSelectedDate,
-    navigateToFilterPathName,
+    navigateToFilterPathName
   };
 };
 

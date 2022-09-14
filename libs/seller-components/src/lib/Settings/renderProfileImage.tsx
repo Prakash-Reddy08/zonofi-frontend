@@ -84,7 +84,11 @@ export default (props) => {
             resizeMode="cover"
           />
           <View style={styles.addImageStyle}>
-            <MaterialIcons name="camera-alt" style={styles.editIconStyle} />
+            <Icon
+              type="material"
+              name="camera-alt"
+              style={styles.editIconStyle}
+            />
           </View>
         </TouchableOpacity>
       ) : (
@@ -108,7 +112,11 @@ export default (props) => {
                 </Text>
               </View>
               <View style={styles.addImageStyle}>
-                <MaterialIcons name="camera-alt" style={styles.editIconStyle} />
+                <Icon
+                  type="material"
+                  name="camera-alt"
+                  style={styles.editIconStyle}
+                />
               </View>
             </TouchableOpacity>
           ) : (
@@ -129,7 +137,11 @@ export default (props) => {
                 title={imageTitle(username)}
               />
               <View style={styles.addImageStyle}>
-                <MaterialIcons name="camera-alt" style={styles.editIconStyle} />
+                <Icon
+                  type="material"
+                  name="camera-alt"
+                  style={styles.editIconStyle}
+                />
               </View>
             </TouchableOpacity>
           )}

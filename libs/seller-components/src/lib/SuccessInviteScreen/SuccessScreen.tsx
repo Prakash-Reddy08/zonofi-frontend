@@ -24,7 +24,8 @@ const SuccessScreen = (props: Props) => {
   return (
     <View style={styles.container}>
       <View style={styles.crossIconCircleView}>
-        <Entypo
+        <Icon
+          type="entypo"
           onPress={onClick}
           style={styles.crossIconStyle}
           name="cross"
@@ -35,7 +36,12 @@ const SuccessScreen = (props: Props) => {
       {isLoading && <ActivityIndicator size="large" color="#fff" />}
       {!isLoading && (
         <View style={styles.circleView}>
-          <Feather name="check" size={120} style={styles.iconStyle} />
+          <Icon
+            type="feather"
+            name="check"
+            size={120}
+            style={styles.iconStyle}
+          />
         </View>
       )}
       <Text style={[styles.title, fonts.regular]}>

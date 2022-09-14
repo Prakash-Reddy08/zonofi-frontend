@@ -1,10 +1,8 @@
 import React from 'react';
 import { Text } from 'react-native';
-//Todo
 import { DatePickerInput } from 'rc-datepicker';
 import 'rc-datepicker/lib/style.css';
 import { useTheme } from 'react-native-paper';
-//Todo
 import moment from 'moment-timezone';
 
 const DateInput = (props) => {
@@ -41,6 +39,7 @@ const DateInput = (props) => {
         style={[
           fonts.regular,
           fontSize.p2,
+          //@ts-ignore
           { color: colors.white, marginHorizontal: 8 },
         ]}
       >
@@ -61,6 +60,7 @@ const DateInput = (props) => {
         style={[
           fonts.regular,
           fontSize.p2,
+          //@ts-ignore
           { color: colors.white, marginHorizontal: 14 },
         ]}
       >

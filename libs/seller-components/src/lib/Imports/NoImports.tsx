@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-//Todo
-import { Ionicons, AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 
 export default () => {
@@ -10,7 +9,8 @@ export default () => {
 
   return (
     <View style={{ alignItems: 'center', justifyContent: 'center', flex: 1 }}>
-      <Ionicons
+      <Icon
+        type="ionicon"
         name="download-outline"
         color="#9295a5"
         size={60}

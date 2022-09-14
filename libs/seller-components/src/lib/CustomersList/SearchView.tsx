@@ -1,6 +1,5 @@
-//Todo
-import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
+import Icon from 'react-native-easy-icon';
 import { View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
@@ -9,7 +8,7 @@ const SearchView = (props) => {
     <View>
       <View>
         <TouchableOpacity>
-          <MaterialIcons name="search" size={30} />
+          <Icon type="material" name="search" size={30} />
         </TouchableOpacity>
       </View>
     </View>

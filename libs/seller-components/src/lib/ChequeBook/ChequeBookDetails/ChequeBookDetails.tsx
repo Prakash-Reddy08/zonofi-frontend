@@ -12,7 +12,6 @@ import { connect } from 'react-redux';
 import moment from 'moment';
 import _groupBy from 'lodash/groupBy';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
 import { DatePickerModal } from 'react-native-paper-dates';
 import {
   chequeBookOperations,
@@ -365,6 +364,7 @@ const ChequeBookDetails = (props) => {
                         fonts.regular,
                         fontSize.p1,
                         {
+                          //@ts-ignore
                           color: tabIndex === 0 ? colors.white : '#676768',
                           textTransform: 'capitalize',
                           paddingBottom: 6,
@@ -399,6 +399,7 @@ const ChequeBookDetails = (props) => {
                         fonts.regular,
                         fontSize.p1,
                         {
+                          //@ts-ignore
                           color: tabIndex === 1 ? colors.white : '#676768',
                           textTransform: 'capitalize',
                           paddingLeft: 20,
@@ -442,13 +443,17 @@ const ChequeBookDetails = (props) => {
         <Text
           style={[
             fonts.regular,
+            //@ts-ignore
             { color: colors.white, flex: 1, textAlign: 'center' },
           ]}
         >
           There are no cheques present
         </Text>
       )}
-      <DatePickerModal
+
+      {
+        //Todo
+        /* <DatePickerModal
         mode="range"
         visible={openDateRange}
         onDismiss={onDismiss}
@@ -460,7 +465,8 @@ const ChequeBookDetails = (props) => {
         // startLabel="From" // optional
         // endLabel="To" // optional
         // animationType="slide" // optional, default is slide on ios/android and none on web
-      />
+      /> */
+      }
     </View>
   );
 };

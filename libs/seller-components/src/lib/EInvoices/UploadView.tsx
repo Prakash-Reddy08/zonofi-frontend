@@ -10,8 +10,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { Feather, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import ProgressInvoicesList from './ProgressInvoicesList';
 
 const UploadView = (props) => {
@@ -107,12 +106,17 @@ const UploadView = (props) => {
           </Text>
           <View style={{ flexDirection: 'row' }}>
             <Animated.View style={{ transform: [{ rotateZ: arrowAngle }] }}>
-              <Feather name="chevron-down" size={22} color="#9295a5" />
+              <Icon
+                type="feather"
+                name="chevron-down"
+                size={22}
+                color="#9295a5"
+              />
             </Animated.View>
             <TouchableWithoutFeedback
               onPress={() => props.handleShowUploadView(false)}
             >
-              <Ionicons name="md-close" size={18} color="#9295a5" />
+              <Icon type="ionicon" name="md-close" size={18} color="#9295a5" />
             </TouchableWithoutFeedback>
           </View>
         </View>
@@ -149,7 +153,8 @@ const UploadView = (props) => {
           ListFooterComponent={() => {
             return (
               <Pressable onPress={handleUpload} style={styles.addButtonView}>
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="add"
                   size={18}
                   color="#fff"

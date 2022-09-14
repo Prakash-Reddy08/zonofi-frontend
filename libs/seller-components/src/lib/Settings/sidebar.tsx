@@ -1,12 +1,8 @@
 import React from 'react';
 import { Text, View, Pressable, Image } from 'react-native';
-//Todo
-import { Entypo, FontAwesome, Foundation, Ionicons } from '@expo/vector-icons';
-//todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//todo
-import { MaterialIcons } from '@expo/vector-icons';
 import LinearGradient from 'react-native-linear-gradient';
 import Logo from '../../Assets/ZonoSettingsLogo.png';
 import {
@@ -82,7 +78,8 @@ export default (props) => {
           style={[styles.button]}
           onPress={() => setActiveTab(FIRMDETAILS)}
         >
-          <Entypo
+          <Icon
+            type="entypo"
             name="shop"
             size={28}
             color={firmDetailsFontColor}
@@ -94,7 +91,8 @@ export default (props) => {
               Firm name, Area, State, Pincode...
             </Text>
           </View>
-          <MaterialIcons
+          <Icon
+            type="material"
             style={styles.angleIcon}
             name="keyboard-arrow-right"
             color="#9395a4"
@@ -105,7 +103,8 @@ export default (props) => {
           style={[styles.button]}
           onPress={() => setActiveTab(GSTPROFILE)}
         >
-          <Foundation
+          <Icon
+            type="foundation"
             name="page"
             size={28}
             color={GSTProfileFontColor}
@@ -119,7 +118,8 @@ export default (props) => {
               View all GST portal credentials
             </Text>
           </View>
-          <MaterialIcons
+          <Icon
+            type="material"
             style={styles.angleIcon}
             name="keyboard-arrow-right"
             color="#9395a4"
@@ -130,7 +130,8 @@ export default (props) => {
           style={[styles.button]}
           onPress={() => setActiveTab(CUSTOMSETTINGS)}
         >
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="settings-sharp"
             size={30}
             color={'white'}
@@ -142,7 +143,8 @@ export default (props) => {
               Communication Preferences
             </Text>
           </View>
-          <MaterialIcons
+          <Icon
+            type="material"
             style={styles.angleIcon}
             name="keyboard-arrow-right"
             color="#9395a4"

@@ -7,14 +7,7 @@ import {
   ScrollView,
   Platform,
 } from 'react-native';
-//Todo
-import {
-  Feather,
-  Entypo,
-  MaterialIcons,
-  AntDesign,
-  Ionicons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 // import {BlurView} from 'expo-blur';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
@@ -89,8 +82,10 @@ const PreviewImageOverlay = (props) => {
           }}
         >
           <TouchableOpacity onPress={onCloseModal}>
-            <Ionicons
+            <Icon
+              type="ionicon"
               name="chevron-back"
+              //@ts-ignore
               color={colors.white}
               size={32}
               style={{
@@ -113,13 +108,15 @@ const PreviewImageOverlay = (props) => {
                   fonts.regular,
                   fontSize.h3,
                   styles.marginLeftStyles,
+                  //@ts-ignore
                   { color: colors.white },
                 ]}
               >
                 {isWeb() ? titleTruncate(title, 45) : titleTruncate(title, 18)}
               </Text>
               {accessType === 'PVT' && (
-                <MaterialIcons
+                <Icon
+                  type="material"
                   name="lock"
                   size={18}
                   color="#fff"
@@ -130,6 +127,7 @@ const PreviewImageOverlay = (props) => {
             {accessType === 'PVT' && (
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
                   styles.subTitleTextStyle,
                   fontSize.p10,
@@ -149,7 +147,8 @@ const PreviewImageOverlay = (props) => {
               top: 20,
             }}
           >
-            <Entypo
+            <Icon
+              type="entypo"
               name="forward"
               size={25}
               color="#9295a5"
@@ -164,7 +163,7 @@ const PreviewImageOverlay = (props) => {
             }}
             onPress={() => onDownload(mediaIDs[selectedPosition])}
           >
-            <AntDesign name="download" size={25} color="#9295a5" />
+            <Icon type="antdesign" name="download" size={25} color="#9295a5" />
           </TouchableOpacity>
 
           {!isWeb() && (
@@ -176,7 +175,8 @@ const PreviewImageOverlay = (props) => {
                 onCloseModal();
               }}
             >
-              <AntDesign
+              <Icon
+                type="antdesign"
                 name="closecircleo"
                 // name="sharealt"
                 size={25}
@@ -210,7 +210,12 @@ const PreviewImageOverlay = (props) => {
                 }
               }}
             >
-              <Feather name="arrow-left-circle" size={30} color="#34353e" />
+              <Icon
+                type="feather"
+                name="arrow-left-circle"
+                size={30}
+                color="#34353e"
+              />
             </TouchableOpacity>
           )}
           {isWeb() &&
@@ -224,7 +229,12 @@ const PreviewImageOverlay = (props) => {
                   }
                 }}
               >
-                <Feather name="arrow-right-circle" size={30} color="#34353e" />
+                <Icon
+                  type="feather"
+                  name="arrow-right-circle"
+                  size={30}
+                  color="#34353e"
+                />
               </TouchableOpacity>
             )}
         </View>

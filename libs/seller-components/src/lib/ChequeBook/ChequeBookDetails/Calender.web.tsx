@@ -3,12 +3,10 @@ import moment from 'moment';
 import { Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
-//Todo
-import { FontAwesome, MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
 import 'react-date-range/dist/styles.css'; // main style file
 import 'react-date-range/dist/theme/default.css'; // theme css file
-//Todo
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
 import { AnalyticsService } from '@zonofi/seller-helpers';
@@ -89,7 +87,12 @@ const Calendar = (props) => {
           }}
         >
           <div>
-            <FontAwesome name="calendar" size={24} color="#9295a5" />
+            <Icon
+              type="font-awesome"
+              name="calendar"
+              size={24}
+              color="#9295a5"
+            />
           </div>
           <div
             className="dateRangeInputContent"
@@ -105,7 +108,7 @@ const Calendar = (props) => {
             ).format('DD MMMM YYYY')}`}
           </div>
         </div>
-        <MaterialIcons name="edit" size={24} color="#9295a5" />
+        <Icon type="material" name="edit" size={24} color="#9295a5" />
       </div>
       {openModal && (
         <div
@@ -147,8 +150,10 @@ const Calendar = (props) => {
               >
                 <Text
                   style={[
+                    //@ts-ignore
                     fonts.semiBold,
                     fontSize.p2,
+                    //@ts-ignore
                     { color: colors.white, letterSpacing: 0 },
                   ]}
                 >

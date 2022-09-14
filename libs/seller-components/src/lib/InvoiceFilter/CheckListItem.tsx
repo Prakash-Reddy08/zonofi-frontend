@@ -1,8 +1,7 @@
-//Todo
-import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import { colors } from './colors';
+import Icon from 'react-native-easy-icon';
 
 interface CheckListItemProps {
   listItem: {
@@ -32,9 +31,19 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
     >
       <Text style={styles.lightText}>{listItem.value}</Text>
       {select ? (
-        <MaterialIcons name="check-circle" color={colors.jade} size={20} />
+        <Icon
+          type="material"
+          name="check-circle"
+          color={colors.jade}
+          size={20}
+        />
       ) : (
-        <MaterialIcons name="circle" color={colors.chineseBlack} size={20} />
+        <Icon
+          type="material"
+          name="circle"
+          color={colors.chineseBlack}
+          size={20}
+        />
       )}
     </TouchableOpacity>
   );

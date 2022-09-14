@@ -15,11 +15,9 @@ import {
   pubnubOperations,
 } from '@zonofi/seller-store';
 import { isWeb } from '@zonofi/seller-helpers';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ThreadsItem from './ThreadsItem';
-//Todo
-import { Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import ThreadSearchAll from '../ThreadSearch/ThreadSearchAll';
 import CreateNewThread from '../Mobile/CreateNewThread';
 import LinearGradient from 'react-native-linear-gradient';
@@ -144,7 +142,8 @@ const ThreadContainer = (props) => {
               onKeyPress={handleKeyDown}
             />
             {!threadSearch ? (
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => handleKeyDown}
                 name="magnifying-glass"
                 color="#9295a5"
@@ -156,7 +155,8 @@ const ThreadContainer = (props) => {
                 ]}
               />
             ) : (
-              <Entypo
+              <Icon
+                type="entypo"
                 onPress={() => setThreadSearch('')}
                 name="cross"
                 color="#9295a5"
@@ -239,6 +239,7 @@ const ThreadContainer = (props) => {
       <LinearGradient
         start={{ y: 0.0, x: 0.0 }}
         end={{ y: 1.0, x: 0.0 }}
+        colors={['#21222b', '#000000']}
         style={{
           flex: 1,
         }}
@@ -256,6 +257,7 @@ const ThreadContainer = (props) => {
                     fonts.regular,
                     fontSize.p1,
                     {
+                      //@ts-ignore
                       color: colors.white,
                       textTransform: 'capitalize',
                     },
@@ -392,7 +394,8 @@ const styles = EStyleSheet.create({
     color: 'white',
     border: '2px solid rgb(52, 53, 62)',
     justifyContent: 'center',
-    border: '1px solid #34353E',
+    //Todo
+    // border: '1px solid #34353E',
     borderRadius: 6,
     height: '35px',
     width: '43.4%',

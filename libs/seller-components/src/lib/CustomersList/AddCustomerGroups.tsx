@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme, Button } from 'react-native-paper';
 import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
@@ -130,7 +129,7 @@ const AddCustomerGroups = (props) => {
             alignItems: 'center',
           }}
         >
-          <Ionicons name="layers-outline" size={50} color="#fff" />
+          <Icon type="ionicon" name="layers-outline" size={50} color="#fff" />
           <Text
             style={[
               fonts.regular,

@@ -5,8 +5,7 @@ import { connect } from 'react-redux';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
-//Todo
-import { Ionicons, FontAwesome5 } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import Header from './header';
 import {
   linkedWorkspacesOperations,
@@ -64,7 +63,11 @@ const CreateChannel = (props) => {
         showsHorizontalScrollIndicator={false}
       >
         <View style={styles.innerContainer}>
-          <FontAwesome5 name="broadcast-tower" style={styles.iconStyle} />
+          <Icon
+            type="font-awesome5"
+            name="broadcast-tower"
+            style={styles.iconStyle}
+          />
           <Text
             style={[
               fonts.regular,
@@ -111,7 +114,11 @@ const CreateChannel = (props) => {
             ]}
           >
             {workspaceId === id && (
-              <Ionicons name="checkmark" style={styles.ionIconStyle} />
+              <Icon
+                type="ionicon"
+                name="checkmark"
+                style={styles.ionIconStyle}
+              />
             )}
           </View>
         </TouchableOpacity>
@@ -136,12 +143,14 @@ const CreateChannel = (props) => {
             </Text>
             <View>
               {showList ? (
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="chevron-up-sharp"
                   style={styles.toggleIconStyle}
                 />
               ) : (
-                <Ionicons
+                <Icon
+                  type="ionicon"
                   name="chevron-down-sharp"
                   style={styles.toggleIconStyle}
                 />

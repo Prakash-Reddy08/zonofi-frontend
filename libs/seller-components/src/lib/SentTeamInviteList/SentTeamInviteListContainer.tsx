@@ -7,8 +7,8 @@ import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 // import {BlurView} from 'expo-blur';
-//todo
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
+//Todo
+import Icon from 'react-native-easy-icon';
 import Header from './Header';
 import {
   userOperations,
@@ -20,9 +20,8 @@ import {
 } from '@zonofi/seller-store';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ListView from './ListView';
-//Todo
-import AddTeamInvite from '../../Layouts/Mobile/AddTeamInvite';
 import { GroupOperations } from '../GroupOperations';
+import { AddTeamInviteContainer } from '../AddTeamInvite';
 // import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
 
 interface TeamLIstProps {
@@ -80,10 +79,10 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
       >
         {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
         <View style={styles.Modal}>
-          <AddTeamInvite
-            isModal={true}
-            onModalClose={() => setShowModal(false)}
-          />
+          <View style={{ flex: 1 }}>
+            <AddTeamInviteContainer {...props} />
+          </View>
+          <AddTeamInviteContainer />
         </View>
         {/* </BlurView> */}
       </Modal>
@@ -121,10 +120,10 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
       >
         {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
         <View style={styles.Modal}>
-          <EditGroupAssignmentLayout
+          {/* <EditGroupAssignmentLayout
             isModal={true}
             onModalClose={() => setShowModal(false)}
-          />
+          /> */}
         </View>
         {/* </BlurView> */}
       </Modal>
@@ -137,7 +136,8 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
         <View
           style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}
         >
-          <MaterialCommunityIcons
+          <Icon
+            type="material-community"
             name="account-group"
             size={60}
             color="#9295a5"
@@ -171,7 +171,8 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
                 }
               }}
             >
-              <Ionicons
+              <Icon
+                type="ionicon"
                 name="add-outline"
                 size={22}
                 color={colors.white}

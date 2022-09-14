@@ -84,7 +84,8 @@ export const PopUp = (props) => {
                       ]}
                     >
                       {isSelected === item && (
-                        <Ionicons
+                        <Icon
+                          type="ionicon"
                           name="checkmark"
                           //@ts-ignore
                           color={colors.white}

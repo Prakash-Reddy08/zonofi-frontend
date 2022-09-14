@@ -2,8 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 
@@ -49,7 +48,7 @@ const MembersList = (props) => {
         ]}
       >
         {isSelected && (
-          <Ionicons name="checkmark" style={styles.ionIconStyle} />
+          <Icon type="ionicon" name="checkmark" style={styles.ionIconStyle} />
         )}
       </View>
     </TouchableOpacity>

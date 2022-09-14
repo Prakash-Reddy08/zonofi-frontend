@@ -19,7 +19,8 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
       expandedId={expandedId}
       onAccordionPress={(id) =>
         setExpandedId(expandedId === id.toString() ? '' : id.toString())
-      }>
+      }
+    >
       {list.map((item, index) => {
         return (
           <List.Accordion
@@ -28,7 +29,8 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
               <View
                 style={{
                   flexDirection: 'row',
-                }}>
+                }}
+              >
                 {item.icon}
                 {item.title}
               </View>
@@ -48,14 +50,16 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
               padding: 0,
             }}
             right={() => (
-              <FontAwesome
+              <Icon
+                type="font-awesome"
                 name={
                   expandedId === index.toString() ? 'caret-up' : 'caret-down'
                 }
                 color={colors.manatee}
                 size={30}
               />
-            )}>
+            )}
+          >
             <View
               style={[
                 {
@@ -63,7 +67,8 @@ export const Accordion: React.FC<AccordionProps> = ({ list }) => {
                     expandedId === index.toString() && colors.gunmetal,
                 },
                 styles.container,
-              ]}>
+              ]}
+            >
               {item.contents}
             </View>
           </List.Accordion>

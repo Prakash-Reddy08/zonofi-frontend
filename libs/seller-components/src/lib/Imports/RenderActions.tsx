@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
-//Todo
 import { FloatingAction } from 'react-native-floating-action';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { FontAwesome5 } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 const RenderActions = (props) => {
   const { handleUpload } = props;
@@ -13,7 +11,9 @@ const RenderActions = (props) => {
   const { colors, fonts, fontSize } = theme;
   const actions = [
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Orders',
       text: 'Orders',
       position: 6,
@@ -24,7 +24,9 @@ const RenderActions = (props) => {
       textBackground: 'transparent',
     },
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Claims',
       position: 5,
       text: 'Claims',
@@ -35,7 +37,9 @@ const RenderActions = (props) => {
       buttonSize: 40,
     },
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Products',
       position: 4,
       text: 'Products',
@@ -46,7 +50,9 @@ const RenderActions = (props) => {
       buttonSize: 40,
     },
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Cheque',
       position: 3,
       text: 'Cheque',
@@ -57,7 +63,9 @@ const RenderActions = (props) => {
       buttonSize: 40,
     },
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Customer',
       position: 2,
       text: 'Customer',
@@ -68,7 +76,9 @@ const RenderActions = (props) => {
       buttonSize: 40,
     },
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Ledger',
       text: 'Ledger',
       position: 1,
@@ -79,7 +89,9 @@ const RenderActions = (props) => {
       textBackground: 'transparent',
     },
     {
-      icon: <FontAwesome5 name="file-alt" size={18} color="#fff" />,
+      icon: (
+        <Icon type="font-awesome5" name="file-alt" size={18} color="#fff" />
+      ),
       name: 'Payments',
       text: 'Payments',
       position: 1,

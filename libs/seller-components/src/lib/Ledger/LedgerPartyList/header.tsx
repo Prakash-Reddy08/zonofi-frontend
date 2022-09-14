@@ -14,7 +14,8 @@ export default (props) => {
     <View>
       <StatusBar backgroundColor="#020203" />
       <Appbar.Header style={{ backgroundColor: '#020203' }}>
-        <Foundation
+        <Icon
+          type="foundation"
           name="clipboard-pencil"
           color={theme.colors.white}
           size={32}
@@ -30,7 +31,7 @@ export default (props) => {
           ]}
         />
         {/* <View style={[styles.searchIconView, {backgroundColor: 'transparent'}]}>
-          <MaterialIcons
+          <Icon type='material'
             name="search"
             color={theme.colors.textColor1}
             size={30}

@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import { getSummaryCardType } from '../../helpers';
-//Todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface SummaryCardProps {
@@ -27,7 +26,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
         width: '15.78vw',
         height: '5rem',
         minHeight: '3.5rem',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: DashboardColors.zonoPrimaryDark,
         borderRadius: 6,
         paddingLeft: 15,
         borderColor: getBorderColor(selectedId, summaryType),
@@ -67,7 +66,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
 
 const getBorderColor = (id: string, summaryType: string) => {
   if (id === summaryType) {
-    return Colors.zonoNeonGreen;
+    return DashboardColors.zonoNeonGreen;
   } else {
     return '#1b1c24';
   }

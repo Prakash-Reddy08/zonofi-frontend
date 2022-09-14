@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
-import { Colors } from '../../colors';
-//Todo
+import { DashboardColors } from '../../colors';
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getMapOfPaymentsModeCode } from '../../helpers';
@@ -199,14 +198,14 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     justifyContent: 'center',
     alignItems: 'center',
-    color: Colors.zonoDarkGrey,
+    color: DashboardColors.zonoDarkGrey,
   },
   textAccessor: {
     fontSize: '14px',
     fontFamily: 'Fira Sans',
     justifyContent: 'center',
     alignItems: 'center',
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
   },
   flextTenStart: {
     width: '18px',
@@ -224,7 +223,7 @@ const styles = EStyleSheet.create({
     fontFamily: 'Fira Sans',
     justifyContent: 'center',
     alignItems: 'center',
-    color: Colors.zonoWhite,
+    color: DashboardColors.zonoWhite,
   },
   flexAlignCenter: {
     display: 'flex',

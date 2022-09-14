@@ -1,7 +1,6 @@
-//Todo
 import moment from 'moment-timezone';
 import React from 'react';
-import { DayFilterOption, DateFilterOption } from '../../../Home';
+import { HomeDayFilterOption, HomeDateFilterOption } from '../../../Home';
 
 const useDaybookPage = (date: { startDate: string; endDate: string }) => {
   const getSelectedDate = (
@@ -16,34 +15,34 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
     openDateRangePickerModal: boolean
   ) => {
     switch (selectedDateId) {
-      case DateFilterOption.Date_Range:
+      case HomeDateFilterOption.Date_Range:
         setOpenDateRangePickerModal(!openDateRangePickerModal);
         break;
-      case DayFilterOption.Select_Date:
+      case HomeDayFilterOption.Select_Date:
         setOpenDateRangePickerModal(!openDateRangePickerModal);
         break;
-      case DateFilterOption.This_Month:
+      case HomeDateFilterOption.This_Month:
         setDate({
           startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-          endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
+          endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
         });
         break;
-      case DateFilterOption.This_Week:
+      case HomeDateFilterOption.This_Week:
         setDate({
           startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
-          endDate: moment().endOf('week').format('DD/MM/YYYY').toString(),
+          endDate: moment().endOf('week').format('DD/MM/YYYY').toString()
         });
         break;
-      case DateFilterOption.Yesterday:
+      case HomeDateFilterOption.Yesterday:
         setDate({
           startDate: moment().subtract(1, 'days').format('DD/MM/YYYY'),
-          endDate: moment().subtract(1, 'days').format('DD/MM/YYYY'),
+          endDate: moment().subtract(1, 'days').format('DD/MM/YYYY')
         });
         break;
-      case DateFilterOption.Today:
+      case HomeDateFilterOption.Today:
         setDate({
           startDate: moment().format('DD/MM/YYYY'),
-          endDate: moment().format('DD/MM/YYYY'),
+          endDate: moment().format('DD/MM/YYYY')
         });
         break;
       default:
@@ -62,17 +61,17 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
     openDateRangePickerModal: boolean
   ) => {
     switch (selectedDateId) {
-      case DayFilterOption.Select_Date:
+      case HomeDayFilterOption.Select_Date:
         setOpenDateRangePickerModal(!openDateRangePickerModal);
         break;
-      case DateFilterOption.Yesterday:
+      case HomeDateFilterOption.Yesterday:
         updateDaybookFilterInfo(
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           selectedDateId
         );
         break;
-      case DateFilterOption.Today:
+      case HomeDateFilterOption.Today:
         updateDaybookFilterInfo(
           moment().format('DD/MM/YYYY'),
           moment().format('DD/MM/YYYY'),
@@ -85,7 +84,7 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
   };
   return {
     getSelectedDate,
-    getDateFilter,
+    getDateFilter
   };
 };
 

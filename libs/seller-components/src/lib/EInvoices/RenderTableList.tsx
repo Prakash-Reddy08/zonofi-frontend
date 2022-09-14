@@ -7,19 +7,11 @@ import {
   Dimensions,
 } from 'react-native';
 import { useTheme, TouchableRipple } from 'react-native-paper';
-//Todo
 import Popup from 'reactjs-popup';
 import _isEmpty from 'lodash/isEmpty';
 import moment from 'moment';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//Todo
-import {
-  FontAwesome5,
-  Ionicons,
-  Entypo,
-  AntDesign,
-  MaterialIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import ReactTable from './ReactTable';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
@@ -92,19 +84,39 @@ const RenderTableList = (props) => {
           }}
         >
           {type === 'log' && (
-            <Entypo name="back-in-time" size={18} color={textColor} />
+            <Icon
+              type="entypo"
+              name="back-in-time"
+              size={18}
+              color={textColor}
+            />
           )}
           {type === 'download' && (
-            <AntDesign name="download" size={18} color={textColor} />
+            <Icon
+              type="antdesign"
+              name="download"
+              size={18}
+              color={textColor}
+            />
           )}
           {type === 'delete' && (
-            <MaterialIcons name="delete-outline" size={18} color={textColor} />
+            <Icon
+              type="material"
+              name="delete-outline"
+              size={18}
+              color={textColor}
+            />
           )}
           {type === 'retry' && (
-            <AntDesign name="retweet" size={18} color={textColor} />
+            <Icon type="antdesign" name="retweet" size={18} color={textColor} />
           )}
           {type === 'cancel' && (
-            <AntDesign name="closecircleo" size={16} color={textColor} />
+            <Icon
+              type="antdesign"
+              name="closecircleo"
+              size={16}
+              color={textColor}
+            />
           )}
           <Text
             style={[
@@ -244,7 +256,12 @@ const RenderTableList = (props) => {
               }}
             >
               {isSelectAll && (
-                <Ionicons name="checkmark" size={15} color={colors.white} />
+                <Icon
+                  type="ionicon"
+                  name="checkmark"
+                  size={15}
+                  color={colors.white}
+                />
               )}
             </TouchableOpacity>
           </View>
@@ -281,7 +298,12 @@ const RenderTableList = (props) => {
             }}
           >
             {isSelected && (
-              <Ionicons name="checkmark" size={15} color={colors.white} />
+              <Icon
+                type="ionicon"
+                name="checkmark"
+                size={15}
+                color={colors.white}
+              />
             )}
           </TouchableOpacity>
         );
@@ -314,14 +336,16 @@ const RenderTableList = (props) => {
                 Name of the customer
               </Text>
               {sortByName ? (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
                   color={colors.textColor2}
                 />
               ) : (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
@@ -390,14 +414,16 @@ const RenderTableList = (props) => {
                 Invoice Date
               </Text>
               {!sortByDate ? (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
                   color={colors.textColor2}
                 />
               ) : (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
@@ -462,14 +488,16 @@ const RenderTableList = (props) => {
                 Invoice number
               </Text>
               {sortByInvoice ? (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
                   color={colors.textColor2}
                 />
               ) : (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
@@ -537,14 +565,16 @@ const RenderTableList = (props) => {
                 Total
               </Text>
               {sortByTotal ? (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-up"
                   size={15}
                   style={{ marginLeft: 5 }}
                   color={colors.textColor2}
                 />
               ) : (
-                <FontAwesome5
+                <Icon
+                  type="font-awesome5"
                   name="sort-amount-down-alt"
                   size={15}
                   style={{ marginLeft: 5 }}
@@ -619,7 +649,12 @@ const RenderTableList = (props) => {
                   justifyContent: 'center',
                 }}
               >
-                <Ionicons name="checkmark" size={15} color={colors.white} />
+                <Icon
+                  type="ionicon"
+                  name="checkmark"
+                  size={15}
+                  color={colors.white}
+                />
               </View>
             )}
             {status === 'C' && (
@@ -633,7 +668,12 @@ const RenderTableList = (props) => {
                   justifyContent: 'center',
                 }}
               >
-                <Ionicons name="close-outline" size={15} color={colors.white} />
+                <Icon
+                  type="ionicon"
+                  name="close-outline"
+                  size={15}
+                  color={colors.white}
+                />
               </View>
             )}
             {status === 'F' && (
@@ -647,7 +687,12 @@ const RenderTableList = (props) => {
                   backgroundColor: '#e85b49',
                 }}
               >
-                <Ionicons name="alert" size={15} color={colors.white} />
+                <Icon
+                  type="ionicon"
+                  name="alert"
+                  size={15}
+                  color={colors.white}
+                />
               </View>
             )}
             {status === 'P' && <ActivityIndicator size={25} color="#fff" />}
@@ -663,7 +708,7 @@ const RenderTableList = (props) => {
       Cell: ({ row }) => {
         return (
           <TouchableOpacity style={[styles.rowStyle, { marginLeft: -20 }]}>
-            {/* <MaterialCommunityIcons
+            {/* <Icon type='material-community'
               name="dots-vertical"
               size={24}
               color="#fff"

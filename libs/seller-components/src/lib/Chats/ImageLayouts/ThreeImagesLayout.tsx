@@ -2,8 +2,7 @@ import React from 'react';
 import { Platform, View, TouchableOpacity, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//Todo
-import { AntDesign } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import ProgressiveImage from '../../ProgressiveImage';
 
 const ThreeImagesLayout = (props) => {
@@ -19,7 +18,7 @@ const ThreeImagesLayout = (props) => {
             position: 'absolute',
           }}
         >
-          <AntDesign name="upload" size={24} color="#9295a5" />
+          <Icon type="antdesign" name="upload" size={24} color="#9295a5" />
           <Text style={[fonts.regular, fontSize.p2, { color: colors.white }]}>
             Retry
           </Text>

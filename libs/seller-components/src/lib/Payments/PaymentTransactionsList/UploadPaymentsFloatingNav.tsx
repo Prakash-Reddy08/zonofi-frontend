@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useTheme } from 'react-native-paper';
-//Todo
 import { FloatingAction } from 'react-native-floating-action';
 import {
   AnalyticsService,

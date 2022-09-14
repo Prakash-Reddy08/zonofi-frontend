@@ -141,7 +141,8 @@ const AcceptModal = (props: IProps) => {
               </Text>
             </View>
             <View style={styles.rightSection}>
-              <MaterialIcons
+              <Icon
+                type="material"
                 name="keyboard-arrow-right"
                 color="#fff"
                 size={30}

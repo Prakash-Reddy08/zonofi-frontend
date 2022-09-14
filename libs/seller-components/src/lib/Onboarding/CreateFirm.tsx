@@ -3,15 +3,13 @@ import { Text, View, TouchableOpacity, TextInput } from 'react-native';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { useTheme, Button } from 'react-native-paper';
 import { Styles } from './index.styles';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { connect } from 'react-redux';
 import { onBoardingOperations, dispatch } from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
-//Todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { AlertMessage } from '../AlertMessage';
 
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
@@ -88,9 +86,10 @@ const CreateFirm = (props) => {
             marginBottom: '25px',
           }}
         >
-          <Ionicons
+          <Icon
+            type="ionicon"
             name="document-text"
-            style={{ color: 'white', fontSize: '30px' }}
+            style={{ color: 'white', fontSize: 30 }}
           />
           <Text
             style={{
@@ -205,11 +204,12 @@ const CreateFirm = (props) => {
             }}
           >
             {acceptTerms ? (
-              <Ionicons
+              <Icon
+                type="ionicon"
                 // type="ionicon"
                 name="checkmark"
                 size={16}
-                iconStyle={{
+                style={{
                   color: 'white',
                   alignItems: 'center',
                   justifyContent: 'center',

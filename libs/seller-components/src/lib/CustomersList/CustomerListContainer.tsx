@@ -3,8 +3,7 @@ import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import { Text, TouchableOpacity, View, Modal } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-//Todo
-import { Ionicons, FontAwesome } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import LoadingOverlay from '../LoadingOverlay';
@@ -339,7 +338,7 @@ const Container = (props) => {
         <View
           style={{ justifyContent: 'center', alignItems: 'center', flex: 1 }}
         >
-          <FontAwesome name="group" size={60} color="#9295a5" />
+          <Icon type="font-awesome" name="group" size={60} color="#9295a5" />
 
           {text ? (
             <Text
@@ -377,16 +376,20 @@ const Container = (props) => {
               style={styles.button}
               onPress={onAddCustomerClick}
             >
-              <Ionicons
+              <Icon
+                type="ionicon"
                 name="add-outline"
                 size={22}
+                //@ts-ignore
                 color={colors.white}
                 style={{ paddingRight: 2, paddingTop: 3 }}
               />
               <Text
                 style={[
+                  //@ts-ignore
                   fonts.semiBold,
                   fontSize.p1,
+                  //@ts-ignore
                   { color: colors.white, paddingTop: isWeb() ? 3 : 0 },
                 ]}
               >

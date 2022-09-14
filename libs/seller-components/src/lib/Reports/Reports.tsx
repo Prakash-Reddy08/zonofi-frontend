@@ -15,7 +15,7 @@ const Reports = (props) => {
     return (
       <TouchableOpacity style={styles.button} onPress={onPress}>
         <Text style={styles.buttonText}>{text}</Text>
-        <Entypo name="chevron-right" color="#9395A4" size={20} />
+        <Icon type="entypo" name="chevron-right" color="#9395A4" size={20} />
       </TouchableOpacity>
     );
   };

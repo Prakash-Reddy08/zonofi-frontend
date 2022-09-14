@@ -1,9 +1,7 @@
-//Todo
-import { Entypo } from '@expo/vector-icons';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-//Todo
+import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import { colors } from './colors';
 import { FilterInputs, InputItem, Operator } from './InvoiceFilter';
@@ -117,7 +115,8 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                       },
                     ]}
                   >
-                    <Entypo
+                    <Icon
+                      type="entypo"
                       name="cross"
                       onPress={() => {
                         handleItemsCancellation(filter.key);
@@ -150,7 +149,8 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                       },
                     ]}
                   >
-                    <Entypo
+                    <Icon
+                      type="entypo"
                       name="cross"
                       onPress={() => {
                         handleItemCancellation(filter.key, item);
@@ -188,7 +188,8 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                   },
                 ]}
               >
-                <Entypo
+                <Icon
+                  type="entypo"
                   name="cross"
                   onPress={() => {
                     handleItemsCancellation(filter.key);
@@ -224,7 +225,8 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
                 },
               ]}
             >
-              <Entypo
+              <Icon
+                type="entypo"
                 name="cross"
                 onPress={() => {
                   handleItemsCancellation(filter.key);
