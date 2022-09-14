@@ -21,6 +21,7 @@
     "payment-stack": "libs/payment-stack",
     "profile-stack": "libs/profile-stack",
     "reward-stack": "libs/reward-stack",
+    "seller-app-design-system": "libs/seller-app-design-system",
     "seller-components": "libs/seller-components",
     "seller-helpers": "libs/seller-helpers",
     "seller-home-stack": "libs/seller-home-stack",

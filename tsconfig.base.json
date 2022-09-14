@@ -45,6 +45,9 @@
       "@zonofi/payment-stack": ["libs/payment-stack/src/index.ts"],
       "@zonofi/profile-stack": ["libs/profile-stack/src/index.ts"],
       "@zonofi/reward-stack": ["libs/reward-stack/src/index.ts"],
+      "@zonofi/seller-app-design-system": [
+        "libs/seller-app-design-system/src/index.ts"
+      ],
       "@zonofi/seller-components": ["libs/seller-components/src/index.ts"],
       "@zonofi/seller-helpers": ["libs/seller-helpers/src/index.ts"],
       "@zonofi/seller-home-stack": ["libs/seller-home-stack/src/index.ts"],

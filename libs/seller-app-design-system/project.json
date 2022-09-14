@@ -1,0 +1,25 @@
+{
+  "root": "libs/seller-app-design-system",
+  "sourceRoot": "libs/seller-app-design-system/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/seller-app-design-system/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller-app-design-system"],
+      "options": {
+        "jestConfig": "libs/seller-app-design-system/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
