@@ -1,11 +1,11 @@
+// @ts-nocheck
 import React, { useState, Dispatch, SetStateAction } from 'react';
 import { Text, View, Modal, TouchableOpacity, Platform } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 //todo
-import { MaterialIcons, Ionicons as Icon } from '@expo/vector-icons';
-
+import Icon from 'react-native-easy-icon';
 import { IRecievedInvites } from '@zonofi/seller-store';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';

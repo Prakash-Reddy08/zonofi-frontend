@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { dispatch } from '@zonofi/seller-store';
 import { InvoicesDateFilterOption } from '../../Invoices';
 //todo

@@ -3,7 +3,7 @@ import { Text, View, Dimensions } from 'react-native';
 import LedgerTable from './LedgerTable.web';
 import moment from 'moment';
 //todo
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { voucherType } from '../voucherType';
 //todo

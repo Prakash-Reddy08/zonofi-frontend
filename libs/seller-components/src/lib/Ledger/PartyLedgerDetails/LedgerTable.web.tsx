@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import React from 'react';
 //todo
 import { useTable, useFilters, usePagination, useSortBy } from 'react-table';
@@ -86,6 +88,7 @@ function LedgerTable({
                 : 'tranparent',
           }}
           onClick={() => {
+
             if (row?.original?.clearingTransactions?.length) {
               AnalyticsService.logEvent({
                 category: 'Ledger',

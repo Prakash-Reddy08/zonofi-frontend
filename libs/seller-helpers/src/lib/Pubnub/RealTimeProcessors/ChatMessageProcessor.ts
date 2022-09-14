@@ -1,3 +1,4 @@
+// @ts-nocheck
 import NavigationService from '../../Common/Utils/NavigationService';
 import SpecialMessageProcessor from './SpecialMessageProcessor';
 import { showNotification } from '../PubnubService';
@@ -28,7 +29,7 @@ export default class ChatMessageProcessor {
     if (this.msg.messageType) {
       const process = new SpecialMessageProcessor(
         this.msg,
-        this.loggedInUserId,
+        this.loggedInUserId
       );
       process.execute();
     }
@@ -71,7 +72,7 @@ export default class ChatMessageProcessor {
       routeName,
       params,
       this.msg.senderID,
-      this.loggedInUserId,
+      this.loggedInUserId
     );
     if (routeName) {
       this.notification.routeName = routeName;
@@ -197,7 +198,7 @@ export default class ChatMessageProcessor {
           messages: [this.msg],
           updateCount: this.notification.shouldNotify,
           channelMsgType: this.msg.data.channelType,
-        }),
+        })
       );
     }
     return true;
@@ -212,7 +213,7 @@ export default class ChatMessageProcessor {
         messagesOperations.removeChannelMessages({
           channelID: this.msg.channelID,
           ids: [this.msg._id],
-        }),
+        })
       );
 
       /// updating last deleted msgid & timetoken in thread

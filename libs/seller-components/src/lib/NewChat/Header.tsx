@@ -4,8 +4,7 @@ import { Appbar, useTheme } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
-import { Ionicons } from '@expo/vector-icons';
-
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();

@@ -350,6 +350,7 @@ export const updateWorkspaceDetails = (payload) => async (dispatch) => {
       console.log(err);
     }
   }
+  return '';
 };
 
 export const updateWorkspaceCredentials = (payload) => async (dispatch) => {
@@ -403,4 +404,5 @@ export const getWorkspaceFY = () => async (dispatch) => {
       console.log(err);
     }
   }
+  return '';
 };

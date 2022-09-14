@@ -41,6 +41,7 @@ function buildHeadersInstance() {
       workspaceId: workspaceId,
     };
   }
+  return '';
 }
 
 const Api = axios.create({
@@ -49,6 +50,7 @@ const Api = axios.create({
 
 // request header
 Api.interceptors.request.use(
+  //@ts-ignore
   (config) => {
     const headers = buildHeadersInstance();
     config.headers = {
@@ -75,6 +77,7 @@ Api.interceptors.request.use(
     } else {
       return config;
     }
+    return '';
   },
   (error) => {
     return Promise.reject(error);
@@ -96,6 +99,7 @@ Api.interceptors.response.use(
             dispatch(userOperations.logout());
           } else {
             isTokenRefreshing = true;
+            //@ts-ignore
             return Api.post('regenerate/token', tokens).then((res) => {
               if (res.status === 200) {
                 dispatch(

@@ -1,9 +1,10 @@
+//@ts-nocheck
 import React from 'react';
 import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
 //todo
 import Popup from 'reactjs-popup';
 //todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { FilterIcon } from '../../Icons';

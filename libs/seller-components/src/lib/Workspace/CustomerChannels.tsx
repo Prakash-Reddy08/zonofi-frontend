@@ -1,9 +1,10 @@
+// @ts-nocheck
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 //todo
-import { Ionicons, Feather, Entypo } from '@expo/vector-icons';
 import _orderBy from 'lodash/orderBy';
+import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';

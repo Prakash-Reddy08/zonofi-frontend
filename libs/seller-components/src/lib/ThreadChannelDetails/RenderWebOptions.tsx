@@ -3,8 +3,7 @@ import { Text, View, TouchableOpacity } from 'react-native';
 //todo
 import Popup from 'reactjs-popup';
 //todo
-import { MaterialCommunityIcons } from '@expo/vector-icons';
-//todo
+import Icon from 'react-native-easy-icon';//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 

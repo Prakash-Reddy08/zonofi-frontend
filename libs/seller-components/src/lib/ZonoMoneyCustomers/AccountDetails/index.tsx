@@ -5,7 +5,9 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
-import { CustomersListView, Details } from '../CustomerDetails';
+import  Details  from '../CustomerDetails/Details';
+import CustomersListView from '../CustomerList'
+import Icon from 'react-native-easy-icon';
 import Copy from '../../../Assets/copyLink.svg';
 import { dispatch } from '@zonofi/seller-store';
 import {
@@ -16,7 +18,6 @@ import {
 } from '@zonofi/seller-store';
 import QRCode from '../QRCode';
 //todo
-import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from 'react-native-paper';
 import { EmptyStateView } from '../EmptyStateView';
 import WarningIcon from '../../../Assets/warningSymbol.svg';

@@ -1,8 +1,9 @@
+// @ts-nocheck
 import * as Utils from '../Utils';
 import HistorySpecialMessageProcessor from './HistorySpecialMessageProcessor.ts';
 import {
   isMessageTypeVersionSupported,
-  isMessageTypeVersionHigher
+  isMessageTypeVersionHigher,
 } from '../../Common/Utils/Chats/MessageVersion';
 import { messagesOperations } from '../../State/Ducks/Messages';
 import { channelsOperations } from '../../State/Ducks/Channels';
@@ -181,7 +182,7 @@ export default class HistoryChatMessageProcessor {
           this.channels[channelID] = {
             ...this.channels[channelID],
             latestMessageTime: this.msg.createdAt,
-            latestMessageId: this.msg._id
+            latestMessageId: this.msg._id,
           };
         }
 
@@ -191,7 +192,7 @@ export default class HistoryChatMessageProcessor {
         ) {
           this.channels[channelID] = {
             ...this.channels[channelID],
-            latestSentMessageTime: this.msg.createdAt
+            latestSentMessageTime: this.msg.createdAt,
           };
         }
       } else {
@@ -200,7 +201,7 @@ export default class HistoryChatMessageProcessor {
           latestSentMessageTime:
             this.msg.senderID === this.loggedInUserId
               ? this.msg.createdAt
-              : null
+              : null,
           // latestMessageTime: this.msg.createdAt,
           // latestMessageId: this.msg._id,
         };
@@ -250,7 +251,7 @@ export default class HistoryChatMessageProcessor {
       user: sender,
       system: false,
       recipients: msg.recipients || [],
-      repliedFor: ''
+      repliedFor: '',
     };
     console.log('newMsg', newMsg);
 
@@ -280,7 +281,7 @@ export default class HistoryChatMessageProcessor {
         dispatch(
           messagesOperations.removeChannelMessages({
             channelID: this.msg.channelID,
-            ids: [this.msg._id]
+            ids: [this.msg._id],
           })
         );
       }

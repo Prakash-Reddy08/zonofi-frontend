@@ -8,11 +8,9 @@ import {
   TouchableOpacity,
 } from 'react-native';
 //todo
-import { Entypo } from '@expo/vector-icons';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-import Icon from 'react-native-vector-icons/Ionicons';
-
+import Icon from 'react-native-easy-icon';
 const HeaderSearchNative = (props) => {
   const navigation = useNavigation();
   const { setText, text, user } = props;
@@ -59,7 +57,7 @@ const HeaderSearchNative = (props) => {
       <Appbar.Header style={{ backgroundColor: '#020203', height: 75 }}>
         <Pressable onPress={goBack}>
           <Icon
-            name="chevron-back"
+            type='entypo'
             //@ts-ignore
             color={colors.white}
             size={32}

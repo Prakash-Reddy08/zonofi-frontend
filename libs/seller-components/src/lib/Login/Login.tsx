@@ -5,11 +5,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 // import OTPInputView from '@twotalltotems/react-native-otp-input';
 import LinearGradient from 'react-native-linear-gradient';
 //todo
-import {
-  Ionicons,
-  MaterialIcons,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
+
 import {
   CodeField,
   Cursor,

@@ -20,7 +20,7 @@ import { updateThread } from '../Threads/ThreadsSlice';
 import { findChannelsGroupIdandUpdate } from './Selectors';
 
 // import {pubnubOperations} from '../Pubnub';
-
+//@ts-ignore
 export const createChannel = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {
