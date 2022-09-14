@@ -1,3 +1,4 @@
+// @ts-ignore
 import { channelsOperations } from '.';
 import { Api } from '../../Middlewares';
 import {

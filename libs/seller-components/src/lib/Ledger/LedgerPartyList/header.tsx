@@ -4,8 +4,7 @@ import { Appbar, useTheme } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
-import { Foundation } from '@expo/vector-icons';
-
+import Icon from 'react-native-easy-icon';
 export default (props) => {
   const { headerTitle = 'Ledger' } = props;
   const theme = useTheme() as any;

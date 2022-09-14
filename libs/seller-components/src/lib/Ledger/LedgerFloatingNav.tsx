@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useLinkTo } from '@react-navigation/native';
 import { useTheme } from 'react-native-paper';
-//todo
+import Icon from 'react-native-easy-icon';
 import { FloatingAction } from 'react-native-floating-action';
 //todo
 import { Foundation } from '@expo/vector-icons';

@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { createEntityAdapter, createSlice } from '@reduxjs/toolkit';
 
 export const inviteAdapter = createEntityAdapter({

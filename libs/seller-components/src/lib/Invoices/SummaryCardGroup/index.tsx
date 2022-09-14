@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { Colors } from '../colors';

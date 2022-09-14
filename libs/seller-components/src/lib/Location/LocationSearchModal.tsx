@@ -146,7 +146,6 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
               }}
             >
               <Icon
-                type="material"
                 name="my-location"
                 style={{
                   color: colors.white,
@@ -222,7 +221,7 @@ const LocationSearchModal = (props: LocationSearchModalProps) => {
     </View>
   );
 };
-let styles = StyleSheet.create({
+const styles = StyleSheet.create({
   modalContainer: {
     width: '100%',
     borderRadius: 25,

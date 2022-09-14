@@ -4,12 +4,7 @@ import { Appbar, useTheme } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
-import {
-  MaterialIcons,
-  Ionicons,
-  Feather,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 
