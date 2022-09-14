@@ -44,13 +44,13 @@ import {
   AnalyticsService,
   PushNotificationsHandler,
 } from '@zonofi/seller-helpers';
+import moment from 'moment-timezone';
 import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
-} from '@zonofi/seller-navigation';
-import moment from 'moment-timezone';
-import { screens } from '../stacks';
+  screens,
+} from '../stacks';
 import Home from '../Assets/Home.svg';
 import HomeG from '../Assets/Subtraction.svg';
 import Icon from 'react-native-easy-icon';
