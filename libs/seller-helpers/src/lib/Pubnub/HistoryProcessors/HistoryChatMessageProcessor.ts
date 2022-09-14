@@ -1,13 +1,7 @@
 // @ts-nocheck
-import * as Utils from '../Utils';
 import HistorySpecialMessageProcessor from './HistorySpecialMessageProcessor.ts';
-import {
-  isMessageTypeVersionSupported,
-  isMessageTypeVersionHigher,
-} from '../../Common/Utils/Chats/MessageVersion';
 import { messagesOperations } from '@zonofi/seller-store';
-import { dispatch } from '../../App';
-
+import { dispatch } from '@zonofi/seller-store';
 export default class HistoryChatMessageProcessor {
   constructor(
     msg,

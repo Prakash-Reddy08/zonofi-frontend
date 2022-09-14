@@ -1,25 +1,26 @@
 import PubNub from 'pubnub';
 import { AppState } from 'react-native';
-import { dispatch } from '../App';
 import localStorage from '../LocalStorage';
+import { dispatch } from '@zonofi/seller-store';
 import moment from 'moment';
 import {
   NotificationTitle,
   NotificationMessages,
 } from './Notifications/NotificationMessages';
 import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
-import { createUUID } from '../Common/Utils';
 import { envConfig } from '../envConfig';
 import { Api } from '@zonofi/seller-store';
+import { createUUID } from '../createUUID';
 // import firebase from 'react-native-firebase';
 // import BugsnagNotify from '../Common/Utils/BugsnagNotify';
 // import {Analytics} from '../Config/bugSnagConfig';
 import {
   isMessageTypeVersionHigher,
   isMessageTypeVersionSupported,
-} from '../Common/Utils/Chats/MessageVersion';
+} from '../Chats/MessageVersion';
+
 // import createChatMessage from '../Features/cloudChatMessageCreation';
-import { isWeb } from '../Common/Utils/config';
+import { isWeb } from '../config';
 import { localNotificationService } from '../Notifications/LocalNotificationService';
 import {
   channelsOperations,
@@ -30,8 +31,8 @@ import {
 } from '@zonofi/seller-store';
 
 import { mediaService } from '../Media/MediaService';
-import NavigationService from '../Common/Utils/NavigationService';
 import { ThreadTypesEnum } from '../enum-types';
+import NavigationService from '../NavigationService';
 import _ from 'lodash';
 
 const pnConfig = {

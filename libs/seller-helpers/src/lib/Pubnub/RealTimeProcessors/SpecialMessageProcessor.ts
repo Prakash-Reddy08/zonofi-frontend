@@ -16,7 +16,7 @@ import {
 } from '@zonofi/seller-store';
 import { DocumentDownloader } from '@zonofi/seller-helpers';
 
-import { AlertMessage } from '../../Common/Components/AlertMessage';
+import { AlertMessage } from '@zonofi/seller-components';
 
 import { Api } from '@zonofi/seller-store';
 export default class SpecialMessageProcessor {

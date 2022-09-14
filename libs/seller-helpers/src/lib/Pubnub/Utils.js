@@ -1,7 +1,7 @@
 import _isEmpty from 'lodash/isEmpty';
 import _forEach from 'lodash/forEach';
 import { userOperations, contactsOperations } from '@zonofi/seller-store';
-import { dispatch } from '../App';
+import { dispatch } from '@zonofi/seller-store';
 import { pubnubService } from './PubnubService';
 // import {getContactName} from '../State/Utils/getContactName';
 

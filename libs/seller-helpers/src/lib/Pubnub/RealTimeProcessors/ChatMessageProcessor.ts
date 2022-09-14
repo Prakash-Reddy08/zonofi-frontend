@@ -2,7 +2,7 @@
 import NavigationService from '../../NavigationService';
 import SpecialMessageProcessor from './SpecialMessageProcessor';
 import { showNotification } from '../PubnubService';
-import { dispatch } from '../../App';
+import { dispatch } from '@zonofi/seller-store';
 import { messagesOperations, threadOperations } from '@zonofi/store';
 import { ThreadTypesEnum } from '../../enum-types';
 export default class ChatMessageProcessor {

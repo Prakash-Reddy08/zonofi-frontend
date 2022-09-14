@@ -34,10 +34,10 @@ export function configureStore(initialState) {
       'threadsData',
       'customersData',
       'hierarchyData',
-      'userPreferencesData'
+      'userPreferencesData',
     ],
     // whitelist: ['usersData', 'groupsData', 'contactsData'],
-    blacklist: ['messagesData']
+    blacklist: ['messagesData'],
     // stateReconciler: autoMergeLevel2, // see "Merge Process" section for details.
   };
 
@@ -55,7 +55,7 @@ export function configureStore(initialState) {
     reducer: pReducer,
     middleware: [thunk],
     devTools: envConfig.getConfigValue('ENV') !== 'production',
-    preloadedState: initialState
+    preloadedState: initialState,
   });
 
   dispatch = store.dispatch;

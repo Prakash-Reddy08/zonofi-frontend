@@ -1,7 +1,7 @@
 /* eslint-disable arrow-parens */
 import HistoryChatMessageProcessor from './HistoryChatMessageProcessor';
 
-import { dispatch } from '../../App';
+import disp
 import {
   threadOperations,
   mediaOperations,
