@@ -1,8 +1,7 @@
 import PubNub from 'pubnub';
 import { AppState } from 'react-native';
 import { dispatch } from '../App';
-import localStorage from '../Common/Utils/LocalStorage';
-// import {messagesOperations} from '../State/Ducks/Messages';
+import localStorage from '../LocalStorage';
 import moment from 'moment';
 import {
   NotificationTitle,
@@ -10,8 +9,8 @@ import {
 } from './Notifications/NotificationMessages';
 import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
 import { createUUID } from '../Common/Utils';
-import { envConfig } from '../Config/envConfig';
-import { Api } from '../State/Middlewares';
+import { envConfig } from '../envConfig';
+import { Api } from '@zonofi/seller-store';
 // import firebase from 'react-native-firebase';
 // import BugsnagNotify from '../Common/Utils/BugsnagNotify';
 // import {Analytics} from '../Config/bugSnagConfig';
