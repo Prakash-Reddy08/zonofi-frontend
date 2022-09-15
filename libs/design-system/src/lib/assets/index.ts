@@ -41,6 +41,7 @@ import QRCode from './svgs/qrcode.svg';
 import SbiLogo from './svgs/sbilogo.svg';
 import CheckIn from './svgs/check-in.svg';
 import LogOut from './svgs/log-out.svg';
+import ZonoSellerLogo from './svgs/zono_seller_logo.svg';
 
 export const SVGS = {
   ZonoFiSmallLogo: ZonoFiSmallLogo,
@@ -82,6 +83,7 @@ export const SVGS = {
   SbiLogo: SbiLogo,
   CheckIn: CheckIn,
   LogOut: LogOut,
+  ZonoSellerLogo: ZonoSellerLogo,
 };
 
 export const PNGS = {

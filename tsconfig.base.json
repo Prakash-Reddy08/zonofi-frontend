@@ -48,6 +48,7 @@
       "@zonofi/seller-app-design-system": [
         "libs/seller-app-design-system/src/index.ts"
       ],
+      "@zonofi/seller-auth-stack": ["libs/seller-auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller-components/src/index.ts"],
       "@zonofi/seller-helpers": ["libs/seller-helpers/src/index.ts"],
       "@zonofi/seller-store": ["libs/seller-store/src/index.ts"],

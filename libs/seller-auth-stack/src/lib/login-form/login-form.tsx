@@ -1,0 +1,140 @@
+import React, { useState } from 'react';
+import { Linking, StyleSheet, Text, View } from 'react-native';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { FloatingLabelInput } from '@zonofi/design-system';
+import { Button, colors } from '@zonofi/seller-app-design-system';
+import {
+  InputKeyboardType,
+  mobileNumberValidate,
+  Strings,
+  valueRequired,
+} from '@zonofi/helpers';
+import { Checkbox } from 'react-native-paper';
+
+/* eslint-disable-next-line */
+export interface LoginFormProps {}
+
+const MASK_PATTERN = '9999999999';
+
+export const LoginForm: React.FC<LoginFormProps> = () => {
+  const [mobileNumber, setMobileNumber] = useState('');
+  const [isValid, setIsValid] = useState(false);
+  const [checked, setChecked] = useState(false);
+
+  return (
+    <View>
+      <View style={styles.container}>
+        <Text style={styles.titleText}>{Strings.LETS_GET_STARTED}</Text>
+        <View style={{ paddingVertical: hp(2) }}>
+          <FloatingLabelInput
+            mode="flat"
+            label={Strings.MOBILE_NUMBER}
+            prefixText={Strings.MOBILE_PREFIX}
+            initialValue={mobileNumber}
+            outlineColor={colors.white.color}
+            validationRules={[valueRequired, mobileNumberValidate]}
+            mask={{
+              mask: MASK_PATTERN,
+            }}
+            keyboardType={InputKeyboardType.PHONE}
+            maxLength={10}
+            onChangeText={(value) => {
+              setMobileNumber(value);
+            }}
+            onValidate={(isValid) => {
+              setIsValid(isValid);
+            }}
+            cursorHidden={false}
+          />
+        </View>
+        <View style={styles.center}>
+          <Text
+            style={[
+              styles.regularText,
+              {
+                color: colors.manatee.color,
+              },
+            ]}
+          >
+            {Strings.OTP_STATEMENT}
+          </Text>
+          <View style={styles.termsConditionContainer}>
+            <Checkbox
+              color={colors.mediumSeaGreen.color}
+              uncheckedColor={colors.chalestonGreen.color}
+              status={checked ? 'checked' : 'unchecked'}
+              onPress={() => {
+                setChecked(!checked);
+              }}
+            />
+            <Text>
+              <Text
+                style={[
+                  styles.regularText,
+                  {
+                    color: colors.cadetGrey.color,
+                  },
+                ]}
+              >
+                {Strings.I_ACCEPT}
+              </Text>
+              <Text
+                onPress={() =>
+                  Linking.openURL('https://www.zonoapp.com/terms-of-use.html')
+                }
+                style={[
+                  styles.regularText,
+                  {
+                    color: colors.mediumSeaGreen.color,
+                  },
+                ]}
+              >
+                {` ${Strings.TERMS_CONDITION} `}
+              </Text>
+              <Text
+                style={[
+                  styles.regularText,
+                  {
+                    color: colors.cadetGrey.color,
+                  },
+                ]}
+              >
+                {Strings.OF_ZONO}
+              </Text>
+            </Text>
+          </View>
+        </View>
+      </View>
+      <Button
+        variant={isValid && checked ? 'gradient' : 'plain'}
+        text={Strings.LOGIN}
+        disabled={!(isValid && checked)}
+        onPress={() => {}}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { paddingVertical: hp(6) },
+  center: { alignItems: 'center' },
+  titleText: {
+    fontSize: 16,
+    color: colors.white.color,
+    fontFamily: 'FiraSans-Regular',
+    textAlign: 'center',
+  },
+  regularText: {
+    fontSize: 14,
+    lineHeight: 20,
+    fontFamily: 'FiraSans-Regular',
+    textAlign: 'center',
+  },
+  termsConditionContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+});
+
+export default LoginForm;

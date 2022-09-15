@@ -22,6 +22,7 @@
     "profile-stack": "libs/profile-stack",
     "reward-stack": "libs/reward-stack",
     "seller-app-design-system": "libs/seller-app-design-system",
+    "seller-auth-stack": "libs/seller-auth-stack",
     "seller-components": "libs/seller-components",
     "seller-helpers": "libs/seller-helpers",
     "seller-native-app": "apps/seller-native-app",

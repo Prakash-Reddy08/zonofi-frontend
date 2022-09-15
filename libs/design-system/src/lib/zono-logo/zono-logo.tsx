@@ -17,11 +17,11 @@ export interface ZonoLogoProps {
     | 'column'
     | 'fieldCollectionRow'
     | 'fieldCollectionColumn'
-    | 'fieldCollection';
+    | 'fieldCollection'
+    | 'sellerApp';
 }
 
 export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
-  // return (
   switch (align) {
     case 'row':
       return (
@@ -76,7 +76,17 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
           )}
         </View>
       );
-
+    case 'sellerApp':
+      return (
+        <View style={styles.logoContainer}>
+          {isWeb() ? (
+            <img src={SVGS.ZonoSellerLogo} />
+          ) : (
+            //@ts-ignore
+            <SVGS.ZonoSellerLogo height={100} width={100} />
+          )}
+        </View>
+      );
     default:
       return (
         <View style={styles.logoContainer}>
@@ -89,8 +99,6 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
         </View>
       );
   }
-
-  // );
 };
 
 const styles = StyleSheet.create({
