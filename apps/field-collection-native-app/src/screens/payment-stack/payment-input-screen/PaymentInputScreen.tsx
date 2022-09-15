@@ -16,6 +16,7 @@ import {
   minAmountValidate,
   onlyDigits,
   Strings,
+  useAppSelector,
   valueRequired,
 } from '@zonofi/helpers';
 import { FloatingLabelInput, fontConfig } from '@zonofi/design-system';
@@ -30,14 +31,18 @@ import { useDispatch } from 'react-redux';
 export const PaymentInputScreen: React.FC<
   PaymentStackNavProps<'PaymentInputScreen'>
 > = ({ route, navigation }) => {
-  const customerInfo = getSelectedCustomerInfo(store.getState());
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
+
   const [amount, setAmount] = React.useState(
-    customerInfo ? customerInfo.outStandingBalance.toLocaleString() : '0'
+    customerInfo?.outStandingBalance?.toString() || '0'
   );
   const [selectedOption, setSelectedOption] = React.useState(
     Strings.TOTAL_OUTSTANDING
   );
-  const [isValid, setIsValid] = React.useState(false);
+  const [isValid, setIsValid] = React.useState(
+    customerInfo?.outStandingBalance > 0
+  );
+
   const dispatch = useDispatch();
   return (
     <GradientView style={styles.container}>
@@ -77,7 +82,7 @@ export const PaymentInputScreen: React.FC<
           //@ts-ignore
           navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
             screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,
-            params: { editPayment : route?.params?.editPayment}
+            params: { editPayment: route?.params?.editPayment },
           });
         }}
       />
