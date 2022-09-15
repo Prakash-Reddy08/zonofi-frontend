@@ -1,8 +1,14 @@
 import { fontConfig } from '@zonofi/design-system';
 import { ShimmerTextRefObject } from '@zonofi/helpers';
 import React from 'react';
-
-import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+  TouchableOpacity,
+} from 'react-native';
 import { colors } from '../colors/colors';
 import { ShimmerText } from '../shimmer-text/shimmer-text';
 import {
@@ -11,6 +17,7 @@ import {
 } from 'react-native-responsive-screen';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
+import { GradientBorderCard } from '../gradient-border-card/gradient-border-card';
 
 /* eslint-disable-next-line */
 export interface IconInfoCardProps {
@@ -24,6 +31,9 @@ export interface IconInfoCardProps {
   containerStyle?: StyleProp<ViewStyle>;
   iconContainerStyle?: StyleProp<ViewStyle>;
   isLoading?: boolean;
+  disabled?: boolean;
+  isSelected?: boolean;
+  onPress?: () => void;
 }
 
 export const IconInfoCard: React.FC<IconInfoCardProps> = ({
@@ -37,6 +47,9 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   containerStyle,
   iconContainerStyle,
   isLoading = false,
+  disabled = true,
+  isSelected = false,
+  onPress,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
 
@@ -48,35 +61,44 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
     }
   }, [isLoading]);
   return (
-    <View style={[styles.container, containerStyle]}>
-      <View style={styles.header}>
-        <ShimmerText
-          text={header}
-          textStyle={[{ color: headerColor }, styles.text]}
-          ref={ref}
-          width={wp(17)}
-        />
-        <Text
-          style={[
-            {
-              color: subHeaderColor,
-            },
-            styles.subheader,
-          ]}
-        >
-          {subheader}
-        </Text>
-      </View>
-      <View style={[styles.iconContainer, iconContainerStyle]}>
-        <Icon
-          name={iconName}
-          type={iconType}
-          color={iconColor}
-          size={30}
-          style={styles.icon}
-        />
-      </View>
-    </View>
+    <TouchableOpacity onPress={onPress} disabled={disabled}>
+      <GradientBorderCard
+        outerCardStyle={styles.container}
+        innerCardStyle={[styles.container, containerStyle]}
+        firstColor={colors.redVioletLinearGradient.firstColor}
+        secondColor={colors.redVioletLinearGradient.secondColor}
+        borderRadius={10}
+        borderWidth={isSelected ? 1.5 : 0}
+      >
+        <View style={styles.header}>
+          <ShimmerText
+            text={header}
+            textStyle={[{ color: headerColor }, styles.text]}
+            ref={ref}
+            width={wp(17)}
+          />
+          <Text
+            style={[
+              {
+                color: subHeaderColor,
+              },
+              styles.subheader,
+            ]}
+          >
+            {subheader}
+          </Text>
+        </View>
+        <View style={[styles.iconContainer, iconContainerStyle]}>
+          <Icon
+            name={iconName}
+            type={iconType}
+            color={iconColor}
+            size={30}
+            style={styles.icon}
+          />
+        </View>
+      </GradientBorderCard>
+    </TouchableOpacity>
   );
 };
 
