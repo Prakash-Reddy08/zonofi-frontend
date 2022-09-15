@@ -68,4 +68,5 @@ export const colors = {
   },
   darkElectricBlue: { color: '#65697C' },
   uclaBlue: { color: '#5B678F' },
+  GraniteGray: { color: '#676767' },
 };

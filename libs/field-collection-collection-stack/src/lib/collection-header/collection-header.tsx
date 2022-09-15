@@ -66,13 +66,15 @@ export const CollectionHeader: React.FC<CollectionHeaderProps> = ({
                 onPress={onChangePress}
                 style={styles.changeContainer}
               >
-                <Text style={styles.changes}>{Strings.CHANGES}</Text>
-                <Icon
-                  name={'arrow-circle-right'}
-                  type={'font-awesome5'}
-                  color={colors.mediumAquamarine.color}
-                  size={12}
-                />
+                <Text style={styles.changes}>
+                  {Strings.CHANGE}{' '}
+                  <Icon
+                    name={'arrow-circle-right'}
+                    type={'font-awesome5'}
+                    color={colors.mediumAquamarine.color}
+                    size={10}
+                  />
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
