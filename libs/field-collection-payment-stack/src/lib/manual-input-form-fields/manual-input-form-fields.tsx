@@ -71,63 +71,27 @@ export const ManualInputFormFields: React.FC<ManualInputFormFieldsProps> = ({
     },
   ];
 
-  return index === 1 ? (
+  return (
     <View style={styles.form}>
-      <FloatingLabelInput
-        mode="flat"
-        label={Strings.AMOUNT}
-        prefixText={Strings.RUPEE_SIGN}
-        disabled={true}
-        initialValue={totalAmount.toLocaleString()}
-        outlineColor={colors.chineseBlack.color}
-        validationRules={[]}
-        keyboardType={InputKeyboardType.PHONE}
-        backgroundColor={colors.chineseBlack.color}
-      />
-      {
-        <InputForm
-          inputs={InputFormValues}
-          onValuesChanged={(values) => {
-            dispatch(updateManualPaymentForm(cloneDeep(values)));
-            dispatch(
-              updateFormValid(
-                values.every((element) => {
-                  return element?.isValid;
-                })
+      <InputForm
+        inputs={
+          index === 0
+            ? InputFormValues?.filter(
+                (x) => x.key === RecordPaymentInputFormKeys.NOTES
               )
-            );
-          }}
-        />
-      }
-    </View>
-  ) : (
-    <View style={styles.form}>
-      <FloatingLabelInput
-        mode="flat"
-        label={Strings.AMOUNT}
-        prefixText={Strings.RUPEE_SIGN}
-        disabled={true}
-        initialValue={totalAmount.toLocaleString()}
-        outlineColor={colors.chineseBlack.color}
-        validationRules={[valueRequired]}
-        keyboardType={InputKeyboardType.PHONE}
-        backgroundColor={colors.chineseBlack.color}
+            : InputFormValues
+        }
+        onValuesChanged={(values) => {
+          dispatch(updateManualPaymentForm(cloneDeep(values)));
+          dispatch(
+            updateFormValid(
+              values.every((element) => {
+                return element?.isValid;
+              })
+            )
+          );
+        }}
       />
-      {
-        <InputForm
-          inputs={InputFormValues.filter((x) => x.key === RecordPaymentInputFormKeys.NOTES)}
-          onValuesChanged={(values) => {
-            dispatch(updateManualPaymentForm(cloneDeep(values)));
-            dispatch(
-              updateFormValid(
-                values.every((element) => {
-                  return element?.isValid;
-                })
-              )
-            );
-          }}
-        />
-      }
     </View>
   );
 };
