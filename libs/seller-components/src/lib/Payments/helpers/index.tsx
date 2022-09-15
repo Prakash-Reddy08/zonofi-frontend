@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import React from 'react';
 import successTick from '../../../Assets/success_tick.svg';
 import unpaid from '../../../Assets/unpaid.svg';

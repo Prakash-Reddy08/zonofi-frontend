@@ -76,6 +76,7 @@ const GroupOperations = (props) => {
             <Text
               style={[
                 fonts.regular,
+                //@ts-ignore
                 { fontSize: 26, color: colors.white, marginLeft: '5%' },
               ]}
             >

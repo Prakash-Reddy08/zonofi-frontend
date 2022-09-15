@@ -1,10 +1,9 @@
 import { fcmService } from '../FCM/FCMService';
-import { pubnubOperations } from '../State/Ducks/Pubnub';
+import { pubnubOperations, dispatch } from '@zonofi/seller-store';
 import { navigatePathToScreen } from './NavigateNotificationToScreen';
-import localStorage from '../Common/Utils/LocalStorage';
 import { Platform } from 'react-native';
-import { dispatch } from '../App';
 import { localNotificationService } from './LocalNotificationService';
+import localStorage from '../LocalStorage';
 
 function onRegister(token) {
   // console.log('onRegister: ', token);

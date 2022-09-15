@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 //todo
-import { EvilIcons, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header.native';

@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import _pickBy from 'lodash/pickBy';

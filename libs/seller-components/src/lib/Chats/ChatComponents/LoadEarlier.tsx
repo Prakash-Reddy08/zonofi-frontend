@@ -27,6 +27,7 @@ const LoadEarlier = (props) => {
           style={[
             fonts.regular,
             fontSize.h2,
+            //@ts-ignore
             { color: colors.white, paddingTop: 10, paddingBottom: 5 },
           ]}
         >
@@ -52,6 +53,7 @@ const LoadEarlier = (props) => {
               fonts.regular,
               fontSize.p1,
               {
+                //@ts-ignore
                 color: colors.white,
                 justifyContent: 'center',
                 alignItems: 'center',

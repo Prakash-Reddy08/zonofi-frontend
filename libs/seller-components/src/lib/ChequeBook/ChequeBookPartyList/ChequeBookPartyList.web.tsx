@@ -182,12 +182,14 @@ const ChequeBookPartyList = (props) => {
     );
   };
 
+  //@ts-ignore
   const renderPrincipals = () => {
     if (data?.principals.length > 0) {
       return renderParties('PRINCIPALS', data?.principals);
     }
   };
 
+  //@ts-ignore
   const renderClients = () => {
     if (data?.clients.length > 0) {
       return renderParties('CLIENTS', data?.clients);

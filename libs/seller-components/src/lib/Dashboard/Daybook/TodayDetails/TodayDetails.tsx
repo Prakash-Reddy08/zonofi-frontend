@@ -190,6 +190,7 @@ const TodayDetails = ({
     }
   };
 
+  //@ts-ignore
   const updatedTitle = (text) => {
     switch (text) {
       case 'Collection':

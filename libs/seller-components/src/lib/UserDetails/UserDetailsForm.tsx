@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';

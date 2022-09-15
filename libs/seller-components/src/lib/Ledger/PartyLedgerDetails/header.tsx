@@ -10,8 +10,7 @@ import {
 import { useTheme } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
-import { Ionicons, Feather, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';

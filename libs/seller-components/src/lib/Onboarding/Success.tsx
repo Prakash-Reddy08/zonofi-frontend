@@ -5,7 +5,7 @@ import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 //todo
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import {
   userOperations,
   workspacesOperations,

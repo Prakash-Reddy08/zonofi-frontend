@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View, TouchableOpacity, Image, Dimensions } from 'react-native';
 import _ from 'lodash';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { MaterialIcons, EvilIcons, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { messagesOperations } from '@zonofi/seller-store';
 import { useTheme } from 'react-native-paper';
 import { isWeb } from '@zonofi/seller-helpers';
@@ -11,6 +11,7 @@ const width = Dimensions.get('window').width;
 
 const RenderReply = (props) => {
   const theme = useTheme();
+  //@ts-ignore
   const { colors, fonts, fontSize } = theme;
   const renderRepliedFor = () => {
     const { currentMessage, user } = props;
@@ -47,10 +48,12 @@ const RenderReply = (props) => {
                   </Text>
                   <Text
                     style={[
+                      //@ts-ignore
                       fonts.semiBold,
                       fontSize.p0,
                       styles.repliedForText,
                       {
+                        //@ts-ignore
                         color: colors.white,
                         lineHeight: 14,
                       },

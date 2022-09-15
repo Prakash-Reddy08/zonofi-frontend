@@ -4,7 +4,7 @@ import { TouchableOpacity, Text, FlatList, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme, Button } from 'react-native-paper';
 //todo
-import { Entypo, Octicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle, isWeb, titleTruncate } from '@zonofi/seller-helpers';
 import {

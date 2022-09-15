@@ -16,7 +16,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 // import ImagePicker from 'react-native-image-crop-picker';
 import { FloatingTextInput } from '../../FloatingTextInput';
 //todo
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { Styles } from '../../InviteCustomers/index.styles';
 import { channelsOperations, threadOperations } from '@zonofi/seller-store';
 import Header from './header';

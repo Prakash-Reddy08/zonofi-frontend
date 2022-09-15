@@ -8,7 +8,7 @@ import {
   ScrollView,
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
-import { EvilIcons, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Header from './header';
 import { AnalyticsService } from '@zonofi/seller-helpers';

@@ -1,9 +1,11 @@
+// @ts-nocheck
+
 import moment from 'moment-timezone';
 import { Colors } from '../colors';
 import {
   InvoicesDateFilterOption,
   PaymentInvoicesStatusParamCode,
-  InvoicePaymentSummaryStatus
+  InvoicePaymentSummaryStatus,
 } from '../types/enum';
 
 export const getPaymentSummaryCardType = (type: string) => {
@@ -11,22 +13,22 @@ export const getPaymentSummaryCardType = (type: string) => {
     case InvoicePaymentSummaryStatus.All_Payments:
       return {
         text: InvoicePaymentSummaryStatus.All_Payments,
-        color: Colors.zonoWhite
+        color: Colors.zonoWhite,
       };
     case InvoicePaymentSummaryStatus.OverDue:
       return {
         text: InvoicePaymentSummaryStatus.OverDue,
-        color: Colors.zonoBrightRed
+        color: Colors.zonoBrightRed,
       };
     case InvoicePaymentSummaryStatus.Paid:
       return {
         text: InvoicePaymentSummaryStatus.Paid,
-        color: Colors.zonoChristmasGreen
+        color: Colors.zonoChristmasGreen,
       };
     case InvoicePaymentSummaryStatus.UnPaid:
       return {
         text: InvoicePaymentSummaryStatus.UnPaid,
-        color: Colors.zonoMellowYellow
+        color: Colors.zonoMellowYellow,
       };
     default:
       break;
@@ -38,37 +40,37 @@ export const DateSelectionOptions = {
     label: InvoicesDateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
-      endDate: moment().format('DD/MM/YYYY')
-    }
+      endDate: moment().format('DD/MM/YYYY'),
+    },
   },
   Yesterday: {
     label: InvoicesDateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
+    },
   },
   Month: {
     label: InvoicesDateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
+    },
   },
   Quarter: {
     label: InvoicesDateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+    },
   },
   Year: {
     label: InvoicesDateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
-    }
-  }
+      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
+    },
+  },
 };
 
 export const DateSelectionOptionsArray = [
@@ -76,51 +78,51 @@ export const DateSelectionOptionsArray = [
     label: InvoicesDateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
-      endDate: moment().format('DD/MM/YYYY')
-    }
+      endDate: moment().format('DD/MM/YYYY'),
+    },
   },
   {
     label: InvoicesDateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
-      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: InvoicesDateFilterOption.This_Week,
     dateTime: {
       startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('week').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('week').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: InvoicesDateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: InvoicesDateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: InvoicesDateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
-    }
+      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
+    },
   },
   {
     label: InvoicesDateFilterOption.Date_Range,
     dateTime: {
       startDate: null,
-      endDate: null
-    }
-  }
+      endDate: null,
+    },
+  },
 ];
 
 export const getFitlerSelectionOptionQueryParamCode = (

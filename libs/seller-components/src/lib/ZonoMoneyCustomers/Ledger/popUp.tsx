@@ -4,7 +4,7 @@ import Popup from 'reactjs-popup';
 import FilterIcon from '../../Icons/FilterIcon';
 import { Text, View, TouchableOpacity } from 'react-native';
 //todo
-import { Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';

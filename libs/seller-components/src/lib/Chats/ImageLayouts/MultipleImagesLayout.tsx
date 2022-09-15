@@ -8,6 +8,7 @@ import ProgressiveImage from '../../ProgressiveImage';
 const MultipleImagesLayout = (props) => {
   const theme = useTheme() as any;
   const { fonts, colors, fontSize } = theme;
+  //@ts-ignore
   const renderLayout = (item, index) => {
     if (index < 3) {
       return (

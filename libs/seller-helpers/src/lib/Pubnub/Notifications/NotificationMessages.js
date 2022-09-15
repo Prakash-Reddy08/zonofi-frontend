@@ -1,5 +1,5 @@
 import _isEmpty from 'lodash/isEmpty';
-import {workspacesOperations} from '../../State/Ducks/Workspaces';
+import { workspacesOperations } from '@zonofi/seller-store';
 
 export const NotificationMessages = (msg, type = '') => {
   console.log('NotificationMessages', msg);

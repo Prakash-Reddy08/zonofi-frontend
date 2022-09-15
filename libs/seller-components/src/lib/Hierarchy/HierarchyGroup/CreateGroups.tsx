@@ -16,7 +16,7 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { useTheme, Button } from 'react-native-paper';
-import { EvilIcons, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import Header from '../header';
 
 const CreateGroups = (props) => {

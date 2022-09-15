@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-import { Ionicons, Feather } from '@expo/vector-icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { RenameHierarchyModal } from './RenameHierarchyModal';
 import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
 
 const GroupSegmentation = (props) => {
   const {
@@ -92,6 +92,7 @@ const GroupSegmentation = (props) => {
     }
   };
 
+  //@ts-ignore
   const renderButton = (data, parentGroupId) => {
     if (!_.isEmpty(data)) {
       return (
@@ -134,7 +135,8 @@ const GroupSegmentation = (props) => {
           }}
         >
           {!_.isEmpty(groupsArray)
-            ? groupsArray.map((item, index) => {
+            ? //@ts-ignore
+              groupsArray.map((item, index) => {
                 if (
                   groupsData.get(`${item}`).parentGroupId === id ||
                   (nodeData.level === 1 && isOpen)

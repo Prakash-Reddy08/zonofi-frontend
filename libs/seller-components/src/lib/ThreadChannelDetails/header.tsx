@@ -10,11 +10,7 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Appbar, useTheme } from 'react-native-paper';
 //todo
-import {
-  Ionicons,
-  MaterialIcons,
-  MaterialCommunityIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle, titleTruncate, isWeb } from '@zonofi/seller-helpers';
 

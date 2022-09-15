@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import React, { useState } from 'react';
 import { View, TouchableOpacity, TextInput, Pressable } from 'react-native';
 import searchIcon from '../../../Assets/searchIcon.svg';
@@ -5,8 +7,7 @@ import { DateRangePicker } from '../../Invoices';
 import RenderFilterOption from './RenderFilterOption';
 import { useTheme } from 'react-native-paper';
 //todo
-import { Entypo } from '@expo/vector-icons';
-//todo
+import Icon from 'react-native-easy-icon';//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import Popup from 'reactjs-popup';

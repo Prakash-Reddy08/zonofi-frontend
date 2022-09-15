@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React from 'react';
 import { Text, View, Linking, TouchableOpacity } from 'react-native';
 //todo

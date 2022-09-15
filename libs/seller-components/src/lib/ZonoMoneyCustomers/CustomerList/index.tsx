@@ -1,10 +1,10 @@
+// @ts-nocheck
 import React, { useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
-//todo
-import { Entypo, AntDesign, Feather, Ionicons } from '@expo/vector-icons';
-//todo
+import Icon from 'react-native-easy-icon';
+
 import Popup from 'reactjs-popup';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
 import arrowNavigate from '../../../Assets/arrowNavigate.svg';
@@ -12,10 +12,8 @@ import createIcon from '../../../Assets/createIcon.svg';
 import user from '../../../Assets/user.svg';
 import userAddIcon from '../../../Assets/userAddIcon.svg';
 import ReactTable from '../../ReactTable';
-// import { BlurView } from 'expo-blur';
 import { Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 import { useTheme } from 'react-native-paper';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   invoiceInformation,

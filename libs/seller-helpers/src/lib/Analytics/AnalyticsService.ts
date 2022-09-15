@@ -1,7 +1,7 @@
 // import ReactGA from 'react-ga';
 import GA4React from 'ga-4-react';
 import { envConfig } from '../envConfig';
-import { firebaseApp } from '../FCM/Firebase';
+// import { firebaseApp } from '../FCM/Firebase';
 
 const ga4react = new GA4React(
   envConfig.getConfigValue('GA_API_MEASUREMENT_ID')
@@ -58,11 +58,11 @@ export default {
           });
         break;
     }
-    firebaseApp.analytics().setUserProperties({
-      userId: user?.id,
-      mobile: user?.mobile,
-      workspaceId: user?.workspaceId
-    });
+    // firebaseApp.analytics().setUserProperties({
+    //   userId: user?.id,
+    //   mobile: user?.mobile,
+    //   workspaceId: user?.workspaceId
+    // });
   },
 
   logEvent(event) {
@@ -87,7 +87,7 @@ export default {
           });
         break;
     }
-    firebaseApp.analytics().logEvent(action);
+    // firebaseApp.analytics().logEvent(action);
     // console.log('logEvent web', event);
   },
 
@@ -113,7 +113,7 @@ export default {
           });
         break;
     }
-    firebaseApp.analytics().setCurrentScreen(pathName);
+    // firebaseApp.analytics().setCurrentScreen(pathName);
   },
 
   getInstance() {

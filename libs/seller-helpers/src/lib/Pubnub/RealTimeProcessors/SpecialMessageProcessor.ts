@@ -1,3 +1,4 @@
+// @ts-nocheck
 import moment from 'moment';
 import * as Utils from '../Utils';
 // import {getMergedAttributes} from '../../State/Utils/MergeAttributes';
@@ -11,13 +12,13 @@ import {
   importOperations,
   downloadsOperations,
   userOperations,
-  threadOperations
+  threadOperations,
 } from '@zonofi/seller-store';
 import { DocumentDownloader } from '@zonofi/seller-helpers';
 
-import { AlertMessage } from '../../Common/Components/AlertMessage';
+import { AlertMessage } from '@zonofi/seller-components';
 
-import { Api } from '../../State/Middlewares';
+import { Api } from '@zonofi/seller-store';
 export default class SpecialMessageProcessor {
   constructor(msg, userId) {
     this.msg = msg;
@@ -44,14 +45,14 @@ export default class SpecialMessageProcessor {
     if (this.msg?.data?.userId) {
       const userData = {
         teamInviteId: null,
-        id: this.msg?.data?.userId
+        id: this.msg?.data?.userId,
       };
       console.log('userData', userData);
       dispatch(userOperations.updateUser(userData));
     }
     dispatch(
       invitesOperations.getSentTeamInvitesFromServer({
-        workspaceId: this.msg.data.workspaceId
+        workspaceId: this.msg.data.workspaceId,
       })
     );
     AlertMessage(`${this.msg.text}`);
@@ -79,7 +80,9 @@ export default class SpecialMessageProcessor {
       fileType = 'application.pdf';
     }
     if (
+      //@ts-ignore
       this.msg.data.status !== 'F' &&
+      //@ts-ignore
       this.msg.senderID === this.loggedInUserId
     ) {
       try {
@@ -89,7 +92,7 @@ export default class SpecialMessageProcessor {
             workspaceId,
             fileName: `/${filename}`,
             method: 'get',
-            contentType: fileType
+            contentType: fileType,
           });
           console.log(
             'got presigned Url',
@@ -135,13 +138,17 @@ export default class SpecialMessageProcessor {
   };
 
   handleGRPC = () => {
+    //@ts-ignore
     console.log('entered group creation ', this.msg);
+    //@ts-ignore
     const { group } = this.msg;
     // dispatch(groupsOperations.modifyAndUpdateGroups({communityGroup: [group]}));
   };
 
   handleGRPU = () => {
+    //@ts-ignore
     console.log('entered group creation ', this.msg);
+    //@ts-ignore
     const { group } = this.msg;
     const { user } = group;
 
@@ -153,7 +160,7 @@ export default class SpecialMessageProcessor {
       groupID: group.channelID,
       name: group.name,
       avatar: group.profile_pic,
-      updatedAt: moment().valueOf()
+      updatedAt: moment().valueOf(),
     };
 
     // dispatch(groupsOperations.updateGroup(modifiedGroup));
@@ -256,7 +263,7 @@ export default class SpecialMessageProcessor {
     } else {
       const customerList = {
         id: this.msg?.data?.inviteId,
-        status: 'A'
+        status: 'A',
       };
       dispatch(invitesOperations.updateCustomer(customerList));
     }
@@ -269,7 +276,7 @@ export default class SpecialMessageProcessor {
       dispatch(invitesOperations.getRecievedTeamInvites());
       dispatch(
         invitesOperations.getSentTeamInvitesFromServer({
-          workspaceId: this.msg.data.workspaceId
+          workspaceId: this.msg.data.workspaceId,
         })
       );
     } else {
@@ -278,7 +285,9 @@ export default class SpecialMessageProcessor {
   };
 
   handleCLMU = () => {
+    //@ts-ignore
     const { data } = this.msg;
+    //@ts-ignore
     const channelData = channelsOperations.getChannelById(data.channelId);
     const members = channelData.members;
     const elementsIndex = members.findIndex(
@@ -287,31 +296,34 @@ export default class SpecialMessageProcessor {
     const modifiedMembers = [...members];
     modifiedMembers[elementsIndex] = {
       ...modifiedMembers[elementsIndex],
-      role: 'admin'
+      role: 'admin',
     };
     const channel = {
       id: channelData.id,
-      members: modifiedMembers
+      members: modifiedMembers,
     };
-
+    //@ts-ignore
     const threadData = threadOperations.getThreadsById(channelData.id);
 
     if (threadData) {
+      //@ts-ignore
       dispatch(threadOperations.updateThread(channel));
     } else {
+      //@ts-ignore
       dispatch(channelsOperations.updateChannel(channel));
     }
   };
-
+  //@ts-ignore
   handleORDR = () => {};
-
+  //@ts-ignore
   handleGRPR = () => {};
 
   handleCLMR = async () => {
+    //@ts-ignore
     const { data } = this.msg;
     const getChannelData = await dispatch(
       threadOperations.getThreadById({
-        id: data?.channelId
+        id: data?.channelId,
       })
     );
     if (getChannelData?.data?.channelType === 'TH') {
@@ -319,21 +331,24 @@ export default class SpecialMessageProcessor {
     } else {
       const channel = {
         ...getChannelData?.data,
-        membersCount: getChannelData?.data?.membersCount?.count
+        membersCount: getChannelData?.data?.membersCount?.count,
       };
       dispatch(channelsOperations.updateChannel(channel));
+      //@ts-ignore
       dispatch(workspacesOperations.getWorkspacesFromServer());
     }
   };
 
   handleTHMC = () => {
+    //@ts-ignore
     const { data } = this.msg;
+    //@ts-ignore
     const threadData = threadOperations.getThreadsById(data?.channelId);
 
     if (threadData && data) {
       const thread = {
         ...threadData,
-        channelName: data.channelName
+        channelName: data.channelName,
       };
       dispatch(threadOperations.updateThread(thread ?? threadData));
     } else {
@@ -342,7 +357,7 @@ export default class SpecialMessageProcessor {
           id: data.channelId,
           channelName: data.channelName,
           channelType: 'TH',
-          membersCount: { count: 2 }
+          membersCount: { count: 2 },
         };
         const linkThread = `/admin/threads/chat?threadChannelID=${data.channelId}`;
         AlertMessage(
@@ -353,11 +368,12 @@ export default class SpecialMessageProcessor {
           true,
           linkThread
         );
+        //@ts-ignore
         dispatch(threadOperations.updateThread(thread));
       }
     }
   };
-
+  //@ts-ignore
   execute = () => {
     if (
       [
@@ -383,11 +399,13 @@ export default class SpecialMessageProcessor {
         'CLMU',
         'CLMR',
         'ORDR',
-        'THMC'
+        'THMC',
+        //@ts-ignore
       ].includes(this.msg.messageType)
     ) {
+      //@ts-ignore
       console.log('messageTypeChat', this.msg.messageType);
-      /* eslint no-eval: 0 */
+      //@ts-ignore
       eval(`this.handle${this.msg.messageType}()`);
     }
   };

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';

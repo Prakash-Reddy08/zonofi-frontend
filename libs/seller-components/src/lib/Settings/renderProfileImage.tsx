@@ -3,8 +3,7 @@ import { Text, View, TouchableOpacity, Image } from 'react-native';
 import { useTheme } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
-import { MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb, imageTitle, mediaService } from '@zonofi/seller-helpers';
 import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';

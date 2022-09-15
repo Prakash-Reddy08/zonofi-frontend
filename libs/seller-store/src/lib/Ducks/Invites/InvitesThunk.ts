@@ -1,9 +1,10 @@
+//@ts-nocheck
 import { Api } from '../../Middlewares';
 
 export const getPendingInvitesFromServer = (payload) => async (dispatch) => {
   try {
     const response = await Api.get('invites/pending');
-    let recievedInvites = response.data;
+    const recievedInvites = response.data;
     console.log('recived invites', recievedInvites);
 
     // dispatch(

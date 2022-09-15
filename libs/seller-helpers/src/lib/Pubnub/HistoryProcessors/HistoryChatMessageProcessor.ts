@@ -1,14 +1,7 @@
-import * as Utils from '../Utils';
+// @ts-nocheck
 import HistorySpecialMessageProcessor from './HistorySpecialMessageProcessor.ts';
-import {
-  isMessageTypeVersionSupported,
-  isMessageTypeVersionHigher
-} from '../../Common/Utils/Chats/MessageVersion';
-import { messagesOperations } from '../../State/Ducks/Messages';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { dispatch } from '../../App';
-import { userOperations } from '../../State/Ducks/User';
-
+import { messagesOperations } from '@zonofi/seller-store';
+import { dispatch } from '@zonofi/seller-store';
 export default class HistoryChatMessageProcessor {
   constructor(
     msg,
@@ -181,7 +174,7 @@ export default class HistoryChatMessageProcessor {
           this.channels[channelID] = {
             ...this.channels[channelID],
             latestMessageTime: this.msg.createdAt,
-            latestMessageId: this.msg._id
+            latestMessageId: this.msg._id,
           };
         }
 
@@ -191,7 +184,7 @@ export default class HistoryChatMessageProcessor {
         ) {
           this.channels[channelID] = {
             ...this.channels[channelID],
-            latestSentMessageTime: this.msg.createdAt
+            latestSentMessageTime: this.msg.createdAt,
           };
         }
       } else {
@@ -200,7 +193,7 @@ export default class HistoryChatMessageProcessor {
           latestSentMessageTime:
             this.msg.senderID === this.loggedInUserId
               ? this.msg.createdAt
-              : null
+              : null,
           // latestMessageTime: this.msg.createdAt,
           // latestMessageId: this.msg._id,
         };
@@ -250,7 +243,7 @@ export default class HistoryChatMessageProcessor {
       user: sender,
       system: false,
       recipients: msg.recipients || [],
-      repliedFor: ''
+      repliedFor: '',
     };
     console.log('newMsg', newMsg);
 
@@ -280,7 +273,7 @@ export default class HistoryChatMessageProcessor {
         dispatch(
           messagesOperations.removeChannelMessages({
             channelID: this.msg.channelID,
-            ids: [this.msg._id]
+            ids: [this.msg._id],
           })
         );
       }

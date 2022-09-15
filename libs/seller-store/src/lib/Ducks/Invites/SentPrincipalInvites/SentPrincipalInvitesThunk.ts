@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -6,7 +7,7 @@ import _identity from 'lodash/identity';
 import { Api } from '../../../Middlewares';
 import {
   getCustomerListSuccess,
-  updateCustomer,
+  updateCustomer
 } from './SentPrincipalInvitesSlice';
 import { apiConstants } from '../../../Middlewares';
 
@@ -41,8 +42,8 @@ export const sendPrincipalInvite = createAsyncThunk(
           stateId: data.inviteDetails.stateId,
           countryId: data.inviteDetails.countryId,
           email: data.inviteDetails.email,
-          cityName: data.inviteDetails.cityName,
-        },
+          cityName: data.inviteDetails.cityName
+        }
       };
       return obj;
     } else {
@@ -50,7 +51,7 @@ export const sendPrincipalInvite = createAsyncThunk(
         const sample = {
           gstNo: 'Customer with the same GST No already exist',
           distributorCode:
-            'Customer with the same distributorCode already exist',
+            'Customer with the same distributorCode already exist'
         };
         AlertMessage(
           'ERROR',
@@ -86,7 +87,7 @@ export const getCustomersList = (payload) => async (dispatch) => {
         getCustomerListSuccess({
           customerList: customerList,
           pageNo: paramObject.pageNo,
-          param: payload.searchKey,
+          param: payload.searchKey
         })
       );
     }
@@ -115,7 +116,7 @@ export const addGroupsToCustomers = (payload) => async (dispatch) => {
     if (response?.status === 200) {
       const customerList = {
         id: response?.data[0]?.inviteId,
-        groups: response?.data[0]?.customerGroup,
+        groups: response?.data[0]?.customerGroup
       };
       dispatch(updateCustomer(customerList));
     }
@@ -154,7 +155,7 @@ export const editCustomer = (payload) => async (dispatch) => {
         stateId: inviteDetails.stateId,
         countryId: inviteDetails.countryId,
         email: inviteDetails.email,
-        cityName: inviteDetails.cityName,
+        cityName: inviteDetails.cityName
       };
       dispatch(updateCustomer(customerList));
       AlertMessage('Success', 'Customer has updated sucessfully', true);
@@ -201,7 +202,7 @@ export const inviteUploadedCustomer = createAsyncThunk(
   async (inviteId: string) => {
     try {
       const response = await Api.put(`customers/${inviteId}`, {
-        status: 'P',
+        status: 'P'
       });
       console.log('I am in inviteUploadedCustomer', response);
       return response;
@@ -248,7 +249,7 @@ export const searchCustomerReports = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting cheque book reports',
+        error: 'Error in getting cheque book reports'
       });
     }
   }
@@ -266,7 +267,7 @@ export const getStates = () => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting states list',
+        error: 'Error in getting states list'
       });
     }
   }
@@ -284,7 +285,7 @@ export const getCountries = () => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting countries list',
+        error: 'Error in getting countries list'
       });
     }
   }

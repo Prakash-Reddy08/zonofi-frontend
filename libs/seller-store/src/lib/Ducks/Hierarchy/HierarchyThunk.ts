@@ -1,3 +1,4 @@
+//@ts-nocheck
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import { Api } from '../../Middlewares';
@@ -7,7 +8,7 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import {
   addCustomerGroups,
   getCustomerChannels,
-  getCustomerGroupSuccess,
+  getCustomerGroupSuccess
 } from '../Groups/Operations';
 import { userOperations } from '../User';
 
@@ -20,7 +21,7 @@ export const getHierarchySubGroups = (payload) => async (dispatch) => {
 
     const hierarchyItems = response?.data?.customerGroups?.map((v) => ({
       ...v,
-      isParent: true,
+      isParent: true
     }));
 
     dispatch(getCustomerGroupSuccess({ customerGroups: hierarchyItems ?? [] }));
@@ -63,10 +64,10 @@ export const getHierarchyList = (payload) => async (dispatch) => {
   const { workspaceId } = payload;
   try {
     const response = await Api.get(`groups-hierarchies/${workspaceId}`);
-    let hierarchyItems = response.data;
+    const hierarchyItems = response.data;
     dispatch(
       getHierarchySuccess({
-        hierarchyItems: hierarchyItems,
+        hierarchyItems: hierarchyItems
       })
     );
   } catch (err) {
@@ -90,11 +91,11 @@ export const createHierarchy = (payload) => async (dispatch) => {
     );
 
     if (response.status === 200) {
-      let hieararchyItem = response?.data;
+      const hieararchyItem = response?.data;
 
       if (hieararchyItem) {
         dispatch(addHierarchyItem(hieararchyItem));
-        let user = userOperations.getUser();
+        const user = userOperations.getUser();
         dispatch(getCustomerChannels(user));
         AlertMessage(
           'SUCCESS',
@@ -104,7 +105,7 @@ export const createHierarchy = (payload) => async (dispatch) => {
         );
       }
     } else {
-      let msg = response.data.message ?? response.data.error.message;
+      const msg = response.data.message ?? response.data.error.message;
       AlertMessage('ERROR', `${msg ?? 'Something went wrong'}`);
       bugsnagService.notify({ error: 'Error in creating hierarchy' });
     }
@@ -165,7 +166,7 @@ export const updateHierarchyName = (payload) => async () => {
   const { workSpaceId, name, groupsHierarchyId } = payload;
   const response = await Api.post(`customer/hierarchy/${workSpaceId}`, {
     name: name,
-    groupsHierarchyId: groupsHierarchyId,
+    groupsHierarchyId: groupsHierarchyId
   });
   return response.data;
 };
@@ -174,7 +175,7 @@ export const updateHierarchyCustomerGroupName = (payload) => async () => {
   const { workSpaceId, name, groupId } = payload;
   const response = await Api.put(`edit/customer/group/${workSpaceId}`, {
     name: name,
-    groupId: groupId,
+    groupId: groupId
   });
   return response.data;
 };

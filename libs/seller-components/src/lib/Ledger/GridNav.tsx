@@ -2,13 +2,11 @@ import React from 'react';
 import { Text, View, TouchableOpacity, ScrollView } from 'react-native';
 //todo
 import Popup from 'reactjs-popup';
-//todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { GridIcon } from '../Icons';
 import { useLinkTo } from '@react-navigation/native';
-//todo
-import { Foundation } from '@expo/vector-icons';
 import { isWeb, envConfig, AnalyticsService } from '@zonofi/seller-helpers';
 
 const APP_ENV = envConfig.getConfigValue('ENV');

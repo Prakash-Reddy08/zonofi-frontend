@@ -1,5 +1,4 @@
 //todo
-import { Entypo } from '@expo/vector-icons';
 import { useLinkTo } from '@react-navigation/native';
 import moment from 'moment';
 import React from 'react';
@@ -7,6 +6,7 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { connect } from 'react-redux';
 import { Header } from './Header';
+import Icon from 'react-native-easy-icon';
 
 const Reports = (props) => {
   const linkTo = useLinkTo();
