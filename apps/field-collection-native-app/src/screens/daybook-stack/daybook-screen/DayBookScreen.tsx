@@ -55,13 +55,6 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
         startDate: `${selectedDate} 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
       });
-
-      console.log({
-        teamMemberId: teamMember.teamInviteId,
-        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDate: `${selectedDate} 00:00:00`,
-        endDate: `${selectedDate} 23:59:59`,
-      })
     }
   }, [teamMember, selectedDate]);
   return (

@@ -26,11 +26,12 @@ export const InvoiceSettlementScreen: React.FC<
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const totalAmount = useAppSelector(getAmountPaid);
 
-  const navigateToPaymentScreen = (id: string) => {
+  const navigateToPaymentScreen = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-      screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
-      params: { paymentRequestId: id },
+      screen: route?.params?.editPayment
+        ? FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN
+        : FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN
     });
   };
 
@@ -52,10 +53,7 @@ export const InvoiceSettlementScreen: React.FC<
       <View style={styles.enteredAmountContainer}>
         <View style={styles.flexColumn}>
           <Text style={styles.amount}>
-            {Strings.AMOUNT_RUPPES.replace(
-              'X',
-              totalAmount.toLocaleString()
-            )}
+            {Strings.AMOUNT_RUPPES.replace('X', totalAmount.toLocaleString())}
           </Text>
           <Text style={styles.lightText}>{Strings.ENTERED_AMOUNT}</Text>
         </View>
@@ -75,7 +73,10 @@ export const InvoiceSettlementScreen: React.FC<
           enteredAmount={totalAmount}
           customerInfo={customerInfo}
         />
-        <ButtonInvoiceScreen navigate={navigateToPaymentScreen} />
+        <ButtonInvoiceScreen
+          editPayment={route?.params?.editPayment}
+          navigate={navigateToPaymentScreen}
+        />
       </View>
     </GradientView>
   );

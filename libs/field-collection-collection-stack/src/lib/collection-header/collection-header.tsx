@@ -66,7 +66,11 @@ export const CollectionHeader: React.FC<CollectionHeaderProps> = ({
                 onPress={onChangePress}
                 style={styles.changeContainer}
               >
-                <Text style={styles.changes}>{Strings.CHANGES}</Text>
+                <Text style={styles.changes}>
+                  {!_.isEmpty(customerGroup?.customerGroupId)
+                    ? Strings.CHANGE
+                    : Strings.SELECT_ROUTE}
+                </Text>
                 <Icon
                   name={'arrow-circle-right'}
                   type={'font-awesome5'}

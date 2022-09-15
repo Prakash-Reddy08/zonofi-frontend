@@ -1,7 +1,19 @@
 import { fontConfig } from '@zonofi/design-system';
-import { currencyFormat, Strings, useAppSelector } from '@zonofi/helpers';
+import {
+  currencyFormat,
+  FIELD_COLLECTION_ROUTES,
+  Strings,
+  useAppSelector,
+} from '@zonofi/helpers';
 import React from 'react';
-import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  StyleProp,
+  ViewStyle,
+  TouchableOpacity,
+} from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -15,14 +27,17 @@ import { FlatList } from 'react-native-gesture-handler';
 /* eslint-disable-next-line */
 export interface ClearedInvoicesCardProps {
   containerStyle?: StyleProp<ViewStyle>;
+  navigate?: () => void;
 }
 
 // eslint-disable-next-line no-empty-pattern
 export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
   containerStyle,
+  navigate,
 }) => {
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
   const totalAmount = useAppSelector(getAmountPaid);
+
   return (
     <View style={[styles.container, containerStyle]}>
       <View style={styles.center}>
@@ -45,6 +60,11 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
           </View>
         ))}
       </View>
+      {navigate && (
+        <TouchableOpacity style={styles.change} onPress={navigate}>
+          <Text style={styles.lightText}>{Strings.CHANGE}</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 };
@@ -87,6 +107,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.white.color,
     paddingVertical: hp(0.5),
+  },
+  change: {
+    backgroundColor: colors.arsenic.color,
+    paddingHorizontal: wp(6.5),
+    paddingVertical: hp(1.3),
+    borderRadius: 6,
   },
   center: { alignItems: 'center' },
 });

@@ -36,7 +36,6 @@ export const PaymentInputScreen: React.FC<
         <InvoiceInfoIconCardGroup />
         <View style={styles.inputContianer}>
           <Text style={styles.enterAmount}>{Strings.ENTER_THE_AMOUNT}</Text>
-
           <FloatingLabelInput
             mode="flat"
             label={Strings.AMOUNT}
@@ -62,7 +61,8 @@ export const PaymentInputScreen: React.FC<
           dispatch(updateAmountPaid(parseFloat(amount)));
           //@ts-ignore
           navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN
+            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,
+            params: { editPayment : route?.params?.editPayment}
           });
         }}
       />
