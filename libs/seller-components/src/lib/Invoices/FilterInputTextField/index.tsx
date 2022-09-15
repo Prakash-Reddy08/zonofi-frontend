@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import searchIcon from '../../../Assets/searchIcon.svg';
-import closeIcon from '../../../Assets/closeIcon.svg';
+import { SVGS } from '../../Assets';
 import { Colors } from '../colors';
 import { TouchableOpacity, Text, View, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -65,7 +64,8 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
       return (
         <TouchableOpacity
           style={styles.inputContainer}
-          onPress={handleDateSearch}>
+          onPress={handleDateSearch}
+        >
           <Text style={styles.inputText}>{placeholder}</Text>
         </TouchableOpacity>
       );
@@ -91,13 +91,14 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
       {getComp()}
       {!showCloseIcon ? (
         <TouchableOpacity onPress={handleSearch} style={styles.searchButton}>
-          <img src={searchIcon} />
+          <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
           onPress={() => searchClose()}
-          style={styles.searchButton}>
-          <img src={closeIcon} />
+          style={styles.searchButton}
+        >
+          <img src={SVGS.CloseIconSVG} />
         </TouchableOpacity>
       )}
     </View>

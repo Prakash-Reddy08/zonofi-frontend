@@ -4,13 +4,9 @@ import { Colors } from '../colors';
 import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import Icon from 'react-native-easy-icon';
-
 import Popup from 'reactjs-popup';
 import { useNavigation, useLinkTo } from '@react-navigation/native';
-import arrowNavigate from '../../../Assets/arrowNavigate.svg';
-import createIcon from '../../../Assets/createIcon.svg';
-import user from '../../../Assets/user.svg';
-import userAddIcon from '../../../Assets/userAddIcon.svg';
+import { SVGS } from '../../Assets';
 import ReactTable from '../../ReactTable';
 import { Text, TouchableOpacity, View, Modal, Pressable } from 'react-native';
 import { useTheme } from 'react-native-paper';
@@ -822,7 +818,7 @@ const CustomerList = (props: any) => {
                     alignItems: 'center',
                   }}
                 >
-                  <img src={userAddIcon} />
+                  <img src={SVGS.UserAddIcon} />
                   <span
                     style={{
                       fontSize: 12,
@@ -1026,7 +1022,7 @@ const CustomerList = (props: any) => {
                 }}
               >
                 View Ledger
-                <img src={arrowNavigate} style={{ marginLeft: 5 }} />
+                <img src={SVGS.ArrowNavigate} style={{ marginLeft: 5 }} />
               </a>
             </div>
           );
@@ -1064,13 +1060,13 @@ const CustomerList = (props: any) => {
                 onClick={(event) => editCustomer(event, id)}
                 style={{ marginRight: '15%' }}
               >
-                <img src={createIcon} />
+                <img src={SVGS.CreateIcon} />
               </a>
               <a
                 onClick={(event) => viewProfile(event, id)}
                 style={{ marginRight: '15%' }}
               >
-                <img src={user} />
+                <img src={SVGS.User} />
               </a>
               {renderPopOver(data)}
             </div>

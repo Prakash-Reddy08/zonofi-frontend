@@ -1,5 +1,5 @@
 import { Image, View } from 'react-native';
-import Logo from '../Assets/ZonoLogoSimple.png';
+import { PNGS } from '../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import NoImports from './NoImports';
 import ReactTable from './ReactTable';
@@ -17,11 +17,7 @@ const RenderTableandImportActions = (props) => {
   } = props;
 
   const renderLogo = () => (
-    <Image
-      style={styles.logo}
-      //@ts-ignore
-      source={Logo}
-    />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
   );
 
   console.log('loading', props.loading, data);

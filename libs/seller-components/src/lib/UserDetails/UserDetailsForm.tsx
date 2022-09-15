@@ -11,7 +11,7 @@ import {
   isValidName,
   AnalyticsService,
 } from '@zonofi/seller-helpers';
-import Logo from '../../Assets/ZonoLogoSimple.png';
+import { PNGS } from '../Assets';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { AlertMessage } from '../AlertMessage';
 
@@ -32,7 +32,9 @@ const UserDetailsForm = (props) => {
     updateUserDetails,
   } = props;
 
-  const renderLogo = () => <Image style={styles.logo} source={Logo} />;
+  const renderLogo = () => (
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
+  );
 
   const renderTitle = () => (
     <Text

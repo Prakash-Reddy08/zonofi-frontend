@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
+import { SVGS } from '../Assets';
 import _ from 'lodash';
 import {
   getDayBookState,
@@ -77,7 +77,7 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
-              link={WarningIcon}
+              link={SVGS.WarningSymbol}
               title={'At this moment, there is no data.'}
             />
           </View>

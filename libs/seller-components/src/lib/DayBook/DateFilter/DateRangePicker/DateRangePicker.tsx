@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import calendar from '../../../../Assets/calendar.svg';
-import createIcon from '../../../../Assets/createIcon.svg';
+import { SVGS } from '../../../Assets';
 import { Colors } from '../../colors';
 import { DaybookDateFilterOption } from '../../types/enum';
 
@@ -35,7 +34,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       }}
     >
       {selectedId === DaybookDateFilterOption.Date_Range && (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
       <Text
         style={{
@@ -60,10 +59,10 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
             getDateSelectedId(DaybookDateFilterOption.Date_Range);
           }}
         >
-          <img src={createIcon} />
+          <img src={SVGS.CreateIcon} />
         </TouchableOpacity>
       ) : (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
     </View>
   );

@@ -18,12 +18,7 @@ import {
 } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
-import searchIcon from '../../../../Assets/searchIcon.svg';
-import closeIcon from '../../../../Assets/closeIcon.svg';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconActive.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
+import { SVGS } from '../../../Assets';
 import { PopUp } from '../popUp';
 import { FileDownload } from '../../../Icons';
 import { ActivityIndicator } from 'react-native-paper';
@@ -123,7 +118,7 @@ const LedgerHeader = (props) => {
             }}
             style={styles.searchButton}
           >
-            <img src={closeIcon} />
+            <img src={SVGS.CloseIconSVG} />
           </TouchableOpacity>
         </View>
 
@@ -196,7 +191,7 @@ const LedgerHeader = (props) => {
             setIsSearchOpen(true);
           }}
         >
-          <img src={searchIcon} />
+          <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       )}
       {!isSearchOpen && (
@@ -313,8 +308,8 @@ const LedgerHeader = (props) => {
               style={{ height: '20px', width: '20px' }}
               src={
                 pagination.pageNo === 1
-                  ? leftArrowCircleIcon
-                  : leftArrowCircleIconActive
+                  ? SVGS.LeftArrowCircleIcon
+                  : SVGS.LeftArrowCircleIconActive
               }
             />
           </TouchableOpacity>
@@ -331,8 +326,8 @@ const LedgerHeader = (props) => {
               style={{ height: '20px', width: '20px' }}
               src={
                 pagination.endRecord === pagination.totalCount
-                  ? rightArrowCircleIcon
-                  : rightArrowCircleIconActive
+                  ? SVGS.RightArrowCircleIcon
+                  : SVGS.RightArrowCircleIconActive
               }
             />
           </TouchableOpacity>

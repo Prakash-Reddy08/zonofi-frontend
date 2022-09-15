@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { linkedWorkspacesModel } from '@zonofi/seller-store';
-import Dropdown from '../../../Assets/Dropdown.svg';
+import { SVGS } from '../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 
@@ -62,7 +62,7 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
               }
             </Text>
           </View>
-          <img src={Dropdown} height={10} width={17} />
+          <img src={SVGS.DropdownIcon} height={10} width={17} />
         </Pressable>
         {showDropdown && linkedWorkSpaces?.length > 0 && (
           <View style={styles.dropDownList}>

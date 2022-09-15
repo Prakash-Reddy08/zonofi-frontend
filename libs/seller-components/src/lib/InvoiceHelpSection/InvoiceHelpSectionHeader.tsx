@@ -1,12 +1,11 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import HelpInformation from '../../Assets/helpInformation.svg';
+import { SVGS } from '../Assets';
 import { STRINGS } from './strings';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text } from 'react-native-paper';
 import { Colors } from './colors';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import backArrow from '../../Assets/backArrow.svg';
 import { useNavigation } from '@react-navigation/native';
 
 const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
@@ -24,10 +23,10 @@ const InvoiceHelpSectionHeader: React.FC<{}> = ({}) => {
     <View style={styles.mainView}>
       <View style={styles.leftView}>
         <Pressable onPress={goBack} style={{ marginRight: '2%' }}>
-          <img src={backArrow} />
+          <img src={SVGS.BackArrow} />
         </Pressable>
         <Text style={styles.headerLeftText}>{STRINGS.HELP_INFORMATION}</Text>
-        <img src={HelpInformation} />
+        <img src={SVGS.HelpInformation} />
       </View>
     </View>
   );

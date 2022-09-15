@@ -12,7 +12,7 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
-import backArrow from '../../../Assets/backArrow.svg';
+import { SVGS } from '../../Assets';
 import { STRINGS } from '../strings';
 import { FileDownload } from '../../Icons';
 
@@ -70,7 +70,7 @@ const InvoiceDetailsHeader: React.FC<InvoiceDetailsHeaderProps> = ({
             }}
           >
             <img
-              src={backArrow}
+              src={SVGS.BackArrow}
               onMouseEnter={() => {
                 setHovered(true);
               }}

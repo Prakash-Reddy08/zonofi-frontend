@@ -18,12 +18,7 @@ import {
 } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconActive.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
-import searchIcon from '../../../../Assets/searchIcon.svg';
-import closeIcon from '../../../../Assets/closeIcon.svg';
+import { SVGS } from '../../../Assets';
 
 const InvoiceHeader = (props) => {
   const {
@@ -92,7 +87,7 @@ const InvoiceHeader = (props) => {
             }}
             style={styles.closeButton}
           >
-            <img src={closeIcon} />
+            <img src={SVGS.CloseIconSVG} />
           </TouchableOpacity>
         </View>
         <Text
@@ -139,7 +134,7 @@ const InvoiceHeader = (props) => {
             setIsSearchOpen(true);
           }}
         >
-          <img src={searchIcon} />
+          <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (
         <View
@@ -223,7 +218,11 @@ const InvoiceHeader = (props) => {
           style={styles.leftArrowStyle}
         >
           <img
-            src={pageNo === 1 ? leftArrowCircleIcon : leftArrowCircleIconActive}
+            src={
+              pageNo === 1
+                ? SVGS.LeftArrowCircleIcon
+                : SVGS.LeftArrowCircleIconActive
+            }
           />
         </TouchableOpacity>
         <TouchableOpacity
@@ -236,8 +235,8 @@ const InvoiceHeader = (props) => {
           <img
             src={
               endRecord === totalCount
-                ? rightArrowCircleIcon
-                : rightArrowCircleIconActive
+                ? SVGS.RightArrowCircleIcon
+                : SVGS.RightArrowCircleIconActive
             }
           />
         </TouchableOpacity>

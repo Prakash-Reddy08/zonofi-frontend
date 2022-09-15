@@ -23,21 +23,14 @@ import {
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';
 import { PaymentsTransactionsTable } from './PaymentsTransactionsTable';
-import leftArrowCircleIcon from '../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../Assets/rightArrowCircleIcon.svg';
-import leftArrowCircleIconActive from '../../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../../Assets/rightArrowCircleIconActive.svg';
+import { SVGS } from '../../Assets';
 import usePaymentPage from '../custom-hooks/getPaymentScreen';
 import { Colors } from '../colors';
 import { DateRangePickerModal } from './DateFilter';
 // import { BlurView } from 'expo-blur';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import closeIcon from '../../../Assets/closeIcon.svg';
-import searchIcon from '../../../Assets/searchIcon.svg';
 import { TextInput, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-//todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { paymentStatuses } from '../helpers';
@@ -434,7 +427,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             </View>
             <View style={styles.closeIconView}>
               <img
-                src={closeIcon}
+                src={SVGS.CloseIconSVG}
                 style={{ position: 'absolute', marginRight: '2rem' }}
                 onClick={() => {
                   setShowCustomersModal(false);
@@ -458,7 +451,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
               }}
             />
             <img
-              src={searchIcon}
+              src={SVGS.SearchIcon}
               style={{
                 marginLeft: '-2rem',
                 marginTop: '0.5rem',
@@ -606,7 +599,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             >
               <img
                 src={
-                  pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon
+                  pageNo > 1
+                    ? SVGS.LeftArrowCircleIconActive
+                    : SVGS.LeftArrowCircleIcon
                 }
                 style={{ marginRight: '0.3rem', width: '90%' }}
               />
@@ -615,8 +610,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
               <img
                 src={
                   pageNo < recordRanges.totalRecords / pageLimit
-                    ? rightArrowCircleIconActive
-                    : rightArrowCircleIcon
+                    ? SVGS.RightArrowCircleIconActive
+                    : SVGS.RightArrowCircleIcon
                 }
                 style={{ marginRight: '0.3rem', width: '90%' }}
               />

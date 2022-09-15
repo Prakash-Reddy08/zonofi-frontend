@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
-import Logo from '../../Assets/ZonoLogoSimple.png';
+import { PNGS } from '../Assets';
 import Header from './header';
 import Sidebar from './sidebar';
 import FirmDetails from './FirmDetails/Container';
@@ -36,7 +36,9 @@ export default (props) => {
     updateWorkspaceCredentials,
   } = props;
 
-  const renderLogo = () => <Image style={styles.logo} source={Logo as any} />;
+  const renderLogo = () => (
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
+  );
 
   return (
     <>

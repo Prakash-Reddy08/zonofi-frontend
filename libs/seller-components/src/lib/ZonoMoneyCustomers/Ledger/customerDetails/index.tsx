@@ -2,9 +2,9 @@ import { useAppSelector, getCustomerState } from '@zonofi/seller-store';
 import _ from 'lodash';
 import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
+import { SVGS } from '../../../Assets';
 import CustomerLedgerTable from '../customerLedgerTable';
 import { TransationSummary } from '../transactionSummary';
-import WarningIcon from '../../../../Assets/warningSymbol.svg';
 import { EmptyStateView } from '../../EmptyStateView';
 
 const LedgerDetails = (props) => {
@@ -34,7 +34,7 @@ const LedgerDetails = (props) => {
             <>
               <View style={{ marginTop: '7%' }}>
                 <EmptyStateView
-                  link={WarningIcon}
+                  link={SVGS.WarningSymbol}
                   title={
                     'At the moment, there are no transactions in the customer ledger.'
                   }

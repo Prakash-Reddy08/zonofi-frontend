@@ -3,9 +3,7 @@ import { useTheme } from 'react-native-paper';
 //todo
 import { FloatingAction } from 'react-native-floating-action';
 import { AnalyticsService } from '@zonofi/seller-helpers';
-import UploadInvoiceHistory from '../../Assets/uploadInvoiceHistory.svg';
-import UploadInvoice from '../../Assets/uploadInvoice.svg';
-import HelpInformation from '../../Assets/helpInformation.svg';
+import { SVGS } from '../Assets';
 
 const UploadInvoicesFloatingNav = (props) => {
   const {
@@ -19,7 +17,7 @@ const UploadInvoicesFloatingNav = (props) => {
 
   const actions = [
     {
-      icon: <img src={UploadInvoiceHistory} />,
+      icon: <img src={SVGS.UploadInvoiceHistory} />,
       name: 'uploadHistory',
       text: 'Upload History',
       position: 1,
@@ -29,7 +27,7 @@ const UploadInvoicesFloatingNav = (props) => {
       textBackground: '#252630',
     },
     {
-      icon: <img src={UploadInvoice} />,
+      icon: <img src={SVGS.UploadInvoice} />,
       name: 'uploadInvoice',
       text: 'Upload Invoice',
       position: 1,
@@ -39,7 +37,7 @@ const UploadInvoicesFloatingNav = (props) => {
       textBackground: '#252630',
     },
     {
-      icon: <img src={HelpInformation} />,
+      icon: <img src={SVGS.HelpInformation} />,
       name: 'helpInformation',
       text: 'Help Information',
       position: 1,

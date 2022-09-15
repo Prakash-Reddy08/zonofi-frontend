@@ -17,7 +17,7 @@ import {
   useBlurOnFulfill,
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
-import closeIcon from '../../../Assets/closeIcon.svg';
+import { SVGS } from '../../Assets';
 import { RefreshIcon } from '../../Icons';
 import { Strings } from '../constants';
 import { AlertMessage } from '../../AlertMessage';
@@ -151,7 +151,7 @@ const AadharCardDetails = ({
               style={styles.clearIcon}
               onPress={() => setShowModal(false)}
             >
-              <img src={closeIcon} />
+              <img src={SVGS.CloseIconSVG} />
             </TouchableOpacity>
           )}
           <View

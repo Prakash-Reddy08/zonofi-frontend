@@ -15,8 +15,7 @@ import {
   Api,
 } from '@zonofi/seller-store';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
-import Logo from '../../Assets/ZonoLogoSimple.png';
-import ImageAsset from '../../Assets/TeamCycling.png';
+import { PNGS } from '../Assets';
 import SuccessInviteScreen from '../SuccessInviteScreen/SuccessInviteScreen';
 
 const isWebPlatform = isWeb();
@@ -74,7 +73,9 @@ const AcceptTeamInvite = (props) => {
     }
   };
 
-  const renderLogo = () => <Image style={styles.logo} source={{ uri: Logo }} />;
+  const renderLogo = () => (
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
+  );
 
   const inviteeName = teamInviteData[0]?.senderWorkspace?.userName ?? '';
   const workspaceName =
@@ -115,11 +116,7 @@ const AcceptTeamInvite = (props) => {
   );
 
   const renderImage = () => (
-    <Image
-      style={styles.imageAsset}
-      //@ts-ignore
-      source={ImageAsset}
-    />
+    <Image style={styles.imageAsset} source={{ uri: PNGS.TeamCycling }} />
   );
 
   const renderContent = () => (

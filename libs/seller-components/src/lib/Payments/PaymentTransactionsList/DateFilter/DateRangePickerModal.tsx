@@ -3,11 +3,8 @@ import moment from 'moment-timezone';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-//todo
 import { DateRangePicker } from 'react-date-range';
-// import { BlurView } from 'expo-blur';
-import closeIcon from '../../../../Assets/closeIcon.svg';
-//todo
+import { SVGS } from '../../../Assets';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../strings';
@@ -81,7 +78,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               {STRINGS.SEL_DATE_RANGE}
             </Text>
             <img
-              src={closeIcon}
+              src={SVGS.CloseIconSVG}
               style={{ fontSize: '4vh', paddingRight: '2%' }}
               onClick={closeDialog}
               alt="close-icon"

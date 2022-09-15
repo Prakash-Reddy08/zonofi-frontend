@@ -10,7 +10,7 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 // import { BlurView } from 'expo-blur';
-import closeIcon from '../../../Assets/closeIcon.svg';
+import { SVGS } from '../../Assets';
 import ItemListLayout from './ItemListLayout';
 import ConfirmModal from './ConfirmModal';
 import Header from './Header';
@@ -235,7 +235,7 @@ const BankDetails = ({
                   style={styles.clearIcon}
                   onPress={() => setShowModal(false)}
                 >
-                  <img src={closeIcon} />
+                  <img src={SVGS.CloseIconSVG} />
                 </TouchableOpacity>
               </View>
             </View>
