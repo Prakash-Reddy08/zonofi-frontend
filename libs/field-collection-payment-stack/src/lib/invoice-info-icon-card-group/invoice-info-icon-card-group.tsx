@@ -5,17 +5,22 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import React from 'react';
-
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { getSelectedCustomerInfo, store } from '@zonofi/store';
 
 /* eslint-disable-next-line */
-export interface InvoiceInfoIconCardGroupProps {}
+export interface InvoiceInfoIconCardGroupProps {
+  setAmount: (amount: string) => void;
+  pressable?: boolean;
+  selectedOption: string;
+  setSelectedOption: (state: string) => void;
+}
 
 export const InvoiceInfoIconCardGroup: React.FC<
   InvoiceInfoIconCardGroupProps
-> = () => {
+> = ({ setAmount, pressable = false, selectedOption, setSelectedOption }) => {
   const customerInfo = getSelectedCustomerInfo(store.getState());
+
   return (
     <View style={styles.infoCardContainer}>
       <IconInfoCard
@@ -26,8 +31,19 @@ export const InvoiceInfoIconCardGroup: React.FC<
         subheader={Strings.TOTAL_OUTSTANDING}
         iconName="document-text-outline"
         iconType="ionicon"
-        containerStyle={[styles.infoCard, styles.marginR10]}
-        iconContainerStyle={styles.marginL2}
+        containerStyle={styles.infoCard}
+        isSelected={pressable && selectedOption === Strings.TOTAL_OUTSTANDING}
+        onPress={() => {
+          setSelectedOption(Strings.TOTAL_OUTSTANDING);
+          setAmount(
+            customerInfo
+              ? customerInfo.outStandingBalance
+                  .toLocaleString()
+                  .replace(',', '')
+              : '0'
+          );
+        }}
+        disabled={!pressable}
       />
       <IconInfoCard
         header={Strings.AMOUNT_RUPPES.replace(
@@ -39,6 +55,16 @@ export const InvoiceInfoIconCardGroup: React.FC<
         iconName="document-text-outline"
         iconType="ionicon"
         containerStyle={styles.infoCard}
+        isSelected={pressable && selectedOption === Strings.OVER_DUE}
+        onPress={() => {
+          setSelectedOption(Strings.OVER_DUE);
+          setAmount(
+            customerInfo
+              ? customerInfo.overdueAmount.toLocaleString().replace(',', '')
+              : '0'
+          );
+        }}
+        disabled={!pressable}
       />
     </View>
   );
@@ -53,10 +79,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charlestonGrey.color,
     paddingVertical: hp(2),
     paddingHorizontal: wp(3),
+    width: wp(45),
     borderRadius: 10,
-    flex: 1,
     justifyContent: 'space-between',
   },
-  marginR10: { marginRight: wp(2) },
-  marginL2: { marginLeft: -wp(5) },
 });

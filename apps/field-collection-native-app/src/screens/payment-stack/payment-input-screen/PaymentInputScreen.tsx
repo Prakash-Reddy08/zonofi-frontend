@@ -15,25 +15,39 @@ import {
   InputKeyboardType,
   minAmountValidate,
   onlyDigits,
-  overDueAmountValidate,
   Strings,
   valueRequired,
 } from '@zonofi/helpers';
 import { FloatingLabelInput, fontConfig } from '@zonofi/design-system';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
-import { updateAmountPaid } from '@zonofi/store';
+import {
+  getSelectedCustomerInfo,
+  store,
+  updateAmountPaid,
+} from '@zonofi/store';
 import { useDispatch } from 'react-redux';
 
 export const PaymentInputScreen: React.FC<
   PaymentStackNavProps<'PaymentInputScreen'>
 > = ({ route, navigation }) => {
-  const [amount, setAmount] = React.useState('');
+  const customerInfo = getSelectedCustomerInfo(store.getState());
+  const [amount, setAmount] = React.useState(
+    customerInfo ? customerInfo.outStandingBalance.toLocaleString() : '0'
+  );
+  const [selectedOption, setSelectedOption] = React.useState(
+    Strings.TOTAL_OUTSTANDING
+  );
   const [isValid, setIsValid] = React.useState(false);
   const dispatch = useDispatch();
   return (
     <GradientView style={styles.container}>
       <View>
-        <InvoiceInfoIconCardGroup />
+        <InvoiceInfoIconCardGroup
+          setAmount={setAmount}
+          pressable={true}
+          selectedOption={selectedOption}
+          setSelectedOption={setSelectedOption}
+        />
         <View style={styles.inputContianer}>
           <Text style={styles.enterAmount}>{Strings.ENTER_THE_AMOUNT}</Text>
 
@@ -47,6 +61,7 @@ export const PaymentInputScreen: React.FC<
             keyboardType={InputKeyboardType.PHONE}
             onChangeText={(text) => {
               setAmount(text);
+              setSelectedOption('');
             }}
             onValidate={(isValid) => setIsValid(isValid)}
             cursorHidden={false}
@@ -62,7 +77,7 @@ export const PaymentInputScreen: React.FC<
           dispatch(updateAmountPaid(parseFloat(amount)));
           //@ts-ignore
           navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN
+            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,
           });
         }}
       />
