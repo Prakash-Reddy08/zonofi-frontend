@@ -13,6 +13,61 @@ import ZonoMoneyIcon from './pngs/ZonoMoneyIcon.png';
 import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 
 import ArrowNavigate from './svgs/arrowNavigate.svg';
+import BackArrow from './svgs/backArrow.svg';
+import BhimUpi from './svgs/bhim_upi.svg';
+import CalendarIcon from './svgs/calendar.svg';
+import CancelledIcon from './svgs/cancelled.svg';
+import CheckBox from './svgs/checkbox.svg';
+import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
+import CheckCircleIconSVG from './svgs/checkCircleIcon.svg';
+import CheckIn from './svgs/checkIn.svg';
+import CircleIconSVG from './svgs/Circle.svg';
+import CircleColor from './svgs/CircleColor.svg';
+import CircleDown from './svgs/circleDown.svg';
+import CloseIconSVG from './svgs/closeIcon.svg';
+import CopyLink from './svgs/copyLink.svg';
+import CreateIcon from './svgs/createIcon.svg';
+import CustomersIcon from './svgs/customers.svg';
+import DocumentIcon from './svgs/document.svg';
+import DropdownIcon from './svgs/Dropdown.svg';
+import FileUploadSVG from './svgs/fileUpload.svg';
+import GooglePay from './svgs/google_pay.svg';
+import HelpIcon from './svgs/helpIcon.svg';
+import HelpInformation from './svgs/helpInformation.svg';
+import HomeIcon from './svgs/Home.svg';
+import InvoiceDoc from './svgs/invoice_doc.svg';
+import LargeGreyInvoicesDoc from './svgs/large_grey_invoices_doc_icon.svg';
+import LeftArrowCircleIcon from './svgs/leftArrowCircleIcon.svg';
+import LeftArrowCircleIconActive from './svgs/leftArrowCircleIconActive.svg';
+import LocationIcon from './svgs/Location.svg';
+import LocationPinIcon from './svgs/locationPin.svg';
+import MailIcon from './svgs/mail.svg';
+import MessageDelivered from './svgs/messageDelivered.svg';
+import MessageNotDelivered from './svgs/messageNotDelivered.svg';
+import MoreVertIcon from './svgs/moreVertIcon.svg';
+import OverDue from './svgs/overdue.svg';
+import PartiallyPaid from './svgs/partailly_paid.svg';
+import PaytmIcon from './svgs/paytm.svg';
+import PhonePeIcon from './svgs/phone_pe.svg';
+import QRCode from './svgs/qrcode.svg';
+import RightArrowShare from './svgs/right_arrow_share.svg';
+import RightArrowCircleIcon from './svgs/rightArrowCircleIcon.svg';
+import RightArrowCircleIconActive from './svgs/rightArrowCircleIconActive.svg';
+import SearchIcon from './svgs/searchIcon.svg';
+import SMS from './svgs/sms.svg';
+import SortByIcon from './svgs/sortbyIcon.svg';
+import Subtraction from './svgs/Subtraction.svg';
+import SuccessTick from './svgs/success_tick.svg';
+import SwitchIcon from './svgs/switchIcon.svg';
+import TallyLogoSVG from './svgs/tallyLogo.svg';
+import ThreadsIcon from './svgs/Threads_Icon.svg';
+import Unpaid from './svgs/unpaid.svg';
+import UploadInvoice from './svgs/uploadInvoice.svg';
+import UploadInvoiceHistory from './svgs/uploadInvoiceHistory.svg';
+import User from './svgs/user.svg';
+import UserAddIcon from './svgs/userAddIcon.svg';
+import WarningSymbol from './svgs/warningSymbol.svg';
+import Whatsapp from './svgs/whatsapp.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -28,4 +83,63 @@ export const PNGS = {
   ZonoDownload: ZonoDownload,
   ZonoMoneyIcon: ZonoMoneyIcon,
   ZonoSettingsLogo: ZonoSettingsLogo
+};
+
+export const SVGS = {
+  ArrowNavigate: ArrowNavigate,
+  BackArrow: BackArrow,
+  BhimUpi: BhimUpi,
+  CalendarIcon: CalendarIcon,
+  CancelledIcon: CancelledIcon,
+  CheckBox: CheckBox,
+  CheckBoxGreenSVG: CheckBoxGreenSVG,
+  CheckCircleIconSVG: CheckCircleIconSVG,
+  CheckIn: CheckIn,
+  CircleIconSVG: CircleIconSVG,
+  CircleColor: CircleColor,
+  CircleDown: CircleDown,
+  CloseIconSVG: CloseIconSVG,
+  CopyLink: CopyLink,
+  CreateIcon: CreateIcon,
+  CustomersIcon: CustomersIcon,
+  DocumentIcon: DocumentIcon,
+  DropdownIcon: DropdownIcon,
+  FileUploadSVG: FileUploadSVG,
+  GooglePay: GooglePay,
+  HelpIcon: HelpIcon,
+  HelpInformation: HelpInformation,
+  HomeIcon: HomeIcon,
+  InvoiceDoc: InvoiceDoc,
+  LargeGreyInvoicesDoc: LargeGreyInvoicesDoc,
+  LeftArrowCircleIcon: LeftArrowCircleIcon,
+  LeftArrowCircleIconActive: LeftArrowCircleIconActive,
+  LocationIcon: LocationIcon,
+  LocationPinIcon: LocationPinIcon,
+  MailIcon: MailIcon,
+  MessageDelivered: MessageDelivered,
+  MessageNotDelivered: MessageNotDelivered,
+  MoreVertIcon: MoreVertIcon,
+  OverDue: OverDue,
+  PartiallyPaid: PartiallyPaid,
+  PaytmIcon: PaytmIcon,
+  PhonePeIcon: PhonePeIcon,
+  QRCode: QRCode,
+  RightArrowShare: RightArrowShare,
+  RightArrowCircleIcon: RightArrowCircleIcon,
+  RightArrowCircleIconActive: RightArrowCircleIconActive,
+  SearchIcon: SearchIcon,
+  SMS: SMS,
+  SortByIcon: SortByIcon,
+  Subtraction: Subtraction,
+  SuccessTick: SuccessTick,
+  SwitchIcon: SwitchIcon,
+  TallyLogoSVG: TallyLogoSVG,
+  ThreadsIcon: ThreadsIcon,
+  Unpaid: Unpaid,
+  UploadInvoice: UploadInvoice,
+  UploadInvoiceHistory: UploadInvoiceHistory,
+  User: User,
+  UserAddIcon: UserAddIcon,
+  WarningSymbol: WarningSymbol,
+  Whatsapp: Whatsapp
 };
