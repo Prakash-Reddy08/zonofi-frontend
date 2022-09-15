@@ -1,6 +1,6 @@
 // import RNFS from 'react-native-fs';
 import moment from 'moment';
-import { convertIntTo4DigitStr } from './index';
+import { convertIntTo4DigitStr } from '../index';
 
 let RNFS = {};
 
@@ -55,7 +55,7 @@ export const getZonoMediaPathForDownload = async (
   localPath,
   contentUrl,
   user,
-  isImageSent,
+  isImageSent
 ) => {
   const zonoMediaReceivedPath = `${RNFS.ExternalStorageDirectoryPath}/CMApp/${user.id}/media/received`;
   const zonoMediaSentPath = `${RNFS.ExternalStorageDirectoryPath}/CMApp/${user.id}/media/sent`;
@@ -97,7 +97,7 @@ export const getZonoMediaPathForDownload = async (
   // new sent,received Image
   const { sequence, formattedDate } = getImageSequenceAndDate(
     user,
-    isImageSent,
+    isImageSent
   );
   const sequenceStr = convertIntTo4DigitStr(sequence + 1);
   const lastIndex = contentUrl.lastIndexOf('.');

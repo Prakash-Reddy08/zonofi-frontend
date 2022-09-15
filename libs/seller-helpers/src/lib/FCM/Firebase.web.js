@@ -1,5 +1,5 @@
-import firebase from 'firebase';
-import firebaseConfig from './FirebaseConfig';
+import firebase from '../firebase';
+import firebaseConfig from '../FirebaseConfig';
 
 export const firebaseApp = firebase.initializeApp(firebaseConfig);
 

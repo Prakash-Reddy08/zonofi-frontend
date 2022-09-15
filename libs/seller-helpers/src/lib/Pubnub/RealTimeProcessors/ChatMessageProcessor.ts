@@ -1,12 +1,10 @@
 // @ts-nocheck
-import NavigationService from '../../Common/Utils/NavigationService';
+import NavigationService from '../../NavigationService';
 import SpecialMessageProcessor from './SpecialMessageProcessor';
 import { showNotification } from '../PubnubService';
-import { dispatch } from '../../App';
-import { messagesOperations } from '../../State/Ducks/Messages';
-import { threadOperations } from '../../State/Ducks/Threads';
-import { ThreadTypesEnum } from '../../Utils/enum-types';
-
+import { dispatch } from '@zonofi/seller-store';
+import { messagesOperations, threadOperations } from '@zonofi/store';
+import { ThreadTypesEnum } from '../../enum-types';
 export default class ChatMessageProcessor {
   constructor(msg, userId, notifyPath, notifyParams) {
     this.msg = msg;

@@ -1,8 +1,6 @@
 // @ts-nocheck
 import moment from 'moment';
-import * as Utils from '../Utils';
-import { channelsOperations } from '../../State/Ducks/Channels';
-import { contactsOperations } from '../../State/Ducks/Contacts';
+import { contactsOperations } from '@zonofi/seller-store';
 
 export default class HistorySpecialMessageProcessor {
   constructor(

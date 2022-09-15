@@ -31,18 +31,20 @@ function getCustomWebpackConfig(webpackConfig) {
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
-            !/\/react-native-paper\//.test(content) &&
-            !/\/victory-native\//.test(content) &&
+            !/\/react-native-keyboard-aware-scroll-view\//.test(content) &&
+            !/\/react-native-animatable\//.test(content) &&
             !/\/react-native-vector-icons\//.test(content) &&
-            !/\/react-native-maps\//.test(content) &&
+            !/\/rn-snackbar\//.test(content) &&
+            !/\/react-native-reanimated\//.test(content) &&
+            !/\/react-native-parallax-header\//.test(content) &&
             !/\/react-native-floating-action\//.test(content) &&
+            !/\/react-native-parsed-text\//.test(content) &&
             !/\/react-native-gifted-chat\//.test(content) &&
-            !/\/react-native-otp-input\//.test(content) &&
+            !/\/react-native-floating-action\//.test(content) &&
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
-            !/\/react-native-shimmer-placeholder\//.test(content) &&
-            !/\/react-native-pg-react-native-sdk\//.test(content) &&
-            !/\/react-native-blob-util\//.test(content)
+            !/\/react-native-blob-util\//.test(content) &&
+            !/\/react-native-lightbox-v2\//.test(content)
           );
         },
         include: function (content) {

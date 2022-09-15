@@ -1,36 +1,38 @@
 import PubNub from 'pubnub';
-import {AppState} from 'react-native';
-import {dispatch} from '../App';
-import localStorage from '../Common/Utils/LocalStorage';
-// import {messagesOperations} from '../State/Ducks/Messages';
+import { AppState } from 'react-native';
+import localStorage from '../LocalStorage';
+import { dispatch } from '@zonofi/seller-store';
 import moment from 'moment';
 import {
   NotificationTitle,
   NotificationMessages,
 } from './Notifications/NotificationMessages';
 import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
-import {createUUID} from '../Common/Utils';
-import {envConfig} from '../Config/envConfig';
-import { Api } from '../State/Middlewares';
+import { envConfig } from '../envConfig';
+import { Api } from '@zonofi/seller-store';
+import { createUUID } from '../createUUID';
 // import firebase from 'react-native-firebase';
 // import BugsnagNotify from '../Common/Utils/BugsnagNotify';
 // import {Analytics} from '../Config/bugSnagConfig';
 import {
   isMessageTypeVersionHigher,
   isMessageTypeVersionSupported,
-} from '../Common/Utils/Chats/MessageVersion';
-import { userOperations } from '../State/Ducks/User';
+} from '../Chats/MessageVersion';
+
 // import createChatMessage from '../Features/cloudChatMessageCreation';
-import {isWeb} from '../Common/Utils/config';
-import {localNotificationService} from '../Notifications/LocalNotificationService';
-import {channelsOperations} from '../State/Ducks/Channels';
-import * as pubnubUtils from './Utils';
-import {mediaService} from '../Media/MediaService';
-import {mediaOperations} from '../State/Ducks/Media';
-import NavigationService from '../Common/Utils/NavigationService';
-import { threadOperations } from '../State/Ducks/Threads';
-import { pubnubOperations } from '../State/Ducks/Pubnub';
-import { ThreadTypesEnum } from '../Utils/enum-types';
+import { isWeb } from '../config';
+import { localNotificationService } from '../Notifications/LocalNotificationService';
+import {
+  channelsOperations,
+  userOperations,
+  pubnubOperations,
+  threadOperations,
+  mediaOperations,
+} from '@zonofi/seller-store';
+
+import { mediaService } from '../Media/MediaService';
+import { ThreadTypesEnum } from '../enum-types';
+import NavigationService from '../NavigationService';
 import _ from 'lodash';
 
 const pnConfig = {
@@ -130,7 +132,7 @@ function publishMessage(userId, copy) {
           countPublishes += 1;
           if (channelLen === countPublishes) {
             console.log('message Published w/ timetoken', copy);
-            const {channelID} = copy;
+            const { channelID } = copy;
             const ids = [copy._id];
             console.log('678', channelID, ids);
             // dispatch(messagesOperations.removeQueueMessage(copy._id));
@@ -162,7 +164,7 @@ function publishMessage(userId, copy) {
 
           trackPublishMsg(message, channelName);
         }
-      },
+      }
     );
   }
   // }
@@ -171,19 +173,19 @@ function publishMessage(userId, copy) {
 function trackPublishMsg(message, channelName) {
   if (
     !['inbound_zonosystem_v3', `inbound_${message.entity.user.id}_v3`].includes(
-      channelName,
+      channelName
     )
   ) {
     let recipients = [];
     if (message.entity.isChannel) {
-      (message?.entity?.recipients || []).map(t => {
+      (message?.entity?.recipients || []).map((t) => {
         if (t.contact.id !== message.entity.user.id) {
           recipients.push(t.contact.mobile);
         }
       });
     } else {
       const recipientID = channelName.split('_')[1];
-      message.entity.recipients.map(t => {
+      message.entity.recipients.map((t) => {
         if (t.contact.id === recipientID) {
           recipients.push(t.contact.mobile);
         }
@@ -222,9 +224,9 @@ export async function sendMessages(msgs) {
   const userId = userOperations.getUser().id;
   console.log('pubnub send messages entered', msgs, userId);
   for (const msg of msgs) {
-    const copy = {...msg};
+    const copy = { ...msg };
     if (copy?.data?.items?.length) {
-      copy.data = {items: [...copy.data.items]};
+      copy.data = { items: [...copy.data.items] };
     }
     // if (!['DEL1', 'DEL2'].includes(copy.storageStatus)) {
     //  console.log('............sending messages', copy);
@@ -243,7 +245,7 @@ export async function sendMessages(msgs) {
             console.log('sending message image 1', mediaID);
             const mediaItem = mediaOperations.getMediaItemById(mediaID);
             console.log('sending message image 2', mediaItem);
-            let mediaItemCopy = {...mediaItem};
+            let mediaItemCopy = { ...mediaItem };
             mediaItemCopy.localPath = '';
             mediaItemCopy.isLoading = false;
             media.push(mediaItemCopy);
@@ -266,7 +268,7 @@ export async function sendMessages(msgs) {
                   mediaID: mediaItem.mediaID,
                   isLoading: true,
                   storageStatus: 'P',
-                }),
+                })
               );
             }
 
@@ -280,10 +282,10 @@ export async function sendMessages(msgs) {
                   mediaID: mediaItem.mediaID,
                   isLoading: false,
                   storageStatus: 'U',
-                }),
+                })
               );
               // for receiver
-              let mediaItemCopy = {...mediaItem};
+              let mediaItemCopy = { ...mediaItem };
               mediaItemCopy.localPath = '';
               mediaItemCopy.isLoading = false;
               mediaItemCopy.storageStatus = 'P';
@@ -296,7 +298,7 @@ export async function sendMessages(msgs) {
                   mediaID: mediaItem.mediaID,
                   isLoading: false,
                   storageStatus: 'UF',
-                }),
+                })
               );
             }
           }
@@ -347,7 +349,7 @@ export async function sendMessages(msgs) {
               message: {
                 type: 'ChatMessage',
                 //  entity: JSON.stringify(copy),
-                entity: {...copy, repliedFor: replyMessageUID},
+                entity: { ...copy, repliedFor: replyMessageUID },
               },
               // message: copy,
               repliedFor: {
@@ -360,15 +362,15 @@ export async function sendMessages(msgs) {
           };
           const response = await Api.post(
             `channels/publishToThread/${workspaceId}`,
-            obj,
+            obj
           );
 
           console.log('publish to thread', response?.data);
           if (response.status === 200) {
             await dispatch(
-              threadOperations.updateThreadRecords([response.data]),
+              threadOperations.updateThreadRecords([response.data])
             );
-            const {channelID} = copy;
+            const { channelID } = copy;
             const ids = [copy._id];
             // dispatch(
             //   messagesOperations.updateMessages({
@@ -382,20 +384,20 @@ export async function sendMessages(msgs) {
 
             console.log(
               'thread path',
-              `/admin/threads/chat?threadChannelID=${response?.data?.id}`,
+              `/admin/threads/chat?threadChannelID=${response?.data?.id}`
             );
             NavigationService.navigateToPath(
-              `/admin/threads/chat?threadChannelID=${response?.data?.id}`,
+              `/admin/threads/chat?threadChannelID=${response?.data?.id}`
             );
           }
         } else {
           const response = await Api.post('channels/publishToHierarchy', obj);
           console.log(
             'customer group channels publishing to pubnub',
-            response?.data,
+            response?.data
           );
           if (response) {
-            const {channelID} = copy;
+            const { channelID } = copy;
             const ids = [copy._id];
             console.log('678', channelID, ids);
             // dispatch(messagesOperations.removeQueueMessage(copy._id));
@@ -444,7 +446,7 @@ function processACKD(msg, userId) {
       let update = false;
       let deliveredAt, readAt;
       if (msgInDB.recipients) {
-        msgInDB.recipients.map(t => {
+        msgInDB.recipients.map((t) => {
           if (t.contact.id === msg.senderID) {
             t.status = msg.status;
             if (msg.status === 'D') {
@@ -501,8 +503,8 @@ function publishACKD(msgs, userId) {
         messageType: 'ACKD',
         createdAt: new Date().getTime(),
         status: 'D',
-        user: {id: userId, mobile: userInDB.mobile},
-        additionalInfo: [{name: 'originalMessageID', value: msg._id}],
+        user: { id: userId, mobile: userInDB.mobile },
+        additionalInfo: [{ name: 'originalMessageID', value: msg._id }],
       };
 
       pubnub.publish(
@@ -525,7 +527,7 @@ function publishACKD(msgs, userId) {
             //   status: 'RCVDACKD',
             // });
           }
-        },
+        }
       );
     }
   }
@@ -587,15 +589,15 @@ export function msgFromPubnub(messageObj, timetoken, userId, isHistory) {
         userOperations.updateLastMessageTimetoken({
           token: timetoken,
           updatePubnub: true,
-        }),
+        })
       );
       let notifyPath = messageObj?.pn_gcm?.data?.path ?? '/Channels';
       let notifyParams = messageObj?.pn_gcm?.data?.params ?? {};
       const process = new ChatMessageProcessor(
-        {...msg},
+        { ...msg },
         userId,
         notifyPath,
-        notifyParams,
+        notifyParams
       );
       process.execute();
     }
@@ -628,7 +630,7 @@ export function showNotification(msg, notifyPath, notifyParams) {
         NotificationTitle(msg, 'fcm'),
         NotificationMessages(msg, 'fcm'),
         info,
-        options,
+        options
       );
     }
   }
@@ -668,7 +670,7 @@ export async function removeChannelsForPushNotifications(fcmToken) {
 class PubnubService {
   start(userId) {
     console.log('pubnub', pubnub, userId);
-    return new Promise(resolve => {
+    return new Promise((resolve) => {
       console.log('pubnub ready', pubnub.ready);
       if (pubnub.ready) {
         pubnub.reconnect();
@@ -697,7 +699,7 @@ class PubnubService {
       });
 
       pubnub.addListener({
-        status: status => {
+        status: (status) => {
           //  console.log('got status', status.category);
           // TODO:
           if (status.category === 'PNReconnectedCategory') {
@@ -709,7 +711,7 @@ class PubnubService {
             //  this.removeOutboxWatch ();
           }
         },
-        message: message => {
+        message: (message) => {
           console.log('received message', message);
 
           msgFromPubnub(message.message, message.timetoken, userId);
@@ -721,7 +723,7 @@ class PubnubService {
     });
   }
 
-  fcmRegister = fcmToken => {
+  fcmRegister = (fcmToken) => {
     let channels = channelsOperations.getAllChannelIds();
     console.log('fcm register', fcmToken, channels);
 
@@ -737,7 +739,7 @@ class PubnubService {
     }
   };
 
-  updateLastMessageTimetoken = ({token}) => {
+  updateLastMessageTimetoken = ({ token }) => {
     console.log('in set mem', token);
     const userId = userOperations.getUser().id;
     pubnub.objects.setMemberships({
@@ -745,7 +747,7 @@ class PubnubService {
       channels: [
         {
           id: `${userId}_inbound_v1`,
-          custom: {lastMessageTimetoken: token},
+          custom: { lastMessageTimetoken: token },
         },
       ],
       include: {
@@ -759,14 +761,14 @@ class PubnubService {
 
   /// new for pubunb
 
-  updateLastUnreadMessegeTimetoken = async payload => {
-    const {channelsId, time} = payload;
+  updateLastUnreadMessegeTimetoken = async (payload) => {
+    const { channelsId, time } = payload;
     try {
       const result = await pubnub.objects.setMemberships({
         channels: [
           {
             id: channelsId,
-            custom: {lastReadTimetoken: time},
+            custom: { lastReadTimetoken: time },
           },
         ],
         include: {
@@ -780,11 +782,11 @@ class PubnubService {
     }
   };
 
-  getAllChannelMembershipsInfo = async payload => {
+  getAllChannelMembershipsInfo = async (payload) => {
     var userInfo = userOperations?.getUser()?.id;
     try {
       if (payload) {
-        const {page} = payload;
+        const { page } = payload;
         const result = await pubnub.objects.getMemberships({
           uuid: userInfo,
           limit: 100,
@@ -819,8 +821,8 @@ class PubnubService {
     }
   };
 
-  getAllChannelMembershipsInfoUnreadCountPubnub = async payload => {
-    const {channelsArray, channelTimetokensArray} = payload;
+  getAllChannelMembershipsInfoUnreadCountPubnub = async (payload) => {
+    const { channelsArray, channelTimetokensArray } = payload;
     try {
       const result = await pubnub.messageCounts({
         channels: channelsArray,
@@ -836,7 +838,7 @@ class PubnubService {
   ////
   ////lastMessageGet START
 
-  getAllThreadLastMessage = async channelsArray => {
+  getAllThreadLastMessage = async (channelsArray) => {
     const startTimer = Date.now() + 2;
     try {
       const result = await pubnub.fetchMessages(
@@ -891,7 +893,7 @@ class PubnubService {
               }
             }
           }
-        },
+        }
       );
       return result;
     } catch (status) {
@@ -916,7 +918,7 @@ class PubnubService {
           console.log('channels in GMT', error, response);
           const defaultToken = new Date().getTime() - 3600 * 24 * 7 * 1000;
           if (response) {
-            const {data, status} = response;
+            const { data, status } = response;
             if (status === 200) {
               console.log('channels in GMT 1', data);
               const lastMessageTimetoken =
@@ -925,21 +927,21 @@ class PubnubService {
               dispatch(
                 userOperations.updateLastMessageTimetoken({
                   token: lastMessageTimetoken,
-                }),
+                })
               );
             } else {
               resolve(defaultToken);
             }
           }
-        },
+        }
       );
     });
   };
 
-  wakeupWatchOutbox = userId => {
+  wakeupWatchOutbox = (userId) => {
     if (!watchOutboxFlag) this.watchOutbox(userId);
   };
-  watchOutbox = userId => {
+  watchOutbox = (userId) => {
     console.log('watchOutbox', 1);
     watchOutboxFlag = true;
     // let queueMessages = messagesOperations.getAllQueueMessages();
@@ -951,7 +953,7 @@ class PubnubService {
     //  console.log('removeOutboxWatch');
     watchOutboxFlag = false;
   };
-  _handleAppStateChange = nextAppState => {
+  _handleAppStateChange = (nextAppState) => {
     if (appState.match(/inactive|background/) && nextAppState === 'active') {
       appState = 'foreground';
     }
@@ -964,13 +966,13 @@ class PubnubService {
   }
 }
 
-export const processMessagesToPubnub = messages => {
+export const processMessagesToPubnub = (messages) => {
   console.log('in process Messages To pubnub', messages);
   let toBeSentMessages = [];
   let toBeSentACKDMessages = [];
   let userId = userOperations.getUser().id;
-  messages.forEach(message => {
-    const {status, senderID} = message;
+  messages.forEach((message) => {
+    const { status, senderID } = message;
 
     if (status && status === 'toBeSent') {
       toBeSentMessages.push(message);

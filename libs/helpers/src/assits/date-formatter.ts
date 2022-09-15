@@ -20,7 +20,7 @@ export const formatDueDays = (inputDate: string) => {
       return `Due from ${diff - 1} days`;
     }
   }
-  return;
+  return null;
 };
 export const formatDueDay = (inputDate: string) => {
   const currentDate = new Date();
@@ -28,7 +28,7 @@ export const formatDueDay = (inputDate: string) => {
     const difference = currentDate.getTime() - new Date(inputDate).getTime();
     if (difference > 0) {
       const diff = _.ceil(difference / divisors.days);
-      return diff === 1 ? `Due By ${diff} day`:  `Due By ${diff} days`;
+      return diff === 1 ? `Due By ${diff} day` : `Due By ${diff} days`;
     } else {
       return `Not Due`;
     }
@@ -38,15 +38,15 @@ export const formatDueDay = (inputDate: string) => {
 export const getOverDueDays = (inputDate: string) => {
   const currentDate = new Date();
   if (inputDate) {
-    const difference =  currentDate.getTime() - new Date(inputDate).getTime();
+    const difference = currentDate.getTime() - new Date(inputDate).getTime();
     if (difference > 0) {
       const diff = _.ceil(difference / divisors.days);
-      return diff === 1 ? `${diff} day`:  `${diff} days`;
+      return diff === 1 ? `${diff} day` : `${diff} days`;
     } else {
       return `Not Due`;
     }
   }
-  return;
+  return null;
 };
 
 export const getDaysDifference = (date1?: string, date2?: string) => {
@@ -55,7 +55,7 @@ export const getDaysDifference = (date1?: string, date2?: string) => {
     const dateDiff = diffInMs / divisors.days;
     return dateDiff;
   }
-  return;
+  return null;
 };
 
 export const formatDate = (inputDate: string) => {
@@ -81,7 +81,7 @@ export const formatDate = (inputDate: string) => {
     const monthName = months[monthIndex];
     const formatted = `${date} ${monthName} ${year}`;
     return formatted.toString();
-  } else return;
+  } else return null;
 };
 
 export const formatTime = (date: string) => {
