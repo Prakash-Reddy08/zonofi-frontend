@@ -68,5 +68,6 @@ export const colors = {
   },
   darkElectricBlue: { color: '#65697C' },
   uclaBlue: { color: '#5B678F' },
+  manatee: { colors: '#9295A5' },
   GraniteGray: { color: '#676767' },
 };

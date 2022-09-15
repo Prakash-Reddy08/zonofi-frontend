@@ -251,6 +251,7 @@ export interface CustomerGroupParams {
   customerGroupId: string;
   includeLastPayment: boolean;
   includeDueInvoice: boolean;
+  includeLastPaidInvoice: boolean;
   searchKey?: string;
 }
 

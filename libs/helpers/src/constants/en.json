@@ -291,6 +291,8 @@
   "NO_INTERNET": "Oops! Looks like your device is not connected to the internet",
   "CONNECTION_ERROR": "Connection Error",
   "PROCEED_PAYMENT": "Proceed to Payment",
+  "PAYMENT_LINK": "Payment link",
+  "LEDGER": "Ledger",
   "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
   "ALL_ROUTES": "All Routes",
   "SELECT_ROUTE": "Select Route",

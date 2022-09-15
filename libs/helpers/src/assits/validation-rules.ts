@@ -2,7 +2,7 @@
 import {
   ValidationResult,
   ValidationRule,
-  InputErrorType
+  InputErrorType,
 } from '@zonofi/helpers';
 import { getSelectedCustomerInfo, store } from '@zonofi/store';
 
@@ -140,14 +140,18 @@ export const dateValidation: ValidationRule = (
   value: string,
   error = 'Please enter valid date'
 ): ValidationResult => {
-  const reg =
+  const dateTimeReg =
+    /^(((0[1-9])|([12][0-9])|(3[01]))\/((0[0-9])|(1[012]))\/((20[012]\d|19\d\d)|(1\d|4[0123])) ([0-9]|0[0-9]|1[0-9]|2[0-3]):[0-5][0-9])$/;
+
+  const dateReg =
     /^(((0[1-9])|([12][0-9])|(3[01]))\/((0[0-9])|(1[012]))\/((20[012]\d|19\d\d)|(1\d|2[0123])))$/;
+
   if (value) {
-    if (reg.test(value) === false) {
-      return { success: false, error };
+    if (dateReg.test(value) || dateTimeReg.test(value)) {
+      return { success: true };
     }
   }
-  return { success: true };
+  return { success: false, error };
 };
 
 export const chequeNumberValidate: ValidationRule = (
