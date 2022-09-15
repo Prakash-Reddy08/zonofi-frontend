@@ -293,5 +293,6 @@
   "PROCEED_PAYMENT": "Proceed to Payment",
   "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
   "ALL_ROUTES": "All Routes",
-  "SELECT_ROUTE": "Select Route"
+  "SELECT_ROUTE": "Select Route",
+  "EDIT_AMOUNT": "Edit Amount"
 }

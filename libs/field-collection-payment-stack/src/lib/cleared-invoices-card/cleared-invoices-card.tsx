@@ -40,11 +40,21 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
 
   return (
     <View style={[styles.container, containerStyle]}>
-      <View style={styles.center}>
-        <Text style={styles.boldText28}>
-          {currencyFormat.format(totalAmount)}
-        </Text>
-        <Text style={styles.lightText14}>{Strings.ENTERED_AMOUNT}</Text>
+      <View style={styles.row}>
+        <View>
+          <Text style={styles.boldText28}>
+            {currencyFormat.format(totalAmount)}
+          </Text>
+          <Text style={styles.lightText14}>{Strings.ENTERED_AMOUNT}</Text>
+        </View>
+        {navigate && (
+          <View>
+            <Text onPress={navigate} style={styles.edit}>
+              {Strings.EDIT_AMOUNT}
+            </Text>
+            <Divider style={styles.editDivider} />
+          </View>
+        )}
       </View>
       <Divider style={styles.divider} />
       <View style={{ flex: 1 }}>
@@ -60,11 +70,6 @@ export const ClearedInvoicesCard: React.FC<ClearedInvoicesCardProps> = ({
           </View>
         ))}
       </View>
-      {navigate && (
-        <TouchableOpacity style={styles.change} onPress={navigate}>
-          <Text style={styles.lightText}>{Strings.CHANGE}</Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 };
@@ -114,7 +119,21 @@ const styles = StyleSheet.create({
     paddingVertical: hp(1.3),
     borderRadius: 6,
   },
-  center: { alignItems: 'center' },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  edit: {
+    textAlign: 'right',
+    paddingTop: hp(2),
+    color: colors.VeryLightAzure.color,
+    ...fontConfig.default.circularStdRegular,
+    fontSize: 14,
+  },
+  editDivider: {
+    backgroundColor: colors.VeryLightAzure.color,
+    height: 1,
+  },
 });
 
 export default ClearedInvoicesCard;
