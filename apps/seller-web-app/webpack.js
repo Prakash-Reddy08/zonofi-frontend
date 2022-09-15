@@ -65,8 +65,15 @@ function getCustomWebpackConfig(webpackConfig) {
                 {
                   runtime: 'automatic',
                   useBuiltIns: 'usage',
+                  loose: true,
                 },
               ],
+              [
+                '@babel/preset-env',
+                { useBuiltIns: 'entry', loose: true, shippedProposals: true },
+              ],
+              '@babel/preset-react',
+              '@babel/preset-flow',
             ],
             plugins: [
               [
@@ -82,6 +89,8 @@ function getCustomWebpackConfig(webpackConfig) {
                   },
                 },
               ],
+              ['@babel/plugin-transform-react-jsx', { loose: true }],
+              ['@babel/plugin-proposal-export-default-from', { loose: true }],
             ],
           },
         },

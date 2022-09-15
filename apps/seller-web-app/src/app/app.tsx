@@ -5,7 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Routes } from '../navigation';
 import { isWeb, envConfig, bugsnagService } from '@zonofi/seller-helpers';
 import { ZonoDarkTheme } from '@zonofi/seller-styles';
-import 'react-notifications-component/dist/theme.css';
+// import 'react-notifications-component/dist/theme.css';
 import { Provider as ReduxProvider } from 'react-redux';
 import { persistor, store } from '@zonofi/seller-store';
 import { PersistGate } from 'redux-persist/integration/react';
@@ -15,7 +15,7 @@ const rem = !isWeb() ? entireScreenWidth / 411 : 1;
 EStyleSheet.build({
   $rem: rem,
 });
-console.log('env check', envConfig.getConfigValue('ENV'));
+// console.log('env check', envConfig.getConfigValue('ENV'));
 
 window.onerror = (msg, url, lineNo, columnNo, error) => {
   console.log(error);

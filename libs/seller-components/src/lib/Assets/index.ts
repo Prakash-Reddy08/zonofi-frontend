@@ -46,7 +46,7 @@ import MessageDelivered from './svgs/messageDelivered.svg';
 import MessageNotDelivered from './svgs/messageNotDelivered.svg';
 import MoreVertIcon from './svgs/moreVertIcon.svg';
 import OverDue from './svgs/overdue.svg';
-import PartiallyPaid from './svgs/partailly_paid.svg';
+import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
 import PhonePeIcon from './svgs/phone_pe.svg';
 import QRCode from './svgs/qrcode.svg';
@@ -82,7 +82,7 @@ export const PNGS = {
   Wipro: Wipro,
   ZonoDownload: ZonoDownload,
   ZonoMoneyIcon: ZonoMoneyIcon,
-  ZonoSettingsLogo: ZonoSettingsLogo
+  ZonoSettingsLogo: ZonoSettingsLogo,
 };
 
 export const SVGS = {
@@ -141,5 +141,5 @@ export const SVGS = {
   User: User,
   UserAddIcon: UserAddIcon,
   WarningSymbol: WarningSymbol,
-  Whatsapp: Whatsapp
+  Whatsapp: Whatsapp,
 };

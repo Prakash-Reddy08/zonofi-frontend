@@ -1,6 +1,6 @@
 import uuidv4 from 'uuid/v4';
 import { isJSON } from '../validations';
-import { convertCsvToJson } from '../../Utils/csvToJson';
+import { convertCsvToJson } from '../csvToJson';
 import { camelCase } from 'lodash';
 
 export default {
@@ -91,8 +91,8 @@ export default {
             reader.onerror = () => {
               reject(
                 new Error(
-                  'Failed to read the selected media because the operation failed.',
-                ),
+                  'Failed to read the selected media because the operation failed.'
+                )
               );
             };
             reader.onload = function ({ target }) {
@@ -190,7 +190,7 @@ export default {
                   var newHeaders = '';
                   for (let hIndex = 0; hIndex < headers.length; hIndex++) {
                     const headerMapper = mapper?.find(
-                      (m) => m.key === headers[hIndex],
+                      (m) => m.key === headers[hIndex]
                     )?.value;
                     const element = headerMapper ?? camelCase(headers[hIndex]);
                     newHeaders += `${element}${
