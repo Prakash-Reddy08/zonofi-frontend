@@ -22,8 +22,6 @@ import Share from 'react-native-share';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
-import { MaterialIcons, Ionicons } from '@expo/vector-icons';
-//todo
 import { DatePickerModal } from 'react-native-paper-dates';
 import DateRangeTab from './DateRangeTab';
 import Header from './header.native';
@@ -310,8 +308,8 @@ const LedgerDetails = (props) => {
   };
 
   if (isShare) {
-    const dirs = RNFetchBlob.fs.dirs;
-    let downloaded = downloadedFiles.filter((d) => {
+    const dirs = RNFetchBlob?.fs?.dirs;
+    let downloaded = downloadedFiles?.filter((d) => {
       return d.id === downloadFileId;
     });
     let downloadPath = `${dirs.DownloadDir}/${downloaded[0]?.id}.pdf`;
