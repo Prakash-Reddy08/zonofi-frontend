@@ -12,11 +12,15 @@ import {
 import { Checkbox } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface LoginFormProps {}
+export interface LoginFormProps {
+  navigateToOtpScreen: (mobileNumber: string) => void;
+}
 
 const MASK_PATTERN = '9999999999';
 
-export const LoginForm: React.FC<LoginFormProps> = () => {
+export const LoginForm: React.FC<LoginFormProps> = ({
+  navigateToOtpScreen,
+}) => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -109,7 +113,9 @@ export const LoginForm: React.FC<LoginFormProps> = () => {
         variant={isValid && checked ? 'gradient' : 'plain'}
         text={Strings.LOGIN}
         disabled={!(isValid && checked)}
-        onPress={() => {}}
+        onPress={() => {
+          navigateToOtpScreen(mobileNumber);
+        }}
       />
     </View>
   );

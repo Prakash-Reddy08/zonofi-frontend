@@ -18,12 +18,16 @@ import CountDown from 'react-native-countdown-component';
 /* eslint-disable-next-line */
 export interface OtpFormProps {
   mobileNumber: string;
+  navigateToHomeScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
 const CELL_COUNT = 4;
 
-export const OtpForm: React.FC<OtpFormProps> = ({ mobileNumber }) => {
+export const OtpForm: React.FC<OtpFormProps> = ({
+  mobileNumber,
+  navigateToHomeScreen,
+}) => {
   const [value, setValue] = useState('');
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
@@ -130,7 +134,9 @@ export const OtpForm: React.FC<OtpFormProps> = ({ mobileNumber }) => {
         disabled={isOTPInputEmpty && !(isValid && value)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
-        onPress={() => {}}
+        onPress={() => {
+          navigateToHomeScreen();
+        }}
       />
     </View>
   );

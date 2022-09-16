@@ -4,19 +4,29 @@ import { StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { ZonoLogo } from '@zonofi/design-system';
 import { colors, GradientView } from '@zonofi/seller-app-design-system';
-import { Strings } from '@zonofi/helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/helpers';
 import { LoginForm } from '@zonofi/seller-auth-stack';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   navigation,
 }) => {
+  const navigateToOtpScreen = (mobileNumber: string) => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.OTP_SCREEN, {
+      mobileNumber: mobileNumber,
+    });
+  };
+
   return (
     <GradientView>
       <View style={styles.logoContainer}>
         <ZonoLogo align={'sellerApp'} />
         <Text style={styles.logoText}>{Strings.ZONO}</Text>
       </View>
-      <LoginForm />
+      <LoginForm
+        navigateToOtpScreen={(mobileNumber) =>
+          navigateToOtpScreen(mobileNumber)
+        }
+      />
     </GradientView>
   );
 };
