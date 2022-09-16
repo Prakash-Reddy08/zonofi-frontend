@@ -7,8 +7,7 @@ import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Text, View } from 'react-native';
 import { InvoicesEntity } from '@zonofi/seller-store';
-import checkbox from '../../../../Assets/checkbox.svg';
-import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
+import { SVGS } from '../../../Assets';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -27,9 +26,9 @@ export const Columns = (paymentId: string) => [
           <>
             <View style={styles.flextTenStart}>
               {data?.isSelected ? (
-                <img src={checkboxGreen} />
+                <img src={SVGS.CheckBoxGreenSVG} />
               ) : (
-                <img src={checkbox} />
+                <img src={SVGS.CheckBox} />
               )}
             </View>
             <View style={styles.flextNinetyStart}>

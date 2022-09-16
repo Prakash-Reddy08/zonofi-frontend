@@ -2,23 +2,21 @@ import React from 'react';
 import { View, Text } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-import GooglePay from '../../../Assets/google_pay.svg';
-import PhonePeLogo from '../../../Assets/phone_pe.svg';
-import PaytmLogo from '../../../Assets/paytm.svg';
-import BhimUpi from '../../../Assets/bhim_upi.svg';
 import { Button, useTheme } from 'react-native-paper';
+import { SVGS } from '../../Assets';
+
 const QRCode = (props) => {
   const { code } = props;
   const svgList = [
     <img
-      src={GooglePay}
+      src={SVGS.GooglePay}
       height={23}
       width={27}
       style={{ paddingLeft: '0.4rem' }}
     />,
-    <img src={PhonePeLogo} height={23} width={27} />,
-    <img src={PaytmLogo} height={23} width={27} />,
-    <img src={BhimUpi} height={23} width={27} />,
+    <img src={SVGS.PhonePeIcon} height={23} width={27} />,
+    <img src={SVGS.PaytmIcon} height={23} width={27} />,
+    <img src={SVGS.BhimUpi} height={23} width={27} />,
   ];
   const theme: any = useTheme();
   const { colors, fonts, fontSize } = theme;

@@ -7,7 +7,7 @@ import { STRINGS } from '../strings';
 import { Calendar } from 'react-date-range';
 // import { BlurView } from 'expo-blur';
 import { Constants } from '../constants';
-import closeIcon from '../../../Assets/closeIcon.svg';
+import { SVGS } from '../../Assets';
 
 interface InvoiceDateCalendarModalProps {
   getSelectedDate: (date: string) => void;
@@ -75,7 +75,7 @@ const InvoiceDateCalendarModal: React.FC<InvoiceDateCalendarModalProps> = ({
                   setOpenCalendarSearch(false);
                 }}
               >
-                <img src={closeIcon} alt="close-icon" />
+                <img src={SVGS.CloseIconSVG} alt="close-icon" />
               </TouchableOpacity>
             </View>
           </View>

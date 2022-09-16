@@ -1,9 +1,5 @@
 //@ts-nocheck
-
 import React from 'react';
-import successTick from '../../../Assets/success_tick.svg';
-import unpaid from '../../../Assets/unpaid.svg';
-import overdue from '../../../Assets/overdue.svg';
 import { Text } from 'react-native';
 import {
   PaymentsDateFilterOption,
@@ -13,11 +9,8 @@ import {
   PaymentStatusCode,
   PaymentSummaryStatus,
 } from '../types/enums';
-//todo
 import moment from 'moment-timezone';
-import switchIcon from '../../../Assets/switchIcon.svg';
-import helpIcon from '../../../Assets/helpIcon.svg';
-import cancelled from '../../../Assets/cancelled.svg';
+import { SVGS } from '../../Assets';
 import { Colors } from '../colors';
 import Icon from 'react-native-easy-icon';
 
@@ -30,15 +23,15 @@ export const getPaymentsStatusAsset = (type: string) => {
         </Text>
       );
     case PaymentStatus.UnSucessFull:
-      return <img src={unpaid} />;
+      return <img src={SVGS.Unpaid} />;
     case PaymentStatus.Pending:
-      return <img src={overdue} />;
+      return <img src={SVGS.OverDue} />;
     case PaymentStatus.Cancelled:
-      return <img src={cancelled} />;
+      return <img src={SVGS.CancelledIcon} />;
     case PaymentStatus.Settled:
-      return <img src={successTick} />;
+      return <img src={SVGS.SuccessTick} />;
     case PaymentStatus.Settlment_Initiated:
-      return <img src={overdue} />;
+      return <img src={SVGS.OverDue} />;
     default:
       return null;
   }
@@ -183,7 +176,7 @@ export const PaymentsMoreOptionArray1 = [
   {
     icon: (
       <img
-        src={switchIcon}
+        src={SVGS.SwitchIcon}
         style={{ color: Colors.zonoWhite, marginRight: 9 }}
       />
     ),
@@ -194,7 +187,10 @@ export const PaymentsMoreOptionArray1 = [
   },
   {
     icon: (
-      <img src={helpIcon} style={{ color: Colors.zonoWhite, marginRight: 9 }} />
+      <img
+        src={SVGS.HelpIcon}
+        style={{ color: Colors.zonoWhite, marginRight: 9 }}
+      />
     ),
     text: 'Help',
     action: () => {

@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import moment from 'moment';
 import _ from 'lodash';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
+import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import {
   useAppSelector,
@@ -85,7 +85,7 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
-              link={WarningIcon}
+              link={SVGS.WarningSymbol}
               title={'At this moment, there is no data.'}
             />
           </View>

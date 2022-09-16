@@ -14,6 +14,8 @@ function getCustomWebpackConfig(webpackConfig) {
     };
 
     config.resolve.extensions.unshift('.web.js');
+    config.resolve.extensions.unshift('.ts');
+    config.resolve.extensions.unshift('.tsx');
 
     config.module.rules.push(
       {
@@ -27,7 +29,7 @@ function getCustomWebpackConfig(webpackConfig) {
         options: { esModule: false, name: 'static/media/[path][name].[ext]' },
       },
       {
-        test: /\.(js|jsx|ts)$/,
+        test: /\.(js|jsx|ts|tsx)$/,
         exclude: function (content) {
           return (
             /node_modules/.test(content) &&
@@ -44,15 +46,16 @@ function getCustomWebpackConfig(webpackConfig) {
             !/\/react-native-countdown-component\//.test(content) &&
             !/\/react-native-confirmation-code-field\//.test(content) &&
             !/\/react-native-blob-util\//.test(content) &&
-            !/\/react-native-lightbox-v2\//.test(content)
-          );
-        },
-        include: function (content) {
-          return (
-            !/\/react-native-reanimated\//.test(content) &&
+            !/\/react-native-lightbox-v2\//.test(content) &&
             !/\/react-native-easy-icon\//.test(content)
           );
         },
+        // include: function (content) {
+        //   return (
+        //     // !/\/react-native-reanimated\//.test(content) &&
+        //     // !/\/react-native-easy-icon\//.test(content)
+        //   );
+        // },
         use: {
           loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
           options: {

@@ -13,8 +13,7 @@ import {
   TextInput,
   ActivityIndicator,
 } from 'react-native';
-import closeIcon from '../../../Assets/closeIcon.svg';
-import copyLink from '../../../Assets/copyLink.svg';
+import { SVGS } from '../../Assets';
 import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
@@ -155,7 +154,7 @@ const ShareModal = ({
               setShowShareModal(false);
             }}
           >
-            <img src={closeIcon} />
+            <img src={SVGS.CloseIconSVG} />
           </Pressable>
         </View>
         <Text style={styles.modalSubTitleText}>
@@ -251,7 +250,7 @@ const ShareModal = ({
                 <TouchableOpacity
                   onPress={() => navigator.clipboard.writeText(link)}
                 >
-                  <img src={copyLink} />
+                  <img src={SVGS.CopyLink} />
                 </TouchableOpacity>
                 <Text style={styles.copyText}>Copy Link</Text>
               </View>

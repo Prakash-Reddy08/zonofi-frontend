@@ -6,8 +6,7 @@ import { Colors } from '../colors';
 import { InvoiceColumnTypes } from '../types/enum';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
-import { STRINGS } from '../strings';
-import closeIcon from '../../../Assets/closeIcon.svg';
+import { SVGS } from '../../Assets';
 
 interface TableCellModifiedProps {
   cell: Cell<any, any>;
@@ -145,7 +144,7 @@ const TableCellModified: React.FC<TableCellModifiedProps> = ({
                     width: 24,
                   }}
                 >
-                  <img src={closeIcon} />
+                  <img src={SVGS.CloseIconSVG} />
                 </View>
               </TouchableOpacity>
             </td>

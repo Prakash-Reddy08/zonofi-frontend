@@ -2,12 +2,12 @@
 
 import React, { useState } from 'react';
 import { View, TouchableOpacity, TextInput, Pressable } from 'react-native';
-import searchIcon from '../../../Assets/searchIcon.svg';
+import { SVGS } from '../../Assets';
 import { DateRangePicker } from '../../Invoices';
 import RenderFilterOption from './RenderFilterOption';
 import { useTheme } from 'react-native-paper';
 //todo
-import Icon from 'react-native-easy-icon';//todo
+import Icon from 'react-native-easy-icon'; //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import Popup from 'reactjs-popup';
@@ -165,7 +165,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
               }}
             >
               <View style={styles.searchIconView}>
-                <img src={searchIcon} />
+                <img src={SVGS.SearchIcon} />
               </View>
             </TouchableOpacity>
             <RenderFilterOption

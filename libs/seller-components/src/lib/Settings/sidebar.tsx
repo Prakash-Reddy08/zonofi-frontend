@@ -4,7 +4,7 @@ import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-import Logo from '../../Assets/ZonoSettingsLogo.png';
+import { PNGS } from '../Assets';
 import {
   FIRMDETAILS,
   USERPROFILE,
@@ -35,7 +35,9 @@ export default (props) => {
   const userProfileFontColor = '#fff';
   const GSTProfileFontColor = '#fff';
 
-  const renderLogo = () => <Image style={styles.logo} source={Logo as any} />;
+  const renderLogo = () => (
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoSettingsLogo }} />
+  );
 
   const renderProfileImageSection = () => {
     return (

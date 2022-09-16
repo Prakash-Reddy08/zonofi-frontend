@@ -1,12 +1,6 @@
 import React from 'react';
 import { InvoicesMoreOptions, InvoicePaymentSummaryStatus } from './types/enum';
-import successTick from '../../../src/Assets/success_tick.svg';
-import unpaid from '../../../src/Assets/unpaid.svg';
-import overdue from '../../../src/Assets/overdue.svg';
-import cancelled from '../../../src/Assets/cancelled.svg';
-import mail from '../../Assets/mail.svg';
-import whatsapp from '../../Assets/whatsapp.svg';
-import sms from '../../Assets/sms.svg';
+import { SVGS } from '../Assets';
 import { Switch, SendReminder, Help } from '../Icons';
 import { Colors } from './colors';
 import { RightShareArrow } from './helpers/RightShareArrow';
@@ -14,15 +8,15 @@ import { RightShareArrow } from './helpers/RightShareArrow';
 export const getInvoicePaymentStatusAsset = (type: string) => {
   switch (type) {
     case InvoicePaymentSummaryStatus.Paid:
-      return <img src={successTick} />;
+      return <img src={SVGS.SuccessTick} />;
     case InvoicePaymentSummaryStatus.PartiallyPaid:
-      return <img src={unpaid} />;
+      return <img src={SVGS.Unpaid} />;
     case InvoicePaymentSummaryStatus.UnPaid:
-      return <img src={unpaid} />;
+      return <img src={SVGS.Unpaid} />;
     case InvoicePaymentSummaryStatus.OverDue:
-      return <img src={overdue} />;
+      return <img src={SVGS.OverDue} />;
     case InvoicePaymentSummaryStatus.Cancelled:
-      return <img src={cancelled} />;
+      return <img src={SVGS.CancelledIcon} />;
     default:
       return null;
   }
@@ -66,19 +60,19 @@ export const ShareOptions = [
   {
     tab: 'Mail',
     lable: 'Share on Mail',
-    icon: mail,
+    icon: SVGS.MailIcon,
     type: 'EMAIL',
   },
   {
     tab: 'WhatsApp',
     lable: 'Share on WhatsApp',
-    icon: whatsapp,
+    icon: SVGS.Whatsapp,
     type: 'WHATSAPP',
   },
   {
     tab: 'SMS',
     lable: 'Share on SMS',
-    icon: sms,
+    icon: SVGS.SMS,
     type: 'SMS',
   },
   {

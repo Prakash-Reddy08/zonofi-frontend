@@ -1,14 +1,13 @@
 import React, { useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
-import  Details  from '../CustomerDetails/Details';
-import CustomersListView from '../CustomerList'
+import Details from '../CustomerDetails/Details';
+import CustomersListView from '../CustomerList';
 import Icon from 'react-native-easy-icon';
-import Copy from '../../../Assets/copyLink.svg';
+import { SVGS } from '../../Assets';
 import { dispatch } from '@zonofi/seller-store';
 import {
   getCustomerState,
@@ -20,7 +19,6 @@ import QRCode from '../QRCode';
 //todo
 import { useTheme } from 'react-native-paper';
 import { EmptyStateView } from '../EmptyStateView';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
 
 const AccountDetails = () => {
   const theme: any = useTheme();
@@ -137,7 +135,7 @@ const AccountDetails = () => {
                             {accountDetails?.accountNumber ?? ''}
                           </Text>
                           <TouchableOpacity>
-                            <img src={Copy} height={14} width={11} />
+                            <img src={SVGS.CopyLink} height={14} width={11} />
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -161,7 +159,7 @@ const AccountDetails = () => {
                             {accountDetails?.ifsc ?? ''}
                           </Text>
                           <TouchableOpacity>
-                            <img src={Copy} height={14} width={11} />
+                            <img src={SVGS.CopyLink} height={14} width={11} />
                           </TouchableOpacity>
                         </View>
                       </View>
@@ -173,7 +171,7 @@ const AccountDetails = () => {
               <>
                 <View style={{ marginTop: '6%' }}>
                   <EmptyStateView
-                    link={WarningIcon}
+                    link={SVGS.WarningSymbol}
                     title={
                       'A QR code and UPI account for the customer has not yet been created.'
                     }

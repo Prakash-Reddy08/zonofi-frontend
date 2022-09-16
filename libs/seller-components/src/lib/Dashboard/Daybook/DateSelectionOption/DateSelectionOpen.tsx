@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import circleIcon from '../../../../Assets/circleIcon.svg';
-import checkCircleIcon from '../../../../Assets/checkCircleIcon.svg';
+import { SVGS } from '../../../Assets';
 import { DashboardColors } from '../../colors';
 
 interface DateSelectionOptionProps {
@@ -38,10 +37,10 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
             borderRadius: 100,
           }}
         >
-          <img src={checkCircleIcon} />
+          <img src={SVGS.CheckCircleIconSVG} />
         </View>
       ) : (
-        <img src={circleIcon} />
+        <img src={SVGS.CircleIconSVG} />
       )}
     </View>
   );

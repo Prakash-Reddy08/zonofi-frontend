@@ -8,6 +8,7 @@ import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 
 import { mapStyle } from './MapStyle';
+import { PNGS } from '../Assets';
 
 const isWebPlatform = isWeb();
 
@@ -74,7 +75,7 @@ const LocationMapView = React.memo(
               latitude: userLatitude,
               longitude: userLongitude,
             }}
-            image={require('../../Assets/marker.png')}
+            image={{ uri: PNGS.MarkerImage }}
           />
         </MapView>
       </View>

@@ -1,13 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import WarningIcon from '../../../../Assets/warningSymbol.svg';
+import { SVGS } from '../../../Assets';
 import { Colors } from '../../colors';
 
 export const NoMessagesView = () => {
   return (
     <View style={styles.container}>
       <View style={styles.imgContainer}>
-        <img src={WarningIcon} />
+        <img src={SVGS.WarningSymbol} />
       </View>
       <Text style={styles.textStyle}>
         The SMS history of the customer is not yet available

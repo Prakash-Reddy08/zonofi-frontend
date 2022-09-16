@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import calendar from '../../../Assets/calendar.svg';
-import createIcon from '../../../Assets/createIcon.svg';
+import { SVGS } from '../../Assets';
 import { Colors } from '../colors';
 import { InvoicesDateFilterOption } from '../types/enum';
 
@@ -33,7 +32,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       }}
     >
       {selectedId === InvoicesDateFilterOption.Date_Range && (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
       <Text
         style={{
@@ -53,9 +52,9 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         {placeholder}
       </Text>
       {selectedId === InvoicesDateFilterOption.Date_Range ? (
-        <img src={createIcon} />
+        <img src={SVGS.CreateIcon} />
       ) : (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
     </View>
   );

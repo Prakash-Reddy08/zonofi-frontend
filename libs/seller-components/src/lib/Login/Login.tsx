@@ -14,7 +14,7 @@ import {
   useClearByFocusCell,
 } from 'react-native-confirmation-code-field';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
-import Logo from '../../Assets/ZonoLogoSimple.png';
+import { PNGS } from '../Assets';
 import { AlertMessage } from '../AlertMessage';
 import { useLinkTo } from '@react-navigation/native';
 import CountDown from 'react-native-countdown-component';
@@ -95,11 +95,7 @@ export default ({
   };
 
   const renderLogo = () => (
-    <Image
-      style={styles.logo}
-      //@ts-ignore
-      source={Logo}
-    />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
   );
 
   const renderTitle = () => (

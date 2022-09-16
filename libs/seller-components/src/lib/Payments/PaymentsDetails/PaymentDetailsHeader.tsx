@@ -12,7 +12,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useNavigation } from '@react-navigation/native';
-import backArrow from '../../../Assets/backArrow.svg';
+import { SVGS } from '../../Assets';
 import { FileDownload } from '../../Icons';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
@@ -87,7 +87,7 @@ const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
             }}
           >
             <img
-              src={backArrow}
+              src={SVGS.BackArrow}
               onMouseEnter={() => {
                 setHovered(true);
               }}

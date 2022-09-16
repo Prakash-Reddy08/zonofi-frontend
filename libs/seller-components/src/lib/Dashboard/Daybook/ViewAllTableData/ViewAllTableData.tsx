@@ -1,9 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
-import leftArrowCircleIconActive from '../../../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../../../Assets/rightArrowCircleIconActive.svg';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
+import { SVGS } from '../../../Assets';
 import LinearGradient from 'react-native-linear-gradient';
 import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -448,7 +445,11 @@ const ViewAllTableData = ({
         </Text>
         <TouchableOpacity onPress={previosPage}>
           <img
-            src={pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon}
+            src={
+              pageNo > 1
+                ? SVGS.LeftArrowCircleIconActive
+                : SVGS.LeftArrowCircleIcon
+            }
             style={{ marginRight: '0.3rem', width: '90%' }}
           />
         </TouchableOpacity>
@@ -456,8 +457,8 @@ const ViewAllTableData = ({
           <img
             src={
               pageNo < recordRanges.totalRecords / pageLimit
-                ? rightArrowCircleIconActive
-                : rightArrowCircleIcon
+                ? SVGS.RightArrowCircleIconActive
+                : SVGS.RightArrowCircleIcon
             }
             style={{ marginRight: '0.3rem', width: '90%' }}
           />

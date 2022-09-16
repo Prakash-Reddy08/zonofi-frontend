@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import calendar from '../../../../Assets/calendar.svg';
-import createIcon from '../../../../Assets/createIcon.svg';
+import { SVGS } from '../../../Assets';
 import { DashboardColors } from '../../colors';
 import { HomeDayFilterOption } from '../../../Home';
 
@@ -34,7 +33,9 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         paddingHorizontal: 9,
       }}
     >
-      {selectedId === HomeDayFilterOption.Select_Date && <img src={calendar} />}
+      {selectedId === HomeDayFilterOption.Select_Date && (
+        <img src={SVGS.CalendarIcon} />
+      )}
       <Text
         style={{
           color:
@@ -58,10 +59,10 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
             getDateSelectedId(HomeDayFilterOption.Select_Date);
           }}
         >
-          <img src={createIcon} />
+          <img src={SVGS.CreateIcon} />
         </TouchableOpacity>
       ) : (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
     </View>
   );

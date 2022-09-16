@@ -3,9 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-import ZonoDownload from '../../../Assets/ZonoDownload.png';
-import ZonoMoneyIcon from '../../../Assets/ZonoMoneyIcon.png';
-import Cancel from '../../../Assets/cancel.svg';
+import { PNGS, SVGS } from '../Assets';
 
 const ZonoMoneyDownLoad = () => {
   const theme = useTheme() as any;
@@ -19,7 +17,7 @@ const ZonoMoneyDownLoad = () => {
       <View style={styles.container}>
         <View style={styles.content}>
           <img
-            src={ZonoMoneyIcon}
+            src={PNGS.ZonoMoneyIcon}
             height={41.13}
             width={66.8}
             style={{ marginTop: '5%' }}
@@ -55,11 +53,11 @@ const ZonoMoneyDownLoad = () => {
           </TouchableOpacity>
         </View>
         <View style={styles.flex}>
-          <img src={ZonoDownload} height={223} width={298} />
+          <img src={PNGS.ZonoDownload} height={223} width={298} />
         </View>
         <View style={styles.icon}>
           <TouchableOpacity onPress={CloseModal}>
-            <img src={Cancel} />
+            <img src={SVGS.CancelledIcon} />
           </TouchableOpacity>
         </View>
       </View>

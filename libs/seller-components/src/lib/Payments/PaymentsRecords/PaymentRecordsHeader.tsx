@@ -1,14 +1,12 @@
 import React, { useState } from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
-import backArrow from '../../../Assets/backArrow.svg';
+import { SVGS } from '../../Assets';
 
 interface PaymentRecordsHeaderProps {
   customerName: string;
@@ -70,7 +68,7 @@ const PaymentRecordsHeader: React.FC<PaymentRecordsHeaderProps> = ({
         >
           <Pressable onPress={goBack}>
             <img
-              src={backArrow}
+              src={SVGS.BackArrow}
               style={{
                 width: 10,
               }}
