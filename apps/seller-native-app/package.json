@@ -44,6 +44,7 @@
     "react-native-reanimated": "*",
     "@react-navigation/native-stack": "*",
     "@react-navigation/bottom-tabs": "*",
-    "react-native-confirmation-code-field": "*"
+    "react-native-confirmation-code-field": "*",
+    "react-native-countdown-component": "*"
   }
 }
