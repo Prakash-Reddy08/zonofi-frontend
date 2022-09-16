@@ -11,7 +11,7 @@ import Wipro from './pngs/wipro.png';
 import ZonoDownload from './pngs/ZonoDownload.png';
 import ZonoMoneyIcon from './pngs/ZonoMoneyIcon.png';
 import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
-
+import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrow from './svgs/backArrow.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
@@ -59,7 +59,6 @@ import SortByIcon from './svgs/sortbyIcon.svg';
 import Subtraction from './svgs/Subtraction.svg';
 import SuccessTick from './svgs/success_tick.svg';
 import SwitchIcon from './svgs/switchIcon.svg';
-// import TallyLogoSVG from './svgs/tallyLogo.svg';
 import ThreadsIcon from './svgs/Threads_Icon.svg';
 import Unpaid from './svgs/unpaid.svg';
 import UploadInvoice from './svgs/uploadInvoice.svg';
@@ -82,7 +81,8 @@ export const PNGS = {
   Wipro: Wipro,
   ZonoDownload: ZonoDownload,
   ZonoMoneyIcon: ZonoMoneyIcon,
-  ZonoSettingsLogo: ZonoSettingsLogo,
+  ZonoLogoSimple: ZonoLogoSimple,
+  ZonoSettingsLogo: ZonoSettingsLogo
 };
 
 export const SVGS = {
@@ -133,7 +133,6 @@ export const SVGS = {
   Subtraction: Subtraction,
   SuccessTick: SuccessTick,
   SwitchIcon: SwitchIcon,
-  //   TallyLogoSVG: TallyLogoSVG,
   ThreadsIcon: ThreadsIcon,
   Unpaid: Unpaid,
   UploadInvoice: UploadInvoice,
@@ -141,5 +140,5 @@ export const SVGS = {
   User: User,
   UserAddIcon: UserAddIcon,
   WarningSymbol: WarningSymbol,
-  Whatsapp: Whatsapp,
+  Whatsapp: Whatsapp
 };
