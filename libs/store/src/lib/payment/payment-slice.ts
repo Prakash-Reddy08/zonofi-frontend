@@ -16,6 +16,7 @@ export interface PaymentState {
   offlinePaymentDetails: OfflinePaymentDetails;
   amountPaid: number;
   PaymentRequestId: string;
+  selectedCollectionDate: string;
   fieldCollectionPaymentSummary?: FieldCollectionPayments;
 }
 export const initialPaymentState: PaymentState = {
@@ -31,6 +32,7 @@ export const initialPaymentState: PaymentState = {
   },
   amountPaid: 0,
   PaymentRequestId: '',
+  selectedCollectionDate: '',,
   fieldCollectionPaymentSummary: undefined,
 };
 
@@ -62,6 +64,9 @@ export const paymentSlice = createSlice({
     updatePaymentRequestId(state, action: PayloadAction<string>) {
       state.PaymentRequestId = action.payload;
     },
+    updateSelectedCollectionDate(state, action: PayloadAction<string>) {
+      state.selectedCollectionDate = action.payload;
+    },,
     updateFieldCollectionPaymentSummary(
       state,
       action: PayloadAction<FieldCollectionPayments>
@@ -69,7 +74,7 @@ export const paymentSlice = createSlice({
       console.log(action?.payload, 'action?.payload');
       state.fieldCollectionPaymentSummary = action?.payload;
     },
-  },
+  },,
 });
 
 export const paymentReducer = paymentSlice.reducer;
@@ -82,7 +87,8 @@ export const {
   updateOfflinePaymentDetails,
   updateAmountPaid,
   updatePaymentRequestId,
-  updateFieldCollectionPaymentSummary,
+  updateFieldCollectionPaymentSummary,,
+  updateSelectedCollectionDate,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -124,4 +130,10 @@ export const getPaymentRequestId = createSelector(
 export const getFieldCollectionPaymentSummary = createSelector(
   getPaymentSliceState,
   (state) => state.fieldCollectionPaymentSummary
+);
+
+
+export const getSelectedCollectionDate = createSelector(
+  getPaymentSliceState,
+  (state) => state.selectedCollectionDate
 );

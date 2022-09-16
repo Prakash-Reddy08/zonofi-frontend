@@ -4,7 +4,7 @@ import { DayBookStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
 import { Header } from '@zonofi/field-collection-daybook-stack';
-import { ReportHeader} from '@zonofi/field-collection-daybook-stack';
+import { ReportHeader } from '@zonofi/field-collection-daybook-stack';
 import { getTeamMember, store } from '@zonofi/store';
 import { PendingInvoicesReportScreen } from '../screens/daybook-stack/pending-invoices-report-screen/PendingInvoicesReportScreen';
 
@@ -20,11 +20,7 @@ export const DayBookStack: React.FC<DaybookStackProps> = () => {
         component={DayBookScreen}
         options={{
           header: () => {
-            return (
-              <Header
-                user={teamMember?.name}
-              />
-            );
+            return <Header user={teamMember?.name} />;
           },
         }}
       />
@@ -38,8 +34,6 @@ export const DayBookStack: React.FC<DaybookStackProps> = () => {
                 header={Strings.COLLECTION_REPORT}
                 subHeader={undefined}
                 navigation={navigation}
-                iconType={'entypo'}
-                iconName={'share'}
                 onBackPress={() => {
                   navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
                     screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,

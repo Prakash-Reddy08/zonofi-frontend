@@ -28,7 +28,14 @@ export interface GeneralInfoGradientCardProps {
 
 export const GeneralInfoGradientCard: React.FC<
   GeneralInfoGradientCardProps
-> = ({ sellerName, customers, invoices, isLoading, outstandingAmount, navigate }) => {
+> = ({
+  sellerName,
+  customers,
+  invoices,
+  isLoading,
+  outstandingAmount,
+  navigate,
+}) => {
   const ref1 = useRef<ShimmerTextRefObject>(null);
   const ref2 = useRef<ShimmerTextRefObject>(null);
 
@@ -86,7 +93,7 @@ export const GeneralInfoGradientCard: React.FC<
           iconType="ionicon"
           isLoading={isLoading}
           iconContainerStyle={{ marginLeft: -wp(1) }}
-          containerStyle={{ flex: 1, paddingRight: wp(3) }}
+          containerStyle={styles.infoCard}
         />
         <Divider style={styles.verticalDivider} />
         <IconInfoCard
@@ -95,7 +102,7 @@ export const GeneralInfoGradientCard: React.FC<
           iconName="user-o"
           iconType="font-awesome"
           isLoading={isLoading}
-          containerStyle={{ flex: 1, paddingLeft: wp(3) }}
+          containerStyle={styles.infoCard}
         />
       </View>
     </GradientBorderCard>
@@ -153,4 +160,5 @@ const styles = StyleSheet.create({
     marginBottom: -hp(1.2),
   },
   outerCard: { marginTop: hp(3), marginBottom: hp(2) },
+  infoCard: { width: wp(40), paddingRight: wp(3) },
 });

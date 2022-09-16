@@ -38,7 +38,7 @@ export const RoutesScreen: React.FC<
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList />
+      <RouteList navigate={navigateToCollectionScreen} />
       <View style={styles.buttonGroup}>
         <Button
           text={'Continue'}

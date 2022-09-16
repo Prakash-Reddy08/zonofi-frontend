@@ -181,8 +181,8 @@
   "ADD_VENDOR": "+ Add Vendor",
   "VIEW": "View",
   "VIEW_RECEIPT": "click the below link to view receipt",
-  "SEARCH_ROUTES": "Search Routes",
-  "SEARCH_CUSTOMERS": "Search Customers",
+  "SEARCH_ROUTES": "Search Routes...",
+  "SEARCH_CUSTOMERS": "Search Customers...",
   "PLEASE_WAIT_PAYMENT_PROCESSING": "Please wait while your payment is being processed",
   "PROCESSING_PAYMENT": "Processing Payment...",
   "SCAN_QR_HURRY": "Scan the QR Code from one of the Below-mentioned Supported UPI apps, ",
@@ -290,5 +290,11 @@
   "APP_VERSION": "App Version",
   "NO_INTERNET": "Oops! Looks like your device is not connected to the internet",
   "CONNECTION_ERROR": "Connection Error",
-  "PROCEED_PAYMENT": "Proceed to Payment"
+  "PROCEED_PAYMENT": "Proceed to Payment",
+  "PAYMENT_LINK": "Payment link",
+  "LEDGER": "Ledger",
+  "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
+  "ALL_ROUTES": "All Routes",
+  "SELECT_ROUTE": "Select Route",
+  "EDIT_AMOUNT": "Edit Amount"
 }

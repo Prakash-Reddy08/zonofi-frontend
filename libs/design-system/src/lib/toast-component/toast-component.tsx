@@ -49,10 +49,10 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
         dispatch(hideToast());
       }}
     >
-      <View style={[styles.container, { padding: 20 }]}>
+      <View style={[styles.container]}>
         <View style={styles.leftContainer}>
-          <Text style={styles.headerText}>{toast.message}</Text>
           <Text style={styles.bodyText}>{toast.responseStatus}</Text>
+          <Text style={styles.headerText}>{toast.message}</Text>
         </View>
         <TouchableOpacity
           style={styles.rightContainer}
@@ -72,6 +72,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flex: 0,
     alignItems: 'center',
+    justifyContent: 'space-between',
+    padding: 10,
   },
   leftContainer: {
     flexDirection: 'column',
@@ -79,7 +81,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   rightContainer: {
-    alignItems: 'center',
+    width: '20%',
+    alignItems: 'flex-end',
   },
   headerText: {
     fontSize: 12,

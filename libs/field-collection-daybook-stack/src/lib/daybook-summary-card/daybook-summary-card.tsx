@@ -14,7 +14,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
 import { TouchableOpacity } from 'react-native-gesture-handler';
-import { Divider } from 'react-native-paper';
+import { ActivityIndicator, Divider } from 'react-native-paper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -26,6 +26,10 @@ export interface DayBookSummaryCardProps {
   isLoading?: boolean;
   onPress?: () => void;
   header: string;
+  onDownload?: () => void;
+  onShare?: () => void;
+  loadingDownload?: boolean;
+  loadingShare?: boolean;
 }
 export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
   type,
@@ -33,6 +37,10 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
   onPress,
   isLoading = false,
   header,
+  onDownload,
+  onShare,
+  loadingDownload = false,
+  loadingShare = false,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const getIcon = (
@@ -89,19 +97,40 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
             />
           </View>
         </View>
-        {/* <View style={styles.iconButtonRow}>
-          <TouchableOpacity style={styles.iconButton}>
-            <Icon type="feather" name="download" color="#FFFFFF" size={16} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton}>
-            <Icon
-              type="evilicon"
-              name="share-google"
-              color="#FFFFFF"
-              size={20}
-            />
-          </TouchableOpacity>
-        </View> */}
+        {amount > 0 && (
+          <View style={styles.iconButtonRow}>
+            <TouchableOpacity style={styles.iconButton} onPress={onDownload}>
+              {loadingDownload ? (
+                <ActivityIndicator
+                  size={'small'}
+                  color={colors.manatee.colors}
+                />
+              ) : (
+                <Icon
+                  type="feather"
+                  name="download"
+                  color="#FFFFFF"
+                  size={16}
+                />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.iconButton} onPress={onShare}>
+              {loadingShare ? (
+                <ActivityIndicator
+                  size={'small'}
+                  color={colors.manatee.colors}
+                />
+              ) : (
+                <Icon
+                  type="evilicon"
+                  name="share-google"
+                  color="#FFFFFF"
+                  size={20}
+                />
+              )}
+            </TouchableOpacity>
+          </View>
+        )}
       </View>
       <Divider style={styles.divider} />
       <TouchableOpacity style={styles.flexRowCenter} onPress={onPress}>
