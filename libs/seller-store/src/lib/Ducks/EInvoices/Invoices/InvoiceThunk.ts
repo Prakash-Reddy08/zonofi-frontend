@@ -4,12 +4,12 @@ import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import axios from 'axios';
 import { userOperations } from '../../User';
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getInvoicesFailed,
   getInvoicesSuccess,
   removeInvoice,
-  updateInvoice,
+  updateInvoice
 } from './InvoiceSlice';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService, envConfig } from '@zonofi/seller-helpers';
@@ -28,12 +28,12 @@ export const getAuthorizationToken = (payload) => async (dispatch) => {
       const user = userOperations.getUser();
       const userObj = {
         id: user.id,
-        integrationToken: response.data.token,
+        integrationToken: response.data.token
       };
       if (userObj) {
         await dispatch(
           userOperations.updateUserToServer({
-            userObj,
+            userObj
           })
         );
         return response.data.token;
@@ -61,7 +61,7 @@ export const getUploadInvoiceHistoryFromServer = (payload) => async () => {
         (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
       )
       .join('&');
-    let url = `api/batches/list?${queryParams}`;
+    const url = `api/batches/list?${queryParams}`;
     const response = await Api.get(url, { headers: headers });
     return response.data.data;
   } catch (err) {
@@ -90,21 +90,21 @@ export const getInvoicesFromServer =
             `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
         )
         .join('&');
-      let url = `${API_ENDPOINT}invoiceservice/invoices/${workspaceId}?${queryParams}`;
+      const url = `${API_ENDPOINT}invoiceservice/invoices/${workspaceId}?${queryParams}`;
       const response = await axios({
         method: 'get',
         url: url,
         headers: {
-          Authorization: `Bearer ${user?.token}`,
-        },
+          Authorization: `Bearer ${user?.token}`
+        }
       });
-      let invoices = response.data.invoices;
+      const invoices = response.data.invoices;
       console.log('21313213', invoices);
       dispatch(
         getInvoicesSuccess({
           invoices: invoices,
           sortBy: isSort,
-          pageNo: pageNo,
+          pageNo: pageNo
         })
       );
       return response;
@@ -130,15 +130,15 @@ export const cancelInvoice = (payload) => async (dispatch) => {
   const user = userOperations.getUser();
   const workspaceId = user.workspaceId;
   try {
-    let url = `${API_ENDPOINT}invoiceservice/invoices/cancel/${workspaceId}/${id}`;
+    const url = `${API_ENDPOINT}invoiceservice/invoices/cancel/${workspaceId}/${id}`;
     // const response = await axios.post(url, reqPayload, {headers: headers});
     const response = await axios({
       method: 'put',
       url: url,
       data: id,
       headers: {
-        Authorization: `Bearer ${user?.token}`,
-      },
+        Authorization: `Bearer ${user?.token}`
+      }
     });
     // const response = await Api.put(`invoices/cancel/${workspaceId}/${id}`, {
     //   id,
@@ -166,15 +166,15 @@ export const deleteInvoice = (payload) => async (dispatch) => {
   const user = userOperations.getUser();
   const workspaceId = user.workspaceId;
   try {
-    let url = `${API_ENDPOINT}invoiceservice/invoices/${workspaceId}/${id}`;
+    const url = `${API_ENDPOINT}invoiceservice/invoices/${workspaceId}/${id}`;
     // const response = await axios.post(url, reqPayload, {headers: headers});
     const response = await axios({
       method: 'delete',
       url: url,
       data: id,
       headers: {
-        Authorization: `Bearer ${user?.token}`,
-      },
+        Authorization: `Bearer ${user?.token}`
+      }
     });
     // const response = await Api.delete(`invoices/${workspaceId}/${id}`, {id});
     console.log('response in delete Invoice', response);
@@ -201,15 +201,15 @@ export const retryInvoice = (payload) => async (dispatch) => {
   const workspaceId = user.workspaceId;
   dispatch(updateInvoice({ id, status: 'P' }));
   try {
-    let url = `${API_ENDPOINT}invoiceservice/invoices/retrysync/${workspaceId}/${id}`;
+    const url = `${API_ENDPOINT}invoiceservice/invoices/retrysync/${workspaceId}/${id}`;
     // const response = await axios.post(url, reqPayload, {headers: headers});
     const response = await axios({
       method: 'post',
       url: url,
       data: id,
       headers: {
-        Authorization: `Bearer ${user?.token}`,
-      },
+        Authorization: `Bearer ${user?.token}`
+      }
     });
     // const response = await Api.post(`invoices/retrysync/${workspaceId}/${id}`, {
     //   id,

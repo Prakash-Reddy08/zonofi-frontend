@@ -1,7 +1,7 @@
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getRecievedTeamInvitesSuccess,
-  getRecievedTeamInvitesFailed,
+  getRecievedTeamInvitesFailed
 } from './RecievedTeamInvitesSlice';
 import { userOperations } from '../../User';
 import { bugsnagService } from '@zonofi/seller-helpers';
@@ -9,7 +9,7 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 export const getRecievedTeamInvites = (payload) => async (dispatch) => {
   try {
     const response = await Api.get('teamInvite');
-    let teamInvites = response.data.teamInvites;
+    const teamInvites = response.data.teamInvites;
     console.log('teamInvites', teamInvites);
     dispatch(getRecievedTeamInvitesSuccess({ teamInvites: teamInvites }));
     const pendingTeamMembers = teamInvites.filter((invite) => {
@@ -17,10 +17,10 @@ export const getRecievedTeamInvites = (payload) => async (dispatch) => {
     });
     console.log('pendingTeamMembers', pendingTeamMembers);
     if (payload?.userId) {
-      let userData = {
+      const userData = {
         teamInviteId:
           pendingTeamMembers.length > 0 ? pendingTeamMembers[0].id : '',
-        id: payload.userId,
+        id: payload.userId
       };
       console.log(userData);
       //@ts-ignore

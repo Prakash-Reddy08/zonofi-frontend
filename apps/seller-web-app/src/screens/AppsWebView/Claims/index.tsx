@@ -5,7 +5,6 @@ import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import {
-  Api,
   userOperations,
   dispatch,
   authenticationTokenOperations,
@@ -13,7 +12,7 @@ import {
   channelsOperations,
 } from '@zonofi/seller-store';
 import { WorkspaceContainer } from '@zonofi/seller-components';
-import { envConfig, createUUID } from '@zonofi/seller-helpers';
+import { envConfig, createUUID, Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';

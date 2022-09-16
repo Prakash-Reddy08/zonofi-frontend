@@ -1,9 +1,9 @@
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getWorkspacesSuccess,
   getWorkspacesFailed,
   addWorkspace,
-  updateWorkspace,
+  updateWorkspace
 } from './WorkspacesSlice';
 import { channelsOperations } from '../Channels';
 import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
@@ -24,13 +24,13 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
     dispatch(
       sessionOperations.writeSessionData({
         param: 'isWorkspaceFetching',
-        value: true,
+        value: true
       })
     );
     const response = await Api.get('workspaces', {
       //@ts-ignore
       token: payload?.token ?? '',
-      userId: payload?.userId ?? '',
+      userId: payload?.userId ?? ''
     });
 
     if (response) {
@@ -54,12 +54,12 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
               isNoNeedToDispatch: true,
               pageNo: 1,
               pageSize: 1,
-              workspaceId: workspaces[i].id,
+              workspaceId: workspaces[i].id
             };
             const params = _pickBy({ pageNo: 1, pageSize: 1 }, _identity);
             const queryParams = Object.keys(params)
               .map((key) => {
-                let qString = [];
+                const qString = [];
                 if (Array.isArray(params[key])) {
                   //@ts-ignore
                   for (let index = 0; index < params[key].length; index++) {
@@ -88,14 +88,14 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
         }
       }
 
-      let channels = [];
-      let linkedWorkspaces = [];
+      const channels = [];
+      const linkedWorkspaces = [];
       // default channels
       workspaces = workspaces.map((workspace) => {
         // console.log('resoonsee1', workspace);
         if (workspace.channels && workspace.channels.length) {
           let defaultChannelId = '';
-          let channelIds = workspace.channels.map((channel) => {
+          const channelIds = workspace.channels.map((channel) => {
             let mediaObj = {};
             if (channel.isDefault) {
               defaultChannelId = channel.id;
@@ -112,13 +112,13 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
                 isLoading: false,
                 localPath: '',
                 storageStatus: 'P',
-                messageID: '',
+                messageID: ''
               };
             }
-            let channelObj = initializeChannel(channel);
-            let modifiedChannel = {
+            const channelObj = initializeChannel(channel);
+            const modifiedChannel = {
               ...channelObj,
-              avatar: mediaObj,
+              avatar: mediaObj
             };
             channels.push({ ...modifiedChannel, id: channel.id });
             return channel.id;
@@ -132,9 +132,9 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
         // principals
 
         if (workspace.principal && workspace.principal.length) {
-          let principalIds = workspace.principal.map((principal) => {
+          const principalIds = workspace.principal.map((principal) => {
             if (principal.channels && principal.channels.length) {
-              let channelIds = principal.channels.map((channel) => {
+              const channelIds = principal.channels.map((channel) => {
                 let mediaObj = {};
                 if (channel?.contentType) {
                   mediaObj = {
@@ -148,14 +148,14 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
                     isLoading: false,
                     localPath: '',
                     storageStatus: 'P',
-                    messageID: '',
+                    messageID: ''
                   };
                 }
-                let channelObj = initializeChannel(channel);
-                let modifiedChannel = {
+                const channelObj = initializeChannel(channel);
+                const modifiedChannel = {
                   ...channelObj,
                   avatar: mediaObj,
-                  workspaceId: workspace.id,
+                  workspaceId: workspace.id
                 };
                 channels.push({ ...modifiedChannel, id: channel.id });
                 return channel.id;
@@ -175,9 +175,9 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
         // clients
 
         if (workspace.client && workspace.client.length) {
-          let clientIds = workspace.client.map((client) => {
+          const clientIds = workspace.client.map((client) => {
             if (client.channels && client.channels.length) {
-              let channelIds = client.channels.map((channel) => {
+              const channelIds = client.channels.map((channel) => {
                 let mediaObj = {};
                 if (channel?.contentType) {
                   mediaObj = {
@@ -191,14 +191,14 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
                     isLoading: false,
                     localPath: '',
                     storageStatus: 'P',
-                    messageID: '',
+                    messageID: ''
                   };
                 }
-                let channelObj = initializeChannel(channel);
-                let modifiedChannel = {
+                const channelObj = initializeChannel(channel);
+                const modifiedChannel = {
                   ...channelObj,
                   avatar: mediaObj,
-                  workspaceId: workspace.id,
+                  workspaceId: workspace.id
                 };
 
                 channels.push({ ...modifiedChannel, id: channel.id });
@@ -240,7 +240,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
       //   );
       // }
 
-      let channelsExcludingThreads = channels.filter(
+      const channelsExcludingThreads = channels.filter(
         (c) => c.channelType !== 'TH'
       );
 
@@ -254,7 +254,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isWorkspaceFetching',
-          value: false,
+          value: false
         })
       );
       const user = userOperations.getUser();
@@ -274,7 +274,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting workspaces',
+        error: 'Error in getting workspaces'
       });
       dispatch(getWorkspacesFailed(err.toString()));
       console.log(err);
@@ -293,7 +293,7 @@ export const createWorkspace = (payload) => async (dispatch) => {
   const { workspaceObj, isWorkspaceCreationFlowInApp } = payload;
   try {
     const response = await Api.post('workspaces', workspaceObj);
-    let workspace = response.data;
+    const workspace = response.data;
     // let user = userOperations.getUser();
     // let userData = {...user, workspaceId: workspace.id};
     // dispatch(
@@ -318,7 +318,7 @@ export const createWorkspace = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in creating workspaces',
+        error: 'Error in creating workspaces'
       });
       dispatch(getWorkspacesFailed(err.toString()));
       console.log(err);
@@ -345,7 +345,7 @@ export const updateWorkspaceDetails = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in updating workspace details',
+        error: 'Error in updating workspace details'
       });
       console.log(err);
     }
@@ -359,7 +359,7 @@ export const updateWorkspaceCredentials = (payload) => async (dispatch) => {
     return response;
   } catch (err) {
     bugsnagService.notify({
-      error: 'Error in updating workspace credentials',
+      error: 'Error in updating workspace credentials'
     });
     return err;
   }
@@ -382,7 +382,7 @@ export const updateRecentlyViewedChannelInWorkspace =
       dispatch(updateWorkspace(workspace));
     } catch (err) {
       bugsnagService.notify({
-        error: 'Error in update recently viewed channel in workspace',
+        error: 'Error in update recently viewed channel in workspace'
       });
       console.log('error in updateRecentlyViewedChannelInWorkspace ', err);
     }
@@ -399,7 +399,7 @@ export const getWorkspaceFY = () => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting financial year details',
+        error: 'Error in getting financial year details'
       });
       console.log(err);
     }

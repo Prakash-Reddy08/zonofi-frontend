@@ -12,13 +12,13 @@ import {
   importOperations,
   downloadsOperations,
   userOperations,
-  threadOperations,
+  threadOperations
 } from '@zonofi/seller-store';
 import { DocumentDownloader } from '@zonofi/seller-helpers';
 
 import { AlertMessage } from '@zonofi/seller-components';
 
-import { Api } from '@zonofi/seller-store';
+import { Api } from '@zonofi/seller-helpers';
 export default class SpecialMessageProcessor {
   constructor(msg, userId) {
     this.msg = msg;
@@ -45,14 +45,14 @@ export default class SpecialMessageProcessor {
     if (this.msg?.data?.userId) {
       const userData = {
         teamInviteId: null,
-        id: this.msg?.data?.userId,
+        id: this.msg?.data?.userId
       };
       console.log('userData', userData);
       dispatch(userOperations.updateUser(userData));
     }
     dispatch(
       invitesOperations.getSentTeamInvitesFromServer({
-        workspaceId: this.msg.data.workspaceId,
+        workspaceId: this.msg.data.workspaceId
       })
     );
     AlertMessage(`${this.msg.text}`);
@@ -92,7 +92,7 @@ export default class SpecialMessageProcessor {
             workspaceId,
             fileName: `/${filename}`,
             method: 'get',
-            contentType: fileType,
+            contentType: fileType
           });
           console.log(
             'got presigned Url',
@@ -160,7 +160,7 @@ export default class SpecialMessageProcessor {
       groupID: group.channelID,
       name: group.name,
       avatar: group.profile_pic,
-      updatedAt: moment().valueOf(),
+      updatedAt: moment().valueOf()
     };
 
     // dispatch(groupsOperations.updateGroup(modifiedGroup));
@@ -263,7 +263,7 @@ export default class SpecialMessageProcessor {
     } else {
       const customerList = {
         id: this.msg?.data?.inviteId,
-        status: 'A',
+        status: 'A'
       };
       dispatch(invitesOperations.updateCustomer(customerList));
     }
@@ -276,7 +276,7 @@ export default class SpecialMessageProcessor {
       dispatch(invitesOperations.getRecievedTeamInvites());
       dispatch(
         invitesOperations.getSentTeamInvitesFromServer({
-          workspaceId: this.msg.data.workspaceId,
+          workspaceId: this.msg.data.workspaceId
         })
       );
     } else {
@@ -296,11 +296,11 @@ export default class SpecialMessageProcessor {
     const modifiedMembers = [...members];
     modifiedMembers[elementsIndex] = {
       ...modifiedMembers[elementsIndex],
-      role: 'admin',
+      role: 'admin'
     };
     const channel = {
       id: channelData.id,
-      members: modifiedMembers,
+      members: modifiedMembers
     };
     //@ts-ignore
     const threadData = threadOperations.getThreadsById(channelData.id);
@@ -323,7 +323,7 @@ export default class SpecialMessageProcessor {
     const { data } = this.msg;
     const getChannelData = await dispatch(
       threadOperations.getThreadById({
-        id: data?.channelId,
+        id: data?.channelId
       })
     );
     if (getChannelData?.data?.channelType === 'TH') {
@@ -331,7 +331,7 @@ export default class SpecialMessageProcessor {
     } else {
       const channel = {
         ...getChannelData?.data,
-        membersCount: getChannelData?.data?.membersCount?.count,
+        membersCount: getChannelData?.data?.membersCount?.count
       };
       dispatch(channelsOperations.updateChannel(channel));
       //@ts-ignore
@@ -348,7 +348,7 @@ export default class SpecialMessageProcessor {
     if (threadData && data) {
       const thread = {
         ...threadData,
-        channelName: data.channelName,
+        channelName: data.channelName
       };
       dispatch(threadOperations.updateThread(thread ?? threadData));
     } else {
@@ -357,7 +357,7 @@ export default class SpecialMessageProcessor {
           id: data.channelId,
           channelName: data.channelName,
           channelType: 'TH',
-          membersCount: { count: 2 },
+          membersCount: { count: 2 }
         };
         const linkThread = `/admin/threads/chat?threadChannelID=${data.channelId}`;
         AlertMessage(
@@ -399,7 +399,7 @@ export default class SpecialMessageProcessor {
         'CLMU',
         'CLMR',
         'ORDR',
-        'THMC',
+        'THMC'
         //@ts-ignore
       ].includes(this.msg.messageType)
     ) {

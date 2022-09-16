@@ -2,7 +2,7 @@ import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import moment from 'moment';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { updateMonthCount } from './EventsSlice';
 import { bugsnagService } from '@zonofi/seller-helpers';
 
@@ -31,7 +31,7 @@ export const getEventsFromServer = createAsyncThunk(
       return updatedResponse;
     } catch (err) {
       bugsnagService.notify({
-        error: 'Error in getting events',
+        error: 'Error in getting events'
       });
     }
   }
@@ -64,7 +64,7 @@ export const getEventsSummaryFromServer = createAsyncThunk(
       return updatedResponse;
     } catch (err) {
       bugsnagService.notify({
-        error: 'Error in getting events summary',
+        error: 'Error in getting events summary'
       });
     }
   }
@@ -96,13 +96,13 @@ export const updateEventsSummary =
     if (dayIndex === -1) {
       const newDay = {
         createdDate: key,
-        count: 1,
+        count: 1
       };
       monthCount = [...monthCount, newDay];
     } else {
       const newDay = {
         ...monthCount[dayIndex],
-        count: monthCount[dayIndex].count + 1,
+        count: monthCount[dayIndex].count + 1
       };
       const [...restDays] = monthCount;
       monthCount = [newDay, ...restDays];

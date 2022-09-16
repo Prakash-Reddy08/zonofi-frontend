@@ -1,7 +1,7 @@
 //@ts-nocheck
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import Api from '../../Middlewares/Api';
+import { Api } from '@zonofi/seller-helpers';
 import { getLedgerSuccess } from './LedgerSlice';
 import { downloadsOperations } from '../Downloads';
 import { AlertMessage } from '@zonofi/seller-components';

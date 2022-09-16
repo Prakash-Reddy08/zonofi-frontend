@@ -15,12 +15,11 @@ import {
   userOperations,
   linkedWorkspacesOperations,
   channelsOperations,
-  Api,
   downloadsOperations,
   dispatch,
   authenticationTokenOperations,
 } from '@zonofi/seller-store';
-import { envConfig, createUUID } from '@zonofi/seller-helpers';
+import { envConfig, createUUID, Api } from '@zonofi/seller-helpers';
 import { WorkspaceContainer, AlertMessage } from '@zonofi/seller-components';
 
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');

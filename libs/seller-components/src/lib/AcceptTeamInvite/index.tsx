@@ -12,9 +12,8 @@ import {
   userOperations,
   sessionOperations,
   dispatch,
-  Api,
 } from '@zonofi/seller-store';
-import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
+import { isWeb, AnalyticsService, Api } from '@zonofi/seller-helpers';
 import { PNGS } from '../Assets';
 import SuccessInviteScreen from '../SuccessInviteScreen/SuccessInviteScreen';
 
