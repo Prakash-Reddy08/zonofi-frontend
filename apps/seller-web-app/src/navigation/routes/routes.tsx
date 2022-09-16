@@ -758,7 +758,7 @@ function Routes({
       console.log('setting user in bugsnag', user);
       bugsnagService
         .getInstance()
-        .setUser(user.id, user.email || '', user.firstName);
+        //.setUser(user.id, user.email || '', user.firstName);
       console.log('setting user in bugsnag 1', user);
     }
   };
