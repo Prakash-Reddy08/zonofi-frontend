@@ -4,7 +4,7 @@ import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Button, useTheme } from 'react-native-paper';
 //todo
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 const CreateNewThread = (props) => {
   const theme = useTheme();
 

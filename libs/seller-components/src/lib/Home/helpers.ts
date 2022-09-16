@@ -1,51 +1,51 @@
 import moment from 'moment-timezone';
-import { DateFilterOption } from './types/enum';
+import { HomeDateFilterOption } from './types/enum';
 
 export const DateSelectionOptionsArray = [
   {
-    label: DateFilterOption.Today,
+    label: HomeDateFilterOption.Today,
     dateTime: {
       startDate: moment().format('DD/MM/YYYY'),
       endDate: moment().format('DD/MM/YYYY')
     }
   },
   {
-    label: DateFilterOption.Yesterday,
+    label: HomeDateFilterOption.Yesterday,
     dateTime: {
       startDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString(),
       endDate: moment().subtract(1, 'days').format('DD/MM/YYYY').toString()
     }
   },
   {
-    label: DateFilterOption.This_Week,
+    label: HomeDateFilterOption.This_Week,
     dateTime: {
       startDate: moment().startOf('week').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('week').format('DD/MM/YYYY').toString()
     }
   },
   {
-    label: DateFilterOption.This_Month,
+    label: HomeDateFilterOption.This_Month,
     dateTime: {
       startDate: moment().startOf('month').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('month').format('DD/MM/YYYY').toString()
     }
   },
   {
-    label: DateFilterOption.This_Quarter,
+    label: HomeDateFilterOption.This_Quarter,
     dateTime: {
       startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString()
     }
   },
   {
-    label: DateFilterOption.This_Year,
+    label: HomeDateFilterOption.This_Year,
     dateTime: {
       startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
       endDate: moment().endOf('year').format('DD/MM/YYYY').toString()
     }
   },
   {
-    label: DateFilterOption.Date_Range,
+    label: HomeDateFilterOption.Date_Range,
     dateTime: {
       startDate: null,
       endDate: null

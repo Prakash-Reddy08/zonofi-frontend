@@ -4,8 +4,7 @@ import { FastImage, hash, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
 import _isEmpty from 'lodash/isEmpty';
 //todo
-import { FontAwesome } from '@expo/vector-icons';
-
+import Icon from 'react-native-easy-icon';
 const CustomAvatar = (props) => {
   const theme = useTheme();
   const { userName, style, source, title, titleStyle, contentType, channelID } =

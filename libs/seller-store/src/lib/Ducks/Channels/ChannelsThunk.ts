@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { channelsOperations } from '.';
 import { Api } from '../../Middlewares';
 import {
@@ -5,14 +6,14 @@ import {
   isWeb,
   createUUID,
   UploadToS3,
-  bugsnagService,
+  bugsnagService
 } from '@zonofi/seller-helpers';
 import {
   addChannel,
   addChannels,
   updateChannels,
   updateChannel,
-  removeChannel,
+  removeChannel
 } from './ChannelsSlice';
 import { initializeChannel } from './Utils';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -20,13 +21,13 @@ import { updateThread } from '../Threads/ThreadsSlice';
 import { findChannelsGroupIdandUpdate } from './Selectors';
 
 // import {pubnubOperations} from '../Pubnub';
-
+//@ts-ignore
 export const createChannel = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {
     const response = await Api.post('channel', channelObj);
     if (response?.status === 200) {
-      let channel = response.data;
+      const channel = response.data;
       let mediaItem = {};
       if (channel?.signedUrl?.presignedUrl) {
         mediaItem = {
@@ -38,22 +39,22 @@ export const createChannel = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: channelObj?.localPath,
           storageStatus: 'P',
-          messageID: '',
+          messageID: ''
         };
         const file = {
           uri: channelObj?.localPath,
           name: `${channel.id}.${channelObj.contentType.split('/')[1]}`,
-          type: channelObj.contentType,
+          type: channelObj.contentType
         };
         const isUploaded = isWeb()
           ? await UploadToS3New(channel?.signedUrl?.presignedUrl, file)
           : await UploadToS3(channel?.signedUrl?.presignedUrl, file);
         console.log('isUploaded', isUploaded);
       }
-      let initializeChannelData = initializeChannel(response.data);
-      let modifiedChannel = {
+      const initializeChannelData = initializeChannel(response.data);
+      const modifiedChannel = {
         ...initializeChannelData,
-        avatar: mediaItem,
+        avatar: mediaItem
       };
       console.log('modified channel', modifiedChannel);
       //@ts-ignore
@@ -133,8 +134,8 @@ export const createCustomerChannel = (payload) => async (dispatch) => {
   try {
     const response = await Api.post('channels/customerchannel', channelObj);
     if (response?.status === 200) {
-      let data = response?.data;
-      let channels = [];
+      const data = response?.data;
+      const channels = [];
       data.map(async (channel) => {
         let mediaItem = {};
         if (channel?.signedUrl?.presignedUrl) {
@@ -147,20 +148,20 @@ export const createCustomerChannel = (payload) => async (dispatch) => {
             isLoading: false,
             localPath: channelObj?.localPath,
             storageStatus: 'P',
-            messageID: '',
+            messageID: ''
           };
           const file = {
             uri: channelObj?.localPath,
             name: `${channel.id}.${channelObj.contentType.split('/')[1]}`,
-            type: channelObj.contentType,
+            type: channelObj.contentType
           };
           const isUploaded = isWeb()
             ? await UploadToS3New(channel?.signedUrl?.presignedUrl, file)
             : await UploadToS3(channel?.signedUrl?.presignedUrl, file);
           console.log('isUploaded', isUploaded);
         }
-        let initializeChannelData = initializeChannel(channel);
-        let modifiedChannel = initializeChannelData;
+        const initializeChannelData = initializeChannel(channel);
+        const modifiedChannel = initializeChannelData;
         modifiedChannel.avatar = mediaItem;
         channels.push(modifiedChannel);
         // return modifiedChannel;
@@ -202,14 +203,14 @@ export const editChannel = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: '',
           storageStatus: 'P',
-          messageID: '',
+          messageID: ''
         };
       }
-      let channel = {
+      const channel = {
         id: channelObj.channelId,
         channelName: channelObj.channelName,
         description: channelObj.description,
-        avatar: mediaItem,
+        avatar: mediaItem
       };
       //@ts-ignore
       dispatch(updateChannel(channel));
@@ -231,12 +232,12 @@ export const updateUnreadMessageCounts = (payload) => async (dispatch) => {
   const unreadMessageCounts = payload;
   console.log('in update unread message counts', unreadMessageCounts);
   try {
-    let channels = [];
+    const channels = [];
     Object.entries(unreadMessageCounts).forEach(([key, value]) => {
       if (value) {
         channels.push({
           id: key,
-          unreadMessageCount: value,
+          unreadMessageCount: value
         });
       }
     });
@@ -261,7 +262,7 @@ export const getChannelMembers = (payload) => async (dispatch) => {
 
   try {
     const response = await Api.get(`channel/${id}`);
-    let channelData = response.data;
+    const channelData = response.data;
 
     console.log('343432432q432', channelData);
     let mediaItem = {};
@@ -272,15 +273,15 @@ export const getChannelMembers = (payload) => async (dispatch) => {
         mimeType: channelData?.contentType ?? '',
         contentUrl: `${channelData.id}.${
           channelData?.contentType.split('/')[1]
-        }`,
+        }`
       };
     }
 
-    let channel = {
+    const channel = {
       id: channelData.id,
       members: channelData?.members ?? [],
       avatar: mediaItem,
-      membersCount: channelData?.membersCount,
+      membersCount: channelData?.membersCount
     };
 
     if (channelData.channelType === 'TH') {
@@ -306,14 +307,14 @@ export const addChannelMembers = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {
     const response = await Api.post('channel/addMember', channelObj);
-    let channelMembers = response.data;
+    const channelMembers = response.data;
     //@ts-ignore
-    let channelData = channelsOperations.getChannelById(channelObj.channelId);
-    let members = [...channelData.members, ...channelMembers.members];
-    let channel = {
+    const channelData = channelsOperations.getChannelById(channelObj.channelId);
+    const members = [...channelData.members, ...channelMembers.members];
+    const channel = {
       id: channelObj.channelId,
       members,
-      membersCount: channelMembers.membersCount.count,
+      membersCount: channelMembers.membersCount.count
     };
     //@ts-ignore
     dispatch(updateChannel(channel));
@@ -337,15 +338,15 @@ export const removeChannelMember = (payload) => async (dispatch) => {
     );
     if (response.status === 200) {
       //@ts-ignore
-      let channelData = channelsOperations.getChannelById(channelId);
-      let members = channelData.members;
-      let modifiedMembers = members.filter((member) => {
+      const channelData = channelsOperations.getChannelById(channelId);
+      const members = channelData.members;
+      const modifiedMembers = members.filter((member) => {
         return member.user.id !== userId;
       });
-      let channel = {
+      const channel = {
         id: channelData.id,
         members: modifiedMembers,
-        membersCount: modifiedMembers.length,
+        membersCount: modifiedMembers.length
       };
       //@ts-ignore
       dispatch(updateChannel(channel));
@@ -366,21 +367,21 @@ export const makeMemberAsAdmin = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {
     const response = await Api.post('channelmember/role', channelObj);
-    let responseData = response.data;
+    const responseData = response.data;
     //@ts-ignore
-    let channelData = channelsOperations.getChannelById(channelObj.channelId);
-    let members = channelData.members;
+    const channelData = channelsOperations.getChannelById(channelObj.channelId);
+    const members = channelData.members;
     const elementsIndex = members.findIndex(
       (member) => member.user.id == channelObj.userId
     );
-    let modifiedMembers = [...members];
+    const modifiedMembers = [...members];
     modifiedMembers[elementsIndex] = {
       ...modifiedMembers[elementsIndex],
-      role: 'admin',
+      role: 'admin'
     };
-    let channel = {
+    const channel = {
       id: channelData.id,
-      members: modifiedMembers,
+      members: modifiedMembers
     };
     //@ts-ignore
     dispatch(updateChannel(channel));
@@ -391,7 +392,7 @@ export const makeMemberAsAdmin = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in making member as admin for channel',
+        error: 'Error in making member as admin for channel'
       });
       console.log(err);
     }
@@ -410,14 +411,14 @@ export const changeChannelAccessType = (payload) => async (dispatch) => {
         id: channelObj.channelId,
         members: response?.data?.members,
         membersCount: response?.data?.membersCount?.count,
-        accessType: 'PVT',
+        accessType: 'PVT'
       };
     } else {
       channel = {
         id: channelObj.channelId,
         members: [],
         membersCount: 0,
-        accessType: 'ALL',
+        accessType: 'ALL'
       };
     }
     //@ts-ignore
@@ -429,7 +430,7 @@ export const changeChannelAccessType = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in changing accesstype for channel',
+        error: 'Error in changing accesstype for channel'
       });
       console.log(err);
     }
@@ -445,15 +446,15 @@ export const leaveChannel = (payload) => async (dispatch) => {
     );
     if (response.status === 200) {
       //@ts-ignore
-      let channelData = channelsOperations.getChannelById(channelObj.channelId);
-      let members = channelData.members;
-      let modifiedMembers = members.filter((member) => {
+      const channelData = channelsOperations.getChannelById(channelObj.channelId);
+      const members = channelData.members;
+      const modifiedMembers = members.filter((member) => {
         return member.user.id !== channelObj.userId;
       });
-      let channel = {
+      const channel = {
         id: channelData.id,
         members: modifiedMembers,
-        membersCount: modifiedMembers.length,
+        membersCount: modifiedMembers.length
       };
       //@ts-ignore
       dispatch(updateChannel(channel));

@@ -1,18 +1,24 @@
-import {useTheme} from '@react-navigation/native';
+import { useTheme } from '@react-navigation/native';
 import React from 'react';
-import {View, Text} from 'react-native';
+import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 export const SystemMessage = (props) => {
-  const {currentMessage} = props;
+  const { currentMessage } = props;
   const theme = useTheme();
-  const {colors} = theme;
+  const { colors } = theme;
   console.log('currentMessage4234234212142', currentMessage);
   return (
     <View style={styles.systemMessageContainer}>
-      <View style={{flexDirection: 'row',}}>
+      <View style={{ flexDirection: 'row' }}>
         {/* <Icon name="infocirlce" type="antdesign" iconStyle={styles.icon} /> */}
-        <Text style={{...styles.systemMessageText, color: colors.blue}}>
+        <Text
+          style={{
+            ...styles.systemMessageText,
+            //@ts-ignore
+            color: colors.blue,
+          }}
+        >
           {currentMessage.text}
         </Text>
       </View>

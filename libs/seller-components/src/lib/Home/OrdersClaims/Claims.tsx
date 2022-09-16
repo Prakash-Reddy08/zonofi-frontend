@@ -1,3 +1,4 @@
+//@ts-nocheck
 import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
 import _ from 'lodash';

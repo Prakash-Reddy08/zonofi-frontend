@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import React from 'react';
 import { Text, View, Dimensions, ScrollView } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';

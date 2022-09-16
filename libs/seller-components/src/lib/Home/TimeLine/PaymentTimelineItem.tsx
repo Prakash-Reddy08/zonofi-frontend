@@ -29,6 +29,8 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
       return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
     case EntityType.Invoice:
       return getInvoiceFeed(item, item.addInfo as InvoiceAddInfo);
+    default:
+      return null;
   }
 };
 const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {

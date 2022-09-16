@@ -1,11 +1,9 @@
 import React from 'react';
 import { View, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 //todo
-import MapView from 'react-native-maps';
+import MapView, { Marker } from 'react-native-maps';
 import { useTheme } from 'react-native-paper';
-// import MaterialIcons from 'react-native-vector-icons/MaterialIcons';
-//todo
-import { MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 
 import { isWeb } from '@zonofi/seller-helpers';
 
@@ -71,7 +69,7 @@ const LocationMapView = React.memo(
           }}
           scrollEnabled={true}
         >
-          <MapView.Marker
+          <Marker
             coordinate={{
               latitude: userLatitude,
               longitude: userLongitude,

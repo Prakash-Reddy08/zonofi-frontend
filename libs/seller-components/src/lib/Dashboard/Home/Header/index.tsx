@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View } from 'react-native';
-import { Colors } from '../../colors';
+import { DashboardColors } from '../../colors';
 import SelectDropDown from '../FYDropdown/selectDropDown';
 const Header = ({
   yearData,
@@ -15,11 +15,12 @@ const Header = ({
       style={{
         flex: 1,
         flexDirection: 'row',
-        backgroundColor: Colors.zonoPrimaryDark,
+        backgroundColor: DashboardColors.zonoPrimaryDark,
         justifyContent: 'flex-end',
         alignItems: 'center',
         width: '55%',
-      }}>
+      }}
+    >
       <View
         style={{
           flexDirection: 'row',
@@ -28,8 +29,9 @@ const Header = ({
           height: '100%',
           width: '23%',
           marginRight: 20,
-        }}>
-        <SelectDropDown 
+        }}
+      >
+        <SelectDropDown
           data={yearData}
           selectedValue={financialYear}
           setSelectedValue={setFinancialYear}

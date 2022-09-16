@@ -4,7 +4,7 @@ import { useTheme, Button } from 'react-native-paper';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 //todo
-import { Feather, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 
 const isWebPlatform = isWeb();

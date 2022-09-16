@@ -159,26 +159,29 @@ const CreateChannel = (props) => {
           </TouchableOpacity>
           {showList && (
             <View style={{ paddingVertical: 15 }}>
-              {customerGroupData.map((group, index) => {
-                if (group?.isParent) {
-                  return (
-                    <CustomerGroupItem
-                      item={group}
-                      index={index}
-                      key={index}
-                      id={id}
-                      setId={setId}
-                      onSelectSubGroup={onSelectSubGroup}
-                      onselectGroupId={onselectGroupId}
-                      setOnSelectGroupId={setOnSelectGroupId}
-                      header={header}
-                      oldHeader={oldHeader}
-                      setHeader={setHeader}
-                      setOldHeader={setOldHeader}
-                    />
-                  );
-                }
-              })}
+              {
+                //@ts-ignore
+                customerGroupData.map((group, index) => {
+                  if (group?.isParent) {
+                    return (
+                      <CustomerGroupItem
+                        item={group}
+                        index={index}
+                        key={index}
+                        id={id}
+                        setId={setId}
+                        onSelectSubGroup={onSelectSubGroup}
+                        onselectGroupId={onselectGroupId}
+                        setOnSelectGroupId={setOnSelectGroupId}
+                        header={header}
+                        oldHeader={oldHeader}
+                        setHeader={setHeader}
+                        setOldHeader={setOldHeader}
+                      />
+                    );
+                  }
+                })
+              }
             </View>
           )}
         </View>

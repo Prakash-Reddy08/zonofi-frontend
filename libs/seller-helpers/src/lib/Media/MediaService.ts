@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { Api, userOperations } from '@zonofi/seller-store';
 import UploadToS3Web from '../UploadToS3New';
 import UploadToS3 from '../UploadToS3';
@@ -14,7 +15,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    let user = userOperations.getUser();
+    const user = userOperations.getUser();
 
     filename = `/${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -24,7 +25,7 @@ class MediaService {
     const file = {
       uri: mediaItem?.localPath,
       name: mediaItem?.contentUrl,
-      type: contentType,
+      type: contentType
     };
 
     try {
@@ -38,7 +39,7 @@ class MediaService {
           : 'channels',
         method: 'put',
         channelId,
-        messageId: mediaItem?.messageID,
+        messageId: mediaItem?.messageID
       });
 
       console.log('got presigned Url', getSignedUrlResponse.data.presignedUrl);
@@ -53,7 +54,7 @@ class MediaService {
             ? mediaItem?.destination
             : 'channels',
           method: 'put',
-          channelId,
+          channelId
         });
         const isUploaded = await UploadToS3(
           getSignedUrlResponse.data.presignedUrl,
@@ -87,7 +88,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    let user = userOperations.getUser();
+    const user = userOperations.getUser();
 
     filename = `/${mediaItem?.contentUrl}`;
     // contentType = `${msg.mimeType}; charset=utf-8`;
@@ -98,7 +99,7 @@ class MediaService {
     const file = {
       uri: mediaItem?.localPath,
       name: mediaItem?.contentUrl,
-      type: contentType,
+      type: contentType
     };
 
     try {
@@ -112,7 +113,7 @@ class MediaService {
           : 'channels',
         method: 'put',
         channelId,
-        messageId: mediaItem?.messageID,
+        messageId: mediaItem?.messageID
       });
 
       console.log('got presigned Url', getSignedUrlResponse.data.presignedUrl);
@@ -125,7 +126,7 @@ class MediaService {
           contenttype: contentType,
           destination: 'channels',
           method: 'put',
-          channelId,
+          channelId
         });
         const isUploaded = await UploadToS3Web(
           getSignedUrlResponse.data.presignedUrl,
@@ -156,7 +157,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    let user = userOperations.getUser();
+    const user = userOperations.getUser();
 
     filename = `/${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -180,7 +181,7 @@ class MediaService {
           : 'channels',
         method: 'get',
         channelId,
-        messageId: mediaItem?.messageID ?? '',
+        messageId: mediaItem?.messageID ?? ''
       });
 
       console.log('got presigned Url', getSignedUrlResponse.data.presignedUrl);
@@ -206,7 +207,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    let user = userOperations.getUser();
+    const user = userOperations.getUser();
 
     filename = `${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -223,7 +224,7 @@ class MediaService {
           ? mediaItem.destination
           : 'documents',
         method: 'get',
-        channelId,
+        channelId
         // messageId: mediaItem?.messageID ?? '',
       });
 
@@ -266,7 +267,7 @@ class MediaService {
           fileName: filename,
           method: 'GET',
           contentType,
-          messageId: mediaItem?.messageID,
+          messageId: mediaItem?.messageID
         });
 
         console.log(
@@ -276,7 +277,7 @@ class MediaService {
         );
         onSuccess({
           uri: getSignedUrlResponse.data.uri,
-          headers: getSignedUrlResponse.data.headers,
+          headers: getSignedUrlResponse.data.headers
         });
       } catch (e) {
         console.log('presigned Url error', e);
@@ -288,30 +289,30 @@ class MediaService {
 
   pickImagesWeb = async () => {
     console.log('in pick image', 1);
-    let result = await DocumentPickerWeb.getDocumentAsync({
+    const result = await DocumentPickerWeb.getDocumentAsync({
       type: 'image/pdf',
-      multiple: true,
+      multiple: true
     });
     console.log('pick image result', result);
     if (result.type === 'success') {
       const { output } = result;
       // setIsModalImage(true);
       console.log('pick image result 1', output);
-      let media = [];
+      const media = [];
 
       for (let index = 0; index < output.length; index++) {
         // output.forEach(async (file) => {
         const file = output[index];
         console.log('pick image result 2', file);
         const resizedPics = await ResizeImages([file]);
-        let data = {
+        const data = {
           path:
             file.file.type === 'application/pdf'
               ? file.uri
               : resizedPics[0].path,
           // path: file.uri,
           mime: file.file.type,
-          contentUrl: file.file.name,
+          contentUrl: file.file.name
         };
         console.log('pick data', data);
         media.push(data);

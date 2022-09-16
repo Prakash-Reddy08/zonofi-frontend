@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
 import axios from 'axios';

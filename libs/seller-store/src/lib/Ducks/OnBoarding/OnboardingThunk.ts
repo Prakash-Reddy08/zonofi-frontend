@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { AlertMessage } from '@zonofi/seller-components';
 import { Api } from '../../Middlewares';
 import { bugsnagService, envConfig, createUUID } from '@zonofi/seller-helpers';

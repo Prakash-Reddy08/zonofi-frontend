@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -8,7 +10,7 @@ import {
   getSentTeamInvitesFailed,
   addSentTeamInvite,
   updateSentTeamInvite,
-  removeSentTeamInvite,
+  removeSentTeamInvite
 } from './SentTeamInvitesSlice';
 import { apiConstants } from '../../../Middlewares';
 
@@ -19,7 +21,7 @@ export const getSentTeamInvitesFromServer = (payload) => async (dispatch) => {
       `teams/list/${workspaceId}?includeCustomerGroups=${true}&&includePendingInvites=${true}`
     );
     console.log('teamInvites575785', response);
-    let teamInvites = response.data;
+    const teamInvites = response.data;
     dispatch(getSentTeamInvitesSuccess({ teamInvites: teamInvites }));
   } catch (err) {
     if (err && err.response && err.response.status !== 401) {
@@ -40,13 +42,13 @@ export const sendTeamInvitesToServer = (payload) => async (dispatch) => {
     const response = await Api.post('send/teaminvites', teamInviteObj);
     console.log('send teamInvites43242', response);
     if (response?.status === 200) {
-      let successTeamInvites = response.data.filter((invite) => {
+      const successTeamInvites = response.data.filter((invite) => {
         return invite.success;
       });
       if (successTeamInvites.length) {
         dispatch(addSentTeamInvite(successTeamInvites));
       }
-      let failedTeamInvites = response.data.filter((invite) => {
+      const failedTeamInvites = response.data.filter((invite) => {
         return !invite.success;
       });
       if (failedTeamInvites.length) {
@@ -60,7 +62,7 @@ export const sendTeamInvitesToServer = (payload) => async (dispatch) => {
     return response;
   } catch (err) {
     if (err && err.response && err.response.status !== 401) {
-      let errorMessage = err.response.data.error.message;
+      const errorMessage = err.response.data.error.message;
       AlertMessage('ERROR', errorMessage);
       bugsnagService.notify({ error: errorMessage });
       dispatch(getSentTeamInvitesFailed(err.toString()));
@@ -77,9 +79,9 @@ export const addGroupsToTeams = (payload) => async (dispatch) => {
       body
     );
     if (response?.status === 200) {
-      let invite = {
+      const invite = {
         id: body.inviteId,
-        groups: response?.data[0]?.customerGroup,
+        groups: response?.data[0]?.customerGroup
       };
       dispatch(updateSentTeamInvite(invite));
     }
@@ -116,9 +118,9 @@ export const promoteTeamMemberAsAdmin = (payload) => async (dispatch) => {
   const { id, ...params } = payload;
   try {
     const response = await Api.post('workspaces/member/role', params);
-    let invite = {
+    const invite = {
       id,
-      role: 'admin',
+      role: 'admin'
     };
     if (response?.status === 200) {
       dispatch(updateSentTeamInvite(invite));
@@ -130,7 +132,7 @@ export const promoteTeamMemberAsAdmin = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in promoting team member as admin',
+        error: 'Error in promoting team member as admin'
       });
       console.log('error in promoting as admin', err);
     }
@@ -161,7 +163,7 @@ export const inviteTeam = createAsyncThunk(
   async (inviteId) => {
     try {
       const response = await Api.put(`teams/${inviteId}`, {
-        status: 'P',
+        status: 'P'
       });
       console.log('I am in inviteTeam', inviteId);
       return response;

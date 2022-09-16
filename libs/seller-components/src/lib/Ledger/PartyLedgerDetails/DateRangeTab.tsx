@@ -5,7 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import moment from 'moment';
 //todo
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import MonthlyTab from './MonthlyTab';
 import { AnalyticsService } from '@zonofi/seller-helpers';
 

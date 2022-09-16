@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useEffect } from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 //todo

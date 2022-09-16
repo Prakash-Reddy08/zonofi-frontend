@@ -10,11 +10,11 @@ type AuthStackProps = {};
 export const AuthStack: React.FC<AuthStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.LOGIN_SCREEN}
         component={LoginScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.OTP_SCREEN}
         component={OtpScreen}

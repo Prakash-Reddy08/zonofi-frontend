@@ -1,4 +1,4 @@
-import { stateOptions } from '../Constants/SelectOptions';
+import { stateOptions } from './SelectOptions';
 
 export const isValidName = (str) => str.length > 3;
 export const isValidPhone = (str) => str.length === 10;

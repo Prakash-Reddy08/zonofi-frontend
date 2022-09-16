@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { linkedWorkspacesAdapter } from './LinkedWorkspacesSlice';
 import { store } from '../../root/root';
 
@@ -35,7 +36,7 @@ export const getLinkedWorkspacesById = (ids, linkedWorkspaces) => {
     linkedWorkspaces = store.getState().linkedWorkspacesData.linkedWorkspaces;
   }
 
-  let idLinkedWorkspaces = ids.map((id) => {
+  const idLinkedWorkspaces = ids.map((id) => {
     return linkedWorkspacesNativeSelectors.selectById(linkedWorkspaces, id);
   });
   return idLinkedWorkspaces;
@@ -46,7 +47,7 @@ export const getLinkedWorkspaceByPrincipalId = (id, linkedWorkspaces) => {
     linkedWorkspaces = store.getState().linkedWorkspacesData.linkedWorkspaces;
   }
   let val;
-  var objValues = Object.values(linkedWorkspaces?.entities);
+  const objValues = Object.values(linkedWorkspaces?.entities);
   objValues.map((el) => {
     if (el?.principalWorkspaceId === id || el?.clientWorkspaceId === id) {
       val = el;

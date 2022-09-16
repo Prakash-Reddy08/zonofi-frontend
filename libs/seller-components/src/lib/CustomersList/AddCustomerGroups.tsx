@@ -152,6 +152,8 @@ const AddCustomerGroups = (props) => {
         </Text>
         <View style={{ paddingVertical: 15 }}>
           {customerGroupData &&
+            //@ts-ignore
+
             customerGroupData.map((group, index) => {
               if (group?.isParent) {
                 return (
@@ -310,6 +312,8 @@ const mapStateToProps = ({}, props) => {
   let user = userOperations.getUser();
   //@ts-ignore
   let linkedWorkspaces = linkedWorkspacesOperations.getAllLinkedWorkspaces();
+  //@ts-ignore
+
   let selectedLinkedWorkspace = linkedWorkspaces.filter((item) => {
     if (
       item?.clientWorkspaceId === props?.route?.params?.clientWorkspaceId &&

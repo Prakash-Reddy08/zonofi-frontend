@@ -1,7 +1,6 @@
+// @ts-nocheck
 import moment from 'moment';
-import * as Utils from '../Utils';
-import {channelsOperations} from '../../State/Ducks/Channels';
-import {contactsOperations} from '../../State/Ducks/Contacts';
+import { contactsOperations } from '@zonofi/seller-store';
 
 export default class HistorySpecialMessageProcessor {
   constructor(
@@ -12,7 +11,7 @@ export default class HistorySpecialMessageProcessor {
     catalogues,
     contacts,
     groupMessagesMap,
-    isFirstTime,
+    isFirstTime
   ) {
     this.msg = msg;
     this.order = order;
@@ -28,8 +27,8 @@ export default class HistorySpecialMessageProcessor {
 
   handleGRPU = () => {
     console.log('entered history  group update ', this.msg);
-    const {group} = this.msg;
-    const {user} = group;
+    const { group } = this.msg;
+    const { user } = group;
 
     // if (user) {
     //   group.name = user.firstName;
@@ -45,18 +44,18 @@ export default class HistorySpecialMessageProcessor {
     let existingGroup = this.groups[group.channelID];
     // ||
     // channelsOperations.getGroupById(group.channelID);
-    this.groups[group.channelID] = {...existingGroup, ...modifiedGroup};
+    this.groups[group.channelID] = { ...existingGroup, ...modifiedGroup };
 
-    let modifiedContact = {...user, avatar: user.profile_pic};
+    let modifiedContact = { ...user, avatar: user.profile_pic };
 
     let existingContact =
       this.contacts[user.id] || contactsOperations.getContactById(user.id);
-    this.contacts[user.id] = {...existingContact, ...modifiedContact};
+    this.contacts[user.id] = { ...existingContact, ...modifiedContact };
   };
 
   handleCTLG = () => {
     console.log('HANDLE CTLG', this.msg);
-    const {catalogue} = this.msg;
+    const { catalogue } = this.msg;
     this.catalogues[`${this.msg.cataogueID}`] = catalogue;
   };
 
@@ -200,7 +199,7 @@ export default class HistorySpecialMessageProcessor {
     // if (this.deal) console.log('AFTER EXECUTE', this.deal.dealChannels.length);
   };
 
-  formatPredefinedAttributes = additionalInfo => {
+  formatPredefinedAttributes = (additionalInfo) => {
     const tempObj = {
       price: '',
       qty: '',
@@ -213,7 +212,7 @@ export default class HistorySpecialMessageProcessor {
 
     const tempPredefinedAttributes = [];
 
-    additionalInfo.forEach(item => {
+    additionalInfo.forEach((item) => {
       if (item.name in tempObj) {
         tempPredefinedAttributes.push(item);
       }

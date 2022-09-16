@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React from 'react';
 import {
   Text,
@@ -84,6 +85,7 @@ const Bubble = (props) => {
     );
   };
 
+  //@ts-ignore
   const renderThreadDetails = () => {
     const { currentMessage } = props;
 

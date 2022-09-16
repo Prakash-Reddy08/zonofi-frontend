@@ -13,6 +13,7 @@ const OrderCard = (props) => {
   const linkTo = useLinkTo();
   const { currentMessage, modeType } = props;
 
+  //@ts-ignore
   const calculateTimeLeft = () => {
     let startTime = moment(new Date()).format('HH:mm:ss');
     let endTime = currentMessage?.data?.orderConfirmationETA;

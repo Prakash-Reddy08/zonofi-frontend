@@ -1,8 +1,7 @@
-import { pubnubOperations } from '../../../State/Ducks/Pubnub';
-import { userOperations } from '../../../State/Ducks/User';
+import { pubnubOperations, queue } from '@zonofi/seller-store';
+import { userOperations } from '@zonofi/seller-store';
 import localStorage from '../LocalStorage';
-import { queue } from '../../../State/Middlewares';
-import { dispatch } from '../../../App';
+import { dispatch } from '@zonofi/seller-store';
 
 export const initialize = async () => {
   let user = userOperations.getUser();
@@ -16,13 +15,13 @@ export const initialize = async () => {
         userId: user.id,
         fcmToken: fcmToken || '',
         // fcmToken: '',
-      }),
+      })
     );
     if (fcmToken) {
       dispatch(
         pubnubOperations.addFCMChannel({
           fcmToken: fcmToken || '',
-        }),
+        })
       );
     }
 

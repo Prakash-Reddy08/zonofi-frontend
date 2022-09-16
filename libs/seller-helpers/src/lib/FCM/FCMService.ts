@@ -1,3 +1,4 @@
+//@ts-nocheck
 import messaging from './Firebase';
 import { Platform } from 'react-native';
 import { envConfig } from '../envConfig';

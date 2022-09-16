@@ -1,4 +1,4 @@
-import { FontAwesome } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { List } from 'react-native-paper';

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { Api } from '../../Middlewares';
 import {
   getThreadsSuccess,
@@ -438,7 +439,7 @@ export const removeThreadMember = (payload) => async (dispatch) => {
     }
   }
 };
-
+//@ts-ignore
 export const editChannel = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {
@@ -507,6 +508,7 @@ export const leaveThread = (payload) => async (dispatch) => {
     } else if (response.status === 422) {
       AlertMessage('ERROR', `${response.data.message}`);
     } else {
+      //@ts-ignore
       let linkedWorkspaces = linkedWorkspacesOperations.getLinkedWorkspaceById(
         channelObj.linkedWorkspaceId
       );

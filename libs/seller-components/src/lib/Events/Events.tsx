@@ -4,7 +4,7 @@ import { useTheme } from 'react-native-paper';
 import moment from 'moment';
 import _isEmpty from 'lodash/isEmpty';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useLinkTo } from '@react-navigation/native';
 import CustomAvatar from '../CustomAvatar';
 import SingleDayEvent from './SingleDayEvent';

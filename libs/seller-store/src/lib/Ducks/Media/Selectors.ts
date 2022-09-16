@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { mediaAdapter } from './MediaSlice';
 import { store } from '../../root/root';
 
@@ -19,7 +20,7 @@ export const getMediaItemsById = (ids, media) => {
     media = store.getState().mediaData.media;
   }
 
-  let mediaIds = ids.map((id) => {
+  const mediaIds = ids.map((id) => {
     return mediaNativeSelectors.selectById(media, id);
   });
   return mediaIds;

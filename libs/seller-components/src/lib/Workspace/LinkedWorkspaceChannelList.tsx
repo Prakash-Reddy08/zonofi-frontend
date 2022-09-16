@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState } from 'react';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
 import { useTheme } from 'react-native-paper';

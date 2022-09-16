@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useState, useEffect } from 'react';
 import {
   Text,
@@ -129,6 +130,7 @@ const DocumentPreview = (props) => {
               style={[
                 fonts.semiBold,
                 fontSize.p2,
+
                 { color: colors.white, letterSpacing: 0 },
               ]}
             >

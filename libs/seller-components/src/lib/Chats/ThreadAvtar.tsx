@@ -23,6 +23,7 @@ const ThreadAvtar = (props) => {
               fonts.regular,
               fontSize.p1,
               {
+                //@ts-ignore
                 color: colors.white,
                 justifyContent: 'center',
                 alignItems: 'center',

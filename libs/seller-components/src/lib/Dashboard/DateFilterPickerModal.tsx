@@ -1,6 +1,6 @@
 import React from 'react';
 import { Text, ScrollView } from 'react-native';
-import { Colors } from './colors';
+import { DashboardColors } from './colors';
 import DateSelectionOptionGroup from './DateSelectionOptionGroup';
 
 interface DateFilterPickerModalProps {
@@ -18,7 +18,7 @@ const DateFilterPickerModal: React.FC<DateFilterPickerModalProps> = ({
         flex: 1,
         flexDirection: 'column',
         width: '11vw',
-        backgroundColor: Colors.zonoMidnightSkyBackground,
+        backgroundColor: DashboardColors.zonoMidnightSkyBackground,
         padding: 12,
         borderRadius: 10,
       }}
@@ -27,7 +27,7 @@ const DateFilterPickerModal: React.FC<DateFilterPickerModalProps> = ({
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 10,
-          color: Colors.zonoDarkGrey,
+          color: DashboardColors.zonoDarkGrey,
         }}
       >
         Filters

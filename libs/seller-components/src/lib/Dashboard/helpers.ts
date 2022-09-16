@@ -9,6 +9,7 @@ import {
   InvoiceAgingCode
 } from './enum';
 
+//@ts-ignore
 export const getSummaryCardType = (type: string) => {
   switch (type) {
     case SummaryStatus.All_Payments:
@@ -172,6 +173,7 @@ export const splitStrToKeyValuePair = (searchString: string) => {
   return { [searchValue[0].trim()]: searchValue[1].trim() };
 };
 
+//@ts-ignore
 export const mapInitialIdToSummaryStatus = (initialSelectedId) => {
   switch (initialSelectedId) {
     case 'all':
@@ -187,6 +189,7 @@ export const mapInitialIdToSummaryStatus = (initialSelectedId) => {
   }
 };
 
+//@ts-ignore
 export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
   switch (summaryStatus) {
     case SummaryStatus.All_Payments:

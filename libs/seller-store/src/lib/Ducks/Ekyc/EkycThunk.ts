@@ -1,3 +1,5 @@
+//@ts-nocheck
+
 import { AlertMessage } from '@zonofi/seller-components';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';

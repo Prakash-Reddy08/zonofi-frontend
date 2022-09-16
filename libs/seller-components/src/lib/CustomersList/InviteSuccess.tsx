@@ -1,8 +1,9 @@
+//@ts-nocheck
 import React from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Modal from 'react-native-modal';
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 
 const height = Dimensions.get('window').height;

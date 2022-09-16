@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { channelsOperations } from '../Channels';
 import { userOperations } from '../User';
 import { messagesOperations } from '.';
@@ -7,11 +8,11 @@ import { bugsnagService, ThreadTypesEnum } from '@zonofi/seller-helpers';
 import { threadOperations } from '../Threads';
 import {
   unreadMessegeCountChannel,
-  unreadMessegeObjectUpdateInTree,
+  unreadMessegeObjectUpdateInTree
 } from '../Channels/Selectors';
 import {
   getThreadSorted,
-  unreadMessegeCountThread,
+  unreadMessegeCountThread
 } from '../Threads/Selectors';
 
 export const addChannelMessages = (payload) => async (dispatch) => {
@@ -43,7 +44,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
           threadOperations.getThreadsById(channelID)
         : channelsOperations.getChannelById(channelID);
 
-    let latestSentMessageTime =
+    const latestSentMessageTime =
       latestMessage.senderID === userId ? latestMessage.createdAt : null;
 
     //@ts-ignore
@@ -56,7 +57,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
       latestMessageId: latestMessage._id,
       unreadMessageCount: updateCount
         ? oldUnreadMessageCount + 1
-        : oldUnreadMessageCount,
+        : oldUnreadMessageCount
     };
 
     messages.map((message) => {
@@ -77,7 +78,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         messagesOperations.updateMessages({
           channelID: channelIdMessege,
           messages: messagesObj,
-          userId,
+          userId
         })
       );
     } else {
@@ -85,12 +86,12 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         messagesOperations.addMessages({
           channelID: channelIdMessege,
           messages: messagesObj,
-          userId,
+          userId
         })
       );
     }
 
-    let record = {
+    const record = {
       id: channelIdMessege,
       latestSentMessageTime,
       latestMessageId: latestMessage._id,
@@ -98,7 +99,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         latestMessage.contentType === 'text'
           ? latestMessage.text
           : latestMessage.contentType,
-      latestMessageTime: `${latestMessage.createdAt} `,
+      latestMessageTime: `${latestMessage.createdAt} `
     };
     if (channeltype === ThreadTypesEnum.Thread) {
       //@ts-ignore
@@ -114,13 +115,13 @@ export const addChannelMessages = (payload) => async (dispatch) => {
               latestMessage.contentType === 'text'
                 ? latestMessage.text
                 : latestMessage.contentType,
-            latestMessageTime: `${latestMessage.createdAt} `,
+            latestMessageTime: `${latestMessage.createdAt} `
           })
         );
         //@ts-ignore
         dispatch(threadOperations.updateThread(record));
       } else if (thread) {
-        let threadObj = {
+        const threadObj = {
           ...updateData,
           //@ts-ignore
           description: threadDescription ?? thread.description,
@@ -128,7 +129,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
             latestMessage.contentType === 'text'
               ? latestMessage.text
               : latestMessage.contentType,
-          latestMessageTime: `${latestMessage.createdAt} `,
+          latestMessageTime: `${latestMessage.createdAt} `
         };
         //@ts-ignore
         dispatch(threadOperations.updateThread(threadObj));
@@ -136,7 +137,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         dispatch(
           threadOperations.getThreadById({
             id: updateData.id,
-            unreadMessageCount: updateData.unreadMessageCount,
+            unreadMessageCount: updateData.unreadMessageCount
           })
         );
       }
@@ -147,7 +148,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         const getChannel = await dispatch(
           threadOperations.getThreadById({
             id: updateData.id,
-            unreadMessageCount: 0,
+            unreadMessageCount: 0
           })
         );
       }
@@ -155,10 +156,10 @@ export const addChannelMessages = (payload) => async (dispatch) => {
       //@ts-ignore
       dispatch(channelsOperations.updateChannel(updateData));
       unreadMessegeCountChannel();
-      let channel = channelsOperations.getChannelById(updateData.id);
-      let updateDataChannel = {
+      const channel = channelsOperations.getChannelById(updateData.id);
+      const updateDataChannel = {
         ...updateData,
-        customerGroupId: channel.customerGroupId,
+        customerGroupId: channel.customerGroupId
       };
       unreadMessegeObjectUpdateInTree(updateDataChannel);
     }
@@ -187,20 +188,20 @@ export const removeChannelMessages = (payload) => async (dispatch) => {
 
     console.log('remove hello', 1);
     console.log('remove messages 1', channelMessageIds, removeMessageIds);
-    let finalMessageIds = _difference(channelMessageIds, removeMessageIds);
+    const finalMessageIds = _difference(channelMessageIds, removeMessageIds);
     // sendMessages([message]);
 
-    var updateChannelDataNoLength = {
-      id: channelID,
+    const updateChannelDataNoLength = {
+      id: channelID
     };
 
     if (finalMessageIds.length) {
       //@ts-ignore
-      let modifiedLatestMessage = messagesOperations.getMessageById(
+      const modifiedLatestMessage = messagesOperations.getMessageById(
         finalMessageIds[0]
       );
-      var updateChannelData = {
-        id: channelID,
+      const updateChannelData = {
+        id: channelID
       };
       if (channel && finalMessageIds[0] !== channel.latestMessageId) {
         //@ts-ignore
@@ -232,7 +233,7 @@ export const removeChannelMessages = (payload) => async (dispatch) => {
       messagesOperations.removeMessages({
         channelID,
         ids: removeMessageIds,
-        userId,
+        userId
       })
     );
 
@@ -248,14 +249,14 @@ export const deleteChannelMessagesFromUI = (payload) => async (dispatch) => {
   console.log('in remove channel  message from UI', payload);
   try {
     const { channelID, messagesMap, deleteForEveryone } = payload;
-    let userId = userOperations.getUser().id;
+    const userId = userOperations.getUser().id;
 
     const deleteMsgType = 'DEL2';
 
     for (const [key, value] of Object.entries(messagesMap)) {
       console.log('delete in loop', key, value);
       //@ts-ignore
-      let msg = { ...value };
+      const msg = { ...value };
       msg.storageStatus = deleteMsgType;
       msg.status = 'toBeSent';
       msg.channelType = msg.data.channelType;
@@ -267,7 +268,7 @@ export const deleteChannelMessagesFromUI = (payload) => async (dispatch) => {
         messagesOperations.updateMessages({
           channelID,
           messages: Object.values(messagesMap),
-          userId,
+          userId
         })
       );
     }
@@ -291,7 +292,7 @@ export const resetMessageCount = (payload) => async (dispatch) => {
 
     const updateChannelData = {
       id: channelID,
-      unreadMessageCount: 0,
+      unreadMessageCount: 0
     };
 
     if (channelReset) {

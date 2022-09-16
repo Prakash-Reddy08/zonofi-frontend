@@ -1,4 +1,4 @@
-import React,  from 'react';
+import React from 'react';
 import { View, Text, Platform } from 'react-native';
 import { SystemMessage } from '../SystemMessage';
 import _ from 'lodash';
@@ -101,6 +101,7 @@ export const RenderSystemMessage = (props) => {
   //     return null;
   //   };
 
+  //@ts-ignore
   const renderTime = () => {
     if (currentMessage.user._id !== user._id) {
       return (

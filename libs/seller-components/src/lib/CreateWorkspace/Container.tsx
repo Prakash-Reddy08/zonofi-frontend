@@ -1,3 +1,4 @@
+//@ts-nocheck
 import React, { useState, useEffect } from 'react';
 import { Text, View, Image } from 'react-native';
 import { useTheme, Button } from 'react-native-paper';
@@ -30,7 +31,7 @@ const Container = (props) => {
   //   setName(props.firmNameFromInvite);
   // },[props.firmNameFromInvite]);
 
-  const renderLogo = () => <Image style={styles.logo} source={Logo} />;
+  const renderLogo = () => <Image style={styles.logo} source={{ uri: Logo }} />;
 
   const renderTitle = () => (
     <Text style={[styles.title, theme.fonts.semiBold]}>FIRM GST</Text>

@@ -3,8 +3,7 @@ import { Text, TouchableOpacity, View, Dimensions } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-//todo
-import { Feather } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { voucherType } from '../voucherType';
 
 const TransactionDetailsItem = (props) => {
@@ -51,27 +50,30 @@ const TransactionDetailsItem = (props) => {
         }}
       >
         <View style={[styles.labelStyle]}>
-          {voucherType.map((voucher, index) => {
-            if (voucher.type === item.voucherType) {
-              return (
-                <Text
-                  key={index}
-                  style={[
-                    fontSize.p10,
-                    fonts.semiBold,
-                    {
-                      color: '#9295a5',
-                      letterSpacing: 1,
-                      textTransform: 'uppercase',
-                      textAlign: 'center',
-                    },
-                  ]}
-                >
-                  {voucher.name}
-                </Text>
-              );
-            }
-          })}
+          {
+            //@ts-ignore
+            voucherType.map((voucher, index) => {
+              if (voucher.type === item.voucherType) {
+                return (
+                  <Text
+                    key={index}
+                    style={[
+                      fontSize.p10,
+                      fonts.semiBold,
+                      {
+                        color: '#9295a5',
+                        letterSpacing: 1,
+                        textTransform: 'uppercase',
+                        textAlign: 'center',
+                      },
+                    ]}
+                  >
+                    {voucher.name}
+                  </Text>
+                );
+              }
+            })
+          }
         </View>
         {!!item?.clearingTransactions?.length && !isClearingTransactionHeader && (
           <TouchableOpacity

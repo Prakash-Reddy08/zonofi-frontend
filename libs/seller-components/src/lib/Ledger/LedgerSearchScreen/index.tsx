@@ -12,10 +12,10 @@ import moment from 'moment';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from 'react-native-paper';
 //todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect } from 'react-redux';
 //todo
-import { MaterialIcons } from '@expo/vector-icons';
 import _groupBy from 'lodash/groupBy';
 import _orderBy from 'lodash/orderBy';
 import {

@@ -1,9 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
-//todo
-import { Ionicons, Feather } from '@expo/vector-icons';
-//todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
 

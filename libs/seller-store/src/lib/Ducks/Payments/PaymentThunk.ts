@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import {

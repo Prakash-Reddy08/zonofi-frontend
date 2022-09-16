@@ -1,3 +1,4 @@
+//@ts-nocheck
 import { pubnubService, getLastMessageTimetoken } from '@zonofi/seller-helpers';
 import { getPubnubData } from './Selectors';
 import { pubnubOperations } from './index';

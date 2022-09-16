@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useEffect, useState } from 'react';
 import { TouchableOpacity, Text, View, Modal } from 'react-native';
 import { connect } from 'react-redux';

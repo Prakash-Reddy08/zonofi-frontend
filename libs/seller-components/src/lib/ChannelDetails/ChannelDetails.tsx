@@ -9,11 +9,7 @@ import {
 import { useTheme } from 'react-native-paper';
 import { connect } from 'react-redux';
 import _ from 'lodash';
-import {
-  MaterialCommunityIcons,
-  Ionicons,
-  MaterialIcons,
-} from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import ReactNativeParallaxHeader from 'react-native-parallax-header';

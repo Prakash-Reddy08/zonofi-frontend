@@ -5,7 +5,7 @@ import { Text, Button, useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 //todo
-import { MaterialCommunityIcons, MaterialIcons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { isWeb } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import { userOperations, onBoardingOperations } from '@zonofi/seller-store';
@@ -330,7 +330,7 @@ const OTPForm = ({ verifyotp, invite, onSendOTP }) => {
             type="material-community"
             name="message-processing-outline"
             style={{
-              fontSize: '30px',
+              fontSize: 30,
             }}
             color={'white'}
           />
