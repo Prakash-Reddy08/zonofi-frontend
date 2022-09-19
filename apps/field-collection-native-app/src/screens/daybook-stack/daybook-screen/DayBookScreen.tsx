@@ -94,8 +94,9 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
       // });
       fetchPendingInvoices({
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDueDate: `${selectedDate} 00:00:00`,
-        endDueDate: `${selectedDate} 23:59:59`,
+        teamMemberId: teamMember?.id,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
         type: 'S',
       });
       fetchPayments({

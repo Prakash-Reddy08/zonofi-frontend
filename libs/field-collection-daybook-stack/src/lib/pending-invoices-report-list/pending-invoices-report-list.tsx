@@ -36,8 +36,9 @@ export const PendingInvoicesReportList: React.FC<
     if (teamMember && teamMember?.senderWorkspace.id) {
       fetch({
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDueDate: `${'2022-08-08'} 00:00:00`,
-        endDueDate: `${'2022-10-28'} 23:59:59`,
+        teamMemberId: teamMember?.id,
+        startDate: `${'2022-08-08'} 00:00:00`,
+        endDate: `${'2022-10-28'} 23:59:59`,
         pageNo: pageNo,
         pageSize: 5,
       });

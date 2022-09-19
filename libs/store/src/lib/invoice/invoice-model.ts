@@ -257,8 +257,9 @@ export interface CustomerGroupParams {
 
 export interface PendingInvoiceRequestParams {
   sellerWorkspaceId: string;
-  startDueDate: string;
-  endDueDate: string;
+  teamMemberId: string;
+  startDate: string;
+  endDate: string;
   pageSize?: number;
   pageNo?: number;
   type?: string;
