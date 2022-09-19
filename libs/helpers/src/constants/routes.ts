@@ -54,7 +54,8 @@ export const FIELD_COLLECTION_ROUTES = {
   PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
   MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
   CHECKIN_SUCCESS_SCREEN: 'CheckInSuccessScreen',
-  INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen'
+  INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen',
+  DAYBOOK_PENDING_INVOICES_REPORT_SCREEN: 'PendingInvoicesReportScreen',
 };
 
 export const WEBROUTES = {

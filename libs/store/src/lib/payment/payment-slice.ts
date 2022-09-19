@@ -1,6 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FormValue, ManualTabs, RootState } from '@zonofi/helpers';
-import { OfflinePaymentDetails, PaymentSlice } from './payment-model';
+import {
+  FieldCollectionPayments,
+  OfflinePaymentDetails,
+  PaymentSlice,
+} from './payment-model';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
@@ -13,6 +17,7 @@ export interface PaymentState {
   amountPaid: number;
   PaymentRequestId: string;
   selectedCollectionDate: string;
+  fieldCollectionPaymentSummary?: FieldCollectionPayments;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
@@ -28,6 +33,7 @@ export const initialPaymentState: PaymentState = {
   amountPaid: 0,
   PaymentRequestId: '',
   selectedCollectionDate: '',
+  fieldCollectionPaymentSummary: undefined,
 };
 
 export const paymentSlice = createSlice({
@@ -61,6 +67,12 @@ export const paymentSlice = createSlice({
     updateSelectedCollectionDate(state, action: PayloadAction<string>) {
       state.selectedCollectionDate = action.payload;
     },
+    updateFieldCollectionPaymentSummary(
+      state,
+      action: PayloadAction<FieldCollectionPayments>
+    ) {
+      state.fieldCollectionPaymentSummary = action?.payload;
+    },
   },
 });
 
@@ -74,6 +86,7 @@ export const {
   updateOfflinePaymentDetails,
   updateAmountPaid,
   updatePaymentRequestId,
+  updateFieldCollectionPaymentSummary,
   updateSelectedCollectionDate,
 } = paymentSlice.actions;
 
@@ -112,6 +125,10 @@ export const getOfflinePaymentDetails = createSelector(
 export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.PaymentRequestId
+);
+export const getFieldCollectionPaymentSummary = createSelector(
+  getPaymentSliceState,
+  (state) => state.fieldCollectionPaymentSummary
 );
 
 export const getSelectedCollectionDate = createSelector(

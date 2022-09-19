@@ -64,9 +64,12 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
     ) {
       if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
-        dispatch(updatePaymentRequestId(createPaymentWithoutTokenResponse.data.paymentRequestId));
+        dispatch(
+          updatePaymentRequestId(
+            createPaymentWithoutTokenResponse.data.paymentRequestId
+          )
+        );
         navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
-       
       }
     } else if (createPaymentWithoutTokenResponse.isError) {
       dispatch(

@@ -255,6 +255,29 @@ export interface CustomerGroupParams {
   searchKey?: string;
 }
 
+export interface PendingInvoiceRequestParams {
+  sellerWorkspaceId: string;
+  startDueDate: string;
+  endDueDate: string;
+  pageSize?: number;
+  pageNo?: number;
+  type?: string;
+}
+export interface PendingInvoiceResponse {
+  invoices: Invoice[];
+  summary: InvoiceSummary;
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface InvoiceSummary {
+  totalInvoicesAmount: number;
+  totalPaidInvoiceAmount: number;
+  totalUnpaidInvoiceAmount: number;
+}
+
 export interface CustomerGroupResponse {
   customers?: CustomersEntity[] | null;
   totalRecords: number;
