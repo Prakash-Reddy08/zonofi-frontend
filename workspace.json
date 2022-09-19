@@ -23,6 +23,7 @@
     "reward-stack": "libs/reward-stack",
     "seller-components": "libs/seller-components",
     "seller-helpers": "libs/seller-helpers",
+    "seller-middleware": "libs/seller-middleware",
     "seller-store": "libs/seller-store",
     "seller-styles": "libs/seller-styles",
     "seller-web-app": "apps/seller-web-app",

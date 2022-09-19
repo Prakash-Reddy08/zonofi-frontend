@@ -1,5 +1,5 @@
 import { inviteAdapter } from './OnboardingSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const inviteSelectors = inviteAdapter.getSelectors(
   //@ts-ignore

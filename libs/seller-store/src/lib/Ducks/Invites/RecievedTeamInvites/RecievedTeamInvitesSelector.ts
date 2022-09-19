@@ -1,7 +1,7 @@
 import { recievedTeamInvitesAdapter } from './RecievedTeamInvitesSlice';
 import { createSelector } from 'reselect';
 import _filter from 'lodash/filter';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 
 export const recievedTeamInvitesNativeSelectors =
   recievedTeamInvitesAdapter.getSelectors();
@@ -15,7 +15,7 @@ const teamInvitesStaus = createSelector(entitites, (invite) =>
 );
 
 export const getAllRecievedTeamInvites = () => {
-  let recievedTeamInvites = store.getState().invitesData.recievedTeamInvites;
+  const recievedTeamInvites = store.getState().invitesData.recievedTeamInvites;
   return recievedTeamInvitesNativeSelectors.selectAll(recievedTeamInvites);
 };
 export const getAllRecievedTeamInvitesIds = (recievedTeamInvites) => {

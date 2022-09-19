@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { messagesNativeSelectors } from './Adapter';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 import { queueMessagesAdapter } from './QueueMessagesSlice';
 // const messagesNativeSelectors = {};
 // const store = {};

@@ -1,7 +1,7 @@
 import { createSelector } from 'reselect';
 import _filter from 'lodash/filter';
 import { sentTeamInvitesAdapter } from './SentTeamInvitesSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 import { getUser } from '../../User/Selectors';
 
 export const sentTeamInvitesNativeSelectors =

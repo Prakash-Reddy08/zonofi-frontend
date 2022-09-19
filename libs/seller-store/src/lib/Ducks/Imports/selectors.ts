@@ -1,5 +1,5 @@
 import { ImportAdapter } from './importsSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const importSelectors = ImportAdapter.getSelectors(
   //@ts-ignore

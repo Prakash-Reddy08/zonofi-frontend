@@ -1,5 +1,5 @@
 import { channelsAdapter } from './ChannelsSlice';
-import { dispatch, store } from '../../root/root';
+import { dispatch, store } from '../../root/ReduxStore';
 import _orderBy from 'lodash/orderBy';
 import { workspacesOperations } from '../Workspaces';
 import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
@@ -47,7 +47,7 @@ export const getChannelsById = (ids, channels) => {
     channels = store.getState().channelsData.channels;
   }
 
-  let idChannels = ids.map((id) => {
+  const idChannels = ids.map((id) => {
     return channelsNativeSelectors.selectById(channels, id);
   });
   return idChannels;
@@ -55,40 +55,40 @@ export const getChannelsById = (ids, channels) => {
 
 export const getChannelsByRecency = (workspaceId) => {
   //@ts-ignore
-  let workspace = workspacesOperations.getWorkspaceById(workspaceId);
+  const workspace = workspacesOperations.getWorkspaceById(workspaceId);
   //@ts-ignore
-  let principals = linkedWorkspacesOperations.getLinkedWorkspacesById(
+  const principals = linkedWorkspacesOperations.getLinkedWorkspacesById(
     workspace.principals
   );
   //@ts-ignore
-  let clients = linkedWorkspacesOperations.getLinkedWorkspacesById(
+  const clients = linkedWorkspacesOperations.getLinkedWorkspacesById(
     workspace.clients
   );
   //GET ALL CHANNELS ->
   console.log('workspace in recency', workspace, principals, clients);
-  let workspaceChannelIds = workspace.channels;
-  let principalsChannelIds = principals
+  const workspaceChannelIds = workspace.channels;
+  const principalsChannelIds = principals
     .map((principal) => principal.channels)
     .flat();
-  let clientsChannelIds = clients.map((client) => client.channels).flat();
-  let channelIds = [
+  const clientsChannelIds = clients.map((client) => client.channels).flat();
+  const channelIds = [
     ...workspaceChannelIds,
     ...principalsChannelIds,
-    ...clientsChannelIds,
+    ...clientsChannelIds
   ];
   console.log('channelIds in recency', channelIds);
   //@ts-ignore
-  let channels = getChannelsById(channelIds);
+  const channels = getChannelsById(channelIds);
 
   console.log('channels in recency', channels);
 
-  let filteredChannels = channels.filter((channel) => {
+  const filteredChannels = channels.filter((channel) => {
     return channel?.workspaceId === workspaceId;
   });
 
   console.log('filtered channels', filteredChannels);
 
-  let sortedChannels = _orderBy(
+  const sortedChannels = _orderBy(
     filteredChannels,
     [
       (channel) => {
@@ -99,7 +99,7 @@ export const getChannelsByRecency = (workspaceId) => {
       },
       (channel) => {
         return channel?.updatedDate ? moment(channel.updatedDate) : '';
-      },
+      }
     ],
     ['desc', 'desc', 'desc']
   );
@@ -127,8 +127,8 @@ export const getTotalCountChannels = () =>
   store.getState().channelsData.channelsInfo.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  var result = Object.values(store.getState().channelsData.channels.entities);
-  var countState = 0;
+  const result = Object.values(store.getState().channelsData.channels.entities);
+  let countState = 0;
 
   if (result) {
     result.map((el) => {
@@ -142,13 +142,13 @@ export const unreadMessegeCountChannel = () => {
 };
 
 export const unreadMessegeCountMyChannels = (data, flag) => {
-  let channels = store.getState().channelsData.channels;
+  const channels = store.getState().channelsData.channels;
 
-  let idChannels = data?.map((id) => {
+  const idChannels = data?.map((id) => {
     return channelsNativeSelectors.selectById(channels, id);
   });
 
-  var countState = 0;
+  let countState = 0;
   idChannels &&
     idChannels.map((el) => {
       if (el?.unreadMessageCount > 0) {
@@ -160,11 +160,11 @@ export const unreadMessegeCountMyChannels = (data, flag) => {
 };
 
 export const unreadMessegeCountCustomerChannelsHeader = (data) => {
-  let customerChannel = store.getState().groupData.customerChanneslData;
-  let idChannels = Object.keys(customerChannel.entities).map(function (key) {
+  const customerChannel = store.getState().groupData.customerChanneslData;
+  const idChannels = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });
-  var countState = 0;
+  let countState = 0;
   idChannels &&
     idChannels.map((el) => {
       if (el?.unreadMessageCount > 0) {
@@ -178,13 +178,13 @@ export const unreadMessegeCountCustomerChannelsHeader = (data) => {
 /// updating the object Tree and storing it in redux.
 export const unreadMessegeObjectUpdateInTree = async (updateData) => {
   const _ = require('lodash');
-  let selectedIdForParent = updateData.customerGroupId ?? updateData.id;
-  var parentObjectId = await findChannelParentId(selectedIdForParent);
+  const selectedIdForParent = updateData.customerGroupId ?? updateData.id;
+  const parentObjectId = await findChannelParentId(selectedIdForParent);
 
-  let group = groupOperations.getCustomerChannelItemById(parentObjectId);
+  const group = groupOperations.getCustomerChannelItemById(parentObjectId);
   if (group) {
-    let groupObjectCopy = _.cloneDeep(group);
-    let groupArray = [groupObjectCopy];
+    const groupObjectCopy = _.cloneDeep(group);
+    const groupArray = [groupObjectCopy];
 
     const res = await updateCountRecursively(
       groupArray,
@@ -199,22 +199,22 @@ export const unreadMessegeObjectUpdateInTree = async (updateData) => {
 
 /// got the channel parent id here.
 export async function findChannelParentId(id) {
-  let customerChannel = store.getState().groupData.customerChanneslData;
-  let data = Object.keys(customerChannel.entities).map(function (key) {
+  const customerChannel = store.getState().groupData.customerChanneslData;
+  const data = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });
-  let varObj = {
-    flag: false,
+  const varObj = {
+    flag: false
   };
-  let ParentId = [];
+  const ParentId = [];
 
   // looping the Parent Array.
   let k = 0;
   while (k < data.length) {
-    let dataa = data[k];
+    const dataa = data[k];
     if (!varObj.flag) {
       //@ts-ignore
-      let res = loopTree(dataa, id, varObj);
+      const res = loopTree(dataa, id, varObj);
       ParentId.push(res);
     }
     k++;
@@ -234,9 +234,9 @@ async function traversedata(currentdata, addmessagecount, checkid) {
   } else {
     let j = 0;
     while (j < currentdata.length) {
-      let currentgroup = currentdata[j];
+      const currentgroup = currentdata[j];
       if (currentgroup.channels.length > 0) {
-        let ChannelResults = await findchannel(
+        const ChannelResults = await findchannel(
           currentgroup.channels,
           addmessagecount,
           checkid
@@ -256,7 +256,7 @@ async function traversedata(currentdata, addmessagecount, checkid) {
         }
       }
       if (currentgroup.customerGroups.length > 0) {
-        let response = await traversedata(
+        const response = await traversedata(
           currentgroup.customerGroups,
           addmessagecount,
           checkid
@@ -297,7 +297,7 @@ async function findchannel(channelarr, addmessagecount, id) {
 }
 
 async function loopTree(group, id, varObj, updateChannelData) {
-  let ParentIdArray = [];
+  const ParentIdArray = [];
 
   if (group.isParent) {
     ParentIdArray.push(group.customerGroupId);
@@ -306,7 +306,7 @@ async function loopTree(group, id, varObj, updateChannelData) {
     varObj.flag = true;
 
     if (updateChannelData) {
-      let obj = updateChannelData;
+      const obj = updateChannelData;
       group.channels.push(obj);
     }
   }
@@ -334,11 +334,11 @@ async function loopTree(group, id, varObj, updateChannelData) {
 
 /// for Decrease Count from tree.
 export async function unreadMessegeObjectDecreaseInTree(updateData) {
-  var parentObjectId = await findChannelParentId(updateData.id);
-  let group = groupOperations.getCustomerChannelItemById(parentObjectId);
+  const parentObjectId = await findChannelParentId(updateData.id);
+  const group = groupOperations.getCustomerChannelItemById(parentObjectId);
   if (group) {
-    let groupObjectCopy = JSON.parse(JSON.stringify(group));
-    let groupArray = [groupObjectCopy];
+    const groupObjectCopy = JSON.parse(JSON.stringify(group));
+    const groupArray = [groupObjectCopy];
 
     const res = await decreaseCountRecursively(
       groupArray,
@@ -367,9 +367,9 @@ async function traversedataDecrease(currentdata, addmessagecount, checkid) {
   } else {
     let j = 0;
     while (j < currentdata.length) {
-      let currentgroup = currentdata[j];
+      const currentgroup = currentdata[j];
       if (currentgroup.channels.length > 0) {
-        let ChannelResults = await findchannelAndDecrease(
+        const ChannelResults = await findchannelAndDecrease(
           currentgroup.channels,
           checkid
         );
@@ -387,7 +387,7 @@ async function traversedataDecrease(currentdata, addmessagecount, checkid) {
         }
       }
       if (currentgroup.customerGroups.length > 0) {
-        let response = await traversedataDecrease(
+        const response = await traversedataDecrease(
           currentgroup.customerGroups,
           addmessagecount,
           checkid
@@ -410,7 +410,7 @@ async function traversedataDecrease(currentdata, addmessagecount, checkid) {
 async function findchannelAndDecrease(channelarr, id) {
   for (let j = 0; j < channelarr.length; j++) {
     if (channelarr[j].id === id) {
-      let channelRealCount = channelarr[j].unreadMessageCount;
+      const channelRealCount = channelarr[j].unreadMessageCount;
       channelarr[j].unreadMessageCount = 0;
       return { status: true, channelRealCount };
     }
@@ -421,20 +421,20 @@ async function findchannelAndDecrease(channelarr, id) {
 // for adding channel in the respective CustomerGroup
 export async function findChannelsGroupIdandUpdate(updateChannelData) {
   const _ = require('lodash');
-  var parentObjectId = await findChannelParentId(
+  const parentObjectId = await findChannelParentId(
     updateChannelData.customerGroupId
   );
-  let group = groupOperations.getCustomerChannelItemById(parentObjectId);
-  let groupObjectCopy = _.cloneDeep(group);
-  let data = [groupObjectCopy];
+  const group = groupOperations.getCustomerChannelItemById(parentObjectId);
+  const groupObjectCopy = _.cloneDeep(group);
+  const data = [groupObjectCopy];
 
-  let varObj = {
-    flag: false,
+  const varObj = {
+    flag: false
   };
 
   let k = 0;
   while (k < data.length) {
-    let dataa = data[k];
+    const dataa = data[k];
     if (!varObj.flag) {
       loopTree(
         dataa,

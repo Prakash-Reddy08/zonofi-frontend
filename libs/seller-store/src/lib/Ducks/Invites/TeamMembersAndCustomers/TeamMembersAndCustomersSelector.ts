@@ -1,6 +1,6 @@
 import _filter from 'lodash/filter';
 import { teamMembersAndCustomersAdaptor } from './TeamMembersAndCustomersSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 import { getUser } from '../../User/Selectors';
 
 export const teamMembersAndCustomerSelectors =

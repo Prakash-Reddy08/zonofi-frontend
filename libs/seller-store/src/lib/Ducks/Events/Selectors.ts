@@ -1,7 +1,7 @@
 import moment from 'moment';
 
 import { eventsAdapter } from './EventsSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 import _orderBy from 'lodash/orderBy';
 
 export const eventsSelectors = eventsAdapter.getSelectors(
@@ -36,7 +36,7 @@ const groupBy = (array, key) => {
 
 export const getAllEventsInWorkspace = ({
   events = getEventsStore(),
-  workspaceId,
+  workspaceId
 }) => {
   // Todo : YKS
   // - Add custom selector
@@ -51,7 +51,7 @@ export const getAllEventsInWorkspace = ({
     )}`;
     return {
       ...e,
-      _date: id,
+      _date: id
     };
   });
   const groupedEvents = groupBy(updatedEvents, '_date');

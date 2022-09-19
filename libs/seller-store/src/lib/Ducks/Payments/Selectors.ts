@@ -1,5 +1,5 @@
 import { adapter } from './PaymentSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 type RootState = ReturnType<typeof store.getState>;
 

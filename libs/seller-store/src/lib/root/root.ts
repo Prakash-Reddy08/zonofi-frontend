@@ -1,3 +1,3 @@
-import { configureStore } from './ReduxStore';
-
-export const { store, persistor, dispatch } = configureStore({});
+// import { configureStore } from './ReduxStore';
+import React from 'react';
+// export const { store, persistor, dispatch } = configureStore({});

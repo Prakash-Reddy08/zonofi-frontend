@@ -1,5 +1,5 @@
 import { hierarchyAdapter } from './HierarchySlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const hierarchySelectors = hierarchyAdapter.getSelectors(
   //@ts-ignore

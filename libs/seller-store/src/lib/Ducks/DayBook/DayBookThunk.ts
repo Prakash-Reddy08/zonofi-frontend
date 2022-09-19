@@ -11,7 +11,7 @@ import {
 } from './DayBookModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { dispatch } from '../../root/root';
+import { dispatch } from '../../root/ReduxStore';
 import {
   addDueByRoute,
   addDueTodayByCustomerSegments,

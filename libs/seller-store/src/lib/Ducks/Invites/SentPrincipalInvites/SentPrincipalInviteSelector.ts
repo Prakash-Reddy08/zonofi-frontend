@@ -3,7 +3,7 @@ import _keys from 'lodash/keys';
 import _filter from 'lodash/filter';
 
 import { adapter } from './SentPrincipalInvitesSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 import { getUser } from '../../User/Selectors';
 
 const nativeSelectors = adapter.getSelectors();

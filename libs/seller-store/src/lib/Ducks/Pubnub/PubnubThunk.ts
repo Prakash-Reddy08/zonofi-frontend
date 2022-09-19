@@ -4,7 +4,7 @@ import { getPubnubData } from './Selectors';
 import { pubnubOperations } from './index';
 import { channelsOperations } from '../Channels';
 import { threadOperations } from '../Threads';
-import { dispatch } from '../../root/root';
+import { dispatch } from '../../root/ReduxStore';
 import { getThreadSorted } from '../Threads/Selectors';
 
 export const connectToPubnub = (payload) => async (dispatch) => {
@@ -83,7 +83,7 @@ export const updateHistoryUnreadMessageCounts = async () => {
   const localTimeStamp = await getLastMessageTimetoken();
 
   if (localTimeStamp) {
-    var records = await pubnubService.getAllChannelMembershipsInfo();
+    const records = await pubnubService.getAllChannelMembershipsInfo();
 
     const channelsArray = [];
     const channelTimetokensArray = [];
@@ -112,8 +112,8 @@ export const updateHistoryUnreadMessageCounts = async () => {
     //// For calling getMembership till it reach end.
     do {
       count++;
-      var recordsRecent = await pubnubService.getAllChannelMembershipsInfo({
-        page: nextPageCodeRecent ? nextPageCodeRecent : nextPageCode,
+      const recordsRecent = await pubnubService.getAllChannelMembershipsInfo({
+        page: nextPageCodeRecent ? nextPageCodeRecent : nextPageCode
       });
       var nextPageCodeRecent = recordsRecent?.next;
 
@@ -153,10 +153,10 @@ async function addCountsAndThreadMessage(
     }
     if (channelsArrayLimit.length === 100) {
       // call for 100 channels
-      let recordsPubnubCount =
+      const recordsPubnubCount =
         await pubnubService.getAllChannelMembershipsInfoUnreadCountPubnub({
           channelsArray: channelsArrayLimit,
-          channelTimetokensArray: channelTimetokensArrayLimit,
+          channelTimetokensArray: channelTimetokensArrayLimit
         });
       console.log(channelsArrayLimit, channelTimetokensArrayLimit);
 
@@ -172,10 +172,10 @@ async function addCountsAndThreadMessage(
   //// Remaining channels call
   console.log(channelsArrayLimit, channelTimetokensArrayLimit);
 
-  let recordsPubnubCount =
+  const recordsPubnubCount =
     await pubnubService.getAllChannelMembershipsInfoUnreadCountPubnub({
       channelsArray: channelsArrayLimit,
-      channelTimetokensArray: channelTimetokensArrayLimit,
+      channelTimetokensArray: channelTimetokensArrayLimit
     });
 
   recordsPubnubCount?.channels &&
@@ -192,15 +192,15 @@ async function updatePubnubCountsInStore(recordsPubnubCount) {
       const channelStore = channelsOperations.getChannelById(key);
       if (channelStore) {
         var keyId = key;
-        let obj = {
-          [keyId]: value,
+        const obj = {
+          [keyId]: value
         };
         dispatch(channelsOperations.updateUnreadMessageCounts(obj));
         if (channelStore.channelType === 'C') {
           dispatch(
             threadOperations.getThreadById({
               id: key,
-              unreadMessageCount: value,
+              unreadMessageCount: value
             })
           );
         }
@@ -209,8 +209,8 @@ async function updatePubnubCountsInStore(recordsPubnubCount) {
         const threadStore = threadOperations.getThreadsById(key);
         if (threadStore) {
           var keyId = key;
-          let obj = {
-            [keyId]: value,
+          const obj = {
+            [keyId]: value
           };
           dispatch(threadOperations.updateUnreadMessageCountsThreads(obj));
           getThreadSorted();
@@ -218,7 +218,7 @@ async function updatePubnubCountsInStore(recordsPubnubCount) {
           dispatch(
             threadOperations.getThreadById({
               id: key,
-              unreadMessageCount: value,
+              unreadMessageCount: value
             })
           );
         }

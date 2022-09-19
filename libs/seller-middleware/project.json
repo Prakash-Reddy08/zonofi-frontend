@@ -1,0 +1,23 @@
+{
+  "root": "libs/seller-middleware",
+  "sourceRoot": "libs/seller-middleware/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/seller-middleware/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller-middleware"],
+      "options": {
+        "jestConfig": "libs/seller-middleware/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

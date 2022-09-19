@@ -1,5 +1,5 @@
 import { InvoiceAdapter } from './InvoiceSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 
 export const invoiceSelectors = InvoiceAdapter.getSelectors(
   //@ts-ignore

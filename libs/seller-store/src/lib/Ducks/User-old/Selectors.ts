@@ -1,5 +1,5 @@
 import { usersAdapter } from './UserSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 const users = () => store.getState().usersData.users;
 

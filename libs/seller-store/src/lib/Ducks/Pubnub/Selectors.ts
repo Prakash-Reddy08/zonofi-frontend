@@ -1,3 +1,3 @@
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const getPubnubData = () => store.getState().pubnubData.pubnub;

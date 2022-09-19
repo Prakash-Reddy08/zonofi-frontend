@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { linkedWorkspacesAdapter } from './LinkedWorkspacesSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const linkedWorkspacesSelectors = linkedWorkspacesAdapter.getSelectors(
   (state) => state.linkedWorkspaces

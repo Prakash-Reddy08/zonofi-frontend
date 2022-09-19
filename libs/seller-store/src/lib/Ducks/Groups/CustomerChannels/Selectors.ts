@@ -1,5 +1,5 @@
 import { customerChannelAdapter } from './CustomerChannelSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 
 export const eventsNativeSelectors = customerChannelAdapter.getSelectors();
 
@@ -19,7 +19,7 @@ export const getCustomerChannelItemById = (
   customerChannel = getCustomerChannelStore()
 ) => {
   let groupObject;
-  let data = Object.keys(customerChannel.entities).map(function (key) {
+  const data = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });
 
@@ -30,7 +30,7 @@ export const getCustomerChannelItemById = (
       } else {
         let j = 0;
         while (j < currentdata.length) {
-          let currentgroup = currentdata[j];
+          const currentgroup = currentdata[j];
 
           if (currentgroup.customerGroupId === id) {
             console.log(currentgroup);

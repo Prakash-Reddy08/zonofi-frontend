@@ -2,7 +2,7 @@
 import moment from 'moment';
 
 import { ledgerAdapter } from './LedgerSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 import _orderBy from 'lodash/orderBy';
 import _groupBy from 'lodash/groupBy';
 

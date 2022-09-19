@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { connect } from 'react-redux';
+import { connect, useDispatch } from 'react-redux';
 import {
   userOperations,
   workspacesOperations,
@@ -17,6 +17,7 @@ const Container = (props) => {
   const [resendAttemptsCount, setResendAttemptsCount] = useState(0);
   const [loginType, setLoginType] = useState('');
   const [loginAttemptsMessage, setLoginAttemptsMessage] = useState('');
+  const dispatch = useDispatch();
 
   const onEditPhoneNumber = () => setOTPForm(false);
 

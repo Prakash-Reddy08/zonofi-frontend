@@ -5,7 +5,7 @@ import {
   onVerifyOTPFailed,
   onLoginBehalfSuccess
 } from './UserSlice';
-import { Api } from '@zonofi/seller-helpers';
+import { NewApi } from '@zonofi/seller-middleware';
 import { workspacesOperations } from '../Workspaces';
 import { invitesOperations } from '../Invites';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -27,7 +27,7 @@ export const onSendOTP = createAsyncThunk(
   //@ts-ignore
   async ({ mobile, loginType }) => {
     try {
-      const response = await Api.post('sendotp', { mobile, loginType });
+      const response = await NewApi.post('sendotp', { mobile, loginType });
       return response;
     } catch (err) {
       bugsnagService.notify({ error: 'Error in sending otp' });
@@ -41,7 +41,7 @@ export const getDetailsFromGST = createAsyncThunk(
   //@ts-ignore
   async ({ gst }) => {
     try {
-      const response = await Api.get(`/gst/${gst}`);
+      const response = await NewApi.get(`/gst/${gst}`);
       return response;
     } catch (err) {
       bugsnagService.notify({ error: 'Error in getting gst details' });
@@ -53,7 +53,7 @@ export const getDetailsFromGST = createAsyncThunk(
 // export const onVerifyOTP = createAsyncThunk(
 //   'users/onVerifyOTP',
 //   async ({mobile, otp}) => {
-//     const response = await Api.post('verifyotp', {mobile, otp});
+//     const response = await NewApi.post('verifyotp', {mobile, otp});
 //     return response;
 //   },
 // );
@@ -61,7 +61,7 @@ export const getDetailsFromGST = createAsyncThunk(
 export const onVerifyOTP = (payload) => async (dispatch) => {
   const { mobile, otp } = payload;
   try {
-    const response = await Api.post('verifyotp', { mobile, otp });
+    const response = await NewApi.post('verifyotp', { mobile, otp });
     console.log(
       '298436983269482',
       response.data,
@@ -162,7 +162,7 @@ export const updateUserToServer = (payload) => async (dispatch) => {
   const { userObj } = payload;
   try {
     console.log('updateUserToServer', payload);
-    const response = await Api.put('users', userObj);
+    const response = await NewApi.put('users', userObj);
     console.log('updateUserToServer response', response);
     if (response?.status === 200) {
       const user = {
@@ -227,7 +227,7 @@ export const updateUserToServer = (payload) => async (dispatch) => {
 
 export const getUserFromServer = (payload) => async (dispatch) => {
   try {
-    const response = await Api.get('users/me', payload);
+    const response = await NewApi.get('users/me', payload);
     console.log('I was in getUserFromServer', response.data[0]);
     if (response?.data?.[0]) {
       dispatch(updateUser(response?.data?.[0]));
@@ -257,7 +257,7 @@ export const logout =
       let response = {};
       const isSupportUser = authenticationToken?.role === 'support';
       if (!isSupportUser && authenticationToken?.token) {
-        response = await Api.put('logout', {
+        response = await NewApi.put('logout', {
           //@ts-ignore
           userId: user?.id ?? payload.userId
         });
@@ -308,7 +308,7 @@ export const updateLastMessageTimetoken = (payload) => async (dispatch) => {
 export const onLoginOnBehalf = (payload) => async (dispatch) => {
   const mobile = payload;
   try {
-    const response = await Api.post('user/generateTokenonBehalf', {
+    const response = await NewApi.post('user/generateTokenonBehalf', {
       mobile: mobile
     });
     if (response?.status === 200) {

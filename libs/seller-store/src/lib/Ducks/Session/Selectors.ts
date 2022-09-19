@@ -1,4 +1,4 @@
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 // This comment is kept as a future reference, it is not required in the codebase as of now.
 // const usersSelectors = usersAdapter.getSelectors((state: any) => state.usersData.users)

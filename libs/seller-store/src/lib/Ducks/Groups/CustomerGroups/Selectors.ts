@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { customerGroupAdapter } from './CustomerGroupSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 
 export const customerGroupSelectors = customerGroupAdapter.getSelectors(
   //@ts-ignore

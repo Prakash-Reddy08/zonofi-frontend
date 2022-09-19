@@ -10,7 +10,8 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { CommonActions } from '@react-navigation/native';
-import { configureStore } from '@zonofi/seller-store';
+// import { configureStore } from '@zonofi/seller-store';
+import { dispatch } from '@zonofi/seller-store';
 import Icon from 'react-native-easy-icon';
 
 const Menu = (props) => {
@@ -27,7 +28,7 @@ const Menu = (props) => {
   const navigation = useNavigation();
   let title = props.workspaceTitle.split(' ').join('');
   const { userRole } = props;
-  const { dispatch } = configureStore({});
+  // const { dispatch } = configureStore({});
 
   React.useEffect(() => {
     if (workspaceData) {

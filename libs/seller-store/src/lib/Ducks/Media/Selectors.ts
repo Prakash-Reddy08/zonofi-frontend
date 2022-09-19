@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { mediaAdapter } from './MediaSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const mediaSelectors = mediaAdapter.getSelectors((state) => state.media);
 

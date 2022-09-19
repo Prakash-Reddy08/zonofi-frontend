@@ -1,5 +1,5 @@
 import { progressInvoiceAdapter } from './ProgressInvoiceSlice';
-import { store } from '../../../root/root';
+import { store } from '../../../root/ReduxStore';
 
 export const invoiceSelectors = progressInvoiceAdapter.getSelectors(
   //@ts-ignore

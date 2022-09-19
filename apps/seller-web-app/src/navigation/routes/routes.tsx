@@ -108,7 +108,7 @@ const WorkspaceListVertical = (props: {
 
 const mapStateToPropsWorkspaceList = () => {
   const user = userOperations.getUser();
-  //@ts-ignore
+  // @ts-ignore
   const workspaces = workspacesOperations.getAllWorkspaces();
 
   return {
@@ -226,7 +226,12 @@ const getValidPath = (path: string) => {
   const isTeamInviteScreenVisible = user?.teamInviteId;
   const sessionData = sessionOperations.getAllSessionData();
   const authenticationToken = authenticationTokenOperations.getAllTokens();
-  const isLoginScreenVisible = !authenticationToken?.token || !user?.mobile;
+  const isLoginScreenVisible = !user?.mobile || true;
+  console.log(
+    authenticationToken,
+    isLoginScreenVisible,
+    'isLoginScreenVisible'
+  );
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;
@@ -756,9 +761,8 @@ function Routes({
   const upsertBugsnagUser = () => {
     if (user?.id) {
       console.log('setting user in bugsnag', user);
-      bugsnagService
-        .getInstance()
-        //.setUser(user.id, user.email || '', user.firstName);
+      bugsnagService.getInstance();
+      //.setUser(user.id, user.email || '', user.firstName);
       console.log('setting user in bugsnag 1', user);
     }
   };
@@ -1264,7 +1268,7 @@ const mapStateToProps = ({ sessionData }) => {
   //@ts-ignore
 
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
-  const isLoginScreenVisible = !authenticationToken?.token || !user?.mobile;
+  const isLoginScreenVisible = !user?.mobile || false;
   const isSuccess = sessionData?.session?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.session?.isWorkspaceCreationFlowInApp ?? false;

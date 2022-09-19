@@ -1,5 +1,5 @@
 import { DownloadsAdapter } from './DownloadsSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 import { userOperations } from '../User';
 
 export const downloadSelectors = DownloadsAdapter.getSelectors(
@@ -32,10 +32,10 @@ export const getDownloadCount = (downloads) => {
 };
 
 export const getPendingLedgerDownloadTasks = (id) => {
-  let downloads = store.getState().downloadsData.downloads;
-  let user = userOperations.getUser();
+  const downloads = store.getState().downloadsData.downloads;
+  const user = userOperations.getUser();
 
-  let downloadEntities = downloadNativeSelectors.selectAll(downloads).filter(
+  const downloadEntities = downloadNativeSelectors.selectAll(downloads).filter(
     (download) =>
       //@ts-ignore
       download.workspaceId === user.workspaceId &&

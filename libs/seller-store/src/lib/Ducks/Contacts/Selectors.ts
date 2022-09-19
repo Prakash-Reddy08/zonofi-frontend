@@ -1,5 +1,5 @@
 import { contactsAdapter } from './ContactsSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const contactsSelectors = contactsAdapter.getSelectors(
   //@ts-ignore

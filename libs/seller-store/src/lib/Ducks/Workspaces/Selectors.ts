@@ -1,5 +1,5 @@
 import { workspacesAdapter } from './WorkspacesSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 export const workspacesSelectors = workspacesAdapter.getSelectors(
   //@ts-ignore

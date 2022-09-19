@@ -1,4 +1,4 @@
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 
 // export const ekycSelectors = ekycAdapter.getSelectors(
 //     (state) => state.ekyc

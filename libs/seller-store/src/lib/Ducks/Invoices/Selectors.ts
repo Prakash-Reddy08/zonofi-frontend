@@ -1,5 +1,5 @@
 import { adapter } from './InvoiceSlice';
-import { store } from '../../root/root';
+import { store } from '../../root/ReduxStore';
 import _orderBy from 'lodash/orderBy';
 import _groupBy from 'lodash/groupBy';
 
