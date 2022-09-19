@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/design-system';
-import { Button, colors } from '@zonofi/seller-app-design-system';
+import { Button, colors, fontConfig } from '@zonofi/seller-app-design-system';
 import {
   InputKeyboardType,
   mobileNumberValidate,
@@ -125,15 +125,15 @@ const styles = StyleSheet.create({
   container: { paddingVertical: hp(6) },
   center: { alignItems: 'center' },
   titleText: {
+    ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
-    fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
   },
   regularText: {
+    ...fontConfig.default.regular,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
   },
   termsConditionContainer: {

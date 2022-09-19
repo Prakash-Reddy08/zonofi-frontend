@@ -5,7 +5,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Button, colors } from '@zonofi/seller-app-design-system';
+import { Button, colors, fontConfig } from '@zonofi/seller-app-design-system';
 import {
   CodeField,
   Cursor,
@@ -47,8 +47,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 
   useEffect(() => {
     const codearr = value?.split('');
-    console.warn(codearr);
-
     if (codearr.length === 4) {
       setIsOTPInputEmpty(false);
     } else {
@@ -62,9 +60,18 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         <Text style={styles.regularText16}>{Strings.START_COLLECTING}</Text>
         <View style={{ paddingVertical: hp(2) }}>
           <Text style={styles.regularText14}>{Strings.WE_SENT_CODE_ON}</Text>
-          <Text style={styles.regularText16}>
-            {`${Strings.MOBILE_PREFIX} ${mobileNumber}`}
-          </Text>
+          <View style={{ flexDirection: 'row', justifyContent: 'center' }}>
+            <Text style={styles.regularText16}>
+              {`${Strings.MOBILE_PREFIX} ${mobileNumber}`}
+            </Text>
+            <Button
+              style={styles.editButtonStyle}
+              onPress={() => {}}
+              text={Strings.EDIT.toLocaleUpperCase()}
+              variant={'plain'}
+              textStyle={styles.editButtonText}
+            />
+          </View>
         </View>
         <View style={styles.otpContainer}>
           <Text style={styles.regularText14}>{Strings.FOUR_DIGIT_BELOW}</Text>
@@ -145,15 +152,15 @@ export const OtpForm: React.FC<OtpFormProps> = ({
 const styles = StyleSheet.create({
   container: { paddingTop: hp(1), paddingBottom: hp(3) },
   regularText16: {
+    ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
-    fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
   },
   regularText14: {
+    ...fontConfig.default.regular,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
     color: colors.manatee.color,
   },
@@ -174,6 +181,7 @@ const styles = StyleSheet.create({
     borderColor: colors.burntSienna.color,
   },
   resendCodeText: {
+    ...fontConfig.default.regular,
     color: colors.mediumAquamarine.color,
     textAlign: 'center',
   },
@@ -193,6 +201,19 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.white.color,
     textAlign: 'center',
+  },
+  editButtonStyle: {
+    backgroundColor: colors.chalestonGreen.color,
+    paddingHorizontal: wp(1),
+    marginHorizontal: wp(1),
+    borderRadius: 4,
+    paddingVertical: 2,
+  },
+  editButtonText: {
+    ...fontConfig.default.bold,
+    fontSize: 10,
+    color: colors.manatee.color,
+    letterSpacing: 1,
   },
 });
 export default OtpForm;

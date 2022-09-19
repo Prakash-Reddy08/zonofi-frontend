@@ -294,5 +294,9 @@
   "ZONO": "ZONO",
   "LETS_GET_STARTED": "Let’s get started!",
   "OTP_STATEMENT": "A 4 digit OTP will be sent to your phone",
-  "START_COLLECTING": "Start collecting payments digitally"
+  "START_COLLECTING": "Start collecting payments digitally",
+  "CHANNELS": "Channels",
+  "PRINCIPAL": "Principal",
+  "MONEY": "Money",
+  "MORE": "More"
 }

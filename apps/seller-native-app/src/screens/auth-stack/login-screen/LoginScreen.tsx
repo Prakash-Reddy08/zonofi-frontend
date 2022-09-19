@@ -3,7 +3,11 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { ZonoLogo } from '@zonofi/design-system';
-import { colors, GradientView } from '@zonofi/seller-app-design-system';
+import {
+  colors,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-app-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/helpers';
 import { LoginForm } from '@zonofi/seller-auth-stack';
 
@@ -36,12 +40,10 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     justifyContent: 'center',
-    color: colors.backgroundLinearGradient.secondColor,
   },
   logoText: {
+    ...fontConfig.default.regular,
     fontSize: 60,
-    fontWeight: '100',
-    fontFamily: 'FiraSans-Regular',
     color: colors.white.color,
     marginTop: hp(-4),
   },
