@@ -10,6 +10,7 @@ import {
   StyleProp,
   TextStyle,
   Dimensions,
+  View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Animated, {
@@ -75,7 +76,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <React.Fragment>
       {!show && (
-        <Animated.View style={[styles.container, animatedStyles1]}>
+        <View style={[styles.container]}>
           {left}
           <TouchableOpacity
             style={styles.buttonContainer}
@@ -98,10 +99,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               size={18}
             />
           </TouchableOpacity>
-        </Animated.View>
+        </View>
       )}
       {show && (
-        <Animated.View style={[styles.searchBar]}>
+        <View style={[styles.searchBar]}>
           <TouchableOpacity
             onPress={() => {
               offset.value = withTiming(1, {
@@ -137,7 +138,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               autoFocus={true}
             />
           }
-        </Animated.View>
+        </View>
       )}
     </React.Fragment>
   );
