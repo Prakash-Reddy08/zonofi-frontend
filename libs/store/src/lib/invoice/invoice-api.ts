@@ -15,7 +15,9 @@ import {
   CustomerRoutesResponse,
   CustomerRoutesParams,
   CustomerGroupResponse,
-  CustomerGroupParams
+  CustomerGroupParams,
+  PendingInvoiceRequestParams,
+  PendingInvoiceResponse,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -28,9 +30,9 @@ export const invoiceApi = zonoApi.injectEndpoints({
         return {
           url: `invoiceservice/partyAccountBook/balanceBySeller`,
           method: 'GET',
-          params: PartyAccountBookRequest
+          params: PartyAccountBookRequest,
         };
-      }
+      },
     }),
     getInvoiceDetailsBySeller: builder.mutation<
       ListInvoices,
@@ -40,16 +42,16 @@ export const invoiceApi = zonoApi.injectEndpoints({
         return {
           url: `invoiceservice/invoiceBySeller`,
           method: 'GET',
-          params: InvoiceBysellerRequest
+          params: InvoiceBysellerRequest,
         };
-      }
+      },
     }),
     getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
       query: (workSpaceId) => `workspaces/${workSpaceId}`,
-      providesTags: ['WorkSpaceDetails']
+      providesTags: ['WorkSpaceDetails'],
     }),
     workSpaceDetailsById: builder.mutation<workspaceDetails, string>({
-      query: (workSpaceId) => `workspaces/${workSpaceId}`
+      query: (workSpaceId) => `workspaces/${workSpaceId}`,
     }),
     getInvoiceById: builder.mutation<
       InvoiceResponse,
@@ -59,9 +61,9 @@ export const invoiceApi = zonoApi.injectEndpoints({
         return {
           url: `invoiceservice/invoice/${arg.invoiceId}`,
           method: 'GET',
-          params: { includePayment: arg.includePayment }
+          params: { includePayment: arg.includePayment },
         };
-      }
+      },
     }),
     getInvoiceBySeller: builder.mutation<
       SellerInvoiceResponse,
@@ -71,9 +73,9 @@ export const invoiceApi = zonoApi.injectEndpoints({
         return {
           url: `invoiceservice/invoice/balanceSellerwise`,
           method: 'GET',
-          params: SellerInvoiceRequest
+          params: SellerInvoiceRequest,
         };
-      }
+      },
     }),
     getPartyAccountBookDataByBuyerId: builder.mutation<
       BuyerPartyBookAccountResponse,
@@ -83,9 +85,9 @@ export const invoiceApi = zonoApi.injectEndpoints({
         return {
           url: `invoiceservice/partyAccountBook/balance`,
           method: 'GET',
-          params: BuyerPartyBookAccountRequest
+          params: BuyerPartyBookAccountRequest,
         };
-      }
+      },
     }),
     aggregatedInvoiceDetails: builder.mutation<
       AggregatedInvoiceDetailsResponse,
@@ -99,16 +101,16 @@ export const invoiceApi = zonoApi.injectEndpoints({
                 teamMemberId: params.teamMemberId,
                 customerGroupId: params.customerGroupId,
                 startDate: params.startDate,
-                endDate: params.endDate
+                endDate: params.endDate,
               }
             : {
                 teamMemberId: params.teamMemberId,
                 startDate: params.startDate,
-                endDate: params.endDate
+                endDate: params.endDate,
               },
-          method: 'GET'
+          method: 'GET',
         };
-      }
+      },
     }),
     getCustomerRoutes: builder.query<
       CustomerRoutesResponse[],
@@ -119,11 +121,11 @@ export const invoiceApi = zonoApi.injectEndpoints({
           url: `teams/groups/${params.workspaceId}`,
           params: {
             hierarchy: 'route',
-            inviteId: params.inviteId
+            inviteId: params.inviteId,
           },
-          method: 'GET'
+          method: 'GET',
         };
-      }
+      },
     }),
     getCustomerGroupById: builder.query<
       CustomerGroupResponse,
@@ -133,15 +135,27 @@ export const invoiceApi = zonoApi.injectEndpoints({
         return {
           url: `invoiceservice/partyAccountBook/balanceBySeller`,
           params: {
-            ...params
+            ...params,
           },
-          method: 'GET'
+          method: 'GET',
         };
-      }
-    })
+      },
+    }),
+    getPendingInvoices: builder.query<
+      PendingInvoiceResponse,
+      PendingInvoiceRequestParams
+    >({
+      query: (params: PendingInvoiceRequestParams) => {
+        return {
+          url: `invoiceservice/reports/invoices`,
+          params: params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 
-  overrideExisting: true
+  overrideExisting: true,
 });
 
 export const {
@@ -157,5 +171,6 @@ export const {
   useLazyGetCustomerRoutesQuery,
   useGetCustomerRoutesQuery,
   useLazyGetCustomerGroupByIdQuery,
-  useGetCustomerGroupByIdQuery
+  useGetCustomerGroupByIdQuery,
+  useLazyGetPendingInvoicesQuery,
 } = invoiceApi;

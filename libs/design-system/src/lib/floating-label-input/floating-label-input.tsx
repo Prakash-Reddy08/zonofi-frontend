@@ -91,7 +91,7 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   const [isValid, setIsValid] = useState(false);
   const [focus, setFocus] = useState(false);
   // const [isDisabled,setIsDisabled]= useState(false);
-  let inputColor = focus ? colors.linkColor.color : colors.containerColor.color;
+  const inputColor = focus ? colors.linkColor.color : colors.containerColor.color;
   const { checkValue } = useInput();
   useEffect(() => {
     setValue(initialValue);

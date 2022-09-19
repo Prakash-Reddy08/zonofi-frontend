@@ -22,10 +22,13 @@ import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
 import {
   getTeamMember,
   updateSelectedCollectionDate,
+  updateFieldCollectionPaymentSummary,
   useGetPaymentsByTeamMemberMutation,
+  useLazyGetPendingInvoicesQuery,
+  updatePendingInvoicesSummary,
 } from '@zonofi/store';
+import _ from 'lodash';
 import { useDispatch } from 'react-redux';
-
 export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
   navigation,
 }) => {
@@ -33,31 +36,53 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-  const navigateToReportScreen = () => {
-    //@ts-ignore
-    navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
-      screen: FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN,
-      params: { selectedDate: selectedDate },
-    });
+  const navigateToReportScreen = (screen: string) => {
+    switch (screen) {
+      case 'Collection':
+        //@ts-ignore
+        navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+          screen: FIELD_COLLECTION_ROUTES.DAYBOOK_COLLECTION_REPORT_SCREEN,
+          params: { selectedDate: selectedDate },
+        });
+        break;
+      case 'PendingInvoices':
+        //@ts-ignore
+        navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
+          screen:
+            FIELD_COLLECTION_ROUTES.DAYBOOK_PENDING_INVOICES_REPORT_SCREEN,
+          params: { selectedDate: selectedDate },
+        });
+        break;
+    }
   };
 
   // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
+  const [fetchPendingInvoices, pendingInvoicesResponse] =
+    useLazyGetPendingInvoicesQuery();
   const [fetchPayments, paymentsResponse] =
     useGetPaymentsByTeamMemberMutation();
   const teamMember = useAppSelector((state) => getTeamMember(state));
 
   const [loadingShare, setLoadingShare] = useState(false);
   const [loadingDownload, setLoadingDownload] = useState(false);
-  const filename = `${teamMember?.name}_collection_report`;
-  const url = `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`;
+
   const onShareCollectionReport = () => {
     setLoadingShare(true);
-    shareFile(filename, url, setLoadingShare);
+    shareFile(`${teamMember?.name}_collection_report`, `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingShare);
+  };
+
+  const onSharePendingInvoicesReport = () => {
+    setLoadingShare(true);
+    shareFile(`${teamMember?.name}_outstanding_report`, `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingShare);
   };
 
   const onDownloadCollectionReport = () => {
     setLoadingDownload(true);
-    shareFile(filename, url, setLoadingDownload, true);
+    shareFile(`${teamMember?.name}_collection_report`, `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingDownload, true);
+  };
+  const onDownloadPendingInvoicesReport = () => {
+    setLoadingDownload(true);
+    shareFile(`${teamMember?.name}_outstanding_report`, `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingDownload, true);
   };
 
   React.useEffect(() => {
@@ -67,6 +92,12 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
       //   startDate: `${selectedDate} 00:00:00`,
       //   endDate: `${selectedDate} 23:59:59`,
       // });
+      fetchPendingInvoices({
+        sellerWorkspaceId: teamMember?.senderWorkspace?.id,
+        startDueDate: `${selectedDate} 00:00:00`,
+        endDueDate: `${selectedDate} 23:59:59`,
+        type: 'S',
+      });
       fetchPayments({
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
@@ -75,6 +106,17 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
       });
     }
   }, [teamMember, selectedDate]);
+
+  React.useEffect(() => {
+    if (paymentsResponse?.isSuccess) {
+      dispatch(updateFieldCollectionPaymentSummary(paymentsResponse?.data));
+    }
+    if (pendingInvoicesResponse?.isSuccess) {
+      dispatch(
+        updatePendingInvoicesSummary(pendingInvoicesResponse?.data?.summary)
+      );
+    }
+  }, [paymentsResponse, pendingInvoicesResponse]);
 
   React.useEffect(() => {
     dispatch(updateSelectedCollectionDate(selectedDate));
@@ -94,7 +136,7 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           type={DayBookSummaryCardType.COLLECTION}
           amount={paymentsResponse?.data?.totalAmount}
           header={Strings.COLLECTION}
-          onPress={navigateToReportScreen}
+          onPress={() => navigateToReportScreen('Collection')}
           isLoading={paymentsResponse.isLoading}
           onShare={onShareCollectionReport}
           loadingShare={loadingShare}
@@ -106,12 +148,18 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           amount={visitResponse?.data?.length}
           header={Strings.CHECK_INS}
           isLoading={visitResponse.isFetching}
-        />
+        /> */}
         <DayBookSummaryCard
           type={DayBookSummaryCardType.PENDINGINVOICE}
-          amount={12400}
+          amount={pendingInvoicesResponse?.data?.summary?.totalInvoicesAmount}
           header={Strings.TOTAL_PENDING_INVOICE}
-        /> */}
+          isLoading={pendingInvoicesResponse.isLoading}
+          onPress={() => navigateToReportScreen('PendingInvoices')}
+          onShare={onSharePendingInvoicesReport}
+          onDownload={onDownloadPendingInvoicesReport}
+          loadingDownload={loadingDownload}
+          loadingShare={loadingShare}
+        />
       </ScrollView>
     </GradientView>
   );

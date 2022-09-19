@@ -34,13 +34,19 @@ export const PaymentInputScreen: React.FC<
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
 
   const [amount, setAmount] = React.useState(
-    customerInfo?.outStandingBalance?.toString() || '0'
+    (customerInfo?.outStandingBalance > 0
+      ? customerInfo?.outStandingBalance?.toLocaleString()
+      : customerInfo?.overdueAmount?.toLocaleString()) || '0'
   );
   const [selectedOption, setSelectedOption] = React.useState(
-    Strings.TOTAL_OUTSTANDING
+    customerInfo?.outStandingBalance > 0
+      ? Strings.TOTAL_OUTSTANDING
+      : Strings.OVER_DUE
   );
   const [isValid, setIsValid] = React.useState(
-    customerInfo?.outStandingBalance > 0
+    (customerInfo?.outStandingBalance > 0
+      ? customerInfo?.outStandingBalance
+      : customerInfo?.overdueAmount) > 0
   );
 
   const dispatch = useDispatch();
