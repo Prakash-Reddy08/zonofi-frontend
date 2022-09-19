@@ -10,6 +10,7 @@ import {
 } from '@zonofi/helpers';
 import {
   CustomersEntity,
+  Invoice,
   selectUnpaidInvoiceItems,
   updateAmountPaid,
   useGetInvoiceDetailsBySellerMutation,
@@ -36,18 +37,16 @@ import { useDispatch } from 'react-redux';
 export interface UnpaidInvoiceCardListProps {
   customerInfo: CustomersEntity;
   navigate: (paymentRequestId: string) => void;
+  invoices: Invoice[];
+  isLoading: boolean;
 }
 
 export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   customerInfo,
   navigate,
+  invoices,
+  isLoading
 }) => {
-  const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
-  const args = [
-    customerInfo,
-    customerInfo.sellerWorkspaceId,
-    customerInfo.inviteId,
-  ];
 
   const [selectedItem, setSelectedItem] = useState('');
   const [visible, setVisible] = useState(false);
@@ -60,23 +59,14 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     dispatch(updateAmountPaid(invoiceAmount));
   };
 
-  React.useEffect(() => {
-    if (!areNil(args)) {
-      fetch({
-        inviteId: customerInfo?.inviteId,
-        sellerWorkspaceId: customerInfo?.sellerWorkspaceId,
-        invoiceStatus: 'UD',
-      });
-    }
-  }, [customerInfo]);
-
-  return response.isLoading ? (
+  
+  return isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
     </View>
-  ) : !_.isEmpty(response?.data?.invoices) ? (
+  ) : !_.isEmpty(invoices) ? (
     <View>
-      {_.orderBy(response.data?.invoices, 'dueDate', 'asc')?.map(
+      {_.orderBy(invoices, 'dueDate', 'asc')?.map(
         (value, index) => (
           <InvoiceDetailsCard
             key={value.id}

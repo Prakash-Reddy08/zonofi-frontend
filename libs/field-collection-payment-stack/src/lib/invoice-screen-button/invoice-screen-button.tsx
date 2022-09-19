@@ -25,7 +25,7 @@ export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
   const totalAmount = useAppSelector(getAmountPaid);
   const dispatch = useDispatch();
-  const { onCollectPayment, isLoading } = useCreatePayment(navigate);
+  const { onCollectPayment, isLoading, isError } = useCreatePayment(navigate);
 
   return (
     <Button
@@ -46,6 +46,16 @@ export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
                 type: ErrorVariants.WARNING,
               })
             );
+          if(isError){
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: 'Something went wrong, please try again...',
+                responseStatus: 'ERROR',
+                type: ErrorVariants.DANGER,
+              })
+            );
+          }
         }
       }}
       isLoading={isLoading}

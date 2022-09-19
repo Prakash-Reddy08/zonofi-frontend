@@ -10,10 +10,10 @@ import { getSelectedCustomerInfo, store } from '@zonofi/store';
 
 /* eslint-disable-next-line */
 export interface InvoiceInfoIconCardGroupProps {
-  setAmount: (amount: string) => void;
+  setAmount?: (amount: string) => void;
   pressable?: boolean;
-  selectedOption: string;
-  setSelectedOption: (state: string) => void;
+  selectedOption?: string;
+  setSelectedOption?: (state: string) => void;
 }
 
 export const InvoiceInfoIconCardGroup: React.FC<
@@ -34,14 +34,15 @@ export const InvoiceInfoIconCardGroup: React.FC<
         containerStyle={styles.infoCard}
         isSelected={pressable && selectedOption === Strings.TOTAL_OUTSTANDING}
         onPress={() => {
-          setSelectedOption(Strings.TOTAL_OUTSTANDING);
-          setAmount(
-            customerInfo
-              ? customerInfo.outStandingBalance
-                  .toLocaleString()
-                  .replace(',', '')
-              : '0'
-          );
+          setSelectedOption && setSelectedOption(Strings.TOTAL_OUTSTANDING);
+          setAmount &&
+            setAmount(
+              customerInfo
+                ? customerInfo.outStandingBalance
+                    .toLocaleString()
+                    .replace(',', '')
+                : '0'
+            );
         }}
         disabled={!pressable}
       />
@@ -57,12 +58,13 @@ export const InvoiceInfoIconCardGroup: React.FC<
         containerStyle={styles.infoCard}
         isSelected={pressable && selectedOption === Strings.OVER_DUE}
         onPress={() => {
-          setSelectedOption(Strings.OVER_DUE);
-          setAmount(
-            customerInfo
-              ? customerInfo.overdueAmount.toLocaleString().replace(',', '')
-              : '0'
-          );
+          setSelectedOption && setSelectedOption(Strings.OVER_DUE);
+          setAmount &&
+            setAmount(
+              customerInfo
+                ? customerInfo.overdueAmount.toLocaleString().replace(',', '')
+                : '0'
+            );
         }}
         disabled={!pressable}
       />

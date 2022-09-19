@@ -35,8 +35,8 @@ export const PaymentInputScreen: React.FC<
 
   const [amount, setAmount] = React.useState(
     (customerInfo?.outStandingBalance > 0
-      ? customerInfo?.outStandingBalance?.toLocaleString()
-      : customerInfo?.overdueAmount?.toLocaleString()) || '0'
+      ? customerInfo?.outStandingBalance?.toString()
+      : customerInfo?.overdueAmount?.toString()) || '0'
   );
   const [selectedOption, setSelectedOption] = React.useState(
     customerInfo?.outStandingBalance > 0

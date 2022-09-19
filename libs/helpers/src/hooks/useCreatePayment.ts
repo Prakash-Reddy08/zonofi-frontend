@@ -23,6 +23,7 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isError, setIsError] = React.useState(false);
   const dispatch = useDispatch();
 
   const onCollectPayment = (
@@ -72,12 +73,12 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
         navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
       }
     } else if (createPaymentWithoutTokenResponse.isError) {
+      setIsError(true);
       dispatch(
         showToast({
           canDisplay: true,
-          //@ts-ignore
-          message: createPaymentWithoutTokenResponse?.error?.data?.message,
-          responseStatus: 'Error',
+          message: 'Something Went Wrong, Please try again...',
+          responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );
@@ -88,5 +89,6 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
   return {
     onCollectPayment,
     isLoading,
+    isError,
   };
 };

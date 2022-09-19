@@ -100,8 +100,6 @@ project.ext.react = [
     enableHermes: true,  // clean and rebuild if changing
 ]
 
-
-
 apply from: "../../node_modules/react-native/react.gradle"
 // apply from: "../../node_modules/react-native-vector-icons/fonts.gradle"
 
@@ -150,6 +148,8 @@ def enableHermes = project.ext.react.get("enableHermes", false);
  * Architectures to build native code for in debug.
  */
 def nativeArchitectures = project.getProperties().get("reactNativeDebugArchitectures")
+
+android.defaultConfig.ndk.debugSymbolLevel = 'SYMBOL_TABLE'
 
 android {
     ndkVersion rootProject.ext.ndkVersion

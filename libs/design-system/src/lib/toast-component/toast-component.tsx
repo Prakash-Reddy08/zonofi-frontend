@@ -49,7 +49,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
         dispatch(hideToast());
       }}
     >
-      <View style={[styles.container]}>
+      <View style={styles.container}>
         <View style={styles.leftContainer}>
           <Text style={styles.bodyText}>{toast.responseStatus}</Text>
           <Text style={styles.headerText}>{toast.message}</Text>

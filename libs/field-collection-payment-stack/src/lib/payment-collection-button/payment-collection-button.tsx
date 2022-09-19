@@ -26,10 +26,10 @@ export const PaymentCollectionButton: React.FC<
   const snapPoints = useMemo(() => ['35%'], []);
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
   const totalAmount = useAppSelector(getAmountPaid);
-  const { onCollectPayment, isLoading } = useCreatePayment(navigate);
+  const { onCollectPayment, isLoading, isError } = useCreatePayment(navigate);
 
   return (
-    <Modal transparent visible={visible}>
+    <Modal transparent visible={visible && !isError}>
       <TouchableOpacity
         onPressOut={onPress}
         activeOpacity={1}
