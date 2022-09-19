@@ -32,7 +32,7 @@ export const initialPaymentState: PaymentState = {
   },
   amountPaid: 0,
   PaymentRequestId: '',
-  selectedCollectionDate: '',,
+  selectedCollectionDate: '',
   fieldCollectionPaymentSummary: undefined,
 };
 
@@ -66,15 +66,14 @@ export const paymentSlice = createSlice({
     },
     updateSelectedCollectionDate(state, action: PayloadAction<string>) {
       state.selectedCollectionDate = action.payload;
-    },,
+    },
     updateFieldCollectionPaymentSummary(
       state,
       action: PayloadAction<FieldCollectionPayments>
     ) {
-      console.log(action?.payload, 'action?.payload');
       state.fieldCollectionPaymentSummary = action?.payload;
     },
-  },,
+  },
 });
 
 export const paymentReducer = paymentSlice.reducer;
@@ -87,7 +86,7 @@ export const {
   updateOfflinePaymentDetails,
   updateAmountPaid,
   updatePaymentRequestId,
-  updateFieldCollectionPaymentSummary,,
+  updateFieldCollectionPaymentSummary,
   updateSelectedCollectionDate,
 } = paymentSlice.actions;
 
@@ -131,7 +130,6 @@ export const getFieldCollectionPaymentSummary = createSelector(
   getPaymentSliceState,
   (state) => state.fieldCollectionPaymentSummary
 );
-
 
 export const getSelectedCollectionDate = createSelector(
   getPaymentSliceState,

@@ -60,7 +60,7 @@ export const ItemCollectionReportList: React.FC<
           <Icon color="white" name="dot-single" type="entypo" size={18} />
           <ShimmerText
             ref={ref2}
-            text={moment(date).format('Do MMMM')}
+            text={moment(date).format('Do MMM')}
             textStyle={styles.regular14}
             shimmerStyle={styles.width8}
           />
@@ -90,7 +90,9 @@ export const ItemCollectionReportList: React.FC<
             style={styles.paymentMethodContainer}
             shimmerStyle={styles.width15}
           >
-            <Text style={styles.regular12}>{mode === PaymentMedium.CASH ?  Strings.CASH : Strings.CHEQUE }</Text>
+            <Text style={styles.regular12}>
+              {mode === PaymentMedium.CASH ? Strings.CASH : Strings.CHEQUE}
+            </Text>
           </ShimmerView>
         )}
       </View>

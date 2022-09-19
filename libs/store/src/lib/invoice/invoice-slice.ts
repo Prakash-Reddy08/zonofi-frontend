@@ -6,7 +6,9 @@ import {
   CustomerRoutesResponse,
   CustomersEntity,
   InvoiceRootState,
+  InvoiceSummary,
   PaymentDetails,
+  PendingInvoiceResponse,
   UnpaidInvoiceItem,
 } from './invoice-model';
 
@@ -18,6 +20,7 @@ export interface InvoiceState {
   customerInfo: CustomersEntity | undefined;
   unpaidInvoiceItems: UnpaidInvoiceItem[];
   filterText: string;
+  pendingInvoicesSummary?: InvoiceSummary;
 }
 
 export const initialInvoiceState: InvoiceState = {
@@ -33,6 +36,7 @@ export const initialInvoiceState: InvoiceState = {
   customerInfo: undefined,
   unpaidInvoiceItems: [],
   filterText: '',
+  pendingInvoicesSummary: undefined,
 };
 
 export const invoiceSlice = createSlice({
@@ -65,6 +69,9 @@ export const invoiceSlice = createSlice({
     filterList(state, action: PayloadAction<string>) {
       state.filterText = action.payload;
     },
+    updatePendingInvoicesSummary(state, action: PayloadAction<InvoiceSummary>) {
+      state.pendingInvoicesSummary = action?.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -91,6 +98,7 @@ export const {
   selectUnpaidInvoiceItems,
   resetRoutesData,
   filterList,
+  updatePendingInvoicesSummary,
 } = invoiceSlice.actions;
 
 export const getInvoiceState = (rootState: InvoiceRootState): InvoiceState =>
@@ -114,6 +122,10 @@ export const getSelectedCustomerInfo = createSelector(
 export const getUnpaidInvoiceItemArray = createSelector(
   getInvoiceState,
   (state) => state.unpaidInvoiceItems
+);
+export const getPendingInvoicesSummary = createSelector(
+  getInvoiceState,
+  (state) => state.pendingInvoicesSummary
 );
 
 export const getFilterText = createSelector(

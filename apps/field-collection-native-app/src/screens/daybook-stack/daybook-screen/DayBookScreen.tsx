@@ -25,6 +25,7 @@ import {
   updateFieldCollectionPaymentSummary,
   useGetPaymentsByTeamMemberMutation,
   useLazyGetPendingInvoicesQuery,
+  updatePendingInvoicesSummary,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
@@ -65,16 +66,23 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
   const [loadingShare, setLoadingShare] = useState(false);
   const [loadingDownload, setLoadingDownload] = useState(false);
 
-  const filename = `${teamMember?.name}_collection_report`;
-  const url = `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`;
   const onShareCollectionReport = () => {
     setLoadingShare(true);
-    shareFile(filename, url, setLoadingShare);
+    shareFile(`${teamMember?.name}_collection_report`, `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingShare);
+  };
+
+  const onSharePendingInvoicesReport = () => {
+    setLoadingShare(true);
+    shareFile(`${teamMember?.name}_outstanding_report`, `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingShare);
   };
 
   const onDownloadCollectionReport = () => {
     setLoadingDownload(true);
-    shareFile(filename, url, setLoadingDownload, true);
+    shareFile(`${teamMember?.name}_collection_report`, `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingDownload, true);
+  };
+  const onDownloadPendingInvoicesReport = () => {
+    setLoadingDownload(true);
+    shareFile(`${teamMember?.name}_outstanding_report`, `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingDownload, true);
   };
 
   React.useEffect(() => {
@@ -86,14 +94,15 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
       // });
       fetchPendingInvoices({
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDueDate: `${'2022-08-08'} 00:00:00`,
-        endDueDate: `${'2022-10-28'} 23:59:59`,
+        startDueDate: `${selectedDate} 00:00:00`,
+        endDueDate: `${selectedDate} 23:59:59`,
+        type: 'S',
       });
       fetchPayments({
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
-        startDate: `${'2022-08-08'} 00:00:00`,
-        endDate: `${'2022-10-28'} 23:59:59`,
+        startDate: `${selectedDate} 00:00:00`,
+        endDate: `${selectedDate} 23:59:59`,
       });
     }
   }, [teamMember, selectedDate]);
@@ -102,7 +111,12 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
     if (paymentsResponse?.isSuccess) {
       dispatch(updateFieldCollectionPaymentSummary(paymentsResponse?.data));
     }
-  }, [paymentsResponse]);
+    if (pendingInvoicesResponse?.isSuccess) {
+      dispatch(
+        updatePendingInvoicesSummary(pendingInvoicesResponse?.data?.summary)
+      );
+    }
+  }, [paymentsResponse, pendingInvoicesResponse]);
 
   React.useEffect(() => {
     dispatch(updateSelectedCollectionDate(selectedDate));
@@ -137,13 +151,14 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
         /> */}
         <DayBookSummaryCard
           type={DayBookSummaryCardType.PENDINGINVOICE}
-          amount={_.sumBy(
-            pendingInvoicesResponse?.data?.invoices,
-            'invoiceAmount'
-          )}
+          amount={pendingInvoicesResponse?.data?.summary?.totalInvoicesAmount}
           header={Strings.TOTAL_PENDING_INVOICE}
           isLoading={pendingInvoicesResponse.isLoading}
           onPress={() => navigateToReportScreen('PendingInvoices')}
+          onShare={onSharePendingInvoicesReport}
+          onDownload={onDownloadPendingInvoicesReport}
+          loadingDownload={loadingDownload}
+          loadingShare={loadingShare}
         />
       </ScrollView>
     </GradientView>

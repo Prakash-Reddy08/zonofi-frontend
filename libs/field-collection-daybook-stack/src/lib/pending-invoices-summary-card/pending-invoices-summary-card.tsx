@@ -19,14 +19,12 @@ import {
   import { AmountCollectedInfoBox } from '../amount-collected-info-box/amount-collected-info-box';
   import { fontConfig } from '@zonofi/design-system';
   import {
-    getFieldCollectionPaymentSummary,
+    getPendingInvoicesSummary,
   } from '@zonofi/store';
   import _ from 'lodash';
-  
-  /* eslint-disable-next-line */
-  
+    
   export const PendingInvoicesSummaryCard: React.FC = () => {
-    const response = useAppSelector(getFieldCollectionPaymentSummary);
+    const response = useAppSelector(getPendingInvoicesSummary);
   
     return (
       <GradientBorderCard
@@ -42,10 +40,10 @@ import {
             <Text style={styles.regular40}>
               {Strings.AMOUNT_RUPPES.replace(
                 'X',
-                (response?.totalAmount || 0)?.toLocaleString()
+                (response?.totalInvoicesAmount || 0)?.toLocaleString()
               )}
             </Text>
-            <Text style={styles.regular14}>{Strings.TOTAL_COLLECTION}</Text>
+            <Text style={styles.regular14}>{Strings.TOTAL_PENDING_INVOICES_AMOUNT}</Text>
           </View>
           <RoundedGradientIcon
             colors={Object.values(colors.mintTealBlueLinearGradient)}
@@ -59,34 +57,14 @@ import {
         </View>
         <Divider style={styles.divider} />
         <View style={styles.amountInfoContainer}>
+  
           <AmountCollectedInfoBox
-            amount={_.sumBy(
-              response?.payments?.filter(
-                (x) =>
-                  x.paymentMode === PaymentMedium.ONLINE ||
-                  x.paymentMode === PaymentMedium.UPI
-              ),
-              'amount'
-            )}
-            paymentMethod="online"
+            amount={response?.totalPaidInvoiceAmount || 0}
+            paymentMethod="Paid Invoice Amount"
           />
           <AmountCollectedInfoBox
-            amount={_.sumBy(
-              response?.payments?.filter(
-                (x) => x.paymentMode === PaymentMedium.CASH
-              ),
-              'amount'
-            )}
-            paymentMethod="cash"
-          />
-          <AmountCollectedInfoBox
-            amount={_.sumBy(
-              response?.payments?.filter(
-                (x) => x.paymentMode === PaymentMedium.CHEQUE
-              ),
-              'amount'
-            )}
-            paymentMethod="cheque"
+            amount={response?.totalUnpaidInvoiceAmount || 0}
+            paymentMethod="Unpaid Invoice Amount"
           />
         </View>
       </GradientBorderCard>

@@ -57,7 +57,7 @@ export const ItemPendingInvoicesReportList: React.FC<
           <Icon color="white" name="dot-single" type="entypo" size={18} />
           <ShimmerText
             ref={ref2}
-            text={moment(invoice?.invoiceDate)?.format('Do MMMM')}
+            text={moment(invoice?.invoiceDate)?.format('Do MMM')}
             textStyle={styles.regular14}
             shimmerStyle={styles.width8}
           />
@@ -79,7 +79,9 @@ export const ItemPendingInvoicesReportList: React.FC<
           style={styles.paymentMethodContainer}
           shimmerStyle={styles.width15}
         >
-          <Text style={styles.regular12}>{moment(invoice?.dueDate).format('YYYY-MM-DD')}</Text>
+          <Text style={styles.regular12}>
+            {moment(invoice?.dueDate).format('YYYY-MM-DD')}
+          </Text>
         </ShimmerView>
       </View>
     </View>

@@ -9,7 +9,7 @@ import {
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/helpers';
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -31,7 +31,7 @@ export interface DayBookSummaryCardProps {
   loadingDownload?: boolean;
   loadingShare?: boolean;
 }
-export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
+export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = forwardRef(({
   type,
   amount,
   onPress,
@@ -42,7 +42,22 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
   loadingDownload = false,
   loadingShare = false,
 }) => {
-  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const collectionRef = React.useRef<ShimmerTextRefObject>(null);
+  const pendingInvoicesRef = React.useRef<ShimmerTextRefObject>(null);
+  const checkInsRef = React.useRef<ShimmerTextRefObject>(null);
+  
+const getRef = (type: string ) => {
+  switch (type) {
+    case DayBookSummaryCardType.COLLECTION:
+      return collectionRef
+    case DayBookSummaryCardType.PENDINGINVOICE:
+      return pendingInvoicesRef
+    case DayBookSummaryCardType.CHECKINS:
+      return checkInsRef
+    default:
+      return null;
+  }
+  }
   const getIcon = (
     status: string
   ): { iconType: IconType; iconName: string } => {
@@ -68,9 +83,13 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
 
   React.useEffect(() => {
     if (isLoading) {
-      ref1.current?.hide();
+      collectionRef.current?.hide();
+      checkInsRef.current?.hide();
+      pendingInvoicesRef.current?.hide();
     } else {
-      ref1.current?.show();
+      collectionRef.current?.show();
+      checkInsRef.current?.show();
+      pendingInvoicesRef.current?.show();
     }
   }, [isLoading]);
   return (
@@ -91,7 +110,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
             <ShimmerText
               textStyle={styles.subheader}
               text={Strings.AMOUNT_RUPPES.replace('X', amount || 0)}
-              ref={ref1}
+              ref={getRef(type)}
               width={wp(30)}
               shimmerStyle={styles.shimmerStyle}
             />
@@ -151,7 +170,7 @@ export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
       </TouchableOpacity>
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   container: {

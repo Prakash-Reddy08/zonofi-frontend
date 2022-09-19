@@ -27,7 +27,6 @@ import _ from 'lodash';
 
 export const TotalCollectionInfoCard: React.FC = () => {
   const response = useAppSelector(getFieldCollectionPaymentSummary);
-  console.log(response,'responseresponseresponseresponse')
 
   return (
     <GradientBorderCard
