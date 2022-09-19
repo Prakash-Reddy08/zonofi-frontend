@@ -100,11 +100,7 @@ export const RouteList: React.FC<RouteListProps> = ({ navigate }) => {
     <LoadingSpinner size={'large'} />
   ) : !_.isEmpty(response.data) ? (
     <FlatList
-      data={
-        !_.isEmpty(list?.list)
-          ? [defaultAllRoutesData, ...list.filterList]
-          : list?.filterList
-      }
+      data={[defaultAllRoutesData, ...list.filterList]}
       extraData={selectedGroup}
       removeClippedSubviews={true}
       keyExtractor={(item) => `key-${item.customerGroupId}`}
@@ -115,8 +111,8 @@ export const RouteList: React.FC<RouteListProps> = ({ navigate }) => {
             item?.customerGroupId === 'all'
               ? clearSelectedRoute(true)
               : selectedGroup?.customerGroupId !== item.customerGroupId
-                ? dispatch(selectCustomerGroup(item))
-                : clearSelectedRoute();
+              ? dispatch(selectCustomerGroup(item))
+              : clearSelectedRoute();
           }}
           isLoading={response.isFetching}
           id={item.customerGroupId}
