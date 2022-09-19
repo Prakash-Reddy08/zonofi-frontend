@@ -43,11 +43,17 @@ export const PaymentInputScreen: React.FC<
       ? Strings.TOTAL_OUTSTANDING
       : Strings.OVER_DUE
   );
-  const [isValid, setIsValid] = React.useState(
-    (customerInfo?.outStandingBalance > 0
-      ? customerInfo?.outStandingBalance
-      : customerInfo?.overdueAmount) > 0
-  );
+  const [isValid, setIsValid] = React.useState(true);
+
+  React.useEffect(() => {
+    if (selectedOption === Strings.TOTAL_OUTSTANDING) {
+      setIsValid(
+        customerInfo?.outStandingBalance > 0 && parseFloat(amount) > 0
+      );
+    } else {
+      setIsValid(customerInfo?.overdueAmount > 0 && parseFloat(amount) > 0);
+    }
+  }, [selectedOption]);
 
   const dispatch = useDispatch();
   return (
@@ -73,7 +79,9 @@ export const PaymentInputScreen: React.FC<
               setAmount(text);
               setSelectedOption('');
             }}
-            onValidate={(isValid) => setIsValid(isValid)}
+            onValidate={(isValid) => {
+              setIsValid(isValid);
+            }}
             cursorHidden={false}
           />
         </View>
