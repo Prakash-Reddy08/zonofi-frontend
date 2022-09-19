@@ -77,7 +77,7 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
       dispatch(
         showToast({
           canDisplay: true,
-          message: 'Something Went Wrong, Please try again...',
+          message: 'Something went wrong, please try again...',
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
