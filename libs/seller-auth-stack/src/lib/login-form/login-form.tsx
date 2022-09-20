@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/design-system';
-import { Button, colors } from '@zonofi/seller-app-design-system';
+import { Button, colors, fontConfig } from '@zonofi/seller-app-design-system';
 import {
   InputKeyboardType,
   mobileNumberValidate,
@@ -12,11 +12,15 @@ import {
 import { Checkbox } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface LoginFormProps {}
+export interface LoginFormProps {
+  navigateToOtpScreen: (mobileNumber: string) => void;
+}
 
 const MASK_PATTERN = '9999999999';
 
-export const LoginForm: React.FC<LoginFormProps> = () => {
+export const LoginForm: React.FC<LoginFormProps> = ({
+  navigateToOtpScreen,
+}) => {
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
   const [checked, setChecked] = useState(false);
@@ -109,7 +113,9 @@ export const LoginForm: React.FC<LoginFormProps> = () => {
         variant={isValid && checked ? 'gradient' : 'plain'}
         text={Strings.LOGIN}
         disabled={!(isValid && checked)}
-        onPress={() => {}}
+        onPress={() => {
+          navigateToOtpScreen(mobileNumber);
+        }}
       />
     </View>
   );
@@ -119,15 +125,15 @@ const styles = StyleSheet.create({
   container: { paddingVertical: hp(6) },
   center: { alignItems: 'center' },
   titleText: {
+    ...fontConfig.default.regular,
     fontSize: 16,
     color: colors.white.color,
-    fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
   },
   regularText: {
+    ...fontConfig.default.regular,
     fontSize: 14,
     lineHeight: 20,
-    fontFamily: 'FiraSans-Regular',
     textAlign: 'center',
   },
   termsConditionContainer: {

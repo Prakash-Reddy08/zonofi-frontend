@@ -1,31 +1,45 @@
-import React, { ReactChild } from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { colors } from '@zonofi/seller-app-design-system';
-import checkCircle from '../../../Assets/Circle.svg';
-import checkCircleSeleted from '../../../Assets/CircleColor.svg';
-import moment from 'moment';
-import { useLinkTo } from '@react-navigation/native';
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { colors, fontConfig } from '@zonofi/seller-app-design-system';
 import _isEmpty from 'lodash/isEmpty';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { FeedType, Strings } from '@zonofi/helpers';
 import Icon from 'react-native-easy-icon';
-import { Divider } from 'react-native-paper';
 
 interface FeedItemProps {
-  data: {
-    dateTime: string;
-    id: string;
-    amount: string;
-    collectedBy?: string;
-    receivedFrom?: string;
-    event?: string;
-  };
+  data: Item;
+}
+
+interface Item {
+  dateTime: string;
+  id: string;
+  amount: string;
+  collectedBy?: string;
+  receivedFrom?: string;
+  event?: string;
+  isRead: boolean;
 }
 
 export const FeedItem: React.FC<FeedItemProps> = ({ data }) => {
+  switch (data.event) {
+    case FeedType.PAYMENT:
+      return getPaymentFeed(data);
+    case FeedType.ORDER:
+      return getOrderFeed(data);
+    // return getOrderFeed(item, item.addInfo as OrderAddInfo);
+    case FeedType.CUSTOMER:
+    // return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
+    case FeedType.INVOICE:
+      return getInvoiceFeed(data);
+    // return getInvoiceFeed(item, item.addInfo as InvoiceAddInfo);
+    default:
+      return null;
+  }
+};
+const getPaymentFeed = (data: Item) => {
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -38,10 +52,17 @@ export const FeedItem: React.FC<FeedItemProps> = ({ data }) => {
         >{`${Strings.COLLECTED_BY} ${data.collectedBy}`}</Text>
       </View>
       <View
-        style={[
-          styles.right,
-          { borderLeftColor: colors.maximumBlue.color, borderLeftWidth: 2 },
-        ]}
+        style={
+          data.isRead
+            ? styles.right
+            : [
+                styles.right,
+                {
+                  borderLeftColor: colors.maximumBlue.color,
+                  borderLeftWidth: 2,
+                },
+              ]
+        }
       >
         <Icon
           name={'coins'}
@@ -54,9 +75,78 @@ export const FeedItem: React.FC<FeedItemProps> = ({ data }) => {
     </View>
   );
 };
+
+const getOrderFeed = (data: Item) => {
+  return (
+    <View style={styles.container}>
+      <View style={[styles.left, { width: wp(45) }]}>
+        <Text style={styles.datetimeText}>{data.dateTime}</Text>
+        <Text
+          style={styles.paymentReceived}
+        >{`${Strings.ORDER}  ${data.id} ${Strings.RECEIVED_ORDER}`}</Text>
+        <Text
+          style={styles.collectedBy}
+        >{`${Strings.ORDERED_BY} ${data.collectedBy}`}</Text>
+      </View>
+      <View
+        style={
+          data.isRead
+            ? styles.right
+            : [
+                styles.right,
+                {
+                  borderLeftColor: colors.maximumBlue.color,
+                  borderLeftWidth: 2,
+                },
+              ]
+        }
+      >
+        <Icon name={'truck'} type={'feather'} style={styles.icon} size={20} />
+        <Text style={styles.amount}>{data.amount}</Text>
+      </View>
+    </View>
+  );
+};
+
+const getInvoiceFeed = (data: Item) => {
+  return (
+    <View style={styles.container}>
+      <View style={[styles.left, { width: wp(45) }]}>
+        <Text style={styles.datetimeText}>{data.dateTime}</Text>
+        <Text
+          style={styles.paymentReceived}
+        >{`${Strings.SETTLEMENT_INITIATED}`}</Text>
+        {/* <Text
+          style={styles.collectedBy}
+        >{`${Strings.ORDERED_BY} ${data.collectedBy}`}</Text> */}
+      </View>
+      <View
+        style={
+          data.isRead
+            ? styles.right
+            : [
+                styles.right,
+                {
+                  borderLeftColor: colors.maximumBlue.color,
+                  borderLeftWidth: 2,
+                },
+              ]
+        }
+      >
+        <Icon
+          name={'file-check-outline'}
+          type={'material-community'}
+          style={styles.icon}
+          size={20}
+        />
+        <Text style={styles.amount}>{data.amount}</Text>
+      </View>
+    </View>
+  );
+};
 const styles = StyleSheet.create({
   left: {
-    width: wp(60),
+    width: wp(55),
     paddingLeft: wp(3),
     paddingVertical: hp(2),
     justifyContent: 'space-between',
@@ -71,13 +161,13 @@ const styles = StyleSheet.create({
   },
   collectedBy: {
     fontSize: 12,
-    fontFamily: 'Fira Sans, Regular',
+    fontFamily: fontConfig.default.regular.fontFamily,
     color: colors.white.color,
   },
   icon: { color: colors.white.color },
   container: {
-    marginHorizontal: wp(2),
-    marginVertical: hp(1.5),
+    marginHorizontal: wp(1),
+    marginVertical: hp(1),
     flexDirection: 'row',
     backgroundColor: colors.gunMetal.color,
     borderRadius: 6,
@@ -85,7 +175,7 @@ const styles = StyleSheet.create({
   },
   amount: {
     fontSize: 20,
-    fontFamily: 'Fira Sans, Regular',
+    fontFamily: fontConfig.default.regular.fontFamily,
     color: colors.white.color,
   },
   checkContainer: {
@@ -108,13 +198,13 @@ const styles = StyleSheet.create({
   },
   datetimeText: {
     fontSize: 12,
-    fontFamily: 'Fira Sans',
+    fontFamily: fontConfig.default.regular.fontFamily,
     color: colors.manatee.color,
     // lineHeight: 14,
   },
   paymentReceived: {
     fontSize: 14,
-    fontFamily: 'Fira Sans, Medium',
+    fontFamily: fontConfig.default.medium.fontFamily,
     color: colors.white.color,
   },
   nameText: {

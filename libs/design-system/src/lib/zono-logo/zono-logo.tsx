@@ -83,7 +83,7 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
             <img src={SVGS.ZonoSellerLogo} />
           ) : (
             //@ts-ignore
-            <SVGS.ZonoSellerLogo height={100} width={100} />
+            <SVGS.ZonoSellerLogo height={80} width={80} />
           )}
         </View>
       );

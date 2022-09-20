@@ -1,0 +1,131 @@
+export const fontConfig = {
+  web: {
+    bold: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontWeight: '900' as '900',
+    },
+    semiBold: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontWeight: '600' as '600',
+    },
+    regular: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontWeight: '500' as '500',
+    },
+    medium: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontWeight: '400' as '400',
+    },
+    light: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontWeight: '300' as '300',
+    },
+    italic: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontStyle: 'italic',
+      fontWeight: '400' as '400',
+    },
+    boldItalic: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontStyle: 'italic',
+      fontWeight: '900' as '900',
+    },
+    semiBoldItalic: {
+      fontFamily: 'Fira Sans, sans-serif',
+      fontStyle: 'italic',
+      fontWeight: '600' as '600',
+    },
+    condensedRegular: {
+      fontFamily: 'Fira Sans Condensed, sans-serif',
+      fontWeight: '500' as '500',
+    },
+    condensedSemiBold: {
+      fontFamily: 'Fira Sans Condensed, sans-serif',
+      fontWeight: '600' as '600',
+    },
+  },
+  ios: {
+    bold: {
+      fontFamily: 'FiraSans-Bold',
+      fontWeight: '900' as '900',
+    },
+    semiBold: {
+      fontFamily: 'FiraSans-SemiBold',
+      fontWeight: '600' as '600',
+    },
+    regular: {
+      fontFamily: 'FiraSans-Regular',
+      fontWeight: '500' as '500',
+    },
+    medium: {
+      fontFamily: 'FiraSans-Medium',
+      fontWeight: '400' as '400',
+    },
+    light: {
+      fontFamily: 'FiraSans-Light',
+      fontWeight: '300' as '300',
+    },
+    italic: {
+      fontFamily: 'FiraSans-Italic',
+      fontWeight: '400' as '400',
+    },
+    boldItalic: {
+      fontFamily: 'FiraSans-BoldItalic',
+      fontWeight: '900' as '900',
+    },
+    semiBoldItalic: {
+      fontFamily: 'FiraSans-SemiBoldItalic',
+      fontWeight: '600' as '600',
+    },
+    condensedRegular: {
+      fontFamily: 'FiraSansCondensed-Regular',
+      fontWeight: '500' as '500',
+    },
+    condensedSemiBold: {
+      fontFamily: 'FiraSansCondensed-SemiBold',
+      fontWeight: '600' as '600',
+    },
+  },
+  default: {
+    bold: {
+      fontFamily: 'FiraSans-Bold',
+      fontWeight: '900' as '900',
+    },
+    semiBold: {
+      fontFamily: 'FiraSans-SemiBold',
+      fontWeight: '600' as '600',
+    },
+    regular: {
+      fontFamily: 'FiraSans-Regular',
+      fontWeight: '500' as '500',
+    },
+    medium: {
+      fontFamily: 'FiraSans-Medium',
+      fontWeight: '400' as '400',
+    },
+    light: {
+      fontFamily: 'FiraSans-Light',
+      fontWeight: '300' as '300',
+    },
+    italic: {
+      fontFamily: 'FiraSans-Italic',
+      fontWeight: '400' as '400',
+    },
+    boldItalic: {
+      fontFamily: 'FiraSans-BoldItalic',
+      fontWeight: '900' as '900',
+    },
+    semiBoldItalic: {
+      fontFamily: 'FiraSans-SemiBoldItalic',
+      fontWeight: '600' as '600',
+    },
+    condensedRegular: {
+      fontFamily: 'FiraSansCondensed-Regular',
+      fontWeight: '500' as '500',
+    },
+    condensedSemiBold: {
+      fontFamily: 'FiraSansCondensed-SemiBold',
+      fontWeight: '600' as '600',
+    },
+  },
+};

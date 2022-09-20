@@ -52,4 +52,7 @@ export const colors = {
   maximumBlue: {
     color: '#4CA6D0',
   },
+  richBlack: {
+    color: '#020203',
+  },
 };

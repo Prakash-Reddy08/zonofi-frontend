@@ -14,7 +14,6 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
 }) => {
   return (
     <GradientView style={styles.container}>
-      <Text style={styles.text}>{Strings.ALL_NOTIFICATIONS}</Text>
       <Feed />
     </GradientView>
   );
@@ -25,9 +24,5 @@ const styles = StyleSheet.create({
     paddingLeft: wp(8.5),
     paddingVertical: 0,
     justifyContent: 'space-between',
-  },
-  text: {
-    color: colors.white.color,
-    fontSize: 12,
   },
 });

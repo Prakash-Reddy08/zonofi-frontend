@@ -304,6 +304,14 @@
   "CREDITED": "Credited",
   "DEBITED": "Debited",
   "WIPRO": "Wipro INC.",
-  "PAYMENT_RECEIVED": "Payment received from X",
-  "COLLECTED_BY": "Collected by"
+  "PAYMENT_RECEIVED": "Payment received from",
+  "COLLECTED_BY": "Collected by",
+  "CHANNELS": "Channels",
+  "PRINCIPAL": "Principal",
+  "MONEY": "Money",
+  "MORE": "More",
+  "ORDER": "Order",
+  "RECEIVED_ORDER": "Received a New order",
+  "ORDERED_BY": "Ordered by",
+  "SETTLEMENT_INITIATED": "Settlement initiated Lorem ipsum dolor sit amet"
 }

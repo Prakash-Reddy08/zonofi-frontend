@@ -1,10 +1,14 @@
 /* eslint-disable-next-line */
 import React from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
-import { colors } from '@zonofi/seller-app-design-system';
+import { FlatList, StyleSheet, View, Text } from 'react-native';
+import { colors, fontConfig } from '@zonofi/seller-app-design-system';
 import _ from 'lodash';
 import { FeedItem } from '@zonofi/seller-home-stack';
-
+import { Strings } from '@zonofi/helpers';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 export interface FeedProps {
   // getEvents: any;
   // workSpaceId: string;
@@ -34,7 +38,8 @@ export const Feed: React.FC<FeedProps> = (
       amount: '₹7,231',
       receivedFrom: 'Laxmi Balaji Traders',
       collectedBy: 'Mahesh',
-      event: 'Payment',
+      event: 'payment',
+      isRead: false,
     },
     {
       dateTime: '25th August • 10:30am',
@@ -42,12 +47,50 @@ export const Feed: React.FC<FeedProps> = (
       amount: '₹7,231',
       receivedFrom: 'Laxmi Balaji Traders',
       collectedBy: 'Laxmi',
-      event: 'Payment',
+      event: 'payment',
+      isRead: false,
+    },
+    {
+      dateTime: '25th August • 10:30am',
+      id: '#425-42652',
+      amount: '₹7,231',
+      receivedFrom: 'Laxmi Balaji Traders',
+      collectedBy: 'Laxmi',
+      event: 'payment',
+      isRead: false,
+    },
+    {
+      dateTime: '25th August • 10:30am',
+      id: '#425-42652',
+      amount: '₹7,231',
+      receivedFrom: 'Laxmi Balaji Traders',
+      collectedBy: 'Mahesh',
+      event: 'invoice',
+      isRead: true,
+    },
+    {
+      dateTime: '25th August • 10:30am',
+      id: '#425-42652',
+      amount: '₹7,231',
+      receivedFrom: 'Laxmi Balaji Traders',
+      collectedBy: 'Mahesh',
+      event: 'invoice',
+      isRead: true,
+    },
+    {
+      dateTime: '25th August • 10:30am',
+      id: '#425-42652',
+      amount: '₹7,231',
+      receivedFrom: 'Laxmi Balaji Traders',
+      collectedBy: 'Mahesh',
+      event: 'order',
+      isRead: true,
     },
   ];
 
   return (
     <View style={styles.container}>
+      <Text style={styles.text}>{Strings.ALL_NOTIFICATIONS}</Text>
       <FlatList
         data={data}
         renderItem={({ item }) => <FeedItem data={item} />}
@@ -62,22 +105,16 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     height: '100%',
     width: '100%',
-    // backgroundColor: colors.gunMetal.color,
     margin: '1%',
     padding: '1%',
     paddingBottom: '3%',
     paddingTop: '3%',
   },
-  headingText: {
+  text: {
     color: colors.white.color,
-    fontSize: 14,
-    fontFamily: 'Fira Sans',
-    fontWeight: '600',
+    fontSize: 12,
+    textAlign: 'left',
+    paddingLeft: wp(2),
+    fontFamily: fontConfig.default.medium.fontFamily,
   },
-  // divider: {
-  //   borderColor: Colors.onyx,
-  //   borderWidth: 1,
-  //   marginVertical: '1%',
-  //   marginTop: '1%',
-  // },
 });

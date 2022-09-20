@@ -1,8 +1,6 @@
-import { fontConfig } from '@zonofi/design-system';
 import { SellerButtonVariants } from '@zonofi/helpers';
 import _ from 'lodash';
 import React from 'react';
-
 import {
   View,
   Text,
@@ -14,6 +12,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../colors/colors';
+import { fontConfig } from '../fonts/fonts';
 
 /* eslint-disable-next-line */
 export interface ButtonProps {
@@ -94,7 +93,7 @@ export const Button: React.FC<ButtonProps> = ({
 
 const styles = StyleSheet.create({
   text: {
-    ...fontConfig.default.circularStdBold,
+    ...fontConfig.default.semiBold,
     fontSize: 18,
     textAlign: 'center',
     color: colors.white.color,

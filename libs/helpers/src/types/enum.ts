@@ -228,3 +228,12 @@ export enum ClaimStatus {
   FT_APPROVED = 'VTA',
   CREDIT_NOTE_GEN = 'CNI',
 }
+
+export enum FeedType {
+  PAYMENT = 'payment',
+  SETTLEMENT_INITIATED = 'settlement-initiated',
+  ORDER = 'order',
+  CLAIM = 'claim',
+  CUSTOMER = 'customer',
+  INVOICE = 'invoice',
+}
