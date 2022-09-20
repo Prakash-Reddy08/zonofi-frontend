@@ -25,6 +25,7 @@ export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
   const totalAmount = useAppSelector(getAmountPaid);
   const dispatch = useDispatch();
+
   const { onCollectPayment, isLoading, isError } = useCreatePayment(navigate);
 
   return (
@@ -56,6 +57,7 @@ export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
               })
             );
           }
+
         }
       }}
       isLoading={isLoading}
