@@ -237,3 +237,7 @@ export enum FeedType {
   CUSTOMER = 'customer',
   INVOICE = 'invoice',
 }
+export enum AvatarSizeVariants {
+  SMALL = 'small',
+  LARGE = 'large',
+}
