@@ -14,15 +14,16 @@ import {
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
 import {
-  AggregatedInvoiceDetailsResponse,
   getSelectedCustomerGroup,
   getTeamMember,
+  updateSelectedPendingInvoicesDate,
   useAggregatedInvoiceDetailsMutation,
   useGetPaymentsByTeamMemberMutation,
   useGetVisitsMutation,
 } from '@zonofi/store';
 import _ from 'lodash';
 import moment from 'moment';
+import { useDispatch } from 'react-redux';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -33,7 +34,7 @@ export const HomeScreen: React.FC<
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-
+ const dispatch = useDispatch();
   const [fetchVisits, visitResponse] = useGetVisitsMutation();
   const [fetchPayments, paymentsResponse] = useGetPaymentsByTeamMemberMutation();
   const navigate = () => {
@@ -45,6 +46,12 @@ export const HomeScreen: React.FC<
     });
 
   };
+  React.useEffect(() => {
+    if(selectedDate){
+      dispatch(updateSelectedPendingInvoicesDate(selectedDate));
+    }
+  },[])
+
   React.useEffect(() => {
     if (teamMember?.teamInviteId) {
       fetchVisits({

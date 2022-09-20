@@ -17,6 +17,7 @@ export interface PaymentState {
   amountPaid: number;
   PaymentRequestId: string;
   selectedCollectionDate: string;
+  selectedPendingInvoicesDate: string;
   fieldCollectionPaymentSummary?: FieldCollectionPayments;
 }
 export const initialPaymentState: PaymentState = {
@@ -33,6 +34,7 @@ export const initialPaymentState: PaymentState = {
   amountPaid: 0,
   PaymentRequestId: '',
   selectedCollectionDate: '',
+  selectedPendingInvoicesDate: '',
   fieldCollectionPaymentSummary: undefined,
 };
 
@@ -67,6 +69,9 @@ export const paymentSlice = createSlice({
     updateSelectedCollectionDate(state, action: PayloadAction<string>) {
       state.selectedCollectionDate = action.payload;
     },
+    updateSelectedPendingInvoicesDate(state, action: PayloadAction<string>) {
+      state.selectedPendingInvoicesDate = action.payload;
+    },
     updateFieldCollectionPaymentSummary(
       state,
       action: PayloadAction<FieldCollectionPayments>
@@ -88,6 +93,7 @@ export const {
   updatePaymentRequestId,
   updateFieldCollectionPaymentSummary,
   updateSelectedCollectionDate,
+  updateSelectedPendingInvoicesDate,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -126,12 +132,15 @@ export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.PaymentRequestId
 );
-export const getFieldCollectionPaymentSummary = createSelector(
-  getPaymentSliceState,
-  (state) => state.fieldCollectionPaymentSummary
-);
-
 export const getSelectedCollectionDate = createSelector(
   getPaymentSliceState,
   (state) => state.selectedCollectionDate
+);
+export const getSelectedPendingInvoiceDate = createSelector(
+  getPaymentSliceState,
+  (state) => state.selectedPendingInvoicesDate
+);
+export const getFieldCollectionPaymentSummary = createSelector(
+  getPaymentSliceState,
+  (state) => state.fieldCollectionPaymentSummary
 );

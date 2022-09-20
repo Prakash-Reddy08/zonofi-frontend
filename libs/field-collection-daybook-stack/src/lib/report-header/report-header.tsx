@@ -1,6 +1,11 @@
 import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { shareFile, Strings, useAppSelector } from '@zonofi/helpers';
+import {
+  shareFile,
+  Strings,
+  useAppSelector,
+  getCurrentFinancialYearDates,
+} from '@zonofi/helpers';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -9,8 +14,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getSelectedCollectionDate, getTeamMember } from '@zonofi/store';
+import {
+  getSelectedCollectionDate,
+  getSelectedPendingInvoiceDate,
+  getTeamMember,
+} from '@zonofi/store';
 import { ActivityIndicator } from 'react-native-paper';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface ReportHeaderProps {
@@ -35,17 +45,30 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   headerType,
 }) => {
   const teamMember = useAppSelector(getTeamMember);
-  const selectedDate = useAppSelector(getSelectedCollectionDate);
+  const selectedCollectionDate = useAppSelector(getSelectedCollectionDate);
+  const selectedPendingInvoiceDate = useAppSelector(
+    getSelectedPendingInvoiceDate
+  );
 
   const [loading, setLoading] = useState(false);
 
   const onShare = () => {
     setLoading(true);
-    shareFile(
-      `${teamMember?.name}_collection_report`,
-      `invoiceservice/reports/${headerType}/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
-      setLoading
-    );
+    let url = '';
+    if (headerType === 'invoices') {
+      url = `invoiceservice/reports/${headerType}/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedCollectionDate} 00:00:00&endDate=${selectedCollectionDate} 23:59:59&format=PDF`;
+    } else {
+      url = `invoiceservice/reports/${headerType}/download?sellerWorkspaceId=${
+        teamMember?.senderWorkspace?.id
+      }&teamMemberId=${teamMember?.id}&startDate=${moment(
+        selectedPendingInvoiceDate
+      )
+        .subtract(30, 'days')
+        .format(
+          'YYYY-MM-DD'
+        )} 00:00:00&endDate=${selectedPendingInvoiceDate} 23:59:59&format=PDF`;
+    }
+    shareFile(`${teamMember?.name}_collection_report`, url, setLoading);
   };
 
   const onBackButtonPress = () => {

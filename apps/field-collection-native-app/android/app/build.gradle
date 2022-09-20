@@ -163,7 +163,7 @@ android {
         applicationId "com.fieldcollectionnativeapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
+        versionCode 8
         versionName "1.0.0"
         
         testBuildType System.getProperty('testBuildType', 'debug')  // This will later be used to control the test apk build type

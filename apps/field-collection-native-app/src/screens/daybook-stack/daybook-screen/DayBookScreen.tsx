@@ -23,10 +23,10 @@ import { DayBookSummaryCard } from '@zonofi/field-collection-daybook-stack';
 import {
   getTeamMember,
   updateSelectedCollectionDate,
-  updateFieldCollectionPaymentSummary,
   useGetPaymentsByTeamMemberMutation,
   useGetPendingInvoicesMutation,
-  updatePendingInvoicesSummary,
+  updateSelectedPendingInvoicesDate,
+  updateFieldCollectionPaymentSummary,
 } from '@zonofi/store';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
@@ -90,7 +90,13 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
     }));
     shareFile(
       `${teamMember?.name}_outstanding_report`,
-      `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      `invoiceservice/reports/invoices/download?sellerWorkspaceId=${
+        teamMember?.senderWorkspace?.id
+      }&teamMemberId=${teamMember?.id}&startDate=${moment(selectedDate)
+        .subtract(30, 'days')
+        .format(
+          'YYYY-MM-DD'
+        )} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
       setLoader
     );
   };
@@ -114,7 +120,13 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
     }));
     shareFile(
       `${teamMember?.name}_outstanding_report`,
-      `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      `invoiceservice/reports/invoices/download?sellerWorkspaceId=${
+        teamMember?.senderWorkspace?.id
+      }&teamMemberId=${teamMember?.id}&startDate=${moment(selectedDate)
+        .subtract(30, 'days')
+        .format(
+          'YYYY-MM-DD'
+        )} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
       setLoader,
       true
     );
@@ -143,22 +155,15 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
         endDate: `${selectedDate} 23:59:59`,
       });
     }
+    dispatch(updateSelectedCollectionDate(selectedDate));
+    dispatch(updateSelectedPendingInvoicesDate(selectedDate));
   }, [teamMember, selectedDate]);
 
   React.useEffect(() => {
     if (paymentsResponse?.isSuccess) {
       dispatch(updateFieldCollectionPaymentSummary(paymentsResponse?.data));
     }
-    if (pendingInvoicesResponse?.isSuccess) {
-      dispatch(
-        updatePendingInvoicesSummary(pendingInvoicesResponse?.data?.summary)
-      );
-    }
-  }, [paymentsResponse, pendingInvoicesResponse]);
-
-  React.useEffect(() => {
-    dispatch(updateSelectedCollectionDate(selectedDate));
-  }, [selectedDate]);
+  }, [paymentsResponse]);
 
   return (
     <GradientView style={styles.container}>

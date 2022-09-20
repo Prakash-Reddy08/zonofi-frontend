@@ -104,8 +104,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
       }
       list={
         !_.isUndefined(list) && !_.isEmpty(list)
-          ? list?.map((val, index, array) => {
-            (
+          ? list?.map((val, index, array) => (
               <ItemSummaryCard
                 key={index}
                 amount={val.amount}
@@ -113,7 +112,7 @@ export const SummaryCard: React.FC<SummaryCardProps> = ({
                 index={index}
                 type={val.type}
               />
-            )})
+            ))
           : null
       }
     />

@@ -19,13 +19,12 @@ export const shareFile = (
   fileName: string,
   link: string,
   setLoading: (state: any) => void,
-  download: boolean = false
+  download = false
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
   const accessToken = getFCToken(store.getState());
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
   const url = link.startsWith('http') ? link : `${baseUrl}${link}`;
-
   requestPermission();
   ReactNativeBlobUtil.config({
     fileCache: true,
@@ -84,8 +83,6 @@ export const shareCsvFile = (
       Authorization: `Bearer ${accessToken}`,
     })
     .then(async (res) => {
-      console.warn(res);
-
       const base64 = await res.base64();
       const base64Data = `data:text/csv;base64,` + base64;
       setLoading(false);
