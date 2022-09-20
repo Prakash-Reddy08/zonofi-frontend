@@ -26,15 +26,12 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         component={InvoiceDetailsScreen}
         options={{
           header: ({ navigation }) => {
-            
             return (
               <Header
                 header={customerDetails?.companyName}
                 subHeader={customerDetails?.address}
                 navigation={navigation}
-                isIcon={true}
-                iconType={'entypo'}
-                iconName={'share'}
+                allowShare={true}
               />
             );
           },
@@ -44,7 +41,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
         name={FIELD_COLLECTION_ROUTES.ROUTES_SCREEN}
         component={RoutesScreen}
         options={{
-          header: ({ navigation }) => <RouteHeader navigation={navigation}/>,
+          header: ({ navigation }) => <RouteHeader navigation={navigation} />,
         }}
       />
       <Stack.Screen

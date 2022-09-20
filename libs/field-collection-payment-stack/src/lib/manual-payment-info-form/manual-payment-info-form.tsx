@@ -1,10 +1,7 @@
 import { fontConfig } from '@zonofi/design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { ManualTabs, Strings, useAppSelector } from '@zonofi/helpers';
-import {
-  getAmountPaid,
-  updateManualPaymentSelectedTab,
-} from '@zonofi/store';
+import { getAmountPaid, updateManualPaymentSelectedTab } from '@zonofi/store';
 import _ from 'lodash';
 import React from 'react';
 
@@ -39,7 +36,7 @@ export const ManualPaymentInfoForm: React.FC<
   const AnimatedView = Animated.createAnimatedComponent(View);
   const sliderRef = React.useRef(null);
   const H1 = hp(44);
-  const H2 = hp(80);
+  const H2 = hp(60);
   const dispatch = useDispatch();
   const totalAmount = useAppSelector(getAmountPaid);
 

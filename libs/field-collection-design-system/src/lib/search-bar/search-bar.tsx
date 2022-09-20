@@ -1,5 +1,5 @@
 import React from 'react';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig, colors as DColors } from '@zonofi/design-system';
 import { colors } from '../colors/colors';
 import { filterList } from '@zonofi/store';
 
@@ -10,6 +10,7 @@ import {
   StyleProp,
   TextStyle,
   Dimensions,
+  View,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import Animated, {
@@ -75,7 +76,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   return (
     <React.Fragment>
       {!show && (
-        <Animated.View style={[styles.container, animatedStyles1]}>
+        <View style={[styles.container]}>
           {left}
           <TouchableOpacity
             style={styles.buttonContainer}
@@ -98,10 +99,10 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               size={18}
             />
           </TouchableOpacity>
-        </Animated.View>
+        </View>
       )}
       {show && (
-        <Animated.View style={[styles.searchBar, animatedStyles]}>
+        <View style={[styles.searchBar]}>
           <TouchableOpacity
             onPress={() => {
               offset.value = withTiming(1, {
@@ -115,25 +116,29 @@ export const SearchBar: React.FC<SearchBarProps> = ({
               });
               dispatch(filterList(''));
             }}
+            style={styles.buttonStyle}
           >
             <Icon
               name="chevron-left"
               type="entypo"
               color={colors.white.color}
-              size={20}
+              size={25}
             />
           </TouchableOpacity>
           {
             <TextInput
               placeholder={placeholder}
               style={inputTextStyle}
-              placeholderTextColor={colors.white.color}
+              placeholderTextColor={colors.GraniteGray.color}
               onChangeText={(text) => {
                 dispatch(filterList(text.toLowerCase()));
               }}
+              selectionColor={colors.GraniteGray.color}
+              underlineColorAndroid={colors.GraniteGray.color}
+              autoFocus={true}
             />
           }
-        </Animated.View>
+        </View>
       )}
     </React.Fragment>
   );
@@ -163,12 +168,27 @@ const styles = StyleSheet.create({
     height: hp(8),
     backgroundColor: colors.chineseBlack.color,
     flexDirection: 'row',
-    marginHorizontal: wp(2),
+    paddingHorizontal: wp(2),
     alignItems: 'center',
   },
   inputText: {
     color: colors.white.color,
     ...fontConfig.default.circularStdRegular,
     fontSize: 16,
+    width: wp(86),
+    height: hp(7),
+  },
+  buttonStyle: {
+    backgroundColor: DColors.zonoBlack.color,
+    borderColor: DColors.backButtonBorder.color,
+    borderStyle: 'solid',
+    borderWidth: 0.5,
+    height: 30,
+    width: 30,
+    borderRadius: 30 / 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: wp(1),
+    marginLeft: wp(1.2),
   },
 });

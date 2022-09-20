@@ -67,7 +67,7 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
         dispatch(
           updatePaymentRequestId(
-            createPaymentWithoutTokenResponse?.data?.paymentRequestId
+            createPaymentWithoutTokenResponse.data.paymentRequestId
           )
         );
         navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
@@ -77,7 +77,6 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
       dispatch(
         showToast({
           canDisplay: true,
-          //@ts-ignore
           message: 'Something went wrong, please try again...',
           responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,

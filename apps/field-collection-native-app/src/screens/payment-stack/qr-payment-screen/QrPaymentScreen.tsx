@@ -60,7 +60,9 @@ export const QRPaymentScreen: React.FC<
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
       <ScrollView>
-        <ClearedInvoicesCard containerStyle={styles.marginW3} />
+        <ClearedInvoicesCard
+          containerStyle={styles.marginW3}
+        />
         <QrPayment />
       </ScrollView>
       <View style={styles.buttonContainer}>

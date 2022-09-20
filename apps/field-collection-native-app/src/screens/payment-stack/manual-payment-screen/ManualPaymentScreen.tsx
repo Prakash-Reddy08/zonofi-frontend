@@ -20,13 +20,10 @@ import { updateFormValid, updateManualPaymentSelectedTab } from '@zonofi/store';
 export const ManualPaymentScreen: React.FC<
   PaymentStackNavProps<'ManualPaymentScreen'>
 > = ({ navigation, route }) => {
-  const navigateToPaymentSuccessScreen = (paymentId: string) => {
+  const navigateToPaymentSuccessScreen = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
       screen: FIELD_COLLECTION_ROUTES.PAYMENT_SUCCESS_SCREEN,
-      params: {
-        paymentID: paymentId,
-      },
     });
   };
   const dispatch = useDispatch();
@@ -35,11 +32,18 @@ export const ManualPaymentScreen: React.FC<
     dispatch(updateManualPaymentSelectedTab(ManualTabs.CASH));
   }, [])
 
+  const navigateToPaymentInputScreen = () => {
+    //@ts-ignore
+    navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
+      screen: FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN,
+      params: { editPayment: true }
+    });
+  };
   return (
     <GradientView>
       <ScrollView>
         <View style={styles.card}>
-          <ClearedInvoicesCard />
+          <ClearedInvoicesCard navigate={navigateToPaymentInputScreen} />
         </View>
         <ManualPaymentInfoForm />
       </ScrollView>

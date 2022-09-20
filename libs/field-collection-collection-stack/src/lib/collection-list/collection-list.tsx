@@ -33,8 +33,8 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
 
   //TIme being -FIX
   React.useEffect(() => {
-    dispatch(filterList(''))
-  }, [])
+    dispatch(filterList(''));
+  }, []);
 
   React.useEffect(() => {
     if (customerGroup && teamMember) {
@@ -44,6 +44,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
         sellerWorkspaceId: teamMember.senderWorkspace.id,
         includeDueInvoice: true,
         includeLastPayment: true,
+        includeLastPaidInvoice: true,
       });
     }
   }, [customerGroup, teamMember]);
@@ -57,6 +58,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
         includeDueInvoice: true,
         includeLastPayment: true,
         searchKey: filterText,
+        includeLastPaidInvoice: true,
       });
     }
   }, [filterText]);
@@ -79,10 +81,12 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   ) : canViewList() ? (
     <>
       <Text style={styles.addressText}>
-        {Strings.LIST_OF_CUSTOMERS.replace(
-          'X',
-          customerGroup.customerGroupName
-        )}
+        {_.isEmpty(customerGroup.customerGroupId)
+          ? Strings.ALL_CUSTOMERS
+          : Strings.LIST_OF_CUSTOMERS.replace(
+              'X',
+              customerGroup.customerGroupName
+            )}
       </Text>
       <FlatList
         data={

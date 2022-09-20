@@ -5,7 +5,7 @@ export const usePagination = () => {
   const [config, setConfig] = React.useState({
     noMoreData: false,
     paginatedLoading: false,
-    loading: false
+    loading: false,
   });
   const [page, setPage] = React.useState(1);
 
@@ -29,9 +29,9 @@ export const usePagination = () => {
           parseData();
         } else {
           const updated = {
-            ...config,
             paginatedLoading: false,
-            noMoreData: true
+            noMoreData: true,
+            loading: false,
           };
           setConfig(updated);
         }
@@ -48,7 +48,7 @@ export const usePagination = () => {
   const stopPagination = () => {
     const updated = {
       ...config,
-      paginatedLoading: false
+      paginatedLoading: false,
     };
     setConfig(updated);
   };
@@ -57,6 +57,6 @@ export const usePagination = () => {
     config: config,
     pageNo: page,
     nextPage,
-    stopPagination
+    stopPagination,
   };
 };

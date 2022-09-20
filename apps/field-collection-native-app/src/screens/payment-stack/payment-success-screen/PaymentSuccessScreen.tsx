@@ -18,16 +18,15 @@ import {
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
-import { getAmountPaid } from '@zonofi/store';
+import { getAmountPaid, getPaymentRequestId } from '@zonofi/store';
 import _ from 'lodash';
 import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 
 export const PaymentSuccessScreen: React.FC<
   PaymentStackNavProps<'PaymentSuccessScreen'>
 > = ({ route, navigation }) => {
-  const id = route.params.paymentID;
   const totalAmount = useAppSelector(getAmountPaid);
-
+  const paymentId = useAppSelector(getPaymentRequestId);
   return (
     <GradientView
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
@@ -44,14 +43,14 @@ export const PaymentSuccessScreen: React.FC<
             {currencyFormat.format(totalAmount)}
           </Text>
         </View>
-        <TransactionDetailsCard paymentRequestId={id} />
+        <TransactionDetailsCard paymentRequestId={paymentId} />
       </ScrollView>
       <View style={styles.buttonContainer}>
         <Button
           text={Strings.GO_TO_HOME}
           onPress={() => {
-            //@ts-ignore
-            navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
+            navigation.navigate(
+              FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
               {
                 screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
               }
