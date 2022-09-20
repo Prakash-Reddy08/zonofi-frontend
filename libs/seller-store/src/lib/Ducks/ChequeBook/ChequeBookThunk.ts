@@ -3,7 +3,7 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { downloadsOperations } from '../Downloads';
 import { getChequeBookSuccess } from './ChequeBookSlice';
 
@@ -22,7 +22,7 @@ export const getChequeBookReports = (payload) => async (dispatch) => {
     dispatch(
       getChequeBookSuccess({
         chequeBookItems: response.data,
-        pageNo: payload.pageNo,
+        pageNo: payload.pageNo
       })
     );
     return response;
@@ -34,7 +34,7 @@ export const getChequeBookReports = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting cheque book reports',
+        error: 'Error in getting cheque book reports'
       });
     }
   }
@@ -56,7 +56,7 @@ export const searchChequeBookReports = (payload) => async (dispatch) => {
     dispatch(
       getChequeBookSuccess({
         chequeBookItems: response.data,
-        pageNo: payload.pageNo,
+        pageNo: payload.pageNo
       })
     );
     return response;
@@ -68,7 +68,7 @@ export const searchChequeBookReports = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting cheque book reports',
+        error: 'Error in getting cheque book reports'
       });
     }
   }
@@ -90,7 +90,7 @@ export const downloadChequeBookReports = (payload) => async (dispatch) => {
         taskType,
         createdDate,
         workspaceId,
-        queryParams,
+        queryParams
       } = response.data;
       const { partyWorkspaceId } = queryParams;
       dispatch(
@@ -102,8 +102,8 @@ export const downloadChequeBookReports = (payload) => async (dispatch) => {
           contentType: downloadContentType,
           workspaceId,
           data: {
-            partyWorkspaceId,
-          },
+            partyWorkspaceId
+          }
         })
       );
     }
@@ -114,7 +114,7 @@ export const downloadChequeBookReports = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in downloading cheque book reports',
+        error: 'Error in downloading cheque book reports'
       });
       console.log('error response of download ledger', err);
     }

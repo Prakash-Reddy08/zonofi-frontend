@@ -9,7 +9,7 @@ if (Platform.OS === 'web') {
 }
 
 const getConfigValue = (key) => {
-  return config[`REACT_APP_${key}`];
+  return config[`NX_${key}`];
 };
 
 export const envConfig = {

@@ -1,16 +1,16 @@
 // @ts-nocheck
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getThreadsSuccess,
   getThreadsFailed,
   updateThreads,
-  updateThread,
+  updateThread
 } from './ThreadsSlice';
 import { sessionOperations } from '../Session';
 import {
   createUUID,
   bugsnagService,
-  ThreadTypesEnum,
+  ThreadTypesEnum
 } from '@zonofi/seller-helpers';
 import { initializeChannel } from '../Channels/Utils';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -34,26 +34,26 @@ export const getThreadsFromServer = (payload) => async (dispatch) => {
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isThreadsFetching',
-          value: true,
+          value: true
         })
       );
       const response = await Api.get(
         `channels/threads?pageNo=${page}&pageSize=11`
       );
       if (response) {
-        let threads = response.data.records;
+        const threads = response.data.records;
         dispatch(
           threadOperations.updateTotalThreadRecordCount(
             response?.data.totalRecords[0].count
           )
         );
-        let records = [];
+        const records = [];
         threads.map((el) => {
           records.push({
             ...el,
             unreadMessageCount: el.unreadMessegeCountChannel
               ? el.unreadMessegeCountChannel
-              : 0,
+              : 0
           });
         });
 
@@ -74,7 +74,7 @@ export const getThreadsFromServer = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting threads',
+        error: 'Error in getting threads'
       });
       dispatch(getThreadsFailed(err.toString()));
       console.log(err);
@@ -89,33 +89,33 @@ export const addThreadMembers = (payload) => async (dispatch) => {
     const response = await Api.post('channel/addMember', channelObj);
 
     if (response) {
-      let threadMembers = response.data;
-      let selectId =
+      const threadMembers = response.data;
+      const selectId =
         channelObj.channelSubType === ThreadTypesEnum.IssueThread
           ? channelObj.channelId
           : threadMembers.channelId;
       //@ts-ignore
-      let threadData = threadOperations.getThreadsById(selectId);
+      const threadData = threadOperations.getThreadsById(selectId);
 
-      let members =
+      const members =
         channelObj.channelSubType === ThreadTypesEnum.IssueThread
           ? //@ts-ignore
             [...threadData.members, ...threadMembers.members]
           : [...threadMembers.members];
 
-      let thread =
+      const thread =
         channelObj.channelSubType === ThreadTypesEnum.IssueThread
           ? {
               ...threadData,
               channelID: threadMembers.channelId,
               members,
-              membersCount: { count: threadMembers.membersCount.count },
+              membersCount: { count: threadMembers.membersCount.count }
             }
           : {
               id: threadMembers.channelId,
               channelID: threadMembers.channelId,
               members,
-              membersCount: { count: threadMembers.membersCount.count },
+              membersCount: { count: threadMembers.membersCount.count }
             };
 
       if (channelObj.channelSubType === ThreadTypesEnum.IssueThread) {
@@ -130,13 +130,13 @@ export const addThreadMembers = (payload) => async (dispatch) => {
             if (!threadData) {
               const getThread = await dispatch(
                 threadOperations.getThreadById({
-                  id: thread.id,
+                  id: thread.id
                 })
               );
 
-              let record = {
+              const record = {
                 ...getThread.data,
-                membersCount: thread.membersCount,
+                membersCount: thread.membersCount
               };
 
               if (record) {
@@ -175,7 +175,7 @@ export const getThreadById = (payload) => async (dispatch) => {
     messageType,
     messageSubType,
     textMessage,
-    latestMessageTime,
+    latestMessageTime
   } = payload;
   const userWorkspaceId = userOperations.getUser().workspaceId;
 
@@ -183,23 +183,23 @@ export const getThreadById = (payload) => async (dispatch) => {
     const response = await Api.get(`channel/${id}`);
 
     if (response) {
-      let channelData = response?.data;
-      let record = {
+      const channelData = response?.data;
+      const record = {
         ...response.data,
         unreadMessageCount: unreadMessageCount,
-        membersCount: channelData?.membersCount,
+        membersCount: channelData?.membersCount
       };
 
       const channelTypesArray = ['T', 'C', 'P'];
       if (record.channelType === ThreadTypesEnum.Thread) {
-        let records = {
+        const records = {
           ...record,
           textMessage: textMessage,
-          latestMessageTime: latestMessageTime,
+          latestMessageTime: latestMessageTime
         };
         dispatch(updateThread(records));
         if (messageType === 'CLMC' && messageSubType === 'CLMA') {
-          let linkThread = `/admin/threads/chat?threadChannelID=${record.id}`;
+          const linkThread = `/admin/threads/chat?threadChannelID=${record.id}`;
           AlertMessage(
             'Information',
             `New thread ${record.channelName} is created`,
@@ -216,9 +216,9 @@ export const getThreadById = (payload) => async (dispatch) => {
         dispatch(updateChannel(record));
         unreadMessegeCountChannel();
         if (record.channelType === 'C') {
-          let updateDataChannel = {
+          const updateDataChannel = {
             ...payload,
-            customerGroupId: channelData.customerGroupId,
+            customerGroupId: channelData.customerGroupId
           };
           dispatch(
             channelsOperations.unreadMessegeObjectUpdateInTree(
@@ -251,7 +251,7 @@ export const updateThreadRecords = (payload) => async (dispatch) => {
   const threads = payload;
   try {
     if (isArray(threads)) {
-      let threadRecordUpdate = [];
+      const threadRecordUpdate = [];
       threads.map((record) => {
         console.log(record.channelType, 'recc');
 
@@ -298,11 +298,11 @@ export const createSingleThread = (payload) => async (dispatch) => {
       userss
     );
 
-    let record = {
+    const record = {
       ...response.data,
       id: response.data.channelId,
       membersCount: { count: response.data.membersCount },
-      accessType: 'PVT',
+      accessType: 'PVT'
     };
     const threads = [record];
 
@@ -329,14 +329,14 @@ export const getThreadObjFromThreadRecord = (record) => {
       isLoading: false,
       localPath: '',
       storageStatus: 'P',
-      messageID: '',
+      messageID: ''
     };
   }
   const channelObj = initializeChannel(record);
   return {
     ...channelObj,
     avatar: mediaObj,
-    threadsId: record.id,
+    threadsId: record.id
   };
 };
 
@@ -345,12 +345,12 @@ export const updateUnreadMessageCountsThreads =
     const unreadMessageCounts = payload;
     console.log('in update unread message counts', unreadMessageCounts);
     try {
-      let threads = [];
+      const threads = [];
       Object.entries(unreadMessageCounts).forEach(([key, value]) => {
         if (value) {
           threads.push({
             id: key,
-            unreadMessageCount: value,
+            unreadMessageCount: value
           });
         }
       });
@@ -373,21 +373,21 @@ export const makeMemberAsAdmin = (payload) => async (dispatch) => {
   try {
     const response = await Api.post('channelmember/role', channelObj);
     //@ts-ignore
-    let threadData = threadOperations.getThreadsById(channelObj.channelId);
+    const threadData = threadOperations.getThreadsById(channelObj.channelId);
 
     //@ts-ignore
-    let members = threadData.members;
+    const members = threadData.members;
     const elementsIndex = members.findIndex(
       (member) => member.user.id === channelObj.userId
     );
-    let modifiedMembers = [...members];
+    const modifiedMembers = [...members];
     modifiedMembers[elementsIndex] = {
       ...modifiedMembers[elementsIndex],
-      role: 'admin',
+      role: 'admin'
     };
-    let thread = {
+    const thread = {
       id: threadData.id,
-      members: modifiedMembers,
+      members: modifiedMembers
     };
     //@ts-ignore
     dispatch(threadOperations.updateThread(thread));
@@ -398,7 +398,7 @@ export const makeMemberAsAdmin = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in making member as admin for channel',
+        error: 'Error in making member as admin for channel'
       });
       console.log(err);
     }
@@ -414,16 +414,16 @@ export const removeThreadMember = (payload) => async (dispatch) => {
 
     if (response.status === 200) {
       //@ts-ignore
-      let threadData = threadOperations.getThreadsById(channelId);
+      const threadData = threadOperations.getThreadsById(channelId);
       //@ts-ignore
-      let members = threadData.members;
-      let modifiedMembers = members.filter((member) => {
+      const members = threadData.members;
+      const modifiedMembers = members.filter((member) => {
         return member.user.id !== userId;
       });
-      let thread = {
+      const thread = {
         id: threadData.id,
         members: modifiedMembers,
-        membersCount: { count: modifiedMembers.length },
+        membersCount: { count: modifiedMembers.length }
       };
       //@ts-ignore
       dispatch(threadOperations.updateThread(thread));
@@ -458,14 +458,14 @@ export const editChannel = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: '',
           storageStatus: 'P',
-          messageID: '',
+          messageID: ''
         };
       }
-      let thread = {
+      const thread = {
         id: channelObj.channelId,
         channelName: channelObj.channelName,
         description: channelObj.description,
-        avatar: mediaItem,
+        avatar: mediaItem
       };
       //@ts-ignore
       dispatch(threadOperations.updateThread(thread));
@@ -493,15 +493,15 @@ export const leaveThread = (payload) => async (dispatch) => {
 
     if (response.status === 200) {
       //@ts-ignore
-      let threadData = threadOperations.getThreadsById(channelObj.channelId);
+      const threadData = threadOperations.getThreadsById(channelObj.channelId);
       //@ts-ignore
-      let members = threadData.members;
-      let modifiedMembers = members.filter((member) => {
+      const members = threadData.members;
+      const modifiedMembers = members.filter((member) => {
         return member.user.id !== channelObj.userId;
       });
-      let thread = {
+      const thread = {
         id: threadData.id,
-        members: modifiedMembers,
+        members: modifiedMembers
       };
       //@ts-ignore
       dispatch(threadOperations.updateThread(thread));
@@ -509,15 +509,15 @@ export const leaveThread = (payload) => async (dispatch) => {
       AlertMessage('ERROR', `${response.data.message}`);
     } else {
       //@ts-ignore
-      let linkedWorkspaces = linkedWorkspacesOperations.getLinkedWorkspaceById(
+      const linkedWorkspaces = linkedWorkspacesOperations.getLinkedWorkspaceById(
         channelObj.linkedWorkspaceId
       );
-      let channels = linkedWorkspaces?.channels.filter((id) => {
+      const channels = linkedWorkspaces?.channels.filter((id) => {
         return id !== channelObj.channelId;
       });
-      let modifiedLinkedWorkspaces = {
+      const modifiedLinkedWorkspaces = {
         ...linkedWorkspaces,
-        channels,
+        channels
       };
       dispatch(
         linkedWorkspacesOperations.updateLinkedWorkspace(

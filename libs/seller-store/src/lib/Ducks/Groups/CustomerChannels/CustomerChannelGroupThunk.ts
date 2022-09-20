@@ -1,4 +1,4 @@
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService, createUUID } from '@zonofi/seller-helpers';
 import { initializeChannel } from '../../Channels/Utils';
@@ -15,7 +15,7 @@ export const getCustomerChannels = (payload) => async (dispatch) => {
       console.log('customer groups data', response?.data);
       let customerGroups = response?.data;
       if (customerGroups) {
-        let channels = [];
+        const channels = [];
         // let defaultChannelId = '';
         let channelIds = [];
         customerGroups = customerGroups.map((group) => {
@@ -36,13 +36,13 @@ export const getCustomerChannels = (payload) => async (dispatch) => {
                 isLoading: false,
                 localPath: '',
                 storageStatus: 'P',
-                messageID: '',
+                messageID: ''
               };
             }
-            let channelObj = initializeChannel(channel);
-            let modifiedChannel = {
+            const channelObj = initializeChannel(channel);
+            const modifiedChannel = {
               ...channelObj,
-              avatar: mediaObj,
+              avatar: mediaObj
             };
             return modifiedChannel;
           });
@@ -57,7 +57,7 @@ export const getCustomerChannels = (payload) => async (dispatch) => {
           } else {
             let j = 0;
             while (j < currentdata.length) {
-              let currentgroup = currentdata[j];
+              const currentgroup = currentdata[j];
               if (currentgroup.channels.length > 0) {
                 channelTraversal(currentgroup.channels);
               }
@@ -72,7 +72,7 @@ export const getCustomerChannels = (payload) => async (dispatch) => {
         function channelTraversal(channeldata) {
           let k = 0;
           while (k < channeldata.length) {
-            let channelObj = initializeChannel(channeldata[k]);
+            const channelObj = initializeChannel(channeldata[k]);
             channels.push(channelObj);
             k++;
           }

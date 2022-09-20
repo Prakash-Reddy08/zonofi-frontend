@@ -9,7 +9,7 @@ import {
 } from './Notifications/NotificationMessages';
 import ChatMessageProcessor from './RealTimeProcessors/ChatMessageProcessor';
 import { envConfig } from '../envConfig';
-import { Api } from '@zonofi/seller-store';
+import { Api } from '@zonofi/seller-helpers';
 import { createUUID } from '../createUUID';
 // import firebase from 'react-native-firebase';
 // import BugsnagNotify from '../Common/Utils/BugsnagNotify';

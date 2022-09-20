@@ -1,13 +1,13 @@
 //@ts-nocheck
 
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import {
   CollectionByTeamMemberRequest,
   CollectionByTeamMember,
   DueTodayByCustomerSegment,
-  DueByRoute,
+  DueByRoute
 } from './DayBookModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -15,7 +15,7 @@ import { dispatch } from '../../root/root';
 import {
   addDueByRoute,
   addDueTodayByCustomerSegments,
-  addTodaysCollectionByTeamMembers,
+  addTodaysCollectionByTeamMembers
 } from './DayBookSlice';
 
 export const getDueByCustomerSegemnts = (payload) => async () => {
@@ -27,8 +27,8 @@ export const getDueByCustomerSegemnts = (payload) => async () => {
     const response = await Api.get<DueTodayByCustomerSegment[]>(url, {
       headers: {
         module: 'integration',
-        workspaceId: workspaceId,
-      },
+        workspaceId: workspaceId
+      }
     });
 
     if (response?.data) {
@@ -43,7 +43,7 @@ export const getDueByCustomerSegemnts = (payload) => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in displaying TodayByCustomers data',
+        error: 'Error in displaying TodayByCustomers data'
       });
     }
   }
@@ -57,8 +57,8 @@ export const getCollectionByTeamMembers =
       )}`;
       const response = await Api.get<CollectionByTeamMember[]>(url, {
         headers: {
-          module: 'integration',
-        },
+          module: 'integration'
+        }
       });
       if (response?.data) {
         dispatch(addTodaysCollectionByTeamMembers(response.data));
@@ -71,7 +71,7 @@ export const getCollectionByTeamMembers =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in displaying TodayCollectionByTeamMembers data',
+          error: 'Error in displaying TodayCollectionByTeamMembers data'
         });
       }
     }
@@ -84,8 +84,8 @@ export const getDueByRoute = (payload) => async () => {
     const response = await Api.get<DueByRoute[]>(url, {
       headers: {
         module: 'integration',
-        workspaceId: workspaceId,
-      },
+        workspaceId: workspaceId
+      }
     });
 
     if (response?.data) {
@@ -100,7 +100,7 @@ export const getDueByRoute = (payload) => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in displaying TodayByCustomers data',
+        error: 'Error in displaying TodayByCustomers data'
       });
     }
   }

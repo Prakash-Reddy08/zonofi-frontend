@@ -1,4 +1,4 @@
-import { envConfig } from '@zonofi/seller-helpers';
+import { envConfig } from '../envConfig';
 
 let messageVersion = JSON.parse(envConfig.getConfigValue('MESSAGE_VERSION'));
 

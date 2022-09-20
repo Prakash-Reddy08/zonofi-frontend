@@ -16,12 +16,12 @@ import {
   messagesOperations,
   mediaOperations,
   UserModel,
-  Api,
   sessionOperations,
   channelModel,
   workspacesOperations,
   groupOperations,
 } from '@zonofi/seller-store';
+import { Api } from '@zonofi/seller-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-easy-icon';
 

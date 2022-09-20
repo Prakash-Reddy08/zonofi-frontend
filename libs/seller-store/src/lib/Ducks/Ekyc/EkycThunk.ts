@@ -3,7 +3,7 @@
 import { AlertMessage } from '@zonofi/seller-components';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { getEkycFailed, getEkycSuccess } from './EkycSlice';
 import { workspacesOperations } from '../Workspaces';
@@ -20,13 +20,13 @@ export const getEkycDetails = (payload) => async (dispatch) => {
     const response = await Api.get(
       `invoiceservice/kyc?workspaceId=${workspaceId}&${queryParams}`
     );
-    let kycData = response.data;
+    const kycData = response.data;
     dispatch(getEkycSuccess({ ekycDetails: kycData }));
     //@ts-ignore
     const workspace = workspacesOperations.getWorkspaceById(workspaceId);
-    let updatedWorkspace = {
+    const updatedWorkspace = {
       ...workspace,
-      isInZonoMoney: kycData?.kycStatus === 'APPROVED',
+      isInZonoMoney: kycData?.kycStatus === 'APPROVED'
     };
     dispatch(workspacesOperations.updateWorkspace(workspace));
     return response;
@@ -70,7 +70,7 @@ export const updateBankDetails = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in updating bank acoount details',
+        error: 'Error in updating bank acoount details'
       });
       console.log(err);
     }

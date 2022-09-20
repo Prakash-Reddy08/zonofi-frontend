@@ -1,6 +1,6 @@
-import { messagesOperations } from '../Ducks/Messages';
+// import { messagesOperations } from '../Ducks/Messages';
 import { processMessagesToPubnub } from '@zonofi/seller-helpers';
-import { dispatch } from '../root/root';
+import { dispatch, messagesOperations } from '@zonofi/seller-store';
 
 export const isMessageToBeQueued = (msg, userId) => {
   console.log('in checking message for queue', msg);
@@ -72,7 +72,7 @@ export const rehydrateQueueMessages = (userId) => {
           channelID: key,
           messages: value,
           userId,
-          isHistory: true,
+          isHistory: true
         })
       );
     });

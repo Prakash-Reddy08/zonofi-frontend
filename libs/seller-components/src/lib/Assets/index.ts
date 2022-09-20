@@ -11,7 +11,7 @@ import Wipro from './pngs/wipro.png';
 import ZonoDownload from './pngs/ZonoDownload.png';
 import ZonoMoneyIcon from './pngs/ZonoMoneyIcon.png';
 import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
-
+import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrow from './svgs/backArrow.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
@@ -46,7 +46,7 @@ import MessageDelivered from './svgs/messageDelivered.svg';
 import MessageNotDelivered from './svgs/messageNotDelivered.svg';
 import MoreVertIcon from './svgs/moreVertIcon.svg';
 import OverDue from './svgs/overdue.svg';
-import PartiallyPaid from './svgs/partailly_paid.svg';
+import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
 import PhonePeIcon from './svgs/phone_pe.svg';
 import QRCode from './svgs/qrcode.svg';
@@ -59,7 +59,6 @@ import SortByIcon from './svgs/sortbyIcon.svg';
 import Subtraction from './svgs/Subtraction.svg';
 import SuccessTick from './svgs/success_tick.svg';
 import SwitchIcon from './svgs/switchIcon.svg';
-// import TallyLogoSVG from './svgs/tallyLogo.svg';
 import ThreadsIcon from './svgs/Threads_Icon.svg';
 import Unpaid from './svgs/unpaid.svg';
 import UploadInvoice from './svgs/uploadInvoice.svg';
@@ -82,6 +81,7 @@ export const PNGS = {
   Wipro: Wipro,
   ZonoDownload: ZonoDownload,
   ZonoMoneyIcon: ZonoMoneyIcon,
+  ZonoLogoSimple: ZonoLogoSimple,
   ZonoSettingsLogo: ZonoSettingsLogo
 };
 
@@ -133,7 +133,6 @@ export const SVGS = {
   Subtraction: Subtraction,
   SuccessTick: SuccessTick,
   SwitchIcon: SwitchIcon,
-  //   TallyLogoSVG: TallyLogoSVG,
   ThreadsIcon: ThreadsIcon,
   Unpaid: Unpaid,
   UploadInvoice: UploadInvoice,

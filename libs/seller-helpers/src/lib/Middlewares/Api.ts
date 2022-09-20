@@ -1,9 +1,11 @@
 import axios from 'axios';
-import { userOperations } from '../Ducks/User';
+import {
+  userOperations,
+  dispatch,
+  authenticationTokenOperations
+} from '@zonofi/seller-store';
 import { envConfig, createUUID } from '@zonofi/seller-helpers';
-import { dispatch } from '../root/root';
 import { AlertMessage } from '@zonofi/seller-components';
-import { authenticationTokenOperations } from '../Ducks/AuthenticationToken';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 const API_ENDPOINT_INTEGRATION = envConfig.getConfigValue(
@@ -22,13 +24,13 @@ function buildHeadersInstance() {
     dispatch(
       authenticationTokenOperations.writeAuthenticationTokenData({
         param: 'token',
-        value: token,
+        value: token
       })
     );
     dispatch(
       authenticationTokenOperations.writeAuthenticationTokenData({
         param: 'refreshToken',
-        value: user?.refreshToken,
+        value: user?.refreshToken
       })
     );
   }
@@ -38,14 +40,14 @@ function buildHeadersInstance() {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
       requestid: createUUID(),
-      workspaceId: workspaceId,
+      workspaceId: workspaceId
     };
   }
   return '';
 }
 
 const Api = axios.create({
-  baseURL: `${API_ENDPOINT}`,
+  baseURL: `${API_ENDPOINT}`
 });
 
 // request header
@@ -55,7 +57,7 @@ Api.interceptors.request.use(
     const headers = buildHeadersInstance();
     config.headers = {
       ...config.headers,
-      ...headers,
+      ...headers
     };
     //@ts-ignore
     const module = config.headers.module;
@@ -105,13 +107,13 @@ Api.interceptors.response.use(
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
                     param: 'token',
-                    value: res.data.token,
+                    value: res.data.token
                   })
                 );
                 dispatch(
                   authenticationTokenOperations.writeAuthenticationTokenData({
                     param: 'refreshToken',
-                    value: res.data.refreshToken,
+                    value: res.data.refreshToken
                   })
                 );
                 for (const req of requestQueue) {
@@ -160,8 +162,8 @@ export const IntegrationApi = async (config) => {
     data: data,
     url: API_ENDPOINT_INTEGRATION + url,
     headers: {
-      authorizationToken: userWithToken.integrationToken,
-    },
+      authorizationToken: userWithToken.integrationToken
+    }
   };
   return await axios(request);
 };

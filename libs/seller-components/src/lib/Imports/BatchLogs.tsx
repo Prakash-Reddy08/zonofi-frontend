@@ -10,9 +10,9 @@ import { connect } from 'react-redux';
 import {
   importOperations,
   workspacesOperations,
-  Api,
   userOperations,
 } from '@zonofi/seller-store';
+import { Api } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';

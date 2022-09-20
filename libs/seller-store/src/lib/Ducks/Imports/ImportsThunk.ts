@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { userOperations } from '../User';
 import { updateImport, getImportsSuccess } from './importsSlice';
 import _identity from 'lodash/identity';

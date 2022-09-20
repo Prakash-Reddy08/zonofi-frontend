@@ -4,7 +4,7 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import _isEmpty from 'lodash/isEmpty';
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getSentTeamInvitesSuccess,
   getSentTeamInvitesFailed,
@@ -12,7 +12,7 @@ import {
   updateSentTeamInvite,
   removeSentTeamInvite
 } from './SentTeamInvitesSlice';
-import { apiConstants } from '../../../Middlewares';
+import { apiConstants } from '@zonofi/seller-helpers';
 
 export const getSentTeamInvitesFromServer = (payload) => async (dispatch) => {
   const { workspaceId } = payload;

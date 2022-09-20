@@ -1,7 +1,7 @@
 //@ts-nocheck
 
 import { AlertMessage } from '@zonofi/seller-components';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { bugsnagService, envConfig, createUUID } from '@zonofi/seller-helpers';
 import { addInvite } from './OnboardingSlice';
 import axios from 'axios';
@@ -19,11 +19,11 @@ export const InviteViaEmail = (payload) => async (dispatch) => {
     if (response.data.success) {
       return response;
     } else {
-      let errorMessage = response.data.error.message;
+      const errorMessage = response.data.error.message;
       AlertMessage('ERROR', errorMessage);
     }
   } catch (error) {
-    let errorMessage = error.response.data.error.message;
+    const errorMessage = error.response.data.error.message;
     AlertMessage('ERROR', errorMessage);
     bugsnagService.notify({ error: 'Error in sending invite via Email' });
     console.log(error);
@@ -36,17 +36,17 @@ export const getInviteDetailsFromToken = (payload) => async (dispatch) => {
     dispatch(
       sessionOperations.writeSessionData({
         param: 'isOnBoarding',
-        value: true,
+        value: true
       })
     );
     console.log('getInviteDetailsFromToken', payload);
-    let url = `${API_ENDPOINT}principalinvite/token?token=${token}`;
+    const url = `${API_ENDPOINT}principalinvite/token?token=${token}`;
     const response = await axios({
       method: 'get',
       url: url,
       headers: {
-        requestid: createUUID(),
-      },
+        requestid: createUUID()
+      }
     });
     // const response = await Api.get(``);
     console.log('response', response);
@@ -66,11 +66,11 @@ export const getInviteDetailsFromToken = (payload) => async (dispatch) => {
         districtId: response?.data?.districtId,
         stateId: response?.data?.stateId,
         countryId: response?.data?.countryId,
-        token: response?.data?.token,
+        token: response?.data?.token
       };
-      let customerList = {
+      const customerList = {
         ...invite,
-        inviteDetails: InviteDetails,
+        inviteDetails: InviteDetails
       };
       console.log('customerList', customerList);
       dispatch(addInvite(customerList));
@@ -79,7 +79,7 @@ export const getInviteDetailsFromToken = (payload) => async (dispatch) => {
   } catch (error) {
     // AlertMessage('ERROR', 'Something went wrong, Please try after some time.');
     bugsnagService.notify({
-      error: 'Error in getting InviteDetails through token',
+      error: 'Error in getting InviteDetails through token'
     });
     console.log(error);
   }
@@ -110,7 +110,7 @@ export const verifyotp = (payload) => async (dispatch) => {
     // }
     return response;
   } catch (error) {
-    let errorMessage = error.response.data.error.message;
+    const errorMessage = error.response.data.error.message;
     AlertMessage('ERROR', errorMessage);
     bugsnagService.notify({ error: 'Error in verifying otp' });
     console.log('error in verify OTP', error);
@@ -122,7 +122,7 @@ export const processingAfterVerifyOtp = (response) => async (dispatch) => {
   await dispatch(
     sessionOperations.writeSessionData({
       param: 'isOnBoardingSuccess',
-      value: true,
+      value: true
     })
   );
   await dispatch({ type: 'onboarding', payload: [] });

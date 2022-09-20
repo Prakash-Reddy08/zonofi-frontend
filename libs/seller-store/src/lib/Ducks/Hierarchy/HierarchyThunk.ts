@@ -1,7 +1,7 @@
 //@ts-nocheck
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { getHierarchySuccess, addHierarchyItem } from './HierarchySlice';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';

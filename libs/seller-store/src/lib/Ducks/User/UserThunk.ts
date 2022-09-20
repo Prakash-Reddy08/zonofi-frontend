@@ -3,9 +3,9 @@ import {
   updateUser,
   onVerifyOTPSuccess,
   onVerifyOTPFailed,
-  onLoginBehalfSuccess,
+  onLoginBehalfSuccess
 } from './UserSlice';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { workspacesOperations } from '../Workspaces';
 import { invitesOperations } from '../Invites';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -17,7 +17,7 @@ import {
   bugsnagService,
   pubnub,
   removeChannelsForPushNotifications,
-  localStorage,
+  localStorage
 } from '@zonofi/seller-helpers';
 import { sessionOperations } from '../Session';
 import { authenticationTokenOperations } from '../AuthenticationToken';
@@ -80,7 +80,7 @@ export const onVerifyOTP = (payload) => async (dispatch) => {
     return response;
   } catch (error) {
     if (error.response.status !== 401) {
-      let errorMessage = error.response.data.error.message;
+      const errorMessage = error.response.data.error.message;
       AlertMessage('ERROR', errorMessage);
       bugsnagService.notify({ error: 'Error in verifying otp' });
       console.log('error in verify OTP', error);
@@ -93,11 +93,11 @@ export const onSuccessOtp =
   (response, isLoginOnBehalf = false) =>
   async (dispatch) => {
     console.log('onSuccessOtp', response);
-    let token = response.token;
-    let refreshToken = response.refreshToken;
+    const token = response.token;
+    const refreshToken = response.refreshToken;
     let mediaItem = {};
     let user = {
-      ...response,
+      ...response
     };
     console.log('User ', user);
     if (response?.contentType) {
@@ -111,7 +111,7 @@ export const onSuccessOtp =
         isLoading: false,
         localPath: '',
         storageStatus: 'P',
-        messageID: '',
+        messageID: ''
       };
       user.avatar = mediaItem;
     }
@@ -119,22 +119,22 @@ export const onSuccessOtp =
       await dispatch(
         authenticationTokenOperations.writeAuthenticationTokenData({
           param: 'token',
-          value: token,
+          value: token
         })
       );
       await dispatch(
         authenticationTokenOperations.writeAuthenticationTokenData({
           param: 'refreshToken',
-          value: refreshToken,
+          value: refreshToken
         })
       );
       await dispatch(
         workspacesOperations.getWorkspacesFromServer({
-          userId: user.id,
+          userId: user.id
         })
       );
       //@ts-ignore
-      let workspaceIds = workspacesOperations.getAllWorkspaceIds();
+      const workspaceIds = workspacesOperations.getAllWorkspaceIds();
       if (workspaceIds.length) {
         user = { ...user, workspaceId: workspaceIds[0] };
       }
@@ -142,7 +142,7 @@ export const onSuccessOtp =
         await dispatch(
           authenticationTokenOperations.writeAuthenticationTokenData({
             param: 'role',
-            value: 'support',
+            value: 'support'
           })
         );
         await dispatch(onLoginBehalfSuccess(user));
@@ -153,7 +153,7 @@ export const onSuccessOtp =
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isOnBoarding',
-          value: false,
+          value: false
         })
       );
     }
@@ -165,8 +165,8 @@ export const updateUserToServer = (payload) => async (dispatch) => {
     const response = await Api.put('users', userObj);
     console.log('updateUserToServer response', response);
     if (response?.status === 200) {
-      let user = {
-        ...response.data,
+      const user = {
+        ...response.data
       };
       let mediaItem = {};
       if (response.data?.contentType) {
@@ -182,7 +182,7 @@ export const updateUserToServer = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: '',
           storageStatus: 'P',
-          messageID: '',
+          messageID: ''
         };
         user.avatar = mediaItem;
       }
@@ -259,7 +259,7 @@ export const logout =
       if (!isSupportUser && authenticationToken?.token) {
         response = await Api.put('logout', {
           //@ts-ignore
-          userId: user?.id ?? payload.userId,
+          userId: user?.id ?? payload.userId
         });
         console.log('logout response', response);
       }
@@ -290,7 +290,7 @@ export const updateLastMessageTimetoken = (payload) => async (dispatch) => {
       console.log('in update user time token 1', token);
       const data = {
         id: user.id,
-        lastMessageTimetoken: token,
+        lastMessageTimetoken: token
       };
       //@ts-ignore
       dispatch(updateUser(data));
@@ -309,7 +309,7 @@ export const onLoginOnBehalf = (payload) => async (dispatch) => {
   const mobile = payload;
   try {
     const response = await Api.post('user/generateTokenonBehalf', {
-      mobile: mobile,
+      mobile: mobile
     });
     if (response?.status === 200) {
       await dispatch(onSuccessOtp(response?.data, true));
@@ -318,7 +318,7 @@ export const onLoginOnBehalf = (payload) => async (dispatch) => {
   } catch (error) {
     console.log('Login on behalf', error);
     if (error.response.status !== 401) {
-      let errorMessage = error.response.data.error.message;
+      const errorMessage = error.response.data.error.message;
       AlertMessage('ERROR', errorMessage);
       bugsnagService.notify({ error: 'Error in login on behalf' });
       return error;
