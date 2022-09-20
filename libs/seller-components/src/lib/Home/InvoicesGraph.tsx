@@ -19,7 +19,7 @@ import {
   UserPreferenceEnum,
 } from '@zonofi/seller-store';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
+import { SVGS } from '../Assets';
 
 interface InvoicesGraphProps {
   workspaceID: string;
@@ -168,7 +168,7 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
-              link={WarningIcon}
+              link={SVGS.WarningSymbol}
               title={'At this moment, there is no data.'}
             />
           </View>

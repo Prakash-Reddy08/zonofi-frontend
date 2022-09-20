@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import searchIcon from '../../../../Assets/searchIcon.svg';
+import { SVGS } from '../../../Assets';
 import { Colors } from '../../colors';
 import _ from 'lodash';
 import { TouchableOpacity, Text, View, TextInput } from 'react-native';
-import closeIcon from '../../../../Assets/closeIcon.svg';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 export interface ColumnProps {
@@ -93,7 +91,7 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
           }}
           style={styles.searchButton}
         >
-          <img src={searchIcon} />
+          <img src={SVGS.SearchIcon} />
         </TouchableOpacity>
       ) : (
         <TouchableOpacity
@@ -103,7 +101,7 @@ const FilterInputTextField: React.FC<FilterInputTextFieldProps> = ({
           }}
           style={styles.closeIcon}
         >
-          <img src={closeIcon} />
+          <img src={SVGS.CloseIconSVG} />
         </TouchableOpacity>
       )}
     </View>

@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Treemap } from 'recharts';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
+import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 import { useAppSelector, getDayBookState } from '@zonofi/seller-store';
 
@@ -236,7 +236,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView
-              link={WarningIcon}
+              link={SVGS.WarningSymbol}
               title={'At this moment, there is no data.'}
             />
           </View>

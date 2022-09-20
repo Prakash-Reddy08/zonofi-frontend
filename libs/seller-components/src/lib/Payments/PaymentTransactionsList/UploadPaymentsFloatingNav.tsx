@@ -6,8 +6,7 @@ import {
   envConfig,
   DocumentDownloader,
 } from '@zonofi/seller-helpers';
-import UploadInvoiceHistory from '../../../Assets/uploadInvoiceHistory.svg';
-import UploadInvoice from '../../../Assets/uploadInvoice.svg';
+import { SVGS } from '../../Assets';
 
 const UploadPaymentsFloatingNav = (props) => {
   const { navigateToImports, handlePaymentUpload, handleRecordPayment } = props;
@@ -17,7 +16,7 @@ const UploadPaymentsFloatingNav = (props) => {
 
   const actions = [
     {
-      icon: <img src={UploadInvoice} />,
+      icon: <img src={SVGS.UploadInvoice} />,
       name: 'sampleImportFile',
       text: 'Sample Import File',
       position: 1,
@@ -27,7 +26,7 @@ const UploadPaymentsFloatingNav = (props) => {
       textBackground: '#252630',
     },
     {
-      icon: <img src={UploadInvoice} />,
+      icon: <img src={SVGS.UploadInvoiceHistory} />,
       name: 'uploadPayment',
       text: 'Upload Payment',
       position: 1,
@@ -37,7 +36,7 @@ const UploadPaymentsFloatingNav = (props) => {
       textBackground: '#252630',
     },
     {
-      icon: <img src={UploadInvoiceHistory} />,
+      icon: <img src={SVGS.UploadInvoiceHistory} />,
       name: 'uploadHistory',
       text: 'Upload History',
       position: 1,
@@ -47,7 +46,7 @@ const UploadPaymentsFloatingNav = (props) => {
       textBackground: '#252630',
     },
     {
-      icon: <img src={UploadInvoiceHistory} />,
+      icon: <img src={SVGS.UploadInvoiceHistory} />,
       name: 'recordPayment',
       text: 'Record Payment',
       position: 1,

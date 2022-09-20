@@ -1,8 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
-import checkCircle from '../../../Assets/Circle.svg';
-import checkCircleSeleted from '../../../Assets/CircleColor.svg';
+import { SVGS } from '../../Assets';
 import {
   CustomerAddInfo,
   EntityType,
@@ -43,9 +42,9 @@ const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -90,9 +89,9 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -133,9 +132,9 @@ const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -167,9 +166,9 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>

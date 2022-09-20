@@ -6,7 +6,7 @@ import { STRINGS } from '../../../Invoices/strings';
 import ShareModal from '../../../Invoices/ShareModal';
 import { AlertMessage } from '../../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
-import WarningIcon from '../../../../Assets/warningSymbol.svg';
+import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
 
 const InvoicesScreen = (props) => {
@@ -127,7 +127,7 @@ const InvoicesScreen = (props) => {
         <>
           <View style={{ marginTop: '10%' }}>
             <EmptyStateView
-              link={WarningIcon}
+              link={SVGS.WarningSymbol}
               title={'At the moment, there are no invoices for the customer.'}
             />
           </View>

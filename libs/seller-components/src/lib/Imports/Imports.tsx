@@ -25,10 +25,7 @@ import { DocumentPickerWeb as DocumentPicker } from '@zonofi/seller-helpers';
 import RenderActions from './RenderActions';
 import _groupBy from 'lodash/groupBy';
 import { useRoute } from '@react-navigation/native';
-import leftArrowCircleIcon from '../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../Assets/rightArrowCircleIcon.svg';
-import leftArrowCircleIconActive from '../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../Assets/rightArrowCircleIconActive.svg';
+import { SVGS } from '../Assets';
 
 const width = Dimensions.get('window').width;
 const taskStatus = {
@@ -1000,7 +997,9 @@ const Imports = (props) => {
               >
                 <img
                   src={
-                    pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon
+                    pageNo > 1
+                      ? SVGS.LeftArrowCircleIconActive
+                      : SVGS.LeftArrowCircleIcon
                   }
                   style={{ marginRight: '0.3rem', width: '90%' }}
                 />
@@ -1009,8 +1008,8 @@ const Imports = (props) => {
                 <img
                   src={
                     pageNo < recordRanges.totalRecords / pageLimit
-                      ? rightArrowCircleIconActive
-                      : rightArrowCircleIcon
+                      ? SVGS.RightArrowCircleIconActive
+                      : SVGS.RightArrowCircleIcon
                   }
                   style={{ marginRight: '0.3rem', width: '90%' }}
                 />

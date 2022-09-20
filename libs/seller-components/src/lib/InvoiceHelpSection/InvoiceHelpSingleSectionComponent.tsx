@@ -5,7 +5,7 @@ import { useTheme } from 'react-native-paper';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { InvoiceHelp } from './Model';
 import InvoiceHelpSectionButton from './InvoiceHelpSectionButton';
-import InvoiceDoc from '../../Assets/invoice_doc.svg';
+import { SVGS, PNGS } from '../Assets';
 import {
   envConfig,
   DocumentDownloader,
@@ -15,7 +15,6 @@ import { useNavigation } from '@react-navigation/native';
 import { AlertMessage } from '../AlertMessage';
 import { paymentInvoiceOperations } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import TallyLogo from '../../Assets/tallyLogo.png';
 
 interface InvoiceHelpSingleSectionContentProps {
   data: InvoiceHelp;
@@ -169,8 +168,8 @@ const InvoiceHelpSingleSectionContent = (
             <img
               src={
                 data.buttonLabelOne === 'Integrate Tally'
-                  ? TallyLogo
-                  : InvoiceDoc
+                  ? PNGS.TallyLogo
+                  : SVGS.InvoiceDoc
               }
               height={RFPercentage(2.9)}
             />

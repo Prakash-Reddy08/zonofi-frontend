@@ -13,8 +13,7 @@ import {
 import _ from 'lodash';
 //todo
 import { Container, Table } from 'react-bootstrap';
-import leftArrowCircleIcon from '../../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../../Assets/rightArrowCircleIcon.svg';
+import { SVGS } from '../../../Assets';
 import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
 //todo
@@ -345,13 +344,13 @@ const PaymentsInvoicesTable: React.FC<PaymentsInvoicesTableProps> = ({
             </Text>
 
             <TouchableOpacity onPress={previosPage} style={{ width: '12%' }}>
-              <img src={leftArrowCircleIcon} />
+              <img src={SVGS.LeftArrowCircleIcon} />
             </TouchableOpacity>
             <TouchableOpacity
               onPress={nextPage}
               style={{ marginLeft: '0.3rem', width: '12%' }}
             >
-              <img src={rightArrowCircleIcon} />
+              <img src={SVGS.RightArrowCircleIcon} />
             </TouchableOpacity>
           </View>
         )}

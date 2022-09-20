@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { Colors } from './colors';
 import { STRINGS } from './strings';
-import circleDown from '../../Assets/circleDown.svg';
+import { SVGS } from '../Assets';
 //todo
 import moment from 'moment-timezone';
 //todo
@@ -128,7 +128,7 @@ export const Columns = (downloadCsv: any) => {
               downloadCsv(data.id);
             }}
           >
-            <img src={circleDown} />
+            <img src={SVGS.CircleDown} />
           </TouchableOpacity>
         );
       },

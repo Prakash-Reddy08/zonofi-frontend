@@ -1,16 +1,12 @@
 import React, { useMemo, useEffect, useState } from 'react';
-import closeIcon from '../../Assets/closeIcon.svg';
 import { View, TouchableOpacity, Text } from 'react-native';
-//todo
+import { SVGS } from '../Assets';
 import { useTable, useFilters } from 'react-table';
-//todo
 import { Container, Table } from 'react-bootstrap';
 import { Columns } from './Data';
 import { Colors } from './colors';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-//todo
 import moment from 'moment-timezone';
 import { isWeb } from '@zonofi/seller-helpers';
 
@@ -124,7 +120,7 @@ const TabledUploadHistory: React.FC<UploadHistoryTableProps> = ({
           }}
         >
           <View style={styles.close}>
-            <img src={closeIcon} />
+            <img src={SVGS.CloseIconSVG} />
           </View>
         </span>
       </div>

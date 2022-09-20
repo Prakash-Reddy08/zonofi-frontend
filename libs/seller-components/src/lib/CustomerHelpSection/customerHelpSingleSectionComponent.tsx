@@ -5,7 +5,7 @@ import { useTheme } from 'react-native-paper';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { CustomerHelp } from './Model';
 import InvoiceHelpSectionButton from '../InvoiceHelpSection/InvoiceHelpSectionButton';
-import InvoiceDoc from '../../Assets/invoice_doc.svg';
+import { SVGS } from '../Assets';
 import {
   envConfig,
   DocumentDownloader,
@@ -103,7 +103,7 @@ const CustomerHelpSingleSectionContent = (
         </Text>
       </View>
       <View style={{ flex: 1, flexDirection: 'row', marginTop: 14 }}>
-        {<img src={InvoiceDoc} height={RFPercentage(2.9)} />}
+        {<img src={SVGS.InvoiceDoc} height={RFPercentage(2.9)} />}
         <View
           style={[
             {

@@ -7,10 +7,10 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { useLinkTo, useNavigation } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import { invitesOperations } from '@zonofi/seller-store';
-import Logo from '../../Assets/ZonoLogoSimple.png';
 import { FloatingTextInput } from '../FloatingTextInput';
 import Header from './header';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
+import { PNGS } from '../Assets';
 
 const TEXT_INPUT_SIZE = isWeb() ? 26 : 20;
 const isWebPlatform = isWeb();
@@ -31,7 +31,9 @@ const Container = (props) => {
   //   setName(props.firmNameFromInvite);
   // },[props.firmNameFromInvite]);
 
-  const renderLogo = () => <Image style={styles.logo} source={{ uri: Logo }} />;
+  const renderLogo = () => (
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
+  );
 
   const renderTitle = () => (
     <Text style={[styles.title, theme.fonts.semiBold]}>FIRM GST</Text>

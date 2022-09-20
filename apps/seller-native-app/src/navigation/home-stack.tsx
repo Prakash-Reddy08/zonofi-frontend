@@ -10,11 +10,11 @@ type HomeStackProps = {};
 export const HomeStack: React.FC<HomeStackProps> = () => {
   return (
     <Stack.Navigator>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
         component={PrincipalScreen}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
         component={FeedsScreen}

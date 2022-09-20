@@ -4,8 +4,7 @@ import { DashboardColors } from '../../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Table } from 'react-bootstrap';
 import { useTable, HeaderGroup } from 'react-table';
-import checkbox from '../../../../Assets/checkbox.svg';
-import checkboxGreen from '../../../../Assets/checkboxGreen.svg';
+import { SVGS } from '../../../Assets';
 
 const TableData = ({
   Columns,
@@ -29,9 +28,9 @@ const TableData = ({
         {columnId === 'dueDate' && (
           <View style={styles.flextTenStart}>
             {selectAllCheckBoxState ? (
-              <img src={checkboxGreen} />
+              <img src={SVGS.CheckBoxGreenSVG} />
             ) : (
-              <img src={checkbox} />
+              <img src={SVGS.CheckBox} />
             )}
           </View>
         )}

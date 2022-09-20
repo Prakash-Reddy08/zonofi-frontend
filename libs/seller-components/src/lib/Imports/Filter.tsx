@@ -1,9 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import Popup from 'reactjs-popup';
-import checkCircleIcon from '../../Assets/checkCircleIcon.svg';
-import circleIcon from '../../Assets/circleIcon.svg';
-
+import { SVGS } from '../Assets';
 export function SelectColumnFilter({
   column: { filterValue, setFilter, preFilteredRows, id },
 }) {
@@ -97,10 +95,10 @@ export function SelectColumnFilter({
                     borderRadius: 100,
                   }}
                 >
-                  <img src={checkCircleIcon} />
+                  <img src={SVGS.CheckCircleIconSVG} />
                 </View>
               ) : (
-                <img src={circleIcon} />
+                <img src={SVGS.CircleIconSVG} />
               )}
             </View>
           </TouchableOpacity>
@@ -138,10 +136,10 @@ export function SelectColumnFilter({
                       borderRadius: 100,
                     }}
                   >
-                    <img src={checkCircleIcon} />
+                    <img src={SVGS.CheckCircleIconSVG} />
                   </View>
                 ) : (
-                  <img src={circleIcon} />
+                  <img src={SVGS.CircleIconSVG} />
                 )}
               </View>
             </TouchableOpacity>

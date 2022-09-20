@@ -4,7 +4,7 @@ import _ from 'lodash';
 import React, { ReactChild } from 'react';
 import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
+import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 
 interface CardProps {
@@ -253,7 +253,7 @@ export const Card: React.FC<CardProps> = ({
       {isEmpty ? (
         <View style={styles.emptyState}>
           <EmptyStateView
-            link={WarningIcon}
+            link={SVGS.WarningSymbol}
             title={'At this moment, there is no data.'}
           />
         </View>

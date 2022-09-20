@@ -1,5 +1,4 @@
 // @ts-nocheck
-
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -32,10 +31,7 @@ import moment from 'moment-timezone';
 import { useLinkTo, useRoute, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import InvoiceDateCalendarModal from './InvoiceDateCalendarModal';
-import leftArrowCircleIcon from '../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../Assets/rightArrowCircleIcon.svg';
-import leftArrowCircleIconActive from '../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../Assets/rightArrowCircleIconActive.svg';
+import { SVGS } from '../Assets';
 import useInvoicePage from './custom-hooks/getInvoiceScreen';
 import UploadInvoicesFloatingNav from './UploadInvoicesFloatingNav';
 import {
@@ -44,7 +40,6 @@ import {
 } from '@zonofi/seller-helpers';
 // import { BlurView } from 'expo-blur';
 import { TabledUploadHistory } from '../UploadHistoryTable';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';
 import { InvoiceColumnTypes } from './types/enum';
@@ -749,7 +744,11 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
 
           <TouchableOpacity onPress={previosPage}>
             <img
-              src={pageNo > 1 ? leftArrowCircleIconActive : leftArrowCircleIcon}
+              src={
+                pageNo > 1
+                  ? SVGS.LeftArrowCircleIconActive
+                  : SVGS.LeftArrowCircleIcon
+              }
               style={{ marginRight: '0.3rem', width: '90%' }}
             />
           </TouchableOpacity>
@@ -757,8 +756,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             <img
               src={
                 pageNo < recordRanges.totalRecords / pageLimit
-                  ? rightArrowCircleIconActive
-                  : rightArrowCircleIcon
+                  ? SVGS.RightArrowCircleIconActive
+                  : SVGS.RightArrowCircleIcon
               }
               style={{ marginRight: '0.3rem', width: '90%' }}
             />

@@ -10,22 +10,18 @@ import {
   Pressable,
 } from 'react-native';
 import TableCellModified from './TableCell';
-import sortbyIcon from '../../../Assets/sortbyIcon.svg';
 import { InvoiceColumnTypes, InvoiceSortDirection } from '../types/enum';
-import LargeGreyInvoiceDoc from '../../../Assets/large_grey_invoices_doc_icon.svg';
 import { InvoicesEntity } from '@zonofi/seller-store';
 import Popup from 'reactjs-popup';
 import { MoreOptionArray2 } from '../helpers';
 import { STRINGS } from '../strings';
 import { Table } from 'react-bootstrap';
 import ShareModal from '../ShareModal';
-import fileUpload from '../../../Assets/fileUpload.svg';
+import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
-import checkbox from '../../../Assets/checkbox.svg';
-import checkboxGreen from '../../../Assets/checkboxGreen.svg';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -146,11 +142,11 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const getSvgComponent = (flip: boolean) => {
     return flip ? (
       <img
-        src={sortbyIcon}
+        src={SVGS.SortByIcon}
         style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
       />
     ) : (
-      <img src={sortbyIcon} style={{ marginLeft: '5px' }} />
+      <img src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
     );
   };
 
@@ -248,9 +244,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
             >
               <View style={styles.flextTenStart}>
                 {selectAllCheckBoxState ? (
-                  <img src={checkboxGreen} />
+                  <img src={SVGS.CheckBoxGreenSVG} />
                 ) : (
-                  <img src={checkbox} />
+                  <img src={SVGS.CheckBox} />
                 )}
               </View>
             </Pressable>
@@ -326,7 +322,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
         return (
           <View style={styles.uploadContainer}>
             <img
-              src={LargeGreyInvoiceDoc}
+              src={SVGS.LargeGreyInvoicesDoc}
               style={{
                 height: '50px',
                 width: '50px',
@@ -338,7 +334,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
               onPress={uploadInvoice}
             >
               <View style={styles.fileUpload}>
-                <img src={fileUpload} />
+                <img src={SVGS.FileUploadSVG} />
               </View>
               <Text style={styles.uploadText}>{'Upload Invoices'}</Text>
             </TouchableOpacity>

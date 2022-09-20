@@ -53,8 +53,7 @@ import {
 
 import moment from 'moment-timezone';
 import { screens } from '../stacks';
-import Home from '../Assets/Home.svg';
-import HomeG from '../Assets/Subtraction.svg';
+import { SVGS } from '@zonofi/seller-components';
 import Icon from 'react-native-easy-icon';
 const env = envConfig.getConfigValue('ENV');
 
@@ -1012,7 +1011,7 @@ const renderAppSidebar = (
                 /> */}
                   {path.includes('admin/home') ? (
                     <img
-                      src={HomeG}
+                      src={SVGS.Subtraction}
                       height={26}
                       width={26}
                       style={{
@@ -1022,7 +1021,7 @@ const renderAppSidebar = (
                     />
                   ) : (
                     <img
-                      src={Home}
+                      src={SVGS.HomeIcon}
                       height={26}
                       width={26}
                       style={{

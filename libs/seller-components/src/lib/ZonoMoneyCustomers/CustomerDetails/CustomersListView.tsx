@@ -8,10 +8,8 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { Colors } from '../colors';
-//todo
+import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import searchIcon from '../../../Assets/searchIcon.svg';
-import closeIcon from '../../../Assets/closeIcon.svg';
 import {
   customerOperations,
   userOperations,
@@ -188,7 +186,7 @@ const CustomersList = (props) => {
               onPress={() => handleKeyDown}
               style={styles.searchButton}
             >
-              <img src={searchIcon} />
+              <img src={SVGS.SearchIcon} />
             </TouchableOpacity>
           ) : (
             <TouchableOpacity
@@ -197,7 +195,7 @@ const CustomersList = (props) => {
               }}
               style={styles.searchButton}
             >
-              <img src={closeIcon} />
+              <img src={SVGS.CloseIconSVG} />
             </TouchableOpacity>
           )}
         </View>

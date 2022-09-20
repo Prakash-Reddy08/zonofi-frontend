@@ -9,8 +9,7 @@ import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation } from '@react-navigation/native';
-import checkbox from '../../../Assets/checkbox.svg';
-import checkboxGreen from '../../../Assets/checkboxGreen.svg';
+import { SVGS } from '../../Assets';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -35,9 +34,9 @@ export const Columns = (handleCheckBoxSelection) => {
             >
               <View style={styles.flextTenStart}>
                 {data?.isSelected ? (
-                  <img src={checkboxGreen} />
+                  <img src={SVGS.CheckBoxGreenSVG} />
                 ) : (
-                  <img src={checkbox} />
+                  <img src={SVGS.CheckBox} />
                 )}
               </View>
             </div>

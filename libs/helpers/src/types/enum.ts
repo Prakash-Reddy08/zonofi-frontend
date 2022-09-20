@@ -158,3 +158,73 @@ export enum SellerButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
 }
+
+export enum SellerCardVariants {
+  ORDERS = 'orders',
+  CLAIMS = 'claims',
+}
+
+export enum SellerCardBanner {
+  SUCCESS = 'success',
+  FAILURE = 'failure',
+  OTHER = 'other',
+}
+
+export enum SellerCardFooter {
+  NORMAL = 'normal',
+  FAILURE = 'failure',
+}
+
+export enum OrderStatus {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
+export enum OrderGenerationTypeEnum {
+  REALTIME = 'REALTIME',
+  SCHEDULED = 'SCHEDULED',
+}
+
+export enum OrderVariants {
+  ACTIVE = 'active',
+  CANCEL = 'cancel',
+  MODIFIED = 'modified',
+  CONFIRMED = 'confirmed',
+  BILLED = 'billed',
+  WAITING = 'waiting',
+}
+
+export enum ClaimsVariants {
+  INITIATED = 'initiated',
+  DRAFT = 'draft',
+  SUBMITTED = 'submitted',
+  ABI_APPROVED = 'abi-approved',
+  EINVOICE_GENERATED = 'einvoice-generated',
+  ABI_REJECTED = 'abi-rejected',
+  FT_APPROVED = 'ft-approved',
+  FT_REJECTED = 'ft-rejected',
+  CREDIT_NOTE_GEN = 'credit-note-generated',
+}
+
+export enum ClaimStatus {
+  INITIATED = 'INIT',
+  DRAFT = 'DFT',
+  SUBMITTED = 'FNZ',
+  ABI_APPROVED = 'AA',
+  ABI_REJECTED = 'AR',
+  FT_REJECTED = 'VTR',
+  FT_APPROVED = 'VTA',
+  CREDIT_NOTE_GEN = 'CNI',
+}

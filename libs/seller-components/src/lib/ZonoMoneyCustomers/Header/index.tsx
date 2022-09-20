@@ -4,12 +4,7 @@ import { View, Text, TouchableOpacity, TextInput } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { useTheme } from 'react-native-paper';
-import leftArrowCircleIconActive from '../../../Assets/leftArrowCircleIconActive.svg';
-import rightArrowCircleIconActive from '../../../Assets/rightArrowCircleIconActive.svg';
-import leftArrowCircleIcon from '../../../Assets/leftArrowCircleIcon.svg';
-import rightArrowCircleIcon from '../../../Assets/rightArrowCircleIcon.svg';
-import searchIcon from '../../../Assets/searchIcon.svg';
-import closeIcon from '../../../Assets/closeIcon.svg';
+import { SVGS } from '../../Assets';
 import { ArrowBack } from '../../Icons';
 import { useNavigation } from '@react-navigation/native';
 import { InvoiceFilter, FilterType } from '../../InvoiceFilter';
@@ -72,7 +67,7 @@ const Header = (props) => {
               onPress={() => setIsSearchOpen(true)}
               style={styles.searchButton}
             >
-              <img src={searchIcon} />
+              <img src={SVGS.SearchIcon} />
             </TouchableOpacity>
           ) : (
             <View style={styles.searchTextInputView}>
@@ -91,7 +86,7 @@ const Header = (props) => {
                 }}
                 style={styles.closeButton}
               >
-                <img src={closeIcon} />
+                <img src={SVGS.CloseIconSVG} />
               </TouchableOpacity>
             </View>
           )}
@@ -122,8 +117,8 @@ const Header = (props) => {
                 <img
                   src={
                     startRecord === 1
-                      ? leftArrowCircleIcon
-                      : leftArrowCircleIconActive
+                      ? SVGS.LeftArrowCircleIcon
+                      : SVGS.LeftArrowCircleIconActive
                   }
                 />
               </TouchableOpacity>
@@ -137,8 +132,8 @@ const Header = (props) => {
                 <img
                   src={
                     endRecord === totalRecords
-                      ? rightArrowCircleIcon
-                      : rightArrowCircleIconActive
+                      ? SVGS.RightArrowCircleIcon
+                      : SVGS.RightArrowCircleIconActive
                   }
                 />
               </TouchableOpacity>

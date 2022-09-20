@@ -1,8 +1,7 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import calendar from '../../../Assets/calendar.svg';
-import createIcon from '../../../Assets/createIcon.svg';
 import { Colors } from '../../colors';
+import { SVGS } from '../../../Assets';
 import { PaymentsDateFilterOption } from '../../types/enums';
 
 interface DateRangePickerPlaceholder {
@@ -32,7 +31,7 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
       }}
     >
       {selectedId === PaymentsDateFilterOption.Date_Range && (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
       <Text
         style={{
@@ -50,9 +49,9 @@ const DateRangePicker: React.FC<DateRangePickerPlaceholder> = ({
         {placeholder}
       </Text>
       {selectedId === PaymentsDateFilterOption.Date_Range ? (
-        <img src={createIcon} />
+        <img src={SVGS.CreateIcon} />
       ) : (
-        <img src={calendar} />
+        <img src={SVGS.CalendarIcon} />
       )}
     </View>
   );

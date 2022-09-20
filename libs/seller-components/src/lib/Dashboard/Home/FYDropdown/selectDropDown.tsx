@@ -1,9 +1,7 @@
 import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
-import dropdownIcon from '../../../../Assets/dropdownIcon.svg';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import circleIcon from '../../../../Assets/circleIcon.svg';
-import checkCircleIcon from '../../../../Assets/checkCircleIcon.svg';
+import { SVGS } from '../../../Assets';
 import Popup from 'reactjs-popup';
 import { DashboardColors } from '../../colors';
 import { isWeb } from '@zonofi/seller-helpers';
@@ -44,7 +42,7 @@ const SelectDropDown = (props) => {
           >
             {selectedValue} FY
           </Text>
-          <img src={dropdownIcon} />
+          <img src={SVGS.DropdownIcon} />
         </View>
       }
     >
@@ -83,10 +81,10 @@ const SelectDropDown = (props) => {
                         borderRadius: 100,
                       }}
                     >
-                      <img src={checkCircleIcon} />
+                      <img src={SVGS.CheckCircleIconSVG} />
                     </View>
                   ) : (
-                    <img src={circleIcon} />
+                    <img src={SVGS.CircleIconSVG} />
                   )}
                 </View>
               </TouchableOpacity>

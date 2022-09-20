@@ -5,7 +5,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
 import { DateRangePicker } from 'react-date-range';
 // import { BlurView } from 'expo-blur';
-import closeIcon from '../../../../Assets/closeIcon.svg';
+import { SVGS } from '../../../Assets';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 
 interface DateRangePickerModalProps {
@@ -79,7 +79,7 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
               }}
               onPress={closeDialog}
             >
-              <img src={closeIcon} alt="close-icon" />
+              <img src={SVGS.CloseIconSVG} alt="close-icon" />
             </TouchableOpacity>
           </View>
           <Text

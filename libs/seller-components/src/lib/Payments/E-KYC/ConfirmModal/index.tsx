@@ -4,7 +4,7 @@ import { View, Text, TouchableOpacity, Modal } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
 // import { BlurView } from 'expo-blur';
-import closeIcon from '../../../../Assets/closeIcon.svg';
+import { SVGS } from '../../../Assets';
 import { Strings } from '../../constants';
 import { isWeb } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
@@ -24,7 +24,7 @@ const ConfirmModal = ({ showModal, setShowModal, setCurrentStep }) => {
             style={styles.clearIcon}
             onPress={() => setShowModal(false)}
           >
-            <img src={closeIcon} />
+            <img src={SVGS.CloseIconSVG} />
           </TouchableOpacity>
         )}
         <View

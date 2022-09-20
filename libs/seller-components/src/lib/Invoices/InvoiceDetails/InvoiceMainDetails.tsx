@@ -10,9 +10,7 @@ import { BillDetail, InvoicesEntity } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { getFitlerSelectionOptionQueryParamCode } from '../helpers/helpers';
 import { PaymentInvoicesStatusParamCode } from '../types/enum';
-import successTick from '../../../../src/Assets/success_tick.svg';
-import overdue from '../../../../src/Assets/overdue.svg';
-import cancelled from '../../../../src/Assets/cancelled.svg';
+import { SVGS } from '../../Assets';
 
 interface InvoiceMainDetailsProps {
   data: InvoicesEntity;
@@ -46,15 +44,15 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
   const getInvoicePaymentStatusAsset = (paymentStatus) => {
     switch (paymentStatus) {
       case 'P':
-        return <img src={overdue} height={10} width={10} />;
+        return <img src={SVGS.OverDue} height={10} width={10} />;
       case 'PP':
-        return <img src={overdue} height={10} width={10} />;
+        return <img src={SVGS.OverDue} height={10} width={10} />;
       case 'PD':
-        return <img src={successTick} height={10} width={10} />;
+        return <img src={SVGS.SuccessTick} height={10} width={10} />;
       case 'OD':
-        return <img src={overdue} height={10} width={10} />;
+        return <img src={SVGS.OverDue} height={10} width={10} />;
       case 'C':
-        return <img src={cancelled} height={10} width={10} />;
+        return <img src={SVGS.CancelledIcon} height={10} width={10} />;
       default:
         return null;
     }

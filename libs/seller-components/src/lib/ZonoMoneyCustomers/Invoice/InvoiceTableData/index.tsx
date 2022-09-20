@@ -14,7 +14,7 @@ import {
   InvoiceSortDirection,
 } from '../../../Invoices/types/enum';
 import { useNavigation } from '@react-navigation/native';
-import sortbyIcon from '../../../../Assets/sortbyIcon.svg';
+import { SVGS } from '../../../Assets';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -35,11 +35,11 @@ export const Columns = (
   const getSvgComponent = (flip: boolean) => {
     return flip ? (
       <img
-        src={sortbyIcon}
+        src={SVGS.SortByIcon}
         style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
       />
     ) : (
-      <img src={sortbyIcon} style={{ marginLeft: '5px' }} />
+      <img src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
     );
   };
 

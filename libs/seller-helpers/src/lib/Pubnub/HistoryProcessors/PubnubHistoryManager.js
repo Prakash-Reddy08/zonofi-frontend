@@ -1,7 +1,5 @@
 /* eslint-disable arrow-parens */
 import HistoryChatMessageProcessor from './HistoryChatMessageProcessor';
-
-import disp
 import {
   threadOperations,
   mediaOperations,
@@ -9,6 +7,7 @@ import {
   channelsOperations,
   contactsOperations,
   userOperations,
+  dispatch,
 } from '@zonofi/seller-store';
 
 export default class PubNubHistoryManager {

@@ -59,7 +59,7 @@ import SortByIcon from './svgs/sortbyIcon.svg';
 import Subtraction from './svgs/Subtraction.svg';
 import SuccessTick from './svgs/success_tick.svg';
 import SwitchIcon from './svgs/switchIcon.svg';
-import TallyLogoSVG from './svgs/tallyLogo.svg';
+// import TallyLogoSVG from './svgs/tallyLogo.svg';
 import ThreadsIcon from './svgs/Threads_Icon.svg';
 import Unpaid from './svgs/unpaid.svg';
 import UploadInvoice from './svgs/uploadInvoice.svg';
@@ -133,7 +133,7 @@ export const SVGS = {
   Subtraction: Subtraction,
   SuccessTick: SuccessTick,
   SwitchIcon: SwitchIcon,
-  TallyLogoSVG: TallyLogoSVG,
+  //   TallyLogoSVG: TallyLogoSVG,
   ThreadsIcon: ThreadsIcon,
   Unpaid: Unpaid,
   UploadInvoice: UploadInvoice,

@@ -52,10 +52,7 @@ export const InvoiceSettlementScreen: React.FC<
       <View style={styles.enteredAmountContainer}>
         <View style={styles.flexColumn}>
           <Text style={styles.amount}>
-            {Strings.AMOUNT_RUPPES.replace(
-              'X',
-              totalAmount.toLocaleString()
-            )}
+            {Strings.AMOUNT_RUPPES.replace('X', totalAmount.toLocaleString())}
           </Text>
           <Text style={styles.lightText}>{Strings.ENTERED_AMOUNT}</Text>
         </View>

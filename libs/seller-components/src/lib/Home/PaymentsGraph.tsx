@@ -15,7 +15,7 @@ import {
 import { View, Text } from 'react-native';
 import _ from 'lodash';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
-import WarningIcon from '../../../Assets/warningSymbol.svg';
+import { SVGS } from '../Assets';
 import {
   getUserPreferencesState,
   useAppSelector,
@@ -178,7 +178,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
       ) : (
         <View style={styles.emptyState}>
           <EmptyStateView
-            link={WarningIcon}
+            link={SVGS.WarningSymbol}
             title={'At this moment, there is no data.'}
           />
         </View>

@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Text } from 'react-native';
-import circleIcon from '../../../../Assets/circleIcon.svg';
-import checkCircleIcon from '../../../../Assets/checkCircleIcon.svg';
+import { SVGS } from '../../../Assets';
 import { Colors } from '../../colors';
 
 interface DateSelectionOptionProps {
@@ -20,21 +19,23 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
         flex: 1,
         justifyContent: 'space-between',
         alignItems: 'center',
-      }}>
+      }}
+    >
       <Text
         style={{
           fontFamily: 'Fira Sans',
           fontSize: 14,
           color: Colors.zonoWhite,
-        }}>
+        }}
+      >
         {label}
       </Text>
       {selectedId === label ? (
         <View style={{ backgroundColor: Colors.zonoWhite, borderRadius: 100 }}>
-          <img src={checkCircleIcon} />
+          <img src={SVGS.CheckCircleIconSVG} />
         </View>
       ) : (
-        <img src={circleIcon} />
+        <img src={SVGS.CircleIconSVG} />
       )}
     </View>
   );

@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Columns } from '../TransactionTableData';
 import ReactTable from '../../../ReactTable';
 import { useNavigation } from '@react-navigation/native';
-import WarningIcon from '../../../../Assets/warningSymbol.svg';
+import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
 
 const TransactionsScreen = (props) => {
@@ -39,7 +39,7 @@ const TransactionsScreen = (props) => {
         <>
           <View style={{ marginTop: '10%' }}>
             <EmptyStateView
-              link={WarningIcon}
+              link={SVGS.WarningSymbol}
               title={
                 'At the moment, there are no transactions for the customer.'
               }

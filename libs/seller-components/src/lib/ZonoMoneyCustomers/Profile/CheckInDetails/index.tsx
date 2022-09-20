@@ -10,9 +10,8 @@ import {
   getCheckinDetails,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
-import checkIn from '../../../../Assets/checkIn.svg';
-import location from '../../../../Assets/locationPin.svg';
 import { EmptyStateView } from '../../EmptyStateView';
+import { SVGS } from '../../../Assets';
 
 const CheckInDetails = () => {
   const customerState = useAppSelector(getCustomerState);
@@ -114,7 +113,7 @@ const CheckInDetails = () => {
         }}
       >
         {!_.isEmpty(customer?.visits) && (
-          <img src={checkIn} height="301px" width="201px" />
+          <img src={SVGS.CheckIn} height="301px" width="201px" />
         )}
       </View>
     </View>
