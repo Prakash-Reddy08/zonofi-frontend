@@ -39,8 +39,6 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
 
   const [loading, setLoading] = useState(false);
 
-  console.log(loading);
-
   const onShare = () => {
     setLoading(true);
     shareFile(

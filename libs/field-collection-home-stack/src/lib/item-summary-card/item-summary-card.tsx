@@ -24,7 +24,6 @@ export const ItemSummaryCard: React.FC<ItemSummaryCardProps> = ({
   array,
   type,
 }) => {
-  console.log(index, '####')
   return (
   
     <List.Item
