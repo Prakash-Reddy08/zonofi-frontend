@@ -64,7 +64,7 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
               width={wp(45)}
               text={Strings.LAST_PAID_ON.replace(
                 'X',
-                moment(lastPaidDate).format('Do MMMM')
+                moment(lastPaidDate).format('Do MMM')
               )}
               textStyle={[styles.text]}
               shimmerStyle={styles.marginV}
@@ -92,7 +92,7 @@ export const ItemCollectionList: React.FC<ItemCollectionListProps> = ({
               width={wp(30)}
               text={Strings.FC_DUE_DATE.replace(
                 'X',
-                moment(dueDate).format('Do MMMM')
+                moment(dueDate).format('Do MMM')
               )}
               textStyle={[styles.text]}
               shimmerStyle={styles.marginV}
