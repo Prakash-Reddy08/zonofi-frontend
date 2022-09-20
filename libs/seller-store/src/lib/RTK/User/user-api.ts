@@ -29,4 +29,4 @@ export const userApi = zonoApi.injectEndpoints({
   }),
 });
 
-export const {} = userApi;
+export const { useSendOTPMutation, useVerifyOTPMutation } = userApi;

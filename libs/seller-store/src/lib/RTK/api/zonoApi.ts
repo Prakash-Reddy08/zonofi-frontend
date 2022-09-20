@@ -5,7 +5,7 @@ import {
   fetchBaseQuery,
   FetchBaseQueryError,
   FetchBaseQueryMeta,
-} from '@reduxjs/toolkit/dist/query';
+} from '@reduxjs/toolkit/query/react';
 import { getConfigValue } from '@zonofi/helpers';
 import { sellerStore } from '../root/ReduxStore.store';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../User';
