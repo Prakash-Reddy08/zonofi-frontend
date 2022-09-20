@@ -4,6 +4,7 @@ import { View, StyleSheet } from 'react-native';
 import {
   DayBookSummaryCardType,
   FIELD_COLLECTION_ROUTES,
+  getCurrentFinancialYearDates,
   shareFile,
   Strings,
   useAppSelector,
@@ -24,7 +25,7 @@ import {
   updateSelectedCollectionDate,
   updateFieldCollectionPaymentSummary,
   useGetPaymentsByTeamMemberMutation,
-  useLazyGetPendingInvoicesQuery,
+  useGetPendingInvoicesMutation,
   updatePendingInvoicesSummary,
 } from '@zonofi/store';
 import _ from 'lodash';
@@ -58,31 +59,65 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
 
   // const [fetchVisits, visitResponse] = useLazyGetVisitsQuery();
   const [fetchPendingInvoices, pendingInvoicesResponse] =
-    useLazyGetPendingInvoicesQuery();
+    useGetPendingInvoicesMutation();
   const [fetchPayments, paymentsResponse] =
     useGetPaymentsByTeamMemberMutation();
   const teamMember = useAppSelector((state) => getTeamMember(state));
 
-  const [loadingShare, setLoadingShare] = useState(false);
-  const [loadingDownload, setLoadingDownload] = useState(false);
+  const [loader, setLoader] = useState({
+    paymentsDownload: false,
+    invoicesDownload: false,
+    paymentsShare: false,
+    invoicesShare: false,
+  });
 
   const onShareCollectionReport = () => {
-    setLoadingShare(true);
-    shareFile(`${teamMember?.name}_collection_report`, `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingShare);
+    setLoader((loader) => ({
+      ...loader,
+      paymentsShare: true,
+    }));
+    shareFile(
+      `${teamMember?.name}_collection_report`,
+      `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      setLoader
+    );
   };
 
   const onSharePendingInvoicesReport = () => {
-    setLoadingShare(true);
-    shareFile(`${teamMember?.name}_outstanding_report`, `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingShare);
+    setLoader((loader) => ({
+      ...loader,
+      invoicesShare: true,
+    }));
+    shareFile(
+      `${teamMember?.name}_outstanding_report`,
+      `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      setLoader
+    );
   };
 
   const onDownloadCollectionReport = () => {
-    setLoadingDownload(true);
-    shareFile(`${teamMember?.name}_collection_report`, `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingDownload, true);
+    setLoader((loader) => ({
+      ...loader,
+      paymentsDownload: true,
+    }));
+    shareFile(
+      `${teamMember?.name}_collection_report`,
+      `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      setLoader,
+      true
+    );
   };
   const onDownloadPendingInvoicesReport = () => {
-    setLoadingDownload(true);
-    shareFile(`${teamMember?.name}_outstanding_report`, `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`, setLoadingDownload, true);
+    setLoader((loader) => ({
+      ...loader,
+      invoicesDownload: true,
+    }));
+    shareFile(
+      `${teamMember?.name}_outstanding_report`,
+      `invoiceservice/reports/invoices/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      setLoader,
+      true
+    );
   };
 
   React.useEffect(() => {
@@ -95,7 +130,9 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
       fetchPendingInvoices({
         sellerWorkspaceId: teamMember?.senderWorkspace?.id,
         teamMemberId: teamMember?.id,
-        startDate: `${selectedDate} 00:00:00`,
+        startDate: `${
+          getCurrentFinancialYearDates()?.thisFiscalStart
+        } 00:00:00`,
         endDate: `${selectedDate} 23:59:59`,
         type: 'S',
       });
@@ -140,9 +177,9 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           onPress={() => navigateToReportScreen('Collection')}
           isLoading={paymentsResponse.isLoading}
           onShare={onShareCollectionReport}
-          loadingShare={loadingShare}
+          loadingShare={loader.paymentsShare}
           onDownload={onDownloadCollectionReport}
-          loadingDownload={loadingDownload}
+          loadingDownload={loader.paymentsDownload}
         />
         {/* <DayBookSummaryCard
           type={DayBookSummaryCardType.CHECKINS}
@@ -158,8 +195,8 @@ export const DayBookScreen: React.FC<DayBookStackNavProps<'DayBookScreen'>> = ({
           onPress={() => navigateToReportScreen('PendingInvoices')}
           onShare={onSharePendingInvoicesReport}
           onDownload={onDownloadPendingInvoicesReport}
-          loadingDownload={loadingDownload}
-          loadingShare={loadingShare}
+          loadingDownload={loader.invoicesDownload}
+          loadingShare={loader.invoicesShare}
         />
       </ScrollView>
     </GradientView>

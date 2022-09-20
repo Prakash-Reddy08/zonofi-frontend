@@ -49,7 +49,7 @@ import {
             colors={Object.values(colors.mintTealBlueLinearGradient)}
             iconDetails={{
               iconColor: colors.white.color,
-              iconName: 'coins',
+              iconName: 'copy',
               iconSize: 20,
               iconType: 'font-awesome5',
             }}

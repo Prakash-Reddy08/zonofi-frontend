@@ -21,6 +21,7 @@ export interface ReportHeaderProps {
   changeOnPress?: () => void;
   onBackPress?: () => void;
   allowShare?: boolean;
+  headerType?: 'payments' | 'invoices';
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
@@ -31,17 +32,20 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   header,
   subHeader,
   changeOnPress,
+  headerType,
 }) => {
   const teamMember = useAppSelector(getTeamMember);
   const selectedDate = useAppSelector(getSelectedCollectionDate);
 
   const [loading, setLoading] = useState(false);
 
+  console.log(loading);
+
   const onShare = () => {
     setLoading(true);
     shareFile(
       `${teamMember?.name}_collection_report`,
-      `invoiceservice/reports/payments/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
+      `invoiceservice/reports/${headerType}/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedDate} 00:00:00&endDate=${selectedDate} 23:59:59&format=PDF`,
       setLoading
     );
   };

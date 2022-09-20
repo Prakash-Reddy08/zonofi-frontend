@@ -141,7 +141,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    getPendingInvoices: builder.query<
+    getPendingInvoices: builder.mutation<
       PendingInvoiceResponse,
       PendingInvoiceRequestParams
     >({
@@ -172,5 +172,5 @@ export const {
   useGetCustomerRoutesQuery,
   useLazyGetCustomerGroupByIdQuery,
   useGetCustomerGroupByIdQuery,
-  useLazyGetPendingInvoicesQuery,
+  useGetPendingInvoicesMutation,
 } = invoiceApi;

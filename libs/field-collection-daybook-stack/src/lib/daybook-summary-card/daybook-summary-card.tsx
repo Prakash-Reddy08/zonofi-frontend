@@ -9,7 +9,7 @@ import {
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/helpers';
-import React, { forwardRef } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -31,7 +31,7 @@ export interface DayBookSummaryCardProps {
   loadingDownload?: boolean;
   loadingShare?: boolean;
 }
-export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = forwardRef(({
+export const DayBookSummaryCard: React.FC<DayBookSummaryCardProps> = ({
   type,
   amount,
   onPress,
@@ -170,7 +170,7 @@ const getRef = (type: string ) => {
       </TouchableOpacity>
     </View>
   );
-});
+};
 
 const styles = StyleSheet.create({
   container: {

@@ -34,6 +34,7 @@ export const DayBookStack: React.FC<DaybookStackProps> = () => {
                 header={Strings.COLLECTION_REPORT}
                 subHeader={undefined}
                 navigation={navigation}
+                headerType ={'payments'}
                 onBackPress={() => {
                   navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
                     screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,
@@ -54,8 +55,7 @@ export const DayBookStack: React.FC<DaybookStackProps> = () => {
                 header={'Pending Invoices Report'}
                 subHeader={undefined}
                 navigation={navigation}
-                iconType={'entypo'}
-                iconName={'share'}
+                headerType={'invoices'}
                 onBackPress={() => {
                   navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
                     screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,

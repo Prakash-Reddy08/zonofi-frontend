@@ -15,7 +15,7 @@ import {
   getTeamMember,
   Invoice,
   store,
-  useLazyGetPendingInvoicesQuery,
+  useGetPendingInvoicesMutation,
 } from '@zonofi/store';
 import { ItemPendingInvoicesReportList } from '../item-pending-invoices-report-list/item-pending-invoices-report-list';
 
@@ -30,7 +30,7 @@ export const PendingInvoicesReportList: React.FC<
   const teamMember = getTeamMember(store.getState());
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
-  const [fetch, response] = useLazyGetPendingInvoicesQuery();
+  const [fetch, response] = useGetPendingInvoicesMutation();
 
   React.useEffect(() => {
     if (teamMember && teamMember?.senderWorkspace.id) {

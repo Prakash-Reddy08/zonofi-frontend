@@ -282,7 +282,7 @@
   "NO_INVOICES": "There are no invoices at the moment",
   "COMPLETED_CHECKIN": "You Have Completed The",
   "CHECK_IN": "Check-In",
-  "TOTAL_PENDING_INVOICE": "Total Pending Invoices",
+  "TOTAL_PENDING_INVOICE": "Pending Invoices",
   "VIEW_DETAILS": "View Details",
   "LOGOUT_HEADING": "log out ?",
   "ASK_LOGOUT": "Are sure you want to log out ?",

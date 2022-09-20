@@ -18,7 +18,7 @@ const requestPermission = async () => {
 export const shareFile = (
   fileName: string,
   link: string,
-  setLoading: (state: boolean) => void,
+  setLoading: (state: any) => void,
   download: boolean = false
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;

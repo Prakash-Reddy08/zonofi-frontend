@@ -248,7 +248,7 @@ export interface CustomerRoutesParams {
 export interface CustomerGroupParams {
   sellerWorkspaceId: string;
   teamMemberId: string;
-  customerGroupId: string;
+  customerGroupId?: string;
   includeLastPayment: boolean;
   includeDueInvoice: boolean;
   includeLastPaidInvoice: boolean;

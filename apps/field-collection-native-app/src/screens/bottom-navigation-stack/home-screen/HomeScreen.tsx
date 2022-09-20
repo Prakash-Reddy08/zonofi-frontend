@@ -39,8 +39,11 @@ export const HomeScreen: React.FC<
   const navigate = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
-      screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,
+      screen:
+        FIELD_COLLECTION_ROUTES.DAYBOOK_PENDING_INVOICES_REPORT_SCREEN,
+      params: { selectedDate: selectedDate },
     });
+
   };
   React.useEffect(() => {
     if (teamMember?.teamInviteId) {

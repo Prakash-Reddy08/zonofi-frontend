@@ -39,7 +39,9 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   React.useEffect(() => {
     if (customerGroup && teamMember) {
       fetch({
-        customerGroupId: customerGroup.customerGroupId,
+        customerGroupId: _.isEmpty(customerGroup?.customerGroupId)
+          ? undefined
+          : customerGroup?.customerGroupId,
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember.senderWorkspace.id,
         includeDueInvoice: true,

@@ -4,7 +4,7 @@ import {
   FetchArgs,
   fetchBaseQuery,
   FetchBaseQueryError,
-  FetchBaseQueryMeta
+  FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 
 // eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
@@ -19,7 +19,7 @@ import {
   getFCToken,
   getFCRefreshToken,
   fieldCollectionRefreshToken,
-  fieldCollectionLogOut
+  fieldCollectionLogOut,
 } from '@zonofi/store';
 
 import { AppType, getConfigValue } from '@zonofi/helpers';
@@ -45,12 +45,11 @@ const baseQuery = fetchBaseQuery({
     const accessToken = getType()
       ? getToken(store.getState())
       : getFCToken(store.getState());
-
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
-  }
+  },
 });
 
 export const baseQueryWithReauth: BaseQueryFn<
@@ -75,8 +74,8 @@ export const baseQueryWithReauth: BaseQueryFn<
         method: 'POST',
         body: {
           refreshToken: refreshToken,
-          token: accessToken
-        }
+          token: accessToken,
+        },
       },
       api,
       extraOptions
@@ -112,6 +111,6 @@ export const zonoApi = createApi({
     'UPIAccount',
     'Rewards',
     'Profile',
-    'Visits'
-  ]
+    'Visits',
+  ],
 });
