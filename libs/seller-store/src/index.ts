@@ -6,3 +6,4 @@ export * from './lib/Middlewares';
 export * from './lib/ReduxPersistTransforms';
 export * from './lib/root/useReduxHook';
 export * from './lib/Declarations/Autocomplete/Types';
+export * from './lib/RTK';
