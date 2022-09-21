@@ -1,10 +1,10 @@
 import Config from 'react-native-config';
 import { ToastAndroid } from 'react-native';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { Platform } from 'react-native';
 import { bugsnagService } from '@zonofi/seller-helpers';
 
-let VersionNumber = {};
+const VersionNumber = {};
 
 export const sendFcmToServer = (payload) => async (dispatch) => {
   try {
@@ -30,7 +30,7 @@ export const sendLoginInfoToServer = (payload) => async (dispatch) => {
       mobile: payload.mobile,
       //@ts-ignore
       appVersion: VersionNumber.appVersion || '0',
-      codePushVersion: metadata ? metadata.label : '0',
+      codePushVersion: metadata ? metadata.label : '0'
     };
     console.log('2', tempPayload);
     const response = await Api.post(`addlog`, payload);

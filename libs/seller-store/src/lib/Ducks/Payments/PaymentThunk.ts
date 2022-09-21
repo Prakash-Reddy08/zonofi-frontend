@@ -7,12 +7,12 @@ import {
   PaymentsTransactionsEntity,
   PaymentsTransactionsPayloadProps,
   PaymentsTransactionsResponse,
-  RecordDetails,
+  RecordDetails
 } from './interfaces';
 import { AxiosResponse } from 'axios';
 import { getPaymentsTransactionsSuccess } from './Operations';
 import _pickBy from 'lodash/pickBy';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import _identity from 'lodash/identity';
 
 export const getPaymentsTransactionsDataRecords =
@@ -44,7 +44,7 @@ export const getPaymentsTransactionsDataRecords =
           pageNo: response.data.pageNo,
           endRecord: response.data.endRecord,
           startRecord: response.data.startRecord,
-          total: response.data.total,
+          total: response.data.total
         })
       );
 
@@ -57,7 +57,7 @@ export const getPaymentsTransactionsDataRecords =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record',
+          error: 'Error in getting payment invoice record'
         });
       }
     }
@@ -94,7 +94,7 @@ export const getPaymentsTransactionsAggregatedData =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record',
+          error: 'Error in getting payment invoice record'
         });
       }
     }
@@ -115,7 +115,7 @@ export const recordPaymentOffline =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record',
+          error: 'Error in getting payment invoice record'
         });
       }
     }
@@ -137,7 +137,7 @@ export const updatePayment = (payload: RecordDetails) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in updating payment invoice record',
+        error: 'Error in updating payment invoice record'
       });
     }
   }
@@ -157,7 +157,7 @@ export const cancelPayment = (payload: any) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in cancelling payment invoice record',
+        error: 'Error in cancelling payment invoice record'
       });
     }
   }
@@ -195,7 +195,7 @@ export const getPaymentsTransactionsDataRecordById =
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in getting payment invoice record',
+          error: 'Error in getting payment invoice record'
         });
       }
     }
@@ -233,7 +233,7 @@ export const downloadPaymentDetailsPdf = (payload) => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in downloading pdf',
+        error: 'Error in downloading pdf'
       });
     }
   }
@@ -270,7 +270,7 @@ export const downloadPaymentCSV = (payload) => async () => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in downloading csv',
+        error: 'Error in downloading csv'
       });
     }
   }
@@ -288,8 +288,8 @@ export const getPaymentsChartData = (payload) => async (dispatch) => {
       `api/reports/get-daily-transanctions-by-customer?${queryParams}`,
       {
         headers: {
-          module: 'integration',
-        },
+          module: 'integration'
+        }
       }
     );
     return response;
@@ -301,7 +301,7 @@ export const getPaymentsChartData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting payments chart data',
+        error: 'Error in getting payments chart data'
       });
     }
   }
@@ -319,8 +319,8 @@ export const getPaymentModeChartData = (payload) => async (dispatch) => {
       `api/reports/get-daily-transanctions-by-paymentmode?${queryParams}`,
       {
         headers: {
-          module: 'integration',
-        },
+          module: 'integration'
+        }
       }
     );
     return response;
@@ -332,7 +332,7 @@ export const getPaymentModeChartData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting payments mode chart data',
+        error: 'Error in getting payments mode chart data'
       });
     }
   }
@@ -358,7 +358,7 @@ export const getPaymentsDaybookData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting payments daybook data',
+        error: 'Error in getting payments daybook data'
       });
     }
   }
@@ -384,7 +384,7 @@ export const getTodayPaymentsCustomerData = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting payments and customer data',
+        error: 'Error in getting payments and customer data'
       });
     }
   }
@@ -411,7 +411,7 @@ export const getPaymentsDaybookPDF = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting download payments daybook pdf',
+        error: 'Error in getting download payments daybook pdf'
       });
     }
   }

@@ -1,9 +1,9 @@
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getTeamMembersAndAllCustomersSuccess,
-  getTeamMembersAndAllCustomersFailed,
+  getTeamMembersAndAllCustomersFailed
 } from './TeamMembersAndCustomersSlice';
 
 export const getTeamMembersAndAllCustomersFromServer =
@@ -24,7 +24,7 @@ export const getTeamMembersAndAllCustomersFromServer =
       const response = await Api.get(
         `workspace/teams/customers/${workspaceId}?${queryParams}`
       );
-      let { customer, teamMembers } = response.data;
+      const { customer, teamMembers } = response.data;
       dispatch(getTeamMembersAndAllCustomersSuccess({ customer, teamMembers }));
     } catch (err) {
       if (err && err.response && err.response.status !== 401) {

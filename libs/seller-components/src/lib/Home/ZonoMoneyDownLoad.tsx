@@ -17,7 +17,7 @@ const ZonoMoneyDownLoad = () => {
       <View style={styles.container}>
         <View style={styles.content}>
           <img
-            src={PNGS.ZonoMoneyIcon}
+            src={PNGS.ZonoLogoSimple}
             height={41.13}
             width={66.8}
             style={{ marginTop: '5%' }}

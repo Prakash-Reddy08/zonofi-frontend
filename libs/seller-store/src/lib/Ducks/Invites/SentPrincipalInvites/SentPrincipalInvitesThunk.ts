@@ -4,12 +4,12 @@ import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   getCustomerListSuccess,
   updateCustomer
 } from './SentPrincipalInvitesSlice';
-import { apiConstants } from '../../../Middlewares';
+import { apiConstants } from '@zonofi/seller-helpers';
 
 export const sendPrincipalInvite = createAsyncThunk(
   'invites/sendPrincipalInvite',

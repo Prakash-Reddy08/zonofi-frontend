@@ -1,9 +1,9 @@
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import {
   getCustomerGroupSuccess,
-  addCustomerGroups,
+  addCustomerGroups
 } from './CustomerGroupSlice';
 
 export const getCustomerGroups = (payload) => async (dispatch) => {
@@ -37,7 +37,7 @@ export const getChildCustomerGroups = (payload) => async (dispatch) => {
     const response = await Api.get(
       `customergroups/communication-groups/${workspaceId}?parentGroupId=${parentGroupId}&lazy=true&format=FLAT`
     );
-    let customerGroups = response?.data;
+    const customerGroups = response?.data;
     dispatch(addCustomerGroups(customerGroups));
     // console.log('customer sub groups', response?.data);
   } catch (err) {

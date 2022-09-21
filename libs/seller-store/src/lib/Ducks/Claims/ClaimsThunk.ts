@@ -1,6 +1,6 @@
 //@ts-nocheck
 
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { Claim } from './ClaimsModel';
@@ -21,7 +21,7 @@ export const getClaims = createAsyncThunk(
       const {
         principalWorkspaceId,
         requestedTotalItems,
-        inviteId,
+        inviteId
         // claimIds,
       } = payload;
       const url = `ledger/claims/view/latest?${getQueryParams(payload)}`;
@@ -29,9 +29,9 @@ export const getClaims = createAsyncThunk(
         headers: {
           principalWorkspaceId: principalWorkspaceId,
           requestedTotalItems: requestedTotalItems,
-          inviteId: inviteId,
+          inviteId: inviteId
           // claimIds: claimIds,
-        },
+        }
       });
       return response.data;
     } catch (err) {
@@ -42,7 +42,7 @@ export const getClaims = createAsyncThunk(
           'Something went wrong, Please try after some time.'
         );
         bugsnagService.notify({
-          error: 'Error in displaying TodayByCustomers data',
+          error: 'Error in displaying TodayByCustomers data'
         });
       }
     }

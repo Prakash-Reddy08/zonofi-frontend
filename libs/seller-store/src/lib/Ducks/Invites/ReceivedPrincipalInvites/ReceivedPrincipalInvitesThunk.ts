@@ -2,7 +2,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
-import { Api } from '../../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 
 export const getReceivedPrincipalInvite = createAsyncThunk(
   'invites/getReceivedPrincipalInvite',

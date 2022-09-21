@@ -37,7 +37,7 @@ export default (props) => {
   } = props;
 
   const renderLogo = () => (
-    <Image style={styles.logo} source={{ uri: PNGS.ZonoMoneyIcon }} />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoSimple }} />
   );
 
   return (

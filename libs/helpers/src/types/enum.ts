@@ -158,3 +158,8 @@ export enum SellerButtonVariants {
   PLAIN = 'plain',
   GRADIENT = 'gradient',
 }
+
+export enum AvatarSizeVariants {
+  SMALL = 'small',
+  LARGE = 'large',
+}

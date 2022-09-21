@@ -130,8 +130,7 @@ const styles = EStyleSheet.create({
     }),
     marginRight: Platform.select({
       android: '7rem',
-      //@ts-ignore
-      web: 18,
+      //web: 18,
     }),
     marginLeft: Platform.select({
       android: '52rem',

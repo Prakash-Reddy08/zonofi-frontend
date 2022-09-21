@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 
 export const getPendingInvitesFromServer = (payload) => async (dispatch) => {
   try {

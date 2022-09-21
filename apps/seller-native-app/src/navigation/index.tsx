@@ -24,7 +24,7 @@ export const RootNavigator = () => {
     >
       <Stack.Navigator>
         {/* {isAuthenticated ? AppNavigator() : AuthNavigator()} */}
-        {AppNavigator()}
+        {AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );

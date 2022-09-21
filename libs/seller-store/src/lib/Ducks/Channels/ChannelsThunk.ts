@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { channelsOperations } from '.';
-import { Api } from '../../Middlewares';
+import { Api } from '@zonofi/seller-helpers';
 import {
   UploadToS3New,
   isWeb,
@@ -446,7 +446,9 @@ export const leaveChannel = (payload) => async (dispatch) => {
     );
     if (response.status === 200) {
       //@ts-ignore
-      const channelData = channelsOperations.getChannelById(channelObj.channelId);
+      const channelData = channelsOperations.getChannelById(
+        channelObj.channelId
+      );
       const members = channelData.members;
       const modifiedMembers = members.filter((member) => {
         return member.user.id !== channelObj.userId;

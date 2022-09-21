@@ -32,4 +32,30 @@ export const colors = {
   },
   arsenic: { color: '#3E454A' },
   burntSienna: { color: '#EB7554' },
+  venetianRed: { color: '#E85B49' },
+  crayolaGreen: { color: '#1EC17F' },
+  MunsellGreen: {
+    color: '#00C17F',
+    opacity: '#00C17F1A',
+  },
+  PearlAqua: { color: '#87E2BD' },
+  gunMetal: {
+    color: '#2D2F39',
+  },
+  Arsenic: {
+    color: '#373A46',
+  },
+  maximumBlue: {
+    color: '#4CA6D0',
+  },
+  pastelRed: { color: '#ff7069' },
+  chineseGold: { color: '#cc9308' },
+  middleBlue: { color: '#87ced9' },
+  acidGreen: { color: '#b0cb1f' },
+  titaniumYellow: { color: '#ebf10d' },
+  seaGreenCrayola: { color: '#0df1c1' },
+  vividOrchid: { color: '#d20df1' },
+  blue: { color: '#0d5cf1' },
+  byzontine: { color: '#a72ea4' },
+  uclaBlue: { color: '#5b6997' },
 };

@@ -1,11 +1,11 @@
 /* eslint-disable arrow-parens */
-import NavigationService from '../Common/Utils/NavigationService';
+// import NavigationService from '../Common/Utils/NavigationService';
 import queryString from 'query-string';
 import axios from 'axios';
 // import Api from '../Middlewares/Api';
 import moment from 'moment';
 // import { createUUID } from './CreateUUID';
-import {userOperations} from '../State/Ducks/User';
+import { userOperations } from '@zonofi/seller-store';
 
 // export const navigateLinkToScreen = async (url, queryInputs) => {
 //   // ["path": "zono://Offers/Chat/:deal_5ce3983532e63208ceb24e2a_0d186e47-0055-4d04-9e4a-f9bc8bf1558a_4b5d2c28-d365-4fed-b021-9a564bc44b56"
@@ -204,17 +204,17 @@ export const navigatePathToScreen = (linkTo, path, params) => {
   if (path.startsWith('/Channels')) {
     linkTo('/admin/channels');
   } else if (path.startsWith('/Chat')) {
-    let {channelId} = newParams;
+    let { channelId } = newParams;
     linkTo(`/admin/channels/chat/?channelID=${channelId}`);
   } else if (path.startsWith('/Ledger/Details')) {
     linkTo(`/admin/ledger/ledgerDetails?id=${newParams.partyWorkspaceId}`);
   } else if (path.startsWith('/Cheque/Details')) {
     linkTo(
-      `/admin/chequebook/chequebookdetails?id=${newParams.partyWorkspaceId}&partyType=${newParams.partyType}`,
+      `/admin/chequebook/chequebookdetails?id=${newParams.partyWorkspaceId}&partyType=${newParams.partyType}`
     );
   } else if (path.startsWith('/Order/Details')) {
     linkTo(
-      `/admin/channels/appswebview?id=${newParams.channelId}&orderId=${newParams.orderId}`,
+      `/admin/channels/appswebview?id=${newParams.channelId}&orderId=${newParams.orderId}`
     );
   } else {
     // if not found relevant path
