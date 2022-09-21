@@ -6,7 +6,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors } from '@zonofi/seller-app-design-system';
+import { colors, fontConfig } from '@zonofi/seller-app-design-system';
 export interface LedgerSummaryCardProps {}
 
 export const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({}) => {
@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: colors.metallicSilver.color,
     marginBottom: 8,
-    fontFamily: 'Fira Sans, Regular',
+    ...fontConfig.default.regular,
   },
   Balance: {
     fontSize: 18,
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
-    fontFamily: 'Fira Sans, Bold',
+    ...fontConfig.default.bold,
   },
   creditAmount: {
     fontSize: 18,
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
-    fontFamily: 'Fira Sans, Bold',
+    ...fontConfig.default.bold,
   },
   debitAmount: {
     fontSize: 18,
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 18,
     textAlignVertical: 'top',
-    fontFamily: 'Fira Sans, Bold',
+    ...fontConfig.default.bold,
   },
   container: {
     backgroundColor: colors.backgroundLinearGradient.firstColor,

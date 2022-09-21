@@ -1,13 +1,18 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-app-design-system';
+import {
+  AvatarIcon,
+  colors,
+  fontConfig,
+} from '@zonofi/seller-app-design-system';
 import _isEmpty from 'lodash/isEmpty';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { FeedType, Strings } from '@zonofi/helpers';
+import { AvatarSizeVariants, FeedType, Strings } from '@zonofi/helpers';
 import Icon from 'react-native-easy-icon';
+import _ from 'lodash';
 
 interface FeedItemProps {
   data: Item;
@@ -47,9 +52,15 @@ const getPaymentFeed = (data: Item) => {
         <Text
           style={styles.paymentReceived}
         >{`${Strings.PAYMENT_RECEIVED} ${data.receivedFrom}  ${data.id}`}</Text>
-        <Text
-          style={styles.collectedBy}
-        >{`${Strings.COLLECTED_BY} ${data.collectedBy}`}</Text>
+        <View style={styles.avatarView}>
+          <AvatarIcon
+            title={!_.isUndefined(data.collectedBy) ? data.collectedBy : ''}
+            variant={AvatarSizeVariants.SMALL}
+          />
+          <Text
+            style={styles.collectedBy}
+          >{`${Strings.COLLECTED_BY} ${data.collectedBy}`}</Text>
+        </View>
       </View>
       <View
         style={
@@ -84,9 +95,15 @@ const getOrderFeed = (data: Item) => {
         <Text
           style={styles.paymentReceived}
         >{`${Strings.ORDER}  ${data.id} ${Strings.RECEIVED_ORDER}`}</Text>
-        <Text
-          style={styles.collectedBy}
-        >{`${Strings.ORDERED_BY} ${data.collectedBy}`}</Text>
+        <View style={styles.avatarView}>
+          <AvatarIcon
+            title={!_.isUndefined(data.collectedBy) ? data.collectedBy : ''}
+            variant={AvatarSizeVariants.SMALL}
+          />
+          <Text
+            style={styles.collectedBy}
+          >{`${Strings.ORDERED_BY} ${data.collectedBy}`}</Text>
+        </View>
       </View>
       <View
         style={
@@ -172,6 +189,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gunMetal.color,
     borderRadius: 6,
     justifyContent: 'space-between',
+  },
+  avatarView: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: wp(-1),
+    paddingTop: wp(1),
   },
   amount: {
     fontSize: 20,

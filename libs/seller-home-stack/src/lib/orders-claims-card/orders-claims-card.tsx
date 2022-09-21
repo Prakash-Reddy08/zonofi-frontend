@@ -12,7 +12,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors } from '@zonofi/seller-app-design-system';
+import { colors, fontConfig } from '@zonofi/seller-app-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import _ from 'lodash';
 import { EmptyStateView } from '@zonofi/seller-home-stack';
@@ -145,13 +145,13 @@ export const OrdersClaimsCard: React.FC<OrdersClaimsCardProps> = ({
   const getBannerColors = (type: SellerCardBanner) => {
     switch (type) {
       case SellerCardBanner.SUCCESS:
-        return ['#00A66D', '#005337'];
+        return [colors.Jade.color, colors.castletonGreen.color];
       case SellerCardBanner.FAILURE:
-        return ['#D95043', '#6D2822'];
+        return [colors.darkCoral.color, colors.liver.color];
       case SellerCardBanner.OTHER:
-        return ['#4CA6D0', '#07567B'];
+        return [colors.maximumBlue.color, colors.blueSapphire.color];
       default:
-        return ['#000', '#000'];
+        return [colors.black.color, colors.black.color];
     }
   };
 
@@ -164,7 +164,7 @@ export const OrdersClaimsCard: React.FC<OrdersClaimsCardProps> = ({
             {
               backgroundColor:
                 type === SellerCardFooter.FAILURE
-                  ? '#392926'
+                  ? colors.cola.color
                   : colors.manatee.opacity10,
             },
           ]}
@@ -211,7 +211,7 @@ export const OrdersClaimsCard: React.FC<OrdersClaimsCardProps> = ({
               <Icon
                 type="antdesign"
                 name="arrowright"
-                color={'#FFFFFF'}
+                color={colors.white.color}
                 size={18}
               />
               <View>
@@ -244,7 +244,7 @@ export const OrdersClaimsCard: React.FC<OrdersClaimsCardProps> = ({
     <View
       style={[
         styles.container,
-        { paddingBottom: _.isUndefined(banner) ? hp(1) : hp(2) },
+        { paddingBottom: _.isUndefined(banner) ? hp(0.5) : hp(3) },
       ]}
     >
       {renderHeader(variant)}
@@ -292,7 +292,7 @@ export const OrdersClaimsCard: React.FC<OrdersClaimsCardProps> = ({
             </View>
           ) : (
             <ActivityIndicator
-              color="#9295A5"
+              color={colors.manatee.color}
               size={'large'}
               style={{
                 height: '9.25vh',
@@ -313,13 +313,11 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.backgroundLinearGradient.firstColor,
     borderRadius: 6,
-    height: '100%',
     marginRight: '1.5%',
     marginTop: hp(1.5),
   },
   header: {
-    width: '100%',
-    height: '20%',
+    height: wp(10),
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopLeftRadius: 6,
@@ -327,49 +325,44 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerLeft: {
-    color: '#FFFFFF',
-    fontFamily: 'Fira Sans, Medium',
-    fontWeight: 'bold',
+    color: colors.white.color,
+    ...fontConfig.default.medium,
     fontSize: 16,
   },
   highLight: {
     height: 2,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.white.color,
     marginTop: '3%',
   },
   headerRight: {
     color: colors.metallicSilver.color2,
-    // textAlign: 'right',
     fontSize: 14,
-    fontFamily: 'Fira Sans, Regular',
-    // opacity: 0.8,
+    ...fontConfig.default.regular,
   },
   detailsContainer: {
     justifyContent: 'space-between',
     alignItems: 'center',
     flexDirection: 'row',
     paddingHorizontal: wp(4),
-    paddingVertical: '1%',
-    width: '100%',
-    height: '65%',
+    paddingVertical: wp(2),
+    height: hp(16),
   },
   detailsColumn: {
-    width: '40%',
+    width: wp(40),
     justifyContent: 'space-around',
-    height: '100%',
+    height: hp(14),
   },
   headingText: {
-    fontFamily: 'Fira Sans, Light',
+    ...fontConfig.default.medium,
     fontSize: 10,
     color: colors.metallicSilver.color2,
     letterSpacing: 1.2,
-    // opacity: 0.7,
   },
   valueText: {
-    fontFamily: 'Fira Sans, Medium',
+    ...fontConfig.default.medium,
     fontWeight: 'bold',
     fontSize: 14,
-    color: '#FFFFFF',
+    color: colors.white.color,
   },
   footer: {
     width: '92%',
@@ -392,28 +385,25 @@ const styles = StyleSheet.create({
     paddingVertical: '1%',
   },
   bannerText: {
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 10,
-    color: '#FFF',
+    color: colors.white.color,
   },
   subHeaderRight: {
     flexDirection: 'row',
-    // justifyContent: 'flex-end',
     justifyContent: 'space-between',
-    // width: '100%',
   },
   ordersFooterHeading: {
-    fontFamily: 'Fira Sans, Light',
+    ...fontConfig.default.medium,
     fontSize: 10,
     color: colors.metallicSilver.color2,
     opacity: 0.7,
     letterSpacing: 1,
   },
   ordersFooterContent: {
-    fontFamily: 'Fira Sans, Medium',
-    fontWeight: 'bold',
+    ...fontConfig.default.medium,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: colors.white.color,
   },
   orderFooterContainer: {
     flexDirection: 'row',
@@ -430,13 +420,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: '5%',
     paddingVertical: '2%',
   },
-  claimsFooterContent: { fontFamily: 'Fira Sans', fontSize: 12, color: '#fff' },
+  claimsFooterContent: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.white.color,
+  },
   valueContainer: { flexDirection: 'row', alignItems: 'baseline' },
   taxText: {
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 8,
     fontWeight: '100',
-    color: '#fff',
+    color: colors.white.color,
   },
   emptyState: {
     justifyContent: 'center',
@@ -446,6 +440,5 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 1,
-    // marginVertical: hp(1.7),
   },
 });

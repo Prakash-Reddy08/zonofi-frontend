@@ -7,7 +7,7 @@ import {
   ScrollView,
   useWindowDimensions,
 } from 'react-native';
-import { GradientView } from '@zonofi/seller-app-design-system';
+import { fontConfig, GradientView } from '@zonofi/seller-app-design-system';
 import { Strings } from '@zonofi/helpers';
 import { colors } from '@zonofi/seller-app-design-system';
 import {
@@ -56,6 +56,8 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.white.color,
+    ...fontConfig.default.medium,
+    fontSize: 12,
   },
   innerContainer: {
     marginTop: hp(1.5),

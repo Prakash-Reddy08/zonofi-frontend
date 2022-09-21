@@ -82,7 +82,7 @@ export const Feed: React.FC<FeedProps> = (
       id: '#425-42652',
       amount: '₹7,231',
       receivedFrom: 'Laxmi Balaji Traders',
-      collectedBy: 'Mahesh',
+      collectedBy: 'Suresh',
       event: 'order',
       isRead: true,
     },
@@ -95,6 +95,7 @@ export const Feed: React.FC<FeedProps> = (
         data={data}
         renderItem={({ item }) => <FeedItem data={item} />}
         extraData={data}
+        style={styles.listStyle}
       />
     </View>
   );
@@ -103,12 +104,7 @@ export const Feed: React.FC<FeedProps> = (
 const styles = StyleSheet.create({
   container: {
     borderRadius: 6,
-    height: '100%',
-    width: '100%',
-    margin: '1%',
-    padding: '1%',
-    paddingBottom: '3%',
-    paddingTop: '3%',
+    paddingVertical: hp(2),
   },
   text: {
     color: colors.white.color,
@@ -116,5 +112,8 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     paddingLeft: wp(2),
     fontFamily: fontConfig.default.medium.fontFamily,
+  },
+  listStyle: {
+    paddingTop: hp(1),
   },
 });

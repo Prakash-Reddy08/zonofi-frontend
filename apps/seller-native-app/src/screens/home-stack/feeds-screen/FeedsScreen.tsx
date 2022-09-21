@@ -21,7 +21,7 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
 
 const styles = StyleSheet.create({
   container: {
-    paddingLeft: wp(8.5),
+    paddingLeft: wp(15),
     paddingVertical: 0,
     justifyContent: 'space-between',
   },

@@ -14,7 +14,7 @@ export const PrincipalStack: React.FC<PrincipalStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
         component={PrincipalScreen}
-        options={{ header: () => <Header /> }}
+        options={{ header: () => <Header name={'Mahesh Trading'} /> }}
       />
     </Stack.Navigator>
   );

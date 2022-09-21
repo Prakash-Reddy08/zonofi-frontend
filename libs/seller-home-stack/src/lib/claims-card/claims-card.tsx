@@ -16,7 +16,7 @@ import {
   ClaimsVariants,
 } from '@zonofi/helpers';
 import { OrdersClaimsCard } from '@zonofi/seller-home-stack';
-import { colors } from '@zonofi/seller-app-design-system';
+import { colors, fontConfig } from '@zonofi/seller-app-design-system';
 
 interface ClaimsProps {
   // principalWorkspaceID: string;
@@ -95,13 +95,23 @@ export const Claims: React.FC<ClaimsProps> = (
         );
       case ClaimsVariants.DRAFT:
         return (
-          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
+          <View
+            style={[
+              styles.tagContainer,
+              { backgroundColor: colors.Jade.color },
+            ]}
+          >
             <Text style={styles.tagText}>DRAFT</Text>
           </View>
         );
       case ClaimsVariants.SUBMITTED:
         return (
-          <View style={[styles.tagContainer, { backgroundColor: '#E8A549' }]}>
+          <View
+            style={[
+              styles.tagContainer,
+              { backgroundColor: colors.indianYellow.color },
+            ]}
+          >
             <Text style={styles.tagText}>SUBMITTED</Text>
           </View>
         );
@@ -440,7 +450,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="antdesign"
                 name="infocirlceo"
                 size={21.3}
-                color={'#FFFFFF'}
+                color={colors.white.color}
               />
             ),
             // value: `For the Month of ${
@@ -459,7 +469,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="antdesign"
                 name="infocirlceo"
                 size={21.3}
-                color={'#FFFFFF'}
+                color={colors.white.color}
               />
             ),
             // value: `For the Month of ${
@@ -478,7 +488,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="feather"
                 name="check-circle"
                 size={21.3}
-                color={'#E8A549'}
+                color={colors.indianYellow.color}
               />
             ),
             // value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
@@ -497,14 +507,14 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="feather"
                 name="check-circle"
                 size={21.3}
-                color={'#00A66D'}
+                color={colors.Jade.color}
               />
             ),
             value: (
               <Text style={styles.footerContent}>
                 Claim is approved by ABI - einvoice not generated
                 <LinearGradient
-                  colors={['#49CCA0', '#00AA70']}
+                  colors={[colors.eucalyptus.color, colors.Jade.color2]}
                   style={[styles.tagContainer, { margin: 0 }]}
                 >
                   <Text style={styles.tagText}>{`Generate eInvoice >`}</Text>
@@ -521,7 +531,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="feather"
                 name="check-circle"
                 size={21.3}
-                color={'#00A66D'}
+                color={colors.Jade.color}
               />
             ),
             value: `Claim is approved by ABI - einvoice generated with IRN `,
@@ -538,7 +548,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="antdesign"
                 name="closecircleo"
                 size={21.3}
-                color={'#E85B49'}
+                color={colors.venetianRed.color}
               />
             ),
             value: `Claim is rejected by ABI - Resubmit by.`,
@@ -557,7 +567,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="feather"
                 name="check-circle"
                 size={21.3}
-                color={'#00A66D'}
+                color={colors.Jade.color}
               />
             ),
             // value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
@@ -576,7 +586,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="antdesign"
                 name="closecircleo"
                 size={21.3}
-                color={'#E85B49'}
+                color={colors.venetianRed.color}
               />
             ),
             value: `Claim is rejected by Finance team on.`,
@@ -595,7 +605,7 @@ export const Claims: React.FC<ClaimsProps> = (
                 type="feather"
                 name="check-circle"
                 size={21.3}
-                color={'#4CA6D0'}
+                color={colors.maximumBlue.color}
               />
             ),
             // value: `Credit Note of ₹ ${
@@ -650,10 +660,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tagText: {
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 8,
     fontWeight: '600',
     letterSpacing: 1,
   },
-  footerContent: { fontFamily: 'Fira Sans', fontSize: 12, color: '#fff' },
+  footerContent: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.white.color,
+  },
 });

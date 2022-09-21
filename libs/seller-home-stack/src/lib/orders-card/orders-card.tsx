@@ -14,7 +14,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { colors } from '@zonofi/seller-app-design-system';
+import { colors, fontConfig } from '@zonofi/seller-app-design-system';
 import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { OrdersClaimsCard } from '@zonofi/seller-home-stack';
@@ -63,19 +63,34 @@ export const Orders: React.FC<OrdersCardProps> = ({}) => {
         );
       case OrderVariants.CANCEL:
         return (
-          <View style={[styles.tagContainer, { backgroundColor: '#E85B49' }]}>
+          <View
+            style={[
+              styles.tagContainer,
+              { backgroundColor: colors.venetianRed.color },
+            ]}
+          >
             <Text style={styles.tagText}>CANCEL</Text>
           </View>
         );
       case OrderVariants.BILLED:
         return (
-          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
+          <View
+            style={[
+              styles.tagContainer,
+              { backgroundColor: colors.Jade.color },
+            ]}
+          >
             <Text style={styles.tagText}>BILLED</Text>
           </View>
         );
       case OrderVariants.WAITING:
         return (
-          <View style={[styles.tagContainer, { backgroundColor: '#1E4253' }]}>
+          <View
+            style={[
+              styles.tagContainer,
+              { backgroundColor: colors.japaneseIndigo.color },
+            ]}
+          >
             <Text style={styles.tagText}>WAITING FOR CONFIRMATION</Text>
           </View>
         );
@@ -157,7 +172,7 @@ export const Orders: React.FC<OrdersCardProps> = ({}) => {
                 <Icon
                   type="antdesign"
                   name="arrowright"
-                  color={'#FFFFFF'}
+                  color={colors.white.color}
                   size={14}
                   style={{ paddingHorizontal: '2%' }}
                 />
@@ -250,7 +265,10 @@ export const Orders: React.FC<OrdersCardProps> = ({}) => {
                 : 'CONFIRMED ORDER VALUE',
             value: '',
             // value: `₹ ${order?.totalWithTax}`,
-            color: type === OrderVariants.CANCEL ? '#E85B49' : '#00C17F',
+            color:
+              type === OrderVariants.CANCEL
+                ? colors.venetianRed.color
+                : colors.MunsellGreen.color,
           },
         ];
       case OrderVariants.BILLED:
@@ -269,13 +287,21 @@ export const Orders: React.FC<OrdersCardProps> = ({}) => {
             value: (
               <View style={styles.billedFooterValue}>
                 <View>
-                  <Text style={[styles.footerContent, { color: '#00C17F' }]}>
+                  <Text
+                    style={[
+                      styles.footerContent,
+                      { color: colors.MunsellGreen.color },
+                    ]}
+                  >
                     {/* {`₹ ${order?.totalWithTax}`} */}
                   </Text>
                 </View>
                 {/* {!_.isEmpty(order?.getBilledOrderLineCountByNumber) && ( */}
                 <LinearGradient
-                  colors={['#00C17F4A', '#00764E4A']}
+                  colors={[
+                    colors.MunsellGreen.opacity29,
+                    colors.bandgladeshGreen.opacity29,
+                  ]}
                   style={styles.tagContainer}
                 >
                   <Text style={styles.billedFooterTagText}>
@@ -335,36 +361,33 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tagText: {
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 8,
-    fontWeight: '600',
     color: colors.MunsellGreen.color,
     letterSpacing: 1,
   },
   footerContent: {
-    fontFamily: 'Fira Sans, Medium',
-    fontWeight: 'bold',
+    ...fontConfig.default.medium,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: colors.white.color,
   },
   regeneratedTag: {
-    backgroundColor: '#E85B49',
+    backgroundColor: colors.venetianRed.color,
     marginVertical: '2%',
     // width: 'fit-content',
   },
   valueText: {
-    fontFamily: 'Fira Sans, Medium',
-    fontWeight: 'bold',
+    ...fontConfig.default.medium,
     fontSize: 14,
-    color: '#FFFFFF',
+    color: colors.white.color,
   },
   billedFooterValue: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   billedFooterTagText: {
-    fontFamily: 'Fira Sans',
+    ...fontConfig.default.regular,
     fontSize: 9,
-    color: '#00FFA7',
+    color: colors.mediumSpringGreen.color,
   },
 });

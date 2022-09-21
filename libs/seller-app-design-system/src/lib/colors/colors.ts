@@ -9,10 +9,14 @@ export const colors = {
   },
   darkGunmetal: {
     color: '#202129',
+    color2: '#1F2028',
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
     secondColor: '#000000',
+  },
+  black: {
+    color: '#000000',
   },
   white: {
     color: '#FFFFFF',
@@ -25,7 +29,7 @@ export const colors = {
   mediumSeaGreen: {
     color: '#34AA54',
   },
-  chalestonGreen: { color: '#272D31' },
+  chalestonGreen: { color: '#272D31', color2: '#292A33' },
   cadetGrey: { color: '#98A5AC' },
   blueLinearGradient: {
     firstColor: '#50c9ff',
@@ -41,6 +45,7 @@ export const colors = {
   MunsellGreen: {
     color: '#00C17F',
     opacity: '#00C17F1A',
+    opacity29: '#00C17F4A',
   },
   PearlAqua: { color: '#87E2BD' },
   gunMetal: {
@@ -65,4 +70,15 @@ export const colors = {
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
+  cola: { color: '#392926' },
+  castletonGreen: { color: '#005337' },
+  Jade: { color: '#00A66D', color2: '#00AA70' },
+  darkCoral: { color: '#D95043' },
+  liver: { color: '#6D2822' },
+  blueSapphire: { color: '#07567B' },
+  japaneseIndigo: { color: '#1E4253' },
+  bandgladeshGreen: { opacity29: '#00764E4A' },
+  mediumSpringGreen: { color: '#00FFA7' },
+  indianYellow: { color: '#E8A549' },
+  eucalyptus: { color: '#49CCA0' },
 };

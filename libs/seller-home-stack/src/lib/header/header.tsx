@@ -15,11 +15,7 @@ export interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ name }) => {
   return (
     <View style={styles.container}>
-      <AvatarIcon />
-      {/* <Avatar.Text size={40} label="M" />
-      <Avatar.Text size={40} label="K" style={{ backgroundColor: 'red' }} />
-      <Avatar.Text size={20} label="M" />
-      <Avatar.Text size={40} label="M" /> */}
+      <AvatarIcon title={name} />
       <Text style={styles.name}>{name}</Text>
     </View>
   );
@@ -31,6 +27,7 @@ const styles = StyleSheet.create({
     height: hp(8.5),
     flexDirection: 'row',
     alignItems: 'center',
+    paddingLeft: wp(3),
   },
   name: {
     color: colors.white.color,

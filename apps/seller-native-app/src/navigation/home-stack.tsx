@@ -19,7 +19,7 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
         component={FeedsScreen}
-        options={{ header: () => <Header name="Mahesh" /> }}
+        options={{ header: () => <Header name="Mahesh Trading" /> }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
