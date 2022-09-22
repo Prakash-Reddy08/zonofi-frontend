@@ -2,16 +2,18 @@ import {
   createEntityAdapter,
   createSlice,
   PayloadAction,
+  Reducer,
 } from '@reduxjs/toolkit';
 import { channelModel } from './model';
 
 export const channelsAdapter = createEntityAdapter<channelModel>({
   selectId: (channel) => channel?.id,
 });
+const initialState = channelsAdapter.getInitialState();
 
 const channelsSlice = createSlice({
   name: 'channels',
-  initialState: channelsAdapter.getInitialState(),
+  initialState: initialState,
   reducers: {
     addChannel: channelsAdapter.addOne,
     addChannels: channelsAdapter.addMany,
@@ -73,4 +75,4 @@ export const {
   removeChannel,
 } = channelsSlice.actions;
 
-export default channelsSlice.reducer;
+export default channelsSlice.reducer as Reducer<typeof initialState>;
