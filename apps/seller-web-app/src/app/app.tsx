@@ -9,6 +9,7 @@ import { ZonoDarkTheme } from '@zonofi/seller-styles';
 import { Provider as ReduxProvider } from 'react-redux';
 import { persistor, store } from '@zonofi/seller-store';
 import { PersistGate } from 'redux-persist/integration/react';
+import { fonts } from '../fonts';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -31,6 +32,7 @@ export default () => {
         height: isWeb() ? '100vh' : '100%',
       }}
     >
+      <style type="text/css">{fonts}</style>
       <ReduxProvider store={store}>
         <PersistGate loading={null} persistor={persistor}>
           <PaperProvider theme={ZonoDarkTheme}>
