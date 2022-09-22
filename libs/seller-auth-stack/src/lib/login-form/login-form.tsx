@@ -10,8 +10,6 @@ import {
   valueRequired,
 } from '@zonofi/helpers';
 import { Checkbox } from 'react-native-paper';
-// import { useSendOTPMutation } from 'libs/seller-store/src/lib/RTK/User/user-api';
-import { useSendOTPMutation } from '@zonofi/seller-store';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -26,8 +24,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
   const [checked, setChecked] = useState(false);
-
-  const [sendOTP, sendOTPResponse] = useSendOTPMutation();
 
   return (
     <View>
