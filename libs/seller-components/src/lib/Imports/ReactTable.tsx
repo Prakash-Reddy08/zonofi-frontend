@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Dimensions } from 'react-native';
 import { useTable, useFilters } from 'react-table';
-import 'rc-datepicker/lib/style.css';
+// import 'rc-datepicker/lib/style.css';
 import NoImports from './NoImports';
 import { Table } from 'react-bootstrap';
 

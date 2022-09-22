@@ -1,2 +1,2 @@
-export * as OrdersAppWebView from './Orders';
-export * as ClaimsAppWebView from './Claims';
+export {default as OrdersAppWebView} from './Orders';
+export {default as ClaimsAppWebView} from './Claims';

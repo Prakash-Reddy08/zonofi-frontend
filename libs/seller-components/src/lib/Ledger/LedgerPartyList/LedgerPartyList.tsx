@@ -1,4 +1,3 @@
-// @ts-nocheck
 
 import { useEffect, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
@@ -13,8 +12,8 @@ import {
   workspacesOperations,
   sessionOperations,
   dispatch,
-  Api,
 } from '@zonofi/seller-store';
+import { Api } from '@zonofi/seller-helpers';
 import ListItem from './ListItem';
 import LedgerFloatingNav from '../LedgerFloatingNav';
 
@@ -100,6 +99,7 @@ const LedgerPartyList = (props) => {
         </View>
       );
     }
+    return null;
   };
 
   const renderClients = () => {
@@ -145,6 +145,7 @@ const LedgerPartyList = (props) => {
         </View>
       );
     }
+    return null;
   };
 
   return (

@@ -1,5 +1,5 @@
 //@ts-nocheck
-import { channelsOperations } from '../Channels';
+import { channelsOperations } from '../ChannelsNew';
 import { userOperations } from '../User';
 import { messagesOperations } from '.';
 import _difference from 'lodash/difference';
@@ -8,11 +8,11 @@ import { bugsnagService, ThreadTypesEnum } from '@zonofi/seller-helpers';
 import { threadOperations } from '../Threads';
 import {
   unreadMessegeCountChannel,
-  unreadMessegeObjectUpdateInTree
-} from '../Channels/Selectors';
+  unreadMessegeObjectUpdateInTree,
+} from '../ChannelsNew/Selectors';
 import {
   getThreadSorted,
-  unreadMessegeCountThread
+  unreadMessegeCountThread,
 } from '../Threads/Selectors';
 
 export const addChannelMessages = (payload) => async (dispatch) => {
@@ -57,7 +57,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
       latestMessageId: latestMessage._id,
       unreadMessageCount: updateCount
         ? oldUnreadMessageCount + 1
-        : oldUnreadMessageCount
+        : oldUnreadMessageCount,
     };
 
     messages.map((message) => {
@@ -78,7 +78,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         messagesOperations.updateMessages({
           channelID: channelIdMessege,
           messages: messagesObj,
-          userId
+          userId,
         })
       );
     } else {
@@ -86,7 +86,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         messagesOperations.addMessages({
           channelID: channelIdMessege,
           messages: messagesObj,
-          userId
+          userId,
         })
       );
     }
@@ -99,7 +99,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         latestMessage.contentType === 'text'
           ? latestMessage.text
           : latestMessage.contentType,
-      latestMessageTime: `${latestMessage.createdAt} `
+      latestMessageTime: `${latestMessage.createdAt} `,
     };
     if (channeltype === ThreadTypesEnum.Thread) {
       //@ts-ignore
@@ -115,7 +115,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
               latestMessage.contentType === 'text'
                 ? latestMessage.text
                 : latestMessage.contentType,
-            latestMessageTime: `${latestMessage.createdAt} `
+            latestMessageTime: `${latestMessage.createdAt} `,
           })
         );
         //@ts-ignore
@@ -129,7 +129,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
             latestMessage.contentType === 'text'
               ? latestMessage.text
               : latestMessage.contentType,
-          latestMessageTime: `${latestMessage.createdAt} `
+          latestMessageTime: `${latestMessage.createdAt} `,
         };
         //@ts-ignore
         dispatch(threadOperations.updateThread(threadObj));
@@ -137,7 +137,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         dispatch(
           threadOperations.getThreadById({
             id: updateData.id,
-            unreadMessageCount: updateData.unreadMessageCount
+            unreadMessageCount: updateData.unreadMessageCount,
           })
         );
       }
@@ -148,7 +148,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
         const getChannel = await dispatch(
           threadOperations.getThreadById({
             id: updateData.id,
-            unreadMessageCount: 0
+            unreadMessageCount: 0,
           })
         );
       }
@@ -159,7 +159,7 @@ export const addChannelMessages = (payload) => async (dispatch) => {
       const channel = channelsOperations.getChannelById(updateData.id);
       const updateDataChannel = {
         ...updateData,
-        customerGroupId: channel.customerGroupId
+        customerGroupId: channel.customerGroupId,
       };
       unreadMessegeObjectUpdateInTree(updateDataChannel);
     }
@@ -192,7 +192,7 @@ export const removeChannelMessages = (payload) => async (dispatch) => {
     // sendMessages([message]);
 
     const updateChannelDataNoLength = {
-      id: channelID
+      id: channelID,
     };
 
     if (finalMessageIds.length) {
@@ -201,7 +201,7 @@ export const removeChannelMessages = (payload) => async (dispatch) => {
         finalMessageIds[0]
       );
       const updateChannelData = {
-        id: channelID
+        id: channelID,
       };
       if (channel && finalMessageIds[0] !== channel.latestMessageId) {
         //@ts-ignore
@@ -233,7 +233,7 @@ export const removeChannelMessages = (payload) => async (dispatch) => {
       messagesOperations.removeMessages({
         channelID,
         ids: removeMessageIds,
-        userId
+        userId,
       })
     );
 
@@ -268,7 +268,7 @@ export const deleteChannelMessagesFromUI = (payload) => async (dispatch) => {
         messagesOperations.updateMessages({
           channelID,
           messages: Object.values(messagesMap),
-          userId
+          userId,
         })
       );
     }
@@ -292,7 +292,7 @@ export const resetMessageCount = (payload) => async (dispatch) => {
 
     const updateChannelData = {
       id: channelID,
-      unreadMessageCount: 0
+      unreadMessageCount: 0,
     };
 
     if (channelReset) {

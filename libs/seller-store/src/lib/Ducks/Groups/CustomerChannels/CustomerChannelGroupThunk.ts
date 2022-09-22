@@ -1,9 +1,9 @@
 import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService, createUUID } from '@zonofi/seller-helpers';
-import { initializeChannel } from '../../Channels/Utils';
+import { initializeChannel } from '../../ChannelsNew/Utils';
 import { getCustomerChannelSuccess } from './CustomerChannelSlice';
-import { channelsOperations } from '../../Channels';
+import { channelsOperations } from '../../ChannelsNew';
 import { pubnubOperations } from '../../Pubnub';
 
 export const getCustomerChannels = (payload) => async (dispatch) => {
@@ -36,13 +36,13 @@ export const getCustomerChannels = (payload) => async (dispatch) => {
                 isLoading: false,
                 localPath: '',
                 storageStatus: 'P',
-                messageID: ''
+                messageID: '',
               };
             }
             const channelObj = initializeChannel(channel);
             const modifiedChannel = {
               ...channelObj,
-              avatar: mediaObj
+              avatar: mediaObj,
             };
             return modifiedChannel;
           });

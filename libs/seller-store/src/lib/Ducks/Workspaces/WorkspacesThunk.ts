@@ -3,14 +3,14 @@ import {
   getWorkspacesSuccess,
   getWorkspacesFailed,
   addWorkspace,
-  updateWorkspace
+  updateWorkspace,
 } from './WorkspacesSlice';
-import { channelsOperations } from '../Channels';
+import { channelsOperations } from '../ChannelsNew';
 import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
 import { userOperations } from '../User';
 import { sessionOperations } from '../Session';
 import { createUUID, bugsnagService } from '@zonofi/seller-helpers';
-import { initializeChannel } from '../Channels/Utils';
+import { initializeChannel } from '../ChannelsNew/Utils';
 import { AlertMessage } from '@zonofi/seller-components';
 import { paymentInvoiceOperations } from '../Invoices';
 import moment from 'moment-timezone';
@@ -24,17 +24,21 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
     dispatch(
       sessionOperations.writeSessionData({
         param: 'isWorkspaceFetching',
-        value: true
+        value: true,
       })
     );
     const response = await Api.get('workspaces', {
       //@ts-ignore
       token: payload?.token ?? '',
-      userId: payload?.userId ?? ''
+      userId: payload?.userId ?? '',
     });
 
     if (response) {
       let workspaces = response.data;
+      workspaces?.map((x) => (x.isInZonoMoney = true));
+      workspaces?.map((x) => (x.isPaymentInvoicesAvailable = true));
+
+      dispatch(getWorkspacesSuccess({ workspaces: workspaces }));
       let i = 0;
       for (i = 0; i < workspaces?.length; i++) {
         const response1 = await Api.get(
@@ -54,7 +58,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
               isNoNeedToDispatch: true,
               pageNo: 1,
               pageSize: 1,
-              workspaceId: workspaces[i].id
+              workspaceId: workspaces[i].id,
             };
             const params = _pickBy({ pageNo: 1, pageSize: 1 }, _identity);
             const queryParams = Object.keys(params)
@@ -112,13 +116,13 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
                 isLoading: false,
                 localPath: '',
                 storageStatus: 'P',
-                messageID: ''
+                messageID: '',
               };
             }
             const channelObj = initializeChannel(channel);
             const modifiedChannel = {
               ...channelObj,
-              avatar: mediaObj
+              avatar: mediaObj,
             };
             channels.push({ ...modifiedChannel, id: channel.id });
             return channel.id;
@@ -148,14 +152,14 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
                     isLoading: false,
                     localPath: '',
                     storageStatus: 'P',
-                    messageID: ''
+                    messageID: '',
                   };
                 }
                 const channelObj = initializeChannel(channel);
                 const modifiedChannel = {
                   ...channelObj,
                   avatar: mediaObj,
-                  workspaceId: workspace.id
+                  workspaceId: workspace.id,
                 };
                 channels.push({ ...modifiedChannel, id: channel.id });
                 return channel.id;
@@ -191,14 +195,14 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
                     isLoading: false,
                     localPath: '',
                     storageStatus: 'P',
-                    messageID: ''
+                    messageID: '',
                   };
                 }
                 const channelObj = initializeChannel(channel);
                 const modifiedChannel = {
                   ...channelObj,
                   avatar: mediaObj,
-                  workspaceId: workspace.id
+                  workspaceId: workspace.id,
                 };
 
                 channels.push({ ...modifiedChannel, id: channel.id });
@@ -254,7 +258,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isWorkspaceFetching',
-          value: false
+          value: false,
         })
       );
       const user = userOperations.getUser();
@@ -274,7 +278,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting workspaces'
+        error: 'Error in getting workspaces',
       });
       dispatch(getWorkspacesFailed(err.toString()));
       console.log(err);
@@ -318,7 +322,7 @@ export const createWorkspace = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in creating workspaces'
+        error: 'Error in creating workspaces',
       });
       dispatch(getWorkspacesFailed(err.toString()));
       console.log(err);
@@ -345,7 +349,7 @@ export const updateWorkspaceDetails = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in updating workspace details'
+        error: 'Error in updating workspace details',
       });
       console.log(err);
     }
@@ -359,7 +363,7 @@ export const updateWorkspaceCredentials = (payload) => async (dispatch) => {
     return response;
   } catch (err) {
     bugsnagService.notify({
-      error: 'Error in updating workspace credentials'
+      error: 'Error in updating workspace credentials',
     });
     return err;
   }
@@ -382,7 +386,7 @@ export const updateRecentlyViewedChannelInWorkspace =
       dispatch(updateWorkspace(workspace));
     } catch (err) {
       bugsnagService.notify({
-        error: 'Error in update recently viewed channel in workspace'
+        error: 'Error in update recently viewed channel in workspace',
       });
       console.log('error in updateRecentlyViewedChannelInWorkspace ', err);
     }
@@ -399,7 +403,7 @@ export const getWorkspaceFY = () => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in getting financial year details'
+        error: 'Error in getting financial year details',
       });
       console.log(err);
     }

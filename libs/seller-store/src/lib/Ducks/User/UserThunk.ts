@@ -3,7 +3,7 @@ import {
   updateUser,
   onVerifyOTPSuccess,
   onVerifyOTPFailed,
-  onLoginBehalfSuccess
+  onLoginBehalfSuccess,
 } from './UserSlice';
 import { Api } from '@zonofi/seller-helpers';
 import { workspacesOperations } from '../Workspaces';
@@ -17,10 +17,10 @@ import {
   bugsnagService,
   pubnub,
   removeChannelsForPushNotifications,
-  localStorage
+  localStorage,
 } from '@zonofi/seller-helpers';
 import { sessionOperations } from '../Session';
-import { authenticationTokenOperations } from '../AuthenticationToken';
+import { authenticationTokenOperations } from '../AuthenticationNew';
 
 export const onSendOTP = createAsyncThunk(
   'users/onSendOTP',
@@ -97,7 +97,7 @@ export const onSuccessOtp =
     const refreshToken = response.refreshToken;
     let mediaItem = {};
     let user = {
-      ...response
+      ...response,
     };
     console.log('User ', user);
     if (response?.contentType) {
@@ -111,7 +111,7 @@ export const onSuccessOtp =
         isLoading: false,
         localPath: '',
         storageStatus: 'P',
-        messageID: ''
+        messageID: '',
       };
       user.avatar = mediaItem;
     }
@@ -119,18 +119,18 @@ export const onSuccessOtp =
       await dispatch(
         authenticationTokenOperations.writeAuthenticationTokenData({
           param: 'token',
-          value: token
+          value: token,
         })
       );
       await dispatch(
         authenticationTokenOperations.writeAuthenticationTokenData({
           param: 'refreshToken',
-          value: refreshToken
+          value: refreshToken,
         })
       );
       await dispatch(
         workspacesOperations.getWorkspacesFromServer({
-          userId: user.id
+          userId: user.id,
         })
       );
       //@ts-ignore
@@ -142,7 +142,7 @@ export const onSuccessOtp =
         await dispatch(
           authenticationTokenOperations.writeAuthenticationTokenData({
             param: 'role',
-            value: 'support'
+            value: 'support',
           })
         );
         await dispatch(onLoginBehalfSuccess(user));
@@ -153,7 +153,7 @@ export const onSuccessOtp =
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isOnBoarding',
-          value: false
+          value: false,
         })
       );
     }
@@ -166,7 +166,7 @@ export const updateUserToServer = (payload) => async (dispatch) => {
     console.log('updateUserToServer response', response);
     if (response?.status === 200) {
       const user = {
-        ...response.data
+        ...response.data,
       };
       let mediaItem = {};
       if (response.data?.contentType) {
@@ -182,7 +182,7 @@ export const updateUserToServer = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: '',
           storageStatus: 'P',
-          messageID: ''
+          messageID: '',
         };
         user.avatar = mediaItem;
       }
@@ -259,7 +259,7 @@ export const logout =
       if (!isSupportUser && authenticationToken?.token) {
         response = await Api.put('logout', {
           //@ts-ignore
-          userId: user?.id ?? payload.userId
+          userId: user?.id ?? payload.userId,
         });
         console.log('logout response', response);
       }
@@ -290,7 +290,7 @@ export const updateLastMessageTimetoken = (payload) => async (dispatch) => {
       console.log('in update user time token 1', token);
       const data = {
         id: user.id,
-        lastMessageTimetoken: token
+        lastMessageTimetoken: token,
       };
       //@ts-ignore
       dispatch(updateUser(data));
@@ -309,7 +309,7 @@ export const onLoginOnBehalf = (payload) => async (dispatch) => {
   const mobile = payload;
   try {
     const response = await Api.post('user/generateTokenonBehalf', {
-      mobile: mobile
+      mobile: mobile,
     });
     if (response?.status === 200) {
       await dispatch(onSuccessOtp(response?.data, true));

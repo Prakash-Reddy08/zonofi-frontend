@@ -6,10 +6,10 @@ import {
 import { channelModel } from './model';
 
 export const channelsAdapter = createEntityAdapter<channelModel>({
-  selectId: (channel) => channel.id,
+  selectId: (channel) => channel?.id,
 });
 
-export const channelsSlice = createSlice({
+const channelsSlice = createSlice({
   name: 'channels',
   initialState: channelsAdapter.getInitialState(),
   reducers: {

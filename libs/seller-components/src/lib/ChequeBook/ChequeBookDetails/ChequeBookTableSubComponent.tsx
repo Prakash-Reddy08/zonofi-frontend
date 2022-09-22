@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTable, useFilters, useSortBy, useExpanded } from 'react-table';
 import { Table } from 'react-bootstrap';
-import './style.css';
+// import './style.css';
 import { useTheme } from '@react-navigation/native';
 import { Dimensions } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';

@@ -5,7 +5,7 @@ import { dispatch } from '@zonofi/seller-store';
 
 export const initialize = async () => {
   let user = userOperations.getUser();
-  if (user) {
+  if (user && queue) {
     queue.rehydrateQueueMessages(user.id);
     // if (user.isGroupSyncDone) {
     const fcmToken = await localStorage.getItem('fcmToken');

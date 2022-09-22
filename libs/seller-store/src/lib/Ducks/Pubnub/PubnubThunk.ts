@@ -2,7 +2,7 @@
 import { pubnubService, getLastMessageTimetoken } from '@zonofi/seller-helpers';
 import { getPubnubData } from './Selectors';
 import { pubnubOperations } from './index';
-import { channelsOperations } from '../Channels';
+import { channelsOperations } from '../ChannelsNew';
 import { threadOperations } from '../Threads';
 import { dispatch } from '../../root/root';
 import { getThreadSorted } from '../Threads/Selectors';

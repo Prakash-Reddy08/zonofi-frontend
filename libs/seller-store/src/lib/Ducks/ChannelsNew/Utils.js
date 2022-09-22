@@ -8,7 +8,7 @@ export const initializeChannel = (channel) => {
     'initializeChannel before utilsss',
     oldChannel,
     channel,
-    isChannelExists,
+    isChannelExists
   );
   let channelObj = {
     accessType: channel?.accessType ?? '',

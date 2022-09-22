@@ -1,7 +1,7 @@
-import { Api } from '../../State/Middlewares';;;
-import {ToastAndroid} from 'react-native';
-import {updateUser} from '../User/UserSlice';
-import {channelsOperations} from '../Channels';
+import { Api } from '../../State/Middlewares';
+import { ToastAndroid } from 'react-native';
+import { updateUser } from '../User/UserSlice';
+import { channelsOperations } from '../ChannelsNew';
 
 // export const getWorkspacesFromServer = (payload) => async (dispatch) => {
 //   try {

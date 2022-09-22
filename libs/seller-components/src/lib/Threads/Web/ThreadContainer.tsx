@@ -22,7 +22,7 @@ import Icon from 'react-native-easy-icon';
 import ThreadSearchAll from '../ThreadSearch/ThreadSearchAll';
 import CreateNewThread from '../Mobile/CreateNewThread';
 import LinearGradient from 'react-native-linear-gradient';
-import '../ThreadSearch/searchThread.css';
+// import '../ThreadSearch/searchThread.css';
 import { useNavigation } from '@react-navigation/native';
 
 const ThreadContainer = (props) => {

@@ -6,7 +6,7 @@ export {
   replaceChannels,
   removeChannel,
   modifyAndUpdateChannels,
-} from './ChannelsSlice';
+} from './ChannelsReducer';
 export {
   createChannel,
   editChannel,

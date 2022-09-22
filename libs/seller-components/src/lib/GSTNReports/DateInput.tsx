@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Text } from 'react-native';
 import { DatePicker, DatePickerInput } from 'rc-datepicker';
-import 'rc-datepicker/lib/style.css';
+// import 'rc-datepicker/lib/style.css';
 import { useTheme } from 'react-native-paper';
 
 const DateInput = (props) => {

@@ -6,15 +6,15 @@ import {
   isWeb,
   createUUID,
   UploadToS3,
-  bugsnagService
+  bugsnagService,
 } from '@zonofi/seller-helpers';
 import {
   addChannel,
   addChannels,
   updateChannels,
   updateChannel,
-  removeChannel
-} from './ChannelsSlice';
+  removeChannel,
+} from './ChannelsReducer';
 import { initializeChannel } from './Utils';
 import { AlertMessage } from '@zonofi/seller-components';
 import { updateThread } from '../Threads/ThreadsSlice';
@@ -39,12 +39,12 @@ export const createChannel = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: channelObj?.localPath,
           storageStatus: 'P',
-          messageID: ''
+          messageID: '',
         };
         const file = {
           uri: channelObj?.localPath,
           name: `${channel.id}.${channelObj.contentType.split('/')[1]}`,
-          type: channelObj.contentType
+          type: channelObj.contentType,
         };
         const isUploaded = isWeb()
           ? await UploadToS3New(channel?.signedUrl?.presignedUrl, file)
@@ -54,7 +54,7 @@ export const createChannel = (payload) => async (dispatch) => {
       const initializeChannelData = initializeChannel(response.data);
       const modifiedChannel = {
         ...initializeChannelData,
-        avatar: mediaItem
+        avatar: mediaItem,
       };
       console.log('modified channel', modifiedChannel);
       //@ts-ignore
@@ -148,12 +148,12 @@ export const createCustomerChannel = (payload) => async (dispatch) => {
             isLoading: false,
             localPath: channelObj?.localPath,
             storageStatus: 'P',
-            messageID: ''
+            messageID: '',
           };
           const file = {
             uri: channelObj?.localPath,
             name: `${channel.id}.${channelObj.contentType.split('/')[1]}`,
-            type: channelObj.contentType
+            type: channelObj.contentType,
           };
           const isUploaded = isWeb()
             ? await UploadToS3New(channel?.signedUrl?.presignedUrl, file)
@@ -203,14 +203,14 @@ export const editChannel = (payload) => async (dispatch) => {
           isLoading: false,
           localPath: '',
           storageStatus: 'P',
-          messageID: ''
+          messageID: '',
         };
       }
       const channel = {
         id: channelObj.channelId,
         channelName: channelObj.channelName,
         description: channelObj.description,
-        avatar: mediaItem
+        avatar: mediaItem,
       };
       //@ts-ignore
       dispatch(updateChannel(channel));
@@ -237,7 +237,7 @@ export const updateUnreadMessageCounts = (payload) => async (dispatch) => {
       if (value) {
         channels.push({
           id: key,
-          unreadMessageCount: value
+          unreadMessageCount: value,
         });
       }
     });
@@ -273,7 +273,7 @@ export const getChannelMembers = (payload) => async (dispatch) => {
         mimeType: channelData?.contentType ?? '',
         contentUrl: `${channelData.id}.${
           channelData?.contentType.split('/')[1]
-        }`
+        }`,
       };
     }
 
@@ -281,7 +281,7 @@ export const getChannelMembers = (payload) => async (dispatch) => {
       id: channelData.id,
       members: channelData?.members ?? [],
       avatar: mediaItem,
-      membersCount: channelData?.membersCount
+      membersCount: channelData?.membersCount,
     };
 
     if (channelData.channelType === 'TH') {
@@ -314,7 +314,7 @@ export const addChannelMembers = (payload) => async (dispatch) => {
     const channel = {
       id: channelObj.channelId,
       members,
-      membersCount: channelMembers.membersCount.count
+      membersCount: channelMembers.membersCount.count,
     };
     //@ts-ignore
     dispatch(updateChannel(channel));
@@ -346,7 +346,7 @@ export const removeChannelMember = (payload) => async (dispatch) => {
       const channel = {
         id: channelData.id,
         members: modifiedMembers,
-        membersCount: modifiedMembers.length
+        membersCount: modifiedMembers.length,
       };
       //@ts-ignore
       dispatch(updateChannel(channel));
@@ -377,11 +377,11 @@ export const makeMemberAsAdmin = (payload) => async (dispatch) => {
     const modifiedMembers = [...members];
     modifiedMembers[elementsIndex] = {
       ...modifiedMembers[elementsIndex],
-      role: 'admin'
+      role: 'admin',
     };
     const channel = {
       id: channelData.id,
-      members: modifiedMembers
+      members: modifiedMembers,
     };
     //@ts-ignore
     dispatch(updateChannel(channel));
@@ -392,7 +392,7 @@ export const makeMemberAsAdmin = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in making member as admin for channel'
+        error: 'Error in making member as admin for channel',
       });
       console.log(err);
     }
@@ -411,14 +411,14 @@ export const changeChannelAccessType = (payload) => async (dispatch) => {
         id: channelObj.channelId,
         members: response?.data?.members,
         membersCount: response?.data?.membersCount?.count,
-        accessType: 'PVT'
+        accessType: 'PVT',
       };
     } else {
       channel = {
         id: channelObj.channelId,
         members: [],
         membersCount: 0,
-        accessType: 'ALL'
+        accessType: 'ALL',
       };
     }
     //@ts-ignore
@@ -430,7 +430,7 @@ export const changeChannelAccessType = (payload) => async (dispatch) => {
         'Something went wrong, Please try after some time.'
       );
       bugsnagService.notify({
-        error: 'Error in changing accesstype for channel'
+        error: 'Error in changing accesstype for channel',
       });
       console.log(err);
     }
@@ -456,7 +456,7 @@ export const leaveChannel = (payload) => async (dispatch) => {
       const channel = {
         id: channelData.id,
         members: modifiedMembers,
-        membersCount: modifiedMembers.length
+        membersCount: modifiedMembers.length,
       };
       //@ts-ignore
       dispatch(updateChannel(channel));

@@ -1,4 +1,4 @@
-import { channelsAdapter } from './ChannelsSlice';
+import { channelsAdapter } from './ChannelsReducer';
 import { dispatch, store } from '../../root/root';
 import _orderBy from 'lodash/orderBy';
 import { workspacesOperations } from '../Workspaces';
@@ -10,14 +10,16 @@ import { groupOperations } from '../Groups';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
   //@ts-ignore
+
   (state) => state.channels
 );
+//@ts-ignore
 
 export const channelsNativeSelectors = channelsAdapter.getSelectors();
 
 export const getAllChannels = (channels) => {
   if (!channels) {
-    channels = store.getState().channelsData.channels;
+    channels = store.getState()?.channelsData?.channels;
     console.log(channels, 'THIS IS MY CHANNEL');
   }
   console.log(channels, 'THIS IS MY CHANNEL');
@@ -25,26 +27,26 @@ export const getAllChannels = (channels) => {
 };
 export const getAllChannelIds = (channels) => {
   if (!channels) {
-    channels = store.getState().channelsData.channels;
+    channels = store.getState()?.channelsData?.channels;
   }
   return channelsNativeSelectors.selectIds(channels);
 };
 export const getChannelById = (id, channels) => {
   if (!channels) {
-    channels = store.getState().channelsData.channels;
+    channels = store.getState()?.channelsData?.channels;
   }
   return channelsNativeSelectors.selectById(channels, id);
 };
 export const getChannelsCount = (channels) => {
   if (!channels) {
-    channels = store.getState().channelsData.channels;
+    channels = store.getState()?.channelsData?.channels;
   }
   return channelsNativeSelectors.selectTotal(channels);
 };
 
 export const getChannelsById = (ids, channels) => {
   if (!channels) {
-    channels = store.getState().channelsData.channels;
+    channels = store.getState()?.channelsData?.channels;
   }
 
   let idChannels = ids.map((id) => {
@@ -109,25 +111,27 @@ export const getChannelsByRecency = (workspaceId) => {
 };
 
 export const getPageNoChannels = () =>
-  store.getState().channelsData.channelsInfo.page;
+  store.getState()?.channelsData?.channelsInfo.page;
 
 export const totalRecordsStore = () =>
-  store.getState().channelsData.channelsInfo.totalRecords;
+  store.getState()?.channelsData?.channelsInfo.totalRecords;
 
 export const startRecordsStore = () =>
-  store.getState().channelsData.channelsInfo.startRecord;
+  store.getState()?.channelsData?.channelsInfo.startRecord;
 
 export const filterIdStore = () =>
-  store.getState().channelsData.channelsInfo.filterId;
+  store.getState()?.channelsData?.channelsInfo.filterId;
 
 export const endRecordsStore = () =>
-  store.getState().channelsData.channelsInfo.endRecord;
+  store.getState()?.channelsData?.channelsInfo.endRecord;
 
 export const getTotalCountChannels = () =>
-  store.getState().channelsData.channelsInfo.unreadCount;
+  store.getState()?.channelsData?.channelsInfo?.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  var result = Object.values(store.getState().channelsData.channels.entities);
+  var result = Object.values(
+    store.getState()?.channelsData?.channels?.entities
+  );
   var countState = 0;
 
   if (result) {
@@ -142,7 +146,7 @@ export const unreadMessegeCountChannel = () => {
 };
 
 export const unreadMessegeCountMyChannels = (data, flag) => {
-  let channels = store.getState().channelsData.channels;
+  let channels = store.getState()?.channelsData?.channels;
 
   let idChannels = data?.map((id) => {
     return channelsNativeSelectors.selectById(channels, id);
@@ -161,8 +165,8 @@ export const unreadMessegeCountMyChannels = (data, flag) => {
 
 export const unreadMessegeCountCustomerChannelsHeader = (data) => {
   let customerChannel = store.getState().groupData.customerChanneslData;
-  let idChannels = Object.keys(customerChannel.entities).map(function (key) {
-    return customerChannel.entities[key];
+  let idChannels = Object.keys(customerChannel?.entities).map(function (key) {
+    return customerChannel?.entities[key];
   });
   var countState = 0;
   idChannels &&
@@ -200,7 +204,7 @@ export const unreadMessegeObjectUpdateInTree = async (updateData) => {
 /// got the channel parent id here.
 export async function findChannelParentId(id) {
   let customerChannel = store.getState().groupData.customerChanneslData;
-  let data = Object.keys(customerChannel.entities).map(function (key) {
+  let data = Object.keys(customerChannel?.entities).map(function (key) {
     return customerChannel.entities[key];
   });
   let varObj = {

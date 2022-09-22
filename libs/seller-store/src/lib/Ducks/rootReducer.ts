@@ -1,7 +1,7 @@
 import { usersReducer } from './User';
 import { workspacesReducer } from './Workspaces';
 import { linkedWorkspacesReducer } from './LinkedWorkspaces';
-import { channelsReducer } from './Channels';
+import { channelsReducer } from './ChannelsNew';
 import { eventsReducer } from './Events';
 import { mediaReducer } from './Media';
 import { contactsReducer } from './Contacts';
@@ -20,7 +20,7 @@ import { downloadsReducer } from './Downloads';
 import { hierarchyReducer } from './Hierarchy';
 import { groupReducer } from './Groups';
 import { onBoardingReducer } from './OnBoarding';
-import { authenticationTokenReducer } from './AuthenticationToken';
+import { authenticationTokenReducer } from './AuthenticationNew';
 import { threadsReducer } from './Threads';
 import { paymentInvoicesReducer } from './Invoices';
 import { ekycReducer } from './Ekyc';
@@ -38,12 +38,15 @@ const messagesPersistConfig = {
   blacklist: ['messages'],
 };
 
+console.log(channelsReducer, 'channelsReducerchannelsReducer');
 export default combineReducers({
   usersData: usersReducer,
+  usersData3: usersReducer,
+
   workspacesData: workspacesReducer,
   threadsData: threadsReducer,
   linkedWorkspacesData: linkedWorkspacesReducer,
-  channelsData: channelsReducer,
+
   contactsData: contactsReducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   invitesData: invitesReducer,
@@ -69,4 +72,5 @@ export default combineReducers({
   userPreferencesData: userPreferencesReducer,
   claimsData: claimsReducer,
   ordersData: ordersReducer,
+  channelsData: channelsReducer,
 });

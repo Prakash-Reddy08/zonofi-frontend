@@ -1,5 +1,5 @@
-export * from './AuthenticationToken';
-export * from './Channels';
+// export * from './AuthenticationToken';
+export * from './ChannelsNew';
 export * from './ChequeBook';
 export * from './Claims';
 export * from './Contacts';
@@ -29,3 +29,4 @@ export * from './User';
 export * from './UserPreferences';
 export * from './Workspaces';
 export * from './rootReducer';
+export * from './AuthenticationNew';

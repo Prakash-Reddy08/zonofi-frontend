@@ -12,7 +12,7 @@ import InfiniteLoader from 'react-window-infinite-loader';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import 'rc-datepicker/lib/style.css';
+// import 'rc-datepicker/lib/style.css';
 
 import NoInvoices from './NoInvoices';
 
