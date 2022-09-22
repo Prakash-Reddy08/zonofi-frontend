@@ -9,6 +9,7 @@ import {
   FIELD_COLLECTION_ROUTES,
   PaymentRequestStatusEnum,
   Strings,
+  useAppSelector,
   usePaymentVerificationStatus,
 } from '@zonofi/helpers';
 import {
@@ -20,11 +21,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { getPaymentRequestId } from '@zonofi/store';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
-  const paymentRequestId = route?.params?.paymentRequestId;
+
+  const paymentRequestId = useAppSelector(getPaymentRequestId);
   const navigate = (status: string) => {
     switch (status) {
       case PaymentRequestStatusEnum.SUCCESS:
@@ -43,6 +46,7 @@ export const QRPaymentScreen: React.FC<
   const FIVE_SECONDS = 5000;
 
   React.useEffect(() => {
+    console.log(paymentResponse?.data, 'paymentResponse?.data?.status')
     const timer = setInterval(() => {
       if (paymentResponse?.data?.status !== PaymentRequestStatusEnum.SUCCESS) {
         getPaymentRequest();
