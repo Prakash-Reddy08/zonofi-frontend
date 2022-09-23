@@ -3,11 +3,11 @@ import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import {
   FIELD_COLLECTION_ROUTES,
   ManualTabs,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   ClearedInvoicesCard,
   ManualInputFormButton,
@@ -15,7 +15,10 @@ import {
 } from '@zonofi/field-collection-payment-stack';
 import _ from 'lodash';
 import { useDispatch } from 'react-redux';
-import { updateFormValid, updateManualPaymentSelectedTab } from '@zonofi/store';
+import {
+  updateFormValid,
+  updateManualPaymentSelectedTab,
+} from '@zonofi/zono-money-store';
 
 export const ManualPaymentScreen: React.FC<
   PaymentStackNavProps<'ManualPaymentScreen'>
@@ -33,7 +36,7 @@ export const ManualPaymentScreen: React.FC<
   useEffect(() => {
     dispatch(updateFormValid(false));
     dispatch(updateManualPaymentSelectedTab(ManualTabs.CASH));
-  }, [])
+  }, []);
 
   return (
     <GradientView>

@@ -2,10 +2,10 @@ import React from 'react';
 import { CollectionReportScreen, DayBookScreen } from '../screens';
 import { DayBookStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { Header } from '@zonofi/field-collection-daybook-stack';
-import { ReportHeader} from '@zonofi/field-collection-daybook-stack';
-import { getTeamMember, store } from '@zonofi/store';
+import { ReportHeader } from '@zonofi/field-collection-daybook-stack';
+import { getTeamMember, store } from '@zonofi/zono-money-store';
 
 const Stack = createNativeStackNavigator<DayBookStackParamList>();
 type DaybookStackProps = {};
@@ -19,11 +19,7 @@ export const DayBookStack: React.FC<DaybookStackProps> = () => {
         component={DayBookScreen}
         options={{
           header: () => {
-            return (
-              <Header
-                user={teamMember?.name}
-              />
-            );
+            return <Header user={teamMember?.name} />;
           },
         }}
       />

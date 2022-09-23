@@ -1,7 +1,7 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { ROUTES, Strings } from '@zonofi/helpers';
+import { ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 import {
   colors,
@@ -10,8 +10,8 @@ import {
   LinearBackgroundWrapper,
   SVGS,
   ZonoLogo,
-} from '@zonofi/design-system';
-import { OtpCardForm } from '@zonofi/auth-stack';
+} from '@zonofi/zono-money-design-system';
+import { OtpCardForm } from '@zonofi/zono-money-auth-stack';
 
 interface OtpScreen {}
 
@@ -19,8 +19,6 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   navigation,
   route,
 }) => {
-
-
   const navigateToMobileNumberChangeScreen = () => {
     navigation.navigate(ROUTES.MOBILE_NUMBER_CHANGE_SCREEN);
   };
@@ -38,7 +36,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
         otpCode={route.params.otp}
         navigateToMobileNumberChangeScreen={navigateToMobileNumberChangeScreen}
         navigateToOtpLockScreen={navigateToOtpLockScreen}
-        navigateToLoginScreen ={navigateToLoginScreen}
+        navigateToLoginScreen={navigateToLoginScreen}
         isInvited={''}
       />
     </LinearBackgroundWrapper>

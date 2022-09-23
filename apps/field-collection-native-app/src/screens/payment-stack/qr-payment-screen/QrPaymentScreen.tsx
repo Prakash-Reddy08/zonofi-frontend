@@ -10,7 +10,7 @@ import {
   PaymentRequestStatusEnum,
   Strings,
   usePaymentVerificationStatus,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   colors,
   GradientView,

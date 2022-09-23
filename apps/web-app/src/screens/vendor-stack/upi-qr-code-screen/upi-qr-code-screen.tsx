@@ -4,7 +4,7 @@ import {
   LinearBackgroundWrapper,
   SvgAsset,
   SVGS,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Config from 'react-native-config';
@@ -20,7 +20,7 @@ import {
   UrlParamKeys,
   usePaymentVerificationTimer,
   WEBROUTES,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   getCustomerInvite,
   getPaymentDetails,
@@ -28,8 +28,8 @@ import {
   store,
   useCreatePaymentMutation,
   useCreatePaymentWithOutTokenMutation,
-} from '@zonofi/store';
-import { UpiQrCodeVerificationCountdown } from '@zonofi/vendor-stack';
+} from '@zonofi/zono-money-store';
+import { UpiQrCodeVerificationCountdown } from '@zonofi/zono-money-vendor-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 interface UpiQRCodeScreenProps {}
@@ -56,7 +56,7 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
         {Strings.PLEASE_WAIT_PAYMENT_PROCESSING}
       </Text>
 
-      <img src={qrImage}/>
+      <img src={qrImage} />
       <UpiQrCodeVerificationCountdown
         navigate={(status) => {
           switch (status) {
@@ -86,7 +86,12 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
           ))}
         </View>
       </View>
-      <TouchableOpacity onPress={() => {navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN)}} style={styles.cancelTouchable}>
+      <TouchableOpacity
+        onPress={() => {
+          navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN);
+        }}
+        style={styles.cancelTouchable}
+      >
         <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
       </TouchableOpacity>
     </LinearBackgroundWrapper>

@@ -10,7 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { ToastComponent } from '@zonofi/design-system';
+import { ToastComponent } from '@zonofi/zono-money-design-system';
 // import { LogBox, StatusBar } from 'react-native';
 // import { Strings } from '@zonofi/helpers';
 
@@ -22,7 +22,6 @@ const theme = {
   },
 };
 const App = () => {
-
   //console.log(store?.getState(), 'sellerStoresellerStore')
 
   return (
@@ -39,6 +38,6 @@ const App = () => {
       <ToastComponent />
     </Provider>
   );
-  }
+};
 
 export default App;

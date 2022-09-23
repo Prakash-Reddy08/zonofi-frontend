@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { colors, fontConfig, Header } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { colors, fontConfig, Header } from '@zonofi/zono-money-design-system';
+import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -30,7 +30,6 @@ export const VendorStack: React.FC<VendorStackProps> = () => {
         header: ({ navigation }) => <Header navigation={navigation} />,
       }}
     >
-      
       <Stack.Screen
         name={'VendorHomeScreen'}
         component={VendorHomeScreen}

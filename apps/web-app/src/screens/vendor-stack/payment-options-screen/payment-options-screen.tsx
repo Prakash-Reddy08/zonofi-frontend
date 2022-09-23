@@ -1,6 +1,10 @@
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { PaymentOptionsRoute, UrlParamKeys, WEBROUTES } from '@zonofi/helpers';
-import { PaymentOptions } from '@zonofi/payment-stack';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import {
+  PaymentOptionsRoute,
+  UrlParamKeys,
+  WEBROUTES,
+} from '@zonofi/zono-money-helpers';
+import { PaymentOptions } from '@zonofi/zono-money-payment-stack';
 import React from 'react';
 import { ScrollView } from 'react-native';
 import { useNavigate } from 'react-router-dom';
@@ -30,7 +34,10 @@ export const PaymentOptionsScreen: React.FC = () => {
     }
   };
   return (
-    <LinearBackgroundWrapper headerShown={true} navigation={WEBROUTES.PAYMENT_SCREEN}>
+    <LinearBackgroundWrapper
+      headerShown={true}
+      navigation={WEBROUTES.PAYMENT_SCREEN}
+    >
       <ScrollView>
         <PaymentOptions
           navigate={navigateTo}

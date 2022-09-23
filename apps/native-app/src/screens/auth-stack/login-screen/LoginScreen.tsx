@@ -1,14 +1,14 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Strings } from '@zonofi/helpers';
-import { LoginForm } from '@zonofi/auth-stack';
+import { Strings } from '@zonofi/zono-money-helpers';
+import { LoginForm } from '@zonofi/zono-money-auth-stack';
 import {
   colors,
   fontConfig,
   LinearBackgroundWrapper,
   SVGS,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({

@@ -1,0 +1,25 @@
+{
+  "root": "libs/zono-money/payment-stack",
+  "sourceRoot": "libs/zono-money/payment-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/zono-money/payment-stack/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/payment-stack"],
+      "options": {
+        "jestConfig": "libs/zono-money/payment-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

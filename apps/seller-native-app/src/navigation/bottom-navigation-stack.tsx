@@ -1,15 +1,15 @@
 import React from 'react';
 import { BottomNavigationStackParamList } from './stack-param-list';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
 import { PrincipalStack } from './principal-stack';
 import { ZonoMoneyStack } from './zono-money-stack';
 import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
-import { colors } from '@zonofi/seller-app-design-system';
-import { ICONS } from '@zonofi/design-system';
+import { colors } from '@zonofi/seller-design-system';
+import { ICONS } from '@zonofi/zono-money-design-system';
 import Icon from 'react-native-easy-icon';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();

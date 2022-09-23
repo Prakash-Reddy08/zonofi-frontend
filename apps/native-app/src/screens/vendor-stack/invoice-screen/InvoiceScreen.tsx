@@ -1,13 +1,16 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { InvoiceCard, OutstandingBottomSheet } from '@zonofi/vendor-stack';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import {
+  InvoiceCard,
+  OutstandingBottomSheet,
+} from '@zonofi/zono-money-vendor-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
-import { ROUTES } from '@zonofi/helpers';
+import { ROUTES } from '@zonofi/zono-money-helpers';
 
 export const InvoiceScreen: React.FC<VendorStackNavProps<'InvoiceScreen'>> = ({
   navigation,

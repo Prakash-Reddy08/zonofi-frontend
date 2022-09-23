@@ -7,8 +7,11 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { fontConfig } from '@zonofi/design-system';
-import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
+import { fontConfig } from '@zonofi/zono-money-design-system';
+import {
+  FIELD_COLLECTION_ROUTES,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
@@ -20,7 +23,7 @@ import {
   useAggregatedInvoiceDetailsMutation,
   useGetPaymentsByTeamMemberMutation,
   useGetVisitsMutation,
-} from '@zonofi/store';
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import moment from 'moment';
 
@@ -35,7 +38,8 @@ export const HomeScreen: React.FC<
   );
 
   const [fetchVisits, visitResponse] = useGetVisitsMutation();
-  const [fetchPayments, paymentsResponse] = useGetPaymentsByTeamMemberMutation();
+  const [fetchPayments, paymentsResponse] =
+    useGetPaymentsByTeamMemberMutation();
   const navigate = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {

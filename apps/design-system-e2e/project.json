@@ -7,11 +7,11 @@
       "executor": "@nrwl/cypress:cypress",
       "options": {
         "cypressConfig": "apps/design-system-e2e/cypress.json",
-        "devServerTarget": "design-system:storybook"
+        "devServerTarget": "zono-money-design-system:storybook"
       },
       "configurations": {
         "ci": {
-          "devServerTarget": "design-system:storybook:ci"
+          "devServerTarget": "zono-money-design-system:storybook:ci"
         }
       }
     },
@@ -24,5 +24,5 @@
     }
   },
   "tags": [],
-  "implicitDependencies": ["design-system"]
+  "implicitDependencies": ["zono-money-design-system"]
 }

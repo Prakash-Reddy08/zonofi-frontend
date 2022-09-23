@@ -1,9 +1,12 @@
 import { OnboardingStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { View, ScrollView } from 'react-native';
-import { ROUTES, Strings } from '@zonofi/helpers';
-import { LinearBackgroundWrapper, SVGS } from '@zonofi/design-system';
-import { OnboardingSwiper } from '@zonofi/onboarding-stack';
+import { ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import {
+  LinearBackgroundWrapper,
+  SVGS,
+} from '@zonofi/zono-money-design-system';
+import { OnboardingSwiper } from '@zonofi/zono-money-onboarding-stack';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,

@@ -11,14 +11,14 @@ import {
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   Button,
   colors,
   GradientView,
 } from '@zonofi/field-collection-design-system';
-import { fontConfig, SvgAsset, SVGS } from '@zonofi/design-system';
-import { getAmountPaid } from '@zonofi/store';
+import { fontConfig, SvgAsset, SVGS } from '@zonofi/zono-money-design-system';
+import { getAmountPaid } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 
@@ -51,7 +51,8 @@ export const PaymentSuccessScreen: React.FC<
           text={Strings.GO_TO_HOME}
           onPress={() => {
             //@ts-ignore
-            navigation.navigate(FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
+            navigation.navigate(
+              FIELD_COLLECTION_ROUTES.BOTTOM_NAVIGATION_STACK,
               {
                 screen: FIELD_COLLECTION_ROUTES.HOME_SCREEN,
               }

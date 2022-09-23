@@ -1,5 +1,5 @@
 import React from 'react';
-import { WEBROUTES } from '@zonofi/helpers';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
   BrowserRouter,
   Routes,
@@ -28,7 +28,7 @@ import {
   PaymentOptionsScreen,
   UpiQRCodeScreen,
 } from '../../screens';
-import { getIsAuthenticated, store } from '@zonofi/store';
+import { getIsAuthenticated, store } from '@zonofi/zono-money-store';
 
 export const AppNavigator = () => {
   return (

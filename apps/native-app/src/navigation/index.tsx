@@ -2,7 +2,7 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
-import { navigationRef, ROUTES } from '@zonofi/helpers';
+import { navigationRef, ROUTES } from '@zonofi/zono-money-helpers';
 import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { useSelector } from 'react-redux';
@@ -11,7 +11,7 @@ import { ConnectingAccountScreen, InvoiceScreen } from '../screens';
 import { VendorStack } from './vendor-stack';
 import { ProfileStack } from './profile-stack';
 import { BankAccountLinkageStack } from './back-account-linkage-stack';
-import { getIsAuthenticated } from '@zonofi/store';
+import { getIsAuthenticated } from '@zonofi/zono-money-store';
 
 const Stack = createNativeStackNavigator();
 

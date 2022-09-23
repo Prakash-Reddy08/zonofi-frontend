@@ -3,7 +3,7 @@ import {
   fontConfig,
   LinearBackgroundWrapper,
   SVGS,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
@@ -11,9 +11,13 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { PaymentRequestStatusEnum, ROUTES, Strings } from '@zonofi/helpers';
-import { UpiQrCodeVerificationCountdown } from '@zonofi/vendor-stack';
-import { getQRCodeBase64, store } from '@zonofi/store';
+import {
+  PaymentRequestStatusEnum,
+  ROUTES,
+  Strings,
+} from '@zonofi/zono-money-helpers';
+import { UpiQrCodeVerificationCountdown } from '@zonofi/zono-money-vendor-stack';
+import { getQRCodeBase64, store } from '@zonofi/zono-money-store';
 
 export const UpiQRCodeScreen: React.FC<
   VendorStackNavProps<'UpiQRCodeScreen'>
