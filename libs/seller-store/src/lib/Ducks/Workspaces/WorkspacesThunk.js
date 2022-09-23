@@ -38,7 +38,7 @@ export const getWorkspacesFromServer = (payload) => async (dispatch) => {
       workspaces?.map((x) => (x.isInZonoMoney = true));
       workspaces?.map((x) => (x.isPaymentInvoicesAvailable = true));
 
-      dispatch(getWorkspacesSuccess({ workspaces: workspaces }));
+      // dispatch(getWorkspacesSuccess({ workspaces: workspaces }));
       let i = 0;
       for (i = 0; i < workspaces?.length; i++) {
         const response1 = await Api.get(
