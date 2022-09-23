@@ -13,55 +13,32 @@ import {
   channelsOperations,
 } from '@zonofi/seller-store';
 import { useLinkTo } from '@react-navigation/native';
-
+import { currencyFormat } from '@zonofi/seller-helpers';
+import {
+  OrderGenerationTypeEnum,
+  OrderStatus,
+  OrderVariants,
+} from '../types/enum';
 interface OrdersProps {
   sellerWorkspaceId: string;
   customerId?: string;
   getOrders: any;
-}
-
-enum OrderStatus {
-  CREATED = 'Created',
-  ADDING_ITEMS = 'AddingItems',
-  ARRANGING_PAYMENT = 'ArrangingPayment',
-  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
-  PAYMENT_SETTLED = 'PaymentSettled',
-  PARTIALLY_SHIPPED = 'PartiallyShipped',
-  SHIPPED = 'Shipped',
-  PARTIALLY_DELIVERED = 'PartiallyDelivered',
-  MODIFYING = 'Modifying',
-  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
-  CANCELLED = 'Cancelled',
-  CONFIRMED = 'Confirmed',
-  BILLED = 'Billed',
-  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
-}
-
-enum OrderGenerationTypeEnum {
-  REALTIME = 'REALTIME',
-  SCHEDULED = 'SCHEDULED',
-}
-
-enum OrderVariants {
-  ACTIVE = 'active',
-  CANCEL = 'cancel',
-  MODIFIED = 'modified',
-  CONFIRMED = 'confirmed',
-  BILLED = 'billed',
-  WAITING = 'waiting',
+  workspaceId: string;
 }
 
 export const Orders: React.FC<OrdersProps> = ({
   sellerWorkspaceId,
   customerId,
   getOrders,
+  workspaceId,
 }) => {
   const linkTo = useLinkTo();
 
   const channelID = channelsOperations
-    //@ts-ignore
     ?.getAllChannels()
-    ?.find((x) => x.appId === 'ORDAPP01')?.id;
+    ?.find(
+      (x) => x?.appId === 'ORDAPP01' && x?.workspaceId === workspaceId
+    )?.id;
   const loadOrders = async () => {
     const payload = {
       sellerWorkspaceId: sellerWorkspaceId,
@@ -78,7 +55,7 @@ export const Orders: React.FC<OrdersProps> = ({
   }, [sellerWorkspaceId]);
 
   const orderState: OrdersState = useAppSelector(getOrdersState);
-  const order = orderState.data[0];
+  const order = orderState?.data[0];
 
   const getOrderVariant = (type: string) => {
     switch (type) {
@@ -127,7 +104,16 @@ export const Orders: React.FC<OrdersProps> = ({
         );
       case OrderVariants.WAITING:
         return (
-          <View style={[styles.tagContainer, { backgroundColor: '#1E4253' }]}>
+          <View
+            style={[
+              styles.tagContainer,
+              {
+                backgroundColor: '#1E4253',
+                marginTop: 2,
+                paddingHorizontal: '3%',
+              },
+            ]}
+          >
             <Text style={styles.tagText}>WAITING FOR CONFIRMATION</Text>
           </View>
         );
@@ -264,18 +250,20 @@ export const Orders: React.FC<OrdersProps> = ({
         return [
           {
             heading: 'SUGGESTED VALUE',
-            value: `₹ ${
-              order?.orderHistory.find(
-                (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
-              )?.totalWithTax
-            }`,
+            value: currencyFormat.format(
+              Number(
+                order?.orderHistory.find(
+                  (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
+                )?.totalWithTax
+              )
+            ),
           },
           {
             heading:
               type === OrderVariants.MODIFIED
                 ? 'CHANGED ORDER VALUE'
                 : 'CONFIRMED ORDER VALUE',
-            value: `₹ ${order?.totalWithTax}`,
+            value: currencyFormat.format(Number(order?.totalWithTax)),
             color: type === OrderVariants.CANCEL ? '#E85B49' : '#00C17F',
           },
         ];
@@ -283,11 +271,13 @@ export const Orders: React.FC<OrdersProps> = ({
         return [
           {
             heading: 'SUGGESTED VALUE',
-            value: `₹ ${
-              order?.orderHistory.find(
-                (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
-              )?.totalWithTax
-            }`,
+            value: currencyFormat.format(
+              Number(
+                order?.orderHistory.find(
+                  (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
+                )?.totalWithTax
+              )
+            ),
           },
           {
             heading: 'CONFIRMED ORDER VALUE',
@@ -295,7 +285,7 @@ export const Orders: React.FC<OrdersProps> = ({
               <View style={styles.billedFooterValue}>
                 <View>
                   <Text style={[styles.footerContent, { color: '#00C17F' }]}>
-                    {`₹ ${order?.totalWithTax}`}
+                    {`${currencyFormat.format(Number(order?.totalWithTax))}`}
                   </Text>
                 </View>
                 {!_.isEmpty(order?.getBilledOrderLineCountByNumber) && (
@@ -304,7 +294,11 @@ export const Orders: React.FC<OrdersProps> = ({
                     style={styles.tagContainer}
                   >
                     <Text style={styles.billedFooterTagText}>
-                      {`NET VALUE ₹ ${order.getBilledOrderLineCountByNumber[0].invoiceAmount}`}
+                      {`NET VALUE ${currencyFormat.format(
+                        Number(
+                          order.getBilledOrderLineCountByNumber[0].invoiceAmount
+                        )
+                      )}`}
                     </Text>
                   </LinearGradient>
                 )}
@@ -322,6 +316,10 @@ export const Orders: React.FC<OrdersProps> = ({
       return true;
     } else if (orderState?.isLoading) {
       return false;
+    }
+    //@ts-ignore
+    else if (orderState?.data?.error) {
+      return true;
     } else {
       return _.isUndefined(orderState.data) || _.isEmpty(orderState.data);
     }
@@ -359,9 +357,11 @@ const styles = StyleSheet.create({
   },
   tagText: {
     fontFamily: 'Fira Sans',
-    fontSize: 8,
+    fontSize: 9,
     fontWeight: '600',
     color: '#fff',
+    letterSpacing: 0.8,
+    lineHeight: 12,
   },
   footerContent: {
     fontFamily: 'Fira Sans, Medium',

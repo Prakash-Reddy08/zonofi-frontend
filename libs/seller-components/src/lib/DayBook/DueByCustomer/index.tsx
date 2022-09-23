@@ -9,7 +9,7 @@ import {
   useAppSelector,
   getDayBookState,
   getUserPreferencesState,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   DueTodayByCustomerSegment,
 } from '@zonofi/seller-store';
 
@@ -22,7 +22,8 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   DueByCustomerData,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   useEffect(() => {
     async function getData() {
       await DueByCustomerData({

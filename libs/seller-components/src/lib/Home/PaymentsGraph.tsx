@@ -19,7 +19,7 @@ import { SVGS } from '../Assets';
 import {
   getUserPreferencesState,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
 
 interface PaymentsGraphProps {
@@ -34,7 +34,8 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.HOME];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
 
   const getPaymentsData = async () => {
     let payloadObj = {

@@ -8,6 +8,8 @@ import { StyleSheet, View, Text } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAppSelector, getClaimsState } from '@zonofi/seller-store';
 import { Card, BannerVariants, CardVariants, FooterVariants } from './Card';
+import { getClaimType } from '../helpers';
+import { ClaimsVariants } from '../types/enum';
 
 interface ClaimsProps {
   principalWorkspaceID: string;
@@ -16,28 +18,28 @@ interface ClaimsProps {
   claimIds?: string;
 }
 
-enum ClaimsVariants {
-  INITIATED = 'initiated',
-  DRAFT = 'draft',
-  SUBMITTED = 'submitted',
-  ABI_APPROVED = 'abi-approved',
-  EINVOICE_GENERATED = 'einvoice-generated',
-  ABI_REJECTED = 'abi-rejected',
-  FT_APPROVED = 'ft-approved',
-  FT_REJECTED = 'ft-rejected',
-  CREDIT_NOTE_GEN = 'credit-note-generated',
-}
+// enum ClaimsVariants {
+//   INITIATED = 'initiated',
+//   DRAFT = 'draft',
+//   SUBMITTED = 'submitted',
+//   ABI_APPROVED = 'abi-approved',
+//   EINVOICE_GENERATED = 'einvoice-generated',
+//   ABI_REJECTED = 'abi-rejected',
+//   FT_APPROVED = 'ft-approved',
+//   FT_REJECTED = 'ft-rejected',
+//   CREDIT_NOTE_GEN = 'credit-note-generated',
+// }
 
-enum ClaimStatus {
-  INITIATED = 'INIT',
-  DRAFT = 'DFT',
-  SUBMITTED = 'FNZ',
-  ABI_APPROVED = 'AA',
-  ABI_REJECTED = 'AR',
-  FT_REJECTED = 'VTR',
-  FT_APPROVED = 'VTA',
-  CREDIT_NOTE_GEN = 'CNI',
-}
+// enum ClaimStatus {
+//   INITIATED = 'INIT',
+//   DRAFT = 'DFT',
+//   SUBMITTED = 'FNZ',
+//   ABI_APPROVED = 'AA',
+//   ABI_REJECTED = 'AR',
+//   FT_REJECTED = 'VTR',
+//   FT_APPROVED = 'VTA',
+//   CREDIT_NOTE_GEN = 'CNI',
+// }
 
 export const Claims: React.FC<ClaimsProps> = ({
   principalWorkspaceID,
@@ -61,31 +63,34 @@ export const Claims: React.FC<ClaimsProps> = ({
   }
 
   const claimsState = useAppSelector(getClaimsState);
-  const getClaimType = (type: string) => {
-    switch (type) {
-      case ClaimStatus.INITIATED:
-        return ClaimsVariants.INITIATED;
-      case ClaimStatus.DRAFT:
-        return ClaimsVariants.DRAFT;
-      case ClaimStatus.SUBMITTED:
-        return ClaimsVariants.SUBMITTED;
-      case ClaimStatus.ABI_APPROVED:
-        return !_.isNull(claimsState.claim?.irn)
-          ? ClaimsVariants.EINVOICE_GENERATED
-          : ClaimsVariants.ABI_APPROVED;
-      case ClaimStatus.ABI_REJECTED:
-        return ClaimsVariants.ABI_REJECTED;
-      case ClaimStatus.FT_APPROVED:
-        return ClaimsVariants.FT_APPROVED;
-      case ClaimStatus.FT_REJECTED:
-        return ClaimsVariants.FT_REJECTED;
-      case ClaimStatus.CREDIT_NOTE_GEN:
-        return ClaimsVariants.CREDIT_NOTE_GEN;
-      default:
-        return;
-    }
-  };
-  const ClaimType = getClaimType(claimsState.claim?.status ?? '');
+  // const getClaimType = (type: string) => {
+  //   switch (type) {
+  //     case ClaimStatus.INITIATED:
+  //       return ClaimsVariants.INITIATED;
+  //     case ClaimStatus.DRAFT:
+  //       return ClaimsVariants.DRAFT;
+  //     case ClaimStatus.SUBMITTED:
+  //       return ClaimsVariants.SUBMITTED;
+  //     case ClaimStatus.ABI_APPROVED:
+  //       return !_.isNull(claimsState.claim?.irn)
+  //         ? ClaimsVariants.EINVOICE_GENERATED
+  //         : ClaimsVariants.ABI_APPROVED;
+  //     case ClaimStatus.ABI_REJECTED:
+  //       return ClaimsVariants.ABI_REJECTED;
+  //     case ClaimStatus.FT_APPROVED:
+  //       return ClaimsVariants.FT_APPROVED;
+  //     case ClaimStatus.FT_REJECTED:
+  //       return ClaimsVariants.FT_REJECTED;
+  //     case ClaimStatus.CREDIT_NOTE_GEN:
+  //       return ClaimsVariants.CREDIT_NOTE_GEN;
+  //     default:
+  //       return;
+  //   }
+  // };
+  const ClaimType = getClaimType(
+    claimsState.claim?.status ?? '',
+    claimsState.claim?.irn
+  );
 
   const getTag = (type: ClaimsVariants) => {
     switch (type) {
@@ -119,14 +124,18 @@ export const Claims: React.FC<ClaimsProps> = ({
           variant: BannerVariants.SUCCESS,
           textLeft: 'ABI APPROVED',
           textRight: claimsState.claim?.ABIApprovalDate
-            ? `APPROVED ON ${claimsState.claim?.ABIApprovalDate}`
+            ? `APPROVED ON ${moment(claimsState.claim?.ABIApprovalDate).format(
+                'DD MMM YYYY | hh:mm a'
+              )}`
             : undefined,
         };
       case ClaimsVariants.EINVOICE_GENERATED:
         return {
           variant: BannerVariants.SUCCESS,
           textLeft: 'ABI APPROVED',
-          textRight: `APPROVED ON ${claimsState.claim?.ABIApprovalDate}`,
+          textRight: `APPROVED ON ${moment(
+            claimsState.claim?.ABIApprovalDate
+          ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.ABI_REJECTED:
         return {
@@ -134,7 +143,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           textLeft: 'ABI REJECTED',
           textRight: `REJECTED ON ${moment(
             claimsState.claim?.remarks[0]?.updatedDate
-          ).format('Do MMMM, YYYY')}`,
+          ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.FT_APPROVED:
         return {
@@ -142,7 +151,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           textLeft: 'FINANCE TEAM APPROVED',
           textRight: `APPROVED ON ${moment(
             claimsState.claim?.validatedDate
-          ).format('Do MMMM, YYYY')}`,
+          ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.FT_REJECTED:
         return {
@@ -150,7 +159,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           textLeft: 'FINANCE TEAM REJECTED',
           textRight: `REJECTED ON ${moment(
             claimsState.claim?.remarks[0]?.updatedDate
-          ).format('Do MMMM, YYYY')}`,
+          ).format('DD MMM YYYY | hh:mm a')}`,
         };
       case ClaimsVariants.CREDIT_NOTE_GEN:
         return {
@@ -158,13 +167,12 @@ export const Claims: React.FC<ClaimsProps> = ({
           textLeft: 'CREDIT NOTE GENERATED',
           textRight: `GENERATED ON ${moment(
             claimsState.claim?.creditNoteDate
-          ).format('Do MMMM, YYYY')}`,
+          ).format('DD MMM YYYY | hh:mm a')}`,
         };
       default:
         return undefined;
     }
   };
-
   const getData = (type: ClaimsVariants) => {
     switch (type) {
       case ClaimsVariants.INITIATED:
@@ -176,7 +184,7 @@ export const Claims: React.FC<ClaimsProps> = ({
           {
             heading: 'CREATED DATE',
             value: moment(claimsState.claim?.createdDate).format(
-              'DD MMMM YYYY'
+              'DD MMMM, YYYY'
             ),
           },
           {
@@ -200,9 +208,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'TOTAL CLAIMED AMOUNT',
-            value: `₹ ${
+            value: currencyFormat.format(
               claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
-            }`,
+            ),
             taxIncluded: true,
           },
           {
@@ -222,9 +230,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'TOTAL CLAIMED AMOUNT',
-            value: `₹ ${
+            value: currencyFormat.format(
               claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
-            }`,
+            ),
             taxIncluded: true,
           },
           {
@@ -244,9 +252,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: `₹ ${
-              claimsState.claim?.approvedAmount + claimsState.claim?.taxAmount
-            }`,
+            value: currencyFormat.format(
+              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+            ),
             taxIncluded: true,
           },
           {
@@ -266,9 +274,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: `₹ ${
-              claimsState.claim?.approvedAmount + claimsState.claim?.taxAmount
-            }`,
+            value: currencyFormat.format(
+              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+            ),
             taxIncluded: true,
           },
           {
@@ -290,10 +298,10 @@ export const Claims: React.FC<ClaimsProps> = ({
             heading: 'APPROVED AMOUNT',
             value: ` ${
               !_.isNull(claimsState.claim?.approvedAmount)
-                ? `₹ ${
-                    claimsState.claim?.approvedAmount +
-                    claimsState.claim?.taxAmount
-                  }`
+                ? currencyFormat.format(
+                    claimsState.claim?.claimedAmount +
+                      claimsState.claim?.taxAmount
+                  )
                 : '-'
             }`,
             taxIncluded: true,
@@ -315,9 +323,9 @@ export const Claims: React.FC<ClaimsProps> = ({
           },
           {
             heading: 'APPROVED AMOUNT',
-            value: `₹ ${
-              claimsState.claim?.approvedAmount + claimsState.claim?.taxAmount
-            }`,
+            value: currencyFormat.format(
+              claimsState.claim?.claimedAmount + claimsState.claim?.taxAmount
+            ),
             taxIncluded: true,
           },
           {
@@ -339,7 +347,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             heading: 'APPROVED AMOUNT',
             value: `${
               !_.isNull(claimsState.claim?.approvedAmount)
-                ? `₹ ${claimsState.claim?.approvedAmount}`
+                ? currencyFormat.format(claimsState.claim?.approvedAmount)
                 : '-'
             }`,
             taxIncluded: true,
@@ -396,12 +404,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <Icon
-                type="antdesign"
-                name="infocirlceo"
-                size={21.3}
-                color={'#FFFFFF'}
-              />
+              <AntDesign name="infocirlceo" size={21.3} color={'#FFFFFF'} />
             ),
             value: `For the Month of ${
               claimsState.claim?.claimMonth
@@ -414,12 +417,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <Icon
-                type="antdesign"
-                name="infocirlceo"
-                size={21.3}
-                color={'#FFFFFF'}
-              />
+              <AntDesign name="infocirlceo" size={21.3} color={'#FFFFFF'} />
             ),
             value: `For the Month of ${
               claimsState.claim?.claimMonth
@@ -431,14 +429,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.SUBMITTED:
         return [
           {
-            icon: (
-              <Icon
-                type="feather"
-                name="check-circle"
-                size={21.3}
-                color={'#E8A549'}
-              />
-            ),
+            icon: <Feather name="check-circle" size={21.3} color={'#E8A549'} />,
             value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
               claimsState.claim?.claimYear
             } is submitted on ${moment(
@@ -449,17 +440,10 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.ABI_APPROVED:
         return [
           {
-            icon: (
-              <Icon
-                type="feather"
-                name="check-circle"
-                size={21.3}
-                color={'#00A66D'}
-              />
-            ),
+            icon: <Feather name="check-circle" size={21.3} color={'#00A66D'} />,
             value: (
               <Text style={styles.footerContent}>
-                Claim is approved by ABI - einvoice not generated
+                Claim is approved by ABI - eInvoice not generated
                 <LinearGradient
                   colors={['#49CCA0', '#00AA70']}
                   style={[styles.tagContainer, { margin: 0 }]}
@@ -473,16 +457,11 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.EINVOICE_GENERATED:
         return [
           {
-            icon: (
-              <Icon
-                type="feather"
-                name="check-circle"
-                size={21.3}
-                color={'#00A66D'}
-              />
-            ),
-            value: `Claim is approved by ABI - einvoice generated with IRN ${
-              !_.isNull(claimsState.claim?.irn) ? claimsState.claim?.irn : '-'
+            icon: <Feather name="check-circle" size={21.3} color={'#00A66D'} />,
+            value: `Claim is approved by ABI - eInvoice generated with IRN ${
+              !_.isNull(claimsState.claim?.irn)
+                ? titleTruncate(claimsState.claim?.irn, 45)
+                : '-'
             }`,
           },
         ];
@@ -490,12 +469,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <Icon
-                type="antdesign"
-                name="closecircleo"
-                size={21.3}
-                color={'#E85B49'}
-              />
+              <AntDesign name="closecircleo" size={21.3} color={'#E85B49'} />
             ),
             value: `Claim is rejected by ABI - Resubmit by ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
@@ -507,14 +481,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.FT_APPROVED:
         return [
           {
-            icon: (
-              <Icon
-                type="feather"
-                name="check-circle"
-                size={21.3}
-                color={'#00A66D'}
-              />
-            ),
+            icon: <Feather name="check-circle" size={21.3} color={'#00A66D'} />,
             value: `Claim for the month of ${claimsState.claim?.claimMonth} ${
               claimsState.claim?.claimYear
             } is approved by Finance team on ${moment(
@@ -526,12 +493,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         return [
           {
             icon: (
-              <Icon
-                type="antdesign"
-                name="closecircleo"
-                size={21.3}
-                color={'#E85B49'}
-              />
+              <AntDesign name="closecircleo" size={21.3} color={'#E85B49'} />
             ),
             value: `Claim is rejected by Finance team on ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
@@ -543,17 +505,11 @@ export const Claims: React.FC<ClaimsProps> = ({
       case ClaimsVariants.CREDIT_NOTE_GEN:
         return [
           {
-            icon: (
-              <Icon
-                type="feather"
-                name="check-circle"
-                size={21.3}
-                color={'#4CA6D0'}
-              />
-            ),
-            value: `Credit Note of ₹ ${
+            icon: <Feather name="check-circle" size={21.3} color={'#4CA6D0'} />,
+            value: `Credit Note of ${currencyFormat.format(
               claimsState.claim?.creditNoteAmount
-            } for the claim generated on ${moment(
+            )}
+            for the claim generated on ${moment(
               claimsState.claim?.creditNoteDate
             ).format('DD MMMM, YYYY')}.`,
           },
@@ -562,6 +518,7 @@ export const Claims: React.FC<ClaimsProps> = ({
         return undefined;
     }
   };
+
   const getEmptyState = () => {
     if (_.isEmpty(principalWorkspaceID)) {
       return true;

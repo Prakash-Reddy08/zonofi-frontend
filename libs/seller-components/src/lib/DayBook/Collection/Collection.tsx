@@ -10,7 +10,7 @@ import {
   useAppSelector,
   getDayBookState,
   getUserPreferencesState,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
 
 export interface CollectionProps {
@@ -22,7 +22,8 @@ export const Collection: React.FC<CollectionProps> = ({
   workSpaceId,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   useEffect(() => {
     async function getData() {
       await CollectionByTeamMemberData({

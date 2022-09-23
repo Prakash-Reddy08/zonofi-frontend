@@ -16,7 +16,7 @@ import _ from 'lodash';
 import {
   getUserPreferencesState,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
 import { SVGS } from '../Assets';
@@ -33,7 +33,8 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.HOME];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
   const [isLoading, setIsLoading] = useState(true);
   const getData = async () => {
     let payloadObj = {
