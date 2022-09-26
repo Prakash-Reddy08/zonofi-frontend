@@ -34,7 +34,7 @@ import {
   updateFilterInfo,
   updateHomePageLastRefreshedDateTime,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   dispatch,
   dayBookOperations,
 } from '@zonofi/seller-store';
@@ -66,11 +66,12 @@ const Home = (props) => {
 
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.HOME];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        id: UserPreferenceEnum.HOME,
+        segment: SelectedDateFilterType.HOME,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,

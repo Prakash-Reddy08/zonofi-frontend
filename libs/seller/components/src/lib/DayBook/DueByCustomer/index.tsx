@@ -9,9 +9,12 @@ import {
   useAppSelector,
   getDayBookState,
   getUserPreferencesState,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   DueTodayByCustomerSegment,
 } from '@zonofi/seller-store';
+import { useNavigation } from '@react-navigation/native';
+import { currencyFormat } from '@zonofi/seller-helpers';
+import { getFiscalDates } from '../helpers/helpers';
 
 export interface DueByCustomerProps {
   workspaceID: string;
@@ -22,14 +25,14 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   DueByCustomerData,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+
   useEffect(() => {
     async function getData() {
       await DueByCustomerData({
         workspaceId: workspaceID,
-        startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        )}`,
+        startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
@@ -39,6 +42,18 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   }, [workspaceID, date]);
 
   const dayBookState = useAppSelector(getDayBookState);
+
+  const navigation = useNavigation();
+
+  const navigateViewAllCustomer = () => {
+    //@ts-ignore
+    navigation.navigate('daybook', {
+      screen: 'dueByCustomerReport',
+      params: {
+        isDaybook: true,
+      },
+    });
+  };
 
   const getCardColour = (index: number) => {
     const colours = ['#8B362C', '#A84F44', '#BC5B50', '#D1685D'];
@@ -59,7 +74,7 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
             </View>
             <View style={styles.cardText}>
               <Text style={[styles.amountTextStyle, { textAlign: 'right' }]}>
-                {x?.amount ? `₹${x?.amount?.toFixed(2)}` : '₹0'}
+                {currencyFormat.format(Number(x?.amount) ?? 0)}
               </Text>
               <Text style={styles.customerTextStyle}>
                 {x?.countOfCustomers} customers
@@ -74,10 +89,12 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>Due Today by Customer</Text>
-        <TouchableOpacity onPress={() => {}}>
-          <Text style={styles.viewAllText}>View All</Text>
-        </TouchableOpacity>
+        <Text style={styles.titleText}>Due by customers</Text>
+        {!_.isEmpty(dayBookState?.dueTodayByCustomerSegments) && (
+          <TouchableOpacity onPress={() => navigateViewAllCustomer()}>
+            <Text style={styles.viewAllText}>View All</Text>
+          </TouchableOpacity>
+        )}
       </View>
       {dayBookState?.dueTodayByCustomerSegmentsLoadingState ? (
         !_.isEmpty(dayBookState?.dueTodayByCustomerSegments) ? (

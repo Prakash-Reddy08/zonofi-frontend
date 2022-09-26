@@ -21,7 +21,7 @@ import {
   getUserPreferencesState,
   updateFilterInfo,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   dispatch,
 } from '@zonofi/seller-store';
 import { AxiosResponse } from 'axios';
@@ -83,7 +83,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   triggerSMS,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.INVOICE];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.INVOICE];
   const linkTo = useLinkTo();
   const route = useRoute();
   const navigation = useNavigation();
@@ -143,7 +144,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        id: UserPreferenceEnum.INVOICE,
+        segment: SelectedDateFilterType.INVOICE,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,

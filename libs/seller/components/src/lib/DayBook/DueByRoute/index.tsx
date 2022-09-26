@@ -1,11 +1,21 @@
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { Treemap } from 'recharts';
+import { Tooltip, Treemap } from 'recharts';
 import { SVGS } from '../../Assets';
 import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
-import { useAppSelector, getDayBookState } from '@zonofi/seller-store';
+import {
+  useAppSelector,
+  getDayBookState,
+  getUserPreferencesState,
+  SelectedDateFilterType,
+} from '@zonofi/seller-store';
+import { useNavigation } from '@react-navigation/native';
+import { getFiscalDates } from '../helpers/helpers';
+import moment from 'moment';
+import { currencyFormat } from '@zonofi/seller-helpers';
+import { RFPercentage } from 'react-native-responsive-fontsize';
 
 const COLORS = [
   '#46917C',
@@ -38,12 +48,27 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
   workspaceID,
   DueByRouteData,
 }) => {
+  const navigation = useNavigation();
+  const navigateViewAllCollection = () => {
+    //@ts-ignore
+    navigation.navigate('daybook', {
+      screen: 'dueByRoute',
+      params: {
+        isDaybook: true,
+      },
+    });
+  };
   const [data, setData] = useState([]);
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
 
   useEffect(() => {
     async function getData() {
       await DueByRouteData({
         workspaceId: workspaceID,
+        startDate: getFiscalDates().thisFiscalStart,
+        endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
       });
     }
     if (workspaceID) {
@@ -55,34 +80,25 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
 
   useEffect(() => {
     if (dayBookState?.dueByRoutes) {
-      const totalAmount = _.sumBy(dayBookState.dueByRoutes, 'dueAmount');
       setData(
-        dayBookState.dueByRoutes.reduce((filteredResponse, item) => {
-          const contribution = calculatePercentage(
-            item?.dueAmount,
-            totalAmount
-          );
-          if (contribution > 5) {
+        _.orderBy(dayBookState?.dueByRoutes?.records, 'dueAmount')
+          ?.slice(0, 10)
+          ?.reduce((filteredResponse, item) => {
             filteredResponse.push({
               name: item?.routeName ?? '',
               children: [
                 {
-                  size: contribution,
+                  size: item?.dueAmount,
                   invoiceAmount: item?.dueAmount,
                 },
               ],
               invoiceCount: item?.noOfDueInvoices ?? '',
             });
-          }
-          return filteredResponse;
-        }, []) ?? []
+            return filteredResponse;
+          }, []) ?? []
       );
     }
   }, [dayBookState]);
-
-  const calculatePercentage = (partialValue, totalValue) => {
-    return _.round((100 * partialValue) / totalValue, 2);
-  };
 
   const [height, setHeight] = useState(0);
   const [width, setWidth] = useState(0);
@@ -93,6 +109,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
     setHeight(height);
     setWidth(width);
   }, []);
+
   const CustomizedContent = (props: any) => {
     const {
       root,
@@ -108,7 +125,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
       value,
       invoiceCount,
     } = props;
-    return depth === 1 ? (
+    return (
       <g>
         <rect
           x={x}
@@ -149,7 +166,10 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             fill-rule="evenodd"
           />
         </svg>
-        {name ? (
+        {name &&
+        depth === 1 &&
+        height > 50 &&
+        (height > 100 ? width > 50 : width > 80) ? (
           <text
             x={height > 100 ? x + width / 2 : x + width / 4}
             y={height > 100 ? y + height / 4 + 14 : y + height / 2 + 14}
@@ -158,6 +178,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             strokeWidth={0}
             fontWeight={600}
             fontSize={12}
+            fontFamily={'Fira Sans'}
           >
             {height > 100
               ? width < 100
@@ -172,7 +193,10 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
               : name}
           </text>
         ) : null}
-        {invoiceCount ? (
+        {invoiceCount &&
+        depth === 1 &&
+        height > 50 &&
+        (height > 100 ? width > 50 : width > 80) ? (
           <text
             x={height > 100 ? x + width / 2 : x + (width * 3) / 4}
             y={height > 100 ? y + (height * 3) / 4 - 10 : y + height / 2 - 10}
@@ -181,11 +205,21 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             strokeWidth={0}
             fontWeight={300}
             fontSize={10}
+            fontFamily={'Fira Sans'}
           >
-            {invoiceCount} invoices
+            {height > 100
+              ? width < 100
+                ? `${`${invoiceCount} invoices`.substring(0, 6)}...`
+                : `${invoiceCount} invoices`
+              : width / 2 < 100
+              ? `${`${invoiceCount} invoices`.substring(0, 6)}...`
+              : `${invoiceCount} invoices`}
           </text>
         ) : null}
-        {value ? (
+        {value &&
+        depth === 1 &&
+        height > 50 &&
+        (height > 100 ? width > 50 : width > 80) ? (
           <text
             x={height > 100 ? x + width / 2 : x + (width * 3) / 4}
             y={height > 100 ? y + (height * 3) / 4 + 10 : y + height / 2 + 10}
@@ -193,21 +227,73 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
             fill="#fff"
             strokeWidth={0}
             fontWeight={300}
-            fontSize={17}
+            fontSize={12}
+            fontFamily={'Fira Sans'}
           >
-            ₹{value}
+            {height > 100
+              ? width < 100
+                ? `${currencyFormat.format(value).substring(0, 5)}...`
+                : currencyFormat.format(value)
+              : width / 2 < 100
+              ? `${currencyFormat.format(value).substring(0, 5)}...`
+              : currencyFormat.format(value)}
           </text>
         ) : null}
       </g>
-    ) : null;
+    );
   };
+
+  const customTooltip = ({ active, payload, label }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div
+          style={{
+            borderRadius: 3,
+            borderWidth: 1,
+            padding: 6,
+            backgroundColor:
+              COLORS[payload[0]?.payload?.root?.index] ?? '#697ed6',
+            borderColor: '#ffffff',
+          }}
+        >
+          <text
+            style={{
+              color: '#ffffff',
+              fontFamily: 'Fira Sans',
+              fontSize: RFPercentage(0.7),
+            }}
+          >
+            {payload[0].payload.root.name}
+          </text>
+          <br />
+          <text
+            style={{
+              color: '#ffffff',
+              fontFamily: 'Fira Sans',
+              fontSize: RFPercentage(0.7),
+            }}
+          >
+            Amount : {currencyFormat.format(payload[0].value)}
+          </text>
+        </div>
+      );
+    }
+    return null;
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>Due by Route</Text>
-        <TouchableOpacity onPress={() => {}}>
-          <Text style={styles.viewAllText}>View All</Text>
-        </TouchableOpacity>
+        <Text style={styles.titleText}>Due by routes</Text>
+        {!_.isEmpty(dayBookState?.dueByRoutes?.records) && (
+          <TouchableOpacity
+            onPress={() => {
+              navigateViewAllCollection();
+            }}
+          >
+            <Text style={styles.viewAllText}>View All</Text>
+          </TouchableOpacity>
+        )}
       </View>
       <div
         id="treeContainer"
@@ -218,28 +304,44 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
           flexDirection: 'column',
         }}
       >
-        {data?.length > 0 ? (
-          <Treemap
-            width={width}
-            height={height}
-            data={data}
-            dataKey="invoiceAmount"
-            stroke="#21222B"
-            fill="#8884d8"
-            content={
-              <CustomizedContent
-                colors={COLORS}
-                variationColors={VARIATION_COLORS}
+        {dayBookState?.dueByRouteLoadingState ? (
+          !_.isEmpty(dayBookState?.dueByRoutes.records) ? (
+            <Treemap
+              width={width}
+              height={height}
+              data={data}
+              isAnimationActive={false}
+              dataKey="invoiceAmount"
+              stroke="#21222B"
+              fill="#8884d8"
+              content={
+                <CustomizedContent
+                  colors={COLORS}
+                  variationColors={VARIATION_COLORS}
+                />
+              }
+            >
+              <Tooltip content={customTooltip} cursor={false} />
+            </Treemap>
+          ) : (
+            <View style={styles.emptyState}>
+              <EmptyStateView
+                link={SVGS.WarningSymbol}
+                title={'At this moment, there is no data.'}
               />
-            }
-          ></Treemap>
+            </View>
+          )
         ) : (
-          <View style={styles.emptyState}>
-            <EmptyStateView
-              link={SVGS.WarningSymbol}
-              title={'At this moment, there is no data.'}
-            />
-          </View>
+          <ActivityIndicator
+            color="#9295A5"
+            size={'large'}
+            style={{
+              height: '9.25vh',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
         )}
       </div>
     </View>

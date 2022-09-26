@@ -1,5 +1,5 @@
 import moment from 'moment-timezone';
-import { HomeDateFilterOption } from './types/enum';
+import { HomeDateFilterOption, PaymentModeHome } from './types/enum';
 
 export const DateSelectionOptionsArray = [
   {
@@ -52,3 +52,28 @@ export const DateSelectionOptionsArray = [
     },
   },
 ];
+
+export const toTitleCase = (text: string) => {
+  const formattedText = text
+    ?.split(/[ -]+/)
+    ?.map(
+      (x) =>
+        x.charAt(0).toLocaleUpperCase() + x.substring(1).toLocaleLowerCase()
+    )
+    ?.join(' ');
+  return formattedText;
+};
+
+export const getPaymentMode = (paymentMode: string) => {
+  let keys = Object.keys(PaymentModeHome).filter(
+    (x) => PaymentModeHome[x] === paymentMode
+  );
+  return keys.length > 0
+    ? keys[0]
+        ?.split('_')
+        .map((x) => {
+          return `${x.charAt(0).toUpperCase()}${x.slice(1).toLowerCase()}`;
+        })
+        .join(' ')
+    : null;
+};

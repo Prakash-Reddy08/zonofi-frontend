@@ -5,18 +5,18 @@ import {
   getStateFromPath,
   useNavigationState,
   RouteProp,
-  PathConfigMap,
+  useLinkTo,
 } from '@react-navigation/native';
-import { createStackNavigator } from '@react-navigation/stack';
-import { StackNavigationProp } from '@react-navigation/stack';
+import {
+  createStackNavigator,
+  StackNavigationProp,
+} from '@react-navigation/stack';
 import { connect } from 'react-redux';
-import { useLinkTo } from '@react-navigation/native';
 import {
   SuccessScreen,
   UserDetailsLayout,
   SuccessInviteLayout,
 } from '../../screens';
-import { AcceptTeamInvite } from '@zonofi/seller-components';
 import {
   ekycOperations,
   channelsOperations,
@@ -26,10 +26,18 @@ import {
   sessionOperations,
   authenticationTokenOperations,
   paymentInvoiceOperations,
+  dispatch,
 } from '@zonofi/seller-store';
-import { dispatch } from '@zonofi/seller-store';
 import { useReduxDevToolsExtension } from '@react-navigation/devtools';
-import { CustomAvatar, Tooltip, LedgerIcon } from '@zonofi/seller-components';
+import {
+  CustomAvatar,
+  Tooltip,
+  PrincipalIcon,
+  ZonoMoneyIcon,
+  ZonoMoneySelected,
+  AcceptTeamInvite,
+  SVGS,
+} from '@zonofi/seller-components';
 import { imageTitle } from '@zonofi/seller-helpers';
 import _isEmpty from 'lodash/isEmpty';
 import RootModal from '../RootModal';
@@ -38,25 +46,21 @@ import {
   envConfig,
   NavigationService,
   chatUtils,
+  AnalyticsService,
 } from '@zonofi/seller-helpers';
 import BugsnagPluginReact from '@bugsnag/plugin-react';
-import {
-  AnalyticsService,
-  PushNotificationsHandler,
-} from '@zonofi/seller-helpers';
 import {
   CreateLoginStackNavigator,
   CreateOnBoardingStackNavigator,
   CreateWorkspaceStackNavigator,
+  screens,
 } from '../stacks';
-
 import moment from 'moment-timezone';
-import { screens } from '../stacks';
-import { SVGS } from '@zonofi/seller-components';
 import Icon from 'react-native-easy-icon';
+
 const env = envConfig.getConfigValue('ENV');
-const WorkspaceListVertical = props => {
-  const {workspaces, workspaceId} = props;
+const WorkspaceListVertical = (props) => {
+  const { workspaces, workspaceId } = props;
   return (
     <>
       {workspaces.map((workspace, key) => {
@@ -69,7 +73,8 @@ const WorkspaceListVertical = props => {
             }}
             onPress={() => {
               dispatch(workspacesOperations.switchWorkspace(workspace.id));
-            }}>
+            }}
+          >
             <CustomAvatar
               style={{
                 opacity: workspaceId === workspace.id ? 1 : 0.5,
@@ -108,12 +113,12 @@ const mapStateToPropsWorkspaceList = () => {
 };
 
 const WorkspaceList = connect(mapStateToPropsWorkspaceList)(
-  WorkspaceListVertical,
+  WorkspaceListVertical
 );
 
-const WithLayout = WrappedComponent => props => {
+const WithLayout = (WrappedComponent) => (props) => {
   // const {onPress, event, eventParams = {}, ...otherProps} = props;
-  const {navigation, threadCount, channelCount, isInZonoMoney} = props;
+  const { navigation, threadCount, channelCount, isInZonoMoney } = props;
 
   // console.log(props);
 
@@ -136,28 +141,30 @@ const WithLayout = WrappedComponent => props => {
             sessionOperations.writeSessionData({
               param: 'isWorkspaceCreationFlowInApp',
               value: true,
-            }),
+            })
           );
           setTimeout(() => {
             // linkTo('/workspace/create/form');
             navigation.navigate('CreateWorkspace');
           }, 0);
-        }}>
+        }}
+      >
         <Text
           style={{
             color: '#fff',
             alignSelf: 'center',
             fontSize: 30,
-          }}>
+          }}
+        >
           +
         </Text>
       </TouchableOpacity>
     );
   };
   return (
-    <View style={{flex: 1, flexDirection: 'row'}}>
-      <View style={{flex: 1, backgroundColor: 'yellow'}}>
-        <View style={{flexDirection: 'row', flex: 1}}>
+    <View style={{ flex: 1, flexDirection: 'row' }}>
+      <View style={{ flex: 1, backgroundColor: 'yellow' }}>
+        <View style={{ flexDirection: 'row', flex: 1 }}>
           <View
             style={{
               flex: 0.07,
@@ -166,14 +173,15 @@ const WithLayout = WrappedComponent => props => {
               justifyContent: 'space-between',
               paddingTop: 20,
               alignItems: 'center',
-            }}>
+            }}
+          >
             <View>
               {renderAppSidebar(
                 screens,
                 navigation,
                 threadCount,
                 channelCount,
-                isInZonoMoney,
+                isInZonoMoney
               )}
             </View>
             <View
@@ -185,14 +193,15 @@ const WithLayout = WrappedComponent => props => {
                 // height: 45,
                 // borderRadius: 50,
                 alignItems: 'center',
-              }}>
+              }}
+            >
               <Tooltip />
               <WorkspaceList />
               {env !== 'production' && renderAddWorkSpaceIcon()}
             </View>
           </View>
 
-          <View style={{flexGrow: 1, backgroundColor: 'black'}}>
+          <View style={{ flexGrow: 1, backgroundColor: 'black' }}>
             <WrappedComponent {...props} />
           </View>
         </View>
@@ -267,8 +276,8 @@ const linking = {
       AuthStack: {
         // path: '',
         screens: {
-          Login: {path: '/login'},
-          TermsAndConditions: {path: '/termsAndConditions'},
+          Login: { path: '/login' },
+          TermsAndConditions: { path: '/termsAndConditions' },
         },
       },
       // Location: 'location',
@@ -523,7 +532,7 @@ const linking = {
           SuccessScreen: {
             path: '/onboarding/success',
           },
-          TermsAndConditions: {path: '/onboarding/termsAndConditions'},
+          TermsAndConditions: { path: '/onboarding/termsAndConditions' },
         },
       },
     },
@@ -567,23 +576,25 @@ type AppProps = {
 };
 
 const AppStack = createStackNavigator<AppStackParamList>();
-const AppStackWithLayout = WithLayout(props => {
+const AppStackWithLayout = WithLayout((props) => {
   return (
     <View
       style={{
         flex: 1,
         minWidth: 200,
-      }}>
+      }}
+    >
       <AppStack.Navigator
         initialRouteName="home"
-        screenOptions={({route, navigation}) => {
+        screenOptions={({ route, navigation }) => {
           return {
             // headerMode: 'screen',
             // headerShown: false,
             headerMode: 'float',
             headerShown: false,
           };
-        }}>
+        }}
+      >
         {getAppStackScreens(screens)}
         {/* <Stack.Screen
           name="channelDetails"
@@ -607,7 +618,7 @@ export const AppStackNavigator = ({
   threadCount,
   isInZonoMoney,
 }) => {
-  const state = useNavigationState(state => state);
+  const state = useNavigationState((state) => state);
 
   const linkTo = useLinkTo();
   // // console.log(
@@ -734,7 +745,7 @@ function Routes({
       dispatch(
         sessionOperations.sendLoginInfoToServer({
           mobile: user.mobile,
-        }),
+        })
       );
     }
   };
@@ -748,9 +759,8 @@ function Routes({
   const upsertBugsnagUser = () => {
     if (user?.id) {
       // console.log('setting user in bugsnag', user);
-      bugsnagService
-        .getInstance()
-        //.setUser(user.id, user.email || '', user.firstName);
+      bugsnagService.getInstance();
+      //.setUser(user.id, user.email || '', user.firstName);
       // console.log('setting user in bugsnag 1', user);
     }
   };
@@ -786,7 +796,8 @@ function Routes({
       style={{
         flex: 1,
         backgroundColor: 'black',
-      }}>
+      }}
+    >
       <NavigationContainer
         //@ts-ignore
         linking={linking}
@@ -809,14 +820,16 @@ function Routes({
 
           // Save the current route name for later comparision
           routeNameRef.current = currentRouteName;
-        }}>
-        <View style={{flex: 1, width: '100%', height: '100%'}}>
+        }}
+      >
+        <View style={{ flex: 1, width: '100%', height: '100%' }}>
           <Stack.Navigator
             initialRouteName="AuthStack"
             screenOptions={{
               headerShown: false,
               animationEnabled: false,
-            }}>
+            }}
+          >
             {isLoginScreenVisible && (
               <Stack.Screen
                 name="AuthStack"
@@ -833,7 +846,10 @@ function Routes({
             !(workSpacesPresentInStore && !isSuccess) ? (
               <>
                 {isUserDetailsVisible ? (
-                  <Stack.Screen name="userDetails" component={UserDetailsLayout} />
+                  <Stack.Screen
+                    name="userDetails"
+                    component={UserDetailsLayout}
+                  />
                 ) : (
                   <>
                     {!isTeamInviteScreenVisible ? (
@@ -872,8 +888,9 @@ function Routes({
                     options={{
                       animationEnabled: false,
                       headerShown: false,
-                    }}>
-                    {props => (
+                    }}
+                  >
+                    {(props) => (
                       <AppStackNavigator
                         {...props}
                         channelCount={channelCount}
@@ -903,7 +920,7 @@ function Routes({
   );
 }
 
-const getAppStackScreens = screens => {
+const getAppStackScreens = (screens) => {
   return screens.map((prop, key) => {
     // console.log('dashboard prop', prop, key);
     return (
@@ -925,48 +942,47 @@ const renderAppSidebar = (
   navigation,
   threadCount,
   channelCount,
-  isInZonoMoney,
+  isInZonoMoney
 ) => {
-  // console.log('render app side bar', screens);
-  const getPathAndParamsFromLocation = location => {
+  const getPathAndParamsFromLocation = (location) => {
     const queryString = require('query-string');
     const path = encodeURI(location.pathname.substr(1));
     const params = queryString.parse(location.search);
-    return {path, params};
+    return { path, params };
   };
-  let {path, params} = getPathAndParamsFromLocation(window.location);
+  let { path, params } = getPathAndParamsFromLocation(window.location);
 
   let tabName = path.split('/')[1];
-  // console.log('app side', window.location, path, params, tabName);
+
   const hideFromLeftWhenIsInZonoMoney = ['invites'];
   screens = isInZonoMoney
-    ? screens.filter(s => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
+    ? screens.filter((s) => !hideFromLeftWhenIsInZonoMoney.includes(s.path))
     : screens;
   return screens.map((prop, key) => {
     if (prop.layout === '/admin' && !prop.hide) {
-      // console.log('dashboard prop', tabName, prop.name);
       return (
         <TouchableOpacity
           key={key}
-          style={{marginTop: 8}}
+          style={{ marginTop: 8 }}
           onPress={() => {
             navigation.reset({
-              routes: [{name: 'channels'}],
+              routes: [{ name: 'channels' }],
             });
             if (`${prop.path}` === 'invites') {
-              navigation.navigate('invites', {screen: 'customers'});
+              navigation.navigate('invites', { screen: 'customers' });
             } else {
-              navigation.navigate('App', {screen: `${prop.path}`});
+              navigation.navigate('App', { screen: `${prop.path}` });
             }
-            // console.log('onClickNavigation', prop.path);
-          }}>
+          }}
+        >
           {prop.path === 'home' && (
             <View
               style={{
                 alignItems: 'center',
                 justifyContent: 'center',
                 flexDirection: 'row',
-              }}>
+              }}
+            >
               <View>
                 {path.includes('admin/home') ? (
                   <img
@@ -996,7 +1012,8 @@ const renderAppSidebar = (
                     textAlign: 'center',
                     fontSize: 12,
                     fontFamily: '"Fira Sans", sans-serif',
-                  }}>
+                  }}
+                >
                   Home
                 </Text>
               </View>
@@ -1006,9 +1023,10 @@ const renderAppSidebar = (
             <View
               style={{
                 height: 49,
-              }}>
-              
-              <Icon type='font-awesome'
+              }}
+            >
+              <Icon
+                type="font-awesome5"
                 name="broadcast-tower"
                 size={24}
                 color={
@@ -1017,7 +1035,7 @@ const renderAppSidebar = (
                     ? '#64e6ba'
                     : '#a1a3b4'
                 }
-                style={{alignSelf: 'center'}}
+                style={{ alignSelf: 'center' }}
               />
               <Text
                 style={{
@@ -1030,7 +1048,8 @@ const renderAppSidebar = (
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
-                }}>
+                }}
+              >
                 Channels
               </Text>
               {threadCount > 0 && (
@@ -1043,9 +1062,10 @@ const renderAppSidebar = (
                     position: 'relative',
                     top: -57,
                     left: 18,
-                  }}>
-
-<Icon type="octicon" name="dot" size={20} color="red" />                </View>
+                  }}
+                >
+                  <Icon type="octicon" name="dot" size={20} color="red" />{' '}
+                </View>
               )}
             </View>
           )}
@@ -1054,17 +1074,14 @@ const renderAppSidebar = (
               style={{
                 alignItems: 'center',
                 justifyContent: 'center',
-              }}>
-              {/* <LedgerIcon
-                color={path.includes('admin/principal') ? '#64e6ba' : '#a1a3b4'}
-                width={24}
-                height={24}
-              /> */}
+              }}
+            >
               <View
                 style={{
                   paddingBottom: 3,
-                }}>
-                <LedgerIcon
+                }}
+              >
+                <PrincipalIcon
                   color={
                     path.includes('admin/principal') ? '#64e6ba' : '#a1a3b4'
                   }
@@ -1081,7 +1098,8 @@ const renderAppSidebar = (
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
-                }}>
+                }}
+              >
                 Principal
               </Text>
             </View>
@@ -1089,12 +1107,12 @@ const renderAppSidebar = (
           {prop.path === 'invites' && (
             <View>
               <Icon
-                  type="font-awesome"
-                  name="group"
-                  color={path.includes('admin/invites') ? '#64e6ba' : '#a1a3b4'}
-                  size={24}
-                  style={{ alignSelf: 'center', marginBottom: -10 }}
-                />
+                type="font-awesome"
+                name="group"
+                color={path.includes('admin/invites') ? '#64e6ba' : '#a1a3b4'}
+                size={24}
+                style={{ alignSelf: 'center' }}
+              />
               <Text
                 style={{
                   marginBottom: 10,
@@ -1102,7 +1120,8 @@ const renderAppSidebar = (
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
-                }}>
+                }}
+              >
                 Customers
               </Text>
             </View>
@@ -1112,21 +1131,18 @@ const renderAppSidebar = (
               style={{
                 alignItems: 'center',
                 justifyContent: 'center',
-              }}>
-              {/* <ZonoMoneyIcon
-                color={path.includes('admin/payments/') ? '#64e6ba' : '#a1a3b4'}
-                width={24}
-                height={24}
-              /> */}
+              }}
+            >
               <View
                 style={{
                   paddingBottom: 3,
-                }}>
-                {/* {path.includes('admin/payments/') ? (
+                }}
+              >
+                {path.includes('admin/payments/') ? (
                   <ZonoMoneySelected />
                 ) : (
                   <ZonoMoneyIcon />
-                )} */}
+                )}
               </View>
               <Text
                 style={{
@@ -1137,20 +1153,21 @@ const renderAppSidebar = (
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
-                }}>
+                }}
+              >
                 ZONO Money
               </Text>
             </View>
           )}
           {prop.path === 'invoices' && (
             <View>
-               <Icon
-                  name="file-text"
-                  type="feather"
-                  size={24}
-                  color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
-                  style={{ alignSelf: 'center', marginBottom: -10 }}
-                />
+              <Icon
+                name="file-text"
+                type="feather"
+                size={24}
+                color={path === 'admin/invoices' ? '#64e6ba' : '#a1a3b4'}
+                style={{ alignSelf: 'center' }}
+              />
 
               <Text
                 style={{
@@ -1159,7 +1176,8 @@ const renderAppSidebar = (
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
-                }}>
+                }}
+              >
                 eInvoices
               </Text>
             </View>
@@ -1167,12 +1185,12 @@ const renderAppSidebar = (
           {prop.path === 'reports' && (
             <View>
               <Icon
-                  type="font-awesome"
-                  name="file-text"
-                  size={24}
-                  color={path === 'admin/reports' ? '#64e6ba' : '#a1a3b4'}
-                  style={{ alignSelf: 'center', marginBottom: -10 }}
-                />
+                type="font-awesome"
+                name="file-text"
+                size={24}
+                color={path === 'admin/reports' ? '#64e6ba' : '#a1a3b4'}
+                style={{ alignSelf: 'center' }}
+              />
               <Text
                 style={{
                   marginBottom: 10,
@@ -1180,7 +1198,8 @@ const renderAppSidebar = (
                   textAlign: 'center',
                   fontSize: 12,
                   fontFamily: '"Fira Sans", sans-serif',
-                }}>
+                }}
+              >
                 Reports
               </Text>
             </View>
@@ -1188,14 +1207,13 @@ const renderAppSidebar = (
 
           {prop.path === 'settings' && (
             <Icon
-            name="settings-sharp"
-            type="ionicon"
-            size={24}
-            color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
-            style={{ alignSelf: 'center', marginBottom: -10 }}
-          />
-        )}
-        
+              name="settings-sharp"
+              type="ionicon"
+              size={24}
+              color={path === 'admin/settings' ? '#64e6ba' : '#a1a3b4'}
+              style={{ alignSelf: 'center' }}
+            />
+          )}
         </TouchableOpacity>
       );
     } else {
@@ -1204,7 +1222,7 @@ const renderAppSidebar = (
   });
 };
 
-const mapStateToProps = ({sessionData}) => {
+const mapStateToProps = ({ sessionData }) => {
   //@ts-ignore
   const workSpacesPresentInStore = workspacesOperations.getWorkspacesCount();
   const authenticationToken = authenticationTokenOperations.getAllTokens();
@@ -1221,21 +1239,11 @@ const mapStateToProps = ({sessionData}) => {
   const channelCount = channelsOperations.getTotalCountChannels();
   const isOnBoardingSuccess =
     sessionData?.session?.isOnBoardingSuccess ?? false;
-  // onBoardingOperations.getAllinvites().length > 0 ? false : true;
 
   if (workspaceData?.timeZone) {
     moment.tz.setDefault(workspaceData.timeZone);
   }
   const isInZonoMoney = workspaceData?.isInZonoMoney;
-  // console.log(
-  //   'isOnBoarding mapStateToProps',
-  //   sessionData,
-  //   isOnBoarding,
-  //   isLoginScreenVisible,
-  //   authenticationToken?.token,
-  //   threadCount,
-  //   channelCount,
-  // );
 
   return {
     isLoginScreenVisible,

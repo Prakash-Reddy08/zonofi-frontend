@@ -17,7 +17,7 @@ import {
   getUserPreferencesState,
   updateFilterInfo,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   dispatch,
 } from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
@@ -73,7 +73,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   downloadPaymentCSV,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.PAYMENT];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.PAYMENT];
   const route = useRoute();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -119,7 +120,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const updatePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        id: UserPreferenceEnum.PAYMENT,
+        segment: SelectedDateFilterType.PAYMENT,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,

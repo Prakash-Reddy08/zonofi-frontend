@@ -26,8 +26,9 @@ import {
   EntityType,
   useAppSelector,
   dispatch,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
+import { updateDateFilters } from './helpers/helpers';
 
 const Daybook = (props) => {
   const {
@@ -37,21 +38,42 @@ const Daybook = (props) => {
     getEvents,
     DueByRouteData,
     events,
+    getDaybookSummary,
   } = props;
+
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const { getDateFilter } = useDaybookPage(date);
+
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
-    dispatch(
-      updateFilterInfo({
-        id: UserPreferenceEnum.DAYBOOK,
-        startDate: startDate,
-        endDate: endDate,
-        type: selectedId,
-      })
+    updateDateFilters(
+      SelectedDateFilterType.DAYBOOK,
+      startDate,
+      endDate,
+      selectedId
+    );
+    updateDateFilters(
+      SelectedDateFilterType.DUE_BY_CUSTOMER,
+      startDate,
+      endDate,
+      selectedId
+    );
+    updateDateFilters(
+      SelectedDateFilterType.DUE_BY_ROUTE,
+      startDate,
+      endDate,
+      selectedId
+    );
+    updateDateFilters(
+      SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
+      startDate,
+      endDate,
+      selectedId
     );
   };
+
   const getSelectedDay = () => {
     if (!_.isUndefined(date)) {
       return `${moment(date.startDate, 'DD/MM/YYYY').format('Do MMM, YYYY')}`;
@@ -59,6 +81,7 @@ const Daybook = (props) => {
       return '';
     }
   };
+
   const lastRefreshedDateTime = useAppSelector(getDayBookLastRefreshedDateTime);
   useEffect(() => {
     dispatch(updateDayBookLastRefreshedDateTime(moment().valueOf()));
@@ -100,7 +123,10 @@ const Daybook = (props) => {
           events={events}
         />
         <View style={styles.details}>
-          <DaybookSummary />
+          <DaybookSummary
+            workspaceId={workspace?.id}
+            getDaybookSummary={getDaybookSummary}
+          />
           <View style={styles.middileContainer}>
             <DueByCustomer
               workspaceID={workspace?.id}
@@ -164,7 +190,9 @@ const mapDispatchToProps = {
   DueByCustomerData: dayBookOperations.getDueByCustomerSegemnts,
   CollectionByTeamMemberData: dayBookOperations.getCollectionByTeamMembers,
   DueByRouteData: dayBookOperations.getDueByRoute,
+  getDaybookSummary: dayBookOperations.getDaybookSummary,
   getEvents: eventsOperations.getEventsFromServer,
+  DueByCustomerReport: dayBookOperations.getDueByCustomerReport,
 };
 
 const mapStateToProps = () => {

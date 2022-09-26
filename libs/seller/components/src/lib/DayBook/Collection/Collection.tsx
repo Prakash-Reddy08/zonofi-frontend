@@ -10,8 +10,10 @@ import {
   useAppSelector,
   getDayBookState,
   getUserPreferencesState,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
+import { getFiscalDates, updateDateFilters } from '../helpers/helpers';
+import { useNavigation } from '@react-navigation/native';
 
 export interface CollectionProps {
   CollectionByTeamMemberData: any;
@@ -22,17 +24,15 @@ export const Collection: React.FC<CollectionProps> = ({
   workSpaceId,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
+
   useEffect(() => {
     async function getData() {
       await CollectionByTeamMemberData({
         workspaceId: workSpaceId,
-        startDate: `${moment(date?.startDate, 'DD/MM/YYYY').format(
-          'YYYY-MM-DD'
-        )}`,
+        startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
-        // startDate: '2022-07-19',
-        // endDate: '2022-07-20',
       });
     }
     if (workSpaceId) {
@@ -42,19 +42,47 @@ export const Collection: React.FC<CollectionProps> = ({
 
   const dayBookData = useAppSelector(getDayBookState);
 
+  const navigation = useNavigation();
+
+  const navigateViewAllCollection = () => {
+    updateDaybookFilterInfo();
+    //@ts-ignore
+    navigation.navigate('daybook', {
+      screen: 'teamCollection',
+      params: {
+        isDaybook: true,
+      },
+    });
+  };
+
+  const updateDaybookFilterInfo = () => {
+    updateDateFilters(
+      SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
+      moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
+        'DD/MM/YYYY'
+      ),
+      date.endDate,
+      date.type
+    );
+  };
+
   return (
     <View style={styles.container}>
       <View style={styles.titleContainer}>
-        <Text style={styles.titleText}>Todays Collection by team members</Text>
-        <TouchableOpacity onPress={() => {}}>
-          <Text style={styles.viewAllText}>View All</Text>
-        </TouchableOpacity>
+        <Text style={styles.titleText}>Collection by team members</Text>
+        {!_.isNull(dayBookData?.todaysCollectionByTeamMember) &&
+          !_.isEmpty(dayBookData?.todaysCollectionByTeamMember?.records) && (
+            <TouchableOpacity onPress={() => navigateViewAllCollection()}>
+              <Text style={styles.viewAllText}>View All</Text>
+            </TouchableOpacity>
+          )}
       </View>
       {dayBookData?.todaysCollectionByTeamMemberLoadingState ? (
-        dayBookData?.todaysCollectionByTeamMember?.length > 0 ? (
+        !_.isNull(dayBookData?.todaysCollectionByTeamMember) &&
+        !_.isEmpty(dayBookData?.todaysCollectionByTeamMember?.records) ? (
           <CollectionBarChart
             data={_.sortBy(
-              dayBookData?.todaysCollectionByTeamMember,
+              dayBookData?.todaysCollectionByTeamMember.records,
               (o) => o.amount
             )?.slice(0, 8)}
           />

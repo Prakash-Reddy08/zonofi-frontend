@@ -9,7 +9,7 @@ import {
   DueTodayByCustomerSegment,
   useAppSelector,
   getUserPreferencesState,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
 
 export interface InvoiceAgingProps {
@@ -21,7 +21,8 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   invoiceAgingData,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.HOME];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
   useEffect(() => {
     async function getData() {
       await invoiceAgingData({
