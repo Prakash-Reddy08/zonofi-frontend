@@ -1,8 +1,11 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions } from 'react-native';
-import { LinearBackgroundWrapper, PNGS } from '@zonofi/design-system';
+import {
+  LinearBackgroundWrapper,
+  PNGS,
+} from '@zonofi/zono-money-design-system';
 import { useNavigate } from 'react-router-dom';
-import { OfferCard } from '@zonofi/reward-stack';
+import { OfferCard } from '@zonofi/zono-money-reward-stack';
 
 export const OffersScreen: React.FC = () => {
   const { width } = useWindowDimensions();

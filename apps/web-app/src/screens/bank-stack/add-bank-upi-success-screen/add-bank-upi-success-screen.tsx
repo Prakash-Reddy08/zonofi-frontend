@@ -1,11 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { CardVariant, DownloadCard } from '@zonofi/payment-stack';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import { CardVariant, DownloadCard } from '@zonofi/zono-money-payment-stack';
 import { useNavigate } from 'react-router-dom';
-import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
-import { RewardEntity, usePubNubService, WEBROUTES } from '@zonofi/helpers';
-import { VacationCard } from '@zonofi/payment-stack';
+import { AddBankUPISuccessCard } from '@zonofi/zono-money-bank-stack';
+import {
+  RewardEntity,
+  usePubNubService,
+  WEBROUTES,
+} from '@zonofi/zono-money-helpers';
+import { VacationCard } from '@zonofi/zono-money-payment-stack';
 
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface AddBankUPISuccessScreenProps {}
@@ -43,9 +47,9 @@ export const AddBankUPISuccessScreen: React.FC<
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddBankUPISuccessCard />
-        <DownloadCard coinsReceived={rewards.coins}/>
+        <DownloadCard coinsReceived={rewards.coins} />
         <VacationCard />
-        <DownloadCard variant={CardVariant.withdownload_button}/>
+        <DownloadCard variant={CardVariant.withdownload_button} />
       </ScrollView>
     </LinearBackgroundWrapper>
   );

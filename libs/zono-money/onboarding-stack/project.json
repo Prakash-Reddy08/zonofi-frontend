@@ -1,0 +1,25 @@
+{
+  "root": "libs/zono-money/onboarding-stack",
+  "sourceRoot": "libs/zono-money/onboarding-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/zono-money/onboarding-stack/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/onboarding-stack"],
+      "options": {
+        "jestConfig": "libs/zono-money/onboarding-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

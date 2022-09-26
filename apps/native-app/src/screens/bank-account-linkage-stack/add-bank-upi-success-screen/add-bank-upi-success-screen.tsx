@@ -1,9 +1,9 @@
 import React from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { RedeemNowCard, TripCard } from '@zonofi/payment-stack';
-import { AddBankUPISuccessCard } from '@zonofi/bank-stack';
-import { ROUTES } from '@zonofi/helpers';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import { RedeemNowCard, TripCard } from '@zonofi/zono-money-payment-stack';
+import { AddBankUPISuccessCard } from '@zonofi/zono-money-bank-stack';
+import { ROUTES } from '@zonofi/zono-money-helpers';
 import { BankAccountLinkageStackNavProps } from '../../../navigation/stack-param-list';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 

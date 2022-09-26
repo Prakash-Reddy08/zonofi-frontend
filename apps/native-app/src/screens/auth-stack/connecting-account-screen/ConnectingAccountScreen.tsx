@@ -3,9 +3,9 @@ import {
   LinearBackgroundWrapper,
   LoadingComponent,
   ZonoLogo,
-} from '@zonofi/design-system';
-import { ROUTES, Strings } from '@zonofi/helpers';
-import { getUserData, updateBuyerWorkSpaceId } from '@zonofi/store';
+} from '@zonofi/zono-money-design-system';
+import { ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import { getUserData, updateBuyerWorkSpaceId } from '@zonofi/zono-money-store';
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
@@ -16,7 +16,7 @@ export const ConnectingAccountScreen: React.FC = () => {
   const [isVisible, setIsVisible] = React.useState(true);
   const navigateToHomeScreen = () => {
     navigation.navigate(ROUTES.PROFILESTACK, {
-      screen: ROUTES.REWARD_SCREEN
+      screen: ROUTES.REWARD_SCREEN,
     });
   };
 

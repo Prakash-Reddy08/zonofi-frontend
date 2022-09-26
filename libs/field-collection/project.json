@@ -1,0 +1,23 @@
+{
+  "root": "libs/field-collection",
+  "sourceRoot": "libs/field-collection/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/field-collection/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/field-collection"],
+      "options": {
+        "jestConfig": "libs/field-collection/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

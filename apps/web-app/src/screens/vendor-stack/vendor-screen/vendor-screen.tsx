@@ -5,18 +5,18 @@ import {
   NativeSyntheticEvent,
   NativeScrollEvent,
 } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
 import {
   InvoiceListCard,
   InvoiceListVariants,
   OutstandingPaymentCard,
   VendorInfoCard,
-} from '@zonofi/vendor-stack';
+} from '@zonofi/zono-money-vendor-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useNavigate } from 'react-router-dom';
-import { WEBROUTES } from '@zonofi/helpers';
-import { getCustomerInvite, store } from '@zonofi/store';
-import { UserDetailsHeader } from '@zonofi/home-stack';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
+import { getCustomerInvite, store } from '@zonofi/zono-money-store';
+import { UserDetailsHeader } from '@zonofi/zono-money-home-stack';
 
 export const VendorScreen: React.FC = () => {
   const navigate = useNavigate();

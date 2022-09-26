@@ -1,6 +1,6 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { colors } from '@zonofi/field-collection-design-system';
-import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
   CollectionScreen,
@@ -11,7 +11,7 @@ import {
 } from '../screens';
 import { BottomNavigationStackParamList } from './stack-param-list';
 import Icon from 'react-native-easy-icon';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -22,7 +22,11 @@ import {
 } from '@zonofi/field-collection-collection-stack';
 import { StyleSheet } from 'react-native';
 import { Header } from '@zonofi/field-collection-home-stack';
-import { getSelectedCustomerGroup, getTeamMember, store } from '@zonofi/store';
+import {
+  getSelectedCustomerGroup,
+  getTeamMember,
+  store,
+} from '@zonofi/zono-money-store';
 import { DayBookStack } from './daybook-stack';
 import { SettingsHeader } from '@zonofi/field-collection-settings-stack';
 

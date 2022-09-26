@@ -1,15 +1,14 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
 import { ScrollView } from 'react-native';
-import { PaymentOptions } from '@zonofi/payment-stack';
-import { PaymentOptionsRoute, ROUTES } from '@zonofi/helpers';
+import { PaymentOptions } from '@zonofi/zono-money-payment-stack';
+import { PaymentOptionsRoute, ROUTES } from '@zonofi/zono-money-helpers';
 
 export const UpiOptionsScreen: React.FC<
   VendorStackNavProps<'UpiOptionsScreen'>
 > = ({ navigation }) => {
   const navigateToPaymentSuccessScreen = (orderId: string) => {
-    
     navigation.replace(ROUTES.VENDORSTACK, {
       screen: ROUTES.PAYMENT_SUCCESS_SCREEN,
       params: {

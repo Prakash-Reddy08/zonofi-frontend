@@ -1,8 +1,11 @@
-import { MobileNumberChange } from '@zonofi/auth-stack';
-import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
+import { MobileNumberChange } from '@zonofi/zono-money-auth-stack';
+import {
+  LinearBackgroundWrapper,
+  ZonoLogo,
+} from '@zonofi/zono-money-design-system';
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ROUTES } from '@zonofi/helpers';
+import { ROUTES } from '@zonofi/zono-money-helpers';
 
 export const MobileNumberChangeScreen: React.FC<
   AuthStackNavProps<'MobileNumberChangeScreen'>

@@ -1,9 +1,7 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { ROUTES } from '@zonofi/helpers';
+import { ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import {
-  OnboardingSwiperScreen,
-} from '../screens';
+import { OnboardingSwiperScreen } from '../screens';
 import { OnboardingStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<OnboardingStackParamList>();

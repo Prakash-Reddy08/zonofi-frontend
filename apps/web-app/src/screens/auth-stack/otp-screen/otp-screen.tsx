@@ -1,10 +1,13 @@
-import { OtpCardForm } from '@zonofi/auth-stack';
-import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
+import { OtpCardForm } from '@zonofi/zono-money-auth-stack';
+import {
+  LinearBackgroundWrapper,
+  ZonoLogo,
+} from '@zonofi/zono-money-design-system';
 import React from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { getLastLinkClicked, getOtp, store } from '@zonofi/store';
-import { WEBROUTES, searchParams as sp } from '@zonofi/helpers';
-import { useAppSelector } from '@zonofi/helpers';
+import { getLastLinkClicked, getOtp, store } from '@zonofi/zono-money-store';
+import { WEBROUTES, searchParams as sp } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface OtpScreenProps {}
 
@@ -14,7 +17,7 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
   const navigate = useNavigate();
   const [otpCode, setOtpCode] = React.useState('');
   const { mobileNumber } = params;
-  const otp = useAppSelector((state) =>  getOtp(state));
+  const otp = useAppSelector((state) => getOtp(state));
   const lastLinkedClicked = getLastLinkClicked(store.getState());
   const isInvited = searchParams.get(sp.INVITED_CHECK);
   const navigateToMobileNumberChangeScreen = () => {
@@ -49,7 +52,9 @@ export const OtpScreen: React.FC<OtpScreenProps> = () => {
         navigateToMobileNumberChangeScreen={navigateToMobileNumberChangeScreen}
         otpCode={otpCode}
         isInvited={isInvited}
-        navigateToVendorInvoiceListOrHomeScreen={navigateToVendorInvoiceListOrHomeScreen}
+        navigateToVendorInvoiceListOrHomeScreen={
+          navigateToVendorInvoiceListOrHomeScreen
+        }
         navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
     </LinearBackgroundWrapper>

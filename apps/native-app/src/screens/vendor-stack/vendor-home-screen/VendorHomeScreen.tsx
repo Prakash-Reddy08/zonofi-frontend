@@ -1,24 +1,16 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import {
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
-import {
-  LinearBackgroundWrapper,
-} from '@zonofi/design-system';
-import {
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
-import { ROUTES, Strings } from '@zonofi/helpers';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import {
   VendorInfoCard,
   OutstandingPaymentCard,
   InvoiceListCard,
   InvoiceListVariants,
   VendorAnimatedHeader,
-} from '@zonofi/vendor-stack';
+} from '@zonofi/zono-money-vendor-stack';
 import { Animated } from 'react-native';
 
 export const VendorHomeScreen: React.FC<
@@ -66,7 +58,9 @@ export const VendorHomeScreen: React.FC<
           variant={InvoiceListVariants.invoice_details}
           triggerNavigation={navigateToInvoiceScreen}
           getSelectedTabValue={(tab) => {
-            setSelectedTab(`${tab.charAt(0).toUpperCase()}${tab.slice(1)} Invoices`);
+            setSelectedTab(
+              `${tab.charAt(0).toUpperCase()}${tab.slice(1)} Invoices`
+            );
           }}
         />
         <View style={{ height: hp(10) }} />

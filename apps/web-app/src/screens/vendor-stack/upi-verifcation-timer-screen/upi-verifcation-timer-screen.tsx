@@ -5,7 +5,7 @@ import {
   fontConfig,
   IconList,
   LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import {
   getUPIAppString,
   isUpiAppCheck,
@@ -14,17 +14,14 @@ import {
   Strings,
   UrlParamKeys,
   WEBROUTES,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import {
-  getPaymentDetails,
-  store,
-} from '@zonofi/store';
+import { getPaymentDetails, store } from '@zonofi/zono-money-store';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { UpiVerificationTimer } from '@zonofi/vendor-stack';
+import { UpiVerificationTimer } from '@zonofi/zono-money-vendor-stack';
 
 const infoList = [
   {
@@ -41,25 +38,23 @@ export const UpiVerificationTimerScreen: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const paymentRequestId = searchParams.get(UrlParamKeys.PAYMENT_REQUEST_ID);
-  
+
   const paymentDetails = getPaymentDetails(store.getState());
-  const selectedApp = paymentDetails.selectedUPIOption
+  const selectedApp = paymentDetails.selectedUPIOption;
 
   return (
     <LinearBackgroundWrapper headerShown={true}>
       <View style={styles.container}>
         <View style={styles.topText}>
-        <Text style={styles.status}>
-          {Strings.WAIT_PAYMENT_STATUS}
-        </Text>
-        {selectedApp !== SelectedUPIApp.OTHERS && (
-          <Text style={styles.completeMessage}>
-            {Strings.PLEASE_COMPLETE_YOU_PAYMENT.replace(
-              'X',
-              getUPIAppString(selectedApp)
-            )}
-          </Text>
-        )}
+          <Text style={styles.status}>{Strings.WAIT_PAYMENT_STATUS}</Text>
+          {selectedApp !== SelectedUPIApp.OTHERS && (
+            <Text style={styles.completeMessage}>
+              {Strings.PLEASE_COMPLETE_YOU_PAYMENT.replace(
+                'X',
+                getUPIAppString(selectedApp)
+              )}
+            </Text>
+          )}
         </View>
 
         <View style={styles.centerAlign}>
@@ -80,8 +75,10 @@ export const UpiVerificationTimerScreen: React.FC = () => {
             }}
             paymentRequestId={paymentRequestId}
           />
-          <Text style={[styles.approve, styles.warningBack]}>{Strings.BACK_BUTTON_PRESS}</Text>
-            {!isUpiAppCheck(selectedApp) ? (
+          <Text style={[styles.approve, styles.warningBack]}>
+            {Strings.BACK_BUTTON_PRESS}
+          </Text>
+          {!isUpiAppCheck(selectedApp) ? (
             <IconList
               isSectionHeader={true}
               list={infoList}
@@ -96,19 +93,22 @@ export const UpiVerificationTimerScreen: React.FC = () => {
             />
           ) : (
             <Text style={styles.completeMessageAmount}>
-              {Strings.PLEASE_COMPLETE_AMOUNT.replace('X',paymentDetails.amountToPay.toString()).replace('Y',getUPIAppString(selectedApp))}
+              {Strings.PLEASE_COMPLETE_AMOUNT.replace(
+                'X',
+                paymentDetails.amountToPay.toString()
+              ).replace('Y', getUPIAppString(selectedApp))}
             </Text>
           )}
         </View>
         <View>
-        <Text style={styles.approve}>{Strings.UNABLE_TO_UPI}</Text>
-        <TouchableOpacity
-          onPress={() => {
-            navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN);
-          }}
-        >
-          <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
-        </TouchableOpacity>
+          <Text style={styles.approve}>{Strings.UNABLE_TO_UPI}</Text>
+          <TouchableOpacity
+            onPress={() => {
+              navigate(WEBROUTES.UPI_PAYMENT_OPTIONS_SCREEN);
+            }}
+          >
+            <Text style={styles.cancel}>{Strings.CHOOSE_ANOTHER_OPTION}</Text>
+          </TouchableOpacity>
         </View>
       </View>
     </LinearBackgroundWrapper>
@@ -145,10 +145,10 @@ const styles = StyleSheet.create({
     marginTop: hp(2),
     textAlign: 'center',
     marginRight: wp(5),
-    marginLeft: wp(5)
+    marginLeft: wp(5),
   },
   warningBack: {
-   marginTop : hp(2)
+    marginTop: hp(2),
   },
   status: {
     fontSize: 20,
@@ -161,10 +161,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.circularStdRegular,
     color: colors.zonoWhite.color,
     paddingLeft: 10,
-    textAlign:'center',
+    textAlign: 'center',
     marginTop: hp(5),
     marginRight: wp(4),
-    marginLeft: wp(4)
+    marginLeft: wp(4),
   },
   completeMessage: {
     fontSize: 15,
@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
     paddingLeft: 10,
     alignSelf: 'center',
   },
-  centerAlign: { alignItems: 'center', marginBottom: hp(10),marginTop: hp(2) },
-  container: { justifyContent: 'space-around', flex: 1,width: wp(90)},
-  topText:{alignItems:'center'}
+  centerAlign: { alignItems: 'center', marginBottom: hp(10), marginTop: hp(2) },
+  container: { justifyContent: 'space-around', flex: 1, width: wp(90) },
+  topText: { alignItems: 'center' },
 });

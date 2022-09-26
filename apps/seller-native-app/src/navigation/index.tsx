@@ -2,7 +2,10 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Text } from 'react-native';
-import { navigationRef, SELLER_NATIVE_APP_ROUTES } from '@zonofi/helpers';
+import {
+  navigationRef,
+  SELLER_NATIVE_APP_ROUTES,
+} from '@zonofi/zono-money-helpers';
 import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
