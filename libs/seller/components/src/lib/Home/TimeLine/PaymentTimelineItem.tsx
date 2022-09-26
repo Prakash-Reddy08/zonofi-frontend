@@ -3,17 +3,23 @@ import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
 import {
+  channelsOperations,
+  ClaimAddInfo,
   CustomerAddInfo,
   EntityType,
   EventModel,
   InvoiceAddInfo,
+  LedgerAddInfo,
   OrderAddInfo,
   PaymentAddInfo,
+  SettlementAddInfo,
 } from '@zonofi/seller-store';
 import moment from 'moment';
 import { useLinkTo } from '@react-navigation/native';
-import { toTitleCase } from '../helpers';
+import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
+import { AlertMessage } from '@zonofi/seller-components';
+import { OrderStatus, OrderVariants } from '../types/enum';
 interface PaymentTimelineItemProps {
   item: EventModel;
   selectedPrincipal?: string;
@@ -132,9 +138,9 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -171,9 +177,9 @@ const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -219,9 +225,9 @@ const getLedgerFeed = (
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -267,9 +273,9 @@ const getSettlementFeed = (
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -309,9 +315,9 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -352,9 +358,9 @@ const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
         ]}
       >
         {item?.isRead ? (
-          <img src={checkCircleSeleted} />
+          <img src={SVGS.CircleColor} />
         ) : (
-          <img src={checkCircle} />
+          <img src={SVGS.CheckCircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -400,7 +406,7 @@ const getOrderVariant = (type: string) => {
     case OrderStatus.BILLED:
       return OrderVariants.BILLED;
     default:
-      return;
+      return '';
   }
 };
 

@@ -85,6 +85,10 @@ const Home = (props) => {
   }, [window.innerHeight]);
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
+  useEffect(() => {
+    console.log(userPreferencesData, 'userPreferencesData');
+  }, [userPreferencesData]);
+
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
@@ -97,7 +101,7 @@ const Home = (props) => {
       })
     );
   };
-  const { getSelectedDate } = useHomePage(date);
+  const { getSelectedDate } = useHomePage();
   const getDateRangeString = () => {
     if (!_.isUndefined(date)) {
       return `${date.startDate} - ${date.endDate}`;
@@ -239,6 +243,7 @@ const Home = (props) => {
                         );
                       }}
                       selectedId={date?.type}
+                      // selectedId={''}
                       selectedDay={getDateRangeString()}
                     />
                   </View>

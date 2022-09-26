@@ -12,7 +12,7 @@ import {
   ResponsiveContainer,
   LabelList,
 } from 'recharts';
-import { View, Text } from 'react-native';
+import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
 import { SVGS } from '../Assets';
@@ -21,6 +21,7 @@ import {
   useAppSelector,
   SelectedDateFilterType,
 } from '@zonofi/seller-store';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 interface PaymentsGraphProps {
   workspaceID: string;
@@ -36,6 +37,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
+  const [isLoading, setIsLoading] = useState(true);
 
   const getPaymentsData = async () => {
     let payloadObj = {
@@ -76,7 +78,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
           textAnchor="left"
           dy={-4}
         >
-          {value}
+          {currencyFormat.format(value)}
         </text>
       </g>
     );
@@ -100,7 +102,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
               fontSize: RFPercentage(0.5),
             }}
           >
-            {payload[0].name} : ₹{payload[0].value}
+            {payload[0].name} : {currencyFormat.format(payload[0].value)}
           </text>
         </div>
       );
@@ -121,68 +123,81 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
           Payments
         </Text>
       </View>
-      {!_.isEmpty(data) ? (
-        <ResponsiveContainer width="100%" height="80%">
-          <BarChart
-            width={500}
-            height={300}
-            data={data}
-            margin={{
-              top: 20,
-              right: 30,
-              left: 0,
-            }}
-          >
-            <Tooltip
-              content={customTooltip}
-              cursor={false}
-              wrapperStyle={{ visibility: 'visible' }}
-              isAnimationActive={true}
-            />
-            <CartesianGrid strokeDasharray="0.05" vertical={false} />
-            <XAxis
-              dataKey="duration"
-              tickLine={false}
-              axisLine={false}
-              type="category"
-              interval={0}
-              fontSize={RFPercentage(0.5)}
-              stroke="#ffffff"
-              fontFamily="Fira Sans"
-              tick={{ width: 120 }}
-            />
-            <YAxis
-              tickLine={false}
-              dataKey="Payments"
-              fontSize={RFPercentage(0.5)}
-              stroke="#ffffff"
-              fontFamily="Fira Sans"
-              axisLine={false}
-              type="number"
-              interval={0}
-            />
-
-            <Bar
-              dataKey="Payments"
-              fill="#46917C"
-              barSize={16}
-              isAnimationActive={false}
+      {!isLoading ? (
+        !_.isEmpty(data) ? (
+          <ResponsiveContainer width="100%" height="80%">
+            <BarChart
+              width={500}
+              height={300}
+              data={data}
+              margin={{
+                top: 20,
+                right: 30,
+                left: 0,
+              }}
             >
-              <LabelList
-                dataKey="Payments"
-                position="top"
-                content={renderCustomizedLabel}
+              <Tooltip
+                content={customTooltip}
+                cursor={false}
+                wrapperStyle={{ visibility: 'visible' }}
+                isAnimationActive={true}
               />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+              <CartesianGrid strokeDasharray="0.05" vertical={false} />
+              <XAxis
+                dataKey="duration"
+                tickLine={false}
+                axisLine={false}
+                type="category"
+                interval={0}
+                fontSize={RFPercentage(0.5)}
+                stroke="#ffffff"
+                fontFamily="Fira Sans"
+                tick={{ width: 120 }}
+              />
+              <YAxis
+                tickLine={false}
+                dataKey="Payments"
+                fontSize={RFPercentage(0.5)}
+                stroke="#ffffff"
+                fontFamily="Fira Sans"
+                axisLine={false}
+                type="number"
+                interval={0}
+              />
+
+              <Bar
+                dataKey="Payments"
+                fill="#46917C"
+                barSize={16}
+                isAnimationActive={false}
+              >
+                <LabelList
+                  dataKey="Payments"
+                  position="top"
+                  content={renderCustomizedLabel}
+                />
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        ) : (
+          <View style={styles.emptyState}>
+            <EmptyStateView
+              link={SVGS.WarningSymbol}
+              title={'At this moment, there is no data.'}
+            />
+          </View>
+        )
       ) : (
-        <View style={styles.emptyState}>
-          <EmptyStateView
-            link={SVGS.WarningSymbol}
-            title={'At this moment, there is no data.'}
-          />
-        </View>
+        <ActivityIndicator
+          color="#9295A5"
+          size={'large'}
+          style={{
+            height: '9.25vh',
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        />
       )}
     </View>
   );

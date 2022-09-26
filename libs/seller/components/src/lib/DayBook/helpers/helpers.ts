@@ -1,3 +1,4 @@
+import { dispatch, updateFilterInfo } from '@zonofi/seller-store';
 import moment from 'moment-timezone';
 import { DayFilterOption } from '../types/enum';
 
@@ -24,3 +25,13 @@ export const DaySelectionOptionsArray = [
     },
   },
 ];
+export const updateDateFilters = (segment, startDate, endDate, selectedId) => {
+  dispatch(
+    updateFilterInfo({
+      segment: segment,
+      startDate: startDate,
+      endDate: endDate,
+      type: selectedId,
+    })
+  );
+};

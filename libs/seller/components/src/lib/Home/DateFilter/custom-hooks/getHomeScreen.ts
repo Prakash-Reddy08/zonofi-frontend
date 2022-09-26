@@ -2,7 +2,7 @@ import moment from 'moment-timezone';
 import React from 'react';
 import { HomeDateFilterOption, HomeDayFilterOption } from '../../types/enum';
 
-const useHomePage = (date: { startDate: string; endDate: string }) => {
+const useHomePage = () => {
   const getSelectedDate = (
     selectedDateId: string,
     setOpenDateRangePickerModal: (value: React.SetStateAction<boolean>) => void,
@@ -43,16 +43,8 @@ const useHomePage = (date: { startDate: string; endDate: string }) => {
         break;
       case HomeDateFilterOption.This_Year:
         updateHomeFilterInfo(
-          moment()
-            .set({ year: currentFY.startYear, month: 3 })
-            .startOf('month')
-            .format('DD/MM/YYYY')
-            .toString(),
-          moment()
-            .set({ year: currentFY.endYear, month: 2 })
-            .endOf('month')
-            .format('DD/MM/YYYY')
-            .toString(),
+          currentFY().thisFiscalStart,
+          currentFY().thisFiscalEnd,
           selectedDateId
         );
         break;

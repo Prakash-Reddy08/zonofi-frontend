@@ -1,3 +1,4 @@
+import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator } from 'react-native';
@@ -92,43 +93,45 @@ const LedgerSummaryCard: React.FC<LedgerSummaryCardProps> = ({
         <>
           <View style={styles.alignment}>
             <Text style={[styles.heading, fonts.regular]}>Opening Balance</Text>
-            <Text style={styles.rupeeSign}>
-              ₹
-              <Text style={[styles.Balance, fonts.semiBold]}>
-                {data?.openingBalance?.toFixed(2)}
-              </Text>
+            <Text
+              style={[
+                data?.openingBalance >= 0
+                  ? styles.creditAmount
+                  : styles.debitAmount,
+                fonts.semiBold,
+              ]}
+            >
+              {currencyFormat.format(Math.abs(data?.openingBalance))}
             </Text>
           </View>
           <View style={styles.verticleLine} />
           <View style={styles.alignment}>
             <Text style={[styles.heading, fonts.regular]}>Credited</Text>
-            <Text style={[styles.rupeeSign, { color: '#1EC17F' }]}>
-              ₹
-              <Text style={[styles.creditAmount, fonts.semiBold]}>
-                {data?.creditAmount?.toFixed(2)}
-              </Text>
+            <Text style={[styles.creditAmount, fonts.semiBold]}>
+              {currencyFormat.format(data?.creditAmount)}
             </Text>
           </View>
           <View style={[styles.verticleLine, { backgroundColor: '#A1A3B4' }]} />
           <View style={styles.alignment}>
             <Text style={[styles.heading, fonts.regular]}>Debited</Text>
-            <Text style={[styles.rupeeSign, { color: '#E85B49' }]}>
-              ₹
-              <Text style={[styles.debitAmount, fonts.semiBold]}>
-                {data?.debitAmount?.toFixed(2)}
-              </Text>
+            <Text style={[styles.debitAmount, fonts.semiBold]}>
+              {currencyFormat.format(data?.debitAmount)}
             </Text>
           </View>
           <View style={styles.verticleLine} />
           <View style={styles.alignment}>
             <Text style={[styles.heading, fonts.regular]}>
-              {data?.openingBalanceType === 'Credit' ? 'To Receieve' : 'To Pay'}
+              {data?.closingBalance >= 0 ? 'To Receive' : 'To Pay'}
             </Text>
-            <Text style={styles.rupeeSign}>
-              ₹
-              <Text style={[styles.Balance, fonts.semiBold]}>
-                {data?.closingBalance?.toFixed(2)}
-              </Text>
+            <Text
+              style={[
+                data?.closingBalance >= 0
+                  ? styles.creditAmount
+                  : styles.debitAmount,
+                fonts.semiBold,
+              ]}
+            >
+              {currencyFormat.format(Math.abs(data?.closingBalance))}
             </Text>
           </View>
         </>
