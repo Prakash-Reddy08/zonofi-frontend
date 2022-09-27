@@ -1,7 +1,12 @@
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { colors, fontConfig, Header, SVGS } from '@zonofi/design-system';
-import { ROUTES, Strings } from '@zonofi/helpers';
-import { ProfileDrawer, ProfileHeader } from '@zonofi/profile-stack';
+import {
+  colors,
+  fontConfig,
+  Header,
+  SVGS,
+} from '@zonofi/zono-money-design-system';
+import { ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import { ProfileDrawer, ProfileHeader } from '@zonofi/zono-money-profile-stack';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 

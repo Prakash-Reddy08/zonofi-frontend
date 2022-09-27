@@ -1,13 +1,17 @@
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useEffect } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { ROUTES } from '@zonofi/helpers';
-import { getCustomerInvite, getUserData, store } from '@zonofi/store';
+import { ROUTES } from '@zonofi/zono-money-helpers';
+import {
+  getCustomerInvite,
+  getUserData,
+  store,
+} from '@zonofi/zono-money-store';
 import {
   FadeInView,
   LinearBackgroundWrapper,
   ZonoLogo,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 
 interface SplashScreen {}
 

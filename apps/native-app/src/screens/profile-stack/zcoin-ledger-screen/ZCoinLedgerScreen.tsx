@@ -1,25 +1,16 @@
-import {
-  ProfileStackNavProps,
-} from '../../../navigation/stack-param-list';
+import { ProfileStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import {
-  FlatList,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import {
-  useGetUserCoinsTransactionsQuery,
-} from '@zonofi/store';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useGetUserCoinsTransactionsQuery } from '@zonofi/zono-money-store';
 import {
   fontConfig,
   GradientText,
   LinearBackgroundWrapper,
   LoadingSpinner,
-} from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+} from '@zonofi/zono-money-design-system';
+import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
-import { ItemZcoinTransactionsLedger } from '@zonofi/profile-stack';
+import { ItemZcoinTransactionsLedger } from '@zonofi/zono-money-profile-stack';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -28,8 +19,7 @@ import {
 export const ZCoinLedgerScreen: React.FC<
   ProfileStackNavProps<'ZCoinLedgerScreen'>
 > = ({ navigation }) => {
-  const { data, isLoading, isSuccess } =
-    useGetUserCoinsTransactionsQuery();
+  const { data, isLoading, isSuccess } = useGetUserCoinsTransactionsQuery();
 
   return (
     <LinearBackgroundWrapper style={styles.container}>
@@ -39,10 +29,10 @@ export const ZCoinLedgerScreen: React.FC<
         <View>
           <View style={styles.zcoins}>
             <Text style={styles.headerText}>{Strings.ZCOIN_BALANCE}</Text>
-              <GradientText
-                text={isSuccess && data.totalAmount && `₹${data.totalAmount}`}
-                textStyle={styles.amount}
-              />
+            <GradientText
+              text={isSuccess && data.totalAmount && `₹${data.totalAmount}`}
+              textStyle={styles.amount}
+            />
           </View>
           {isSuccess && !_.isEmpty(data.items) && (
             <FlatList
@@ -76,5 +66,5 @@ const styles = StyleSheet.create({
     color: '#A6A4A4',
     fontSize: 13,
   },
-  flatListStyle:{ paddingBottom: hp(6) }
+  flatListStyle: { paddingBottom: hp(6) },
 });

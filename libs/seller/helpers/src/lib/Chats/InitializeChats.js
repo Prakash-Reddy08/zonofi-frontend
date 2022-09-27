@@ -1,0 +1,30 @@
+import { pubnubOperations, queue } from '@zonofi/seller-store';
+import { userOperations } from '@zonofi/seller-store';
+import localStorage from '../LocalStorage';
+import { dispatch } from '@zonofi/seller-store';
+
+export const initialize = async () => {
+  let user = userOperations.getUser();
+  if (user && queue) {
+    queue.rehydrateQueueMessages(user.id);
+    // if (user.isGroupSyncDone) {
+    const fcmToken = await localStorage.getItem('fcmToken');
+
+    dispatch(
+      pubnubOperations.toggleConnection({
+        userId: user.id,
+        fcmToken: fcmToken || '',
+        // fcmToken: '',
+      })
+    );
+    if (fcmToken) {
+      dispatch(
+        pubnubOperations.addFCMChannel({
+          fcmToken: fcmToken || '',
+        })
+      );
+    }
+
+    // }
+  }
+};

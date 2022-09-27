@@ -1,5 +1,5 @@
-import { colors, FadeInView, ZonoLogo } from '@zonofi/design-system';
-import { searchParams, WEBROUTES } from '@zonofi/helpers';
+import { colors, FadeInView, ZonoLogo } from '@zonofi/zono-money-design-system';
+import { searchParams, WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
   getIsAuthenticated,
   store,
@@ -9,7 +9,7 @@ import {
   logOut,
   updatePayableAmount,
   useLazyGetCustomerInviteDeatilsQuery,
-} from '@zonofi/store';
+} from '@zonofi/zono-money-store';
 import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';

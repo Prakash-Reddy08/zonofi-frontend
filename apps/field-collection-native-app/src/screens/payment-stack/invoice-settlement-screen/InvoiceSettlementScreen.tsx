@@ -6,7 +6,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
 import {
   ButtonInvoiceScreen,
@@ -17,8 +17,11 @@ import {
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
-} from '@zonofi/helpers';
-import { getAmountPaid, getSelectedCustomerInfo } from '@zonofi/store';
+} from '@zonofi/zono-money-helpers';
+import {
+  getAmountPaid,
+  getSelectedCustomerInfo,
+} from '@zonofi/zono-money-store';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
@@ -52,10 +55,7 @@ export const InvoiceSettlementScreen: React.FC<
       <View style={styles.enteredAmountContainer}>
         <View style={styles.flexColumn}>
           <Text style={styles.amount}>
-            {Strings.AMOUNT_RUPPES.replace(
-              'X',
-              totalAmount.toLocaleString()
-            )}
+            {Strings.AMOUNT_RUPPES.replace('X', totalAmount.toLocaleString())}
           </Text>
           <Text style={styles.lightText}>{Strings.ENTERED_AMOUNT}</Text>
         </View>

@@ -2,15 +2,12 @@ import { CollectionStackNavProps } from '../../../navigation';
 import React, { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
-import {
-  FIELD_COLLECTION_ROUTES,
-} from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/zono-money-helpers';
 
 import { CollectionList } from '@zonofi/field-collection-collection-stack';
 export const CollectionScreen: React.FC<
   CollectionStackNavProps<'CollectionScreen'>
 > = ({ navigation }) => {
-
   return (
     <GradientView>
       <CollectionList
@@ -24,4 +21,3 @@ export const CollectionScreen: React.FC<
     </GradientView>
   );
 };
-

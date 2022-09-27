@@ -1,25 +1,28 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { ErrorVariants, ROUTES } from '@zonofi/helpers';
-import { LinearBackgroundWrapper, ToastComponent } from '@zonofi/design-system';
+import { ErrorVariants, ROUTES } from '@zonofi/zono-money-helpers';
+import {
+  LinearBackgroundWrapper,
+  ToastComponent,
+} from '@zonofi/zono-money-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 
 import {
   PaymentForm,
   PaymentInfoCards,
   PayNowButton,
-} from '@zonofi/payment-stack';
+} from '@zonofi/zono-money-payment-stack';
 import { ScrollView } from 'react-native-gesture-handler';
-import { Toast } from '@zonofi/store';
+import { Toast } from '@zonofi/zono-money-store';
 
-export const VendorPaymentScreen: React.FC<VendorStackNavProps<
-  'VendorPaymentScreen'
->> = ({ navigation, route }) => {
+export const VendorPaymentScreen: React.FC<
+  VendorStackNavProps<'VendorPaymentScreen'>
+> = ({ navigation, route }) => {
   const navigateToUPIScreen = () => {
     navigation.navigate(ROUTES.VENDORSTACK, {
-      screen: ROUTES.UPI_OPTIONS_SCREEN
-    })
+      screen: ROUTES.UPI_OPTIONS_SCREEN,
+    });
   };
   return (
     <LinearBackgroundWrapper>

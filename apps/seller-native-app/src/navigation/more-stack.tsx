@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/helpers';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { PrincipalScreen } from '../screens';
 import { MoreStackParamList } from './stack-param-list';

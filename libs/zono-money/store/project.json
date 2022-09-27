@@ -1,0 +1,23 @@
+{
+  "root": "libs/zono-money/store",
+  "sourceRoot": "libs/zono-money/store/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/zono-money/store/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/store"],
+      "options": {
+        "jestConfig": "libs/zono-money/store/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

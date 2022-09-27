@@ -18,10 +18,13 @@ import {
   overDueAmountValidate,
   Strings,
   valueRequired,
-} from '@zonofi/helpers';
-import { FloatingLabelInput, fontConfig } from '@zonofi/design-system';
+} from '@zonofi/zono-money-helpers';
+import {
+  FloatingLabelInput,
+  fontConfig,
+} from '@zonofi/zono-money-design-system';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
-import { updateAmountPaid } from '@zonofi/store';
+import { updateAmountPaid } from '@zonofi/zono-money-store';
 import { useDispatch } from 'react-redux';
 
 export const PaymentInputScreen: React.FC<
@@ -62,7 +65,7 @@ export const PaymentInputScreen: React.FC<
           dispatch(updateAmountPaid(parseFloat(amount)));
           //@ts-ignore
           navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN
+            screen: FIELD_COLLECTION_ROUTES.INVOICE_SETTLEMENT_SCREEN,
           });
         }}
       />

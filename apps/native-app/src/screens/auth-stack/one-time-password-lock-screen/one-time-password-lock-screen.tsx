@@ -1,6 +1,9 @@
-import { OneTimePasswordLock } from '@zonofi/auth-stack';
-import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
-import { WEBROUTES } from '@zonofi/helpers';
+import { OneTimePasswordLock } from '@zonofi/zono-money-auth-stack';
+import {
+  LinearBackgroundWrapper,
+  ZonoLogo,
+} from '@zonofi/zono-money-design-system';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import { AuthStackNavProps } from 'apps/native-app/src/navigation/stack-param-list';
 import React from 'react';
 

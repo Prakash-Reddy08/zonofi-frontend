@@ -11,14 +11,14 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import moment from 'moment';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import {
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
-import { getSelectedCustomerInfo } from '@zonofi/store';
+import { getSelectedCustomerInfo } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
 import { TouchableOpacity } from 'react-native-gesture-handler';

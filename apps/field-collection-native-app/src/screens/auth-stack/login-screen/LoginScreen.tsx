@@ -8,12 +8,12 @@ import {
   LinearBackgroundWrapper,
   SVGS,
   ZonoLogo,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { GradientView } from '@zonofi/field-collection-design-system';
 
 export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({

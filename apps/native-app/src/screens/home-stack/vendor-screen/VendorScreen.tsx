@@ -7,11 +7,11 @@ import {
   InvoiceListVariants,
   CardVariant,
   AddVendorButton,
-} from '@zonofi/vendor-stack';
+} from '@zonofi/zono-money-vendor-stack';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
-import { ROUTES } from '@zonofi/helpers';
-import { PromoCard } from '@zonofi/home-stack';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
+import { ROUTES } from '@zonofi/zono-money-helpers';
+import { PromoCard } from '@zonofi/zono-money-home-stack';
 
 export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
   navigation,
@@ -30,9 +30,7 @@ export const VendorScreen: React.FC<HomeStackNavProps<'VendorScreen'>> = ({
         contentContainerStyle={[styles.scrollContainer, { width: width }]}
       >
         <AddVendorButton />
-        <OutstandingPaymentCard
-          variant={CardVariant.without_button}
-        />
+        <OutstandingPaymentCard variant={CardVariant.without_button} />
         <InvoiceListCard
           variant={InvoiceListVariants.by_seller}
           triggerNavigation={() => {

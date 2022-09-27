@@ -1,6 +1,9 @@
-import {  MobileNumberChange } from '@zonofi/auth-stack';
-import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
-import { WEBROUTES } from '@zonofi/helpers';
+import { MobileNumberChange } from '@zonofi/zono-money-auth-stack';
+import {
+  LinearBackgroundWrapper,
+  ZonoLogo,
+} from '@zonofi/zono-money-design-system';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -22,9 +25,8 @@ export const MobileNumberChangeScreen: React.FC = () => {
         navigateToOtpScreen={(otp, mobileNumber) => {
           navigateToOtpScreen(otp, mobileNumber);
         }}
-        navigateToOtpLockScreen ={navigateToOtpLockScreen}
+        navigateToOtpLockScreen={navigateToOtpLockScreen}
       />
-
     </LinearBackgroundWrapper>
   );
 };

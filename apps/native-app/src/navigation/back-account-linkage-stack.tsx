@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Header } from '@zonofi/design-system';
+import { Header } from '@zonofi/zono-money-design-system';
 import React from 'react';
 import { AddBankDetailsScreen, CashbackSuccessScreen } from '../screens';
 import { BankAccountLinkageStackParamList } from './stack-param-list';

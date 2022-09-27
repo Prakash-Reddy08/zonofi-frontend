@@ -1,0 +1,23 @@
+{
+  "root": "libs/zono-money/bank-stack",
+  "sourceRoot": "libs/zono-money/bank-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/zono-money/bank-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/bank-stack"],
+      "options": {
+        "jestConfig": "libs/zono-money/bank-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { BankAccountLinkageStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { ROUTES } from '@zonofi/helpers';
+import { ROUTES } from '@zonofi/zono-money-helpers';
 
 export const CashbackSuccessScreen: React.FC<
   BankAccountLinkageStackNavProps<'CashbackSuccessScreen'>

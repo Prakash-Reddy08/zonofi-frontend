@@ -8,13 +8,13 @@ import {
   LinearBackgroundWrapper,
   SvgAsset,
   SVGS,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 
 export const ErrorScreen: React.FC = () => {
