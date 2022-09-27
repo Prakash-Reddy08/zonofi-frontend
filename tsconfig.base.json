@@ -19,24 +19,38 @@
     "baseUrl": ".",
     "paths": {
       "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
-      "@zonofi/field-collection-auth-stack": ["libs/field-collection/auth-stack/src/index.ts"],
-      "@zonofi/field-collection-collection-stack": ["libs/field-collection/collection-stack/src/index.ts"],
-      "@zonofi/field-collection-daybook-stack": ["libs/field-collection/daybook-stack/src/index.ts"],
-      "@zonofi/field-collection-home-stack": ["libs/field-collection/home-stack/src/index.ts"],
-      "@zonofi/field-collection-payment-stack": ["libs/field-collection/payment-stack/src/index.ts"],
-      "@zonofi/field-collection-settings-stack": ["libs/field-collection/settings-stack/src/index.ts"],
+      "@zonofi/field-collection-auth-stack": [
+        "libs/field-collection/auth-stack/src/index.ts"
+      ],
+      "@zonofi/field-collection-collection-stack": [
+        "libs/field-collection/collection-stack/src/index.ts"
+      ],
+      "@zonofi/field-collection-daybook-stack": [
+        "libs/field-collection/daybook-stack/src/index.ts"
+      ],
       "@zonofi/field-collection-design-system": [
         "libs/field-collection/design-system/src/index.ts"
       ],
+      "@zonofi/field-collection-home-stack": [
+        "libs/field-collection/home-stack/src/index.ts"
+      ],
+      "@zonofi/field-collection-payment-stack": [
+        "libs/field-collection/payment-stack/src/index.ts"
+      ],
+      "@zonofi/field-collection-settings-stack": [
+        "libs/field-collection/settings-stack/src/index.ts"
+      ],
+      "@zonofi/rtk-store/api": ["libs/rtk-store/api/src/index.ts"],
       "@zonofi/seller": ["libs/seller/src/index.ts"],
-      "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
-      "@zonofi/seller-store": ["libs/seller/store/src/index.ts"],
-      "@zonofi/seller-helpers": ["libs/seller/helpers/src/index.ts"],
-      "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
+      "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-design-system": [
         "libs/seller/design-system/src/index.ts"
       ],
+      "@zonofi/seller-helpers": ["libs/seller/helpers/src/index.ts"],
+      "@zonofi/seller-store": ["libs/seller/store/src/index.ts"],
+      "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
+      "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
         "libs/zono-money/auth-stack/src/index.ts"
