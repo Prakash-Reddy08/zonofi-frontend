@@ -12,10 +12,8 @@ export interface UserPreferencesState {
   selectedDateFilters: SelectedDateFilters;
   dayBookLastRefreshedDateTime: number;
   homePageLastRefreshedDateTime: number;
-  channelsLastRefreshedDateTime: number;
   threadsLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
-  threadsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
 }
 
@@ -108,8 +106,6 @@ const initialState: UserPreferencesState = {
   homePageLastRefreshedDateTime: null,
   channelsLastRefreshedDateTime: null,
   threadsLastRefreshedDateTime: null,
-  channelsLastRefreshedDateTime: null,
-  threadsLastRefreshedDateTime: null,
   selectedPrincipalAccount: {
     customerName: '',
     id: '',
@@ -183,27 +179,11 @@ export const getSelectedPrincipal = createSelector(
     return selectedPrincipalAccount;
   }
 );
-export const getChannelsLastRefreshedDateTime = createSelector(
-  (state: RootState) =>
-    state?.userPreferencesData?.userPreferences?.channelsLastRefreshedDateTime,
-  (lastRefreshedDateTime: number) => {
-    return lastRefreshedDateTime;
-  }
-);
-export const getThreadsLastRefreshedDateTime = createSelector(
-  (state: RootState) =>
-    state?.userPreferencesData?.userPreferences?.threadsLastRefreshedDateTime,
-  (lastRefreshedDateTime: number) => {
-    return lastRefreshedDateTime;
-  }
-);
 
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
   updateHomePageLastRefreshedDateTime,
-  updateChannelsLastRefreshedDateTime,
-  updateThreadsLastRefreshedDateTime,
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,

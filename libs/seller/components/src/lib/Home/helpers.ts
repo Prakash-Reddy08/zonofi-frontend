@@ -81,7 +81,7 @@ export const getFiscalDates = () => {
   }
   return { thisFiscalStart, thisFiscalEnd };
 };
-export const getClaimType = (type: string, irn: String) => {
+export const getClaimType = (type: string, irn: string) => {
   switch (type) {
     case ClaimStatus.INITIATED:
       return ClaimsVariants.INITIATED;
@@ -130,28 +130,4 @@ export const toTitleCase = (text: string) => {
     )
     ?.join(' ');
   return formattedText;
-};
-
-export const getFiscalDates = () => {
-  let thisFiscalStart = '';
-  let thisFiscalEnd = '';
-  if (moment().quarter() >= 2) {
-    thisFiscalStart = moment()
-      .month('April')
-      .startOf('month')
-      .format('YYYY-MM-DD');
-    thisFiscalEnd = moment()
-      .add(1, 'year')
-      .month('March')
-      .endOf('month')
-      .format('YYYY-MM-DD');
-  } else {
-    thisFiscalStart = moment()
-      .subtract(1, 'year')
-      .month('April')
-      .startOf('month')
-      .format('YYYY-MM-DD');
-    thisFiscalEnd = moment().month('March').endOf('month').format('YYYY-MM-DD');
-  }
-  return { thisFiscalStart, thisFiscalEnd };
 };
