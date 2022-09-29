@@ -50,11 +50,7 @@ const TransationSummary = (props) => {
         <>
           <Summaryinfo
             label={'Opening Balance'}
-            amount={
-              partyAccount?.openingBalance
-                ? `₹ ${partyAccount?.openingBalance}`
-                : '-'
-            }
+            amount={partyAccount?.openingBalance}
             textLabel={textLabel}
             balance={openingBalanceVal}
           />
@@ -64,9 +60,7 @@ const TransationSummary = (props) => {
 
       <Summaryinfo
         label={'Credited'}
-        amount={
-          partyAccount?.totalCredit ? `₹ ${partyAccount?.totalCredit}` : '-'
-        }
+        amount={partyAccount?.totalCredit}
         textLabel={textLabel}
         balance={creditedVal}
       />
@@ -74,9 +68,7 @@ const TransationSummary = (props) => {
 
       <Summaryinfo
         label={'Debited'}
-        amount={
-          partyAccount?.totalDebit ? `₹ ${partyAccount?.totalDebit}` : '-'
-        }
+        amount={partyAccount?.totalDebit}
         textLabel={textLabel}
         balance={debitedVal}
       />
@@ -84,11 +76,7 @@ const TransationSummary = (props) => {
 
       <Summaryinfo
         label={'To Pay'}
-        amount={
-          partyAccount?.outStandingBalance
-            ? `₹ ${partyAccount?.outStandingBalance}`
-            : '-'
-        }
+        amount={partyAccount?.outStandingBalance}
         textLabel={textLabel}
         balance={openingBalanceVal}
       />

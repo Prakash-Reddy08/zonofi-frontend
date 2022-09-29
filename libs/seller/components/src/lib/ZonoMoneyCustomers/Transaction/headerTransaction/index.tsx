@@ -1,11 +1,9 @@
 import _ from 'lodash';
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, TouchableOpacity, Text, TextInput } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { DateRangePicker } from '../../../Invoices';
 import { DateFilterPickerModal } from '../../../Payments/PaymentTransactionsList/DateFilter';
-//todo
 import Popup from 'reactjs-popup';
 import { PaymentsDateFilterOption } from '../../../Payments';
 import { DateRangePickerModal } from '../../../Invoices';
@@ -16,7 +14,6 @@ import {
   paymentInformation,
   useAppSelector,
 } from '@zonofi/seller-store';
-//todo
 import moment from 'moment-timezone';
 import { SVGS } from '../../../Assets';
 

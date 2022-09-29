@@ -7,6 +7,7 @@ import { UPIIcon } from '../../../Icons';
 import { PaymentType } from '../../types/constants';
 import { PaymentModeCode, getMapOfPaymentsModeCode } from '../../../Payments';
 import { useNavigation } from '@react-navigation/native';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -86,13 +87,7 @@ export const Columns = (inviteId?: string) => [
     accessor: (data: any) => {
       return (
         <Text style={styles.accessor}>
-          ₹{' '}
-          {data.amountPaid
-            ? (+data.amountPaid)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(data?.amountPaid ?? 0)}
         </Text>
       );
     },
@@ -106,13 +101,7 @@ export const Columns = (inviteId?: string) => [
     accessor: (data: any) => {
       return (
         <Text style={styles.accessor}>
-          ₹{' '}
-          {+data.amountCleared
-            ? (+data.amountCleared)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(data?.amountCleared ?? 0)}
         </Text>
       );
     },

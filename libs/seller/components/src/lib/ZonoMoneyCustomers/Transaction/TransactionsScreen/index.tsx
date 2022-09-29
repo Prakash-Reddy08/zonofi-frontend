@@ -34,6 +34,7 @@ const TransactionsScreen = (props) => {
           data={paymentDetails ?? []}
           isCustomer={true}
           navigation={navigateDetailPage}
+          padding={15}
         />
       ) : (
         <>

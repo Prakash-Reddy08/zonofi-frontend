@@ -71,7 +71,13 @@ import User from './svgs/user.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
+import StatusSuccess from './svgs/statusSuccess.svg';
+import StatusFailed from './svgs/statusFailed.svg';
+import StatusCancelled from './svgs/statusCancelled.svg';
+import StatusPending from './svgs/statusPending.svg';
+import FilterStatus from './svgs/filterStatus.svg';
 import Switch from './svgs/Switch.svg';
+
 export const PNGS = {
   BroadCast: BroadCast,
   ChatImage: ChatImage,
@@ -100,9 +106,9 @@ export const SVGS = {
   CheckBoxGreenSVG: CheckBoxGreenSVG,
   CheckCircleIconSVG: CheckCircleIconSVG,
   CheckIn: CheckIn,
+  CircleIcon: CircleIcon,
   CircleIconSVG: CircleIconSVG,
   CircleColor: CircleColor,
-  CircleIcon: CircleIcon,
   CircleDown: CircleDown,
   CloseIconSVG: CloseIconSVG,
   CopyLink: CopyLink,
@@ -150,4 +156,9 @@ export const SVGS = {
   UserAddIcon: UserAddIcon,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
+  StatusSuccess: StatusSuccess,
+  StatusCancelled: StatusCancelled,
+  StatusFailed: StatusFailed,
+  StatusPending: StatusPending,
+  FilterStatus: FilterStatus,
 };

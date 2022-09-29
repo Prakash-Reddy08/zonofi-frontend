@@ -3,7 +3,7 @@ import { View, Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import { Colors } from '../colors';
-import { isWeb } from '@zonofi/seller-helpers';
+import { currencyFormat, isWeb } from '@zonofi/seller-helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { InvoiceArrow } from '../../Icons';
 import { BillDetail, InvoicesEntity } from '@zonofi/seller-store';
@@ -121,37 +121,21 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
           <View>
             <Text style={styles.detailsOtherHeaderText}>INVOICE AMOUNT</Text>
             <Text style={styles.detailsOtherHeaderBelowText}>
-              ₹{' '}
-              {data?.invoiceAmount
-                ? (+data?.invoiceAmount)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0'}
+              {currencyFormat.format(data?.invoiceAmount ?? 0)}
             </Text>
           </View>
           <View>
             <Text style={styles.detailsOtherHeaderText}>RECEIVED AMOUNT</Text>
             <Text style={styles.detailsOtherHeaderBelowText}>
-              ₹{' '}
-              {data?.paidAmount
-                ? (+data?.paidAmount)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0'}
+              {currencyFormat.format(Number(data?.paidAmount) ?? 0)}
             </Text>
           </View>
           <View>
             <Text style={styles.detailsOtherHeaderText}>BALANCE AMOUNT</Text>
             <Text style={styles.detailsOtherHeaderBelowText}>
-              ₹{' '}
-              {data?.invoiceAmount
-                ? (+data?.invoiceAmount - +data?.paidAmount)
-                    .toFixed(2)
-                    .toString()
-                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                : '0'}
+              {currencyFormat.format(
+                data?.invoiceAmount - Number(data?.paidAmount) ?? 0
+              )}
             </Text>
           </View>
         </View>

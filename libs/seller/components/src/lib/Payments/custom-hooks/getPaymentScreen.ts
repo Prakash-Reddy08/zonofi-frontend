@@ -4,7 +4,7 @@ import _ from 'lodash';
 //todo
 import moment from 'moment-timezone';
 import React from 'react';
-import { mapSummaryStatusToInitialId } from '../helpers';
+import { mapSummaryStatusToInitialIdPayment } from '../helpers';
 import {
   PaymentsTransactionsEntity,
   PaymentsTransactionsPayloadProps,
@@ -221,7 +221,7 @@ const usePaymentPage = (
     )}&endDate=${moment(endDate, 'DDMMYYYY').format(
       'DDMMYYYY'
     )}&labelId=${selectedId}`;
-    const initialId = mapSummaryStatusToInitialId(paymentStatus);
+    const initialId = mapSummaryStatusToInitialIdPayment(paymentStatus);
     window.history.pushState(
       {},
       '',

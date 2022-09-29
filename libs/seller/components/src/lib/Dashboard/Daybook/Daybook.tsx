@@ -34,7 +34,6 @@ const Daybook = ({
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
-
   const { getDateFilter } = useDaybookPage(date);
   const getSelectedDay = () => {
     if (!_.isUndefined(date)) {

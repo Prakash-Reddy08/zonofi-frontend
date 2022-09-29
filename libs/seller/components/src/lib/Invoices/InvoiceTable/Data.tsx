@@ -10,6 +10,7 @@ import { PaymentInvoicesStatusParamCode } from '../types/enum';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../Assets';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -97,7 +98,11 @@ export const Columns = (handleCheckBoxSelection) => {
         return <Text style={styles.thead}>{STRINGS.AMOUNT}</Text>;
       },
       accessor: (data: InvoicesEntity) => {
-        return <Text style={styles.textAccessor}>₹{data.invoiceAmount}</Text>;
+        return (
+          <Text style={styles.textAccessor}>
+            {currencyFormat.format(data.invoiceAmount)}
+          </Text>
+        );
       },
       disableFilters: true,
       alignment: 'flex-end',
@@ -110,7 +115,9 @@ export const Columns = (handleCheckBoxSelection) => {
       accessor: (data: InvoicesEntity) => {
         return (
           <Text style={styles.textAccessor}>
-            {parseInt(data?.paidAmount) === 0 ? '-' : `₹${data?.paidAmount}`}
+            {parseInt(data?.paidAmount) === 0
+              ? '-'
+              : `${currencyFormat.format(parseInt(data?.paidAmount))}`}
           </Text>
         );
       },

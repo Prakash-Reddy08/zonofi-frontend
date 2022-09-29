@@ -131,7 +131,6 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
                 });
               }}
               showMonthAndYearPickers={false}
-              rangeDashboardColors={['#e85b49']}
             />
           </View>
           <Pressable

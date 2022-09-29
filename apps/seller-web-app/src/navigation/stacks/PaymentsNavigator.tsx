@@ -21,6 +21,12 @@ import {
   InvoiceHelpSectionLayout,
   PaymentsDetailsLayout,
   InvoiceDetailsLayout,
+  DaybookCollectionSummary,
+  DaybookViewAllCollection,
+  DaybookViewAllDueByCustomer,
+  DaybookOutStandingByRoute,
+  DaybookOutStandingTeamMemberSummary,
+  DaybookCustomerLedgerSummary,
 } from '../../screens';
 
 import { connect } from 'react-redux';
@@ -94,6 +100,34 @@ function DaybookStackScreen() {
     >
       <DaybookStack.Screen name="details" component={DaybookLayout} />
       <DaybookStack.Screen name="collection" component={DaybookViewAllLayout} />
+      <DaybookStack.Screen
+        name="teamCollection"
+        component={DaybookViewAllCollection}
+      />
+      <DaybookStack.Screen
+        name="teamCollectionSummary"
+        component={DaybookCollectionSummary}
+      />
+      <DaybookStack.Screen
+        name="dueByCustomerReport"
+        component={DaybookViewAllDueByCustomer}
+      />
+      <DaybookStack.Screen
+        name="dueByRoute"
+        component={DaybookViewAllDueByCustomer}
+      />
+      <DaybookStack.Screen
+        name="teamMemberOutstandingSummary"
+        component={DaybookOutStandingTeamMemberSummary}
+      />
+      <DaybookStack.Screen
+        name="customerLedgerSummary"
+        component={DaybookCustomerLedgerSummary}
+      />
+      <DaybookStack.Screen
+        name="outstandingByRoute"
+        component={DaybookOutStandingByRoute}
+      />
       <DaybookStack.Screen name="due" component={DaybookViewAllLayout} />
       <DaybookStack.Screen name="deposited" component={DaybookViewAllLayout} />
     </DaybookStack.Navigator>
@@ -128,7 +162,7 @@ const PaymentsNavigator = (props) => {
           isKycCompleted
             ? !isPaymentInvoicesAvailable
               ? 'invoiceHelp'
-              : 'dashboard'
+              : 'daybook'
             : isInitStep
             ? 'getStarted'
             : 'ekyc'
@@ -140,7 +174,7 @@ const PaymentsNavigator = (props) => {
       >
         {isKycCompleted && isPaymentInvoicesAvailable ? (
           <>
-            <Payments.Screen name="dashboard" component={DashboardHomeLayout} />
+            {/* <Payments.Screen name="dashboard" component={DashboardHomeLayout} /> */}
             <Payments.Screen name="daybook" component={DaybookStackScreen} />
             <Payments.Screen name="invoices" component={InvoicesStackScreen} />
             <Payments.Screen name="transactions" component={PaymentsLayout} />

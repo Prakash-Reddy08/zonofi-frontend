@@ -1,0 +1,388 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Colors } from '../colors';
+import _isUndefined from 'lodash/isUndefined';
+import _ from 'lodash';
+import { ViewAll } from '../ViewAll';
+import moment from 'moment';
+import { getFiscalDates } from '../helpers/helpers';
+import { connect } from 'react-redux';
+import {
+  useAppSelector,
+  getDayBookState,
+  getUserPreferencesState,
+  SelectedDateFilterType,
+  dayBookOperations,
+  userOperations,
+} from '@zonofi/seller-store';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+
+const OutStandingSummaryOfTeamMembers = (props) => {
+  const {
+    workspaceId,
+    outstandingTeamMemberSummary,
+    downloadTemaMemberOutstandingSummary,
+  } = props;
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date =
+    userPreferencesData?.selectedDateFilters[
+      SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY
+    ];
+  const [data, setData] = useState([]);
+  const [isDownload, setIsDownload] = useState(true);
+  const dayBookData = useAppSelector(getDayBookState);
+  useEffect(() => {
+    async function getData() {
+      await outstandingTeamMemberSummary({
+        workspaceId: workspaceId,
+        startDate: getFiscalDates().thisFiscalStart,
+        endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
+      });
+    }
+
+    if (workspaceId) {
+      getData();
+    }
+  }, [workspaceId, date]);
+
+  useEffect(() => {
+    const data = dayBookData?.outstandingSummaryOfTeamMember?.records?.map(
+      (object, index) => {
+        return { ...object, id: object.teamMemberId };
+      }
+    );
+    setData(data);
+    console.log(dayBookData, 'dayBookData');
+  }, [dayBookData?.outstandingSummaryOfTeamMember]);
+
+  const handleDownload = async (type) => {
+    setIsDownload(false);
+    let toDate;
+    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+
+    const response = await downloadTemaMemberOutstandingSummary({
+      workspaceId: workspaceId,
+      startDate: getFiscalDates().thisFiscalStart,
+      endDate: toDate,
+      format: type,
+    });
+    if (response?.status === 200) {
+      if (response?.data) {
+        DocumentDownloaderWeb.downloadText(
+          response.data,
+          `outstanding_by_team_members.csv`
+        );
+        setIsDownload(true);
+      }
+    }
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        id: 'member',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Team Member Name
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.teamMemberName ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'mobile',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Mobile Number
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.teamMemberMobile ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'outstanding',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Outstanding Amount
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.dueAmount ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'pending-invoices',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Pending Invoices
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.noOfDueInvoices ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'pending-customers',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Pending Customers
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.noOfCustomers ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+    ],
+    []
+  );
+
+  return (
+    <ViewAll
+      columns={columns}
+      data={data ?? []}
+      title={'Outstanding summary of team members'}
+      navigation={() => {}}
+      segment={SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY}
+      handleDownload={handleDownload}
+      isDownload={isDownload}
+      noDataMessage={'No Outstanding Summary Of Team Members Data Found'}
+      isLoading={dayBookData?.outstandingSummaryOfTeamMemberLoadingState}
+    />
+  );
+};
+const mapDispatchToProps = {
+  outstandingTeamMemberSummary:
+    dayBookOperations.getoutstandingSummaryOfTeamMembers,
+  downloadTemaMemberOutstandingSummary:
+    //@ts-ignore
+    dayBookOperations.downloadTemaMemberOutstandingSummary,
+};
+
+const mapStateToProps = () => {
+  const user = userOperations.getUser();
+  const workspaceId = user?.workspaceId ?? '';
+  //@ts-ignore
+  return {
+    workspaceId: workspaceId,
+  };
+};
+export default connect(
+  mapStateToProps,
+  mapDispatchToProps
+)(OutStandingSummaryOfTeamMembers);

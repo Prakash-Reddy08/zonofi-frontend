@@ -53,6 +53,6 @@ export const STRINGS = {
     OFFLINE_CASH: 'Offline Cash',
   },
   INVOICE_AMOUNT: 'Invoice Amount',
-  TOTAL_SETTELED: 'Total Setteled',
+  TOTAL_SETTELED: 'Total Settled',
   TOTAL_PENDING: 'Total Pending',
 };
