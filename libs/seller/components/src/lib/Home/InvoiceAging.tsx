@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
@@ -11,6 +11,8 @@ import {
   getUserPreferencesState,
   SelectedDateFilterType,
 } from '@zonofi/seller-store';
+import { InvoiceAgingCode, InvoiceAging as aging } from './types/enum';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
@@ -23,25 +25,75 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
+  const [data, setData] = useState([]);
+  const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
-    async function getData() {
-      await invoiceAgingData({
-        startDate: date?.startDate,
-        endDate: date?.endDate,
-        workspaceId: workspaceID,
-      });
-    }
     if (workspaceID) {
       getData();
     }
   }, [workspaceID, date]);
 
-  const invoiceAgingState = useAppSelector(getDayBookState);
+  const getData = async () => {
+    setIsLoading(true);
+    let payloadObj = {
+      endDate: date?.endDate,
+      startDate: date?.startDate,
+      workspaceId: workspaceID,
+    };
+    const response = await invoiceAgingData(payloadObj);
+    if (response?.status === 200) {
+      let invoiceAgingItems = arrangeInvoiceAging(response?.data);
+      let items = invoiceAgingItems.map((item, index) => {
+        return {
+          duration: getMapOfInvoiceAgingCode(invoiceAgingOrder[index]) ?? '',
+          Invoices: item?.valueInvoices ?? 0,
+          labelData: currencyFormat.format(item?.valueInvoices ?? 0),
+        };
+      });
+      setData(items);
+    }
+    setIsLoading(false);
+  };
+
+  const getMapOfInvoiceAgingCode = (code: string) => {
+    switch (code) {
+      case InvoiceAgingCode.NO_DUE:
+        return aging.NO_DUE;
+      case InvoiceAgingCode.ZERO_TO_FIFTEEN:
+        return aging.ZERO_TO_FIFTEEN;
+      case InvoiceAgingCode.FIFTEEN_TO_THIRTY:
+        return aging.FIFTEEN_TO_THIRTY;
+      case InvoiceAgingCode.GREATER_THAN_THIRTY:
+        return aging.GREATER_THAN_THIRTY;
+      default:
+        return null;
+    }
+  };
+
+  const invoiceAgingOrder = [
+    InvoiceAgingCode.NO_DUE,
+    InvoiceAgingCode.ZERO_TO_FIFTEEN,
+    InvoiceAgingCode.FIFTEEN_TO_THIRTY,
+    InvoiceAgingCode.GREATER_THAN_THIRTY,
+  ];
+
+  const arrangeInvoiceAging = (items) => {
+    const order = invoiceAgingOrder;
+    const finalOrder = order.map((value) => {
+      let output = items.filter((item) => {
+        if (item.durationType === value) {
+          return item;
+        }
+      });
+      return output[0];
+    });
+    return finalOrder;
+  };
   const getCardColour = (index: number) => {
     const colours = ['#8B362C', '#A84F44', '#BC5B50', '#D1685D'];
     return colours[index];
   };
-  const InvoiceAgingCard = (data: DueTodayByCustomerSegment[]) => {
+  const InvoiceAgingCard = (data) => {
     return (
       data &&
       data?.map((x, index) => {
@@ -51,15 +103,13 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
           >
             <View style={styles.cardText}>
               <Text style={styles.dueTextStyle}>Due Days</Text>
-              <Text style={styles.daysTextStyle}>{`${x.segment} Days`}</Text>
+              <Text style={styles.daysTextStyle}>{`${x.duration}`}</Text>
             </View>
             <View style={styles.cardText}>
               <Text style={[styles.amountTextStyle, { textAlign: 'right' }]}>
-                {x?.amount ? `₹${x?.amount?.toFixed(2)}` : '₹0'}
+                {x?.labelData}
               </Text>
-              <Text style={styles.customerTextStyle}>
-                {x?.countOfCustomers} customers
-              </Text>
+              <Text style={styles.customerTextStyle}>{x?.invoices}</Text>
             </View>
           </View>
         );
@@ -72,9 +122,9 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
       <View style={styles.titleContainer}>
         <Text style={styles.titleText}>InvoiceAging</Text>
       </View>
-      {invoiceAgingState?.dueTodayByCustomerSegmentsLoadingState ? (
-        !_.isEmpty(invoiceAgingState?.dueTodayByCustomerSegments) ? (
-          InvoiceAgingCard(invoiceAgingState?.dueTodayByCustomerSegments)
+      {!isLoading ? (
+        !_.isEmpty(data) ? (
+          InvoiceAgingCard(data)
         ) : (
           <View style={styles.emptyState}>
             <EmptyStateView

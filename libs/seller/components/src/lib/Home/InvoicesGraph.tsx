@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-store';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
 import { SVGS } from '../Assets';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 interface InvoicesGraphProps {
   workspaceID: string;
@@ -51,8 +52,9 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
             duration: item?.xAxis ?? '',
             Invoices: item?.valueInvoices ?? 0,
             count: item?.countInvoices ?? 0,
-            labelData: `₹${item?.valueInvoices}
-          (${item?.countInvoices ?? 0})`,
+            labelData: `${currencyFormat.format(item?.valueInvoices)} (${
+              item?.countInvoices ?? 0
+            })`,
           };
         })
       );
@@ -66,7 +68,6 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
 
   const CustomizedLabel = (props) => {
     const { x, y, stroke, value } = props;
-    console.log(value, 'caught u');
     return (
       <text
         x={x}
@@ -78,13 +79,11 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
         textAnchor="middle"
       >
         {value}
-        {console.log(value, 'triggered')}
       </text>
     );
   };
   const CustomizedAxisTick = (props) => {
     const { x, y, stroke, payload } = props;
-    console.log(payload, 'result found');
     return (
       <g transform={`translate(${x},${y})`}>
         <text
@@ -118,7 +117,6 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
           Invoices
         </Text>
       </View>
-      {console.log(isLoading, 'inside')}
       {!isLoading ? (
         !_.isEmpty(data) ? (
           <ResponsiveContainer width="100%" height="80%">

@@ -12,6 +12,7 @@ import {
 } from '@zonofi/seller-store';
 import { EmptyStateView } from '../ZonoMoneyCustomers';
 import { SVGS } from '../Assets';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 interface PaymentsModeGraphProps {
   workspaceID: string;
@@ -117,9 +118,10 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
             float: 'right',
             lineHeight: RFPercentage(0.13),
             display: 'flex',
+            fontWeight: 'bold',
           }}
         >
-          {`₹${result[0]?.value}`}
+          {`${currencyFormat.format(result[0]?.value)}`}
         </span>
       </>
     );
@@ -181,6 +183,7 @@ const PaymentsModeGraph: React.FC<PaymentsModeGraphProps> = ({
                     bottom: 30,
                     top: 40,
                     alignItems: 'center',
+                    fontFamily: 'Fira Sans',
                   }}
                 />
               </PieChart>

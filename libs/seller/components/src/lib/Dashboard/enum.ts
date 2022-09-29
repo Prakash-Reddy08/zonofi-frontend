@@ -43,14 +43,14 @@ export enum DashboardPaymentMode {
   creditCard = 'Credit Card',
 }
 
-export enum InvoiceAgingCode {
+export enum DashboardInvoiceAgingCode {
   NO_DUE = 'ND',
   ZERO_TO_FIFTEEN = 'ZTF',
   FIFTEEN_TO_THIRTY = 'FTT',
   GREATER_THAN_THIRTY = 'GTT',
 }
 
-export enum InvoiceAging {
+export enum DashboardInvoiceAging {
   NO_DUE = 'Not Due',
   ZERO_TO_FIFTEEN = '0-15 Days',
   FIFTEEN_TO_THIRTY = '15-30 Days',

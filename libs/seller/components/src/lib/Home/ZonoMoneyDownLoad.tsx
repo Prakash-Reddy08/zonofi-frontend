@@ -17,47 +17,55 @@ const ZonoMoneyDownLoad = () => {
       <View style={styles.container}>
         <View style={styles.content}>
           <img
-            src={PNGS.ZonoLogoSimple}
+            src={PNGS.ZonoMoneyIcon}
             height={41.13}
             width={66.8}
             style={{ marginTop: '5%' }}
           />
           <Text style={styles.zonoText}>
-            <b>Download zono</b>.money App and <b>Get ₹500 cashback</b>
+            Now Collect Payments Digitally Faster &amp; Better
           </Text>
           <Text style={styles.additionalText}>
-            Lorem ipsum dolor sit amet, consetetur sadipscing elitr,
+            Empower your field team to collect digitally
           </Text>
-          <TouchableOpacity
+          {/* <TouchableOpacity
             style={styles.buttonStyle}
             onPress={() => {
-              console.log('Pressed');
-            }}
-          >
+              // console.log('Pressed');
+            }}>
             <LinearGradient
               colors={['#CA3438', '#8645D8']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
-              style={styles.linearGradient}
-            >
+              start={{y: 0.0, x: 0.0}}
+              end={{y: 0.0, x: 1.0}}
+              style={styles.linearGradient}>
               <Text
                 style={[
                   fonts.semiBold,
                   fontSize.p0,
-                  { color: colors.white, letterSpacing: 0 },
-                ]}
-              >
+                  {color: colors.white, letterSpacing: 0},
+                ]}>
                 Download
               </Text>
             </LinearGradient>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <img src={SVGS.Switch} height={40} width={110} />
+            <Text style={styles.zonoMoney}>ZONO</Text>
+            <Text style={styles.zonoMoneyText}>.money</Text>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <img src={SVGS.Phone} height={7} width={7} />
+            <Text style={styles.phoneText}>+91 7993854276</Text>
+            <img src={SVGS.Phone} height={7} width={7} />
+            <Text style={styles.phoneText}>+91 9676801453</Text>
+          </View>
         </View>
         <View style={styles.flex}>
-          <img src={PNGS.ZonoDownload} height={223} width={298} />
+          <img src={SVGS.HomeBanner} />
         </View>
         <View style={styles.icon}>
           <TouchableOpacity onPress={CloseModal}>
-            <img src={SVGS.CancelledIcon} />
+            <img src={SVGS.Cancel} />
           </TouchableOpacity>
         </View>
       </View>
@@ -102,10 +110,31 @@ const styles = EStyleSheet.create({
   zonoText: {
     color: '#FFFFFF',
     fontSize: 24,
+    fontWeight: 600,
+  },
+  zonoMoney: {
+    color: '#FFFFFF',
+    fontSize: 12,
+    fontWeight: 600,
+    fontFamily: 'Fira Sans',
+  },
+  zonoMoneyText: {
+    color: '#FFFFFF',
+    fontSize: 12,
+  },
+  phoneText: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: 300,
+    marginLeft: 5,
+    marginRight: 7,
   },
   additionalText: {
     fontSize: 12,
     color: '#FFFFFF',
+    fontFamily: 'Poppins',
+    fontWeight: 300,
+    letterSpacing: '-0.48px',
   },
   flex: {
     display: 'flex',

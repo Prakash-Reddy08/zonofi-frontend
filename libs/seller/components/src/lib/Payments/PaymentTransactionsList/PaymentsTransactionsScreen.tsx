@@ -17,8 +17,8 @@ import {
   getUserPreferencesState,
   updateFilterInfo,
   useAppSelector,
-  SelectedDateFilterType,
   dispatch,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';

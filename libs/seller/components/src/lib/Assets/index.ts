@@ -16,13 +16,14 @@ import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrow from './svgs/backArrow.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
 import CalendarIcon from './svgs/calendar.svg';
+import Cancel from './svgs/cancel.svg';
 import CancelledIcon from './svgs/cancelled.svg';
 import CheckBox from './svgs/checkbox.svg';
 import CheckBoxGreenSVG from './svgs/checkboxGreen.svg';
 import CheckCircleIconSVG from './svgs/checkCircleIcon.svg';
+import CircleIcon from './svgs/circleIcon.svg';
 import CheckIn from './svgs/checkIn.svg';
 import CircleIconSVG from './svgs/Circle.svg';
-import CircleIcon from './svgs/circleIcon.svg';
 import CircleColor from './svgs/CircleColor.svg';
 import CircleDown from './svgs/circleDown.svg';
 import CloseIconSVG from './svgs/closeIcon.svg';
@@ -35,6 +36,7 @@ import FileUploadSVG from './svgs/fileUpload.svg';
 import GooglePay from './svgs/google_pay.svg';
 import HelpIcon from './svgs/helpIcon.svg';
 import HelpInformation from './svgs/helpInformation.svg';
+import HomeBanner from './svgs/homeBannerImage.svg';
 import HomeIcon from './svgs/Home.svg';
 import InvoiceDoc from './svgs/invoice_doc.svg';
 import LargeGreyInvoicesDoc from './svgs/large_grey_invoices_doc_icon.svg';
@@ -49,6 +51,7 @@ import MoreVertIcon from './svgs/moreVertIcon.svg';
 import OverDue from './svgs/overdue.svg';
 import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
+import Phone from './svgs/phone.svg';
 import PhonePeIcon from './svgs/phone_pe.svg';
 import QRCode from './svgs/qrcode.svg';
 import RightArrowShare from './svgs/right_arrow_share.svg';
@@ -73,6 +76,7 @@ import StatusFailed from './svgs/statusFailed.svg';
 import StatusCancelled from './svgs/statusCancelled.svg';
 import StatusPending from './svgs/statusPending.svg';
 import FilterStatus from './svgs/filterStatus.svg';
+import Switch from './svgs/Switch.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -96,6 +100,7 @@ export const SVGS = {
   BackArrow: BackArrow,
   BhimUpi: BhimUpi,
   CalendarIcon: CalendarIcon,
+  Cancel: Cancel,
   CancelledIcon: CancelledIcon,
   CheckBox: CheckBox,
   CheckBoxGreenSVG: CheckBoxGreenSVG,
@@ -116,6 +121,7 @@ export const SVGS = {
   HelpIcon: HelpIcon,
   HelpInformation: HelpInformation,
   HomeIcon: HomeIcon,
+  HomeBanner: HomeBanner,
   InvoiceDoc: InvoiceDoc,
   LargeGreyInvoicesDoc: LargeGreyInvoicesDoc,
   LeftArrowCircleIcon: LeftArrowCircleIcon,
@@ -129,6 +135,7 @@ export const SVGS = {
   OverDue: OverDue,
   PartiallyPaid: PartiallyPaid,
   PaytmIcon: PaytmIcon,
+  Phone: Phone,
   PhonePeIcon: PhonePeIcon,
   QRCode: QRCode,
   RightArrowShare: RightArrowShare,
@@ -139,6 +146,7 @@ export const SVGS = {
   SortByIcon: SortByIcon,
   Subtraction: Subtraction,
   SuccessTick: SuccessTick,
+  Switch: Switch,
   SwitchIcon: SwitchIcon,
   ThreadsIcon: ThreadsIcon,
   Unpaid: Unpaid,

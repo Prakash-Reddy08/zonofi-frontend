@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
+  SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
 } from './userPreferencesModel';

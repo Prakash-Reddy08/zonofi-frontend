@@ -89,13 +89,14 @@ export const Card: React.FC<CardProps> = ({
           {leftTag}
         </View>
         <View style={{ paddingRight: '4%', width: '50%' }}>
-          <Text style={[styles.headerRight, { letterSpacing: 1.2 }]}>
-            {headerRight}
-          </Text>
+          <Text style={[styles.headerRight, styles.title]}>{headerRight}</Text>
           {inlineTag ? (
             <View style={styles.subHeaderRight}>
               <View>
-                <Text style={styles.headerRight} onPress={navigateToDetails}>
+                <Text
+                  style={[styles.headerRight, styles.info]}
+                  onPress={navigateToDetails}
+                >
                   {orderClaimNumber}
                 </Text>
               </View>
@@ -103,7 +104,10 @@ export const Card: React.FC<CardProps> = ({
             </View>
           ) : (
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={styles.headerRight} onPress={navigateToDetails}>
+              <Text
+                style={[styles.headerRight, styles.info]}
+                onPress={navigateToDetails}
+              >
                 {orderClaimNumber}
               </Text>
               {rightTag}
@@ -203,7 +207,7 @@ export const Card: React.FC<CardProps> = ({
                 </Text>
               </View>
               <Icon
-                type="antdesign"
+                type={'antdesign'}
                 name="arrowright"
                 color={'#FFFFFF'}
                 size={18}
@@ -329,11 +333,14 @@ const styles = StyleSheet.create({
     marginTop: '3%',
   },
   headerRight: {
-    color: '#FFFFFF',
     textAlign: 'right',
     fontSize: 12,
     fontFamily: 'Fira Sans, Regular',
-    opacity: 0.8,
+  },
+  title: { letterSpacing: 1.2, color: '#FFFFFF', opacity: 0.8 },
+  info: {
+    color: '#FFFFFF',
+    textDecorationLine: 'underline',
   },
   detailsContainer: {
     justifyContent: 'space-between',
@@ -391,6 +398,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'flex-end',
     width: '100%',
+    paddingTop: '1%',
   },
   ordersFooterHeading: {
     fontFamily: 'Fira Sans, Light',
