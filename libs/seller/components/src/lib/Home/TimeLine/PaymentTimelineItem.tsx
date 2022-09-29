@@ -20,6 +20,7 @@ import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { OrderStatus, OrderVariants } from '../types/enum';
+import Icon from 'react-native-easy-icon';
 interface PaymentTimelineItemProps {
   item: EventModel;
   selectedPrincipal?: string;
@@ -50,6 +51,8 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
         selectedPrincipal,
         linkTo
       );
+    default:
+      return null;
   }
 };
 const getPaymentFeed = (
@@ -75,6 +78,7 @@ const getPaymentFeed = (
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
@@ -121,7 +125,6 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
         const channelObj = channelsOperations.getChannelById(
           addInfo?.channelId
         );
-
         if (channelObj) {
           linkTo(
             `/admin/channels/app?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
@@ -138,9 +141,10 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
         ]}
       >
         {item?.isRead ? (
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleColor} />
         ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -177,6 +181,7 @@ const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
         ]}
       >
         {item?.isRead ? (
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleColor} />
         ) : (
           <img src={SVGS.CircleIconSVG} />
@@ -227,6 +232,7 @@ const getLedgerFeed = (
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
@@ -275,7 +281,8 @@ const getSettlementFeed = (
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -317,7 +324,8 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -360,7 +368,8 @@ const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
+          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
@@ -406,7 +415,7 @@ const getOrderVariant = (type: string) => {
     case OrderStatus.BILLED:
       return OrderVariants.BILLED;
     default:
-      return '';
+      return null;
   }
 };
 

@@ -206,7 +206,12 @@ export const Card: React.FC<CardProps> = ({
                   {footer[0].value}
                 </Text>
               </View>
-              <AntDesign name="arrowright" color={'#FFFFFF'} size={18} />
+              <Icon
+                type={'antdesign'}
+                name="arrowright"
+                color={'#FFFFFF'}
+                size={18}
+              />
               <View>
                 <Text style={styles.ordersFooterHeading}>
                   {footer[1].heading}

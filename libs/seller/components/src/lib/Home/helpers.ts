@@ -104,7 +104,7 @@ export const getClaimType = (type: string, irn: String) => {
     case ClaimStatus.RE_FINAILIZED:
       return ClaimsVariants.RE_FINAILIZED;
     default:
-      return '';
+      return null;
   }
 };
 

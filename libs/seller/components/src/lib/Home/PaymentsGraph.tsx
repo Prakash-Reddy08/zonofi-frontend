@@ -40,6 +40,7 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
   const [isLoading, setIsLoading] = useState(true);
 
   const getPaymentsData = async () => {
+    setIsLoading(true);
     let payloadObj = {
       endDate: date?.endDate,
       startDate: date?.startDate,
@@ -52,13 +53,14 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
           duration: item?.xAxis ?? '',
           Payments: item?.valueTransactions ?? 0,
           count: item?.countTransactions ?? 0,
-          labelData: `₹${item?.valueTransactions}(${
+          labelData: `${currencyFormat.format(item?.valueTransactions)} (${
             item?.countTransactions ?? 0
           })`,
         };
       });
       setData(items);
     }
+    setIsLoading(false);
   };
   useEffect(() => {
     if (workspaceID) {

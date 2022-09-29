@@ -2,7 +2,7 @@ import moment from 'moment-timezone';
 import React from 'react';
 import { HomeDateFilterOption, HomeDayFilterOption } from '../../types/enum';
 
-const useHomePage = () => {
+const useHomePage = (date: { startDate: string; endDate: string }) => {
   const getSelectedDate = (
     selectedDateId: string,
     setOpenDateRangePickerModal: (value: React.SetStateAction<boolean>) => void,

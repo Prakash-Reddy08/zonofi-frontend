@@ -89,3 +89,8 @@ export enum InvoiceAging {
   FIFTEEN_TO_THIRTY = '15-30 Days',
   GREATER_THAN_THIRTY = '> 30 Days',
 }
+
+export enum OrderGenerationTypeEnum {
+  REALTIME = 'REALTIME',
+  SCHEDULED = 'SCHEDULED',
+}

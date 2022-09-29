@@ -101,7 +101,7 @@ const Home = (props) => {
       })
     );
   };
-  const { getSelectedDate } = useHomePage();
+  const { getSelectedDate } = useHomePage(date);
   const getDateRangeString = () => {
     if (!_.isUndefined(date)) {
       return `${date.startDate} - ${date.endDate}`;
@@ -113,30 +113,6 @@ const Home = (props) => {
     getHomePageLastRefreshedDateTime
   );
 
-  // useEffect(() => {
-  //   let thisFiscalStart = '';
-  //   let thisFiscalEnd = '';
-  //   if (moment().quarter() >= 2) {
-  //     thisFiscalStart = moment().month('April').startOf('month').format('YYYY');
-  //     thisFiscalEnd = moment()
-  //       .add(1, 'year')
-  //       .month('March')
-  //       .endOf('month')
-  //       .format('YYYY');
-  //   } else {
-  //     thisFiscalStart = moment()
-  //       .subtract(1, 'year')
-  //       .month('April')
-  //       .startOf('month')
-  //       .format('YYYY');
-  //     thisFiscalEnd = moment().month('March').endOf('month').format('YYYY');
-  //   }
-  //   setCurrentFY({
-  //     startYear: thisFiscalStart,
-  //     endYear: thisFiscalEnd,
-  //   });
-  //   dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
-  // }, []);
   useEffect(() => {
     dispatch(updateHomePageLastRefreshedDateTime(moment().valueOf()));
   }, []);
@@ -426,7 +402,7 @@ const mapDispatchToProps = {
   claimsData: claimsOperations.getClaims,
   getOrders: ordersOperations.ordersData,
   getEvents: eventsOperations.getEventsFromServer,
-  HomeInvoiceAgingData: dayBookOperations.getDueByCustomerSegemnts,
+  HomeInvoiceAgingData: paymentInvoiceOperations.getInvoiceAgingChartData,
   paymentData: paymentsOperations.getPaymentsChartData,
   getReceivedTeamInvites: invitesOperations.getRecievedTeamInvites,
 };
