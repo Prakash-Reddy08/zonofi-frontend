@@ -25,16 +25,6 @@ export const DaySelectionOptionsArray = [
     },
   },
 ];
-export const updateDateFilters = (segment, startDate, endDate, selectedId) => {
-  dispatch(
-    updateFilterInfo({
-      segment: segment,
-      startDate: startDate,
-      endDate: endDate,
-      type: selectedId,
-    })
-  );
-};
 
 export const getFiscalDates = () => {
   let thisFiscalStart = '';
