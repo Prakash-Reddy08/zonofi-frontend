@@ -1,15 +1,14 @@
 import React from 'react';
 import { connect } from 'react-redux';
 import { userOperations, workspacesOperations } from '@zonofi/seller-store';
-import MobileDrawer from './MobileDrawer';
 import EventsDrawer from './EventsDrawer';
 
 const Container = (props) => {
-  if (props?.screen === 'home') {
-    return <EventsDrawer />;
-  }
+  // if (props?.screen === 'home') {
+  return <EventsDrawer />;
+  // }
 
-  return <MobileDrawer {...props} />;
+  // return <MobileDrawer {...props} />;
 };
 
 const mapStateToProps = (props) => {

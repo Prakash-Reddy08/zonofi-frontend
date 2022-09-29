@@ -29,6 +29,7 @@ import {
   ThreadTypesEnum,
 } from '@zonofi/seller-helpers';
 import ChatHeader from './ChatHeader';
+import { SafeAreaView } from 'react-native';
 
 const ChatsContainer = (props) => {
   console.log('props in chat', props);
@@ -394,34 +395,35 @@ const ChatsContainer = (props) => {
           }}
         />
       )}
-
-      <Conversation
-        messages={props.messages}
-        user={user}
-        channelItem={channel}
-        addChannelMessages={addChannelMessages}
-        handleSelectedMessage={handleSelectedMessage}
-        selectedMessage={selectedMessage}
-        handleReply={handleReply}
-        replyingFor={replyingFor}
-        onShowPreviewImage={onShowPreviewImage}
-        isPreviewImageModalActive={isPreviewImageModalActive}
-        resetReplyingFor={resetReplyingFor}
-        deleteChannelMessagesFromUI={deleteChannelMessagesFromUI}
-        loadEarlierMessages={() => getMessagesFromPubnub()}
-        showLoadEarlier={!dontShowLoadEarlier[channelID]}
-        isModalImage={isImagesModalActive}
-        setIsImagesModalActive={setIsImagesModalActive}
-        setIsDocumentModalActive={setIsDocumentModalActive}
-        onShowPreviewDocuments={onShowPreviewDocuments}
-        isPreviewDocuments={isDocumentModalActive}
-        onShowOverlay={onShowOverlay}
-        isLoadingEarlier={isLoadingEarlier[channelID] || false}
-        openForwardModal={props.openForwardModal}
-        modeType={modeType}
-        threadsData={threadsData}
-        hideInput={hideInput}
-      />
+      <SafeAreaView>
+        <Conversation
+          messages={props.messages}
+          user={user}
+          channelItem={channel}
+          addChannelMessages={addChannelMessages}
+          handleSelectedMessage={handleSelectedMessage}
+          selectedMessage={selectedMessage}
+          handleReply={handleReply}
+          replyingFor={replyingFor}
+          onShowPreviewImage={onShowPreviewImage}
+          isPreviewImageModalActive={isPreviewImageModalActive}
+          resetReplyingFor={resetReplyingFor}
+          deleteChannelMessagesFromUI={deleteChannelMessagesFromUI}
+          loadEarlierMessages={() => getMessagesFromPubnub()}
+          showLoadEarlier={!dontShowLoadEarlier[channelID]}
+          isModalImage={isImagesModalActive}
+          setIsImagesModalActive={setIsImagesModalActive}
+          setIsDocumentModalActive={setIsDocumentModalActive}
+          onShowPreviewDocuments={onShowPreviewDocuments}
+          isPreviewDocuments={isDocumentModalActive}
+          onShowOverlay={onShowOverlay}
+          isLoadingEarlier={isLoadingEarlier[channelID] || false}
+          openForwardModal={props.openForwardModal}
+          modeType={modeType}
+          threadsData={threadsData}
+          hideInput={hideInput}
+        />
+      </SafeAreaView>
     </LinearGradient>
   );
 };
@@ -479,7 +481,9 @@ const mapStateToProps = ({ channelsData }, props) => {
         .map((message) => {
           return {
             ...message,
-            user: { ...message.user, _id: message.user.id },
+            user: message?.user
+              ? { ...message.user, _id: message.user.id }
+              : {},
           };
         }),
       channel,

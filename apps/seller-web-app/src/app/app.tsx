@@ -10,6 +10,7 @@ import { Provider as ReduxProvider } from 'react-redux';
 import { persistor, store } from '@zonofi/seller-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
+import { SafeAreaView } from 'react-native';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -27,7 +28,7 @@ window.onerror = (msg, url, lineNo, columnNo, error) => {
 
 export default () => {
   return (
-    <View
+    <SafeAreaView
       style={{
         height: isWeb() ? '100vh' : '100%',
       }}
@@ -40,6 +41,6 @@ export default () => {
           </PaperProvider>
         </PersistGate>
       </ReduxProvider>
-    </View>
+    </SafeAreaView>
   );
 };

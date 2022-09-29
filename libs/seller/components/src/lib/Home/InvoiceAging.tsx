@@ -13,6 +13,7 @@ import {
 } from '@zonofi/seller-store';
 import { InvoiceAgingCode, InvoiceAging as aging } from './types/enum';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import moment from 'moment';
 
 export interface InvoiceAgingProps {
   workspaceID: string;
@@ -23,8 +24,13 @@ export const HomeInvoiceAging: React.FC<InvoiceAgingProps> = ({
   invoiceAgingData,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
+  const date = userPreferencesData?.selectedDateFilters
+    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
+    : {
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
   const [data, setData] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   useEffect(() => {
