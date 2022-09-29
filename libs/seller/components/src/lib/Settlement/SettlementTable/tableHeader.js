@@ -1,13 +1,10 @@
-import { ArrowCircleRight, LedgerIcon } from 'libs/zono-money/design-system/src/lib/assets/icons';
-import _ from 'lodash';
 import React from 'react';
-import {Text, TouchableOpacity, View} from 'react-native';
+import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { ArrowCircleLeft, LeftArrowCircleIcon } from '../../Icons';
+import { ArrowCircleLeft, ArrowCircleRight } from '../../Icons';
 
-
-const SettlementHeader = props => {
-  const {onNextPage, onPreviousPage, pagination} = props;
+const SettlementHeader = (props) => {
+  const { onNextPage, onPreviousPage, pagination } = props;
 
   return (
     <View
@@ -15,15 +12,17 @@ const SettlementHeader = props => {
         width: '99%',
         flexDirection: 'row',
         justifyContent: 'flex-end',
-      }}>
+      }}
+    >
       <View
         style={{
           height: 30,
           justifyContent: 'center',
           alignItems: 'flex-end',
           padding: 15,
-        }}>
-        <View style={{flexDirection: 'row'}}>
+        }}
+      >
+        <View style={{ flexDirection: 'row' }}>
           <Text style={[styles.totalRecordText]}>
             {`${pagination.startRecord ?? 0}-${pagination.endRecord ?? 0} of ${
               pagination.totalCount ?? 0
@@ -34,8 +33,9 @@ const SettlementHeader = props => {
             onPress={() => {
               onPreviousPage();
             }}
-            style={styles.leftArrowStyle}>
-            <ArrowCircleLeft color={"white"} width={52} height={62} /> 
+            style={styles.leftArrowStyle}
+          >
+            <ArrowCircleLeft color={'white'} width={52} height={62} />
           </TouchableOpacity>
           <TouchableOpacity
             // disabled={
@@ -44,15 +44,12 @@ const SettlementHeader = props => {
             onPress={() => {
               onNextPage();
             }}
-            style={[styles.rightArrowStyle,{
-             
-            }]}>
-              <ArrowCircleRight color={"white"} width={52} height={62} /> 
-           
+            style={[styles.rightArrowStyle, {}]}
+          >
+            <ArrowCircleRight color={'white'} width={52} height={62} />
           </TouchableOpacity>
         </View>
       </View>
-      
     </View>
   );
 };
@@ -122,14 +119,14 @@ const styles = EStyleSheet.create({
     height: 20,
     // borderColor:"red",
     // borderWidth:1,
-    width:"10%"
+    width: '10%',
   },
   rightArrowStyle: {
     marginRight: 5,
     height: 20,
     // borderColor:"red",
     // borderWidth:1,
-    width:"10%"
+    width: '10%',
   },
 });
 export default SettlementHeader;

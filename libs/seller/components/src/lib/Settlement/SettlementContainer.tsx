@@ -9,12 +9,12 @@ import SettlementTable from './SettlementTable';
 import moment from 'moment';
 import {
   dispatch,
+  getUserPreferencesState,
   SelectedDateFilterType,
   settlementOperations,
   updateFilterInfo,
   useAppSelector,
   userOperations,
-  workspacesOperations,
 } from '@zonofi/seller-store';
 import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/SettlementSlice';
 import useHomePage from '../Home/DateFilter/custom-hooks/getHomeScreen';
@@ -24,7 +24,8 @@ import HeaderMain from './Header';
 const SettlementContainer = (props) => {
   const { getSettlementListData, workspaceId, isloading } = props;
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(false);
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
 
   const [pagination, setPagination] = useState({
     pageNo: 1,
@@ -34,24 +35,32 @@ const SettlementContainer = (props) => {
   });
   const [searchText, setSearchText] = useState('');
 
-  const date = {
-    endDate: '30/09/2022',
-    startDate: '01/09/2022',
-    type: 'This Month',
-  };
-  // userPreferencesData?.selectedDateFilters[SelectedDateFilterType.SETTLEMENT];
-  const {getSelectedDate} = useHomePage(date);
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.SETTLEMENT];
+
+  const { getSelectedDate } = useHomePage(date);
   const state = useAppSelector(getSettlementsState);
   const lastPage = Math.ceil(pagination.totalCount / 20);
 
   const getData = async () => {
     let obj = {
-      startDate: '2022-04-01 00:00:00',
-      endDate: '2023-03-31 23:59:59',
-      pageSize: 10,
+      startDate: `${
+        ['This Year', 'Date Range'].includes(date.type)
+          ? date.startDate
+          : moment(date.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      } 00:00:00`,
+      endDate: `${
+        ['This Year', 'Date Range'].includes(date.type)
+          ? date.endDate
+          : moment(date.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')
+      } 23:59:59`,
+      pageSize: 20,
       pageNo: pagination.pageNo,
       sellerWorkspaceId: workspaceId,
       includePayments: true,
+      searchKey: searchText?.trim(),
     };
 
     const response = await getSettlementListData(obj);
@@ -87,7 +96,7 @@ const SettlementContainer = (props) => {
       setOpenDateRangePickerModal,
       updateSettlementFilterInfo,
       openDateRangePickerModal,
-      getFiscalDates,
+      getFiscalDates
     );
   };
 
@@ -121,7 +130,7 @@ const SettlementContainer = (props) => {
 
   useEffect(() => {
     getData();
-  }, [pagination.pageNo]);
+  }, [pagination.pageNo, date, searchText]);
   return (
     <LinearGradient
       colors={['#21222B', '#000000']}

@@ -1,27 +1,27 @@
 import moment from 'moment-timezone';
-import React, {useMemo} from 'react';
-import {Text, View} from 'react-native';
+import React, { useMemo } from 'react';
+import { Text, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _ from 'lodash';
-import {useNavigation} from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { PaymentSettleMentStatusEnum } from '../../Payments';
 import ReactTable from '../../ReactTable';
 import { useAppSelector } from '@zonofi/seller-store';
 import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/Operations';
-const SettlementTable = props => {
+const SettlementTable = (props) => {
   // const {isSpace} = props;
 
   const state = useAppSelector(getSettlementsState);
 
   const navigation = useNavigation();
-  const getPaymentStatusByEnumValue = enumValue => {
+  const getPaymentStatusByEnumValue = (enumValue) => {
     let keys = Object.keys(PaymentSettleMentStatusEnum).filter(
-      x => PaymentSettleMentStatusEnum[x] === enumValue,
+      (x) => PaymentSettleMentStatusEnum[x] === enumValue
     );
     return keys.length > 0
       ? keys[0]
           ?.split('_')
-          .map(x => {
+          .map((x) => {
             return `${x.charAt(0).toUpperCase()}${x.slice(1).toLowerCase()}`;
           })
 
@@ -32,8 +32,8 @@ const SettlementTable = props => {
     const formattedText = text
       .split(' ')
       .map(
-        x =>
-          x.charAt(0).toLocaleUpperCase() + x.substring(1).toLocaleLowerCase(),
+        (x) =>
+          x.charAt(0).toLocaleUpperCase() + x.substring(1).toLocaleLowerCase()
       )
       .join(' ');
     return formattedText;
@@ -71,18 +71,19 @@ const SettlementTable = props => {
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
-                color: "white",
+                color: 'white',
                 fontSize: 12,
                 width: 90,
                 height: 14,
                 marginLeft: 15,
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Settlement Date
             </div>
           );
         },
-        accessor: (data: {settlementDate: any}) => {
+        accessor: (data: { settlementDate: any }) => {
           let settlementDate = data?.settlementDate
             ? moment(data?.settlementDate).format('Do MMM, YYYY, hh:mm A')
             : '-';
@@ -100,7 +101,8 @@ const SettlementTable = props => {
                 fontFamily: 'Fira Sans',
                 paddingLeft: '1%',
                 height: 44,
-              }}>
+              }}
+            >
               {settlementDate}
             </div>
           );
@@ -118,14 +120,15 @@ const SettlementTable = props => {
                 textAlign: 'left',
                 marginLeft: 10,
                 width: 120,
-                color: "white",
+                color: 'white',
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Settled Amount
             </div>
           );
         },
-        accessor: (data: {settlementAmount: any}) => {
+        accessor: (data: { settlementAmount: any }) => {
           let settlementAmount = data?.settlementAmount
             ? `₹ ${data?.settlementAmount}`
             : '-';
@@ -140,7 +143,8 @@ const SettlementTable = props => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {settlementAmount}
             </div>
           );
@@ -155,19 +159,20 @@ const SettlementTable = props => {
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
                 justifyContent: 'center',
-                color: "white",
+                color: 'white',
                 fontSize: 12,
                 width: '5.7rem',
                 height: 14,
 
                 font: 'normal normal normal 12px/15px Fira Sans',
                 textAlign: 'start',
-              }}>
+              }}
+            >
               Payment Id
             </div>
           );
         },
-        accessor: (data: {paymentRefCode: any; id: any; inviteId: any}) => {
+        accessor: (data: { paymentRefCode: any; id: any; inviteId: any }) => {
           let paymentRefCode = data.paymentRefCode ? data.paymentRefCode : '-';
 
           return (
@@ -183,7 +188,8 @@ const SettlementTable = props => {
                 color: 'white',
               }}
               href="javascript:function() { return false; }"
-              onClick={() => navigateDetailPage(data?.id, data?.inviteId)}>
+              onClick={() => navigateDetailPage(data?.id, data?.inviteId)}
+            >
               {paymentRefCode}
             </a>
           );
@@ -200,15 +206,16 @@ const SettlementTable = props => {
                 // justifyContent: 'flex-end',
                 marginLeft: 8,
                 width: 100,
-                color: "white",
+                color: 'white',
                 textAlign: 'start',
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Customer Name
             </div>
           );
         },
-        accessor: (data: {customerName: any}) => {
+        accessor: (data: { customerName: any }) => {
           let customerName = data?.customerName ? data?.customerName : '-';
           return (
             <div
@@ -222,7 +229,8 @@ const SettlementTable = props => {
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'start',
-              }}>
+              }}
+            >
               {toTitleCase(customerName)}
             </div>
           );
@@ -240,14 +248,15 @@ const SettlementTable = props => {
                 textAlign: 'left',
                 marginLeft: 10,
                 width: 120,
-                color: "white",
+                color: 'white',
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Transaction Amount
             </div>
           );
         },
-        accessor: (data: {amountPaid: any}) => {
+        accessor: (data: { amountPaid: any }) => {
           let amountPaid = data?.amountPaid ? `₹ ${data?.amountPaid}` : '-';
           return (
             <div
@@ -260,7 +269,8 @@ const SettlementTable = props => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {amountPaid}
             </div>
           );
@@ -277,15 +287,16 @@ const SettlementTable = props => {
                 // justifyContent: 'flex-end',
                 marginLeft: 8,
                 width: 100,
-                color: "white",
+                color: 'white',
                 textAlign: 'start',
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Settlement UTR
             </div>
           );
         },
-        accessor: (data: {settlementUtr: any}) => {
+        accessor: (data: { settlementUtr: any }) => {
           let settlementUtr = data?.settlementUtr
             ? `${data?.settlementUtr}`
             : '-';
@@ -301,7 +312,8 @@ const SettlementTable = props => {
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'start',
-              }}>
+              }}
+            >
               {settlementUtr}
             </div>
           );
@@ -319,16 +331,17 @@ const SettlementTable = props => {
                 textAlign: 'right',
                 marginLeft: 2,
                 width: 100,
-                color: "white",
+                color: 'white',
                 font: 'normal normal normal 12px/15px Fira Sans',
-              }}>
+              }}
+            >
               Status
             </div>
           );
         },
-        accessor: (data: {settlementStatus: any}) => {
+        accessor: (data: { settlementStatus: any }) => {
           let statusVal = getPaymentStatusByEnumValue(data?.settlementStatus);
-          let statusAsset = "";
+          let statusAsset = '';
           console.log(statusVal, typeof statusVal, 'data?.settlementStatus');
           let status = statusVal ? statusVal : '-';
           if (status === 'Settled To Seller') status = 'Settled';
@@ -343,7 +356,8 @@ const SettlementTable = props => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
-              }}>
+              }}
+            >
               {statusAsset}
               <Text
                 style={{
@@ -351,19 +365,20 @@ const SettlementTable = props => {
                   fontSize: 14,
                   fontFamily: 'Fira Sans',
                   color: '#FFFFFF',
-                }}>{`${status}`}</Text>
+                }}
+              >{`${status}`}</Text>
             </div>
           );
         },
       },
     ],
-    [],
+    []
   );
 
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({
       //@ts-ignore
-      routes: [{name: 'payments'}],
+      routes: [{ name: 'payments' }],
     });
     //@ts-ignore
     navigation.navigate('payments', {
@@ -376,14 +391,14 @@ const SettlementTable = props => {
   };
 
   return (
-    <View style={{height: '83%'}}>
+    <View style={{ height: '83%' }}>
       <br />
-      {true ? (
+      {state?.data?.length > 0 ? (
         <ReactTable
           columns={columns}
           padding={5}
           data={state.data ?? []}
-          isloading={false}
+          isloading={state?.isloading}
           isCustomer={false}
           navigation={() => {}}
         />
@@ -391,13 +406,15 @@ const SettlementTable = props => {
         <View
           style={{
             marginTop: '19%',
-          }}>
+          }}
+        >
           <Text
             style={{
               color: 'gray',
               fontSize: 18,
               textAlign: 'center',
-            }}>
+            }}
+          >
             No Settlement Data found
           </Text>
         </View>
