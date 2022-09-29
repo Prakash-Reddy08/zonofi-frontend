@@ -12,7 +12,7 @@ export { default as ClockIcon } from './ClockIcon';
 
 export { default as Correct } from './Correct';
 export { default as CustomersEmptyIcon } from './CustomersEmptyIcon';
-export { default as DashboardIcon } from './DashboardIcon';
+export { default as DaybookIcon } from './DaybookIcon';
 export { default as Dot } from './Dot';
 export { default as Email } from './email';
 export { default as FailedSummary } from './FailedSummary';
@@ -45,6 +45,7 @@ export { default as PaymentFailed } from './PaymentFailed';
 export { default as PaymentsMethod } from './PaymentsMethod';
 export { default as PdfIcon } from './PdfIcon';
 export { default as PendingPayment } from './PendingPayment';
+export { default as PrincipalIcon } from './PrincipalIcon';
 export { default as Print } from './Print';
 export { default as RefreshIcon } from './RefreshIcon';
 
@@ -62,3 +63,5 @@ export { default as UploadInvoiceHistory } from './UploadInvoiceHistory';
 export { default as UserActive } from './UserActive';
 export { default as UserComplete } from './UserComplete';
 export { default as Watch } from './Watch';
+export { default as ZonoMoneyIcon } from './ZonoMoneyIcon';
+export { default as ZonoMoneySelected } from './ZonoMoneySelected';

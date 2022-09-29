@@ -2,13 +2,13 @@ import { useRoute, useNavigation } from '@react-navigation/native';
 import { AxiosResponse } from 'axios';
 import React, { useEffect, useState, useRef } from 'react';
 import {
-  Modal,
   Pressable,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { Modal } from 'react-native-paper';
 import {
   PaymentsTransactionsAggregatedResponse,
   PaymentsTransactionsEntity,
@@ -17,8 +17,8 @@ import {
   getUserPreferencesState,
   updateFilterInfo,
   useAppSelector,
-  UserPreferenceEnum,
   dispatch,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
 import PaymentsTransactionsHeader from './PaymentsTransactionsHeader';
 import PaymentsTransactionsSummary from './PaymentsTransactionsSummary';
@@ -44,6 +44,7 @@ import {
 import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
+import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 
 interface PaymentsScreenProps {
   getPaymentsTransactionsDataRecords: (
@@ -73,7 +74,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   downloadPaymentCSV,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.PAYMENT];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.PAYMENT];
   const route = useRoute();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -112,14 +114,28 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     companyName: string;
     id: string;
   }>({ companyName: '', id: '' });
-  const [selectedFilter, setSelectedFilter] = useState(new Map());
+  const [selectedFilter, setSelectedFilter] = useState(
+    new Map([
+      ['Success', 'Success'],
+      ['Failed', 'Failed'],
+      ['Cancelled', 'Cancelled'],
+    ])
+  );
+
   const [showUploadPaymentsModal, setShowUploadPaymentsModal] = useState(false);
   const [isUploaded, setIsUploaded] = useState(false);
+  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
+  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
+  const [customerCode, setCustomerCode] = useState([]);
+  const [customerIds, setCustomerIds] = useState([]);
+  const [paymentStatus, setPaymentStatus] = useState([]);
+  const [pendingAmount, setPendingAmount] = useState('');
+  const [pendingAmountOperation, setPendingAmountOperation] = useState('');
 
   const updatePaymentsFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        id: UserPreferenceEnum.PAYMENT,
+        segment: SelectedDateFilterType.PAYMENT,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
@@ -326,8 +342,23 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       includeSettlement: true,
     };
 
-    if (status && status.length > 0) {
-      requestObject.status = status;
+    if (customerCode?.length > 0) {
+      requestObject = { customerCode: customerCode, ...requestObject };
+    }
+    if (paymentStatus?.length > 0) {
+      requestObject = { status: paymentStatus, ...requestObject };
+    }
+    if (customerIds?.length > 0) {
+      requestObject = { inviteIds: customerIds, ...requestObject };
+    }
+    if (pendingAmount?.length > 0) {
+      requestObject = { paidAmount: pendingAmount, ...requestObject };
+    }
+    if (pendingAmountOperation?.length > 0) {
+      requestObject = {
+        paidAmountOperation: pendingAmountOperation,
+        ...requestObject,
+      };
     }
 
     const response = await getPaymentsTransactionsDataRecords(requestObject);
@@ -338,7 +369,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     if (response) {
       if (response.status === 200) {
         if (response.data) {
-          console.log('Data', response.data);
           setRecordRanges({
             endRecord: response.data.endRecord,
             startRecord: response.data.startRecord,
@@ -354,9 +384,61 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     }
   };
 
+  const getPaymentsSummary = async () => {
+    let requestObject: any = {
+      endDate: date?.endDate
+        ? `${moment(date.endDate, 'DD/MM/YYYY').format(
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_END_TIME}`
+        : `${moment().endOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_END_TIME
+          }`,
+      startDate: date?.startDate
+        ? `${moment(date.startDate, 'DD/MM/YYYY').format(
+            Strings.DATE_FORMAT_API
+          )} ${Strings.DAY_START_TIME}`
+        : `${moment().startOf('week').format(Strings.DATE_FORMAT_API)} ${
+            Strings.DAY_START_TIME
+          }`,
+      pageNo: pageNo,
+      pageSize: 20,
+      sellerWorkspaceId: workspaceId,
+      searchKey: searchText,
+      includeSettlement: true,
+    };
+
+    const aggregatedResponse = await getPaymentsTransactionsAggregatedData(
+      requestObject
+    );
+
+    if (aggregatedResponse) {
+      if (aggregatedResponse.status === 200 && aggregatedResponse.data) {
+        setAggregatedData(aggregatedResponse.data);
+      }
+    }
+  };
+
   useEffect(() => {
     getPaymentsTransactionsRecords();
-  }, [date, pageNo, searchText, selectedFilter, route]);
+  }, [
+    date,
+    pageNo,
+    searchText,
+    selectedFilter,
+    route,
+    customerCode,
+    customerIds,
+    paymentStatus,
+    pendingAmount,
+    pendingAmountOperation,
+  ]);
+
+  //TODO: Has to remove
+  useEffect(() => {
+    setTimeout(() => {
+      getPaymentsSummary();
+    }, 1000);
+  }, []);
 
   useEffect(() => {
     if (
@@ -375,7 +457,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       searchKey: searchCustomerText,
     });
     setCustomers(response?.data?.records ?? []);
-    console.log(response);
   };
 
   const navigation = useNavigation();
@@ -383,10 +464,8 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const renderUploadPaymentsHistoryModal = () => {
     return (
       <Modal
-        animationType="fade"
-        transparent
         visible={showUploadPaymentsModal}
-        onRequestClose={() => {
+        onDismiss={() => {
           setShowUploadPaymentsModal(false);
         }}
       >
@@ -412,134 +491,132 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const renderCustomersModal = () => {
     return (
       <Modal
-        animationType="fade"
-        transparent
         visible={showCustomersModal}
-        onRequestClose={() => {
+        onDismiss={() => {
           setShowCustomersModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.customerModalBackground}> */}
-        <View style={styles.customerModalUploadHistory}>
-          <View style={styles.customerModalTitle}>
-            <View style={styles.recordPaymentHeader}>
-              <Text style={styles.modalTitleText}>Record Payment</Text>
+        <View style={styles.customerModalBackground}>
+          <View style={styles.customerModalUploadHistory}>
+            <View style={styles.customerModalTitle}>
+              <View style={styles.recordPaymentHeader}>
+                <Text style={styles.modalTitleText}>Record Payment</Text>
+              </View>
+              <View style={styles.closeIconView}>
+                <img
+                  src={SVGS.CloseIconSVG}
+                  style={{ position: 'absolute', marginRight: '2rem' }}
+                  onClick={() => {
+                    setShowCustomersModal(false);
+                  }}
+                />
+              </View>
             </View>
-            <View style={styles.closeIconView}>
+            <View style={styles.searchInputContainer}>
+              <TextInput
+                ref={inputRef}
+                mode="outlined"
+                label="Customer Name"
+                style={styles.searchInput}
+                onChangeText={(text) => {
+                  setSearchCustomerText(text);
+                }}
+                value={searchCustomerText}
+                placeholderTextColor="#9295a5"
+                onFocus={() => {
+                  setShowCustomerList(true);
+                }}
+              />
               <img
-                src={SVGS.CloseIconSVG}
-                style={{ position: 'absolute', marginRight: '2rem' }}
-                onClick={() => {
-                  setShowCustomersModal(false);
+                src={SVGS.SearchIcon}
+                style={{
+                  marginLeft: '-2rem',
+                  marginTop: '0.5rem',
+                  zIndex: 999,
+                  color: '#9295a5',
                 }}
               />
             </View>
-          </View>
-          <View style={styles.searchInputContainer}>
-            <TextInput
-              ref={inputRef}
-              mode="outlined"
-              label="Customer Name"
-              style={styles.searchInput}
-              onChangeText={(text) => {
-                setSearchCustomerText(text);
-              }}
-              value={searchCustomerText}
-              placeholderTextColor="#9295a5"
-              onFocus={() => {
-                setShowCustomerList(true);
-              }}
-            />
-            <img
-              src={SVGS.SearchIcon}
-              style={{
-                marginLeft: '-2rem',
-                marginTop: '0.5rem',
-                zIndex: 999,
-                color: '#9295a5',
-              }}
-            />
-          </View>
-          {showCustomerList && (
-            <View style={styles.customerListContainer}>
-              <ScrollView
-                style={styles.customerList}
-                showsVerticalScrollIndicator={true}
-                persistentScrollbar={true}
-              >
-                {customers.map((customer) => {
-                  return (
-                    <Text
-                      style={styles.customerListItem}
-                      onPress={() => {
-                        setSelectedCustomer(customer);
-                        setSearchCustomerText(customer.companyName);
-                        setShowCustomerList(false);
-                        inputRef.current.blur();
-                      }}
-                    >
-                      {customer.companyName}
-                      {customer?.distributorCode &&
-                        ` (${customer?.distributorCode})`}
-                    </Text>
-                  );
-                })}
-              </ScrollView>
-            </View>
-          )}
-          <Pressable
-            onPress={() => {
-              setShowCustomersModal(false);
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'channels' }],
-              });
-              // navigation.navigate('records', {
-              //   id: '',
-              //   inviteId: selectedCustomer?.id,
-              // });
-              //@ts-ignore
-              navigation.navigate('payments', {
-                screen: 'records',
-                params: {
-                  inviteId: selectedCustomer?.id,
-                },
-              });
-            }}
-          >
-            <View style={styles.modalButtonContainer}>
-              <LinearGradient
-                colors={['#50C9FF', '#007AB2']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.modalButton}
-              >
-                <Button
-                  onPress={() => {
-                    setShowCustomersModal(false);
-                    //@ts-ignore
-                    navigation.navigate('payments', {
-                      screen: 'records',
-                      params: {
-                        inviteId: selectedCustomer?.id,
-                      },
-                    });
-                    // navigation.navigate('records', {
-                    //   inviteId: selectedCustomer?.id,
-                    // });
-                  }}
-                  uppercase={false}
-                  disabled={selectedCustomer?.companyName?.length === 0}
+            {showCustomerList && (
+              <View style={styles.customerListContainer}>
+                <ScrollView
+                  style={styles.customerList}
+                  showsVerticalScrollIndicator={true}
+                  persistentScrollbar={true}
                 >
-                  <Text style={styles.recordPaymentButtonLabel}>
-                    Record Payment
-                  </Text>
-                </Button>
-              </LinearGradient>
-            </View>
-          </Pressable>
+                  {customers.map((customer) => {
+                    return (
+                      <Text
+                        style={styles.customerListItem}
+                        onPress={() => {
+                          setSelectedCustomer(customer);
+                          setSearchCustomerText(customer.companyName);
+                          setShowCustomerList(false);
+                          inputRef.current.blur();
+                        }}
+                      >
+                        {customer.companyName}
+                        {customer?.distributorCode &&
+                          ` (${customer?.distributorCode})`}
+                      </Text>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            )}
+            <Pressable
+              onPress={() => {
+                setShowCustomersModal(false);
+                navigation.reset({
+                  //@ts-ignore
+                  routes: [{ name: 'channels' }],
+                });
+                // navigation.navigate('records', {
+                //   id: '',
+                //   inviteId: selectedCustomer?.id,
+                // });
+                //@ts-ignore
+                navigation.navigate('payments', {
+                  screen: 'records',
+                  params: {
+                    inviteId: selectedCustomer?.id,
+                  },
+                });
+              }}
+            >
+              <View style={styles.modalButtonContainer}>
+                <LinearGradient
+                  colors={['#50C9FF', '#007AB2']}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
+                  <Button
+                    onPress={() => {
+                      setShowCustomersModal(false);
+                      //@ts-ignore
+                      navigation.navigate('payments', {
+                        screen: 'records',
+                        params: {
+                          inviteId: selectedCustomer?.id,
+                        },
+                      });
+                      // navigation.navigate('records', {
+                      //   inviteId: selectedCustomer?.id,
+                      // });
+                    }}
+                    uppercase={false}
+                    disabled={selectedCustomer?.companyName?.length === 0}
+                  >
+                    <Text style={styles.recordPaymentButtonLabel}>
+                      Record Payment
+                    </Text>
+                  </Button>
+                </LinearGradient>
+              </View>
+            </Pressable>
+          </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -550,6 +627,49 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       taskType: 'PaymentMaster',
     });
   };
+
+  const filterPayments = (filters: FilterInputs) => {
+    const customerCode = !_.isEmpty(filters.customerCode)
+      ? [filters.customerCode]
+      : [];
+    const customerIds = filters.customers.map((x) => {
+      return x.id;
+    });
+    const paymentStatus = filters.status.map((x) => {
+      return x.id;
+    });
+    filters.includePending && paymentStatus.push('C');
+    const pendingAmount =
+      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+        ? ''
+        : filters.pendingAmount.value;
+    const pendingAmountOperation =
+      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+        ? ''
+        : filters.pendingAmount.key;
+    setPageNo(1);
+    setCustomerCode(customerCode);
+    setCustomerIds(customerIds);
+    setPaymentStatus(paymentStatus);
+    setPendingAmount(pendingAmount);
+    setPendingAmountOperation(pendingAmountOperation);
+  };
+
+  const appliedFilterState = (filters: FilterInputs) => {
+    const state =
+      !_.isNil(filters) &&
+      (!_.isEmpty(filters.customerCode) ||
+        filters.customers.length > 0 ||
+        filters.status.length > 0 ||
+        parseFloat(filters.pendingAmount.value) > 0);
+    return state;
+  };
+
+  useEffect(() => {
+    if (appliedFilters) {
+      filterPayments(appliedFilters);
+    }
+  }, [appliedFilters]);
 
   return (
     <LinearGradient
@@ -579,20 +699,22 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             setSearchText={setSearchText}
             downloadPaymentCSVFile={downloadPaymentCSVFile}
             setPageNo={setPageNo}
+            setSelectedFilters={setSelectedFilters}
+            workspaceId={workspaceId}
+            appliedFilters={appliedFilters}
           />
         </View>
         <View style={styles.subHeaderView}>
           <PaymentsTransactionsSummary
-            failurePayment={aggregatedData.failedPaymentAmount}
-            pendingPayment={aggregatedData.pendingPaymentAmount}
-            successPayment={aggregatedData.successfulPaymentAmount}
+            failurePayment={aggregatedData.failedPaymentAmount ?? 0}
+            pendingPayment={aggregatedData.pendingPaymentAmount ?? 0}
+            successPayment={aggregatedData.successfulPaymentAmount ?? 0}
           />
           <View style={styles.paginationView}>
             <Text style={styles.paginationText}>
               {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
               {recordRanges.totalRecords}
             </Text>
-
             <TouchableOpacity
               style={styles.marginRightOneHalf}
               onPress={previosPage}
@@ -618,8 +740,20 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             </TouchableOpacity>
           </View>
         </View>
-
-        <View style={styles.tranasactionTableView}>
+        {selectedFilters && (
+          <View style={styles.filterView}>
+            <AppliedFiltersView
+              setAppliedFilters={setAppliedFilters}
+              selectedFilters={selectedFilters}
+            />
+          </View>
+        )}
+        <View
+          style={[
+            styles.tranasactionTableView,
+            { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
+          ]}
+        >
           <PaymentsTransactionsTable
             loadingStatus={{
               loading: false,
@@ -730,11 +864,9 @@ const styles = EStyleSheet.create({
   customerModalBackground: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#24252ee3',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    //paddingBottom: 20,
   },
   flexOne: {
     flex: 1,
@@ -772,7 +904,6 @@ const styles = EStyleSheet.create({
     marginRight: '1.5%',
   },
   tranasactionTableView: {
-    height: '81%',
     backgroundColor: Colors.zonoBlackishShade,
   },
   recordPaymentHeader: { width: '67%', alignItems: 'flex-end' },

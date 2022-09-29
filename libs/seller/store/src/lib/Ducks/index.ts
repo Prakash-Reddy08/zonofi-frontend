@@ -1,10 +1,8 @@
 // export * from './AuthenticationToken';
-export * from './ChequeBook';
 export * from './Claims';
 export * from './Contacts';
 export * from './Customers';
 export * from './DayBook';
-export * from './Downloads';
 export * from './EInvoices';
 export * from './Ekyc';
 export * from './Events';
@@ -24,10 +22,12 @@ export * from './Pubnub';
 export * from './Routes';
 export * from './Session';
 export * from './Threads';
-export * from './User';
 export * from './UserPreferences';
 export * from './Workspaces';
 export * from './rootReducer';
 export * from './AuthenticationNew';
 export * from './ChannelsNew';
-export * from "./Settlements"
+export * from './User';
+export * from './Downloads';
+export * from './ChequeBook';
+export * from './Settlements';

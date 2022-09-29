@@ -1,13 +1,11 @@
 import React from 'react';
 import { Animated, TouchableOpacity, View, Text } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { Colors } from '../Invoices/colors';
 import { useTheme } from 'react-native-paper';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import DashboardIcon from '../Icons/DashboardIcon';
+import DaybookIcon from '../Icons/DaybookIcon';
 
 interface ZonoMoneyHeaderProps {}
 
@@ -28,46 +26,17 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
 
   return (
     <View style={styles.mainView}>
-      {' '}
       <Animated.View>
         <View style={styles.animatedMainView}>
           <View style={styles.tabView}>
             <TouchableOpacity
-             
-              onPress={() => {
-                navigateTo('dashboard');
-              }}
-            >
-              <View
-                style={[
-                  route.name === 'dashboard' ? styles.selectedTab : styles.tab,
-                  styles.paddingLeftTwenty,
-                ]}
-              >
-                <DashboardIcon
-                  color={route.name === 'dashboard' ? '#e85b49' : '#909195'}
-                />
-              </View>
-              {route.name === 'dashboard' && (
-                <View
-                  style={[
-                    styles.selectedTabHighlighter,
-                    styles.marginLeftTwenty,
-                  ]}
-                />
-              )}
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{ marginLeft: '16%' }}
+              style={{ marginLeft: '4%' }}
               onPress={() => {
                 navigateTo('daybook');
               }}
             >
-              <Text
+              <View
                 style={[
-                  fonts.regular,
-                  fontSize.p1,
-                  fonts.bold,
                   ['details', 'collection', 'due', 'deposited'].includes(
                     route.name
                   )
@@ -76,8 +45,16 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   styles.paddingLeftTwenty,
                 ]}
               >
-                Daybook
-              </Text>
+                <DaybookIcon
+                  color={
+                    ['details', 'collection', 'due', 'deposited'].includes(
+                      route.name
+                    )
+                      ? '#e85b49'
+                      : '#909195'
+                  }
+                />
+              </View>
               {['details', 'collection', 'due', 'deposited'].includes(
                 route.name
               ) && (
@@ -90,10 +67,11 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{marginLeft: '16%'}}
+              style={{ marginLeft: '16%' }}
               onPress={() => {
                 navigateTo('invoices');
-              }}>
+              }}
+            >
               <Text
                 style={[
                   fonts.regular,
@@ -103,7 +81,8 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                     ? styles.selectedTab
                     : styles.tab,
                   styles.paddingLeftTwenty,
-                ]}>
+                ]}
+              >
                 Invoices
               </Text>
               {['all', 'paid', 'unPaid', 'overDue'].includes(route.name) && (
@@ -135,6 +114,34 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                 Payments
               </Text>
               {route.name === 'transactions' && (
+                <View
+                  style={[
+                    styles.selectedTabHighlighter,
+                    styles.marginLeftTwenty,
+                  ]}
+                />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginLeft: '16%' }}
+              onPress={() => {
+                navigateTo('settlements');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  fonts.bold,
+                  ['settlements'].includes(route.name)
+                    ? styles.selectedTab
+                    : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                Settlements
+              </Text>
+              {['settlements'].includes(route.name) && (
                 <View
                   style={[
                     styles.selectedTabHighlighter,

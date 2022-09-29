@@ -29,6 +29,40 @@ export interface CustomerAddInfo {
   linkCount: number;
   partyType: string;
 }
+export interface LedgerAddInfo {
+  partyType: string;
+  partyWorkspaceId: string;
+}
+
+export interface SettlementAddInfo {
+  paymentSettledCnt: number;
+  settlementAmount: number;
+  settlementUtr: number;
+  transferId: number;
+  paymentId: string;
+  inviteId: string;
+}
+
+export interface ClaimAddInfo {
+  claimCode: string;
+  claimLockTime: string;
+  inviteId: string;
+  claimedAmount: number;
+  claimActivityCount: number;
+  status: string;
+  claimId: string;
+  totalAmount: number;
+  taxAmount: number;
+  claimYear: string;
+  claimMonth: string;
+  claimSubmissionDate: any;
+  principalWorkspaceId: string;
+  channelId: string;
+  channelName: string;
+  nonClaimedActivityCount: number;
+  claimedActivityCount: number;
+  invoiceRefNumber: any;
+}
 
 export interface Source {
   userId: string;
@@ -50,7 +84,14 @@ export interface EventModel {
   message: string;
   entity: EntityType;
   eventType: string;
-  addInfo: PaymentAddInfo | OrderAddInfo | CustomerAddInfo | InvoiceAddInfo;
+  addInfo:
+    | PaymentAddInfo
+    | OrderAddInfo
+    | CustomerAddInfo
+    | InvoiceAddInfo
+    | LedgerAddInfo
+    | SettlementAddInfo
+    | ClaimAddInfo;
   isRead?: boolean;
 }
 
@@ -165,4 +206,6 @@ export enum EntityType {
   Order = 'order',
   Payment = 'payment',
   Claim = 'claim',
+  Ledger = 'ledger',
+  Settlement = 'settlement',
 }

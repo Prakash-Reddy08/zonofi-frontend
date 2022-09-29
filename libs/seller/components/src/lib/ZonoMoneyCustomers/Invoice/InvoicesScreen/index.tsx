@@ -122,6 +122,7 @@ const InvoicesScreen = (props) => {
           data={invoiceDetails ?? []}
           isCustomer={true}
           navigation={navigateDetailPage}
+          padding={15}
         />
       ) : (
         <>

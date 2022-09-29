@@ -18,7 +18,21 @@ export enum SelectedDateFilterType {
   DUE_BY_ROUTE = 'dueByRouteFilters',
   TEAM_MEMBER_COLLECTION = 'teamMemberCollectionFilters',
   TEAM_MEMBER_COLLECTION_SUMMARY = 'teamMemberCollectionSummaryFilters',
+  DUE_BY_CUSTOMER = 'dueByCustomerFilters',
+  DUE_BY_ROUTE = 'dueByRouteFilters',
+  TEAM_MEMBER_COLLECTION = 'teamMemberCollectionFilters',
+  TEAM_MEMBER_COLLECTION_SUMMARY = 'teamMemberCollectionSummaryFilters',
   HOME = 'homeFilters',
+  SETTLEMENT = 'settlementFilters',
+  CUSTOMER_LEDGER_SUMMARY = 'customerLedgerSummaryFilters',
+  OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',
+  OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
+}
+
+export interface SettlementInputs {
+  startDate: string;
+  endDate: string;
+  type?: string;
   SETTLEMENT = 'settlementFilters',
   CUSTOMER_LEDGER_SUMMARY = 'customerLedgerSummaryFilters',
   OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',

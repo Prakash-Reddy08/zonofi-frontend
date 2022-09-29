@@ -1,24 +1,20 @@
-//@ts-nocheck
-
 import React, { useState } from 'react';
 import { View, TouchableOpacity, TextInput, Pressable } from 'react-native';
 import { SVGS } from '../../Assets';
 import { DateRangePicker } from '../../Invoices';
 import RenderFilterOption from './RenderFilterOption';
 import { useTheme } from 'react-native-paper';
-//todo
-import Icon from 'react-native-easy-icon'; //todo
+import Icon from 'react-native-easy-icon';
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Popup from 'reactjs-popup';
 import DateFilterPickerModal from './DateFilter/DateFilterPickerModal';
 import { PaymentsDateFilterOption } from '../types/enums';
 import { Colors } from '../colors';
 import { Text } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
-//todo
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import { FileDownload } from '../../Icons';
+import { InvoiceFilter } from '../../InvoiceFilter';
 
 interface PaymentsHeaderProps {
   getDateSelectedId: (dateSelectedId: string) => void;
@@ -30,6 +26,9 @@ interface PaymentsHeaderProps {
   setSearchText: (value: React.SetStateAction<string>) => void;
   setPageNo: (value: React.SetStateAction<number>) => void;
   downloadPaymentCSVFile: () => void;
+  setSelectedFilters: any;
+  appliedFilters: any;
+  workspaceId: string;
 }
 
 const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
@@ -42,6 +41,9 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
   setSearchText,
   downloadPaymentCSVFile,
   setPageNo,
+  setSelectedFilters,
+  appliedFilters,
+  workspaceId,
 }) => {
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [text, setText] = useState('');
@@ -140,10 +142,6 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
 
   return (
     <View style={styles.mainView}>
-      {/* <View style={styles.leftView}>
-        <img src={InvoiceDoc} />
-        <Text style={styles.headerLeftText}>{STRINGS.Payments}</Text>
-      </View> */}
       <View
         style={{
           flexDirection: 'row',
@@ -155,10 +153,10 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
             selectedId === PaymentsDateFilterOption.Date_Range ? '3%' : '-1%',
         }}
       >
-        {isSearchOpen && renderSearchBar()}
+        {/* {isSearchOpen && renderSearchBar()} */}
         {!isSearchOpen && (
           <>
-            <TouchableOpacity
+            {/* <TouchableOpacity
               style={styles.searchIconTouchable}
               onPress={() => {
                 setIsSearchOpen(true);
@@ -167,13 +165,19 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
               <View style={styles.searchIconView}>
                 <img src={SVGS.SearchIcon} />
               </View>
-            </TouchableOpacity>
-            <RenderFilterOption
-              filterData={filterData}
-              selectedFilter={selectedFilter}
-              onFilterSelection={onFilterSelection}
-              setIsFilterOpen={setIsFilterOpen}
-            />
+            </TouchableOpacity> */}
+            <View
+              style={{
+                padding: 10,
+              }}
+            >
+              <InvoiceFilter
+                setSelectedFilters={setSelectedFilters}
+                workspaceID={workspaceId}
+                appliedFilters={appliedFilters}
+                includeStatus={true}
+              />
+            </View>
             <Popup
               trigger={
                 <View

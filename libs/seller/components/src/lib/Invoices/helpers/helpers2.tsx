@@ -1,9 +1,12 @@
 import React from 'react';
-import { InvoicesMoreOptions, InvoicePaymentSummaryStatus } from './types/enum';
-import { SVGS } from '../Assets';
-import { Switch, SendReminder, Help } from '../Icons';
-import { Colors } from './colors';
-import { RightShareArrow } from './helpers/RightShareArrow';
+import {
+  InvoicesMoreOptions,
+  InvoicePaymentSummaryStatus,
+} from '../types/enum';
+import { SVGS } from '../../Assets';
+import { SendReminder } from '../../Icons';
+import { Colors } from '../colors';
+import { RightShareArrow } from './RightShareArrow';
 
 export const getInvoicePaymentStatusAsset = (type: string) => {
   switch (type) {
@@ -21,23 +24,6 @@ export const getInvoicePaymentStatusAsset = (type: string) => {
       return null;
   }
 };
-
-export const InvoicesMoreOptionArray1 = [
-  {
-    icon: <Switch style={{ color: Colors.zonoWhite, marginRight: 9 }} />,
-    text: InvoicesMoreOptions.SWITCH_TO_PAY,
-    action: () => {
-      console.log('Switch');
-    },
-  },
-  {
-    icon: <Help style={{ color: Colors.zonoWhite, marginRight: 9 }} />,
-    text: InvoicesMoreOptions.HELP,
-    action: () => {
-      console.log('Help');
-    },
-  },
-];
 
 export const MoreOptionArray2 = [
   {

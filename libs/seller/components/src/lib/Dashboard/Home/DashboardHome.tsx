@@ -17,7 +17,7 @@ import {
   SummaryStatus,
   SummaryCardGroupType,
   DateFilterOption,
-  InvoiceAgingCode,
+  DashboardInvoiceAgingCode,
   AsyncStateStatus,
 } from '../enum';
 import InvoicesChart from './ChartContainer/InvoicesChart';
@@ -43,10 +43,10 @@ import { ClockIcon } from '../../Icons';
 import { useRoute } from '@react-navigation/native';
 
 const invoiceAgingOrder = [
-  InvoiceAgingCode.NO_DUE,
-  InvoiceAgingCode.ZERO_TO_FIFTEEN,
-  InvoiceAgingCode.FIFTEEN_TO_THIRTY,
-  InvoiceAgingCode.GREATER_THAN_THIRTY,
+  DashboardInvoiceAgingCode.NO_DUE,
+  DashboardInvoiceAgingCode.ZERO_TO_FIFTEEN,
+  DashboardInvoiceAgingCode.FIFTEEN_TO_THIRTY,
+  DashboardInvoiceAgingCode.GREATER_THAN_THIRTY,
 ];
 
 const DashboardHome = ({

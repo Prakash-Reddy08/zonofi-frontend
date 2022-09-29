@@ -1,3 +1,4 @@
+import { currencyFormat } from '@zonofi/seller-helpers';
 import React from 'react';
 import { Text, View } from 'react-native';
 //todo
@@ -7,7 +8,9 @@ const Summaryinfo = ({ label, amount, textLabel, balance }) => {
   return (
     <View style={styles.summaryCardView}>
       <Text style={{ ...textLabel }}>{label}</Text>
-      <Text style={[styles.marginTopThree, { ...balance }]}>{amount}</Text>
+      <Text style={[styles.marginTopThree, { ...balance }]}>
+        {amount ? currencyFormat.format(amount) : '-'}
+      </Text>
     </View>
   );
 };

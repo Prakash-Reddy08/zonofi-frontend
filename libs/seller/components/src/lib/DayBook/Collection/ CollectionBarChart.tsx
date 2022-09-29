@@ -1,3 +1,4 @@
+import { currencyFormat } from '@zonofi/seller-helpers';
 import React from 'react';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import {
@@ -26,7 +27,7 @@ const CollectionBarChart = ({ data }) => {
         textAnchor="outside"
         dx={4}
       >
-        {value}
+        {currencyFormat.format(value)}
       </text>
     );
   };
@@ -60,7 +61,7 @@ const CollectionBarChart = ({ data }) => {
               fontSize: RFPercentage(0.7),
             }}
           >
-            {payload[0].name} : ₹{payload[0].value}
+            {payload[0].name} : {currencyFormat.format(payload[0].value)}
           </text>
         </div>
       );

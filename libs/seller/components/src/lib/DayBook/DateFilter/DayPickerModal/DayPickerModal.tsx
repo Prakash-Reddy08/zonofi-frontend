@@ -39,119 +39,129 @@ const DayPickerModal: React.FC<DayPickerModalProps> = ({
         }}> */}
       <View
         style={{
-          backgroundColor: Colors.zonoPrimaryDark,
-          width: '32%',
-          height: 515,
+          width: '100%',
+          height: '100%',
+          backgroundColor: '#24252ee3',
+          justifyContent: 'center',
           alignItems: 'center',
-          borderRadius: 22,
         }}
       >
         <View
           style={{
-            flexDirection: 'column',
+            backgroundColor: Colors.zonoPrimaryDark,
+            width: '32%',
+            height: 515,
             alignItems: 'center',
-            width: '100%',
+            borderRadius: 22,
           }}
         >
           <View
             style={{
-              flexDirection: 'row',
+              flexDirection: 'column',
+              alignItems: 'center',
               width: '100%',
-              paddingTop: 15,
             }}
           >
+            <View
+              style={{
+                flexDirection: 'row',
+                width: '100%',
+                paddingTop: 15,
+              }}
+            >
+              <Text
+                style={{
+                  color: Colors.zonoWhite,
+                  fontFamily: 'Fira Sans',
+                  fontSize: RFPercentage(1.8),
+                  flex: 1,
+                  paddingLeft: '35%',
+                }}
+              >
+                Select Date
+              </Text>
+              <TouchableOpacity
+                style={{
+                  paddingRight: '2%',
+                }}
+                onPress={closeDialog}
+              >
+                <img src={SVGS.CloseIconSVG} alt="close-icon" />
+              </TouchableOpacity>
+            </View>
             <Text
               style={{
+                alignSelf: 'center',
                 color: Colors.zonoWhite,
                 fontFamily: 'Fira Sans',
-                fontSize: RFPercentage(1.8),
-                flex: 1,
-                paddingLeft: '35%',
+                fontSize: RFPercentage(0.9),
+                paddingBottom: 10,
               }}
             >
-              Select Date
+              {convertToDDMMYYYFormat(selectedDate)}
             </Text>
-            <TouchableOpacity
-              style={{
-                paddingRight: '2%',
-              }}
-              onPress={closeDialog}
-            >
-              <img src={SVGS.CloseIconSVG} alt="close-icon" />
-            </TouchableOpacity>
-          </View>
-          <Text
-            style={{
-              alignSelf: 'center',
-              color: Colors.zonoWhite,
-              fontFamily: 'Fira Sans',
-              fontSize: RFPercentage(0.9),
-              paddingBottom: 10,
-            }}
-          >
-            {convertToDDMMYYYFormat(selectedDate)}
-          </Text>
 
-          <View>
-            <Calendar
-              onChange={(date) => {
-                setSelectedDate(date);
-              }}
-              color="#e85b49"
-              date={selectedDate}
-            />
-          </View>
-          <Pressable
-            style={{
-              width: '80%',
-              height: 40,
-              justifyContent: 'center',
-              alignSelf: 'center',
-              borderRadius: 6,
-            }}
-            onPress={() => {
-              getDate(convertToDDMMYYYFormat(selectedDate));
-              closeDialog();
-            }}
-          >
-            <LinearGradient
-              colors={['#50c9ff', '#007ab2']}
-              start={{ y: 0.0, x: 0.0 }}
-              end={{ y: 0.0, x: 1.0 }}
+            <View>
+              <Calendar
+                onChange={(date) => {
+                  setSelectedDate(date);
+                }}
+                color="#e85b49"
+                date={selectedDate}
+              />
+            </View>
+            <Pressable
               style={{
-                width: 330,
+                width: '80%',
                 height: 40,
                 justifyContent: 'center',
                 alignSelf: 'center',
                 borderRadius: 6,
               }}
+              onPress={() => {
+                getDate(convertToDDMMYYYFormat(selectedDate));
+                closeDialog();
+              }}
             >
-              <TouchableOpacity
+              <LinearGradient
+                colors={['#50c9ff', '#007ab2']}
+                start={{ y: 0.0, x: 0.0 }}
+                end={{ y: 0.0, x: 1.0 }}
                 style={{
-                  alignSelf: 'center',
-                  width: '100%',
-                  height: '100%',
-                  borderRadius: 6,
+                  width: 330,
+                  height: 40,
                   justifyContent: 'center',
-                }}
-                onPress={() => {
-                  getDate(convertToDDMMYYYFormat(selectedDate));
-                  closeDialog();
+                  alignSelf: 'center',
+                  borderRadius: 6,
                 }}
               >
-                <Text
+                <TouchableOpacity
                   style={{
-                    color: Colors.zonoWhite,
-                    fontFamily: 'Fira Sans',
-                    fontSize: 17,
-                    textAlign: 'center',
+                    alignSelf: 'center',
+                    width: '100%',
+                    height: '100%',
+                    borderRadius: 6,
+                    justifyContent: 'center',
+                  }}
+                  onPress={() => {
+                    getDate(convertToDDMMYYYFormat(selectedDate));
+                    closeDialog();
                   }}
                 >
-                  Apply
-                </Text>
-              </TouchableOpacity>
-            </LinearGradient>
-          </Pressable>
+                  <Text
+                    style={{
+                      color: Colors.zonoWhite,
+                      fontFamily: 'Fira Sans',
+                      fontSize: 17,
+                      textAlign: 'center',
+                    }}
+                  >
+                    Apply
+                  </Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            </Pressable>
+          </View>
         </View>
       </View>
       {/* </BlurView> */}

@@ -2,15 +2,11 @@ import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Colors } from '../colors';
 import { SVGS } from '../../Assets';
-import {
-  CustomerAddInfo,
-  EntityType,
-  EventModel,
-  InvoiceAddInfo,
-  OrderAddInfo,
-  PaymentAddInfo,
-} from '@zonofi/seller-store';
+import { EventModel, PaymentAddInfo } from '@zonofi/seller-store';
 import moment from 'moment';
+import { useLinkTo } from '@react-navigation/native';
+import { currencyFormat, titleTruncate } from '@zonofi/seller-helpers';
+import { getPaymentMode, toTitleCase } from '../../Home/helpers';
 
 interface PaymentTimelineItemProps {
   item: EventModel;
@@ -19,22 +15,24 @@ interface PaymentTimelineItemProps {
 export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
 }) => {
-  switch (item.entity) {
-    case EntityType.Payment:
-      return getPaymentFeed(item, item.addInfo as PaymentAddInfo);
-    case EntityType.Order:
-      return getOrderFeed(item, item.addInfo as OrderAddInfo);
-    case EntityType.Customer:
-      return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
-    case EntityType.Invoice:
-      return getInvoiceFeed(item, item.addInfo as InvoiceAddInfo);
-    default:
-      return null;
-  }
+  const linkTo = useLinkTo();
+  return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
 };
-const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
+
+const getPaymentFeed = (
+  item: EventModel,
+  addInfo: PaymentAddInfo,
+  linkTo: any
+) => {
   return addInfo?.clientInfo?.buyer?.name ? (
-    <TouchableOpacity style={styles.container}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={() => {
+        linkTo(
+          `/admin/payments/details?id=${addInfo.id}&inviteId=${addInfo?.clientInfo?.inviteId}`
+        );
+      }}
+    >
       <View
         style={[
           styles.checkContainer,
@@ -44,33 +42,35 @@ const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
+          <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
         <View>
           <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
+            {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {addInfo?.memberInfo?.name && `| ${addInfo?.memberInfo?.name}`}
           </Text>
           <View style={{ flexDirection: 'row' }}>
             <View>
               <Text style={styles.nameText}>
-                {addInfo?.clientInfo?.buyer?.name}
+                {titleTruncate(
+                  toTitleCase(addInfo?.clientInfo?.buyer?.name),
+                  25
+                )}
               </Text>
             </View>
-            {true && getTag('PAYMENT')}
           </View>
         </View>
         <View>
           {addInfo?.amountPaid && (
             <>
               <Text style={styles.paymentModeText}>
-                {addInfo?.paymentMode ?? ''}
+                {getPaymentMode(addInfo?.paymentMode?.toLocaleUpperCase()) ??
+                  ''}
               </Text>
               <Text style={styles.amountText}>
-                <Text style={styles.rupeeSymStyle}>₹</Text>
-                {addInfo?.amountPaid}
+                {currencyFormat.format(addInfo?.amountPaid)}
               </Text>
             </>
           )}
@@ -78,124 +78,6 @@ const getPaymentFeed = (item: EventModel, addInfo: PaymentAddInfo) => {
       </View>
     </TouchableOpacity>
   ) : null;
-};
-const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo) => {
-  return (
-    <TouchableOpacity style={styles.container}>
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
-      >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <View>
-              <Text style={styles.nameText}>{item?.headerSubText}</Text>
-            </View>
-            {getTag(addInfo?.status)}
-          </View>
-          <View>
-            <Text style={styles.paymentModeText}>
-              {addInfo?.erpOrderNumber ?? ''}
-            </Text>
-          </View>
-          <Text style={styles.amountText}>
-            <Text style={styles.rupeeSymStyle}>₹</Text>
-            {addInfo?.totalWithTax}
-          </Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
-const getInvoiceFeed = (item: EventModel, addInfo: InvoiceAddInfo) => {
-  return (
-    <TouchableOpacity style={styles.container}>
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
-      >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <Text style={styles.nameText}>{item?.headerSubText}</Text>
-        </View>
-        <View>
-          <Text style={styles.paymentModeText}>
-            {`New ${addInfo?.total} Invoice Records Uploaded`}
-          </Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
-const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
-  return (
-    <TouchableOpacity style={styles.container}>
-      <View
-        style={[
-          styles.checkContainer,
-          item?.isRead && styles.selectedHighlight,
-        ]}
-      >
-        {item?.isRead ? (
-          <img src={SVGS.CircleColor} />
-        ) : (
-          <img src={SVGS.CheckCircleIconSVG} />
-        )}
-      </View>
-      <View style={styles.infoContainer}>
-        <View>
-          <Text style={styles.datetimeText}>
-            {`${moment(item?.date).format('DD MMM YYYY | HH:MM A')}`}{' '}
-            {item?.userName && `| ${item?.userName}`}
-          </Text>
-          <Text style={styles.nameText}>{item?.headerSubText}</Text>
-        </View>
-        <View>
-          <Text style={styles.paymentModeText}>
-            {`New ${addInfo?.total} Customer Records Uploaded`}
-          </Text>
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
-};
-
-const TAG_COLORS = ['#00A66D', '#E85B49', '#E8A549', '#1E4253', '#4CA6D0'];
-
-const getTag = (text: string) => {
-  const color = TAG_COLORS[Math.floor(Math.random() * TAG_COLORS.length)];
-  return (
-    <View style={styles.tagContainer}>
-      <Text
-        style={[styles.tagText, { backgroundColor: color }]}
-      >{` ${text} `}</Text>
-    </View>
-  );
 };
 
 const styles = StyleSheet.create({

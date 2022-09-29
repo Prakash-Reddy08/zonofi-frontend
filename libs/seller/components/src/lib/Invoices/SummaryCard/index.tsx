@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { Colors } from '../colors';
 import { getPaymentSummaryCardType } from '../helpers/helpers';
 import { RFPercentage } from 'react-native-responsive-fontsize';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 interface SummaryCardProps {
   summaryType: string;
@@ -52,13 +53,7 @@ const SummaryCard: React.FC<SummaryCardProps> = ({
           paddingTop: 3,
         }}
       >
-        ₹
-        {amount
-          ? (+amount)
-              .toFixed(2)
-              .toString()
-              .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-          : '0.00'}
+        {currencyFormat.format(Number(amount) ?? 0)}
       </Text>
     </View>
   );

@@ -1,8 +1,7 @@
-import {createSelector, createSlice, PayloadAction} from '@reduxjs/toolkit';
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
-  
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
@@ -15,10 +14,12 @@ export interface UserPreferencesState {
   homePageLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
   threadsLastRefreshedDateTime: number;
+  channelsLastRefreshedDateTime: number;
+  threadsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
 }
 
-type SelectedDateFilters = {[id: string]: SelectedDateFilter};
+type SelectedDateFilters = { [id: string]: SelectedDateFilter };
 
 const initialState: UserPreferencesState = {
   selectedDateFilters: {
@@ -82,9 +83,31 @@ const initialState: UserPreferencesState = {
       startDate: moment().format('DD/MM/YYYY'),
       type: 'Today',
     },
+    [SelectedDateFilterType.SETTLEMENT]: {
+      endDate: moment().endOf('month').format('DD/MM/YYYY'),
+      startDate: moment().startOf('month').format('DD/MM/YYYY'),
+      type: 'This Month',
+    },
+    [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
   },
   dayBookLastRefreshedDateTime: null,
   homePageLastRefreshedDateTime: null,
+  channelsLastRefreshedDateTime: null,
+  threadsLastRefreshedDateTime: null,
   channelsLastRefreshedDateTime: null,
   threadsLastRefreshedDateTime: null,
   selectedPrincipalAccount: {
@@ -122,35 +145,35 @@ export const getUserPreferencesState = createSelector(
   (state: RootState) => state.userPreferencesData.userPreferences,
   (userPreferencesState: UserPreferencesState) => {
     return userPreferencesState;
-  },
+  }
 );
 export const getDayBookLastRefreshedDateTime = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.dayBookLastRefreshedDateTime,
   (lastRefreshedDateTime: number) => {
     return lastRefreshedDateTime;
-  },
+  }
 );
 export const getHomePageLastRefreshedDateTime = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.homePageLastRefreshedDateTime,
   (lastRefreshedDateTime: number) => {
     return lastRefreshedDateTime;
-  },
+  }
 );
 export const getChannelsLastRefreshedDateTime = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.channelsLastRefreshedDateTime,
   (lastRefreshedDateTime: number) => {
     return lastRefreshedDateTime;
-  },
+  }
 );
 export const getThreadsLastRefreshedDateTime = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.threadsLastRefreshedDateTime,
   (lastRefreshedDateTime: number) => {
     return lastRefreshedDateTime;
-  },
+  }
 );
 
 export const getSelectedPrincipal = createSelector(
@@ -158,13 +181,29 @@ export const getSelectedPrincipal = createSelector(
     state?.userPreferencesData?.userPreferences?.selectedPrincipalAccount,
   (selectedPrincipalAccount: SelectedPrincipal) => {
     return selectedPrincipalAccount;
-  },
+  }
+);
+export const getChannelsLastRefreshedDateTime = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.channelsLastRefreshedDateTime,
+  (lastRefreshedDateTime: number) => {
+    return lastRefreshedDateTime;
+  }
+);
+export const getThreadsLastRefreshedDateTime = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.threadsLastRefreshedDateTime,
+  (lastRefreshedDateTime: number) => {
+    return lastRefreshedDateTime;
+  }
 );
 
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
   updateHomePageLastRefreshedDateTime,
+  updateChannelsLastRefreshedDateTime,
+  updateThreadsLastRefreshedDateTime,
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,

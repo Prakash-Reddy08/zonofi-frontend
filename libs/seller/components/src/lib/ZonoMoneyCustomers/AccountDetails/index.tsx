@@ -5,7 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
 import Details from '../CustomerDetails/Details';
-import CustomersListView from '../CustomerList';
+import CustomersListView from '../CustomerDetails/CustomersListView';
 import Icon from 'react-native-easy-icon';
 import { SVGS } from '../../Assets';
 import { dispatch } from '@zonofi/seller-store';
