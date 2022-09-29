@@ -14,6 +14,7 @@ export interface TimeLineProps {
   lastRefreshedDateTime?: number;
   events: any;
   entityTypes?: EntityType[];
+  selectedPrincipal?: string;
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
@@ -22,6 +23,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   lastRefreshedDateTime,
   events,
   entityTypes,
+  selectedPrincipal,
 }) => {
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
@@ -38,8 +40,11 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       const eventValues: any = _.flatten(Object.values(events));
       const notifications = applyReadNotification(
         !_.isUndefined(entityTypes)
-          ? eventValues?.filter((x) => entityTypes.includes(x.entity))
-          : eventValues
+          ? eventValues?.filter(
+              (x) =>
+                entityTypes.includes(x.entity) && x.workspaceId === workSpaceId
+            )
+          : eventValues?.filter((x) => x.workspaceId === workSpaceId)
       );
       setData(notifications);
     }
@@ -74,7 +79,12 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       <Divider style={styles.divider} />
       <FlatList
         data={data}
-        renderItem={({ item }) => <PaymentTimelineItem item={item} />}
+        renderItem={({ item }) => (
+          <PaymentTimelineItem
+            item={item}
+            selectedPrincipal={selectedPrincipal}
+          />
+        )}
         onEndReached={onFetchNewData}
         extraData={data}
       />
@@ -90,7 +100,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.darkGunMetal,
     margin: '1%',
     padding: '1%',
-    paddingBottom: '10%',
+    paddingBottom: '3%',
     paddingTop: '3%',
   },
   headingText: {

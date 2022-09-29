@@ -43,16 +43,8 @@ const useHomePage = (date: { startDate: string; endDate: string }) => {
         break;
       case HomeDateFilterOption.This_Year:
         updateHomeFilterInfo(
-          moment()
-            .set({ year: currentFY.startYear, month: 3 })
-            .startOf('month')
-            .format('DD/MM/YYYY')
-            .toString(),
-          moment()
-            .set({ year: currentFY.endYear, month: 2 })
-            .endOf('month')
-            .format('DD/MM/YYYY')
-            .toString(),
+          currentFY().thisFiscalStart,
+          currentFY().thisFiscalEnd,
           selectedDateId
         );
         break;

@@ -6,27 +6,39 @@ import { DateSelectionOptionsArray } from '../../helpers';
 interface DateSelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;
   selectedId: string;
+  showDropdown: boolean;
+  setShowDropdown: (state: boolean) => void;
 }
 
 const DateSelectionOptionGroup: React.FC<DateSelectionOptionGroupProps> = ({
   getSelectedId,
   selectedId,
+  showDropdown,
+  setShowDropdown,
 }) => {
   return (
-    <View style={{ flexDirection: 'column' }}>
-      {DateSelectionOptionsArray.map((value) => {
-        return (
-          <TouchableOpacity
-            onPress={() => {
-              getSelectedId(value.label);
-            }}
-            style={{ marginTop: 16 }}
-          >
-            <DateSelectionOption label={value.label} selectedId={selectedId} />
-          </TouchableOpacity>
-        );
-      })}
-    </View>
+    <>
+      {!showDropdown && (
+        <View style={{ flexDirection: 'column' }}>
+          {DateSelectionOptionsArray.map((value) => {
+            return (
+              <TouchableOpacity
+                onPress={() => {
+                  getSelectedId(value.label);
+                  setShowDropdown(!showDropdown);
+                }}
+                style={{ paddingTop: 16 }}
+              >
+                <DateSelectionOption
+                  label={value.label}
+                  selectedId={selectedId}
+                />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
+    </>
   );
 };
 

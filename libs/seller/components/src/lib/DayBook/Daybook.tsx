@@ -26,8 +26,10 @@ import {
   EntityType,
   useAppSelector,
   dispatch,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
 } from '@zonofi/seller-store';
+import { updateDateFilters } from './helpers/helpers';
+// import { updateDateFilters } from './helpers/helpers';
 
 const Daybook = (props) => {
   const {
@@ -40,16 +42,33 @@ const Daybook = (props) => {
   } = props;
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const { getDateFilter } = useDaybookPage(date);
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
-    dispatch(
-      updateFilterInfo({
-        id: UserPreferenceEnum.DAYBOOK,
-        startDate: startDate,
-        endDate: endDate,
-        type: selectedId,
-      })
+    updateDateFilters(
+      SelectedDateFilterType.DAYBOOK,
+      startDate,
+      endDate,
+      selectedId
+    );
+    updateDateFilters(
+      SelectedDateFilterType.DUE_BY_CUSTOMER,
+      startDate,
+      endDate,
+      selectedId
+    );
+    updateDateFilters(
+      SelectedDateFilterType.DUE_BY_ROUTE,
+      startDate,
+      endDate,
+      selectedId
+    );
+    updateDateFilters(
+      SelectedDateFilterType.TEAM_MEMBER_COLLECTION,
+      startDate,
+      endDate,
+      selectedId
     );
   };
   const getSelectedDay = () => {
