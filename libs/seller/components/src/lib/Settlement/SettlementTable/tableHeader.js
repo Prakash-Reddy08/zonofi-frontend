@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { ArrowCircleLeft, ArrowCircleRight } from '../../Icons';
+import { SVGS } from '../../Assets';
 
 const SettlementHeader = (props) => {
   const { onNextPage, onPreviousPage, pagination } = props;
@@ -22,7 +22,12 @@ const SettlementHeader = (props) => {
           padding: 15,
         }}
       >
-        <View style={{ flexDirection: 'row' }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'flex-end',
+          }}
+        >
           <Text style={[styles.totalRecordText]}>
             {`${pagination.startRecord ?? 0}-${pagination.endRecord ?? 0} of ${
               pagination.totalCount ?? 0
@@ -35,18 +40,34 @@ const SettlementHeader = (props) => {
             }}
             style={styles.leftArrowStyle}
           >
-            <ArrowCircleLeft color={'white'} width={52} height={62} />
+            <img
+              style={{ height: '20px', width: '20px' }}
+              src={
+                pagination.pageNo === 1
+                  ? SVGS.LeftArrowCircleIcon
+                  : SVGS.LeftArrowCircleIconActive
+              }
+              alt="<"
+            />
           </TouchableOpacity>
           <TouchableOpacity
-            // disabled={
-            //   pagination.endRecord === pagination.totalCount ? false : true
-            // }
+            disabled={
+              pagination.endRecord === pagination.totalCount ? true : false
+            }
             onPress={() => {
               onNextPage();
             }}
             style={[styles.rightArrowStyle, {}]}
           >
-            <ArrowCircleRight color={'white'} width={52} height={62} />
+            <img
+              style={{ height: '20px', width: '20px' }}
+              src={
+                pagination.endRecord === pagination.totalCount
+                  ? SVGS.RightArrowCircleIcon
+                  : SVGS.RightArrowCircleIconActive
+              }
+              alt=">"
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -114,18 +135,14 @@ const styles = EStyleSheet.create({
     textAlign: 'right',
   },
   leftArrowStyle: {
-    marginLeft: 5,
+    marginLeft: '5%',
     marginRight: 5,
     height: 20,
-    // borderColor:"red",
-    // borderWidth:1,
     width: '10%',
   },
   rightArrowStyle: {
-    marginRight: 5,
+    marginLeft: '7%',
     height: 20,
-    // borderColor:"red",
-    // borderWidth:1,
     width: '10%',
   },
 });
