@@ -38,6 +38,7 @@ export { default as LocationIcon } from './LocationIcon';
 export { default as MoreVertIcon } from './MoreVertIcon';
 export { default as ThreadsIcon } from './Threads';
 export { default as CustomersIcon } from './Customers';
+export {default as LeftArrowCircleIcon} from "./LeftArrowCircleIcon"
 
 export { default as OrderIcon } from './OrderIcon';
 export { default as PaymentFailed } from './PaymentFailed';

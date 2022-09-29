@@ -30,3 +30,4 @@ export * from './Workspaces';
 export * from './rootReducer';
 export * from './AuthenticationNew';
 export * from './ChannelsNew';
+export * from "./Settlements"
