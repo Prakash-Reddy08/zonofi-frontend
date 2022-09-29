@@ -27,7 +27,7 @@ const ReactTable = (props) => {
             ))}
           </tr>
         ))}
-        <div style={{ border: '0.2px solid #292933', marginTop: 10 }} />
+        {/* <div style={{border: '0.2px solid #292933', marginTop: 10,width:"99%"}} /> */}
       </thead>
 
       <tbody

@@ -8,6 +8,8 @@ import { PaymentSettleMentStatusEnum } from '../../Payments';
 import ReactTable from '../../ReactTable';
 import { useAppSelector } from '@zonofi/seller-store';
 import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/Operations';
+import Icon from 'react-native-easy-icon';
+import { SVGS } from '../../Assets';
 const SettlementTable = (props) => {
   // const {isSpace} = props;
 
@@ -39,27 +41,35 @@ const SettlementTable = (props) => {
     return formattedText;
   };
 
-  // const getPaymentsStatusAsset = (type: string) => {
-  //   switch (type) {
-  //     case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER:
-  //       return <img src={successTick} />;
-  //     case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_FAILED:
-  //       return <img src={cancelled} />;
-  //     // return <img src={unpaid} />;
-  //     case PaymentSettleMentStatusEnum.PENDING:
-  //       return <img src={overdue} />;
-  //     case PaymentSettleMentStatusEnum.PENDING_FAILED:
-  //       return <img src={cancelled} />;
-  //     case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT:
-  //       return <img src={successTick} />;
-  //     case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT_FAILED:
-  //       return <img src={cancelled} />;
-  //     case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_INITIATED:
-  //       return <img src={overdue} />;
-  //     default:
-  //       return null;
-  //   }
-  // };
+  const getPaymentsStatusAsset = (type: string) => {
+    switch (type) {
+      case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER:
+        return (
+          <Text>
+            <Icon
+              type="antdesign"
+              name="checkcircle"
+              size={13}
+              color="#008631"
+            />
+          </Text>
+        );
+      case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_FAILED:
+        return <img src={SVGS.CancelledIcon} />;
+      case PaymentSettleMentStatusEnum.PENDING:
+        return <img src={SVGS.OverDue} />;
+      case PaymentSettleMentStatusEnum.PENDING_FAILED:
+        return <img src={SVGS.CancelledIcon} />;
+      case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT:
+        return <img src={SVGS.SuccessTick} />;
+      case PaymentSettleMentStatusEnum.SETTLED_TO_PAYOUT_FAILED:
+        return <img src={SVGS.CancelledIcon} />;
+      case PaymentSettleMentStatusEnum.SETTLED_TO_SELLER_INITIATED:
+        return <img src={SVGS.Unpaid} />;
+      default:
+        return null;
+    }
+  };
   const columns = useMemo(
     () => [
       {
@@ -68,8 +78,6 @@ const SettlementTable = (props) => {
           return (
             <div
               style={{
-                borderBottomWidth: 0.1,
-                borderBottomColor: '#292933',
                 justifyContent: 'center',
                 color: 'white',
                 fontSize: 12,
@@ -96,8 +104,6 @@ const SettlementTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 marginLeft: 15,
-                borderWidth: 1,
-                borderColor: 'red',
                 fontFamily: 'Fira Sans',
                 paddingLeft: '1%',
                 height: 44,
@@ -341,7 +347,7 @@ const SettlementTable = (props) => {
         },
         accessor: (data: { settlementStatus: any }) => {
           let statusVal = getPaymentStatusByEnumValue(data?.settlementStatus);
-          let statusAsset = '';
+          let statusAsset = getPaymentsStatusAsset(data?.settlementStatus);
           console.log(statusVal, typeof statusVal, 'data?.settlementStatus');
           let status = statusVal ? statusVal : '-';
           if (status === 'Settled To Seller') status = 'Settled';
