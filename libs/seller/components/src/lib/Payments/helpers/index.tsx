@@ -89,7 +89,7 @@ export const getMapOfPaymentsMode = (mode: string) => {
   }
 };
 
-export const DateSelectionOptionsArray = [
+export const PaymentDateSelectionOptionsArray = [
   {
     label: PaymentsDateFilterOption.Today,
   },
@@ -113,7 +113,7 @@ export const DateSelectionOptionsArray = [
   },
 ];
 
-export const DateSelectionOptions = {
+export const PaymentDateSelectionOptions = {
   Today: {
     label: PaymentsDateFilterOption.Today,
     dateTime: {
@@ -151,12 +151,12 @@ export const DateSelectionOptions = {
   },
 };
 
-export const splitStrToKeyValuePair = (searchString: string) => {
+export const splitStrToKeyValuePairPayment = (searchString: string) => {
   const searchValue = searchString.split(':');
   return { [searchValue[0].trim()]: searchValue[1].trim() };
 };
 
-export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
+export const mapSummaryStatusToInitialIdPayment = (summaryStatus: string) => {
   switch (summaryStatus) {
     case PaymentSummaryStatus.All_Payments:
       return 'all';

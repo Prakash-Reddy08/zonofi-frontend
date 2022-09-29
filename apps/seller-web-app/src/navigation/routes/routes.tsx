@@ -398,6 +398,15 @@ const linking = {
                   deposited: {
                     path: 'deposited',
                   },
+                  teamMemberOutstandingSummary: {
+                    path: 'teamMemberOutstandingSummary',
+                  },
+                  customerLedgerSummary: {
+                    path: 'customerLedgerSummary',
+                  },
+                  outstandingByRoute: {
+                    path: 'outstandingByRoute',
+                  },
                 },
               },
               customers: {
@@ -549,7 +558,6 @@ const linking = {
     };
     path = redirectPaths[path] ? redirectPaths[path] : path;
     path = getValidPath(path);
-    // console.log('982039802932', path);
     return getStateFromPath(path, config);
   },
 };

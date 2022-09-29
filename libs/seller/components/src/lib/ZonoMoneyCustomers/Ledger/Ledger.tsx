@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import CustomerTabs from '../CustomerTabs';
 import Header from '../Header';
@@ -14,7 +13,6 @@ import {
   useAppSelector,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-//todo
 import moment from 'moment-timezone';
 import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
@@ -181,7 +179,6 @@ const Ledger = (props) => {
         <View style={styles.customerListStyle}>
           <CustomersListView />
         </View>
-
         <View style={styles.detailsStyle}>
           <Details />
           <View

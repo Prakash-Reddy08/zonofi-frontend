@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useTable } from 'react-table';
-import { Table, Container, Row, Col } from 'react-bootstrap';
+import { Table } from 'react-bootstrap';
 
 const ReactTable = (props) => {
-  const { columns, data } = props;
+  const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -49,10 +49,10 @@ const ReactTable = (props) => {
               style={{
                 backgroundColor:
                   hoveredItemId === rowId
-                    ? '#2E2E34'
+                    ? '#1b1c24'
                     : evenRow
                     ? null
-                    : '#15161B',
+                    : 'rgb(33, 34, 43)',
                 justifyContent: 'center',
                 alignItems: 'center',
                 cursor: 'pointer',
@@ -60,17 +60,19 @@ const ReactTable = (props) => {
                 borderRadius: '6px',
               }}
               {...row.getRowProps()}
-              //@ts-ignore
-
-              onClick={() => props.navigation(row.original.id)}
+              onClick={() =>
+                props.isSummary
+                  ? //@ts-ignore
+                    props.navigation(row.original.id, row.original.inviteId)
+                  : //@ts-ignore
+                    props.navigation(row.original.id)
+              }
               onMouseEnter={() => {
                 //@ts-ignore
-
                 setHoveredItemId(row.original.id);
               }}
               onMouseLeave={() => {
                 //@ts-ignore
-
                 if (hoveredItemId === row.original.id) {
                   setHoveredItemId('');
                 }
@@ -83,8 +85,8 @@ const ReactTable = (props) => {
                       color: 'white',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      paddingTop: 15,
-                      paddingBottom: 15,
+                      paddingTop: padding,
+                      paddingBottom: padding,
                     }}
                     {...cell.getCellProps()}
                   >
@@ -100,7 +102,7 @@ const ReactTable = (props) => {
             style={{
               height: '16%',
             }}
-          ></div>
+          />
         )}
       </tbody>
     </Table>

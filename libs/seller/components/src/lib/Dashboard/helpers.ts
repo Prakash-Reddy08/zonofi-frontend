@@ -79,7 +79,7 @@ export const getMapOfInvoiceAgingCode = (code: string) => {
   }
 };
 
-export const DateSelectionOptions = {
+export const DashboardDateSelectionOptions = {
   Today: {
     label: DateFilterOption.Today,
     dateTime: {

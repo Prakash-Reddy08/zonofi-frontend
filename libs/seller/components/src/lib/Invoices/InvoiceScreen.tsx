@@ -763,19 +763,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
               style={{ marginRight: '0.3rem', width: '90%' }}
             />
           </TouchableOpacity>
-          {/* <InvoiceFilter
-            setSelectedFilters={setSelectedFilters}
-            workspaceID={workspaceId}
-            appliedFilters={appliedFilters}
-          /> */}
         </View>
       </View>
-      {/* {selectedFilters && (
-        <AppliedFiltersView
-          setAppliedFilters={setAppliedFilters}
-          selectedFilters={selectedFilters}
-        />
-      )} */}
       {selectedFilters && (
         <View style={styles.filterView}>
           <AppliedFiltersView

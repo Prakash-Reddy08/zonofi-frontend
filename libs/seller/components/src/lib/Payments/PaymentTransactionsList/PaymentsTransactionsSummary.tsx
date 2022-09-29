@@ -26,7 +26,7 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Successfull_Payment}
-        amount={`₹${successPayment}`}
+        amount={successPayment}
       />
       <View style={styles.summaryCardView} />
       <PaymentSummaryCard
@@ -35,7 +35,7 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Pending_Payment}
-        amount={`₹${pendingPayment}`}
+        amount={pendingPayment}
       />
       <View style={styles.summaryCardView} />
       <PaymentSummaryCard
@@ -44,7 +44,7 @@ const PaymentsTransactionsSummary: React.FC<PaymentsSummaryProps> = ({
           styles.marginTopThree,
         ]}
         label={STRINGS.Total_Failed_Payment}
-        amount={`₹${failurePayment}`}
+        amount={failurePayment}
       />
     </View>
   );

@@ -20,10 +20,8 @@ import {
   workspacesOperations,
   eventsOperations,
   getUserPreferencesState,
-  updateFilterInfo,
   getDayBookLastRefreshedDateTime,
   updateDayBookLastRefreshedDateTime,
-  EntityType,
   useAppSelector,
   dispatch,
   SelectedDateFilterType,
@@ -117,7 +115,6 @@ const Daybook = (props) => {
         <TimeLine
           getEvents={getEvents}
           workSpaceId={workspace?.id}
-          entityTypes={[EntityType.Payment]}
           headerText={'Payment Updates'}
           lastRefreshedDateTime={lastRefreshedDateTime}
           events={events}

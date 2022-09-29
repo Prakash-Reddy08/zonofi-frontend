@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { Colors } from '../colors';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import _isUndefined from 'lodash/isUndefined';
+import _ from 'lodash';
+import Header from './Header';
+import { useRoute } from '@react-navigation/native';
+import moment from 'moment-timezone';
+import Card from './Card';
+import { getUserPreferencesState, useAppSelector } from '@zonofi/seller-store';
+import useDaybookPage from '../DateFilter/custom-hooks/getDaybookScreen';
+import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
+import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
+import { updateDateFilters } from '../helpers/helpers';
+import ReactTable from '../../ReactTable';
+
+const ViewAll = ({
+  columns,
+  data,
+  title,
+  navigation,
+  showPagination = false,
+  handleDownload,
+  noDataMessage,
+  isLoading = false,
+  ...props
+}) => {
+  const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date = userPreferencesData?.selectedDateFilters[props.segment];
+  const { getDateFilter } = useDaybookPage(date);
+  const route = useRoute();
+  const isTeamRoute = route?.name === 'teamCollection';
+  // const showPagination = route?.name === 'dueByCustomerReport';
+  const showCards = ['teamCollection', 'dueByCustomerReport'].includes(
+    route?.name
+  );
+  const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
+    updateDateFilters(props.segment, startDate, endDate, selectedId);
+  };
+  const getSelectedDay = () => {
+    if (!_.isUndefined(date)) {
+      return isTeamRoute
+        ? `${date.startDate} - ${date.endDate}`
+        : `${moment(date.endDate, 'DD/MM/YYYY').format('Do MMM, YYYY')}`;
+    } else {
+      return '';
+    }
+  };
+
+  const handlePDF = async () => {
+    await handleDownload('PDF');
+  };
+
+  const handleCSV = async () => {
+    await handleDownload('CSV');
+  };
+  return (
+    <LinearGradient
+      colors={[Colors.zonoPrimaryDark, Colors.zonoBlack]}
+      start={{ y: 0.0, x: 0.0 }}
+      end={{ y: 1.0, x: 0.0 }}
+      style={{
+        width: '100%',
+        overflow: 'hidden',
+        height: '100%',
+      }}
+    >
+      <View style={styles.header}>
+        <Header
+          title={title}
+          getDateSelectedId={(dateSelectedId) => {
+            isTeamRoute && props.setDateKey(true);
+            showPagination && props.setPageNo(1);
+            getDateFilter(
+              dateSelectedId,
+              setOpenDatePickerModal,
+              updateDaybookFilterInfo,
+              openDatePickerModal
+            );
+          }}
+          selectedId={date.type}
+          selectedDay={getSelectedDay()}
+          startRecord={props.startRecord}
+          endRecord={props.endRecord}
+          totalCount={props.totalCount}
+          lastPage={props.lastPage}
+          pageNo={props.pageNo}
+          onNextPage={props.onNextPage}
+          onPreviousPage={props.onPreviousPage}
+          showPagination={showPagination}
+          isTeamRoute={isTeamRoute}
+          setDateKey={props.setDateKey}
+          handleCSV={handleCSV}
+          handlePDF={handlePDF}
+          isDownload={props.isDownload}
+          disableDownload={data?.length > 0}
+        />
+      </View>
+      {showCards &&
+        (isTeamRoute ? (
+          <View style={styles.summaryCard}>
+            <Card
+              title={props?.cardTitle}
+              amount={props?.cardAmount}
+              color={Colors.zonoNeonGreen}
+            />
+            <Card
+              title={props?.cardTeamMember}
+              count={props?.cardCount}
+              color={Colors.zonoMellowYellow}
+            />
+          </View>
+        ) : (
+          <View style={styles.summaryCard}>
+            <Card
+              title={'Total Customers'}
+              count={props?.cardCustomerCount}
+              color={Colors.zonoNeonGreen}
+            />
+            <Card
+              title={'Total Invoices'}
+              count={props?.cardInvoiceCount}
+              color={Colors.zonoMellowYellow}
+            />
+            <Card
+              title={'Total Due Amount'}
+              amount={props?.cardTotalAmount}
+              color={Colors.zonoBrightRed}
+            />
+          </View>
+        ))}
+      <View
+        style={[styles.detailsContainer, { height: showCards ? '72%' : '87%' }]}
+      >
+        {isLoading ? (
+          <>
+            {data?.length > 0 ? (
+              <ReactTable
+                columns={columns}
+                data={data ?? []}
+                isCustomer={false}
+                navigation={navigation}
+                padding={3}
+              />
+            ) : (
+              <View
+                style={{
+                  marginTop: '19%',
+                }}
+              >
+                <Text
+                  style={{
+                    color: 'gray',
+                    fontSize: 18,
+                    textAlign: 'center',
+                  }}
+                >
+                  {noDataMessage}
+                </Text>
+              </View>
+            )}
+          </>
+        ) : (
+          <ActivityIndicator
+            color="#9295A5"
+            size={'large'}
+            style={{
+              height: '9.25vh',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        )}
+      </View>
+      {openDatePickerModal &&
+        (!isTeamRoute ? (
+          <DayPickerModal
+            openDialog={openDatePickerModal}
+            closeDialog={() => setOpenDatePickerModal(false)}
+            getDate={(selectedDate) => {
+              showPagination && props.setPageNo(1);
+              updateDaybookFilterInfo(
+                selectedDate,
+                selectedDate,
+                'Select Date'
+              );
+            }}
+          />
+        ) : (
+          <DateRangePickerModal
+            openDialog={openDatePickerModal}
+            closeDialog={() => setOpenDatePickerModal(false)}
+            getRangeDates={(fromDate, toDate) => {
+              props.setDateKey(false);
+              updateDaybookFilterInfo(fromDate, toDate, 'Select Date');
+            }}
+          />
+        ))}
+    </LinearGradient>
+  );
+};
+
+const styles = EStyleSheet.create({
+  header: {
+    height: '8.75%',
+    flexDirection: 'row',
+    zIndex: 9999,
+  },
+  detailsContainer: {
+    display: 'flex',
+    width: '100%',
+    paddingBottom: 10,
+  },
+  summaryCard: {
+    height: '15%',
+    padding: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+});
+
+export default ViewAll;

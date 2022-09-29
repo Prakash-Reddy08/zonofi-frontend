@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
@@ -8,15 +6,29 @@ import {
   CollectionByTeamMember,
   DueTodayByCustomerSegment,
   DueByRoute,
+  CollectionSummaryReport,
+  CustomerLederSummary,
+  DaybookSummary,
+  DueByCustomerReport,
+  OutstandingRouteSummary,
+  OutstandingSummaryOfTeamMember,
 } from './DayBookModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
 import {
+  addCollectionReport,
+  addCollectionSummaryReport,
+  addCustomerLederSummary,
+  addDaybookSummary,
+  addDueByCustomerReport,
   addDueByRoute,
   addDueTodayByCustomerSegments,
+  addOutstandingRouteSummary,
+  addOutstandingSummaryOfTeamMember,
   addTodaysCollectionByTeamMembers,
 } from './DayBookSlice';
+import { AxiosResponse } from 'axios';
 
 export const getDueByCustomerSegemnts = (payload) => async () => {
   try {
@@ -46,6 +58,7 @@ export const getDueByCustomerSegemnts = (payload) => async () => {
         error: 'Error in displaying TodayByCustomers data',
       });
     }
+    return null;
   }
 };
 
@@ -103,6 +116,7 @@ export const getDueByRoute = (payload) => async () => {
         error: 'Error in displaying TodayByCustomers data',
       });
     }
+    return null;
   }
 };
 
@@ -132,6 +146,7 @@ export const getDueByCustomerReport = (payload) => async () => {
         error: 'Error in displaying Customer Reports data',
       });
     }
+    return null;
   }
 };
 
@@ -158,6 +173,7 @@ export const getDaybookSummary = (payload) => async () => {
         error: 'Error in displaying Daybook Summary data',
       });
     }
+    return null;
   }
 };
 
@@ -227,6 +243,7 @@ export const downloadCollectionByTeamMembers = (payload) => async () => {
         error: 'Error in downloading',
       });
     }
+    return null;
   }
 };
 
@@ -248,6 +265,7 @@ export const downloadTeamMemberCollection = (payload) => async () => {
         error: 'Error in downloading',
       });
     }
+    return null;
   }
 };
 
@@ -273,6 +291,7 @@ export const downloadDueByCustomers = (payload) => async () => {
         error: 'Error in downloading',
       });
     }
+    return null;
   }
 };
 
@@ -298,6 +317,7 @@ export const downloadDueByRoutes = (payload) => async () => {
         error: 'Error in downloading',
       });
     }
+    return null;
   }
 };
 
@@ -319,6 +339,7 @@ export const downloadCollectionSummary = (payload) => async () => {
         error: 'Error in downloading',
       });
     }
+    return null;
   }
 };
 
@@ -340,6 +361,7 @@ export const downloadOutstandingSummary = (payload) => async () => {
         error: 'Error in downloading',
       });
     }
+    return null;
   }
 };
 
@@ -370,6 +392,7 @@ export const getCustomerLederSummary = (payload) => async () => {
         error: 'Error in displaying TodayByCustomers data',
       });
     }
+    return null;
   }
 };
 
@@ -389,7 +412,6 @@ export const getoutstandingSummaryOfTeamMembers = (payload) => async () => {
     return response.data;
   } catch (err) {
     if (err && err.response && err.response.status !== 401) {
-      // console.log(err);
       AlertMessage(
         'ERROR',
         'Something went wrong, Please try after some time.'
@@ -398,6 +420,7 @@ export const getoutstandingSummaryOfTeamMembers = (payload) => async () => {
         error: 'Error in displaying TodayByCustomers data',
       });
     }
+    return null;
   }
 };
 
@@ -421,6 +444,59 @@ export const getOutstandingRouteSummary = (payload) => async () => {
         error: 'Error in displaying Collection Report Summary data',
       });
     }
+  }
+  return null;
+};
+
+export const downloadCustomerLedgerSummary = (payload) => async () => {
+  try {
+    let url = `reports/daybook/customer-ledger-summary/download?${getQueryParams(
+      payload
+    )}`;
+    const response = await Api.get(url, {
+      headers: {
+        module: 'integration',
+      },
+    });
+    return response;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      // console.log(err);
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in downloading',
+      });
+    }
+    return null;
+  }
+};
+
+export const downloadTemaMemberOutstandingSummary = (payload) => async () => {
+  try {
+    let url = `reports/daybook/dueOfTeamMember/download?${getQueryParams(
+      payload
+    )}`;
+    const response = await Api.get(url, {
+      headers: {
+        module: 'integration',
+      },
+    });
+    return response;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      // console.log(err);
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in downloading',
+      });
+    }
+    return null;
   }
 };
 

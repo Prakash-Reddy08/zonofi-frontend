@@ -12,6 +12,7 @@ import {
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
+import { currencyFormat } from '@zonofi/seller-helpers';
 const Details = (props) => {
   const linkTo = useLinkTo();
   const customerState = useAppSelector(getCustomerState);
@@ -45,13 +46,6 @@ const Details = (props) => {
                 {customer?.cityName ? `${customer?.cityName} ` : ''}
                 {customer?.postalCode ? `- ${customer?.postalCode}` : ''}
               </Text>
-              {/* <TouchableOpacity
-                disabled={true}
-                onPress={() => {}}
-                style={styles.locationDetails}>
-                <Text style={styles.mapViewText}>View On Map</Text>
-                <img src={arrowNavigate} style={{ marginLeft: 5 }} />
-              </TouchableOpacity> */}
             </View>
           </View>
         </View>
@@ -67,26 +61,27 @@ const Details = (props) => {
             <Text style={styles.valueText}>
               {customer?.phone?.slice(3) ?? '-'}
             </Text>
-            {/* <Info /> */}
           </View>
         </View>
         {details(
           'Total Outstanding',
-          `₹ ${customer?.partyAccountBook?.outStandingBalance ?? 0}`
+          currencyFormat.format(
+            customer?.partyAccountBook?.outStandingBalance ?? 0
+          )
         )}
         {details(
           'Last Due Invoice',
-          `₹ ${
+          `${currencyFormat.format(
             customer?.partyAccountBook?.dueInvoice?.invoiceAmount ?? 0
-          } on ${moment(
+          )} on ${moment(
             customer?.partyAccountBook?.dueInvoice?.createdDate
           ).format('Do MMM')}`
         )}
         {details(
           'Last Payment Amount & Date',
-          `₹ ${
+          `${currencyFormat.format(
             customer?.partyAccountBook?.lastPayment?.amountPaid ?? 0
-          } on ${moment(
+          )} on ${moment(
             customer?.partyAccountBook?.lastPayment?.createdDate
           ).format('Do MMM')}`
         )}

@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, View } from 'react-native';
 import DateSelectionOption from '../DateSelectionOption';
-import { DateSelectionOptionsArray } from '../helpers/helpers';
+import { InvoiceDateSelectionOptionsArray } from '../helpers/helpers';
 
 interface DateSelectionOptionGroupProps {
   getSelectedId: (selectedId: string) => void;
@@ -14,7 +14,7 @@ const DateSelectionOptionGroup: React.FC<DateSelectionOptionGroupProps> = ({
 }) => {
   return (
     <View style={{ flexDirection: 'column' }}>
-      {DateSelectionOptionsArray.map((value) => {
+      {InvoiceDateSelectionOptionsArray.map((value) => {
         return (
           <TouchableOpacity
             onPress={() => {

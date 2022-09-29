@@ -121,6 +121,7 @@ export interface CustomerLederSummary {
   totalCreditTransaction: number;
   totalDebitTransaction: number;
   records: Record[];
+  totalRecords: number;
 }
 
 export interface Record {

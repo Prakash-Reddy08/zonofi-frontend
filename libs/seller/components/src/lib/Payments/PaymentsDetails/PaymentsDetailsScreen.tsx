@@ -342,43 +342,45 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         }}
       >
         {/* <BlurView intensity={100} style={styles.modalBackground}> */}
-        <View style={styles.modalRecordConfirmation}>
-          <View style={styles.recordModalTitle}>
-            {/* <View style={styles.recordPaymentHeader}> */}
+        <View style={styles.modalBackground}>
+          <View style={styles.modalRecordConfirmation}>
+            <View style={styles.recordModalTitle}>
+              {/* <View style={styles.recordPaymentHeader}> */}
 
-            <Text style={styles.modalTitleTextSecondary}>
-              Do you want to cancel this payment?
-            </Text>
-          </View>
-          <View style={[styles.recordModalButton]}>
-            <TouchableOpacity
-              style={[styles.buttonWidthHeight, styles.marginBottomTwo]}
-              onPress={onCancel}
-            >
-              <LinearGradient
-                colors={['#21222b', '#000000']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.modalButton}
+              <Text style={styles.modalTitleTextSecondary}>
+                Do you want to cancel this payment?
+              </Text>
+            </View>
+            <View style={[styles.recordModalButton]}>
+              <TouchableOpacity
+                style={[styles.buttonWidthHeight, styles.marginBottomTwo]}
+                onPress={onCancel}
               >
-                <Text style={styles.buttonText}>Yes</Text>
-              </LinearGradient>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.buttonWidthHeight}
-              onPress={() => {
-                setShowCancellationConfrimationModal(false);
-              }}
-            >
-              <LinearGradient
-                colors={['#49CCA0', '#00AA70']}
-                start={{ x: 0, y: 1 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.modalButton}
+                <LinearGradient
+                  colors={['#21222b', '#000000']}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
+                  <Text style={styles.buttonText}>Yes</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.buttonWidthHeight}
+                onPress={() => {
+                  setShowCancellationConfrimationModal(false);
+                }}
               >
-                <Text style={styles.buttonText}>No</Text>
-              </LinearGradient>
-            </TouchableOpacity>
+                <LinearGradient
+                  colors={['#49CCA0', '#00AA70']}
+                  start={{ x: 0, y: 1 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.modalButton}
+                >
+                  <Text style={styles.buttonText}>No</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
         {/* </BlurView> */}

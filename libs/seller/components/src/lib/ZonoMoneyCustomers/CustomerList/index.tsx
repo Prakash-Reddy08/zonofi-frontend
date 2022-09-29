@@ -20,7 +20,6 @@ import {
 } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
-import { GroupOperations } from '../../GroupOperations';
 
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
@@ -31,6 +30,8 @@ const CustomerList = (props: any) => {
     switch (status) {
       case 'P':
         return 'Request Pending';
+      case 'N':
+        return 'Request Not Sent';
       default:
         return '';
     }
@@ -146,7 +147,6 @@ const CustomerList = (props: any) => {
             style={{ fontSize: 18, marginRight: 10 }}
             color={'white'}
           />
-
           <span
             style={{
               fontSize: 14,
@@ -391,7 +391,6 @@ const CustomerList = (props: any) => {
   };
 
   const renderModal = () => {
-    console.log('renderModal', 12345);
     return (
       <Modal
         animationType="fade"
@@ -431,7 +430,6 @@ const CustomerList = (props: any) => {
                 }}
               />
             </View>
-
             <Text
               style={[
                 fontSize.h4,
@@ -476,7 +474,6 @@ const CustomerList = (props: any) => {
       return null;
     }
 
-    console.log(item, 'o0o0');
     const profilePic = item.profilePic || '';
     const mobile = item.mobile
       ? `+91 ${item?.mobile?.slice(3)}`
@@ -529,12 +526,10 @@ const CustomerList = (props: any) => {
                 >
                   {name}
                 </Text>
-
                 {!!userType && (
                   <Text style={styles.userType}> {userType} </Text>
                 )}
               </View>
-
               <Text
                 style={[
                   styles.pendingPhonePending,
@@ -566,14 +561,14 @@ const CustomerList = (props: any) => {
           >
             <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
           </TouchableOpacity>
-          <EditGroupAssignmentLayout
+          {/* <EditGroupAssignmentLayout
             data={data}
             showPopupUser={showPopupUser}
             customerPage={true}
             setShowModal={setShowModal}
             pageNo={props.pageNo}
             getCustomerList={props.getCustomerList}
-          />
+          /> */}
         </View>
         {/* </BlurView> */}
       </Modal>
@@ -661,7 +656,7 @@ const CustomerList = (props: any) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '29rem',
+                width: '15rem',
                 display: 'flex',
                 justifyContent: 'flex-start',
                 alignItems: 'center',
@@ -692,15 +687,14 @@ const CustomerList = (props: any) => {
         }) => {
           let profilePic = data.profilePic ?? '';
           let companyName = data.companyName ?? 'Unknown';
-          console.log(companyName, 'axxesor');
+          // console.log(companyName, 'axxesor');
           const status = getStatus(data?.status);
-          let customerCode = data.distributorCode ?? '-';
           return (
             <div
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                width: '29rem',
+                width: '15rem',
                 alignItems: 'center',
                 paddingBottom: 5,
                 paddingTop: 5,
@@ -746,90 +740,127 @@ const CustomerList = (props: any) => {
                 >
                   {companyName}
                 </span>
-                {customerCode.length < 13 ? (
-                  <span
+                {['P', 'N'].includes(data?.status) && (
+                  <div
                     style={{
-                      fontSize: 12,
-                      fontFamily: 'Fira Sans',
-                      color: '#aaa',
+                      display: 'flex',
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      marginTop: 4,
                     }}
                   >
-                    {customerCode && customerCode.length > 0
-                      ? `Customer Code - ${customerCode}`
-                      : '-'}
-                  </span>
-                ) : (
-                  <Popup
-                    trigger={
-                      <span
-                        style={{
-                          fontSize: 12,
-                          fontFamily: 'Fira Sans',
-                          color: '#aaa',
-                          width: '10rem',
-                          flexWrap: 'wrap',
-                          maxWidth: '70%',
-                          overflow: 'hidden',
-                          whiteSpace: 'nowrap',
-                          textOverflow: 'ellipsis',
-                        }}
-                      >
-                        Customer Code - {customerCode}
-                      </span>
-                    }
-                    on={'hover'}
-                    closeOnDocumentClick
-                  >
-                    <div
+                    <img src={SVGS.UserAddIcon} />
+                    <span
                       style={{
-                        backgroundColor: '#21222b',
-                        borderRadius: 5,
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '100%',
-                        padding: 5,
+                        fontSize: 12,
+                        fontFamily: 'Fira Sans',
+                        color: '#aaa',
+                        marginLeft: 5,
                       }}
                     >
-                      <span
-                        style={{
-                          fontSize: 12,
-                          fontFamily: 'Fira Sans',
-                          color: Colors.zonoWhite,
-                        }}
-                      >
-                        {customerCode}
-                      </span>
-                    </div>
-                  </Popup>
+                      {status}
+                    </span>
+                  </div>
                 )}
               </div>
-              {['P', 'N'].includes(data?.status) && (
-                <div
+            </div>
+          );
+        },
+      },
+      {
+        id: 'customerCode',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+              }}
+            >
+              <span
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Customer Code
+              </span>
+            </div>
+          );
+        },
+        accessor: (data: { distributorCode: any }) => {
+          let customerCode = data.distributorCode ?? '-';
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              {customerCode.length < 13 ? (
+                <span
                   style={{
-                    height: 20,
-                    borderRadius: 4,
-                    backgroundColor: '#252d38',
-                    padding: '4px 6px',
-                    marginRight: 4,
-                    marginTop: 4,
-                    marginLeft: '10%',
-                    display: 'flex',
-                    flexDirection: 'row',
-                    alignItems: 'center',
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
                   }}
                 >
-                  <img src={SVGS.UserAddIcon} />
-                  <span
+                  {customerCode && customerCode.length > 0 ? customerCode : '-'}
+                </span>
+              ) : (
+                <Popup
+                  trigger={
+                    <span
+                      style={{
+                        fontFamily: 'Fira Sans',
+                        fontSize: 14,
+                        fontWeight: 500,
+                        color: Colors.zonoWhite,
+                        textAlign: 'center',
+                        width: '10rem',
+                        flexWrap: 'wrap',
+                        maxWidth: '70%',
+                        overflow: 'hidden',
+                        whiteSpace: 'nowrap',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      {customerCode}
+                    </span>
+                  }
+                  on={'hover'}
+                  closeOnDocumentClick
+                >
+                  <div
                     style={{
-                      fontSize: 12,
-                      fontFamily: 'Fira Sans',
-                      color: '#E6E4E4',
-                      marginLeft: 5,
+                      backgroundColor: '#21222b',
+                      borderRadius: 5,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '100%',
+                      padding: 5,
                     }}
                   >
-                    Request Pending
-                  </span>
-                </div>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontFamily: 'Fira Sans',
+                        color: Colors.zonoWhite,
+                      }}
+                    >
+                      {customerCode}
+                    </span>
+                  </div>
+                </Popup>
               )}
             </div>
           );
@@ -1076,7 +1107,6 @@ const CustomerList = (props: any) => {
     ],
     []
   );
-
   return (
     <>
       <ReactTable
