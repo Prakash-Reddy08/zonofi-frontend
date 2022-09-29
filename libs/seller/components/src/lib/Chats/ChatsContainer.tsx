@@ -462,7 +462,9 @@ const mapStateToProps = ({ channelsData }, props) => {
         .map((message) => {
           return {
             ...message,
-            user: { ...message.user, _id: message.user.id },
+            user: message?.user
+              ? { ...message.user, _id: message.user.id }
+              : {},
           };
         }),
       channel,
