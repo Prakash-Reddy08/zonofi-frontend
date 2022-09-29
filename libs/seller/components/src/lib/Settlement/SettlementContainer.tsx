@@ -9,6 +9,7 @@ import SettlementTable from './SettlementTable';
 import moment from 'moment';
 import {
   dispatch,
+  SelectedDateFilterType,
   settlementOperations,
   updateFilterInfo,
   useAppSelector,
@@ -16,16 +17,14 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { getSettlementsState } from 'libs/seller/store/src/lib/Ducks/Settlements/SettlementSlice';
-
 import useHomePage from '../Home/DateFilter/custom-hooks/getHomeScreen';
-import {getFiscalDates} from "../Home/helpers"
+import { getFiscalDates } from '../Home/helpers';
 import HeaderMain from './Header';
 
 const SettlementContainer = (props) => {
   const { getSettlementListData, workspaceId, isloading } = props;
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
-    useState(false);
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] = useState(false);
 
   const [pagination, setPagination] = useState({
     pageNo: 1,
@@ -34,34 +33,35 @@ const SettlementContainer = (props) => {
     totalCount: 0,
   });
   const [searchText, setSearchText] = useState('');
- 
 
-  const date = 2323
+  const date = {
+    endDate: '30/09/2022',
+    startDate: '01/09/2022',
+    type: 'This Month',
+  };
   // userPreferencesData?.selectedDateFilters[SelectedDateFilterType.SETTLEMENT];
-  const getSelectedDate = ""
+  const {getSelectedDate} = useHomePage(date);
   const state = useAppSelector(getSettlementsState);
   const lastPage = Math.ceil(pagination.totalCount / 20);
 
-
   const getData = async () => {
     let obj = {
-      startDate: 
-      '2022-04-01 00:00:00',
-      endDate: 
-      '2023-03-31 23:59:59',
+      startDate: '2022-04-01 00:00:00',
+      endDate: '2023-03-31 23:59:59',
       pageSize: 10,
       pageNo: pagination.pageNo,
       sellerWorkspaceId: workspaceId,
       includePayments: true,
     };
 
-   
-    
     const response = await getSettlementListData(obj);
     if (response?.payload?.statusCode === 200) {
-      
-      console.log(response,"responseeee")
-      console.log("response?.payload",response?.payload,response?.payload?.endRecord === response?.payload?.totalCount)
+      console.log(response, 'responseeee');
+      console.log(
+        'response?.payload',
+        response?.payload,
+        response?.payload?.endRecord === response?.payload?.totalCount
+      );
       setPagination({
         ...pagination,
         startRecord: response?.payload?.startRecord,
@@ -72,34 +72,33 @@ const SettlementContainer = (props) => {
   };
 
   const getDateRangeString = () => {
-    // if (date?.startDate && date?.endDate) {
-    //   return `${date?.startDate} - ${date?.endDate}`;
-    // } else {
-    //   return '';
-    // }
+    if (date?.startDate && date?.endDate) {
+      return `${date?.startDate} - ${date?.endDate}`;
+    } else {
+      return '';
+    }
   };
 
-  const getDateSelectedId = dateSelectedId => {
+  const getDateSelectedId = (dateSelectedId) => {
     dateSelectedId !== 'Date Range' &&
-      setPagination({...pagination, pageNo: 1});
-    // getSelectedDate(
-    //   dateSelectedId,
-    //   setOpenDateRangePickerModal,
-    //   updateSettlementFilterInfo,
-    //   openDateRangePickerModal,
-    //   getFiscalDates,
-    // );
+      setPagination({ ...pagination, pageNo: 1 });
+    getSelectedDate(
+      dateSelectedId,
+      setOpenDateRangePickerModal,
+      updateSettlementFilterInfo,
+      openDateRangePickerModal,
+      getFiscalDates,
+    );
   };
-
 
   const updateSettlementFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        // segment: SelectedDateFilterType.SETTLEMENT,
+        segment: SelectedDateFilterType.SETTLEMENT,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
-      }),
+      })
     );
   };
   const onNextPage = () => {
@@ -140,7 +139,8 @@ const SettlementContainer = (props) => {
           style={{
             width: '59%',
             justifyContent: 'center',
-          }}>
+          }}
+        >
           <HeaderMain
             searchText={searchText}
             setSearchText={setSearchText}
@@ -165,7 +165,7 @@ const SettlementContainer = (props) => {
         setPagination={setPagination}
       />
 
-      {state?.isloading  ? (
+      {state?.isloading ? (
         <View style={{ marginTop: '21%' }}>
           <ActivityIndicator size="large" color="#fff" {...props} />
         </View>

@@ -3,12 +3,12 @@ import {View, Text, TouchableOpacity, TextInput} from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import {useTheme} from 'react-native-paper';
+import { DateRangePicker, DateRangePickerModal } from '../Invoices';
+import { DateFilterPickerModal } from '../Payments/PaymentTransactionsList/DateFilter';
+import { PaymentsDateFilterOption } from '../Payments';
 // import { Entypo } from '@expo/vector-icons';
 // import searchIcon from '../../Assets/searchIcon.svg';
-import {DateRangePickerModal } from '../Invoices/DateFilterPickerModal';
-import {DateRangePicker } from '../Invoices/DateRangePicker';
-import {DateFilterPickerModal} from "../Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal"
-import { DateFilterOption } from '../Payments/types/enums';
+
 
 const HeaderMain = props => {
   const theme = useTheme();
@@ -123,6 +123,7 @@ const HeaderMain = props => {
               setIsSearchOpen(true);
             }}>
             <View style={styles.searchIconView}>
+              hiii
               {/* <img src={searchIcon} /> */}
             </View>
           </TouchableOpacity>
@@ -132,17 +133,17 @@ const HeaderMain = props => {
                 style={{
                   height: '56%',
                   width:
-                    date?.type === DateFilterOption.Date_Range ? '37%' : '25%',
+                    date?.type === PaymentsDateFilterOption.Date_Range ? '37%' : '25%',
                   borderWidth: 1,
                   borderColor: '#25262E',
                   borderRadius: 6,
                   opacity: 1,
                   marginTop: '0.5%',
                 }}>
-                {date?.type === DateFilterOption.Date_Range ? (
+                {date?.type === PaymentsDateFilterOption.Date_Range ? (
                   <DateRangePicker
                     placeholder={getDateRangeString()}
-                    selectedId={DateFilterOption.Date_Range}
+                    selectedId={PaymentsDateFilterOption.Date_Range}
                   />
                 ) : (
                   <DateRangePicker
