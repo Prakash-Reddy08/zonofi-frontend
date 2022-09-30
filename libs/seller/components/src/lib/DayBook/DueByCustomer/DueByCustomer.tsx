@@ -67,6 +67,7 @@ export const DueByCustomer: React.FC<DueByCustomerProps> = ({
         return (
           <View
             style={[styles.dueCard, { backgroundColor: getCardColour(index) }]}
+            // key={index}
           >
             <View style={styles.cardText}>
               <Text style={styles.dueTextStyle}>Due Days</Text>

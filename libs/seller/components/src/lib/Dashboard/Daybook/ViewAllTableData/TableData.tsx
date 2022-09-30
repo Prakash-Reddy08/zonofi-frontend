@@ -5,6 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Table } from 'react-bootstrap';
 import { useTable, HeaderGroup } from 'react-table';
 import { SVGS } from '../../../Assets';
+import { useNavigation } from '@react-navigation/native';
 
 const TableData = ({
   Columns,
@@ -15,12 +16,39 @@ const TableData = ({
   selected,
   setSelected,
   selectAllCheckBoxState,
+  routeName,
 }) => {
   const MemomizedColumns = useMemo(() => Columns, []);
   const { getTableProps, headerGroups, rows, prepareRow } = useTable({
     columns: MemomizedColumns,
     data: data,
   });
+  const navigation = useNavigation();
+  const navigateRecordDetailPage = (id: string, inviteId: string) => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    if (id) {
+      //@ts-ignore
+      navigation.navigate('payments', {
+        screen: 'details',
+        params: {
+          id: id,
+          inviteId: inviteId,
+        },
+      });
+    } else {
+      //@ts-ignore
+      navigation.navigate('payments', {
+        screen: 'details',
+        params: {
+          id: id,
+          inviteId: inviteId,
+        },
+      });
+    }
+  };
 
   const getTableHeaders = (columnId: string, column: HeaderGroup<object>) => {
     return (
@@ -68,16 +96,24 @@ const TableData = ({
           return (
             <tr
               {...row.getRowProps()}
+              onClick={() => {
+                routeName === 'collection' &&
+                  navigateRecordDetailPage(
+                    row.original['id'],
+                    row.original['inviteId']
+                  );
+              }}
               style={{
                 borderBottom: 'none',
                 borderRadius: 6,
                 justifyContent: 'center',
                 alignItems: 'center',
                 width: '98%',
-                height: '4rem',
+                padding: 3,
                 display: 'flex',
                 backgroundColor: i % 2 === 1 ? '#21222b' : '',
                 marginLeft: '1%',
+                cursor: routeName === 'collection' ? 'pointer' : 'default',
               }}
             >
               {row.cells.map((cell) => {
@@ -92,7 +128,7 @@ const TableData = ({
                       padding: '16px',
                       marginRight:
                         (cell.column as any)?.alignment === 'flex-end'
-                          ? '15%'
+                          ? '1%'
                           : 0,
                       display: 'flex',
                       justifyContent:
@@ -156,7 +192,7 @@ const TableData = ({
                   borderBottom: 'none',
                   padding: '16px',
                   marginRight:
-                    (column as any)?.alignment === 'flex-end' ? '15%' : 0,
+                    (column as any)?.alignment === 'flex-end' ? '1%' : 0,
                   display: 'flex',
                   justifyContent: (column as any)?.alignment ?? 'center',
                   flex: 1,

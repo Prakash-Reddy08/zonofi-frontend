@@ -102,6 +102,12 @@ export const Orders: React.FC<OrdersProps> = ({
             <Text style={styles.tagText}>BILLED</Text>
           </View>
         );
+      case OrderVariants.CONFIRMED:
+        return (
+          <View style={[styles.tagContainer, { backgroundColor: '#00A66D' }]}>
+            <Text style={styles.tagText}>CONFIRMED</Text>
+          </View>
+        );
       case OrderVariants.WAITING:
         return (
           <View
@@ -169,9 +175,10 @@ export const Orders: React.FC<OrdersProps> = ({
           }
         : {
             heading: 'OFFER ITEMS',
-            value: order?.lineCountBySkuType
-              .find((x) => x.skuType === 'OF')
-              .totalLines.toString(),
+            value:
+              order?.lineCountBySkuType
+                .find((x) => x.skuType === 'OF')
+                .totalLines.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
@@ -203,10 +210,12 @@ export const Orders: React.FC<OrdersProps> = ({
               ? `${(
                   order?.lineCount.opted +
                     order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
-                      .totalLines ?? 0
-                ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${order?.lineCountBySkuType
-                  .find((x) => x.skuType === 'XM')
-                  .totalLines.toString()})`
+                      .totalLines ?? '0'
+                ).toString()} (Bought ${order?.lineCount.opted.toString()}, Free ${
+                  order?.lineCountBySkuType
+                    .find((x) => x.skuType === 'XM')
+                    .totalLines.toString() ?? '0'
+                })`
               : order?.lineCount.opted.toString(),
           }
         : type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
@@ -218,7 +227,8 @@ export const Orders: React.FC<OrdersProps> = ({
         ? {
             heading: 'BILLED ITEMS',
             value: !_.isEmpty(order.getBilledOrderLineCountByNumber)
-              ? order.getBilledOrderLineCountByNumber[0].totalLines.toString()
+              ? order.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
+                '0'
               : '-',
           }
         : {
@@ -241,7 +251,10 @@ export const Orders: React.FC<OrdersProps> = ({
     switch (type) {
       case OrderVariants.ACTIVE:
         return [
-          { heading: 'SUGGESTED VALUE', value: `₹ ${order?.totalWithTax}` },
+          {
+            heading: 'SUGGESTED VALUE',
+            value: currencyFormat.format(Number(order?.totalWithTax)),
+          },
         ];
       case OrderVariants.CANCEL:
       case OrderVariants.MODIFIED:

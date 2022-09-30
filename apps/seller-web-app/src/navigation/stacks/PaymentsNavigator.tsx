@@ -27,6 +27,7 @@ import {
   DaybookOutStandingByRoute,
   DaybookOutStandingTeamMemberSummary,
   DaybookCustomerLedgerSummary,
+  DaybookViewAllDueByRoute,
 } from '../../screens';
 
 import { connect } from 'react-redux';
@@ -115,7 +116,7 @@ function DaybookStackScreen() {
       />
       <DaybookStack.Screen
         name="dueByRoute"
-        component={DaybookViewAllDueByCustomer}
+        component={DaybookViewAllDueByRoute}
       />
       <DaybookStack.Screen
         name="teamMemberOutstandingSummary"
