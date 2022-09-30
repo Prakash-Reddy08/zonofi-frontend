@@ -182,7 +182,7 @@ const SettlementTable = (props) => {
           let paymentRefCode = data.paymentRefCode ? data.paymentRefCode : '-';
 
           return (
-            <a
+            <span
               style={{
                 alignItems: 'center',
                 width: '60%',
@@ -192,12 +192,12 @@ const SettlementTable = (props) => {
                 marginLeft: 2,
                 fontFamily: 'Fira Sans',
                 color: 'white',
+                borderBottom: '0.3px solid white',
               }}
-              href="javascript:function() { return false; }"
               onClick={() => navigateDetailPage(data?.id, data?.inviteId)}
             >
               {paymentRefCode}
-            </a>
+            </span>
           );
         },
       },
