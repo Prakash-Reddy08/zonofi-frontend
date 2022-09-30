@@ -22,6 +22,7 @@ import {
   SelectedDateFilterType,
 } from '@zonofi/seller-store';
 import { currencyFormat } from '@zonofi/seller-helpers';
+import moment from 'moment';
 
 interface PaymentsGraphProps {
   workspaceID: string;
@@ -35,8 +36,13 @@ const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
   const { fonts, fontSize, colors } = theme;
   const [data, setData] = useState([]);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
+  const date = userPreferencesData?.selectedDateFilters
+    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
+    : {
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
   const [isLoading, setIsLoading] = useState(true);
 
   const getPaymentsData = async () => {

@@ -89,8 +89,13 @@ const Home = (props) => {
     console.log(userPreferencesData, 'userPreferencesData');
   }, [userPreferencesData]);
 
-  const date =
-    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME];
+  const date = userPreferencesData?.selectedDateFilters
+    ? userPreferencesData?.selectedDateFilters[SelectedDateFilterType.HOME]
+    : {
+        endDate: moment().format('DD/MM/YYYY'),
+        startDate: moment().format('DD/MM/YYYY'),
+        type: 'Today',
+      };
   const updateHomeFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
