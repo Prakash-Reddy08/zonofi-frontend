@@ -5,6 +5,7 @@ import {
   SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
+  SelectedPrincipal,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -14,6 +15,7 @@ export interface UserPreferencesState {
   homePageLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
   threadsLastRefreshedDateTime: number;
+  selectedPrincipalAccount: SelectedPrincipal;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -85,6 +87,10 @@ const initialState: UserPreferencesState = {
   homePageLastRefreshedDateTime: null,
   channelsLastRefreshedDateTime: null,
   threadsLastRefreshedDateTime: null,
+  selectedPrincipalAccount: {
+    customerName: '',
+    id: '',
+  },
 };
 
 const userPreferencesSlice = createSlice({
@@ -105,6 +111,9 @@ const userPreferencesSlice = createSlice({
     },
     updateThreadsLastRefreshedDateTime(state, action: PayloadAction<number>) {
       state.threadsLastRefreshedDateTime = action.payload;
+    },
+    updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
+      state.selectedPrincipalAccount = action.payload;
     },
   },
 });
@@ -144,12 +153,21 @@ export const getThreadsLastRefreshedDateTime = createSelector(
   }
 );
 
+export const getSelectedPrincipal = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.selectedPrincipalAccount,
+  (selectedPrincipalAccount: SelectedPrincipal) => {
+    return selectedPrincipalAccount;
+  }
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
   updateHomePageLastRefreshedDateTime,
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
+  updateSelectedPrincipal,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

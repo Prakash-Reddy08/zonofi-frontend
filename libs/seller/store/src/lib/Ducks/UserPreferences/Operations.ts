@@ -3,9 +3,7 @@ export {
   getUserPreferencesState,
   updateDayBookLastRefreshedDateTime,
   updateHomePageLastRefreshedDateTime,
-} from './userPreferencesSlice';
-
-export {
   getDayBookLastRefreshedDateTime,
   getHomePageLastRefreshedDateTime,
+  getSelectedPrincipal,
 } from './userPreferencesSlice';
