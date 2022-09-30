@@ -2,7 +2,7 @@ import { EntityId } from '@reduxjs/toolkit';
 import _isEmpty from 'lodash/isEmpty';
 import { createSelector } from 'reselect';
 
-const selectId = (message) => message._id;
+const selectId = (message) => message?._id;
 const sort = (a, b) =>
   b.createdAt?.toString().localeCompare(a.createdAt?.toString());
 

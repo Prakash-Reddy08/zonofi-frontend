@@ -151,7 +151,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-              style={{ marginLeft: '16%' }}
+                style={{ marginLeft: '16%' }}
               onPress={() => {
                 navigateTo('customers');
               }}

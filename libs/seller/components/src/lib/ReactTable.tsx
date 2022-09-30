@@ -15,27 +15,70 @@ const ReactTable = (props) => {
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20 }}
       borderless
       {...getTableProps()}
+      style={{
+        backgroundColor: 'transparent',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        height: '100%',
+      }}
     >
-      <thead>
+      <thead
+        style={{
+          width: '98%',
+          marginLeft: '1%',
+          borderLeft: 0,
+          borderRight: 0,
+        }}
+      >
         {headerGroups.map((headerGroup) => (
-          <tr {...headerGroup.getHeaderGroupProps()}>
+          <tr
+            {...headerGroup.getHeaderGroupProps()}
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              width: '100%',
+              display: 'flex',
+              height: '100%',
+            }}
+          >
             {headerGroup.headers.map((column) => (
-              <th {...column.getHeaderProps()}>{column.render('Header')}</th>
+              <th
+                {...column.getHeaderProps()}
+                style={{
+                  borderBottom: 'none',
+                  display: 'flex',
+                  marginRight:
+                    (column as any)?.alignment === 'flex-end' ? '3%' : 0,
+                  justifyContent: (column as any)?.alignment ?? 'center',
+                  flex: 1,
+                  paddingTop: padding,
+                  paddingBottom: padding,
+                }}
+              >
+                {column.render('Header')}
+              </th>
             ))}
           </tr>
         ))}
-        <div style={{ border: '0.2px solid #292933', marginTop: 10 }} />
       </thead>
+      <div
+        style={{
+          backgroundColor: '#292933',
+          height: 2,
+          width: '98%',
+        }}
+      />
 
       <tbody
         style={{
-          justifyContent: 'center',
-          alignItems: 'center',
           overflowY: 'scroll',
           overflowX: 'hidden',
+          display: 'block',
+          justifyContent: 'center',
+          alignItems: 'center',
         }}
         {...getTableBodyProps()}
       >
@@ -55,9 +98,11 @@ const ReactTable = (props) => {
                     : 'rgb(33, 34, 43)',
                 justifyContent: 'center',
                 alignItems: 'center',
+                width: '98%',
+                display: 'flex',
                 cursor: 'pointer',
-                width: '100%',
-                borderRadius: '6px',
+                marginLeft: '1%',
+                borderRadius: 6,
               }}
               {...row.getRowProps()}
               onClick={() =>
@@ -83,10 +128,16 @@ const ReactTable = (props) => {
                   <td
                     style={{
                       color: 'white',
-                      justifyContent: 'center',
-                      alignItems: 'center',
+                      marginRight:
+                        (cell.column as any)?.alignment === 'flex-end'
+                          ? '3%'
+                          : 0,
+                      justifyContent:
+                        (cell.column as any)?.alignment ?? 'center',
                       paddingTop: padding,
                       paddingBottom: padding,
+                      display: 'flex',
+                      flex: 1,
                     }}
                     {...cell.getCellProps()}
                   >

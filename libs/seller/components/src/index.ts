@@ -64,3 +64,4 @@ export * from './lib/InvoiceHelpSection';
 export * from './lib/ZonoMoneyCustomers';
 export * from './lib/UploadHistoryTable';
 export * from './lib/Assets';
+export * from './lib/Settlement'

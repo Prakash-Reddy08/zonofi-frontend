@@ -181,6 +181,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'id',
@@ -216,6 +217,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'customer',
@@ -251,6 +253,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'paymentType',
@@ -285,6 +288,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'amountPaid',
