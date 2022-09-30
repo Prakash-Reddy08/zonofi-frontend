@@ -2,7 +2,6 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
-  SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
@@ -13,8 +12,8 @@ export interface UserPreferencesState {
   selectedDateFilters: SelectedDateFilters;
   dayBookLastRefreshedDateTime: number;
   homePageLastRefreshedDateTime: number;
-  channelsLastRefreshedDateTime: number;
   threadsLastRefreshedDateTime: number;
+  channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
 }
 
@@ -61,6 +60,26 @@ const initialState: UserPreferencesState = {
       endDate: moment().endOf('week').format('DD/MM/YYYY'),
       startDate: moment().startOf('week').format('DD/MM/YYYY'),
       type: 'This Week',
+    },
+    [SelectedDateFilterType.SETTLEMENT]: {
+      endDate: moment().endOf('month').format('DD/MM/YYYY'),
+      startDate: moment().startOf('month').format('DD/MM/YYYY'),
+      type: 'This Month',
+    },
+    [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
     },
     [SelectedDateFilterType.SETTLEMENT]: {
       endDate: moment().endOf('month').format('DD/MM/YYYY'),

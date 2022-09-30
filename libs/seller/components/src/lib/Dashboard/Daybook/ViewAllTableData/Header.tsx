@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { DashboardColors } from '../../colors';
-import { ArrowBack } from '../../../Icons';
+import { ArrowBack, FileDownload } from '../../../Icons';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import DateRangePicker from '../../DateRangePicker';
@@ -22,8 +22,35 @@ const Header = ({
   workspaceId,
   appliedFilters,
   smsState,
+  handleCSV,
+  handlePDF,
+  isDownload,
+  disableDownload,
 }) => {
   const route = useRoute();
+  const downloadButton = (text, download) => {
+    return (
+      <TouchableOpacity
+        onPress={() => download()}
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          paddingVertical: 8,
+        }}
+      >
+        <Text
+          style={{
+            color: '#fff',
+            fontSize: 14,
+            fontWeight: 'bold',
+            fontFamily: 'Fira Sans',
+          }}
+        >
+          {text}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
   return (
     <View style={styles.headerContainer}>
       <View style={styles.titleContainer}>
@@ -73,7 +100,7 @@ const Header = ({
               style={{
                 height: '100%',
                 width:
-                  selectedId === DateFilterOption.Date_Range ? '50%' : '45%',
+                  selectedId === DateFilterOption.Date_Range ? '50%' : '30%',
               }}
             >
               {selectedId === DateFilterOption.Date_Range ? (
@@ -103,6 +130,30 @@ const Header = ({
             selectedId={selectedId}
           />
         </Popup>
+        {disableDownload && (
+          <Popup
+            position={'bottom right'}
+            trigger={
+              <View style={styles.downloadIconTouchable}>
+                {isDownload ? (
+                  <FileDownload color={'#9295A5'} height="20" width="20" />
+                ) : (
+                  <ActivityIndicator
+                    size="small"
+                    color="#fff"
+                    style={styles.loadingStyle}
+                  />
+                )}
+              </View>
+            }
+          >
+            <View style={styles.popOverView}>
+              <Text style={styles.popOverTitle}>MORE OPTIONS</Text>
+              {downloadButton('Download as PDF', handlePDF)}
+              {downloadButton('Download as CSV', handleCSV)}
+            </View>
+          </Popup>
+        )}
       </View>
     </View>
   );
@@ -172,6 +223,32 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#383941',
     marginRight: '4rem',
+  },
+  popOverView: {
+    backgroundColor: '#34353e',
+    paddingLeft: 15,
+    paddingRight: 15,
+    paddingBottom: 15,
+    borderRadius: 4,
+    width: 188,
+    right: -5,
+  },
+  popOverTitle: {
+    color: '#9295a5',
+    marginTop: 15,
+    marginBottom: 10,
+    letterSpacing: 1,
+    fontSize: 10,
+  },
+  downloadIconTouchable: {
+    width: '40rem',
+    height: '40rem',
+    backgroundColor: '#34353e',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: '1%',
+    marginLeft: '1%',
+    borderRadius: 4,
   },
 });
 export default Header;

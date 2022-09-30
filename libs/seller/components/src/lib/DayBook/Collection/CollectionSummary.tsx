@@ -181,6 +181,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'id',
@@ -216,6 +217,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'customer',
@@ -251,6 +253,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'paymentType',
@@ -285,6 +288,7 @@ const CollectionSummary = ({
           </div>
         );
       },
+      alignment: 'flex-start',
     },
     {
       id: 'amountPaid',
@@ -399,6 +403,7 @@ const CollectionSummary = ({
                     title={getMapOfPaymentsModeCode(payment.paymentMode)}
                     amount={payment.amount}
                     color={borderColors[index]}
+                    // key={index}
                   />
                 );
               }
@@ -467,9 +472,18 @@ const styles = EStyleSheet.create({
   detailsContainer: {
     display: 'flex',
     width: '100%',
+    // height: '87%',
+
     height: '72%',
     paddingBottom: 10,
   },
+  // summaryCard: {
+  //   height: '100%',
+  //   width: '85%',
+  //   padding: 20,
+  //   flexDirection: 'row',
+  //   justifyContent: 'space-between',
+  // },
 });
 
 const mapDispatchToProps = {

@@ -8,7 +8,7 @@ import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
 import { ToastComponent } from '@zonofi/zono-money-design-system';
 import { ErrorVariants, getConfigValue } from '@zonofi/zono-money-helpers';
-import { Button } from 'react-native';
+import { Button, SafeAreaView } from 'react-native';
 
 export function App() {
   const pubNubClient = new PubNub({
@@ -17,7 +17,7 @@ export function App() {
     uuid: PubNub.generateUUID(),
   });
   return (
-    <>
+    <SafeAreaView>
       <style type="text/css">{fonts}</style>
       <Provider store={store}>
         <PubNubProvider client={pubNubClient}>
@@ -27,7 +27,7 @@ export function App() {
         </PubNubProvider>
         <ToastComponent />
       </Provider>
-    </>
+    </SafeAreaView>
   );
 }
 

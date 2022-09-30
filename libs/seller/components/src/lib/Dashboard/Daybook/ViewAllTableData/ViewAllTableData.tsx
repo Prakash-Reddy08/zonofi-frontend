@@ -13,6 +13,7 @@ import {
   userOperations,
   paymentsOperations,
   paymentInvoiceOperations,
+  dayBookOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import DateRangePickerModal from '../DateRangePickerModal/DateRangePickerModal';
@@ -21,6 +22,8 @@ import { AlertMessage } from '../../../AlertMessage';
 import _isUndefined from 'lodash/isUndefined';
 import { FilterInputs, AppliedFiltersView } from '../../../InvoiceFilter';
 import _ from 'lodash';
+import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import Card from '../../../DayBook/ViewAll/Card';
 
 interface SelectState {
   value: string;
@@ -33,6 +36,8 @@ const ViewAllTableData = ({
   getAllIdsFromServer,
   triggerSMS,
   smartFilter,
+  downloadCollectionSummary,
+  downloadOutstandingSummary,
 }) => {
   const route = useRoute();
   const [smsState, setSMSState] = useState({
@@ -63,6 +68,11 @@ const ViewAllTableData = ({
       : DepositedColumns;
   const [title, setTitle] = useState('');
   const [data, setData] = useState([]);
+  const [summary, setSummary] = useState({
+    totalInvoicesAmount: 0,
+    totalPaidInvoiceAmount: 0,
+    totalUnpaidInvoiceAmount: 0,
+  });
   const { getSelectedDate } = useDaybookPage(date);
   const [recordRanges, setRecordRanges] = useState({
     startRecord: 0,
@@ -114,6 +124,7 @@ const ViewAllTableData = ({
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
+      type: 'L',
     };
     const response = await getPaymentsDaybookData(payloadObj);
     if (response?.status === 200) {
@@ -151,9 +162,12 @@ const ViewAllTableData = ({
         'YYYY-MM-DD'
       )} 00:00:00`,
       paymentMode: 'CHQ',
+      onlyCheques: true,
+      type: 'L',
     };
     const response = await getPaymentsDaybookData(payloadObj);
     if (response?.status === 200) {
+      setData(response?.data?.payments);
       setRecordRanges({
         startRecord: response?.data?.startRecord,
         endRecord: response?.data?.endRecord,
@@ -180,10 +194,10 @@ const ViewAllTableData = ({
       sellerWorkspaceId: workspaceId,
       pageSize: pageLimit,
       pageNo: pageNo,
-      endDueDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
+      endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 23:59:59`,
-      startDueDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
+      startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
     };
@@ -195,6 +209,7 @@ const ViewAllTableData = ({
         totalRecords: response?.data?.totalInvoices,
       });
       updateSelectedState(response?.data?.invoices);
+      setSummary(response?.data?.summary);
 
       setIsLoading(false);
     } else {
@@ -211,16 +226,16 @@ const ViewAllTableData = ({
     }
   };
 
-  //@ts-ignore
-  const getHeaderTitle = (name) => {
+  const getHeaderTitle = (name: string) => {
     switch (name) {
       case 'collection':
-        return 'Collection Details';
+        return 'Collection summary';
       case 'due':
-        return 'Due Details';
+        return 'Outstanding summary';
       case 'deposited':
-        return 'Cheques Deposited';
+        return 'Cheques to be deposited';
       default:
+        return null;
         break;
     }
   };
@@ -309,16 +324,18 @@ const ViewAllTableData = ({
     });
 
     SetSelectAllCheckBoxState(
-      newTableData
-        .map((x) => {
-          const filteredValue = selectState.find((y) => y.value === x.id);
-          if (filteredValue && filteredValue.selected) {
-            return true;
-          } else {
-            return false;
-          }
-        })
-        .every((x) => x)
+      newTableData.length > 0
+        ? newTableData
+            .map((x) => {
+              const filteredValue = selectState.find((y) => y.value === x.id);
+              if (filteredValue && filteredValue.selected) {
+                return true;
+              } else {
+                return false;
+              }
+            })
+            .every((x) => x)
+        : false
     );
     setData(newTableData);
   }, [selectState]);
@@ -396,6 +413,86 @@ const ViewAllTableData = ({
     }
   }, [appliedFilters]);
 
+  const [isDownload, setIsDownload] = useState(true);
+
+  const handleCollectionDownload = async (type) => {
+    setIsDownload(false);
+    let fromDate;
+    let toDate;
+    let fileName;
+    fromDate = `${moment(date?.startDate, 'DD/MM/YYYY').format(
+      'YYYY-MM-DD'
+    )} 00:00:00`;
+    toDate = `${moment(date?.endDate, 'DD/MM/YYYY').format(
+      'YYYY-MM-DD'
+    )} 23:59:59`;
+    const payloadObj =
+      route.name === 'collection'
+        ? {
+            sellerWorkspaceId: workspaceId,
+            startDate: fromDate,
+            endDate: toDate,
+            format: type,
+          }
+        : {
+            sellerWorkspaceId: workspaceId,
+            startDate: fromDate,
+            endDate: toDate,
+            format: type,
+            paymentMode: 'CHQ',
+            onlyCheques: true,
+            reportType: 'CHEQUE_REPORT',
+          };
+    fileName =
+      route.name === 'collection' ? 'collection_summary' : 'cheques_deposited';
+    const response = await downloadCollectionSummary(payloadObj);
+    if (response?.status === 200) {
+      if (response?.data) {
+        DocumentDownloaderWeb.downloadText(
+          response.data,
+          `${fileName}.${type === 'CSV' ? 'csv' : 'pdf'}`
+        );
+        setIsDownload(true);
+      }
+    }
+  };
+
+  const handleOutstandingDownload = async (type) => {
+    setIsDownload(false);
+    let fromDate;
+    let toDate;
+    fromDate = moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+
+    const response = await downloadOutstandingSummary({
+      sellerWorkspaceId: workspaceId,
+      startDate: fromDate,
+      endDate: toDate,
+      format: type,
+    });
+    if (response?.status === 200) {
+      if (response?.data) {
+        DocumentDownloaderWeb.downloadText(
+          response.data,
+          `outstanding_summary.${type === 'CSV' ? 'csv' : 'pdf'}`
+        );
+        setIsDownload(true);
+      }
+    }
+  };
+
+  const handlePDF = async () => {
+    ['collection', 'deposited'].includes(route?.name)
+      ? await handleCollectionDownload('PDF')
+      : await handleOutstandingDownload('PDF');
+  };
+
+  const handleCSV = async () => {
+    ['collection', 'deposited'].includes(route?.name)
+      ? await handleCollectionDownload('CSV')
+      : await handleOutstandingDownload('CSV');
+  };
+
   return (
     <LinearGradient
       colors={[DashboardColors.zonoPrimaryDark, DashboardColors.zonoBlack]}
@@ -428,41 +525,78 @@ const ViewAllTableData = ({
           workspaceId={workspaceId}
           appliedFilters={appliedFilters}
           smsState={smsState}
+          handleCSV={handleCSV}
+          handlePDF={handlePDF}
+          isDownload={isDownload}
+          disableDownload={data?.length > 0}
         />
       </View>
-      <View style={styles.pagination}>
-        <Text
-          style={{
-            fontFamily: 'Fira Sans',
-            fontSize: 14,
-            color: DashboardColors.zonoWhite,
-            marginRight: 10,
-            marginBottom: 2,
-          }}
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+          height: route?.name === 'due' ? '15%' : 40,
+        }}
+      >
+        {route?.name === 'due' && (
+          <View style={styles.summaryCard}>
+            <Card
+              title={'Total Amount'}
+              amount={summary.totalInvoicesAmount ?? 0}
+              color={DashboardColors.zonoNeonGreen}
+            />
+            <Card
+              title={'Paid'}
+              amount={summary.totalPaidInvoiceAmount ?? 0}
+              color={DashboardColors.zonoMellowYellow}
+            />
+            <Card
+              title={'Unpaid'}
+              amount={summary.totalUnpaidInvoiceAmount ?? 0}
+              color={DashboardColors.zonoBrightRed}
+            />
+          </View>
+        )}
+        <View
+          style={[
+            styles.pagination,
+            { width: route?.name === 'due' ? '15%' : '100%' },
+          ]}
         >
-          {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
-          {recordRanges.totalRecords}
-        </Text>
-        <TouchableOpacity onPress={previosPage}>
-          <img
-            src={
-              pageNo > 1
-                ? SVGS.LeftArrowCircleIconActive
-                : SVGS.LeftArrowCircleIcon
-            }
-            style={{ marginRight: '0.3rem', width: '90%' }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity onPress={nextPage}>
-          <img
-            src={
-              pageNo < recordRanges.totalRecords / pageLimit
-                ? SVGS.RightArrowCircleIconActive
-                : SVGS.RightArrowCircleIcon
-            }
-            style={{ marginRight: '0.3rem', width: '90%' }}
-          />
-        </TouchableOpacity>
+          <Text
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              color: DashboardColors.zonoWhite,
+              marginRight: 10,
+              marginBottom: 2,
+            }}
+          >
+            {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
+            {recordRanges.totalRecords}
+          </Text>
+          <TouchableOpacity onPress={previosPage}>
+            <img
+              src={
+                pageNo > 1
+                  ? SVGS.LeftArrowCircleIconActive
+                  : SVGS.LeftArrowCircleIcon
+              }
+              style={{ marginRight: '0.3rem', width: '90%' }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={nextPage}>
+            <img
+              src={
+                pageNo < recordRanges.totalRecords / pageLimit
+                  ? SVGS.RightArrowCircleIconActive
+                  : SVGS.RightArrowCircleIcon
+              }
+              style={{ marginRight: '0.3rem', width: '90%' }}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
       {selectedFilters && route.name === 'due' && (
         <>
@@ -475,7 +609,10 @@ const ViewAllTableData = ({
       <View
         style={[
           styles.detailsContainer,
-          { height: selectedFilters && route.name === 'due' ? '80%' : '87%' },
+          {
+            height:
+              route.name === 'due' ? (selectedFilters ? '67%' : '74%') : '87%',
+          },
         ]}
       >
         {!isLoading ? (
@@ -488,6 +625,7 @@ const ViewAllTableData = ({
             getAllIds={getAllIds}
             selected={allSelected}
             setSelected={setAllSelected}
+            routeName={route.name}
           />
         ) : (
           <View style={{ marginTop: '21%' }}>
@@ -500,7 +638,7 @@ const ViewAllTableData = ({
           openDialog={openDateRangePickerModal}
           closeDialog={() => setOpenDateRangePickerModal(false)}
           getRangeDates={(fromDate, toDate) => {
-            console.log(fromDate, toDate, 'date');
+            // console.log(fromDate, toDate, 'date');
             setDate({
               startDate: fromDate,
               endDate: toDate,
@@ -546,7 +684,6 @@ const styles = EStyleSheet.create({
   },
   pagination: {
     height: '20rem',
-    width: '100%',
     display: 'flex',
     flexDirection: 'row',
     justifyContent: 'flex-end',
@@ -558,6 +695,13 @@ const styles = EStyleSheet.create({
   filterView: {
     width: '100%',
     height: '8%',
+  },
+  summaryCard: {
+    height: '100%',
+    width: '85%',
+    padding: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
 });
 
@@ -575,6 +719,8 @@ const mapDispatchToProps = {
   getAllIdsFromServer: paymentInvoiceOperations.getAllIdsFromServer,
   triggerSMS: paymentInvoiceOperations.sendSMS,
   smartFilter: paymentInvoiceOperations.smartFilter,
+  downloadCollectionSummary: dayBookOperations.downloadCollectionSummary,
+  downloadOutstandingSummary: dayBookOperations.downloadOutstandingSummary,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ViewAllTableData);

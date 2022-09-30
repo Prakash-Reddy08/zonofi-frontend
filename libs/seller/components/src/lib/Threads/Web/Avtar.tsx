@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { FastImage, hash, mediaService } from '@zonofi/seller-helpers';
 import { useTheme } from 'react-native-paper';
