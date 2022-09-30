@@ -51,12 +51,12 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
 
   React.useEffect(() => {
     if (_.isEmpty(selectedPrincipal?.id)) {
-      // dispatch(
-      //   updateSelectedPrincipal({
-      //     customerName: linkedWorkSpaces[0]?.spaceName ?? '',
-      //     id: linkedWorkSpaces[0]?.id ?? '',
-      //   })
-      // );
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkSpaces[0]?.spaceName ?? '',
+          id: linkedWorkSpaces[0]?.id ?? '',
+        })
+      );
     }
   }, []);
 
