@@ -36,6 +36,7 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { useRoute } from '@react-navigation/native';
+import SettlementHomeLayout from '../../screens/Settlement/SettlementLayout';
 
 const Payments = createStackNavigator();
 const InovicesStack = createStackNavigator();
@@ -181,6 +182,11 @@ const PaymentsNavigator = (props) => {
             <Payments.Screen name="customers" component={CustomerStackScreen} />
             <Payments.Screen name="records" component={PaymentsRecordsLayout} />
             <Payments.Screen name="details" component={PaymentsDetailsLayout} />
+            <Payments.Screen
+              name="settlements"
+              component={SettlementHomeLayout}
+            />
+            
             {(route.params as any)?.screen === 'invoiceHelp' && (
               <Payments.Screen
                 name="invoiceHelp"

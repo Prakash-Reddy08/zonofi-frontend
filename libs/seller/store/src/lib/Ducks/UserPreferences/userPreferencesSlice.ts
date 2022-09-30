@@ -2,9 +2,9 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
-  SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
+  SelectedPrincipal,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -12,8 +12,9 @@ export interface UserPreferencesState {
   selectedDateFilters: SelectedDateFilters;
   dayBookLastRefreshedDateTime: number;
   homePageLastRefreshedDateTime: number;
-  channelsLastRefreshedDateTime: number;
   threadsLastRefreshedDateTime: number;
+  channelsLastRefreshedDateTime: number;
+  selectedPrincipalAccount: SelectedPrincipal;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -80,11 +81,35 @@ const initialState: UserPreferencesState = {
       startDate: moment().format('DD/MM/YYYY'),
       type: 'Today',
     },
+    [SelectedDateFilterType.SETTLEMENT]: {
+      endDate: moment().endOf('month').format('DD/MM/YYYY'),
+      startDate: moment().startOf('month').format('DD/MM/YYYY'),
+      type: 'This Month',
+    },
+    [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
   },
   dayBookLastRefreshedDateTime: null,
   homePageLastRefreshedDateTime: null,
   channelsLastRefreshedDateTime: null,
   threadsLastRefreshedDateTime: null,
+  selectedPrincipalAccount: {
+    customerName: '',
+    id: '',
+  },
 };
 
 const userPreferencesSlice = createSlice({
@@ -105,6 +130,9 @@ const userPreferencesSlice = createSlice({
     },
     updateThreadsLastRefreshedDateTime(state, action: PayloadAction<number>) {
       state.threadsLastRefreshedDateTime = action.payload;
+    },
+    updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
+      state.selectedPrincipalAccount = action.payload;
     },
   },
 });
@@ -144,12 +172,21 @@ export const getThreadsLastRefreshedDateTime = createSelector(
   }
 );
 
+export const getSelectedPrincipal = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.selectedPrincipalAccount,
+  (selectedPrincipalAccount: SelectedPrincipal) => {
+    return selectedPrincipalAccount;
+  }
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
   updateHomePageLastRefreshedDateTime,
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
+  updateSelectedPrincipal,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

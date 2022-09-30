@@ -30,3 +30,4 @@ export * from './ChannelsNew';
 export * from './User';
 export * from './Downloads';
 export * from './ChequeBook';
+export * from './Settlements';

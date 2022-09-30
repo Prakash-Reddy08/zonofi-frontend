@@ -81,7 +81,7 @@ export const getFiscalDates = () => {
   }
   return { thisFiscalStart, thisFiscalEnd };
 };
-export const getClaimType = (type: string, irn: String) => {
+export const getClaimType = (type: string, irn: string) => {
   switch (type) {
     case ClaimStatus.INITIATED:
       return ClaimsVariants.INITIATED;

@@ -5,6 +5,11 @@ export interface SelectedDateFilter {
   type: string;
 }
 
+export interface SelectedPrincipal {
+  customerName: string;
+  id: string;
+}
+
 export enum SelectedDateFilterType {
   INVOICE = 'invoiceFilters',
   PAYMENT = 'paymentFilters',
@@ -18,6 +23,12 @@ export enum SelectedDateFilterType {
   CUSTOMER_LEDGER_SUMMARY = 'customerLedgerSummaryFilters',
   OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
+}
+
+export interface SettlementInputs {
+  startDate: string;
+  endDate: string;
+  type?: string;
 }
 
 export interface SettlementInputs {
