@@ -160,7 +160,7 @@ const ViewAllCollection = (props) => {
                 }}
               >
                 <span
-                  onClick={() => navigateDetailPage(data.id)}
+                  // onClick={() => navigateDetailPage(data?.id)}
                   style={{ borderBottom: '1px solid white' }}
                 >
                   {data?.teamMemberName ?? '-'}

@@ -1,10 +1,8 @@
 // export * from './AuthenticationToken';
-export * from './ChequeBook';
 export * from './Claims';
 export * from './Contacts';
 export * from './Customers';
 export * from './DayBook';
-export * from './Downloads';
 export * from './EInvoices';
 export * from './Ekyc';
 export * from './Events';
@@ -30,3 +28,5 @@ export * from './rootReducer';
 export * from './AuthenticationNew';
 export * from './ChannelsNew';
 export * from './User';
+export * from './Downloads';
+export * from './ChequeBook';

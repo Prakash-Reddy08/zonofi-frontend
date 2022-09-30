@@ -51,7 +51,7 @@ export * from './Threads';
 export * from './UserDetails';
 export * from './ZonoMoneyCustomers';
 export { default as DaybookViewAllCollection } from './DaybookViewAllCollection';
-export { default as DaybookViewAllDueByRoutes } from './DaybookViewAllDueByRoutes';
+export { default as DaybookViewAllDueByRoute } from './DaybookViewAllDueByRoutes';
 export { default as DaybookViewAllDueByCustomer } from './DaybookViewAllDueByCustomer';
 export * from './DaybookCollectionSummary';
 export * from './DaybookOutstandingByRoute';

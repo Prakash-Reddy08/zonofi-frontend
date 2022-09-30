@@ -146,20 +146,20 @@ export const DateSelectionOptionsArray = [
       endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
     },
   },
-  {
-    label: DateFilterOption.This_Quarter,
-    dateTime: {
-      startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
-    },
-  },
-  {
-    label: DateFilterOption.This_Year,
-    dateTime: {
-      startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
-    },
-  },
+  // {
+  //   label: DateFilterOption.This_Quarter,
+  //   dateTime: {
+  //     startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
+  //     endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+  //   },
+  // },
+  // {
+  //   label: DateFilterOption.This_Year,
+  //   dateTime: {
+  //     startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
+  //     endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
+  //   },
+  // },
   {
     label: DateFilterOption.Date_Range,
     dateTime: {
@@ -204,3 +204,14 @@ export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
       break;
   }
 };
+
+export const PaymentType = [
+  {
+    key: 'OFLN',
+    value: 'Offline',
+  },
+  {
+    key: 'ONLN',
+    value: 'Online',
+  },
+];
