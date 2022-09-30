@@ -18,7 +18,7 @@ import _uniq from 'lodash/uniq';
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import Header from './header';
-import LedgerDetailsListView from './LedgerDetailsListView';
+import LedgerDetailsListView from './LedgerDetailsListView.web';
 import ClearingTransactionHeader from './ClearingTransactionHeader.web';
 import ClearingTransactionView from './ClearingTransactionView.web';
 import {
@@ -272,7 +272,7 @@ const LedgerDetails = (props) => {
       filter: '',
     };
 
-    if (selectedFilter.size) {
+    if (selectedFilter?.size) {
       payloadObj.filter = JSON.stringify({
         voucherType: Array.from(selectedFilter.keys()),
       });
