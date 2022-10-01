@@ -18,6 +18,7 @@ import {
   getSelectedPrincipal,
   ledgerOperations,
   linkedWorkspacesOperations,
+  updateSelectedPrincipal,
   useAppSelector,
   userOperations,
   workspacesOperations,
