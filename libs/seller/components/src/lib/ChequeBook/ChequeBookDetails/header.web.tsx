@@ -9,15 +9,16 @@ import {
 } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import Icon from 'react-native-easy-icon';
-import CustomAvatar from '../../CustomAvatar';
-import { imageTitle, AnalyticsService } from '@zonofi/seller-helpers';
 import Calendar from './Calender.web';
 import RenderFilterOption from './RenderFilterOption';
 import moment from 'moment';
+import CustomAvatar from '../../CustomAvatar';
+import { AnalyticsService, imageTitle } from '@zonofi/seller-helpers';
+import Icon from 'react-native-easy-icon';
 
 export default (props) => {
   const {
+    principalCheckbook,
     goBack,
     linkedWorkSpaceData,
     startDate,
@@ -55,8 +56,6 @@ export default (props) => {
     'MMM DD'
   )}`;
 
-  console.log('linkedWorkSpaceData', linkedWorkSpaceData);
-
   const onSearchCancel = () => {
     setIsSearchOpen(false);
     setText('');
@@ -65,21 +64,26 @@ export default (props) => {
 
   const handleKeyDown = (e) => {
     console.log('handleKeyDown', e.nativeEvent);
-
     if (e.nativeEvent.key === 'Enter') {
       setSearchText(text);
     }
   };
 
   return (
-    <View>
+    <View
+      style={{
+        backgroundColor: '#21222b',
+        borderLeftWidth: 1,
+        borderLeftColor: '#34353e',
+        paddingBottom: 12,
+      }}
+    >
       <View
         style={{
           backgroundColor: '#21222b',
           flexDirection: 'row',
           alignItems: 'center',
-          borderLeftWidth: 1,
-          borderLeftColor: '#34353e',
+          marginTop: '1%',
           justifyContent: 'space-between',
         }}
       >
@@ -90,34 +94,38 @@ export default (props) => {
             marginTop: '10px',
           }}
         >
-          <Pressable onPress={goBack}>
-            <Icon
-              type="ionicon"
-              name="chevron-back"
-              color={theme.colors.white}
-              size={32}
-              style={styles.backIconStyle}
-            />
-          </Pressable>
-          <CustomAvatar
-            style={[styles.imageStyle]}
-            userName={linkedWorkSpaceData?.spaceName ?? customerName}
-            source={linkedWorkSpaceData?.profilePic}
-            title={imageTitle(
-              linkedWorkSpaceData?.spaceName ?? customerName,
-              1
-            )}
-          />
-          <Text
-            style={[
-              theme.fonts.regular,
-              theme.fontSize.h4,
-              styles.marginLeftStyles,
-              { color: theme.colors.white },
-            ]}
-          >
-            {linkedWorkSpaceData?.spaceName ?? customerName}
-          </Text>
+          {!principalCheckbook && (
+            <>
+              <Pressable onPress={goBack}>
+                <Icon
+                  type="ionicon"
+                  name="chevron-back"
+                  color={theme.colors.white}
+                  size={32}
+                  style={styles.backIconStyle}
+                />
+              </Pressable>
+              <CustomAvatar
+                style={[styles.imageStyle]}
+                userName={linkedWorkSpaceData?.spaceName ?? customerName}
+                source={linkedWorkSpaceData?.profilePic}
+                title={imageTitle(
+                  linkedWorkSpaceData?.spaceName ?? customerName,
+                  1
+                )}
+              />
+              <Text
+                style={[
+                  theme.fonts.regular,
+                  theme.fontSize.h4,
+                  styles.marginLeftStyles,
+                  { color: theme.colors.white },
+                ]}
+              >
+                {linkedWorkSpaceData?.spaceName ?? customerName}
+              </Text>
+            </>
+          )}
           <View style={{ paddingLeft: 20 }}>
             <Text
               style={[
@@ -337,9 +345,10 @@ export default (props) => {
           borderLeftWidth: 1,
           borderLeftColor: '#34353e',
           justifyContent: 'space-between',
+          marginTop: 9,
         }}
       >
-        <View>
+        <View style={{ paddingLeft: 9 }}>
           <Text
             style={[
               fonts.regular,

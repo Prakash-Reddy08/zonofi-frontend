@@ -12,6 +12,7 @@ import {
 import { connect } from 'react-redux';
 import {
   ChequeBookDetails,
+  ChequeBookDetailsWeb,
   PrincipalHeaders,
   SVGS,
 } from '@zonofi/seller-components';
@@ -43,7 +44,7 @@ const PrincipalsNavigator = (props) => {
           />
           <Principal.Screen
             name="checkBook"
-            component={ChequeBookDetails}
+            component={ChequeBookDetailsWeb}
             initialParams={{
               principal: true,
             }}

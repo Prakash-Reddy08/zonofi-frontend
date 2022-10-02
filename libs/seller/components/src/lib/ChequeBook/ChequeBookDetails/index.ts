@@ -11,3 +11,5 @@ export { default as Item } from './Item';
 export { default as ChequeBookListView } from './ListView';
 export { default as RenderFilterOption } from './RenderFilterOption';
 export { default as ChequeBookSearchView } from './SearchView';
+export { default as HeaderWeb } from './header.web';
+export { default as ChequeBookDetailsWeb } from './ChequeBookDetails.web';
