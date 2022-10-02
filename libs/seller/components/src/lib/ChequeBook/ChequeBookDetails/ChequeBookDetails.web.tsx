@@ -15,7 +15,7 @@ import {
 import ChequeBookDetailsListView from './ChequeBookDetailsListView.web';
 import { AnalyticsService } from '@zonofi/seller-helpers';
 import HeaderWeb from './header.web';
-import PrincipalHeader from '../../PrincipalHeader/PrincipalHeader';
+import { PrincipalHeader } from '../../PrincipalHeader';
 
 export const statusType = [
   { name: 'Active', type: 'A' },

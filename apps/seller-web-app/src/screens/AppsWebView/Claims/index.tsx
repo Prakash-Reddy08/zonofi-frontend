@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -6,8 +7,6 @@ import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
-import { AlertMessage, PrincipalHeaders } from '@zonofi/seller-components';
-import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
 import {
   authenticationTokenOperations,
   channelsOperations,
@@ -15,6 +14,8 @@ import {
   linkedWorkspacesOperations,
   userOperations,
 } from '@zonofi/seller-store';
+import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
+import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
 
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
 
@@ -37,10 +38,9 @@ const ClaimsAppWebView = (props) => {
   const userWorkspaceId = props?.user.workspaceId;
   let channel = channelsOperations.getChannelById(id);
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  let linkedWorkspace = '';
-  // linkedWorkspacesOperations.getLinkedWorkspaceById(
-  //   channel?.linkedWorkspaceId
-  // );
+  let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
+    channel?.linkedWorkspaceId
+  );
   const [show, setShow] = useState(true);
   let user = userOperations.getUser();
   useEffect(() => {
@@ -76,23 +76,24 @@ const ClaimsAppWebView = (props) => {
   };
 
   const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
-  // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
+  // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
 
   let payload = {};
-  // payload.token = token;
-  // payload.workspaceId =
-  //   channelType === 'P'
-  //     ? linkedWorkspace?.principalWorkspaceId
-  //     : user.workspaceId;
-  // payload.inviteId = linkedWorkspace?.inviteId;
-  // payload.userWorkspaceId = userWorkspaceId;
+  payload.token = token;
+  payload.workspaceId =
+    channelType === 'P'
+      ? linkedWorkspace?.principalWorkspaceId
+      : user.workspaceId;
+  payload.inviteId = linkedWorkspace?.inviteId;
+  payload.userWorkspaceId = userWorkspaceId;
 
   const params = _pickBy(payload, _identity);
 
-  const queryParams =
-    Object.keys(params)
-      .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent('')}`)
-      .join('&') ?? '';
+  const queryParams = Object.keys(params)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+    )
+    .join('&');
 
   const onReceiveMessage = (event) => {
     const data = event?.data;
@@ -149,11 +150,9 @@ const ClaimsAppWebView = (props) => {
   let URL;
   URL = `${webviewUrl}`;
   if (claimId && claimId !== 'null') {
-    URL =
-      '' ??
-      `${webviewUrl}?view=activities&claimId=${claimId}&token=${token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${userWorkspaceId}&isWeb=true`;
+    URL = `${webviewUrl}?view=activities&claimId=${claimId}&token=${token}&inviteId=${inviteId}&workspaceId=${workspaceId}&userWorkspaceId=${userWorkspaceId}&isWeb=true`;
   } else {
-    URL = '' ?? `${webviewUrl}?${queryParams}&isWeb=true`;
+    URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   }
 
   // console.log('QUERY PARAMS', queryParams);
@@ -190,7 +189,7 @@ const ClaimsAppWebView = (props) => {
                     backgroundColor: '#2D2F39',
                   }}
                 >
-                  <PrincipalHeaders PrincipalTabSearch="" />
+                  <PrincipalHeader PrincipalTabSearch="" />
                 </View>
               )}
               <IframeComm

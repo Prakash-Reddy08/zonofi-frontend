@@ -15,7 +15,7 @@ import Popup from 'reactjs-popup';
 import { AnalyticsService } from '@zonofi/seller-helpers';
 import Calendar from './Calender.web';
 import RenderFilterOption from './RenderFilterOption';
-import PrincipalHeader from '../../PrincipalHeader/PrincipalHeader';
+import { PrincipalHeader } from '../../PrincipalHeader';
 
 export default (props) => {
   const {

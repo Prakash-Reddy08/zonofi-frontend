@@ -2,11 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View, Dimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {
-  useIsFocused,
-  useLinkTo,
-  useNavigation,
-} from '@react-navigation/native';
+import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -14,7 +10,7 @@ import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import {
   AlertMessage,
-  PrincipalHeaders,
+  PrincipalHeader,
   WorkspaceContainer,
 } from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
@@ -99,7 +95,7 @@ const OrdersAppWebView = (props) => {
   };
 
   const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  //const webviewUrl = 'http://localhost:3000/apps/orders/index.html';
+  // const webviewUrl = 'http://localhost:3001/apps/orders/index.html';
 
   let payload = {};
   payload.sellerWorkspaceId =
@@ -301,7 +297,7 @@ const OrdersAppWebView = (props) => {
                     backgroundColor: '#2D2F39',
                   }}
                 >
-                  <PrincipalHeaders PrincipalTabSearch="" />
+                  <PrincipalHeader PrincipalTabSearch="" />
                 </View>
               )}
               <IframeComm

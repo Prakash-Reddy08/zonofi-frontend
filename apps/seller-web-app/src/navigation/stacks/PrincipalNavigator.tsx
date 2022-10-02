@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { createStackNavigator } from '@react-navigation/stack';
 import _ from 'lodash';
 import { View, Text } from 'react-native';
@@ -11,9 +11,8 @@ import {
 } from '../../screens';
 import { connect } from 'react-redux';
 import {
-  ChequeBookDetails,
   ChequeBookDetailsWeb,
-  PrincipalHeaders,
+  PrincipalHeader,
   SVGS,
 } from '@zonofi/seller-components';
 import {
@@ -51,18 +50,18 @@ const PrincipalsNavigator = (props) => {
           />
           <Principal.Screen
             name="order"
-            component={ChequeBookDetails}
+            component={OrdersAppWebView}
             initialParams={{
               appId: 'ORDAPP01',
-              id: '',
+              id: orderId[0]?.id,
             }}
           />
           <Principal.Screen
             name="claims"
-            component={ChequeBookDetails}
+            component={ClaimsAppWebView}
             initialParams={{
               appId: 'CLMAPP01',
-              id: '',
+              id: claimId[0]?.id,
             }}
           />
         </>
@@ -89,7 +88,7 @@ const noState = () => {
           backgroundColor: '#2D2F39',
         }}
       >
-        <PrincipalHeaders disable={true} />
+        <PrincipalHeader disable={true} />
       </View>
       <View style={styles.container}>
         <img alt="" src={SVGS.WarningSymbol} height={161} width={168}></img>
@@ -156,7 +155,6 @@ const mapStateToProps = () => {
       return [];
     });
 
-  console.log(' linkedWorkspacesOperations', linkedWorkSpaces);
   if (channels) {
     const claimId = channels?.filter((el) => el.appId === 'CLMAPP01');
     const orderId = channels?.filter((el) => el.appId === 'ORDAPP01');
