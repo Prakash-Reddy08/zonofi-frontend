@@ -2,18 +2,17 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View, Dimensions } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useIsFocused, useLinkTo } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useLinkTo,
+  useNavigation,
+} from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
-import {
-  AlertMessage,
-  PrincipalHeader,
-  WorkspaceContainer,
-} from '@zonofi/seller-components';
-import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
+
 import {
   authenticationTokenOperations,
   channelsOperations,
@@ -22,18 +21,13 @@ import {
   linkedWorkspacesOperations,
   userOperations,
 } from '@zonofi/seller-store';
+import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
+import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
 console.log('APPS_ENDPOINT', APPS_ENDPOINT);
 
-export interface Payload {
-  sellerWorkspaceId: any;
-  customerWorksapceId: any;
-  customerGroupId: any;
-  transactionType: any;
-  token: any;
-}
 const OrdersAppWebView = (props) => {
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
@@ -112,10 +106,11 @@ const OrdersAppWebView = (props) => {
 
   const params = _pickBy(payload, _identity);
 
-  const queryParams =
-    Object.keys(params)
-      .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent('')}`)
-      .join('&') ?? '';
+  const queryParams = Object.keys(params)
+    .map(
+      (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+    )
+    .join('&');
 
   const onReceiveMessage = (event) => {
     // console.log('onReceiveMessageevent', event);
@@ -261,23 +256,6 @@ const OrdersAppWebView = (props) => {
   const renderWebView = () => (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', flex: 1 }}>
-        {!props?.orderId && !props.route.params.principal === 'true' && (
-          <View
-            style={{
-              // flex: isIpad ? 0.1 : 0.3,
-              backgroundColor: '#21222b',
-              // maxHeight: height,
-              minWidth: 260,
-            }}
-          >
-            <WorkspaceContainer
-              onChannelPress={onChannelPress}
-              selectedChannelId={id}
-              {...props}
-            />
-          </View>
-        )}
-
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1, flexDirection: 'row' }}>
             <View
