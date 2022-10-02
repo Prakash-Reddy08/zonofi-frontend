@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState } from 'react';
 import {
   Text,
@@ -18,7 +19,7 @@ import {
   AnalyticsService,
 } from '@zonofi/seller-helpers';
 import { OrderIcon } from '../Icons';
-import { useLinkTo } from '@react-navigation/native';
+import { useLinkTo, useNavigation } from '@react-navigation/native';
 
 export default (props) => {
   const {
@@ -41,10 +42,25 @@ export default (props) => {
   const [iconName, setIconName] = useState('');
   // Style definition
   const theme = useTheme();
-  //@ts-ignore
+  const navigation = useNavigation();
   const { colors, fonts, fontSize } = theme;
   const linkTo = useLinkTo();
   const { h3 } = fontSize;
+
+  const navigateTo = (screen, appId, id) => {
+    navigation.reset({
+      routes: [{ name: 'principal' }],
+    });
+    navigation.navigate('principal', {
+      screen: screen,
+      params: {
+        appId: appId,
+        id: id,
+        // principal: true,
+      },
+    });
+  };
+
   return (
     <View>
       {!isWeb() && <StatusBar backgroundColor="#020203" />}
@@ -80,7 +96,6 @@ export default (props) => {
                     fonts.regular,
                     h3,
                     styles.marginLeftStyles,
-                    //@ts-ignore
                     { color: colors.white, alignItems: 'center' },
                   ]}
                 >
@@ -101,7 +116,6 @@ export default (props) => {
               {accessType === 'PVT' && (
                 <Text
                   style={[
-                    //@ts-ignore
                     fonts.semiBold,
                     styles.subTitleTextStyle,
                     fontSize.p10,
@@ -116,7 +130,6 @@ export default (props) => {
           <View style={{ flexDirection: 'row' }}>
             {isOrder ? (
               <TouchableOpacity
-                //@ts-ignore
                 onMouseEnter={() => {
                   setIconName('Order View');
                   setIsHovered(true);
@@ -134,7 +147,7 @@ export default (props) => {
                   position: 'relative',
                 }}
                 onPress={() => {
-                  linkTo(`/admin/channels/app?appId=${appId}&id=${id}`);
+                  navigateTo('order', appId, id);
                   AnalyticsService.logEvent({
                     category: 'Orders',
                     action: 'orders_page',
@@ -161,7 +174,6 @@ export default (props) => {
             ) : null}
             {isClaim ? (
               <TouchableOpacity
-                //@ts-ignore
                 onMouseEnter={() => {
                   setIconName('Claim View');
                   setIsHovered(true);
@@ -179,7 +191,7 @@ export default (props) => {
                   position: 'relative',
                 }}
                 onPress={() => {
-                  linkTo(`/admin/channels/claimApp?appId=${appId}&id=${id}`);
+                  navigateTo('claims', appId, id);
                   AnalyticsService.logEvent({
                     category: 'Claims',
                     action: 'claims_page',
@@ -205,7 +217,6 @@ export default (props) => {
               </TouchableOpacity>
             ) : null}
             <Pressable
-              //@ts-ignore
               onMouseEnter={() => {
                 setIconName('Add Team');
                 setIsHovered(true);
@@ -243,7 +254,6 @@ export default (props) => {
             </Pressable>
             <Pressable onPress={navigateToChannelDetailsScreen}>
               <Pressable
-                //@ts-ignore
                 onMouseEnter={() => {
                   setIconName('TimeLine');
                   setIsHovered(true);
@@ -294,7 +304,6 @@ export default (props) => {
             <Icon
               type="ionicon"
               name="chevron-back"
-              //@ts-ignore
               color={colors.white}
               size={32}
               style={{ alignItems: 'center', justifyContent: 'center' }}
@@ -315,7 +324,6 @@ export default (props) => {
                   fonts.regular,
                   h3,
                   styles.marginLeftStyles,
-                  //@ts-ignore
                   { color: colors.white },
                 ]}
               >
@@ -334,7 +342,6 @@ export default (props) => {
             {accessType === 'PVT' && (
               <Text
                 style={[
-                  //@ts-ignore
                   fonts.semiBold,
                   styles.subTitleTextStyle,
                   fontSize.p10,
