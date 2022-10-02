@@ -1,21 +1,22 @@
+// @ts-nocheck
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused, useLinkTo } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
-import {
-  userOperations,
-  dispatch,
-  authenticationTokenOperations,
-  linkedWorkspacesOperations,
-  channelsOperations,
-} from '@zonofi/seller-store';
-import { WorkspaceContainer } from '@zonofi/seller-components';
-import { envConfig, createUUID, Api } from '@zonofi/seller-helpers';
-import { AlertMessage } from '@zonofi/seller-components';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
+import {
+  authenticationTokenOperations,
+  channelsOperations,
+  dispatch,
+  linkedWorkspacesOperations,
+  userOperations,
+} from '@zonofi/seller-store';
+import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
+import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
+
 const APPS_ENDPOINT = envConfig.getConfigValue('APPS_ENDPOINT');
 
 const ClaimsAppWebView = (props) => {
@@ -35,13 +36,12 @@ const ClaimsAppWebView = (props) => {
     : props?.inviteId;
   const token = authenticationTokenOperations.getAllTokens().token;
   const userWorkspaceId = props?.user.workspaceId;
-  //@ts-ignore
   let channel = channelsOperations.getChannelById(id);
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  //@ts-ignore
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
     channel?.linkedWorkspaceId
   );
+  const [show, setShow] = useState(true);
   let user = userOperations.getUser();
   useEffect(() => {
     if (isFocused) {
@@ -76,26 +76,21 @@ const ClaimsAppWebView = (props) => {
   };
 
   const webviewUrl = `${APPS_ENDPOINT}claims/index.html`;
-  // const webviewUrl = 'http://localhost:3000/apps/claims/index.html';
+  // const webviewUrl = 'http://localhost:3002/apps/claims/index.html';
 
   let payload = {};
-  //@ts-ignore
   payload.token = token;
-  //@ts-ignore
   payload.workspaceId =
     channelType === 'P'
       ? linkedWorkspace?.principalWorkspaceId
       : user.workspaceId;
-  //@ts-ignore
   payload.inviteId = linkedWorkspace?.inviteId;
-  //@ts-ignore
   payload.userWorkspaceId = userWorkspaceId;
 
   const params = _pickBy(payload, _identity);
 
   const queryParams = Object.keys(params)
     .map(
-      //@ts-ignore
       (key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
     )
     .join('&');
@@ -108,6 +103,7 @@ const ClaimsAppWebView = (props) => {
       } else {
         linkTo(`/admin/channels/chat?channelID=${id}`);
       }
+      setShow(true);
     }
     if (data?.isUnauthorized) {
       const tokens = authenticationTokenOperations.getAllTokens();
@@ -142,6 +138,9 @@ const ClaimsAppWebView = (props) => {
     if (data?.isRegistered) {
       linkTo(`/admin/settings?isRegistered=${data?.isRegistered}`);
     }
+    if (data.hideHeader) {
+      setShow(false);
+    }
   };
 
   const buildLocalStorage = async (type) => {
@@ -156,9 +155,9 @@ const ClaimsAppWebView = (props) => {
     URL = `${webviewUrl}?${queryParams}&isWeb=true`;
   }
 
-  console.log('QUERY PARAMS', queryParams);
-  console.log('URL -- ', URL);
-  console.log('URL Props -- ', props);
+  // console.log('QUERY PARAMS', queryParams);
+  // console.log('URL -- ', URL);
+  // console.log('URL Props -- ', props);
   const attributes = {
     src: `${URL}`,
     width: '100%',
@@ -171,20 +170,6 @@ const ClaimsAppWebView = (props) => {
   const renderWebView = () => (
     <View style={{ flex: 1 }}>
       <View style={{ flexDirection: 'row', flex: 1 }}>
-        <View
-          style={{
-            // flex: isIpad ? 0.1 : 0.3,
-            backgroundColor: '#21222b',
-            // maxHeight: height,
-            minWidth: 260,
-          }}
-        >
-          <WorkspaceContainer
-            onChannelPress={onChannelPress}
-            selectedChannelId={id}
-            {...props}
-          />
-        </View>
         <View style={{ flex: 1 }}>
           <View style={{ flex: 1, flexDirection: 'row' }}>
             <View
@@ -193,6 +178,20 @@ const ClaimsAppWebView = (props) => {
                 backgroundColor: '#21222b',
               }}
             >
+              {show && (
+                <View
+                  style={{
+                    zIndex: 999,
+                    height: 73,
+                    // borderColor:"red",
+                    // borderWidth:1,
+                    padding: 5,
+                    backgroundColor: '#2D2F39',
+                  }}
+                >
+                  <PrincipalHeader PrincipalTabSearch="" />
+                </View>
+              )}
               <IframeComm
                 attributes={attributes}
                 postMessageData={postMessageData}

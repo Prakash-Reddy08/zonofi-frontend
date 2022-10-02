@@ -192,11 +192,18 @@ const SettlementTable = (props) => {
                 marginLeft: 2,
                 fontFamily: 'Fira Sans',
                 color: 'white',
-                borderBottom: '0.3px solid white',
               }}
               onClick={() => navigateDetailPage(data?.id, data?.inviteId)}
             >
-              {paymentRefCode}
+              <Text
+                style={{
+                  borderBottomWidth: 0.3,
+                  borderBottomColor: 'white',
+                  color: 'white',
+                }}
+              >
+                {paymentRefCode}
+              </Text>
             </span>
           );
         },

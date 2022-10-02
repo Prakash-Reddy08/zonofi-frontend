@@ -32,6 +32,7 @@ import CreateIcon from './svgs/createIcon.svg';
 import CustomersIcon from './svgs/customers.svg';
 import DocumentIcon from './svgs/document.svg';
 import DropdownIcon from './svgs/Dropdown.svg';
+import Dropdown from './svgs/Dropdown.svg';
 import FileUploadSVG from './svgs/fileUpload.svg';
 import GooglePay from './svgs/google_pay.svg';
 import HelpIcon from './svgs/helpIcon.svg';
@@ -115,6 +116,7 @@ export const SVGS = {
   CreateIcon: CreateIcon,
   CustomersIcon: CustomersIcon,
   DocumentIcon: DocumentIcon,
+  Dropdown: Dropdown,
   DropdownIcon: DropdownIcon,
   FileUploadSVG: FileUploadSVG,
   GooglePay: GooglePay,

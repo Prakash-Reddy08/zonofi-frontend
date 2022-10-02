@@ -36,3 +36,8 @@ export interface SettlementInputs {
   endDate: string;
   type?: string;
 }
+
+export interface SelectedPrincipal {
+  customerName: string;
+  id: string;
+}
