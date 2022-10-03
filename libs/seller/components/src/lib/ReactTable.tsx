@@ -69,6 +69,7 @@ const ReactTable = (props) => {
           backgroundColor: '#292933',
           height: 2,
           width: '98%',
+          marginLeft: '1%',
         }}
       />
 
