@@ -1,5 +1,11 @@
+//@ts-nocheck
 import React, { useState, useEffect } from 'react';
-import { Dimensions, InteractionManager, BackHandler } from 'react-native';
+import {
+  Dimensions,
+  InteractionManager,
+  BackHandler,
+  SafeAreaView,
+} from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -8,7 +14,6 @@ import {
   useNavigation,
   useRoute,
 } from '@react-navigation/native';
-import LinearGradient from 'react-native-linear-gradient';
 import {
   channelsOperations,
   messagesOperations,
@@ -16,10 +21,12 @@ import {
   sessionOperations,
   threadOperations,
 } from '@zonofi/seller-store';
-
+import LinearGradient from 'react-native-linear-gradient';
 import { bindActionCreators } from 'redux';
 import { connect } from 'react-redux';
 import Conversation from './Conversation';
+import ChatHeader from './ChatHeader';
+
 import {
   pubnub,
   isWeb,
@@ -28,16 +35,14 @@ import {
   RouteName,
   ThreadTypesEnum,
 } from '@zonofi/seller-helpers';
-import ChatHeader from './ChatHeader';
-import { SafeAreaView } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const ChatsContainer = (props) => {
-  console.log('props in chat', props);
+  // console.log('props in chat', props);
   const route = useRoute();
   const linkTo = useLinkTo();
   const navigation = useNavigation();
   const isFocused = useIsFocused();
-  //@ts-ignore
   const channelID = props.channelID ?? route?.params?.channelID ?? '';
   const [selectedMessage, setSelectedMessage] = useState({});
   const [replyingFor, setReplyingFor] = useState({});
@@ -52,11 +57,11 @@ const ChatsContainer = (props) => {
   const [modeType, setModeType] = useState('');
   const MESSAGE_COUNT = 20;
 
-  console.log('route in app', route, channelID, props);
+  // console.log('route in app', route, channelID, props);
 
   const getMessagesFromPubnub = async () => {
     setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: true });
-    console.log('in getting Messages from pubnub', isLoadingEarlier);
+    // console.log('in getting Messages from pubnub', isLoadingEarlier);
     let channelDetails = props.channel;
     let subscriptionDate;
     let unSubscriptionDate;
@@ -77,27 +82,24 @@ const ChatsContainer = (props) => {
 
     //// to set Start.
     if (!lastMsgFetchedTimetoken[channelID] && unSubscriptionDate) {
-      //@ts-ignore
       payload.start = unSubscriptionDate;
     }
 
     // to set a end.
     if (subscriptionDate) {
-      //@ts-ignore
       payload.end = subscriptionDate;
     }
 
     if (lastMsgFetchedTimetoken[channelID] > subscriptionDate) {
-      //@ts-ignore
       payload.start = lastMsgFetchedTimetoken[channelID];
     }
     let messageMapOBj = {};
 
-    console.log('payload', payload);
+    // console.log('payload', payload);
     await pubnub.fetchMessages(payload, async (status, response) => {
       setIsLoadingEarlier({ ...isLoadingEarlier, [channelID]: false });
 
-      console.log('status - response', status, response);
+      // console.log('status - response', status, response);
       if (
         ['PNNetworkIssuesCategory', 'PNTimeoutCategory'].includes(
           status.category
@@ -108,14 +110,14 @@ const ChatsContainer = (props) => {
       if (response && !_isEmpty(response.channels)) {
         let messages = response.channels[channelID];
         if (channelID === '408e4120-8352-4366-a40f-f66aedce9b61') {
-          console.log('Claim channel123456', messages);
+          // console.log('Claim channel123456', messages);
         }
-        console.log('messages', messages);
+        // console.log('messages', messages);
         let lastMsgTimetoken = lastMsgFetchedTimetoken;
         for (let i = 0; i < messages.length; i++) {
           const timetoken = messages[i].timetoken;
           let pMessage = { ...messages[i].message };
-          console.log('in history loop', pMessage, messages[i].timetoken);
+          // console.log('in history loop', pMessage, messages[i].timetoken);
 
           pMessage.channelName = channelID;
 
@@ -148,7 +150,7 @@ const ChatsContainer = (props) => {
             let msg = {};
             pMessage.timetoken = timetoken;
             if (!lastMsgTimetoken || timetoken < lastMsgTimetoken) {
-              console.log('check token', timetoken);
+              // console.log('check token', timetoken);
               lastMsgTimetoken = timetoken;
             }
             if (
@@ -162,7 +164,7 @@ const ChatsContainer = (props) => {
             pMessage.entity = msg;
             // this.messages.push(pMessage);
           }
-          console.log('in history', pMessage.entity, timetoken);
+          // console.log('in history', pMessage.entity, timetoken);
           let _idMessage = pMessage?.entity?._id;
           messageMapOBj[_idMessage] = pMessage;
         }
@@ -170,12 +172,12 @@ const ChatsContainer = (props) => {
           ...lastMsgFetchedTimetoken,
           [channelID]: lastMsgTimetoken,
         });
-        console.log(
-          'msgLentg',
-          messages.length,
-          MESSAGE_COUNT,
-          dontShowLoadEarlier[channelID]
-        );
+        // console.log(
+        //   'msgLentg',
+        //   messages.length,
+        //   MESSAGE_COUNT,
+        //   dontShowLoadEarlier[channelID],
+        // );
         if (messages.length < MESSAGE_COUNT) {
           setDontShowLoadEarlier({ ...dontShowLoadEarlier, [channelID]: true });
         }
@@ -183,7 +185,7 @@ const ChatsContainer = (props) => {
         setDontShowLoadEarlier({ ...dontShowLoadEarlier, [channelID]: true });
       }
 
-      console.log('messages list', lastMsgFetchedTimetoken);
+      // console.log('messages list', lastMsgFetchedTimetoken);
       const propertyValues = Object.values(messageMapOBj);
       let messageMap = {
         channelName: propertyValues,
@@ -222,7 +224,7 @@ const ChatsContainer = (props) => {
   useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
       const { channel } = props;
-      console.log('channel in mount chats234', channel);
+      // console.log('channel in mount chats234', channel);
       if (!_isEmpty(channel)) {
         getMessagesFromPubnub();
       }
@@ -238,14 +240,14 @@ const ChatsContainer = (props) => {
 
   const buildLocalStorage = async () => {
     let type = await AsyncStorage.getItem('modeType');
-    // console.log('7587587575', type);
+    // // console.log('7587587575', type);
     setModeType(type);
   };
 
   useEffect(() => {
     InteractionManager.runAfterInteractions(() => {
       const { channel } = props;
-      console.log('channel in mount chats', channel);
+      // console.log('channel in mount chats', channel);
 
       if (!channel) {
         alert('Problem loading chats! Please try again.');
@@ -258,7 +260,7 @@ const ChatsContainer = (props) => {
           channel.channelType === ThreadTypesEnum.Thread
             ? params?.threadChannelID
             : params?.channelID;
-        console.log('clear count', routeName, params);
+        // console.log('clear count', routeName, params);
         /*
        channels - (web)
        chat- (mobile)
@@ -275,7 +277,7 @@ const ChatsContainer = (props) => {
             ].includes(routeName) &&
             paramsChannelID === channel.id
           ) {
-            console.log('before clearing count', channelID);
+            // console.log('before clearing count', channelID);
             props.resetMessageCount({ channelID: channel.id });
           }
         }
@@ -284,7 +286,7 @@ const ChatsContainer = (props) => {
   }, [channelID, props.channel.unreadMessageCount]);
 
   const { width, height } = Dimensions.get('window');
-  console.log('dim', width, height);
+  // console.log('dim', width, height);
   let isIpad = false;
   if (width < 1024) {
     isIpad = true;
@@ -297,7 +299,7 @@ const ChatsContainer = (props) => {
     threadsData,
   } = props;
 
-  console.log('messages3432423', channel);
+  // console.log('messages3432423', channel);
 
   let headerCount = channel?.membersCount?.count ?? channel?.membersCount;
   let membersCountChannel = channel?.accessType === 'PVT' ? headerCount : 0;
@@ -305,7 +307,7 @@ const ChatsContainer = (props) => {
     setSelectedMessage(msg);
   };
   const handleReply = (msg) => {
-    console.log('handleReply', msg);
+    // console.log('handleReply', msg);
     if (msg) {
       setReplyingFor(msg);
     }
@@ -324,7 +326,7 @@ const ChatsContainer = (props) => {
   };
 
   const onShowPreviewDocuments = (bool) => {
-    console.log('onShowPreviewDocuments', bool);
+    // console.log('onShowPreviewDocuments', bool);
     setIsDocumentModalActive(bool);
   };
 
@@ -429,47 +431,37 @@ const ChatsContainer = (props) => {
 };
 
 const mapStateToProps = ({ channelsData }, props) => {
-  console.log('prp', props?.route?.name);
+  // console.log('prp', props?.route?.name);
   const channelID = props.channelID ?? '';
 
   if (
+    props.isThreadChannel ||
     props?.route?.name == RouteName.Threads ||
     props?.route.name == RouteName.ThreadDetails ||
     props?.route.name == RouteName.ThreadsChat
   ) {
-    //@ts-ignore
     const thread = threadOperations.getThreadsById(channelID) || {};
 
     const channel = {
       ...thread,
-      //@ts-ignore
       channelName: thread?.channelName,
-      //@ts-ignore
       latestMessageId: thread?.latestMessageId,
-      //@ts-ignore
       latestMessageTime: thread?.latestMessageTime,
-      //@ts-ignore
       latestSentMessageTime: thread?.latestSentMessageTime,
-      //@ts-ignore
       membersCount: thread?.membersCount?.count,
-      //@ts-ignore
       textMessage: thread?.textMessage,
     };
     return {
       messages: messagesOperations
-        //@ts-ignore
         .getMessagesByChannelID(channel.id)
         .map((message) => {
           return {
             ...message,
-            user: message?.user
-              ? { ...message.user, _id: message.user.id }
-              : {},
+            user: { ...message?.user, _id: message?.user?.id },
           };
         }),
       channel,
       user: userOperations.getUser(),
-      //@ts-ignore
       threadsData: threadOperations.getAllThreads(),
     };
   } else {
@@ -478,19 +470,15 @@ const mapStateToProps = ({ channelsData }, props) => {
 
     return {
       messages: messagesOperations
-        //@ts-ignore
         .getMessagesByChannelID(channel.id)
         .map((message) => {
           return {
             ...message,
-            user: message?.user
-              ? { ...message.user, _id: message.user.id }
-              : {},
+            user: { ...message?.user, _id: message?.user?.id },
           };
         }),
       channel,
       user: userOperations.getUser(),
-      //@ts-ignore
       threadsData: threadOperations.getAllThreads(),
     };
   }

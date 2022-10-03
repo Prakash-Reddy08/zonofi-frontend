@@ -12,7 +12,7 @@ export default () => {
       end={{ y: 1.0, x: 0.0 }}
       style={styles.linearGradient}
     >
-      {/* <Events timelineView={'month'} /> */}
+      <Events timelineView={'month'} />
     </LinearGradient>
   );
 };
