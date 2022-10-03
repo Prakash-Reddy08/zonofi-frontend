@@ -10,6 +10,7 @@ import { FilterInputs, InputItem, Operator } from './InvoiceFilter';
 interface AppliedFiltersViewProps {
   selectedFilters: FilterInputs;
   setAppliedFilters: (keyValues: FilterInputs) => void;
+  includePayments?: boolean;
 }
 interface filters {
   key: string;
@@ -18,6 +19,7 @@ interface filters {
 export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
   selectedFilters,
   setAppliedFilters,
+  includePayments,
 }) => {
   const [filters, setFilters] = useState<FilterInputs>(null);
   const [hover, setHover] = useState('');
@@ -29,6 +31,12 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
 
   const handleItemsCancellation = (key: string) => {
     switch (key) {
+      case 'status':
+        setFilters((prevState) => ({
+          ...prevState,
+          status: [],
+        }));
+        break;
       case 'customers':
         setFilters((prevState) => ({
           ...prevState,
@@ -47,6 +55,12 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
           customerCode: '',
         }));
         break;
+      case 'paymentId':
+        setFilters((prevState) => ({
+          ...prevState,
+          paymentId: '',
+        }));
+        break;
       case 'pendingAmount':
         setFilters((prevState) => ({
           ...prevState,
@@ -59,6 +73,14 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
   };
   const handleItemCancellation = (key: string, item: InputItem) => {
     switch (key) {
+      case 'status':
+        setFilters((prevState) => ({
+          ...prevState,
+          status: filters.status.filter(
+            (x) => x.id !== item.id && x.value !== item.value
+          ),
+        }));
+        break;
       case 'customers':
         setFilters((prevState) => ({
           ...prevState,
@@ -245,6 +267,9 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
   const getKeyToDisplay = (key: string) => {
     let keyValue = '';
     switch (key.toLowerCase()) {
+      case 'status':
+        keyValue = 'Status';
+        break;
       case 'customers':
         keyValue = 'Customer';
         break;
@@ -252,7 +277,10 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         keyValue = 'Route';
         break;
       case 'pendingamount':
-        keyValue = 'Pending Amount';
+        keyValue = includePayments ? 'Paid Amount' : 'Pending Amount';
+        break;
+      case 'paymentid':
+        keyValue = 'Payment Id';
         break;
       default:
         keyValue = 'Customer Code';
@@ -321,7 +349,9 @@ const appliedFilterState = (filters: FilterInputs) => {
   const state =
     !_.isNil(filters) &&
     (!_.isEmpty(filters.customerCode) ||
+      !_.isEmpty(filters.paymentId) ||
       filters.customers.length > 0 ||
+      filters.status.length > 0 ||
       filters.routes.length > 0 ||
       parseFloat(filters.pendingAmount.value) > 0);
   return state;

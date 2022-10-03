@@ -38,15 +38,16 @@ export enum FilterType {
   customers,
   routes,
   cutomerCode,
+  paymentId,
   pendingAmount,
-  includePending,
+  includePendingPayments,
 }
 interface InvoiceFilterProps {
   workspaceID: string;
   setSelectedFilters: (keyValues: FilterInputs) => void;
   appliedFilters?: FilterInputs;
   filters?: FilterType[];
-  includeStatus?: boolean;
+  includePayments?: boolean;
 }
 
 export interface InputItem {
@@ -64,9 +65,10 @@ export interface FilterInputs {
   customers: InputItem[];
   routes: InputItem[];
   customerCode: string;
+  paymentId: string;
   pendingAmount: Operator;
   status: InputItem[];
-  includePending: boolean;
+  includePendingPayments: boolean;
 }
 
 const filterStatusData = [
@@ -80,9 +82,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
   setSelectedFilters,
   appliedFilters,
   filters,
-  includeStatus,
+  includePayments,
 }) => {
-  const [includePending, setIncludePending] = useState(false);
   const initialFilterState = {
     customerCode: '',
     customers: [],
@@ -92,7 +93,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       key: 'lt',
     },
     status: [],
-    includePending: includePending,
+    includePendingPayments: false,
+    paymentId: '',
   };
   const [filterInputs, setFilterInputs] =
     useState<FilterInputs>(initialFilterState);
@@ -115,6 +117,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           ...prevState,
           pendingAmount: appliedFilters?.pendingAmount,
           customerCode: appliedFilters?.customerCode,
+          paymentId: appliedFilters?.paymentId,
+          includePendingPayments: appliedFilters?.includePendingPayments,
         }));
       } else {
         setFilterInputs(initialFilterState);
@@ -138,12 +142,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
 
   const appliedFilterState = (filters: FilterInputs) => {
     const state =
-      !_.isNil(filters) &&
-      (!_.isEmpty(filters.customerCode) ||
-        filters.customers.length > 0 ||
-        filters.status.length > 0 ||
-        filters.routes.length > 0 ||
-        parseFloat(filters.pendingAmount.value) > 0);
+      (!_.isNil(filters) &&
+        (!_.isEmpty(filters.customerCode) ||
+          !_.isEmpty(filters.paymentId) ||
+          filters.customers.length > 0 ||
+          filters.status.length > 0 ||
+          filters.routes.length > 0 ||
+          parseFloat(filters.pendingAmount.value) > 0)) ||
+      (includePayments && filters?.includePendingPayments);
     return state;
   };
 
@@ -275,8 +281,10 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       status.selected && selectedFilteredValues.status.push(status);
     });
     selectedFilteredValues.customerCode = filterInputs?.customerCode;
+    selectedFilteredValues.paymentId = filterInputs?.paymentId;
     selectedFilteredValues.pendingAmount = filterInputs?.pendingAmount;
-    selectedFilteredValues.includePending = filterInputs?.includePending;
+    selectedFilteredValues.includePendingPayments =
+      filterInputs?.includePendingPayments;
     updateSearchedFilters(selectedFilteredValues);
     return selectedFilteredValues;
   };
@@ -379,9 +387,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
   const toggleChange = (changedValue) => {
     setFilterInputs((prevState) => ({
       ...prevState,
-      includePending: changedValue,
+      includePendingPayments: changedValue,
     }));
-    setIncludePending(changedValue);
   };
 
   const updateFilterInputs = (
@@ -650,7 +657,35 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       ),
     },
     {
-      title: 'Pending Amount',
+      title: 'Payment Id',
+      type: FilterType.paymentId,
+      contents: (
+        <>
+          <View style={styles.inputBox}>
+            <TextInput
+              value={filterInputs.paymentId}
+              onChangeText={(text) =>
+                setFilterInputs((prevState) => ({
+                  ...prevState,
+                  paymentId: text,
+                }))
+              }
+              style={styles.lightText}
+            />
+          </View>
+        </>
+      ),
+      icon: (
+        <Icon
+          type="font-awesome5"
+          name={'at'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
+    {
+      title: includePayments ? 'Paid Amount' : 'Pending Amount',
       type: FilterType.pendingAmount,
       contents: (
         <>
@@ -717,7 +752,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         position={'bottom right'}
       >
         <View style={styles.container}>
-          {includeStatus && (
+          {includePayments && (
             <View
               style={{
                 flexDirection: 'row',
@@ -734,7 +769,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
                 onValueChange={(value) => {
                   toggleChange(value);
                 }}
-                value={includePending}
+                value={filterInputs?.includePendingPayments}
               />
             </View>
           )}
@@ -743,9 +778,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
             list={
               !_.isUndefined(filters) && !_.isEmpty(filters)
                 ? accordionList?.filter((x) => filters.indexOf(x.type) !== -1)
-                : includeStatus
+                : includePayments
                 ? accordionList?.filter((x) => x.type !== FilterType.routes)
-                : accordionList?.filter((x) => x.type !== FilterType.status)
+                : accordionList?.filter(
+                    (x) =>
+                      ![FilterType.status, FilterType.paymentId].includes(
+                        x.type
+                      )
+                  )
             }
           />
           <GradiantButton

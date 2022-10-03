@@ -28,6 +28,7 @@ import {
   DaybookOutStandingTeamMemberSummary,
   DaybookCustomerLedgerSummary,
   DaybookViewAllDueByRoute,
+  DaybookTeamMemberOutstanding,
 } from '../../screens';
 
 import { connect } from 'react-redux';
@@ -130,6 +131,10 @@ function DaybookStackScreen() {
         name="outstandingByRoute"
         component={DaybookOutStandingByRoute}
       />
+      <DaybookStack.Screen
+        name="outstandingByTeamMember"
+        component={DaybookTeamMemberOutstanding}
+      />
       <DaybookStack.Screen name="due" component={DaybookViewAllLayout} />
       <DaybookStack.Screen name="deposited" component={DaybookViewAllLayout} />
     </DaybookStack.Navigator>
@@ -187,7 +192,7 @@ const PaymentsNavigator = (props) => {
               name="settlements"
               component={SettlementHomeLayout}
             />
-            
+
             {(route.params as any)?.screen === 'invoiceHelp' && (
               <Payments.Screen
                 name="invoiceHelp"

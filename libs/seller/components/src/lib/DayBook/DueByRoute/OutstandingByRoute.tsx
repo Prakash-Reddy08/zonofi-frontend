@@ -39,7 +39,7 @@ const OutStandingByRoute = ({
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [totalCount, setTotalCount] = useState(0);
-  const lastPage = Math.ceil(totalCount / 10);
+  const lastPage = Math.ceil(totalCount / 20);
   const [pageNo, setPageNo] = useState(1);
 
   useEffect(() => {
@@ -97,7 +97,7 @@ const OutStandingByRoute = ({
   const columns = useMemo(
     () => [
       {
-        id: 'date',
+        id: 'dueDate',
         Header: () => {
           return (
             <div
@@ -105,8 +105,6 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -117,6 +115,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 16,
                 }}
               >
                 Due Date
@@ -128,10 +127,8 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -144,14 +141,14 @@ const OutStandingByRoute = ({
                   padding: '16px',
                 }}
               >
-                {moment(data?.dueDate).format('YYYY-MM-DD') ?? '-'}
+                {moment(data?.dueDate).format('Do MMM, YYYY') ?? '-'}
               </div>
             </div>
           );
         },
       },
       {
-        id: 'name',
+        id: 'customerName',
         Header: () => {
           return (
             <div
@@ -159,8 +156,6 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -171,6 +166,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 16,
                 }}
               >
                 Customer Name
@@ -182,10 +178,8 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -205,7 +199,7 @@ const OutStandingByRoute = ({
         },
       },
       {
-        id: 'number',
+        id: 'invoiceNumber',
         Header: () => {
           return (
             <div
@@ -213,8 +207,6 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -225,6 +217,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 16,
                 }}
               >
                 Invoice Number
@@ -236,10 +229,8 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -259,7 +250,7 @@ const OutStandingByRoute = ({
         },
       },
       {
-        id: 'invoice-date',
+        id: 'invoiceDate',
         Header: () => {
           return (
             <div
@@ -267,8 +258,6 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -279,6 +268,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: '16px',
                 }}
               >
                 Invoice Date
@@ -290,10 +280,8 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -306,14 +294,14 @@ const OutStandingByRoute = ({
                   padding: '16px',
                 }}
               >
-                {moment(data?.invoiceDate).format('YYYY-MM-DD') ?? '-'}
+                {moment(data?.invoiceDate).format('Do MMM, YYYY') ?? '-'}
               </div>
             </div>
           );
         },
       },
       {
-        id: 'amount',
+        id: 'invoiceAmount',
         Header: () => {
           return (
             <div
@@ -321,10 +309,10 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '6rem',
-                justifyContent: 'center',
+                justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
+                marginRight: '15%',
               }}
             >
               <div
@@ -333,6 +321,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingRight: '16px',
                 }}
               >
                 Invoice Amount
@@ -344,10 +333,10 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '6rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-end',
+                marginRight: '15%',
               }}
             >
               <div
@@ -360,14 +349,14 @@ const OutStandingByRoute = ({
                   padding: '16px',
                 }}
               >
-                {data?.invoiceAmount ?? '-'}
+                ₹{data?.invoiceAmount ?? 0}
               </div>
             </div>
           );
         },
       },
       {
-        id: 'paid-amount',
+        id: 'paidAmount',
         Header: () => {
           return (
             <div
@@ -375,10 +364,10 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '5rem',
-                justifyContent: 'center',
+                justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
+                marginRight: '15%',
               }}
             >
               <div
@@ -387,6 +376,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingRight: '16px',
                 }}
               >
                 Paid Amount
@@ -398,10 +388,10 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '6rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'flex-end',
+                marginRight: '15%',
               }}
             >
               <div
@@ -414,7 +404,7 @@ const OutStandingByRoute = ({
                   padding: '16px',
                 }}
               >
-                {data?.paidAmount ?? '-'}
+                ₹{data?.paidAmount ?? 0}
               </div>
             </div>
           );
@@ -429,10 +419,9 @@ const OutStandingByRoute = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '7rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
+                marginRight: '15%',
               }}
             >
               <div
@@ -457,11 +446,9 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
-                width: '11rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: '2rem',
+                marginRight: '15%',
               }}
             >
               <div
@@ -469,7 +456,6 @@ const OutStandingByRoute = ({
                   fontFamily: 'Fira Sans',
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
                 }}
               >
                 <Text style={{ textAlignVertical: 'center' }}>

@@ -6,27 +6,29 @@ import {
   CollectionByTeamMember,
   DueTodayByCustomerSegment,
   DueByRoute,
+  CollectionReport,
   CollectionSummaryReport,
-  CustomerLederSummary,
-  DaybookSummary,
   DueByCustomerReport,
-  OutstandingRouteSummary,
+  DaybookSummary,
+  CustomerLederSummary,
   OutstandingSummaryOfTeamMember,
+  OutstandingRouteSummary,
 } from './DayBookModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
 import { dispatch } from '../../root/root';
 import {
-  addCollectionReport,
-  addCollectionSummaryReport,
-  addCustomerLederSummary,
-  addDaybookSummary,
   addDueByCustomerReport,
   addDueByRoute,
   addDueTodayByCustomerSegments,
-  addOutstandingRouteSummary,
-  addOutstandingSummaryOfTeamMember,
   addTodaysCollectionByTeamMembers,
+  addCollectionReport,
+  addCollectionSummaryReport,
+  addDaybookSummary,
+  addCustomerLederSummary,
+  addOutstandingSummaryOfTeamMember,
+  addOutstandingRouteSummary,
+  addOutstandingByTeamMember,
 } from './DayBookSlice';
 import { AxiosResponse } from 'axios';
 
@@ -498,6 +500,29 @@ export const downloadTemaMemberOutstandingSummary = (payload) => async () => {
     }
     return null;
   }
+};
+
+export const getOutstandingByTeamMember = (payload) => async () => {
+  try {
+    let url = `invoiceservice/reports/invoices?${getQueryParams(payload)}`;
+    const response = await Api.get<OutstandingRouteSummary>(url);
+    if (response?.data) {
+      dispatch(addOutstandingByTeamMember(response?.data));
+      return response?.data;
+    }
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      console.log(err);
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in displaying Outstanding team member data',
+      });
+    }
+  }
+  return null;
 };
 
 const getQueryParams = (payload: any) => {

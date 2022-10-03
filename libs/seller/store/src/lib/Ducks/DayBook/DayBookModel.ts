@@ -24,12 +24,13 @@ export interface Record {
   noOfInvoices: number;
   amount: number;
 }
-
 export interface Summary {
   noOfTeamMembers: number;
   totalAmountCollected: number;
+  totalInvoicesAmount: number;
+  totalPaidInvoiceAmount: number;
+  totalUnpaidInvoiceAmount: number;
 }
-
 export interface DueByRoute {
   totalRoutes: number;
   totalDueAmount: number;

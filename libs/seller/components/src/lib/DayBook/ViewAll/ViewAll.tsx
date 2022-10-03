@@ -34,9 +34,11 @@ const ViewAll = ({
   const route = useRoute();
   const isTeamRoute = route?.name === 'teamCollection';
   // const showPagination = route?.name === 'dueByCustomerReport';
-  const showCards = ['teamCollection', 'dueByCustomerReport'].includes(
-    route?.name
-  );
+  const showCards = [
+    'teamCollection',
+    'dueByCustomerReport',
+    'outstandingByTeamMember',
+  ].includes(route?.name);
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     updateDateFilters(props.segment, startDate, endDate, selectedId);
   };
@@ -115,21 +117,7 @@ const ViewAll = ({
           </View>
         ) : (
           <View style={styles.summaryCard}>
-            <Card
-              title={'Total Customers'}
-              count={props?.cardCustomerCount}
-              color={Colors.zonoNeonGreen}
-            />
-            <Card
-              title={'Total Invoices'}
-              count={props?.cardInvoiceCount}
-              color={Colors.zonoMellowYellow}
-            />
-            <Card
-              title={'Total Due Amount'}
-              amount={props?.cardTotalAmount}
-              color={Colors.zonoBrightRed}
-            />
+            <props.SummaryCards />
           </View>
         ))}
       <View

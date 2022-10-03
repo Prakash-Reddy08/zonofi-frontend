@@ -175,7 +175,7 @@ const PaymentsTransactionsHeader: React.FC<PaymentsHeaderProps> = ({
                 setSelectedFilters={setSelectedFilters}
                 workspaceID={workspaceId}
                 appliedFilters={appliedFilters}
-                includeStatus={true}
+                includePayments={true}
               />
             </View>
             <Popup
