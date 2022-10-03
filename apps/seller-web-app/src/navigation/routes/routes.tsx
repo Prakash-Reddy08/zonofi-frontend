@@ -317,7 +317,7 @@ const linking = {
             path: 'threads/chat/details',
           },
           ledgerDetails: {
-            path: 'ledger/ledgerDetails',
+            path: 'principal/ledgerDetails',
           },
           chequeBookPartyList: {
             path: 'chequebook/chequebookpartylist',

@@ -3,7 +3,7 @@ import { View, BackHandler } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import moment from 'moment';
-import Header from './header';
+
 import {
   ledgerOperations,
   chequeBookOperations,
@@ -14,6 +14,8 @@ import {
 } from '@zonofi/seller-store';
 import ChequeBookDetailsListView from './ChequeBookDetailsListView.web';
 import { AnalyticsService } from '@zonofi/seller-helpers';
+import HeaderWeb from './header.web';
+import { PrincipalHeader } from '../../PrincipalHeader';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -49,6 +51,7 @@ const ChequeBookDetails = (props) => {
   } = props;
 
   console.log(chequeGroupItems, 'Cheque data1');
+  const principalCheckbook = props.route.params.principal ?? false;
 
   const date = props.route?.params?.date ?? '';
   const getInitialStartDate = date
@@ -269,46 +272,62 @@ const ChequeBookDetails = (props) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
-      {
-        <Header
-          linkedWorkSpaceData={linkedWorkSpaceData}
-          goBack={() => window.history.back()}
-          isSearchOpen={isSearchOpen}
-          onChangeText={onChangeText}
-          searchText={searchText}
-          setSearchText={setSearchText}
-          setIsSearchOpen={setIsSearchOpen}
-          onSearch={onSearch}
-          onStartDateChange={onStartDateChange}
-          onEndDateChange={onEndDateChange}
-          startDate={startDate}
-          endDate={endDate}
-          onNextPage={onNextPage}
-          onPreviousPage={onPreviousPage}
-          isDownload={isDownload}
-          handleCSV={handleCSV}
-          filterData={statuses}
-          onFilterSelection={onFilterSelection}
-          selectedFilter={selectedFilter}
-          setSelectedFilter={setSelectedFilter}
-          isFilterOpen={isFilterOpen}
-          setIsFilterOpen={setIsFilterOpen}
-          totalRecords={totalRecords}
-          endRecord={endRecord}
-          startRecord={startRecord}
-          pageNo={pageNo}
-          customerName={customerName}
-          resetSearch={resetSearch}
-        />
-      }
-      {
-        <ChequeBookDetailsListView
-          chequeItems={chequeGroupItems[0]}
-          isFilterOpen={isFilterOpen}
-        />
-      }
-    </View>
+    <>
+      {principalCheckbook && (
+        <View
+          style={{
+            marginTop: -2,
+            height: 73,
+            padding: 5,
+            backgroundColor: '#2D2F39',
+            zIndex: 999,
+          }}
+        >
+          <PrincipalHeader />
+        </View>
+      )}
+      <View style={{ flex: 1 }}>
+        {
+          <HeaderWeb
+            linkedWorkSpaceData={linkedWorkSpaceData}
+            goBack={() => window.history.back()}
+            isSearchOpen={isSearchOpen}
+            onChangeText={onChangeText}
+            searchText={searchText}
+            setSearchText={setSearchText}
+            setIsSearchOpen={setIsSearchOpen}
+            onSearch={onSearch}
+            onStartDateChange={onStartDateChange}
+            onEndDateChange={onEndDateChange}
+            startDate={startDate}
+            endDate={endDate}
+            onNextPage={onNextPage}
+            onPreviousPage={onPreviousPage}
+            isDownload={isDownload}
+            handleCSV={handleCSV}
+            filterData={statuses}
+            onFilterSelection={onFilterSelection}
+            selectedFilter={selectedFilter}
+            setSelectedFilter={setSelectedFilter}
+            isFilterOpen={isFilterOpen}
+            setIsFilterOpen={setIsFilterOpen}
+            totalRecords={totalRecords}
+            endRecord={endRecord}
+            startRecord={startRecord}
+            pageNo={pageNo}
+            customerName={customerName}
+            resetSearch={resetSearch}
+            principalCheckbook={principalCheckbook}
+          />
+        }
+        {
+          <ChequeBookDetailsListView
+            chequeItems={chequeGroupItems[0]}
+            isFilterOpen={isFilterOpen}
+          />
+        }
+      </View>
+    </>
   );
 };
 

@@ -16,14 +16,15 @@ import {
   PartyLedgerDetails,
   LedgerPartyListLayout,
   GSTNReportsLayout,
-  ChatsLayout
+  ChatsLayout,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
 import PaymentsNavigator from './PaymentsNavigator';
 import {
   InvitesScreenNavigator,
-  TeamInvitesScreenNavigator
+  TeamInvitesScreenNavigator,
 } from './InvitesScreenNavigator';
+import PrincipalNavigator from './PrincipalNavigator';
 
 export const screens = [
   {
@@ -31,14 +32,14 @@ export const screens = [
     name: 'Home',
     icon: 'stream',
     component: HomeLayout,
-    layout: '/admin'
+    layout: '/admin',
   },
   {
     path: 'channels',
     name: 'Home',
     icon: 'stream',
     component: ChatsLayout,
-    layout: '/admin'
+    layout: '/admin',
   },
   {
     path: 'threads',
@@ -46,14 +47,15 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: ThreadsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'principal',
     name: 'Principal',
     icon: 'clipboard-pencil',
-    component: LedgerPartyListLayout,
-    layout: '/admin'
+    component: PrincipalNavigator,
+    // component: Ledger,
+    layout: '/admin',
   },
   {
     path: 'ledgerDetails',
@@ -61,21 +63,21 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: PartyLedgerDetails,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'invites',
     name: 'Invites',
     icon: 'pe-7s-upload',
     component: InvitesScreenNavigator,
-    layout: '/admin'
+    layout: '/admin',
   },
   {
     path: 'payments',
     name: 'Payments',
     icon: 'clipboard-pencil',
     component: PaymentsNavigator,
-    layout: '/admin'
+    layout: '/admin',
   },
   {
     path: 'chequeBookPartyList',
@@ -83,7 +85,7 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: ChequeBookPartyListLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'chequeBookDetails',
@@ -91,7 +93,7 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: ChequeBookPartyLedgerDetails,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'hierarchy',
@@ -99,7 +101,7 @@ export const screens = [
     icon: 'clipboard-pencil',
     component: CustomerHierarchyNavigator,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'app',
@@ -107,7 +109,7 @@ export const screens = [
     icon: 'stream',
     component: ChatsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'details',
@@ -115,7 +117,7 @@ export const screens = [
     icon: 'stream',
     component: ChatsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'orderApp',
@@ -123,7 +125,7 @@ export const screens = [
     icon: 'stream',
     component: OrdersAppWebView,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'claimApp',
@@ -131,21 +133,21 @@ export const screens = [
     icon: 'stream',
     component: ClaimsAppWebView,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'invoices',
     name: 'eInvoice',
     icon: 'clipboard-pencil',
     component: EInvoiceLayout,
-    layout: '/admin'
+    layout: '/admin',
   },
   {
     path: 'reports',
     name: 'Reports',
     icon: 'stream',
     component: ReportsLayout,
-    layout: '/admin'
+    layout: '/admin',
   },
   // {
   //   path: 'paymentInvoices',
@@ -160,7 +162,7 @@ export const screens = [
     icon: 'icon-Settings',
     component: SettingsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'help',
@@ -168,7 +170,7 @@ export const screens = [
     icon: 'icon-Settings',
     component: HelpLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
 
   {
@@ -177,7 +179,7 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: GSTNReportsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'threadDetails',
@@ -185,7 +187,7 @@ export const screens = [
     icon: 'stream',
     component: ThreadsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'teaminvites',
@@ -193,7 +195,7 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: TeamInvitesScreenNavigator,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'addchannel',
@@ -201,7 +203,7 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: AddChannelLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'imports',
@@ -209,7 +211,7 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: ImportLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'batchlog',
@@ -217,7 +219,7 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: BatchLogsLayout,
     layout: '/admin',
-    hide: true
+    hide: true,
   },
   {
     path: 'loginOnBehalf',
@@ -225,6 +227,6 @@ export const screens = [
     icon: 'pe-7s-upload',
     component: LoginOnBehalfLayout,
     layout: '/admin',
-    hide: true
-  }
+    hide: true,
+  },
 ];
