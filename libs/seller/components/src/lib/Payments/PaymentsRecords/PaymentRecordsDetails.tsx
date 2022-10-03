@@ -9,15 +9,13 @@ import { FloatingTextInput } from '../../FloatingTextInput';
 import { isWeb } from '@zonofi/seller-helpers';
 import { getMapOfPaymentsMode, getMapOfPaymentsModeCode } from '../helpers';
 import { PaymentMode, PaymentModeCode } from '../types/enums';
-//todo
 import moment from 'moment-timezone';
 import { Strings } from '../constants';
 // import 'rc-datepicker/lib/style.css';
-// import './style.css';
+import './style.css';
 import SelectDropDown from './selectDropDown';
-//todo
 import DatePicker from 'react-datepicker';
-// import 'react-datepicker/dist/react-datepicker.css';
+import 'react-datepicker/dist/react-datepicker.css';
 
 interface PaymentRecordsDetailsProps {
   recordDetails: RecordDetails;
