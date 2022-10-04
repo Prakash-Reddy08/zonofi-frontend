@@ -15,6 +15,7 @@ export interface TimeLineProps {
   events: any;
   entityTypes?: EntityType[];
   selectedPrincipal?: string;
+  workspaceObject: {};
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
@@ -24,6 +25,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   events,
   entityTypes,
   selectedPrincipal,
+  workspaceObject,
 }) => {
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
@@ -83,6 +85,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
           <PaymentTimelineItem
             item={item}
             selectedPrincipal={selectedPrincipal}
+            workspaceObject={workspaceObject}
           />
         )}
         onEndReached={onFetchNewData}

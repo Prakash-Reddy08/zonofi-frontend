@@ -58,6 +58,7 @@ const Home = (props) => {
     events,
     teamInvites,
     getReceivedTeamInvites,
+    workspaceObject,
   } = props;
 
   const [selectedLinkedWorkSpace, setSelectedLinkedWorkSpace] =
@@ -260,6 +261,7 @@ const Home = (props) => {
               events={events}
               lastRefreshedDateTime={lastRefreshedDateTime}
               selectedPrincipal={selectedLinkedWorkSpace?.spaceName}
+              workspaceObject={workspaceObject}
             />
           </View>
         </div>
@@ -426,15 +428,20 @@ const mapStateToProps = () => {
       }
     });
   const workspaceId = user?.workspaceId ?? '';
-  //@ts-ignore
   const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
   const pendingTeamInvites = invitesOperations.getPendingTeamInvites();
-
+  let workspaceObject = {};
+  linkedWorkSpaces.map((el) => {
+    workspaceObject[el?.id] = el.spaceName;
+    workspaceObject[el?.principalWorkspaceId] = el.spaceName;
+    workspaceObject[el?.clientWorkspaceId] = el.spaceName;
+  });
   return {
     workspace: workspace,
     linkedWorkSpaces: linkedWorkSpaces,
     events: events,
     teamInvites: pendingTeamInvites,
+    workspaceObject: workspaceObject,
   };
 };
 

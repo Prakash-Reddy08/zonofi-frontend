@@ -24,18 +24,25 @@ import Icon from 'react-native-easy-icon';
 interface PaymentTimelineItemProps {
   item: EventModel;
   selectedPrincipal?: string;
+  workspaceObject?: {};
 }
 
 export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
+  workspaceObject,
 }) => {
   const linkTo = useLinkTo();
   switch (item.entity) {
     case EntityType.Payment:
       return getPaymentFeed(item, item.addInfo as PaymentAddInfo, linkTo);
     case EntityType.Order:
-      return getOrderFeed(item, item.addInfo as OrderAddInfo, linkTo);
+      return getOrderFeed(
+        item,
+        item.addInfo as OrderAddInfo,
+        linkTo,
+        workspaceObject
+      );
     case EntityType.Customer:
       return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
     case EntityType.Invoice:
@@ -43,13 +50,19 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
     case EntityType.Settlement:
       return getSettlementFeed(item, item.addInfo as SettlementAddInfo, linkTo);
     case EntityType.Claim:
-      return getClaimFeed(item, item.addInfo as ClaimAddInfo, linkTo);
+      return getClaimFeed(
+        item,
+        item.addInfo as ClaimAddInfo,
+        linkTo,
+        workspaceObject
+      );
     case EntityType.Ledger:
       return getLedgerFeed(
         item,
         item.addInfo as LedgerAddInfo,
         selectedPrincipal,
-        linkTo
+        linkTo,
+        workspaceObject
       );
     default:
       return null;
@@ -117,7 +130,13 @@ const getPaymentFeed = (
     </TouchableOpacity>
   ) : null;
 };
-const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
+const getOrderFeed = (
+  item: EventModel,
+  addInfo: OrderAddInfo,
+  linkTo: any,
+  workspaceObject: {}
+) => {
+  const val = addInfo.principalWorkspaceId;
   return (
     <TouchableOpacity
       style={styles.container}
@@ -157,7 +176,7 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
-                  `Order #${
+                  `${workspaceObject[val]} Order #${
                     addInfo?.erpOrderNumber || addInfo?.refOrderNumber
                   } - ${toTitleCase(getOrderVariant(addInfo?.status))}`.trim(),
                   45
@@ -212,8 +231,10 @@ const getLedgerFeed = (
   item: EventModel,
   addInfo: LedgerAddInfo,
   selectedPrincipal: string,
-  linkTo: any
+  linkTo: any,
+  workspaceObject: {}
 ) => {
+  const val = addInfo.partyWorkspaceId;
   return (
     <TouchableOpacity
       style={styles.container}
@@ -247,7 +268,7 @@ const getLedgerFeed = (
               <Text style={styles.nameText}>
                 {titleTruncate(
                   `${
-                    selectedPrincipal ?? ''
+                    workspaceObject[val] ?? ''
                   } New Ledger Transactions - Uploaded`.trim(),
                   40
                 )}
@@ -349,7 +370,13 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
     </View>
   );
 };
-const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
+const getClaimFeed = (
+  item: EventModel,
+  addInfo: ClaimAddInfo,
+  linkTo: any,
+  workspaceObject: {}
+) => {
+  const val = addInfo.principalWorkspaceId;
   return (
     <TouchableOpacity
       style={styles.container}
@@ -382,9 +409,9 @@ const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
-                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(
-                    getClaimType(addInfo?.status, null)
-                  )}`,
+                  `${workspaceObject[val]} Claim # ${
+                    addInfo?.claimCode ?? ''
+                  } - ${toTitleCase(getClaimType(addInfo?.status, null))}`,
                   45
                 )}
               </Text>
