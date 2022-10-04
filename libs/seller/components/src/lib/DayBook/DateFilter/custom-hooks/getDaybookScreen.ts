@@ -1,6 +1,7 @@
 import moment from 'moment-timezone';
 import React from 'react';
 import { DaybookDateFilterOption, DayFilterOption } from '../../types/enum';
+import { getFiscalDates } from '../../helpers/helpers';
 
 const useDaybookPage = (date: { startDate: string; endDate: string }) => {
   const getSelectedDate = (
@@ -66,14 +67,18 @@ const useDaybookPage = (date: { startDate: string; endDate: string }) => {
         break;
       case DaybookDateFilterOption.Yesterday:
         updateDaybookFilterInfo(
-          moment().subtract(1, 'days').format('DD/MM/YYYY'),
+          moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
+            'DD/MM/YYYY'
+          ),
           moment().subtract(1, 'days').format('DD/MM/YYYY'),
           selectedDateId
         );
         break;
       case DaybookDateFilterOption.Today:
         updateDaybookFilterInfo(
-          moment().format('DD/MM/YYYY'),
+          moment(getFiscalDates().thisFiscalStart, 'YYYY-MM-DD').format(
+            'DD/MM/YYYY'
+          ),
           moment().format('DD/MM/YYYY'),
           selectedDateId
         );

@@ -20,9 +20,11 @@ import { SVGS } from '../../Assets';
 const Header = ({ title, ...props }) => {
   const navigation = useNavigation();
   const route = useRoute();
-  const isSummary = ['teamCollectionSummary', 'outstandingByRoute'].includes(
-    route.name
-  );
+  const isSummary = [
+    'teamCollectionSummary',
+    'outstandingByRoute',
+    'outstandingByTeamMember',
+  ].includes(route.name);
   const isFromDaybookPage = route?.params['isDaybook'] === true;
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -30,7 +32,6 @@ const Header = ({ title, ...props }) => {
   const goBack = () => {
     window.history.back();
   };
-  const linkTo = useLinkTo();
   const navigateDaybookPage = () => {
     updateDaybookFilterInfo();
     if (isFromDaybookPage) {
@@ -43,7 +44,7 @@ const Header = ({ title, ...props }) => {
         screen: 'details',
       });
     } else {
-      linkTo('/admin/reports');
+      window.history.back();
     }
   };
   const updateDaybookFilterInfo = () => {

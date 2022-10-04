@@ -2,6 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
+  SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
@@ -97,6 +98,11 @@ const initialState: UserPreferencesState = {
       type: 'Today',
     },
     [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
+      endDate: moment().format('DD/MM/YYYY'),
+      startDate: moment().format('DD/MM/YYYY'),
+      type: 'Today',
+    },
+    [SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
       type: 'Today',

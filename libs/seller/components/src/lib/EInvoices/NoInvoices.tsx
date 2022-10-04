@@ -1,3 +1,4 @@
+import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';

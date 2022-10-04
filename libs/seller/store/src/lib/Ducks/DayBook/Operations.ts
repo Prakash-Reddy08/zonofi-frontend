@@ -9,6 +9,7 @@ export {
   getCustomerLederSummary,
   getoutstandingSummaryOfTeamMembers,
   getOutstandingRouteSummary,
+  getOutstandingByTeamMember,
   downloadCollectionByTeamMembers,
   downloadTeamMemberCollection,
   downloadDueByCustomers,

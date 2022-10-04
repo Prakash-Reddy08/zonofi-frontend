@@ -12,4 +12,4 @@ export * as DaybookHelpers from './helpers/helpers';
 export * from './types/enum';
 export * from './ViewAll';
 export { default as CustomerLedgerSummary } from './CustomerLedgerSummary';
-export { default as OutStandingSummaryOfTeamMembers } from './OutStandingSummaryOfTeamMembers';
+export * from './OutStandingSummaryOfTeamMembers';

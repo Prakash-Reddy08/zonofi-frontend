@@ -57,3 +57,4 @@ export * from './DaybookCollectionSummary';
 export * from './DaybookOutstandingByRoute';
 export * from './DaybookCustomerLedgerSummary';
 export * from './DaybookOutstandingTeamMembersSummary';
+export * from './DaybookTeamMemberOutstanding';

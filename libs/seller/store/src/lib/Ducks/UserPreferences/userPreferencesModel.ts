@@ -23,12 +23,7 @@ export enum SelectedDateFilterType {
   CUSTOMER_LEDGER_SUMMARY = 'customerLedgerSummaryFilters',
   OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
-}
-
-export interface SettlementInputs {
-  startDate: string;
-  endDate: string;
-  type?: string;
+  TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
 }
 
 export interface SettlementInputs {

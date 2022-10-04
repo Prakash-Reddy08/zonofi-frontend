@@ -127,8 +127,9 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
   const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
   const [customerCode, setCustomerCode] = useState([]);
+  const [paymentId, setPaymentId] = useState([]);
   const [customerIds, setCustomerIds] = useState([]);
-  const [paymentStatus, setPaymentStatus] = useState([]);
+  const [paymentStatus, setPaymentStatus] = useState(['P', 'F', 'N']);
   const [pendingAmount, setPendingAmount] = useState('');
   const [pendingAmountOperation, setPendingAmountOperation] = useState('');
 
@@ -317,9 +318,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
   };
 
   const getPaymentsTransactionsRecords = async () => {
-    let status = Array.from(selectedFilter.keys()).map((d) => {
-      return paymentStatuses.find((s) => s.key === d)?.value;
-    });
     let requestObject: any = {
       endDate: date?.endDate
         ? `${moment(date.endDate, 'DD/MM/YYYY').format(
@@ -338,12 +336,14 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
       pageNo: pageNo,
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
-      searchKey: searchText,
       includeSettlement: true,
     };
 
     if (customerCode?.length > 0) {
       requestObject = { customerCode: customerCode, ...requestObject };
+    }
+    if (paymentId?.length > 0) {
+      requestObject = { paymentIds: paymentId, ...requestObject };
     }
     if (paymentStatus?.length > 0) {
       requestObject = { status: paymentStatus, ...requestObject };
@@ -427,6 +427,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     selectedFilter,
     route,
     customerCode,
+    paymentId,
     customerIds,
     paymentStatus,
     pendingAmount,
@@ -632,13 +633,14 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     const customerCode = !_.isEmpty(filters.customerCode)
       ? [filters.customerCode]
       : [];
+    const paymentId = !_.isEmpty(filters.paymentId) ? [filters.paymentId] : [];
     const customerIds = filters.customers.map((x) => {
       return x.id;
     });
     const paymentStatus = filters.status.map((x) => {
       return x.id;
     });
-    filters.includePending && paymentStatus.push('C');
+    filters.includePendingPayments && paymentStatus.push('C');
     const pendingAmount =
       filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
         ? ''
@@ -649,6 +651,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
         : filters.pendingAmount.key;
     setPageNo(1);
     setCustomerCode(customerCode);
+    setPaymentId(paymentId);
     setCustomerIds(customerIds);
     setPaymentStatus(paymentStatus);
     setPendingAmount(pendingAmount);
@@ -659,6 +662,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
     const state =
       !_.isNil(filters) &&
       (!_.isEmpty(filters.customerCode) ||
+        !_.isEmpty(filters.paymentId) ||
         filters.customers.length > 0 ||
         filters.status.length > 0 ||
         parseFloat(filters.pendingAmount.value) > 0);
@@ -745,6 +749,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             <AppliedFiltersView
               setAppliedFilters={setAppliedFilters}
               selectedFilters={selectedFilters}
+              includePayments={true}
             />
           </View>
         )}

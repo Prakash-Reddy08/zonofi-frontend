@@ -407,6 +407,9 @@ const linking = {
                   outstandingByRoute: {
                     path: 'outstandingByRoute',
                   },
+                  outstandingByTeamMember: {
+                    path: 'outstandingByTeamMember',
+                  },
                 },
               },
               customers: {

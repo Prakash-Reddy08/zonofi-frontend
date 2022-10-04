@@ -17,6 +17,7 @@ import {
   SelectedDateFilterType,
   dayBookOperations,
 } from '@zonofi/seller-store';
+import Card from '../ViewAll/Card';
 
 const ViewAllCustomer = (props) => {
   const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
@@ -362,6 +363,28 @@ const ViewAllCustomer = (props) => {
     []
   );
 
+  const SummaryCards = () => {
+    return (
+      <>
+        <Card
+          title={'Total Customers'}
+          count={dayBookData?.dueByCustomerReport?.totalCustomers ?? '-'}
+          color={Colors.zonoNeonGreen}
+        />
+        <Card
+          title={'Total Invoices'}
+          count={dayBookData?.dueByCustomerReport?.totalInvoices ?? '-'}
+          color={Colors.zonoMellowYellow}
+        />
+        <Card
+          title={'Total Due Amount'}
+          amount={dayBookData?.dueByCustomerReport?.totalAmount ?? 0}
+          color={Colors.zonoBrightRed}
+        />
+      </>
+    );
+  };
+
   return (
     <ViewAll
       columns={columns}
@@ -380,13 +403,9 @@ const ViewAllCustomer = (props) => {
       showPagination={true}
       handleDownload={handleDownload}
       isDownload={isDownload}
-      cardTotalAmount={dayBookData?.dueByCustomerReport?.totalAmount ?? 0}
-      cardCustomerCount={
-        dayBookData?.dueByCustomerReport?.totalCustomers ?? '-'
-      }
-      cardInvoiceCount={dayBookData?.dueByCustomerReport?.totalInvoices ?? '-'}
       noDataMessage={'No Customer Data Found'}
       isLoading={dayBookData?.dueByCustomerReportLoadingState}
+      SummaryCards={SummaryCards}
     />
   );
 };

@@ -35,6 +35,8 @@ export interface DayBookState {
   outstandingSummaryOfTeamMemberLoadingState: boolean;
   outstandingRouteSummary: OutstandingRouteSummary;
   outstandingRouteSummaryLoadingState: boolean;
+  outstandingByTeamMember: OutstandingRouteSummary;
+  outstandingByTeamMemberLoadingState: boolean;
 }
 
 const initialState: DayBookState = {
@@ -57,6 +59,8 @@ const initialState: DayBookState = {
   outstandingSummaryOfTeamMemberLoadingState: false,
   outstandingRouteSummary: null,
   outstandingRouteSummaryLoadingState: false,
+  outstandingByTeamMember: null,
+  outstandingByTeamMemberLoadingState: false,
 };
 
 const dayBookSlice = createSlice({
@@ -120,6 +124,13 @@ const dayBookSlice = createSlice({
       state.outstandingRouteSummary = action.payload;
       state.outstandingRouteSummaryLoadingState = true;
     },
+    addOutstandingByTeamMember(
+      state,
+      action: PayloadAction<OutstandingRouteSummary>
+    ) {
+      state.outstandingByTeamMember = action.payload;
+      state.outstandingByTeamMemberLoadingState = true;
+    },
   },
 });
 
@@ -134,6 +145,7 @@ export const {
   addCustomerLederSummary,
   addOutstandingSummaryOfTeamMember,
   addOutstandingRouteSummary,
+  addOutstandingByTeamMember,
 } = dayBookSlice.actions;
 
 export const getDayBookState = createSelector(
