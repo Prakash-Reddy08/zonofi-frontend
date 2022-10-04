@@ -85,7 +85,6 @@ export const TimeLine: React.FC<TimeLineProps> = ({
           <PaymentTimelineItem
             item={item}
             selectedPrincipal={selectedPrincipal}
-            workspaceObject={workspaceObject}
           />
         )}
         onEndReached={onFetchNewData}

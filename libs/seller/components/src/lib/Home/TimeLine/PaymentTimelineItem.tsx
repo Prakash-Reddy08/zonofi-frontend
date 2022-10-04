@@ -20,17 +20,15 @@ import { getClaimType, getPaymentMode, toTitleCase } from '../helpers';
 import { titleTruncate, currencyFormat } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { OrderStatus, OrderVariants } from '../types/enum';
-import Icon from 'react-native-easy-icon';
+
 interface PaymentTimelineItemProps {
   item: EventModel;
   selectedPrincipal?: string;
-  workspaceObject?: {};
 }
 
 export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
-  workspaceObject,
 }) => {
   const linkTo = useLinkTo();
   switch (item.entity) {
@@ -40,8 +38,7 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
       return getOrderFeed(
         item,
         item.addInfo as OrderAddInfo,
-        linkTo,
-        workspaceObject
+        linkTo
       );
     case EntityType.Customer:
       return getCustomerFeed(item, item.addInfo as CustomerAddInfo);
@@ -53,8 +50,7 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
       return getClaimFeed(
         item,
         item.addInfo as ClaimAddInfo,
-        linkTo,
-        workspaceObject
+        linkTo
       );
     case EntityType.Ledger:
       return getLedgerFeed(
@@ -62,7 +58,6 @@ export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
         item.addInfo as LedgerAddInfo,
         selectedPrincipal,
         linkTo,
-        workspaceObject
       );
     default:
       return null;
@@ -130,56 +125,48 @@ const getPaymentFeed = (
     </TouchableOpacity>
   ) : null;
 };
-const getOrderFeed = (
-  item: EventModel,
-  addInfo: OrderAddInfo,
-  linkTo: any,
-  workspaceObject: {}
-) => {
-  const val = addInfo.principalWorkspaceId;
+const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={() => {
         const channelObj = channelsOperations.getChannelById(
-          addInfo?.channelId
+          addInfo?.channelId,
         );
+
         if (channelObj) {
           linkTo(
-            `/admin/channels/app?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`
+            `/admin/channels/app?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`,
           );
         } else {
           AlertMessage('Error', 'You are not authorized to view the order');
         }
-      }}
-    >
+      }}>
       <View
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}
-      >
+        ]}>
         {item?.isRead ? (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleColor} />
         ) : (
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
+        <View style={{width: '80%'}}>
           <Text style={styles.datetimeText}>
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={{flexDirection: 'row'}}>
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
-                  `${workspaceObject[val]} Order #${
+                  `Order #${
                     addInfo?.erpOrderNumber || addInfo?.refOrderNumber
                   } - ${toTitleCase(getOrderVariant(addInfo?.status))}`.trim(),
-                  45
+                  45,
                 )}
               </Text>
             </View>
@@ -232,45 +219,40 @@ const getLedgerFeed = (
   addInfo: LedgerAddInfo,
   selectedPrincipal: string,
   linkTo: any,
-  workspaceObject: {}
 ) => {
-  const val = addInfo.partyWorkspaceId;
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={() => {
         linkTo(
-          `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`
+          `/admin/ledger/ledgerDetails?id=${addInfo?.partyWorkspaceId}&partyType=${addInfo?.partyType}&date=${item.date}`,
         );
-      }}
-    >
+      }}>
       <View
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}
-      >
+        ]}>
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
       <View style={styles.infoContainer}>
-        <View style={{ width: '80%' }}>
+        <View style={{width: '80%'}}>
           <Text style={styles.datetimeText}>
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={{flexDirection: 'row'}}>
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
                   `${
-                    workspaceObject[val] ?? ''
+                    selectedPrincipal ?? ''
                   } New Ledger Transactions - Uploaded`.trim(),
-                  40
+                  40,
                 )}
               </Text>
             </View>
@@ -370,32 +352,23 @@ const getCustomerFeed = (item: EventModel, addInfo: CustomerAddInfo) => {
     </View>
   );
 };
-const getClaimFeed = (
-  item: EventModel,
-  addInfo: ClaimAddInfo,
-  linkTo: any,
-  workspaceObject: {}
-) => {
-  const val = addInfo.principalWorkspaceId;
+const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
   return (
     <TouchableOpacity
       style={styles.container}
       onPress={() => {
         linkTo(
-          `/admin/channels/claimApp?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
+          `/admin/channels/claimApp?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`,
         );
-      }}
-    >
+      }}>
       <View
         style={[
           styles.checkContainer,
           item?.isRead && styles.selectedHighlight,
-        ]}
-      >
+        ]}>
         {item?.isRead ? (
           <img src={SVGS.CircleColor} />
         ) : (
-          // <Icon name="check-circle" type={'feather'} color={'#4CA6D0'} />
           <img src={SVGS.CircleIconSVG} />
         )}
       </View>
@@ -405,14 +378,15 @@ const getClaimFeed = (
             {`${moment(item?.date).format('DD MMM YYYY | hh:mm a')}`}{' '}
             {item?.userName && `| ${item?.userName}`}
           </Text>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={{flexDirection: 'row'}}>
             <View>
               <Text style={styles.nameText}>
                 {titleTruncate(
-                  `${workspaceObject[val]} Claim # ${
-                    addInfo?.claimCode ?? ''
-                  } - ${toTitleCase(getClaimType(addInfo?.status, null))}`,
-                  45
+                  `Claim # ${addInfo?.claimCode ?? ''} - ${toTitleCase(getClaimType(
+                    addInfo?.status,
+                    null,
+                  ))}`,
+                  45,
                 )}
               </Text>
             </View>
