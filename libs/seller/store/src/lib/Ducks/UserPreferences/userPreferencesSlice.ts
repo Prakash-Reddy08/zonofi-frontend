@@ -115,6 +115,9 @@ const initialState: UserPreferencesState = {
   selectedPrincipalAccount: {
     customerName: '',
     id: '',
+    inviteId: '',
+    principalWorkspaceId: '',
+    spaceName: '',
   },
 };
 

@@ -113,6 +113,9 @@ const PrincipalDropDown = (props) => {
                           updateSelectedPrincipal({
                             customerName: el.spaceName,
                             id: el.id,
+                            inviteId: el.inviteId,
+                            principalWorkspaceId: el.principalWorkspaceId,
+                            spaceName: el.spaceName,
                           })
                         );
                         setShow(!show);
