@@ -2,7 +2,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { BackHandler, View } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useIsFocused, useLinkTo } from '@react-navigation/native';
+import { useIsFocused, useLinkTo, useNavigation } from '@react-navigation/native';
 import IframeComm from 'react-iframe-comm';
 import { connect } from 'react-redux';
 import _pickBy from 'lodash/pickBy';
@@ -13,6 +13,8 @@ import {
   dispatch,
   linkedWorkspacesOperations,
   userOperations,
+  useAppSelector,
+  getSelectedPrincipal
 } from '@zonofi/seller-store';
 import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
 import { Api, createUUID, envConfig } from '@zonofi/seller-helpers';
@@ -26,7 +28,7 @@ const ClaimsAppWebView = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
-  let id = props?.route ? props?.route.params?.id : props?.id;
+  let linkedWorkspaceId = props?.route ? props?.route.params?.id : props?.id;
   let claimId = props?.route?.params?.claimId;
   let workspaceId = props?.route
     ? props?.route?.params?.workspaceId
@@ -36,13 +38,32 @@ const ClaimsAppWebView = (props) => {
     : props?.inviteId;
   const token = authenticationTokenOperations.getAllTokens().token;
   const userWorkspaceId = props?.user.workspaceId;
-  let channel = channelsOperations.getChannelById(id);
+
+  let channel = channelsOperations
+    .getAllChannels()
+    ?.find(
+      (x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'CLMAPP01'
+    );
+
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
     channel?.linkedWorkspaceId
   );
   const [show, setShow] = useState(true);
   let user = userOperations.getUser();
+  const navigation = useNavigation();
+  const [index, setIndex] = useState(1);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  useEffect(() => {
+    if (selectedPrincipal) {
+      navigation.setParams({
+        id: selectedPrincipal?.id,
+      });
+      setIndex((index) => index + 1);
+    }
+  }, [selectedPrincipal]);
+
   useEffect(() => {
     if (isFocused) {
       const uuid = createUUID();
@@ -194,6 +215,7 @@ const ClaimsAppWebView = (props) => {
               )}
               <IframeComm
                 attributes={attributes}
+                key={index}
                 postMessageData={postMessageData}
                 handleReceiveMessage={onReceiveMessage}
               />
