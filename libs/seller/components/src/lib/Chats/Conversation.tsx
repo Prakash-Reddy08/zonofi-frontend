@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Platform, Text, SafeAreaView } from 'react-native';
+import { View, Platform, Text } from 'react-native';
+
 import moment from 'moment';
 import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -29,7 +30,6 @@ import LoadEarlier from './ChatComponents/LoadEarlier';
 import ChatMessage from './ChatComponents/ChatMessage';
 import ChatFooter from './ChatComponents/ChatFooter';
 import ThreadAvtar from './ThreadAvtar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const env = envConfig.getConfigValue('ENV');
 const Conversation = (props) => {
@@ -401,7 +401,7 @@ const Conversation = (props) => {
   const renderMessage = (props) => {
     return (
       <View>
-        {/* <ChatMessage
+        <ChatMessage
           {...props}
           onDeleteMessage={onDeleteMessage}
           onForwardMessage={onForwardMessage}
@@ -419,9 +419,9 @@ const Conversation = (props) => {
           selectedMessage={selectedMessage}
           threadsData={threadsData}
           renderReply={channelItem?.channelType !== 'C'}
-        /> */}
-        <Text>Akshay</Text>
-      </View>
+        />
+ <Text></Text>     
+  </View>
     );
   };
 

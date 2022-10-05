@@ -1,3 +1,4 @@
+import React, { useState } from 'react';
 import { TouchableOpacity } from 'react-native';
 import { Message, utils, Time } from 'react-native-gifted-chat';
 import { RenderSystemMessage } from './RenderSystemMessage';
