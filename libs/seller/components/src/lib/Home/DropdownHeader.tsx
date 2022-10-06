@@ -7,20 +7,23 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { linkedWorkspacesModel } from '@zonofi/seller-store';
+import {
+  dispatch,
+  linkedWorkspacesModel,
+  SelectedPrincipal,
+  updateSelectedPrincipal,
+} from '@zonofi/seller-store';
 import { SVGS } from '../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
-  selectedLinkedWorkSpace: linkedWorkspacesModel;
-  setSelectedLinkedWorkSpace: (linkedWorkSpace: linkedWorkspacesModel) => void;
+  selectedLinkedWorkSpace: SelectedPrincipal;
 }
 const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   linkedWorkSpaces,
   selectedLinkedWorkSpace,
-  setSelectedLinkedWorkSpace,
 }) => {
   const [showDropdown, setShowDropdown] = React.useState(false);
   const handlePress = () => setShowDropdown(!showDropdown);
@@ -37,29 +40,12 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           <View style={styles.title}>
             <CustomAvatar
               style={styles.avatar}
-              userName={
-                linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.spaceName
-              }
-              source={
-                linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.icon ?? ''
-              }
-              title={imageTitle(
-                linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.spaceName,
-                1
-              )}
+              userName={selectedLinkedWorkSpace?.spaceName}
+              source={''}
+              title={imageTitle(selectedLinkedWorkSpace?.spaceName, 1)}
             />
             <Text style={styles.selectedText}>
-              {
-                linkedWorkSpaces?.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.spaceName
-              }
+              {selectedLinkedWorkSpace?.spaceName}
             </Text>
           </View>
           <img src={SVGS.DropdownIcon} height={10} width={17} />
@@ -78,7 +64,16 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     key={index}
                     style={[styles.dropDownListStyle]}
                     onPress={() => {
-                      setSelectedLinkedWorkSpace(item);
+                      dispatch(
+                        updateSelectedPrincipal({
+                          customerName: item.spaceName,
+                          id: item.id,
+                          inviteId: item.inviteId,
+                          principalWorkspaceId: item.principalWorkspaceId,
+                          spaceName: item.spaceName,
+                        })
+                      );
+
                       handlePress();
                     }}
                   >

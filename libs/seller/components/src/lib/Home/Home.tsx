@@ -38,6 +38,8 @@ import {
   dispatch,
   dayBookOperations,
   invitesOperations,
+  getSelectedPrincipal,
+  updateSelectedPrincipal,
 } from '@zonofi/seller-store';
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
@@ -61,18 +63,23 @@ const Home = (props) => {
     workspaceObject,
   } = props;
 
-  const [selectedLinkedWorkSpace, setSelectedLinkedWorkSpace] =
-    useState<linkedWorkspacesModel>(
-      linkedWorkSpaces ? linkedWorkSpaces[0] : []
-    );
+  const selectedLinkedWorkSpace = useAppSelector(getSelectedPrincipal);
 
   // const [currentFY, setCurrentFY] = useState({});
 
   React.useEffect(() => {
-    if (linkedWorkSpaces) {
-      setSelectedLinkedWorkSpace(linkedWorkSpaces[0]);
+    if (!selectedLinkedWorkSpace.id) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkSpaces[0].spaceName,
+          id: linkedWorkSpaces[0].id,
+          inviteId: linkedWorkSpaces[0].inviteId,
+          principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+          spaceName: linkedWorkSpaces[0].spaceName,
+        })
+      );
     }
-  }, [workspace]);
+  }, []);
   const [height, setHeight] = useState(0);
   const pendingTeamInvites = teamInvites?.filter((invite) => {
     return invite.inviteStatus === 'P';
@@ -133,7 +140,6 @@ const Home = (props) => {
         {!_.isEmpty(linkedWorkSpaces) ? (
           <DropdownHeader
             linkedWorkSpaces={linkedWorkSpaces}
-            setSelectedLinkedWorkSpace={setSelectedLinkedWorkSpace}
             selectedLinkedWorkSpace={selectedLinkedWorkSpace}
           />
         ) : null}

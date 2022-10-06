@@ -4,7 +4,6 @@ import {
   Dimensions,
   InteractionManager,
   BackHandler,
-  SafeAreaView,
 } from 'react-native';
 import _isEmpty from 'lodash/isEmpty';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -397,7 +396,6 @@ const ChatsContainer = (props) => {
           }}
         />
       )}
-      <SafeAreaView>
         <Conversation
           messages={props.messages}
           user={user}
@@ -425,7 +423,6 @@ const ChatsContainer = (props) => {
           threadsData={threadsData}
           hideInput={hideInput}
         />
-      </SafeAreaView>
     </LinearGradient>
   );
 };

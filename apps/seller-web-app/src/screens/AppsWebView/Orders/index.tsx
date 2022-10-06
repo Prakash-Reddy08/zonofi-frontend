@@ -18,7 +18,9 @@ import {
   channelsOperations,
   dispatch,
   downloadsOperations,
+  getSelectedPrincipal,
   linkedWorkspacesOperations,
+  useAppSelector,
   userOperations,
 } from '@zonofi/seller-store';
 import { AlertMessage, PrincipalHeader } from '@zonofi/seller-components';
@@ -39,15 +41,30 @@ const OrdersAppWebView = (props) => {
   const webviewRef = useRef(null);
   const token = authenticationTokenOperations.getAllTokens().token;
   let user = userOperations.getUser();
-  let id = props?.route ? props?.route.params?.id : props?.id;
+  let linkedWorkspaceId = props?.id;
   let orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
   let mode = props?.route?.params?.mode ?? 'new';
-  let channel = channelsOperations.getChannelById(id);
+
+  let channel = channelsOperations
+    .getAllChannels()
+    ?.find((x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01');
+
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
-  let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    channel?.linkedWorkspaceId
-  );
+  let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
+
   const [show, setShow] = useState(true);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const [index, setIndex] = useState(1);
+  const navigation = useNavigation();
+  
+  useEffect(() => {
+    if (selectedPrincipal) {
+      navigation.setParams({
+        id: selectedPrincipal?.id,
+      });
+      setIndex((index) => index + 1);
+    }
+  }, [selectedPrincipal]);
 
   useEffect(() => {
     if (isFocused) {
@@ -281,6 +298,7 @@ const OrdersAppWebView = (props) => {
               <IframeComm
                 attributes={attributes}
                 postMessageData={postMessageData}
+                key={index}
                 // handleReady={onReady}
                 handleReceiveMessage={onReceiveMessage}
               />
@@ -344,6 +362,7 @@ const mapStateToProps = ({}, props) => {
   return {
     getPendingOrderDownloadTasks,
     downloadedFiles,
+    id,
   };
 };
 

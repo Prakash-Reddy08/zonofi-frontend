@@ -21,8 +21,12 @@ import {
 } from '@zonofi/seller-store';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import ListView from './ListView';
+import ListViewWeb from './ListView.web';
 import { GroupOperations } from '../GroupOperations';
-import { AddTeamInviteContainer } from '../AddTeamInvite';
+import {
+  AddTeamInviteContainer,
+  AddTeamInviteContainerWeb,
+} from '../AddTeamInvite';
 // import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
 
 interface TeamLIstProps {
@@ -80,15 +84,51 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
       >
         {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
         <View style={styles.Modal}>
-          <View style={{ flex: 1 }}>
-            <AddTeamInviteContainer {...props} />
-          </View>
-          <AddTeamInviteContainer />
+          {isWebPlatform ? (
+            <AddTeamInviteContainerWeb
+              {...props}
+              onModalClose={() => setShowModal(false)}
+            />
+          ) : (
+            <View style={{ flex: 1 }}>
+              <AddTeamInviteContainer {...props} />
+            </View>
+          )}
         </View>
+        {/* <AddTeamInviteContainer /> */}
+
         {/* </BlurView> */}
       </Modal>
     );
   };
+
+  // const renderAddTeamModal = (member) => {
+  //   return (
+  //     <Modal
+  //       visible={showModal}
+  //       onDismiss={() => setShowModal(false)}
+  //       animationType="fade"
+  //       transparent={true}
+  //     >
+  //       {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+  //       <View style={styles.Modal}>
+  //         <TouchableOpacity
+  //           style={styles.iconViewStyle}
+  //           onPress={() => setShowModal(false)}
+  //         >
+  //           <Icon name="close-sharp" style={styles.iconStyles} />
+  //         </TouchableOpacity>
+  //         {/* <EditGroupAssignmentLayout
+  //             data={data}
+  //             showPopupUser={showPopupUser}
+  //             member={member}
+  //             setShowModal={setShowModal}
+  //           /> */}
+  //       </View>
+  //       {/* </BlurView> */}
+  //     </Modal>
+  //   );
+  // };
 
   const onAddTeamClickWeb = () => {
     setShowModal(true);
@@ -212,24 +252,39 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
           headerTitle={'Team'}
         />
         {teamInvitesList?.length ? (
-          <ListView
-            invitesList={teamInvitesList}
-            onAddTeamClick={onAddTeamClick}
-            onAddTeamClickWeb={onAddTeamClickWeb}
-            onReInvite={props.reInviteTeamMember}
-            isAdmin={workspaceData?.role === 'admin'}
-            onPromoteAsAdmin={onPromoteAsAdmin}
-            onRevokeAccess={onRevokeAccess}
-            onNavigationToGroup={onNavigationToGroup}
-            inviteTeam={inviteTeam}
-            user={userData}
-          />
+          isWebPlatform ? (
+            <ListViewWeb
+              invitesList={teamInvitesList}
+              onAddTeamClick={onAddTeamClick}
+              onAddTeamClickWeb={onAddTeamClickWeb}
+              onReInvite={props.reInviteTeamMember}
+              isAdmin={workspaceData?.role === 'admin'}
+              onPromoteAsAdmin={onPromoteAsAdmin}
+              onRevokeAccess={onRevokeAccess}
+              onNavigationToGroup={onNavigationToGroup}
+              inviteTeam={inviteTeam}
+              user={userData}
+            />
+          ) : (
+            <ListView
+              invitesList={teamInvitesList}
+              onAddTeamClick={onAddTeamClick}
+              onAddTeamClickWeb={onAddTeamClickWeb}
+              onReInvite={props.reInviteTeamMember}
+              isAdmin={workspaceData?.role === 'admin'}
+              onPromoteAsAdmin={onPromoteAsAdmin}
+              onRevokeAccess={onRevokeAccess}
+              onNavigationToGroup={onNavigationToGroup}
+              inviteTeam={inviteTeam}
+              user={userData}
+            />
+          )
         ) : (
           renderEmptyScreen()
         )}
       </LinearGradient>
 
-      {isWebPlatform && renderAddTeamModal()}
+      {renderAddTeamModal()}
     </>
   );
 };
