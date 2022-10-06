@@ -9,6 +9,8 @@ import {
 } from '@zonofi/seller-store';
 import { USERPROFILE, GSTPROFILE } from './constants';
 import Settings from './Settings';
+import { isWeb } from '@zonofi/seller-helpers';
+import SettingsWeb from './Settings.web';
 
 const Container = (props) => {
   const navigation = useNavigation();
@@ -49,7 +51,24 @@ const Container = (props) => {
     }
   };
 
-  return (
+  return isWeb() ? (
+    <SettingsWeb
+      updateWorkspaceCredentials={updateWorkspaceCredentials}
+      updateUserToServer={updateUserToServer}
+      userData={userData}
+      setIsLoading={setIsLoading}
+      getWorkspace={getWorkspace}
+      throwError={throwError}
+      updateWorkspaceDetails={props.updateWorkspaceDetails}
+      workspaceId={workspaceId}
+      workspaceData={workspaceData}
+      hierarchyList={hierarchyList}
+      activeTab={activeTab}
+      onSetActiveTab={onSetActiveTab}
+      isLoading={isLoading}
+      navigation={navigation}
+    />
+  ) : (
     <Settings
       updateWorkspaceCredentials={updateWorkspaceCredentials}
       updateUserToServer={updateUserToServer}

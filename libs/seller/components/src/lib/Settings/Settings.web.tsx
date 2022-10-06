@@ -3,8 +3,6 @@ import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
 import { PNGS } from '../Assets';
-import Header from './header';
-import Sidebar from './sidebar';
 import FirmDetails from './FirmDetails/Container';
 import UserProfile from './UserProfile/Container';
 import GSTProfile from './GSTProfile/Container';
@@ -15,6 +13,8 @@ import {
   GSTPROFILE,
   CUSTOMSETTINGS,
 } from './constants';
+import SidebarWeb from './sidebar.web';
+import { SettingHeaderWeb } from '.';
 
 export default (props) => {
   const {
@@ -42,13 +42,13 @@ export default (props) => {
 
   return (
     <>
-      <Header
+      <SettingHeaderWeb
         isSaveActive={isSaveActive}
         onSaveClick={onSaveClick}
         onCancelClick={onCancelClick}
       />
       <View style={{ flexDirection: 'row', height: '100%' }}>
-        <Sidebar
+        <SidebarWeb
           activeTab={activeTab}
           setActiveTab={onSetActiveTab}
           phone={userData?.mobile ?? ''}
