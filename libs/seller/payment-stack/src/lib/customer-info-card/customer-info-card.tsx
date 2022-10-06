@@ -20,8 +20,8 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
     name: 'Sri Karilali Amman Agency',
     invoiceNumber: '123678222',
     date: moment(),
-    amount: '₹ 25,345',
-    outstanding: '₹ 52,900',
+    amount: 25345,
+    outstanding: 52900,
   };
   return (
     <View>
@@ -38,7 +38,12 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
             </Text>
           </View>
           <View style={styles.paddingV}>
-            <Text style={styles.boldText18}>{MOCK_DATA.amount}</Text>
+            <Text style={styles.boldText18}>
+              {`${Strings.AMOUNT_RUPPES.replace(
+                'X',
+                MOCK_DATA.amount.toLocaleString()
+              )}`}
+            </Text>
           </View>
         </View>
       </View>
@@ -47,7 +52,12 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
           <Text style={styles.boldText14Green}>
             {Strings.TOTAL_OUTSTANDING}
           </Text>
-          <Text style={styles.boldText14Green}>{MOCK_DATA.outstanding} </Text>
+          <Text style={styles.boldText14Green}>
+            {`${Strings.AMOUNT_RUPPES.replace(
+              'X',
+              MOCK_DATA.outstanding.toLocaleString()
+            )}`}
+          </Text>
         </View>
       )}
     </View>
