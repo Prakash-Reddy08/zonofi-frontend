@@ -14,11 +14,9 @@ import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { connect } from 'react-redux';
 import {
-  dispatch,
   getSelectedPrincipal,
   ledgerOperations,
   linkedWorkspacesOperations,
-  updateSelectedPrincipal,
   useAppSelector,
   userOperations,
   workspacesOperations,
@@ -50,16 +48,19 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
     navigation.navigate(screen, params);
   };
 
-  React.useEffect(() => {
-    if (_.isEmpty(selectedPrincipal?.id)) {
-      dispatch(
-        updateSelectedPrincipal({
-          customerName: linkedWorkSpaces[0]?.spaceName ?? '',
-          id: linkedWorkSpaces[0]?.id ?? '',
-        })
-      );
-    }
-  }, []);
+  // React.useEffect(() => {
+  //   if (!selectedLinkedWorkSpace.id) {
+  //     dispatch(
+  //       updateSelectedPrincipal({
+  //         customerName: linkedWorkSpaces[0].spaceName,
+  //         id: linkedWorkSpaces[0].id,
+  //         inviteId: linkedWorkSpaces[0].inviteId,
+  //         principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+  //         spaceName: linkedWorkSpaces[0].spaceName,
+  //       })
+  //     );
+  //   }
+  // }, []);
 
   return (
     <View

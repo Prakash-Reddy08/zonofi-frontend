@@ -7,7 +7,11 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { linkedWorkspacesModel } from '@zonofi/seller-store';
+import {
+  dispatch,
+  linkedWorkspacesModel,
+  updateSelectedPrincipal,
+} from '@zonofi/seller-store';
 import { SVGS } from '../Assets';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
@@ -15,12 +19,10 @@ import { imageTitle } from '@zonofi/seller-helpers';
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
   selectedLinkedWorkSpace: linkedWorkspacesModel;
-  setSelectedLinkedWorkSpace: (linkedWorkSpace: linkedWorkspacesModel) => void;
 }
 const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   linkedWorkSpaces,
   selectedLinkedWorkSpace,
-  setSelectedLinkedWorkSpace,
 }) => {
   const [showDropdown, setShowDropdown] = React.useState(false);
   const handlePress = () => setShowDropdown(!showDropdown);
@@ -78,7 +80,16 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
                     key={index}
                     style={[styles.dropDownListStyle]}
                     onPress={() => {
-                      setSelectedLinkedWorkSpace(item);
+                      dispatch(
+                        updateSelectedPrincipal({
+                          customerName: item.spaceName,
+                          id: item.id,
+                          inviteId: item.inviteId,
+                          principalWorkspaceId: item.principalWorkspaceId,
+                          spaceName: item.spaceName,
+                        })
+                      );
+
                       handlePress();
                     }}
                   >
