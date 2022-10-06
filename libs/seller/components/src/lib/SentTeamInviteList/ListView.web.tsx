@@ -13,12 +13,12 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Popup from 'reactjs-popup';
 import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
 //todo
-import { FontAwesome5, Ionicons as Icon, Ionicons } from '@expo/vector-icons';
+import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 // import { BlurView } from 'expo-blur';
 import { GroupOperations } from '../GroupOperations';
-// import EditGroupAssignmentLayout from 'Layouts/Web/GroupOperations';
+import { Group } from '../Icons';
 const ACCEPTED = 'A';
 const PENDING = 'P';
 const NON_INVITED = 'N';
@@ -36,8 +36,9 @@ export default (props) => {
     inviteTeam,
     user,
     onNavigationToGroup,
+    onAddTeamClickWeb,
   } = props;
-  const theme = useTheme();
+  const theme = useTheme() as any;
   const [snackBarMessage, setSnackBarMessage] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [data, setData] = useState();
@@ -56,7 +57,6 @@ export default (props) => {
       invite.inviteStatus === PENDING || invite.inviteStatus === NON_INVITED
     );
   });
-
   const { fonts, fontSize } = theme;
   const getStatus = (status) => {
     switch (status) {
@@ -304,34 +304,6 @@ export default (props) => {
     );
   };
 
-  const renderAddTeamModal = (member) => {
-    return (
-      <Modal
-        visible={showModal}
-        onDismiss={() => setShowModal(false)}
-        animationType="fade"
-        transparent={true}
-      >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
-        <View style={styles.Modal}>
-          <TouchableOpacity
-            style={styles.iconViewStyle}
-            onPress={() => setShowModal(false)}
-          >
-            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
-          </TouchableOpacity>
-          <EditGroupAssignmentLayout
-            data={data}
-            showPopupUser={showPopupUser}
-            member={member}
-            setShowModal={setShowModal}
-          />
-        </View>
-        {/* </BlurView> */}
-      </Modal>
-    );
-  };
-
   const showPopupUser = (member) => {
     const id = member?.id;
     const invitedUser = member?.id;
@@ -370,9 +342,11 @@ export default (props) => {
             }}
           >
             <View
-              style={{
-                textAlign: 'left',
-              }}
+            // style={
+            //   {
+            //     //  textAlign: 'left',
+            //   }
+            // }
             >
               <View
                 style={{
@@ -439,7 +413,7 @@ export default (props) => {
           >
             <View
               style={{
-                textAlign: 'left',
+                // textAlign: 'left',
                 width: '38%',
               }}
             >
@@ -512,7 +486,7 @@ export default (props) => {
           >
             <View
               style={{
-                textAlign: 'left',
+                //textAlign: 'left',
                 width: '50%',
               }}
             >
@@ -579,15 +553,15 @@ export default (props) => {
         {!!pendingTeamMembers.length && renderPendingTeamMembers()}
       </ScrollView>
       {isAdmin && (
-        <TouchableOpacity style={styles.iconView} onPress={onAddTeamClick}>
-          <Icon name="ios-add-outline" style={styles.iconStyle} />
+        <TouchableOpacity style={styles.iconView} onPress={onAddTeamClickWeb}>
+          <Icon
+            type="ionicon"
+            name="ios-add-outline"
+            style={styles.iconStyle}
+          />
         </TouchableOpacity>
       )}
       {renderSuccess()}
-
-      {showModal &&
-        //@ts-ignore
-        renderAddTeamModal()}
     </>
   );
 };
