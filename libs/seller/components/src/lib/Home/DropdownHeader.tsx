@@ -10,6 +10,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import {
   dispatch,
   linkedWorkspacesModel,
+  SelectedPrincipal,
   updateSelectedPrincipal,
 } from '@zonofi/seller-store';
 import { SVGS } from '../Assets';
@@ -18,7 +19,7 @@ import { imageTitle } from '@zonofi/seller-helpers';
 
 interface DropdownHeaderProps {
   linkedWorkSpaces?: any[];
-  selectedLinkedWorkSpace: linkedWorkspacesModel;
+  selectedLinkedWorkSpace: SelectedPrincipal;
 }
 const DropdownHeader: React.FC<DropdownHeaderProps> = ({
   linkedWorkSpaces,
@@ -39,29 +40,12 @@ const DropdownHeader: React.FC<DropdownHeaderProps> = ({
           <View style={styles.title}>
             <CustomAvatar
               style={styles.avatar}
-              userName={
-                linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.spaceName
-              }
-              source={
-                linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.icon ?? ''
-              }
-              title={imageTitle(
-                linkedWorkSpaces.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.spaceName,
-                1
-              )}
+              userName={selectedLinkedWorkSpace?.spaceName}
+              source={''}
+              title={imageTitle(selectedLinkedWorkSpace?.spaceName, 1)}
             />
             <Text style={styles.selectedText}>
-              {
-                linkedWorkSpaces?.find(
-                  (x) => x.id === selectedLinkedWorkSpace?.id
-                )?.spaceName
-              }
+              {selectedLinkedWorkSpace?.spaceName}
             </Text>
           </View>
           <img src={SVGS.DropdownIcon} height={10} width={17} />
