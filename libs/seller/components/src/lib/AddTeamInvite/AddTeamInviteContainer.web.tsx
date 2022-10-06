@@ -5,7 +5,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 
-import TeamDetails from './TeamDetails';
+import TeamDetailsWeb from './TeamDetails.web';
 import { userOperations, invitesOperations } from '@zonofi/seller-store';
 import { AlertMessage } from '../AlertMessage';
 
@@ -83,7 +83,7 @@ const AddTeamInviteContainer = (props: InviteTeamProps) => {
           size={30}
         />
       </TouchableOpacity>
-      <TeamDetails {...teamDetailsProps} />
+      <TeamDetailsWeb {...teamDetailsProps} />
     </View>
   );
 };
