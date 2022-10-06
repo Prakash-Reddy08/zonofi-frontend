@@ -18,7 +18,7 @@ const PrincipalDropDown = (props) => {
     props;
   return (
     <>
-      {false ? (
+      {disable ? (
         <View
           style={{
             width: 197,

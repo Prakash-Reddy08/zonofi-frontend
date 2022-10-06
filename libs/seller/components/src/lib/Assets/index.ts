@@ -78,6 +78,7 @@ import StatusCancelled from './svgs/statusCancelled.svg';
 import StatusPending from './svgs/statusPending.svg';
 import FilterStatus from './svgs/filterStatus.svg';
 import Switch from './svgs/Switch.svg';
+import NoPrincipalData from './svgs/NoPrincipalData.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -163,4 +164,5 @@ export const SVGS = {
   StatusFailed: StatusFailed,
   StatusPending: StatusPending,
   FilterStatus: FilterStatus,
+  NoPrincipalData: NoPrincipalData,
 };
