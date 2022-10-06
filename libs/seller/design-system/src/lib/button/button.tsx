@@ -94,14 +94,14 @@ export const Button: React.FC<ButtonProps> = ({
 const styles = StyleSheet.create({
   text: {
     ...fontConfig.default.semiBold,
-    fontSize: 18,
+    fontSize: 16,
     textAlign: 'center',
     color: colors.white.color,
   },
-  container: { paddingVertical: 18, borderRadius: 5 },
+  container: { paddingVertical: 18, borderRadius: 6 },
   plainContainer: {
     paddingVertical: 18,
-    borderRadius: 10,
+    borderRadius: 4,
     backgroundColor: colors.gray.color,
   },
   alignmentStyle: {

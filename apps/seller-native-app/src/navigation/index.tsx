@@ -12,6 +12,7 @@ import { ChannelsStack } from './channels-stack';
 import { PrincipalStack } from './principal-stack';
 import { ZonoMoneyStack } from './zono-money-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
+import { PaymentStack } from './payment-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -69,6 +70,11 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ZONOMONEYSTACK}
         component={ZonoMoneyStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
+        component={PaymentStack}
         options={{ headerShown: false }}
       />
     </>
