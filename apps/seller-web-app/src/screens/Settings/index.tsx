@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Settings } from '@zonofi/seller-components';
+import { Container } from '@zonofi/seller-components';
 
 export const SettingsLayout = () => {
   const { width, height } = Dimensions.get('window');
@@ -19,7 +19,7 @@ export const SettingsLayout = () => {
         flex: 1,
       }}
     >
-      <Settings />
+      <Container />
     </LinearGradient>
   );
 };
