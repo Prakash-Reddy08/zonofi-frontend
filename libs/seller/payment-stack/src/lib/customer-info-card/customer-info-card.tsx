@@ -7,6 +7,8 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import moment from 'moment';
+
 /* eslint-disable-next-line */
 export interface CustomerInfoCardProps {
   showOutstanding?: boolean;
@@ -17,7 +19,7 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
   const MOCK_DATA = {
     name: 'Sri Karilali Amman Agency',
     invoiceNumber: '123678222',
-    date: '24Th Sep 2022',
+    date: moment(),
     amount: '₹ 25,345',
     outstanding: '₹ 52,900',
   };
@@ -31,7 +33,9 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
             <Text
               style={styles.boldText16}
             >{`${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`}</Text>
-            <Text style={styles.regularText14}>{MOCK_DATA.date}</Text>
+            <Text style={styles.regularText14}>
+              {moment(MOCK_DATA.date).format('Do MMM YYYY')}
+            </Text>
           </View>
           <View style={styles.paddingV}>
             <Text style={styles.boldText18}>{MOCK_DATA.amount}</Text>

@@ -1,4 +1,4 @@
-import { PaymentStackNavProps } from '../../../navigation/stack-param-list';
+import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -13,7 +13,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
   return (
     <GradientView>
       <CustomerInfoCard />
-      <QrCode />
+      <QrCode qrImage={''} />
       <View style={styles.buttonContainer}>
         <Button variant={'gradient'} text={Strings.DONE} onPress={() => {}} />
         <Button
@@ -32,11 +32,11 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
     borderRadius: 4,
     backgroundColor: colors.arsenic.color3,
+    marginTop: hp(1.5),
   },
   buttonContainer: {
     marginTop: hp(4),
     justifyContent: 'space-between',
-    height: hp(17),
     marginBottom: hp(1),
   },
 });
