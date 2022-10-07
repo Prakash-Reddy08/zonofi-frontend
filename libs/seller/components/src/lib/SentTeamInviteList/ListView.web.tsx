@@ -389,6 +389,8 @@ export default (props) => {
     const name = `${member.name || ''}`;
     const userType = member.userType || '';
     const customerGroups = member?.customerGroups;
+    const isTeamOwner = member.inviteType === 'teamowner' ? true : false;
+
     return (
       <View key={id} style={styles.singleRowWrapper}>
         <View style={styles.imageStyle}>
@@ -430,6 +432,13 @@ export default (props) => {
                     ADMIN
                   </Text>
                 )}
+                {member?.inviteType === 'teamowner' && (
+                  <Text
+                    style={[fontSize.p10, fonts.semiBold, styles.textStyle]}
+                  >
+                    TEAM-OWNER
+                  </Text>
+                )}
                 {!!userType && (
                   <Text style={styles.userType}> {userType} </Text>
                 )}
@@ -444,7 +453,10 @@ export default (props) => {
             )}
           </View>
         </View>
-        {invitedUser !== user?.id && isAdmin && renderPopOver(member)}
+        {invitedUser !== user?.id &&
+          isAdmin &&
+          !isTeamOwner &&
+          renderPopOver(member)}
       </View>
     );
   };
