@@ -234,9 +234,9 @@ const OrdersAppWebView = (props) => {
       response.data;
 
     if (type === 'pdf') {
-      DocumentDownloaderWeb.downloadPdf(response.data, `${orderId}.${type}`);
+      DocumentDownloaderWeb.downloadPdf(response.data, `${refId}.${type}`);
     } else {
-      DocumentDownloaderWeb.downloadText(response.data, `${orderId}.${type}`);
+      DocumentDownloaderWeb.downloadText(response.data, `${refId}.${type}`);
     }
     setIsLoading(false);
     // props.downloadOrder({
