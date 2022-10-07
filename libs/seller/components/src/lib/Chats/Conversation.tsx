@@ -420,8 +420,8 @@ const Conversation = (props) => {
           threadsData={threadsData}
           renderReply={channelItem?.channelType !== 'C'}
         />
- <Text></Text>     
-  </View>
+        <Text></Text>
+      </View>
     );
   };
 
@@ -522,33 +522,8 @@ const Conversation = (props) => {
     validateDelete && { title: 'Delete Message', type: 'delete' },
     { title: 'Cancel', type: 'cancel' },
   ];
-  const [messages1, setMessages1] = useState([
-    /**
-     * Mock message data
-     */
-    // example of system message
-    {
-      _id: 0,
-      text: 'New room created.',
-      createdAt: new Date().getTime(),
-      system: true,
-    },
-    // example of chat message
-    {
-      _id: 1,
-      text: 'Henlo!',
-      createdAt: new Date().getTime(),
-      user: {
-        _id: 2,
-        name: 'Test User',
-      },
-    },
-  ]);
 
   // helper method that is sends a message
-  function handleSend(newMessage = []) {
-    setMessages1(GiftedChat.append(messages, newMessage));
-  }
   console.log('isModalImage', isModalImage);
   return (
     <View
@@ -558,21 +533,6 @@ const Conversation = (props) => {
         flex: 1,
       }}
     >
-      <GiftedChat
-        messages={[
-          {
-            _id: 1,
-            text: 'Henlo!',
-            createdAt: new Date().getTime(),
-            user: {
-              _id: 2,
-              name: 'Test User',
-            },
-          },
-        ]}
-        onSend={(newMessage) => handleSend(newMessage)}
-        user={{ _id: 1 }}
-      />
       <GiftedChat
         messages={
           messages?.length > 0
