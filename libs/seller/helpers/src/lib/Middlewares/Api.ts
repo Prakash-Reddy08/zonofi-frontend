@@ -4,7 +4,8 @@ import {
   dispatch,
   authenticationTokenOperations,
 } from '@zonofi/seller-store';
-import { envConfig, createUUID } from '@zonofi/seller-helpers';
+import { envConfig } from '../envConfig';
+import { createUUID } from '../createUUID';
 import { AlertMessage } from '@zonofi/seller-components';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');

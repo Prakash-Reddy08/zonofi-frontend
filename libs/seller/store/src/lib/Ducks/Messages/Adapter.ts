@@ -1,4 +1,5 @@
 import { EntityId } from '@reduxjs/toolkit';
+import _ from 'lodash';
 import _isEmpty from 'lodash/isEmpty';
 import { createSelector } from 'reselect';
 
@@ -139,22 +140,30 @@ function areArraysEqual(a: unknown[], b: unknown[]) {
 //   }
 // }
 function mergeByChannelID(channelID, models: any[], state: any): void {
-  console.log('0', channelID, models, state);
+  // console.log('0', channelID, models, state);
   const ids = state.byChannelID[channelID] || [];
-  console.log('1', ids);
+  // console.log('1', ids);
   models.sort(sort);
-  console.log('2', models);
+  // console.log('2', models);
   // Insert/overwrite all new/updated
+  // models.forEach(model => {
+  //   state.entities[selectId(model)] = model;
+  //   ids.push(model._id);
+  // });
+  // // console.log('3', state, ids);
+  // const uniqueIds = [...new Set(ids)];
   models.forEach((model) => {
-    state.entities[selectId(model)] = model;
-    ids.push(model._id);
+    if (!_.isUndefined(model)) {
+      state.entities[selectId(model)] = model;
+      ids.push(model._id);
+    }
   });
-  console.log('3', state, ids);
-  const uniqueIds = [...new Set(ids)];
+  // console.log('3', state, ids);
+  const uniqueIds = [...ids];
   const allEntities = getEntitiesForIdsList(state, uniqueIds);
-  console.log('4', allEntities);
+  // console.log('4', allEntities);
   allEntities.sort(sort);
-  console.log('5', allEntities);
+  // console.log('5', allEntities);
   const newSortedIds = allEntities.map(selectId);
   state.byChannelID[channelID] = newSortedIds;
 }

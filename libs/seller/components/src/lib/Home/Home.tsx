@@ -68,7 +68,7 @@ const Home = (props) => {
   // const [currentFY, setCurrentFY] = useState({});
 
   React.useEffect(() => {
-    if (!selectedLinkedWorkSpace.id) {
+    if (!_.isEmpty(linkedWorkSpaces) && !selectedLinkedWorkSpace.id) {
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkSpaces[0].spaceName,
