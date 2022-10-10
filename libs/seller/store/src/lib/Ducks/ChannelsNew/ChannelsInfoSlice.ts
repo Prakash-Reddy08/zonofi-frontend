@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 
-let initialState = {
+const initialState = {
   page: 1,
   startRecord: 0,
   endRecord: 0,
@@ -11,7 +11,7 @@ let initialState = {
 
 const ChannelsInfoSlice = createSlice({
   name: 'channelsInfo',
-  initialState /*  */,
+  initialState,
   reducers: {
     updatePageNumber(state, action) {
       return { ...state, page: (state.page % action.payload) + 1 };
