@@ -22,7 +22,7 @@ export const colors = {
   mediumSeaGreen: {
     color: '#34AA54',
   },
-  chalestonGreen: { color: '#272D31' },
+  chalestonGreen: { color: '#272D31', color2: '#292933' },
   cadetGrey: { color: '#98A5AC' },
   blueLinearGradient: {
     firstColor: '#50c9ff',
@@ -42,6 +42,7 @@ export const colors = {
   munsellGreen: {
     color: '#00C17F',
     opacity: '#00C17F1A',
+    color2: '#00B174',
   },
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {
@@ -62,4 +63,5 @@ export const colors = {
   uclaBlue: { color: '#5b6997' },
   japaneseIndigo: { color: '#2F4445' },
   black: { color: '#000000' },
+  babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
 };

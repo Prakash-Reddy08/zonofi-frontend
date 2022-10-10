@@ -17,6 +17,7 @@
     "seller": "libs/seller",
     "seller-auth-stack": "libs/seller/auth-stack",
     "seller-components": "libs/seller/components",
+    "seller-customer-stack": "libs/seller/customer-stack",
     "seller-design-system": "libs/seller/design-system",
     "seller-helpers": "libs/seller/helpers",
     "seller-native-app": "apps/seller-native-app",

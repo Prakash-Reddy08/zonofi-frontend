@@ -1,0 +1,199 @@
+/* eslint-disable-next-line */
+import { Button, fontConfig, SVGS, colors } from '@zonofi/seller-design-system';
+import React, { useEffect, useState } from 'react';
+import { View, Text, StyleSheet, Image } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { Strings } from '@zonofi/seller-utilities';
+import _ from 'lodash';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import { BankDetails } from '../bank-details/bank-details';
+import { useGetAccountDetailsMutation } from '@zonofi/seller-rtk-store';
+import {
+  ShimmerRefObject,
+  ShimmerTextRefObject,
+} from '@zonofi/zono-money-helpers';
+import {
+  ShimmerText,
+  ShimmerView,
+} from '@zonofi/field-collection-design-system';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+
+/* eslint-disable-next-line */
+export interface UserAccountDetailsProps {}
+
+export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
+  const svgList = [
+    { svg: SVGS.GooglePay, height: 23, width: 27 },
+    { svg: SVGS.PhonePeLogo, height: 26, width: 26 },
+    { svg: SVGS.PaytmLogo, height: 28, width: 51 },
+    { svg: SVGS.BhimUpi, height: 30, width: 20 },
+  ];
+  const [Request, Response] = useGetAccountDetailsMutation();
+  useEffect(() => {
+    Request({
+      inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
+    });
+  }, []);
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerRefObject>(null);
+
+  useEffect(() => {
+    if (Response?.isLoading) {
+      ref1.current?.hide();
+      ref2.current?.hide();
+    } else {
+      setTimeout(() => {
+        ref1.current?.show();
+        ref2.current?.show();
+      }, 800);
+    }
+  }, [Response?.isLoading]);
+
+  return (
+    <>
+      {Response.isLoading ? (
+        <LoadingSpinner />
+      ) : !_.isEmpty(Response?.data) ? (
+        <>
+          <View style={styles.center}>
+            <ShimmerView
+              ref={ref2}
+              width={wp(28)}
+              shimmerStyle={styles.shimmer}
+            >
+              <Image
+                source={{
+                  uri: Response?.data?.qrCode,
+                  width: wp(28),
+                  height: hp(16),
+                }}
+                style={styles.qrCode}
+                resizeMode={'contain'}
+              />
+            </ShimmerView>
+            <View style={{ paddingLeft: wp(4) }}>
+              <View style={styles.accountHolder}>
+                <ShimmerText
+                  ref={ref1}
+                  textStyle={styles.text}
+                  width={wp(40)}
+                  text={Response?.data?.virtualVpaId ?? '-'}
+                ></ShimmerText>
+                <View style={styles.iconBackground}>
+                  <Icon
+                    name="check"
+                    type="feather"
+                    size={11}
+                    color={colors.white.color}
+                  />
+                </View>
+              </View>
+              <View style={styles.svgs}>
+                {svgList.map((SVG, index) => (
+                  <View key={index}>
+                    <SVG.svg
+                      //@ts-ignore
+                      height={SVG.height}
+                      width={SVG.width}
+                    />
+                  </View>
+                ))}
+              </View>
+              <Button
+                variant={'plain'}
+                text={Strings.SHARE_QR_CODE}
+                style={styles.button}
+                textStyle={styles.buttonText}
+              />
+            </View>
+          </View>
+          <Divider style={styles.divider} />
+          <BankDetails
+            accountName={Response?.data?.vAccountId}
+            accountNumber={Response?.data?.accountNumber}
+            ifsc={Response?.data?.ifsc}
+          />
+        </>
+      ) : (
+        <View style={styles.emptyView}>
+          <Text style={styles.emptyText}>No Data Found</Text>
+        </View>
+      )}
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  svgs: {
+    flexDirection: 'row',
+    marginVertical: hp(2),
+    alignSelf: 'center',
+    width: wp(42),
+    justifyContent: 'space-between',
+  },
+  center: {
+    alignItems: 'center',
+    marginTop: hp(3),
+    flexDirection: 'row',
+  },
+  qrCode: {
+    marginBottom: hp(1),
+    marginLeft: wp(2),
+    marginRight: wp(1),
+  },
+  text: {
+    ...fontConfig.default.medium,
+    color: colors.white.color,
+    fontSize: 16,
+  },
+  iconBackground: {
+    height: 16,
+    width: 16,
+    borderRadius: 8,
+    backgroundColor: colors.munsellGreen.color,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: wp(1.8),
+    borderColor: colors.munsellGreen.color2,
+    borderWidth: 1,
+  },
+  accountHolder: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  button: {
+    paddingVertical: 8,
+    borderRadius: 4,
+    backgroundColor: colors.babyBlueEyes.opacity20,
+    marginBottom: hp(1.5),
+  },
+  buttonText: {
+    ...fontConfig.default.medium,
+    letterSpacing: 1.2,
+    fontSize: 12,
+    textAlign: 'center',
+    color: colors.white.color,
+  },
+  divider: {
+    backgroundColor: colors.chalestonGreen.color2,
+    marginHorizontal: wp(2.2),
+    height: 2,
+    marginVertical: hp(1.5),
+  },
+  shimmer: {
+    height: hp(16),
+    marginBottom: hp(1),
+    marginLeft: wp(2),
+    marginRight: wp(1),
+  },
+  emptyView: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: hp(80),
+  },
+  emptyText: { color: colors.white.color },
+});

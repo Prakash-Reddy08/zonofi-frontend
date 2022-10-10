@@ -5,5 +5,11 @@
   "INVOICE_NUMBER": "Invoice No",
   "TOTAL_OUTSTANDING": "Total Outstanding",
   "QR_CODE": "QR code",
-  "AMOUNT_RUPPES": "₹ X"
+  "AMOUNT_RUPPES": "₹ X",
+  "SHARE_QR_CODE": "Share QR code",
+  "BANK_DETAILS": "Bank Details",
+  "ACCOUNT_NAME": "Account Name",
+  "BANK_NAME": "Bank Name",
+  "ACCOUNT_NUMBER": "Account Number",
+  "IFSC_CODE": "IFSC Code"
 }
