@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   plainContainer: {
     paddingVertical: 18,
     borderRadius: 4,
-    backgroundColor: colors.arsenic.color3,
+    backgroundColor: colors.arsenic.teritiary,
     marginTop: hp(1.5),
   },
   buttonContainer: {

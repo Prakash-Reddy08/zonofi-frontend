@@ -65,7 +65,7 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
 };
 const styles = StyleSheet.create({
   detailsContainer: {
-    backgroundColor: colors.darkGunmetal.color2,
+    backgroundColor: colors.darkGunmetal.primary,
     paddingHorizontal: wp(3),
     marginHorizontal: wp(-3),
     paddingVertical: hp(2),
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   boldText14Green: {
     ...fontConfig.default.semiBold,
     fontSize: 14,
-    color: colors.munsellGreen.color,
+    color: colors.munsellGreen.primary,
   },
 });
 export default CustomerInfoCard;

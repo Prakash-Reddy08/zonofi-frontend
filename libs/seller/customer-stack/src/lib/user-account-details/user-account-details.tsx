@@ -154,11 +154,11 @@ const styles = StyleSheet.create({
     height: 16,
     width: 16,
     borderRadius: 8,
-    backgroundColor: colors.munsellGreen.color,
+    backgroundColor: colors.munsellGreen.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: wp(1.8),
-    borderColor: colors.munsellGreen.color2,
+    borderColor: colors.munsellGreen.secondary,
     borderWidth: 1,
   },
   accountHolder: {
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   divider: {
-    backgroundColor: colors.chalestonGreen.color2,
+    backgroundColor: colors.chalestonGreen.secondary,
     marginHorizontal: wp(2.2),
     height: 2,
     marginVertical: hp(1.5),
