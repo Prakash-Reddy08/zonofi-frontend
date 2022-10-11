@@ -26,7 +26,7 @@ interface PaymentTimelineItemProps {
   selectedPrincipal?: string;
 }
 
-export const PaymentTimelineItem: React.FC<PaymentTimelineItemProps> = ({
+export const TimelineItem: React.FC<PaymentTimelineItemProps> = ({
   item,
   selectedPrincipal,
 }) => {

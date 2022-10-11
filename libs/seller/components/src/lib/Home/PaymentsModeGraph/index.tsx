@@ -10,8 +10,8 @@ import {
   useAppSelector,
   SelectedDateFilterType,
 } from '@zonofi/seller-store';
-import { EmptyStateView } from '../ZonoMoneyCustomers';
-import { SVGS } from '../Assets';
+import { EmptyStateView } from '../../ZonoMoneyCustomers';
+import { SVGS } from '../../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
 

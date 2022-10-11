@@ -1,35 +1,36 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ActivityIndicator } from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import { RFPercentage } from 'react-native-responsive-fontsize';
 import { useTheme } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
 import {
-  LineChart,
-  Line,
+  BarChart,
+  Bar,
   XAxis,
   YAxis,
   CartesianGrid,
+  Tooltip,
   ResponsiveContainer,
   LabelList,
 } from 'recharts';
-import { RFPercentage } from 'react-native-responsive-fontsize';
+import { View, Text, ActivityIndicator } from 'react-native';
 import _ from 'lodash';
+import { EmptyStateView } from '../../ZonoMoneyCustomers';
+import { SVGS } from '../../Assets';
 import {
   getUserPreferencesState,
   useAppSelector,
   SelectedDateFilterType,
 } from '@zonofi/seller-store';
-import { EmptyStateView } from '../ZonoMoneyCustomers';
-import { SVGS } from '../Assets';
 import { currencyFormat } from '@zonofi/seller-helpers';
 import moment from 'moment';
 
-interface InvoicesGraphProps {
+interface PaymentsGraphProps {
   workspaceID: string;
-  InvoiceData: any;
+  paymentData: any;
 }
-const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
+const PaymentsGraph: React.FC<PaymentsGraphProps> = ({
   workspaceID,
-  InvoiceData,
+  paymentData,
 }) => {
   const theme = useTheme() as any;
   const { fonts, fontSize, colors } = theme;
@@ -43,74 +44,81 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
         type: 'Today',
       };
   const [isLoading, setIsLoading] = useState(true);
-  const getData = async () => {
+
+  const getPaymentsData = async () => {
+    setIsLoading(true);
     let payloadObj = {
       endDate: date?.endDate,
       startDate: date?.startDate,
       workspaceId: workspaceID,
     };
-    const response = await InvoiceData(payloadObj);
-    setIsLoading(false);
+    const response = await paymentData(payloadObj);
     if (response?.status === 200) {
-      setData(
-        response?.data.map((item) => {
-          return {
-            duration: item?.xAxis ?? '',
-            Invoices: item?.valueInvoices ?? 0,
-            count: item?.countInvoices ?? 0,
-            labelData: `${currencyFormat.format(item?.valueInvoices)} (${
-              item?.countInvoices ?? 0
-            })`,
-          };
-        })
-      );
+      let items = response?.data?.map((item) => {
+        return {
+          duration: item?.xAxis ?? '',
+          Payments: item?.valueTransactions ?? 0,
+          count: item?.countTransactions ?? 0,
+          labelData: `${currencyFormat.format(item?.valueTransactions)} (${
+            item?.countTransactions ?? 0
+          })`,
+        };
+      });
+      setData(items);
     }
+    setIsLoading(false);
   };
   useEffect(() => {
     if (workspaceID) {
-      getData();
+      getPaymentsData();
     }
   }, [workspaceID, date]);
-
-  const CustomizedLabel = (props) => {
-    const { x, y, stroke, value } = props;
+  const renderCustomizedLabel = (props) => {
+    const { x, y, width, height, value } = props;
     return (
-      <text
-        x={x}
-        y={y}
-        dy={-12}
-        fontSize={RFPercentage(0.5)}
-        fontFamily="Fira Sans"
-        fill="#ffffff"
-        textAnchor="middle"
-      >
-        {value}
-      </text>
-    );
-  };
-  const CustomizedAxisTick = (props) => {
-    const { x, y, stroke, payload } = props;
-    return (
-      <g transform={`translate(${x},${y})`}>
+      <g>
         <text
-          x={0}
-          y={0}
-          dy={10}
-          textAnchor="middle"
-          fill="#FFFFFF"
-          style={{
-            color: '#ffffff',
-            fontSize: RFPercentage(0.5),
-            fontFamily: 'Fira Sans',
-          }}
+          x={x}
+          y={y}
+          fontSize={RFPercentage(0.5)}
+          fontFamily="Fira Sans"
+          fill="#ffffff"
+          textAnchor="left"
+          dy={-4}
         >
-          {payload.value}
+          {currencyFormat.format(value)}
         </text>
       </g>
     );
   };
+  const customTooltip = ({ active, payload }) => {
+    if (active && payload && payload.length) {
+      return (
+        <div
+          style={{
+            borderRadius: 3,
+            borderWidth: 1,
+            padding: 3,
+            backgroundColor: '#373A46',
+            borderColor: '#ffffff',
+          }}
+        >
+          <text
+            style={{
+              color: '#ffffff',
+              fontFamily: 'Fira Sans',
+              fontSize: RFPercentage(0.5),
+            }}
+          >
+            {payload[0].name} : {currencyFormat.format(payload[0].value)}
+          </text>
+        </div>
+      );
+    }
+
+    return null;
+  };
   return (
-    //@ts-ignore
     <View style={styles.container}>
       <View style={styles.heading}>
         <Text
@@ -120,55 +128,64 @@ const InvoicesGraph: React.FC<InvoicesGraphProps> = ({
             { color: colors.white, marginLeft: '3%', fontWeight: 'bold' },
           ]}
         >
-          Invoices
+          Payments
         </Text>
       </View>
       {!isLoading ? (
         !_.isEmpty(data) ? (
           <ResponsiveContainer width="100%" height="80%">
-            <LineChart
+            <BarChart
               width={500}
-              height={700}
+              height={300}
               data={data}
               margin={{
                 top: 20,
-                right: 40,
+                right: 30,
                 left: 0,
               }}
             >
+              <Tooltip
+                content={customTooltip}
+                cursor={false}
+                wrapperStyle={{ visibility: 'visible' }}
+                isAnimationActive={true}
+              />
               <CartesianGrid strokeDasharray="0.05" vertical={false} />
               <XAxis
-                fontSize={RFPercentage(0.1)}
-                stroke="#ffffff"
-                fontFamily="Fira Sans"
                 dataKey="duration"
-                interval={0}
-                textAnchor="start"
-                tick={<CustomizedAxisTick />}
                 tickLine={false}
                 axisLine={false}
-              />
-              <YAxis
+                type="category"
+                interval={0}
                 fontSize={RFPercentage(0.5)}
                 stroke="#ffffff"
                 fontFamily="Fira Sans"
-                dataKey="Invoices"
-                interval={0}
-                tickLine={false}
-                axisLine={false}
+                tick={{ width: 120 }}
               />
-              <Line
-                dataKey="Invoices"
-                stroke="#46917C"
+              <YAxis
+                tickLine={false}
+                dataKey="Payments"
+                fontSize={RFPercentage(0.5)}
+                stroke="#ffffff"
+                fontFamily="Fira Sans"
+                axisLine={false}
+                type="number"
+                interval={0}
+              />
+
+              <Bar
+                dataKey="Payments"
+                fill="#46917C"
+                barSize={16}
                 isAnimationActive={false}
               >
                 <LabelList
-                  dataKey="labelData"
+                  dataKey="Payments"
                   position="top"
-                  content={<CustomizedLabel />}
+                  content={renderCustomizedLabel}
                 />
-              </Line>
-            </LineChart>
+              </Bar>
+            </BarChart>
           </ResponsiveContainer>
         ) : (
           <View style={styles.emptyState}>
@@ -200,6 +217,7 @@ const styles = EStyleSheet.create({
     borderRadius: 6,
     width: '49.2%',
     height: '100%',
+    marginLeft: '1.5%',
     minHeight: '200rem',
   },
   heading: {
@@ -219,4 +237,4 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default InvoicesGraph;
+export default PaymentsGraph;

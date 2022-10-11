@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import InviteModal from './InviteModal';
+import InviteModal from '../InviteModal';
 
 interface InviteProps {
   setModalVisible?: (visible: boolean) => void;
