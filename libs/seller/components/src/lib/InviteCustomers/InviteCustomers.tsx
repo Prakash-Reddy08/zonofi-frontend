@@ -36,7 +36,6 @@ const Container = (props) => {
   // On web, if steps are to be persisted, we can store state in redux
   // For now, keeping the logic bare minimum
   const [currentStep, setCurrentStep] = useState(1);
-  const [headerTitle, setHeaderTitle] = useState('Add Customer');
   const [error, setError] = useState(false);
 
   // Step 1
@@ -276,7 +275,6 @@ const Container = (props) => {
     setCustomerMobile,
     customerEmail,
     setCustomerEmail,
-    setHeaderTitle,
   };
 
   const firmDetailsProps = {
@@ -290,7 +288,6 @@ const Container = (props) => {
     setZone,
     region,
     setRegion,
-    setHeaderTitle,
   };
 
   const addressDetailsProps = {

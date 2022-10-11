@@ -1,27 +1,17 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Styles } from './index.styles';
 import { FloatingTextInput } from '../FloatingTextInput';
 import { isWeb } from '@zonofi/seller-helpers';
-
 const LABEL_FONT_SIZE = isWeb() ? 18 : 16;
 
 export default (props) => {
   const theme = useTheme() as any;
   const { colors, fonts } = theme;
-  const {
-    gstNumber,
-    setGstNumber,
-    distributorCode,
-    setDistributorCode,
-    setHeaderTitle,
-  } = props;
-
-  useEffect(() => {
-    setHeaderTitle('Firm Details');
-  });
+  const { gstNumber, setGstNumber, distributorCode, setDistributorCode } =
+    props;
 
   return (
     <View style={styles.container}>
