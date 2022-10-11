@@ -74,48 +74,61 @@ const PrincipalsNavigator = (props) => {
 
 const noState = () => {
   return (
-    <LinearGradient
-      style={styles.linearGradientStyle}
-      colors={['#21222B', '#000000']}
-    >
-      <View
-        style={{
-          zIndex: 999,
-          height: 73,
-          // borderColor:"red",
-          // borderWidth:1,
-          padding: 5,
-          backgroundColor: '#2D2F39',
-        }}
+    <>
+      <LinearGradient
+        style={styles.linearGradientStyle}
+        colors={['#21222B', '#000000']}
       >
-        <PrincipalHeader disable={true} />
-      </View>
-      <View style={styles.container}>
-        <img alt="" src={SVGS.WarningSymbol} height={161} width={168}></img>
+        <View
+          style={[
+            styles.container,
+            {
+              height: '6.6%',
+            },
+          ]}
+        >
+          <PrincipalHeader disable={true} />
+        </View>
         <View
           style={{
-            marginTop: '2%',
+            display: 'flex',
+            width: '100%',
+            height: '75%',
             alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
-          <Text style={styles.text}>
-            You don't have the principal suppliers connected through Zono supply
-            chain network.
-          </Text>
-          <Text
-            style={[
-              styles.text,
-              {
-                fontWeight: '600',
-                paddingTop: 10,
-              },
-            ]}
+          <img src={SVGS.NoPrincipalData} height={161} width={168}></img>
+          <View
+            style={{
+              marginTop: '2%',
+              alignItems: 'center',
+            }}
           >
-            Contact your suppliers to bring them on board
-          </Text>
+            <Text
+              style={{
+                color: 'white',
+              }}
+            >
+              You don't have the principal suppliers connected through Zono
+              supply chain network.
+            </Text>
+            <Text
+              style={[
+                styles.text,
+                {
+                  fontWeight: '600',
+                  paddingTop: 10,
+                  color: 'white',
+                },
+              ]}
+            >
+              Contact your suppliers to bring them on board
+            </Text>
+          </View>
         </View>
-      </View>
-    </LinearGradient>
+      </LinearGradient>
+    </>
   );
 };
 
@@ -133,7 +146,7 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   text: {
-    color: '#FFFFFF',
+    color: 'white',
     fontFamily: 'Fira Sans,Regular',
     fontSize: 14,
   },

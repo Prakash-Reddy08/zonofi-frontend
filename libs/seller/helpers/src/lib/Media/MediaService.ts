@@ -1,10 +1,11 @@
 //@ts-nocheck
-import { Api, userOperations } from '@zonofi/seller-store';
 import UploadToS3Web from '../UploadToS3New';
 import UploadToS3 from '../UploadToS3';
 import InteractionManager from '../InteractionManager';
 import DocumentPickerWeb from '../Documents/DocumentPicker.web';
 import { ResizeImages } from '../ResizeImages/ResizeImages';
+import Api from '../Middlewares/Api';
+import { userOperations } from '@zonofi/seller-store';
 
 class MediaService {
   uploadMedia = async (mediaItem) => {
@@ -185,6 +186,7 @@ class MediaService {
       });
 
       console.log('got presigned Url', getSignedUrlResponse.data.presignedUrl);
+      console.log(getSignedUrlResponse, 'ssssssss');
 
       if (getSignedUrlResponse.data.presignedUrl) {
         onSuccess(getSignedUrlResponse.data.presignedUrl);

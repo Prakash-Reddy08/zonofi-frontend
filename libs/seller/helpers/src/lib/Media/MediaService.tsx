@@ -1,10 +1,10 @@
-import { Api, userOperations } from '@zonofi/seller-store';
+import { userOperations } from '@zonofi/seller-store';
 import UploadToS3Web from '../UploadToS3New';
 import UploadToS3 from '../UploadToS3';
 import InteractionManager from '../InteractionManager';
 import DocumentPickerWeb from '../Documents/DocumentPicker.web';
 import { ResizeImages } from '../ResizeImages/ResizeImages';
-
+import Api from '../Middlewares/Api';
 class MediaService {
   uploadMedia = async (mediaItem) => {
     console.log('upload media entered', mediaItem);

@@ -6,8 +6,8 @@ export const colors = {
     color: '#A1A3B4',
   },
   darkGunmetal: {
-    color: '#202129',
-    color2: '#21222B',
+    primary: '#21222B',
+    secondary: '#202129',
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
@@ -32,16 +32,16 @@ export const colors = {
     color: '#808080',
   },
   arsenic: {
-    color: '#3E454A',
-    color2: '#373A46',
-    color3: '#373A48',
+    primary: '#3E454A',
+    secondary: '#373A46',
+    teritiary: '#373A48',
   },
   burntSienna: { color: '#EB7554' },
   venetianRed: { color: '#E85B49' },
   crayolaGreen: { color: '#1EC17F' },
   munsellGreen: {
     color: '#00C17F',
-    opacity: '#00C17F1A',
+    opacity10: '#00C17F1A',
   },
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {

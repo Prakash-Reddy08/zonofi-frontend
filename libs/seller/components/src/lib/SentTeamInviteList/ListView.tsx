@@ -115,6 +115,11 @@ export default (props) => {
                 ADMIN
               </Text>
             )}
+            {member?.inviteType === 'teamowner' && (
+              <Text style={[fontSize.p10, fonts.semiBold, styles.textStyle]}>
+                TEAM-OWNER
+              </Text>
+            )}
             {!!userType && <Text style={styles.userType}> {userType} </Text>}
           </View>
           <Text

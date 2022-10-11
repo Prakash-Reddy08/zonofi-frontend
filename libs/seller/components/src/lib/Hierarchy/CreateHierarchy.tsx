@@ -54,9 +54,8 @@ const CreateHierarchy = (props) => {
             </Text>
           </View>
           <View style={{ marginHorizontal: 25, marginTop: 26 }}>
-            {
-              //Todo
-              /* <FloatingTextInput
+            <FloatingTextInput
+              //@ts-ignore
               maxLength={60}
               containerStyle={[Styles.inputContainerStyle, fonts.regular]}
               placeholderTextstyle={fonts.regular}
@@ -70,8 +69,7 @@ const CreateHierarchy = (props) => {
               title="Hierarchy name"
               value={name}
               onChangeText={setName}
-            /> */
-            }
+            />
           </View>
         </View>
       </KeyboardAvoidingView>

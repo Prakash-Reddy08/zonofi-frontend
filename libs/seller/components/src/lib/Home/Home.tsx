@@ -44,6 +44,7 @@ import {
 import InviteModal from './InviteModal';
 import PendingInvite from './PendingInvite';
 import { getFiscalDates } from './helpers';
+import OnHoverScrollContainer from '../CustomScrollDiv';
 
 const Home = (props) => {
   const {
@@ -68,7 +69,7 @@ const Home = (props) => {
   // const [currentFY, setCurrentFY] = useState({});
 
   React.useEffect(() => {
-    if (!selectedLinkedWorkSpace.id) {
+    if (!_.isEmpty(linkedWorkSpaces) && !selectedLinkedWorkSpace.id) {
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkSpaces[0].spaceName,
@@ -152,14 +153,9 @@ const Home = (props) => {
             position: 'relative',
           }}
         >
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'row',
-              width: '100%',
-              height: '100%',
-              overflowY: 'scroll',
-            }}
+          <OnHoverScrollContainer
+            className={undefined}
+            style={{ rightPosition: '5px', height: '100%' }}
           >
             <View style={styles.flexColumn}>
               <View style={{ width: '100%' }}>
@@ -259,7 +255,8 @@ const Home = (props) => {
                 </>
               )}
             </View>
-          </div>
+          </OnHoverScrollContainer>
+
           <View style={styles.timeline}>
             <TimeLine
               getEvents={getEvents}

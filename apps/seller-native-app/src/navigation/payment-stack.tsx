@@ -13,7 +13,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN}
         component={QrCodeScreen}
-        options={{ headerShown: true, title: Strings.QR_CODE }}
+        options={{ title: Strings.QR_CODE }}
       />
     </Stack.Navigator>
   );
