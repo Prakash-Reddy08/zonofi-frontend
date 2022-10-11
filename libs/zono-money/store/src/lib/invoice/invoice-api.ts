@@ -26,7 +26,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
     >({
       query(PartyAccountBookRequest: PartyAccountBookRequest) {
         return {
-          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          url: `invoiceservice/guest/partyAccountBook/balanceBySeller`,
           method: 'GET',
           params: PartyAccountBookRequest,
         };
@@ -38,14 +38,14 @@ export const invoiceApi = zonoApi.injectEndpoints({
     >({
       query(InvoiceBysellerRequest: InvoiceBysellerRequest) {
         return {
-          url: `invoiceservice/invoiceBySeller`,
+          url: `invoiceservice/guest/invoiceBySeller`,
           method: 'GET',
           params: InvoiceBysellerRequest,
         };
       },
     }),
     getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
-      query: (workSpaceId) => `workspaces/${workSpaceId}`,
+      query: (workSpaceId) => `guest/workspace/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
     }),
     workSpaceDetailsById: builder.mutation<workspaceDetails, string>({
@@ -81,7 +81,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
     >({
       query(BuyerPartyBookAccountRequest: BuyerPartyBookAccountRequest) {
         return {
-          url: `invoiceservice/partyAccountBook/balance`,
+          url: `invoiceservice/guest/partyAccountBook/balance`,
           method: 'GET',
           params: BuyerPartyBookAccountRequest,
         };

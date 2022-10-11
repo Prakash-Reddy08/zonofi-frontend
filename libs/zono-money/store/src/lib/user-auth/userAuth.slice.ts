@@ -4,16 +4,13 @@ import { RootState, UserAuthResponse } from './userAuth.interface';
 import _ from 'lodash';
 import { AppType } from '@zonofi/zono-money-helpers';
 
-export const USERAUTH_FEATURE_KEY = 'userAuth';
+export const USER_AUTH_FEATURE_KEY = 'userAuth';
 
 /*
  * Update these interfaces according to your requirements.
  */
-export interface UserauthEntity {
-  id: number;
-}
 
-export interface UserauthState {
+export interface UserAuthState {
   userData: UserAuthResponse;
   isAuthenticated: boolean;
   error: string;
@@ -22,8 +19,9 @@ export interface UserauthState {
   otp?: string;
   lastViewedNewInvoiceDate?: string;
   changeRequest?: boolean;
+  isGuestAuthenticated: boolean;
 }
-export const initialUserauthState: UserauthState = {
+export const initialUserAuthState: UserAuthState = {
   userData: {
     address: '',
     city: '',
@@ -50,11 +48,12 @@ export const initialUserauthState: UserauthState = {
   isAuthenticated: false,
   token: '',
   refreshToken: '',
+  isGuestAuthenticated: false,
 };
 
 export const userAuthSlice = createSlice({
-  name: USERAUTH_FEATURE_KEY,
-  initialState: initialUserauthState,
+  name: USER_AUTH_FEATURE_KEY,
+  initialState: initialUserAuthState,
   reducers: {
     onAuthSuccess(state, action: PayloadAction<UserAuthResponse>) {
       //@ts-ignore
@@ -73,11 +72,12 @@ export const userAuthSlice = createSlice({
     },
     logOut(state, action: PayloadAction<void>) {
       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-      state.userData = initialUserauthState.userData;
+      state.userData = initialUserAuthState.userData;
       state.token = '';
       state.refreshToken = '';
       state.lastViewedNewInvoiceDate = undefined;
       state.isAuthenticated = false;
+      state.isGuestAuthenticated = false;
     },
     saveOtp(state, action: PayloadAction<SendOtpResponse>) {
       state.otp = action?.payload?.otp?.toString();
@@ -87,6 +87,11 @@ export const userAuthSlice = createSlice({
     },
     enableChangeRequest(state, action: PayloadAction<void>) {
       state.changeRequest = true;
+    },
+    OnGuestUserAuthenticated(state, action: PayloadAction<string>) {
+      state.isGuestAuthenticated = true;
+      state.token = action.payload;
+      state.userData.appType = AppType.ZONOFI;
     },
   },
   extraReducers: (builder) => {
@@ -102,6 +107,12 @@ export const userAuthSlice = createSlice({
         userAuthSlice.caseReducers.saveOtp(state, action);
       }
     );
+    builder.addMatcher(
+      userApi.endpoints.getGuestToken.matchFulfilled,
+      (state, action) => {
+        userAuthSlice.caseReducers.OnGuestUserAuthenticated(state, action);
+      }
+    );
   },
 });
 
@@ -113,42 +124,49 @@ export const {
   logOut,
   updatelastViewedNewInvoiceDate,
   enableChangeRequest,
+  OnGuestUserAuthenticated,
 } = userAuthSlice.actions;
 
-export const getUserauthState = (rootState: RootState): UserauthState =>
-  rootState[USERAUTH_FEATURE_KEY];
+export const getUserAuthState = (rootState: RootState): UserAuthState =>
+  rootState[USER_AUTH_FEATURE_KEY];
 
 export const getToken = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.token
 );
 
 export const getRefreshToken = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.refreshToken
 );
 
 export const getUserData = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.userData
 );
 
 export const getIsAuthenticated = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.isAuthenticated
 );
+
+export const getIsGuestAuthenticated = createSelector(
+  getUserAuthState,
+  (state) => state.isGuestAuthenticated
+);
+
 export const getLastViewedNewInvoiceDate = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.lastViewedNewInvoiceDate
 );
 export const getChangeRequest = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.changeRequest
 );
 
 export const getAppType = createSelector(
-  getUserauthState,
+  getUserAuthState,
   (state) => state.userData.appType
 );
 
-export const getOtp = createSelector(getUserauthState, (state) => state.otp);
+export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

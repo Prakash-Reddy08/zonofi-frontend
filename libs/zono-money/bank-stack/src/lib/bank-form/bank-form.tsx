@@ -5,14 +5,14 @@ import {
   ButtonVariants,
   ToastComponent,
   InputForm,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import {
   ErrorVariants,
   FormValue,
   getValueFromKey,
   Inputs,
   Strings,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   BankAccount,
   getCustomerInvite,
@@ -20,7 +20,7 @@ import {
   store,
   useCreateBankAccountMutation,
   useLazyGetBankAccountsQuery,
-} from '@zonofi/store';
+} from '@zonofi/zono-money-store';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import {
@@ -32,7 +32,7 @@ import {
   valueRequired,
   InputKeyboardType,
   bankIFSCValidate,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface BankFormProps {

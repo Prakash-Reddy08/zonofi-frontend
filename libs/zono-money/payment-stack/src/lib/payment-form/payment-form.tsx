@@ -30,7 +30,6 @@ import {
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
   showToast,
-  Customer,
 } from '@zonofi/zono-money-store';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -90,7 +89,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { WEBROUTES } from '@zonofi/zono-money-helpers';
+import { useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
   BrowserRouter,
   Routes,
@@ -28,7 +28,7 @@ import {
   PaymentOptionsScreen,
   UpiQRCodeScreen,
 } from '../../screens';
-import { getIsAuthenticated, store } from '@zonofi/zono-money-store';
+import { getIsAuthenticated, getIsGuestAuthenticated, store } from '@zonofi/zono-money-store';
 
 export const AppNavigator = () => {
   return (
@@ -57,8 +57,8 @@ export const AppNavigator = () => {
           <Route path=":inviteId" element={<CustomerInviteLoadingScreen />} />
         </Route>
         <Route path={'/'} element={<LoginScreen />} />
-        <Route element={<RequireAuth />}>
-          <Route path={WEBROUTES.HOME_SCREEN} element={<HomeScreen />} />
+        <Route element={<RequireGuestAuth />}>
+          {/* <Route path={WEBROUTES.HOME_SCREEN} element={<HomeScreen />} /> */}
           <Route path={WEBROUTES.VENDOR_SCREEN} element={<VendorScreen />} />
           <Route path={WEBROUTES.INVOICE_SCREEN} element={<InvoiceScreen />}>
             <Route path=":invoiceId" element={<InvoiceScreen />} />
@@ -103,6 +103,16 @@ export const AppNavigator = () => {
 
 const RequireAuth = () => {
   const isAuthenticated = getIsAuthenticated(store.getState());
+  const location = useLocation();
+
+  if (!isAuthenticated) {
+    return <Navigate to={WEBROUTES.LOGIN_SCREEN} state={{ from: location }} />;
+  }
+
+  return <Outlet />;
+};
+const RequireGuestAuth = () => {
+  const isAuthenticated = useAppSelector(getIsGuestAuthenticated);
   const location = useLocation();
 
   if (!isAuthenticated) {

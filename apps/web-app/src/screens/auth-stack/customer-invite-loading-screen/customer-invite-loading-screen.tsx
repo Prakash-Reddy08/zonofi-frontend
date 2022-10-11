@@ -1,5 +1,5 @@
 import { colors, FadeInView, ZonoLogo } from '@zonofi/zono-money-design-system';
-import { searchParams, WEBROUTES } from '@zonofi/zono-money-helpers';
+import { searchParams, useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
   getIsAuthenticated,
   store,
@@ -9,6 +9,8 @@ import {
   logOut,
   updatePayableAmount,
   useLazyGetCustomerInviteDeatilsQuery,
+  useLazyGetGuestTokenQuery,
+  getIsGuestAuthenticated,
 } from '@zonofi/zono-money-store';
 import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -29,14 +31,17 @@ export const CustomerInviteLoadingScreen: React.FC<
   const params = useParams();
   const { inviteId } = params;
   const isAuthenticated = getIsAuthenticated(store.getState());
-  const [getSellerData, sellerData] = useLazyGetCustomerInviteDeatilsQuery();
+  const [fetchInviteDetails, inviteDetailsResponse] = useLazyGetCustomerInviteDeatilsQuery();
   const lastLinkedClicked = getLastLinkClicked(store.getState());
   const userData = getUserData(store.getState());
   const storeInviteId = lastLinkedClicked.inviteId;
+  const [fetchGuestToken, guestTokenResponse ] = useLazyGetGuestTokenQuery();
+  const isGuestAuthenticated = useAppSelector(getIsGuestAuthenticated);
 
   const invitedUserOperations = (inviteId: string | undefined) => {
     if (inviteId) {
-      getSellerData(inviteId);
+      fetchInviteDetails(inviteId);
+      fetchGuestToken({inviteId : inviteId});
       dispatch(
         updateLastlinkClicked({
           inviteId: inviteId,
@@ -46,26 +51,36 @@ export const CustomerInviteLoadingScreen: React.FC<
     }
   };
 
+
+
+  // useEffect(() => {
+  //   if (storeInviteId) {
+  //     if (inviteId) {
+  //       if (inviteId !== storeInviteId) {
+  //         dispatch(logOut());
+  //         dispatch(
+  //           updatePayableAmount({
+  //             amountToPay: 0,
+  //             canPay: true,
+  //           })
+  //         );
+  //         invitedUserOperations(inviteId);
+  //       } else {
+  //         invitedUserOperations(inviteId);
+  //       }
+  //     }
+  //   } else {
+  //     invitedUserOperations(inviteId);
+  //   }
+  // }, [inviteId, storeInviteId]);
+
+
   useEffect(() => {
-    if (storeInviteId) {
-      if (inviteId) {
-        if (inviteId !== storeInviteId) {
-          dispatch(logOut());
-          dispatch(
-            updatePayableAmount({
-              amountToPay: 0,
-              canPay: true,
-            })
-          );
-          invitedUserOperations(inviteId);
-        } else {
-          invitedUserOperations(inviteId);
-        }
-      }
-    } else {
+    if(inviteId){
       invitedUserOperations(inviteId);
     }
-  }, [inviteId, storeInviteId]);
+  }, [inviteId])
+  
 
   const navigateToAuthScreen = (phoneNumber: string | undefined) => {
     if (phoneNumber) {
@@ -85,23 +100,26 @@ export const CustomerInviteLoadingScreen: React.FC<
   };
 
   const checkAuth = () => {
-    if (sellerData.isSuccess && sellerData.data) {
+    if (inviteDetailsResponse.isSuccess && inviteDetailsResponse.data) {
       if (isAuthenticated) {
         navigateToVendorScreen();
       } else {
-        const phoneNumber = sellerData.data.buyer?.phone;
+        const phoneNumber = inviteDetailsResponse.data.buyer?.phone;
         navigateToAuthScreen(phoneNumber);
       }
-    } else if (!sellerData.isUninitialized && sellerData.isError) {
+    } else if (!inviteDetailsResponse.isUninitialized && inviteDetailsResponse.isError) {
       //navigate to some error screen -todo
     }
   };
 
+
   useEffect(() => {
     setTimeout(() => {
-      checkAuth();
+      if(isGuestAuthenticated){
+        navigateToVendorScreen();
+       }
     }, ANIMATION_DURATION);
-  }, [sellerData, isAuthenticated]);
+  }, [inviteDetailsResponse, isGuestAuthenticated]);
 
   return (
     <LinearGradient
@@ -118,7 +136,7 @@ export const CustomerInviteLoadingScreen: React.FC<
       <FadeInView duration={ANIMATION_DURATION}>
         <ZonoLogo align="column" />
       </FadeInView>
-      {sellerData.isLoading && (
+      {inviteDetailsResponse.isLoading && (
         <ActivityIndicator animating={true} color={colors.zonoWhite.color} />
       )}
     </LinearGradient>
