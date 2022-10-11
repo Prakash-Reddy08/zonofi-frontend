@@ -38,7 +38,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
           <BankDetailsItem
             heading={Strings.ACCOUNT_NUMBER}
             value={accountNumber ?? '-'}
-            allowCopy={true}
+            allowCopy={!_.isUndefined(accountNumber)}
           />
         </View>
         <View style={styles.columnRight}>
@@ -46,7 +46,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
           <BankDetailsItem
             heading={Strings.IFSC_CODE}
             value={ifsc ?? '-'}
-            allowCopy={true}
+            allowCopy={!_.isUndefined(ifsc)}
           />
         </View>
       </View>

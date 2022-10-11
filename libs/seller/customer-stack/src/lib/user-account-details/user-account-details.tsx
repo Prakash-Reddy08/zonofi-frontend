@@ -32,9 +32,9 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
     { svg: SVGS.PaytmLogo, height: 28, width: 51 },
     { svg: SVGS.BhimUpi, height: 30, width: 20 },
   ];
-  const [Request, Response] = useGetAccountDetailsMutation();
+  const [request, response] = useGetAccountDetailsMutation();
   useEffect(() => {
-    Request({
+    request({
       inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
     });
   }, []);
@@ -42,7 +42,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
   const ref2 = React.useRef<ShimmerRefObject>(null);
 
   useEffect(() => {
-    if (Response?.isLoading) {
+    if (response?.isLoading) {
       ref1.current?.hide();
       ref2.current?.hide();
     } else {
@@ -51,13 +51,13 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
         ref2.current?.show();
       }, 800);
     }
-  }, [Response?.isLoading]);
+  }, [response?.isLoading]);
 
   return (
     <>
-      {Response.isLoading ? (
+      {response.isLoading ? (
         <LoadingSpinner />
-      ) : !_.isEmpty(Response?.data) ? (
+      ) : !_.isEmpty(response?.data) ? (
         <>
           <View style={styles.center}>
             <ShimmerView
@@ -67,7 +67,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
             >
               <Image
                 source={{
-                  uri: Response?.data?.qrCode,
+                  uri: response?.data?.qrCode,
                   width: wp(28),
                   height: hp(16),
                 }}
@@ -81,7 +81,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
                   ref={ref1}
                   textStyle={styles.text}
                   width={wp(40)}
-                  text={Response?.data?.virtualVpaId ?? '-'}
+                  text={response?.data?.virtualVpaId ?? '-'}
                 ></ShimmerText>
                 <View style={styles.iconBackground}>
                   <Icon
@@ -113,9 +113,9 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
           </View>
           <Divider style={styles.divider} />
           <BankDetails
-            accountName={Response?.data?.vAccountId}
-            accountNumber={Response?.data?.accountNumber}
-            ifsc={Response?.data?.ifsc}
+            accountName={response?.data?.vAccountId}
+            accountNumber={response?.data?.accountNumber}
+            ifsc={response?.data?.ifsc}
           />
         </>
       ) : (

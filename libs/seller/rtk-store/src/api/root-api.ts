@@ -28,7 +28,7 @@ const baseQuery = fetchBaseQuery({
     // }
     headers.set(
       'authorization',
-      `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NTM3NDY5OSwiZXhwIjoxNjY1NDYxMDk5fQ.G7v6rKrfkaU46-mA_VHP63IjWELjzZl3F2hfqSQBwCc`
+      `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NTQ4MTU0MSwiZXhwIjoxNjY1NTY3OTQxfQ.yBdDrNfIc6coNOOXCeXT0Y-HkH87KcSnZ-XbX7sc0B8`
     );
     return headers;
   },

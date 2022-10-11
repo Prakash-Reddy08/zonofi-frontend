@@ -9,6 +9,7 @@ import {
 import _ from 'lodash';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import { ShimmerText } from '@zonofi/field-collection-design-system';
+
 /* eslint-disable-next-line */
 export interface BankDetailsItemProps {
   heading: string;
@@ -39,16 +40,14 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
             width={wp(20)}
             shimmerStyle={styles.marginV}
           ></ShimmerText>
-          {value !== '-' && (
-            <TouchableOpacity onPress={() => {}}>
-              <SVGS.Copy
-                //@ts-ignore
-                width={11}
-                height={14}
-                style={styles.icon}
-              />
-            </TouchableOpacity>
-          )}
+          <TouchableOpacity onPress={() => {}}>
+            <SVGS.Copy
+              //@ts-ignore
+              width={11}
+              height={14}
+              style={styles.icon}
+            />
+          </TouchableOpacity>
         </View>
       </View>
     );
