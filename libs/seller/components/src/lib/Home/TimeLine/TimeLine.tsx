@@ -7,6 +7,7 @@ import { PaymentTimelineItem } from './PaymentTimelineItem';
 import moment from 'moment';
 import { EntityType } from '@zonofi/seller-store';
 import _ from 'lodash';
+import OnHoverScrollContainer from '../../CustomScrollDiv';
 
 export interface TimeLineProps {
   getEvents: any;
@@ -79,17 +80,22 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     <View style={styles.container}>
       <Text style={styles.headingText}>Live Feed</Text>
       <Divider style={styles.divider} />
-      <FlatList
-        data={data}
-        renderItem={({ item }) => (
-          <PaymentTimelineItem
-            item={item}
-            selectedPrincipal={selectedPrincipal}
-          />
-        )}
-        onEndReached={onFetchNewData}
-        extraData={data}
-      />
+      <OnHoverScrollContainer
+        className={undefined}
+        style={{ rightPosition: '-6px', height: '97%' }}
+      >
+        <FlatList
+          data={data}
+          renderItem={({ item }) => (
+            <PaymentTimelineItem
+              item={item}
+              selectedPrincipal={selectedPrincipal}
+            />
+          )}
+          onEndReached={onFetchNewData}
+          extraData={data}
+        />
+      </OnHoverScrollContainer>
     </View>
   );
 };
