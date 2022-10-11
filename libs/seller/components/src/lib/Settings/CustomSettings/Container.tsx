@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
 import CustomSetting from './CustomSetting';
+import { PaymentSetting } from './PaymentSetting';
 
 const Container = (props) => {
   const { workspaceData, workspaceId, getWorkspace, throwError } = props;
@@ -24,14 +25,15 @@ const Container = (props) => {
   };
   return (
     <View>
-      <CustomSetting
+      {/* <CustomSetting
         workspaceData={workspaceData}
         isSandBox={isSandBox}
         setIsSandBox={setIsSandBox}
         isSaveActive={isSaveActive}
         setIsSaveActive={setIsSaveActive}
         onSaveClick={saveFirmDetails}
-      />
+      /> */}
+      <PaymentSetting />
     </View>
   );
 };
