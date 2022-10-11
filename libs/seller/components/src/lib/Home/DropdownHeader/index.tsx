@@ -13,8 +13,8 @@ import {
   SelectedPrincipal,
   updateSelectedPrincipal,
 } from '@zonofi/seller-store';
-import { SVGS } from '../Assets';
-import CustomAvatar from '../CustomAvatar';
+import { SVGS } from '../../Assets';
+import CustomAvatar from '../../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 
 interface DropdownHeaderProps {
