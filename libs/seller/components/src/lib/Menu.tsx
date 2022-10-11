@@ -9,7 +9,7 @@ import {
   hierarchyOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
-import { CommonActions } from '@react-navigation/native';
+import { CommonActions , StackActions} from '@react-navigation/native';
 import { configureStore } from '@zonofi/seller-store';
 import Icon from 'react-native-easy-icon';
 
@@ -167,9 +167,8 @@ const Menu = (props) => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={async () => {
-            dispatch(userOperations.logout());
-            // window.location.reload();
+          onPress={() => {
+            dispatch(userOperations.logout());           
             setTimeout(() => {
               navigation.dispatch(
                 CommonActions.reset({
@@ -177,8 +176,13 @@ const Menu = (props) => {
                   routes: [{ name: 'AuthStack' }],
                 })
               );
-              // linkTo('/admin');
+             
             }, 0);
+            // Very Bad Patch
+            setTimeout(() => {
+              window.location.reload();
+            }, 300);
+            
           }}
           style={[styles['logout']]}
         >

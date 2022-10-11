@@ -7,18 +7,16 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Popup from 'reactjs-popup';
 import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 // import { BlurView } from 'expo-blur';
 import { GroupOperations } from '../GroupOperations';
 import { Group } from '../Icons';
+
 const ACCEPTED = 'A';
 const PENDING = 'P';
 const NON_INVITED = 'N';
@@ -80,7 +78,7 @@ export default (props) => {
 
   const onReInvite = async (item) => {
     const reInviteBody = {
-      phone: item?.phone,
+      phone: item?.mobile,
       senderWorkspaceId: item?.senderWorkspace?.id,
     };
     const response = await props.onReInvite(reInviteBody);
@@ -133,6 +131,36 @@ export default (props) => {
           </Text>
         </View>
       </TouchableRipple>
+    );
+  };
+
+  const renderAddTeamModal = () => {
+    return (
+      <Modal
+        visible={showModal}
+        onDismiss={() => setShowModal(false)}
+        animationType="fade"
+        transparent={true}
+      >
+        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.Modal}>
+          <TouchableOpacity
+            style={styles.iconViewStyle}
+            onPress={() => setShowModal(false)}
+          >
+            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
+          </TouchableOpacity>
+
+          <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
+            <GroupOperations
+              data={data}
+              showPopupUser={showPopupUser}
+              setShowModal={setShowModal}
+            />
+          </View>
+        </View>
+        {/* </BlurView> */}
+      </Modal>
     );
   };
 
@@ -574,6 +602,7 @@ export default (props) => {
         </TouchableOpacity>
       )}
       {renderSuccess()}
+      {showModal && renderAddTeamModal()}
     </>
   );
 };
