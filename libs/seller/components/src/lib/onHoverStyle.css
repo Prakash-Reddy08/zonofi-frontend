@@ -3,7 +3,7 @@
   width: 0px;
 }
 .scrollhost:hover::-webkit-scrollbar {
-  width: 10px;
+  width: 5px;
 }
 .scrollhost:hover::-webkit-scrollbar-thumb {
   border-radius: 7px;

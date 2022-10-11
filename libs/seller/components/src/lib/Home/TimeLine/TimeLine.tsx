@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
-import { PaymentTimelineItem } from './PaymentTimelineItem';
+import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
 import { EntityType } from '@zonofi/seller-store';
 import _ from 'lodash';
@@ -87,7 +87,7 @@ export const TimeLine: React.FC<TimeLineProps> = ({
         <FlatList
           data={data}
           renderItem={({ item }) => (
-            <PaymentTimelineItem
+            <TimelineItem
               item={item}
               selectedPrincipal={selectedPrincipal}
             />
