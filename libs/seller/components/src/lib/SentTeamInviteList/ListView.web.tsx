@@ -7,18 +7,16 @@ import {
   Modal,
   Pressable,
 } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
-//todo
 import Popup from 'reactjs-popup';
 import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
-//todo
 import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 // import { BlurView } from 'expo-blur';
 import { GroupOperations } from '../GroupOperations';
 import { Group } from '../Icons';
+
 const ACCEPTED = 'A';
 const PENDING = 'P';
 const NON_INVITED = 'N';
@@ -80,7 +78,7 @@ export default (props) => {
 
   const onReInvite = async (item) => {
     const reInviteBody = {
-      phone: item?.phone,
+      phone: item?.mobile,
       senderWorkspaceId: item?.senderWorkspace?.id,
     };
     const response = await props.onReInvite(reInviteBody);
