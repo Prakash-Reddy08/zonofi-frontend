@@ -19,6 +19,7 @@ import { FloatingTextInput } from '../FloatingTextInput';
 import { AlertMessage } from '../AlertMessage';
 import { stateOptions } from './constants';
 import Header from './header';
+import HeaderWebaFirmDetails from './header.web';
 
 const isWebPlatform = isWeb();
 const TEXT_INPUT_SIZE = isWebPlatform ? 26 : 20;
@@ -98,7 +99,9 @@ export default (props) => {
       <WrapperTag
         style={isWebPlatform ? styles.modalContentWeb : styles.modalContent}
       >
-        {isWebPlatform && <Header goBack={() => navigation.goBack()} />}
+        {isWebPlatform && (
+          <HeaderWebaFirmDetails goBack={() => navigation.goBack()} />
+        )}
         <FloatingTextInput
           //@ts-ignore
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
