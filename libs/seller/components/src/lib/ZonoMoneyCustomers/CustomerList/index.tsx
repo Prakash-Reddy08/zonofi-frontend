@@ -20,6 +20,7 @@ import {
 } from '@zonofi/seller-store';
 //todo
 import moment from 'moment-timezone';
+import { GroupOperations } from '../../GroupOperations';
 
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
@@ -561,14 +562,17 @@ const CustomerList = (props: any) => {
           >
             <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
           </TouchableOpacity>
-          {/* <EditGroupAssignmentLayout
-            data={data}
-            showPopupUser={showPopupUser}
-            customerPage={true}
-            setShowModal={setShowModal}
-            pageNo={props.pageNo}
-            getCustomerList={props.getCustomerList}
-          /> */}
+
+          <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
+            <GroupOperations
+              data={data}
+              showPopupUser={showPopupUser}
+              customerPage={true}
+              setShowModal={setShowModal}
+              pageNo={props.pageNo}
+              getCustomerList={props.getCustomerList}
+            />
+          </View>
         </View>
         {/* </BlurView> */}
       </Modal>
