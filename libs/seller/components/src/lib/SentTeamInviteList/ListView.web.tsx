@@ -136,6 +136,36 @@ export default (props) => {
     );
   };
 
+  const renderAddTeamModal = () => {
+    return (
+      <Modal
+        visible={showModal}
+        onDismiss={() => setShowModal(false)}
+        animationType="fade"
+        transparent={true}
+      >
+        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.Modal}>
+          <TouchableOpacity
+            style={styles.iconViewStyle}
+            onPress={() => setShowModal(false)}
+          >
+            <Icon type="ionicon" name="close-sharp" style={styles.iconStyles} />
+          </TouchableOpacity>
+
+          <View style={{ flex: 1, width: '100%', paddingHorizontal: 25 }}>
+            <GroupOperations
+              data={data}
+              showPopupUser={showPopupUser}
+              setShowModal={setShowModal}
+            />
+          </View>
+        </View>
+        {/* </BlurView> */}
+      </Modal>
+    );
+  };
+
   const renderPopOver = (member) => {
     const isTeamMember = member.inviteStatus === ACCEPTED;
     // let isAdmin = member?.userRole === 'admin';
@@ -574,6 +604,7 @@ export default (props) => {
         </TouchableOpacity>
       )}
       {renderSuccess()}
+      {showModal && renderAddTeamModal()}
     </>
   );
 };
