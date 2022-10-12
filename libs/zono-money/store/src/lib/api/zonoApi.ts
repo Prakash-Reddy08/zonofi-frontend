@@ -1,3 +1,4 @@
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import {
   BaseQueryFn,
   createApi,
@@ -7,7 +8,6 @@ import {
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 
-// eslint-disable-next-line @nrwl/nx/enforce-module-boundaries
 import {
   store,
   getToken,
@@ -15,34 +15,34 @@ import {
   onRefreshToken,
   logOut,
   getAppType,
-  getFCAppType,
   getFCToken,
   getFCRefreshToken,
   fieldCollectionRefreshToken,
   fieldCollectionLogOut,
+  getIsGuestAuthenticated,
+  getCustomerInvite,
+  OnGuestUserAuthenticated,
 } from '@zonofi/zono-money-store';
 
 import { AppType, getConfigValue } from '@zonofi/zono-money-helpers';
+
 import _ from 'lodash';
-export const REDUCER_PATH_ZONO_API = 'zonoAPI';
+const REDUCER_PATH_ZONO_API = 'zonoAPI';
 
 interface RefreshTokenResponse {
   refreshToken: string;
   token: string;
 }
 
-const getType = () => {
-  if (!_.isUndefined(getAppType(store.getState()))) {
-    return true;
-  } else {
-    return false;
-  }
+const isZonoMoney = () => {
+  const appType = getAppType(store.getState());
+  return !_.isUndefined(appType) && appType === AppType.ZONOFI;
 };
 
 const baseQuery = fetchBaseQuery({
   baseUrl: getConfigValue('REQUEST_BASE_URL'),
   prepareHeaders: (headers) => {
-    const accessToken = getType()
+    const accessToken = isZonoMoney()
       ? getToken(store.getState())
       : getFCToken(store.getState());
 
@@ -53,7 +53,7 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
-export const baseQueryWithReauth: BaseQueryFn<
+export const baseQueryWithReAuth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError,
@@ -61,44 +61,77 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  const type = getType();
-  const refreshToken = type
-    ? getRefreshToken(store.getState())
-    : getFCRefreshToken(store.getState());
-  const accessToken = type
+  const isGuestAuthenticated = getIsGuestAuthenticated(store.getState());
+
+  if (result.error && result.error.status === 401) {
+    isGuestAuthenticated
+      ? await handleZonoMoneyGuestRegenerateToken(api, extraOptions)
+      : await handleAppsRegenerateToken(api, extraOptions, args);
+
+    result = await baseQuery(args, api, extraOptions);
+  }
+
+  return result;
+};
+
+const handleZonoMoneyGuestRegenerateToken = async (
+  api: any,
+  extraOptions: any
+) => {
+  const customerInvite = getCustomerInvite(store.getState());
+  const refreshGuestResult = await baseQuery(
+    {
+      url: `user/guestToken/${customerInvite?.inviteId}`,
+      method: 'GET',
+      responseHandler: (response) => response.text(),
+    },
+    api,
+    extraOptions
+  );
+  api.dispatch(OnGuestUserAuthenticated(refreshGuestResult?.data as string));
+};
+
+const handleAppsRegenerateToken = async (
+  api: any,
+  extraOptions: any,
+  args: string | FetchArgs
+) => {
+  const accessToken = isZonoMoney()
     ? getToken(store.getState())
     : getFCToken(store.getState());
-  if (result.error && result.error.status === 401) {
-    const refreshResult = await baseQuery(
-      {
-        url: 'regenerate/token',
-        method: 'POST',
-        body: {
-          refreshToken: refreshToken,
-          token: accessToken,
-        },
-      },
-      api,
-      extraOptions
-    );
-    if (refreshResult.data) {
-      //@ts-ignore
-      const tokens: RefreshTokenResponse = refreshResult.data;
 
-      type
-        ? api.dispatch(onRefreshToken(tokens))
-        : api.dispatch(fieldCollectionRefreshToken(tokens));
-      result = await baseQuery(args, api, extraOptions);
-    } else {
-      type ? api.dispatch(logOut()) : api.dispatch(fieldCollectionLogOut());
-    }
+  const refreshToken = isZonoMoney()
+    ? getRefreshToken(store.getState())
+    : getFCRefreshToken(store.getState());
+
+  const refreshResult = await baseQuery(
+    {
+      url: 'regenerate/token',
+      method: 'POST',
+      body: {
+        refreshToken: refreshToken,
+        token: accessToken,
+      },
+    },
+    api,
+    extraOptions
+  );
+  if (refreshResult.data) {
+    //@ts-ignore
+    const tokens: RefreshTokenResponse = refreshResult.data;
+    isZonoMoney()
+      ? api.dispatch(onRefreshToken(tokens))
+      : api.dispatch(fieldCollectionRefreshToken(tokens));
+  } else {
+    isZonoMoney()
+      ? api.dispatch(logOut())
+      : api.dispatch(fieldCollectionLogOut());
   }
-  return result;
 };
 
 export const zonoApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_API,
-  baseQuery: baseQueryWithReauth,
+  baseQuery: baseQueryWithReAuth,
   endpoints: () => ({}),
   tagTypes: [
     'User',

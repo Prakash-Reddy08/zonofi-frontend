@@ -52,7 +52,7 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
-        url: `invoiceservice/payments/paymentrequest`,
+        url: `invoiceservice/guest/payments/paymentrequest`,
         method: 'GET',
         params: { paymentRequestId: id },
       }),

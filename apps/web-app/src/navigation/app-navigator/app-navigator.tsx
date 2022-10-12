@@ -116,7 +116,7 @@ const RequireGuestAuth = () => {
   const location = useLocation();
 
   if (!isAuthenticated) {
-    return <Navigate to={WEBROUTES.LOGIN_SCREEN} state={{ from: location }} />;
+    return <Navigate to={WEBROUTES.ERROR_SCREEN} state={{ from: location }} />;
   }
 
   return <Outlet />;

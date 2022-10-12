@@ -65,6 +65,7 @@ export const userAuthSlice = createSlice({
       state.refreshToken = action.payload.refreshToken;
       state.changeRequest = false;
       state.userData.appType = AppType.ZONOFI;
+      state.isGuestAuthenticated = false;
     },
     onRefreshToken(state, action: PayloadAction<UserTokens>) {
       state.refreshToken = action.payload.refreshToken;
@@ -92,6 +93,7 @@ export const userAuthSlice = createSlice({
       state.isGuestAuthenticated = true;
       state.token = action.payload;
       state.userData.appType = AppType.ZONOFI;
+      state.isAuthenticated = false;
     },
   },
   extraReducers: (builder) => {
