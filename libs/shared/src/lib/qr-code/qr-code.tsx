@@ -11,11 +11,9 @@ import { Strings } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
-export interface QrCodeProps {
-  qrImage: string;
-}
+export interface QrCodeProps {}
 
-export const QrCode: React.FC<QrCodeProps> = (qrImage) => {
+export const QrCode: React.FC<QrCodeProps> = () => {
   const svgList = [
     { svg: SVGS.GooglePay, height: 33, width: 37 },
     { svg: SVGS.PhonePeLogo, height: 36, width: 36 },
@@ -25,15 +23,6 @@ export const QrCode: React.FC<QrCodeProps> = (qrImage) => {
 
   return (
     <View style={styles.center}>
-      {/* <Image
-        source={{
-          uri: qrImage,
-          width: wp(50),
-          height: hp(50),
-        }}
-        style={styles.image}
-        resizeMode={'contain'}
-      /> */}
       <SVGS.QRCode
         //@ts-ignore
         height={220}

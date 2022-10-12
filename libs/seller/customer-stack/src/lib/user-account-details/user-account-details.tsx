@@ -75,14 +75,14 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
                 resizeMode={'contain'}
               />
             </ShimmerView>
-            <View style={{ paddingLeft: wp(4) }}>
+            <View style={styles.padding}>
               <View style={styles.accountHolder}>
                 <ShimmerText
                   ref={ref1}
                   textStyle={styles.text}
                   width={wp(40)}
                   text={response?.data?.virtualVpaId ?? '-'}
-                ></ShimmerText>
+                />
                 <View style={styles.iconBackground}>
                   <Icon
                     name="check"
@@ -120,7 +120,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
         </>
       ) : (
         <View style={styles.emptyView}>
-          <Text style={styles.emptyText}>No Data Found</Text>
+          <Text style={styles.emptyText}>{Strings.UNABLE_FETCH_DATA}</Text>
         </View>
       )}
     </>
@@ -196,4 +196,5 @@ const styles = StyleSheet.create({
     height: hp(80),
   },
   emptyText: { color: colors.white.color },
+  padding: { paddingLeft: wp(4) },
 });

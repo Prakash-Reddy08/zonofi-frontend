@@ -11,5 +11,6 @@
   "ACCOUNT_NAME": "Account Name",
   "BANK_NAME": "Bank Name",
   "ACCOUNT_NUMBER": "Account Number",
-  "IFSC_CODE": "IFSC Code"
+  "IFSC_CODE": "IFSC Code",
+  "UNABLE_FETCH_DATA": "Unable to fetch details "
 }

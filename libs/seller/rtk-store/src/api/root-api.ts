@@ -21,15 +21,9 @@ const baseQuery = fetchBaseQuery({
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
     const accessToken = getToken(sellerStore.getState());
-    // const accessToken =
-    //   'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NTE0MDg5NCwiZXhwIjoxNjY1MjI3Mjk0fQ.nc27FBGdrudAlySyzothQqzG2NhnoOixVkiGdOAly14';
-    // if (accessToken) {
-    //   headers.set('authorization', `Bearer ${accessToken}`);
-    // }
-    headers.set(
-      'authorization',
-      `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NTQ4MTU0MSwiZXhwIjoxNjY1NTY3OTQxfQ.yBdDrNfIc6coNOOXCeXT0Y-HkH87KcSnZ-XbX7sc0B8`
-    );
+    if (accessToken) {
+      headers.set('authorization', `Bearer ${accessToken}`);
+    }
     return headers;
   },
 });
@@ -73,5 +67,5 @@ export const sellerApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'BankAccount'],
+  tagTypes: ['User'],
 });

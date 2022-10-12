@@ -9,6 +9,7 @@ import {
 import _ from 'lodash';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import { ShimmerText } from '@zonofi/field-collection-design-system';
+import Clipboard from '@react-native-clipboard/clipboard';
 
 /* eslint-disable-next-line */
 export interface BankDetailsItemProps {
@@ -28,19 +29,27 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
       ref1.current?.show();
     }, 800);
   }, []);
+  const handlePaymentIDCopy = () => {
+    Clipboard.setString(value);
+  };
+
   if (allowCopy) {
     return (
       <View>
-        <Text style={styles.subHeading}>{heading}</Text>
+        <Text style={styles.Heading}>{heading}</Text>
         <View style={styles.iconContainer}>
           <ShimmerText
             ref={ref1}
-            textStyle={styles.subDetails}
+            textStyle={styles.shimmerText}
             text={value}
             width={wp(20)}
             shimmerStyle={styles.marginV}
           ></ShimmerText>
-          <TouchableOpacity onPress={() => {}}>
+          <TouchableOpacity
+            onPress={() => {
+              handlePaymentIDCopy();
+            }}
+          >
             <SVGS.Copy
               //@ts-ignore
               width={11}
@@ -54,10 +63,10 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
   } else {
     return (
       <View style={styles.details}>
-        <Text style={styles.subHeading}>{heading}</Text>
+        <Text style={styles.Heading}>{heading}</Text>
         <ShimmerText
           ref={ref1}
-          textStyle={styles.subDetails}
+          textStyle={styles.shimmerText}
           text={value}
           width={wp(20)}
           shimmerStyle={styles.marginV}
@@ -68,13 +77,13 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  subHeading: {
+  Heading: {
     ...fontConfig.default.regular,
     color: colors.manatee.color,
     fontSize: 12,
   },
   details: { paddingVertical: wp(5) },
-  subDetails: {
+  shimmerText: {
     ...fontConfig.default.regular,
     color: colors.white.color,
     fontSize: 14,

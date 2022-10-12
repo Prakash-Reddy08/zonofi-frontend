@@ -10,12 +10,8 @@ import {
 import moment from 'moment';
 
 /* eslint-disable-next-line */
-export interface CustomerInfoCardProps {
-  showOutstanding?: boolean;
-}
-export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
-  showOutstanding = false,
-}) => {
+export interface CustomerInfoCardProps {}
+export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
   const MOCK_DATA = {
     name: 'Sri Karilali Amman Agency',
     invoiceNumber: '123678222',
@@ -23,6 +19,16 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
     amount: 25345,
     outstanding: 52900,
   };
+  const formattedInvoiceNumber = `${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`;
+  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
+    'X',
+    MOCK_DATA.amount.toLocaleString()
+  );
+  const formattedOutstanding = Strings.AMOUNT_RUPPES.replace(
+    'X',
+    MOCK_DATA.outstanding.toLocaleString()
+  );
+
   return (
     <View>
       <View style={styles.detailsContainer}>
@@ -30,36 +36,16 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
         <Divider style={styles.divider} />
         <View style={styles.invoiceInfoContainer}>
           <View>
-            <Text
-              style={styles.boldText16}
-            >{`${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`}</Text>
+            <Text style={styles.boldText16}>{formattedInvoiceNumber}</Text>
             <Text style={styles.regularText14}>
               {moment(MOCK_DATA.date).format('Do MMM YYYY')}
             </Text>
           </View>
           <View style={styles.paddingV}>
-            <Text style={styles.boldText18}>
-              {`${Strings.AMOUNT_RUPPES.replace(
-                'X',
-                MOCK_DATA.amount.toLocaleString()
-              )}`}
-            </Text>
+            <Text style={styles.boldText18}>{formattedAmount}</Text>
           </View>
         </View>
       </View>
-      {showOutstanding && (
-        <View style={styles.outstandingContainer}>
-          <Text style={styles.boldText14Green}>
-            {Strings.TOTAL_OUTSTANDING}
-          </Text>
-          <Text style={styles.boldText14Green}>
-            {`${Strings.AMOUNT_RUPPES.replace(
-              'X',
-              MOCK_DATA.outstanding.toLocaleString()
-            )}`}
-          </Text>
-        </View>
-      )}
     </View>
   );
 };
