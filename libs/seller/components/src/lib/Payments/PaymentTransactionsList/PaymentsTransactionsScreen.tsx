@@ -564,26 +564,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                 </ScrollView>
               </View>
             )}
-            <Pressable
-              onPress={() => {
-                setShowCustomersModal(false);
-                navigation.reset({
-                  //@ts-ignore
-                  routes: [{ name: 'channels' }],
-                });
-                // navigation.navigate('records', {
-                //   id: '',
-                //   inviteId: selectedCustomer?.id,
-                // });
-                //@ts-ignore
-                navigation.navigate('payments', {
-                  screen: 'records',
-                  params: {
-                    inviteId: selectedCustomer?.id,
-                  },
-                });
-              }}
-            >
+            <Pressable>
               <View style={styles.modalButtonContainer}>
                 <LinearGradient
                   colors={['#50C9FF', '#007AB2']}
@@ -601,9 +582,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                           inviteId: selectedCustomer?.id,
                         },
                       });
-                      // navigation.navigate('records', {
-                      //   inviteId: selectedCustomer?.id,
-                      // });
                     }}
                     uppercase={false}
                     disabled={selectedCustomer?.companyName?.length === 0}
