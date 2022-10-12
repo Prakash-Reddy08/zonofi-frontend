@@ -69,20 +69,6 @@ export const CustomerInviteLoadingScreen: React.FC<
     navigate(WEBROUTES.VENDOR_SCREEN);
   };
 
-  const checkAuth = () => {
-    if (inviteDetailsResponse.isSuccess && inviteDetailsResponse.data) {
-      if (isAuthenticated) {
-        navigateToVendorScreen();
-      } else {
-        const phoneNumber = inviteDetailsResponse.data.buyer?.phone;
-        navigateToAuthScreen(phoneNumber);
-      }
-    } else if (!inviteDetailsResponse.isUninitialized && inviteDetailsResponse.isError) {
-      //navigate to some error screen -todo
-    }
-  };
-
-
   useEffect(() => {
     setTimeout(() => {
       if(isGuestUserAuthenticated){
