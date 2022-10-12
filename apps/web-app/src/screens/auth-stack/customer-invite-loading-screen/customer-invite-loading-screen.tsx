@@ -42,7 +42,7 @@ export const CustomerInviteLoadingScreen: React.FC<
     setTimeout(() => {
       if(inviteDetailsResponse?.isSuccess && isGuestUserAuthenticated){
         navigate(WEBROUTES.VENDOR_SCREEN);
-       }else{
+       }else if(inviteDetailsResponse?.isError){
         navigate(WEBROUTES.ERROR_SCREEN);
        }
     }, ANIMATION_DURATION);
