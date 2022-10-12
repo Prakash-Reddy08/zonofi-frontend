@@ -10,4 +10,5 @@ export {
   getChannelsLastRefreshedDateTime,
   getThreadsLastRefreshedDateTime,
   getSelectedPrincipal,
+  updateSelectedPreferences,
 } from './userPreferencesSlice';

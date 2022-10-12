@@ -12,33 +12,33 @@ export const AddBankButton: React.FC<AddBankButtonProps> = () => {
   return (
     <LinearGradient
       colors={['#50C9FF', '#007AB2']}
-      style={{
-        width: 148,
-        height: 33,
-        borderRadius: 6,
-        justifyContent: 'center',
-      }}
+      style={styles.gradientContainer}
     >
       <Button
         uppercase={false}
         onPress={() => {}}
-        style={{
-          width: 148,
-          height: 33,
-          borderRadius: 6,
-          justifyContent: 'center',
-        }}
+        style={styles.buttonContainer}
       >
-        <Text
-          style={{
-            fontSize: 12,
-            fontFamily: 'Fira Sans, SemiBold',
-            color: '#FFFFFF',
-          }}
-        >
-          Add Bank Account
-        </Text>
+        <Text style={styles.text}>Add Bank Account</Text>
       </Button>
     </LinearGradient>
   );
 };
+
+const styles = StyleSheet.create({
+  gradientContainer: {
+    height: 33,
+    borderRadius: 6,
+    justifyContent: 'center',
+  },
+  buttonContainer: {
+    height: 33,
+    borderRadius: 6,
+    justifyContent: 'center',
+  },
+  text: {
+    fontSize: 12,
+    fontFamily: 'Fira Sans, SemiBold',
+    color: '#FFFFFF',
+  },
+});

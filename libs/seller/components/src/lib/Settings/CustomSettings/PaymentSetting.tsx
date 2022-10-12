@@ -1,12 +1,13 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 //todo
-import LinearGradient from 'react-native-linear-gradient';
-import { useTheme, Button } from 'react-native-paper';
 import { isWeb } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { AddBankButton } from './AddBankButton';
-import { PreferenceSelectionCard } from '@zonofi/seller-components';
+import {
+  AccountDetailsCard,
+  PreferenceSelectionCard,
+} from '@zonofi/seller-components';
 interface PaymentSettingProps {}
 
 export const PaymentSetting: React.FC<PaymentSettingProps> = () => {
@@ -20,13 +21,7 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = () => {
         <Text style={styles.subText}>
           Configure Payment Receiving Methods For Your Firm
         </Text>
-        <View
-          style={{
-            flexDirection: 'row',
-            height: '10vw',
-            marginVertical: '2%',
-          }}
-        >
+        <View style={styles.preferenceView}>
           <PreferenceSelectionCard
             iconName={SVGS.Bank}
             paymentType={'Net Banking'}
@@ -41,13 +36,7 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = () => {
             paymentType={'Card Payment'}
           />
         </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
+        <View style={styles.textView}>
           <View>
             <View style={styles.flexRow}>
               <img src={SVGS.BankIcon} height={30} width={33} />
@@ -63,6 +52,24 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = () => {
             </Text>
           </View>
           <AddBankButton />
+        </View>
+        <View style={styles.detailsView}>
+          <AccountDetailsCard
+            accountHolderName={'Gopal Krishna'}
+            bankName={'HDFC BANK'}
+            accountNumber={'3388116529758'}
+            ifsc={'HDFC0003569'}
+            alias={'HDFC Bank'}
+            accountType={true}
+          />
+          <AccountDetailsCard
+            accountHolderName={'Gopal Krishna'}
+            bankName={'ICICI BANK'}
+            accountNumber={'881325839658'}
+            ifsc={'ICICI0003569'}
+            alias={'ICICI Bank'}
+            accountType={false}
+          />
         </View>
       </View>
     </>
@@ -85,19 +92,30 @@ const styles = StyleSheet.create({
     paddingLeft: '2.7%',
   },
   flexRow: {
-    // display: 'flex',
     flexDirection: 'row',
     alignItems: 'center',
   },
   container: {
-    // display: 'flex',
-    // marginLeft: '5%',
-    // width: '100%',
-    // justifyContent: 'space-between',
     marginLeft: 24,
     marginRight: 'auto',
     borderRadius: 5,
     marginTop: isWeb() ? 30 : 10,
-    width: '78vw',
+    width: '72vw',
+  },
+  preferenceView: {
+    flexDirection: 'row',
+    height: '32%',
+    marginVertical: '2%',
+  },
+  detailsView: {
+    flexDirection: 'row',
+    height: '45%',
+    marginVertical: '3%',
+  },
+  textView: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '82%',
+    alignItems: 'center',
   },
 });

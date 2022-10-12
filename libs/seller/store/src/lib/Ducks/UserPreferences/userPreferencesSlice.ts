@@ -6,6 +6,7 @@ import {
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
+  SelectedPreferences,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -16,6 +17,7 @@ export interface UserPreferencesState {
   threadsLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
+  selectedPreferences: SelectedPreferences;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -119,6 +121,9 @@ const initialState: UserPreferencesState = {
     principalWorkspaceId: '',
     spaceName: '',
   },
+  selectedPreferences: {
+    activeTab: 'COMMUNICATION',
+  },
 };
 
 const userPreferencesSlice = createSlice({
@@ -142,6 +147,12 @@ const userPreferencesSlice = createSlice({
     },
     updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
       state.selectedPrincipalAccount = action.payload;
+    },
+    updateSelectedPreferences(
+      state,
+      action: PayloadAction<SelectedPreferences>
+    ) {
+      state.selectedPreferences = action.payload;
     },
   },
 });
@@ -196,6 +207,7 @@ export const {
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,
+  updateSelectedPreferences,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

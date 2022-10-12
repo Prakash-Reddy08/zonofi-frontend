@@ -10,6 +10,10 @@ export interface SelectedPrincipal {
   id: string;
 }
 
+export interface SelectedPreferences {
+  activeTab: string;
+}
+
 export enum SelectedDateFilterType {
   INVOICE = 'invoiceFilters',
   PAYMENT = 'paymentFilters',

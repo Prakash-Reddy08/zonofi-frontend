@@ -1,12 +1,9 @@
 import React from 'react';
-import { Text, View, TouchableOpacity, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
-import { IconType } from 'react-native-easy-icon/src/Icon';
+import { Text, View, StyleSheet } from 'react-native';
 import { Switch } from 'react-native-paper';
 
 interface PreferenceSelectionCardProps {
   iconName: string;
-  //   iconType: IconType;
   paymentType: string;
 }
 
@@ -16,26 +13,8 @@ export const PreferenceSelectionCard: React.FC<
   const [isSwitchOn, setIsSwitchOn] = React.useState(false);
   const onToggleSwitch = () => setIsSwitchOn(!isSwitchOn);
   return (
-    <View
-      style={{
-        backgroundColor: '#21222B',
-        width: '25%',
-        height: '100%',
-        borderRadius: 8,
-        marginRight: '1%',
-        justifyContent: 'space-between',
-        paddingBottom: 20,
-        paddingHorizontal: 15,
-      }}
-    >
-      <View
-        style={{
-          flexDirection: 'row',
-          //   justifyContent: 'space-between',
-          paddingTop: 20,
-        }}
-      >
-        {/* <Icon name={iconName} type={iconType} /> */}
+    <View style={styles.container}>
+      <View style={styles.subContainer}>
         <img
           src={iconName}
           height={20}
@@ -43,32 +22,45 @@ export const PreferenceSelectionCard: React.FC<
           style={{ marginRight: 15 }}
         />
 
-        <Text
-          style={{
-            fontSize: 19,
-            fontFamily: 'Fira Sans, Regular',
-            color: '#FFFFFF',
-          }}
-        >
-          {paymentType}
-        </Text>
+        <Text style={styles.paymentType}>{paymentType}</Text>
         <Switch
           value={isSwitchOn}
           onValueChange={onToggleSwitch}
-          style={{ marginLeft: 15, marginTop: 4 }}
+          style={styles.switch}
         />
       </View>
-      <Text
-        style={{
-          color: '#9295A5',
-          fontFamily: 'Fira Sans, Regular',
-          fontSize: 14,
-          width: '70%',
-        }}
-      >
+      <Text style={styles.text}>
         a fixed amount of 0 & 0% of total trasaction amount will be levied as
         transation charge
       </Text>
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: '#21222B',
+    width: '20%',
+    height: '100%',
+    borderRadius: 8,
+    marginRight: '1%',
+    justifyContent: 'space-between',
+    paddingBottom: 20,
+    paddingHorizontal: 15,
+  },
+  switch: { marginLeft: 15, marginTop: 4 },
+  text: {
+    color: '#9295A5',
+    fontFamily: 'Fira Sans, Regular',
+    fontSize: 14,
+  },
+  paymentType: {
+    fontSize: 19,
+    fontFamily: 'Fira Sans, Regular',
+    color: '#FFFFFF',
+  },
+  subContainer: {
+    flexDirection: 'row',
+    paddingTop: 20,
+  },
+});
