@@ -1,4 +1,5 @@
 export * from './lib/seller-components';
+export * from './lib/Assets';
 export * from './lib/Icons';
 export * from './lib/InvoiceFilter';
 export * from './lib/AlertMessage';

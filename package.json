@@ -119,6 +119,7 @@
     "react-native-screens": "^3.10.2",
     "react-native-share": "^7.6.1",
     "react-native-shimmer-placeholder": "^2.0.8",
+    "react-native-sidebar-navigator": "^0.2.1",
     "react-native-step-indicator": "^1.0.3",
     "react-native-swiper": "^1.6.0-rc.3",
     "react-native-vector-icons": "^9.0.0",
