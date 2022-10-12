@@ -14,6 +14,7 @@ import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
 import { GroupOperations } from '../GroupOperations';
+import { BlurView } from '../BlurView';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -140,7 +141,7 @@ export default (props) => {
         animationType="fade"
         transparent={true}
       >
-        <View style={styles.blur} />
+        <BlurView />
         <View style={styles.Modal}>
           <TouchableOpacity
             style={styles.iconViewStyle}
@@ -605,15 +606,6 @@ export default (props) => {
 };
 
 const styles = EStyleSheet.create({
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    backdropFilter: 'saturate(180%) blur(12px)',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-  },
   iconViewStyle: {
     position: 'absolute',
     top: '25rem',

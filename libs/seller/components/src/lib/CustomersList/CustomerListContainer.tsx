@@ -36,6 +36,7 @@ import {
   totalRecordsStore,
   paymentInvoiceOperations,
 } from '@zonofi/seller-store';
+import { BlurView } from '../BlurView';
 
 const Container = (props) => {
   const linkTo = useLinkTo();
@@ -312,7 +313,7 @@ const Container = (props) => {
           setShowUploadCustomerModal(false);
         }}
       >
-        <View style={styles.blur} />
+        <BlurView />
         <View style={styles.modalUploadHistory}>
           <TabledUploadHistory
             label={'Customer Upload Log'}
@@ -540,15 +541,6 @@ const Container = (props) => {
 };
 
 const styles = EStyleSheet.create({
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    backdropFilter: 'saturate(180%) blur(12px)',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-  },
   iconView: {
     width: '52rem',
     height: '52rem',

@@ -40,6 +40,7 @@ export * from './lib/AddChannel';
 export * from './lib/AddTeamInvite';
 export * from './lib/ChannelDetails';
 export * from './lib/Chats';
+export * from './lib/BlurView';
 export * from './lib/ChequeBook';
 export * from './lib/CreateChannel';
 export * from './lib/CreateWorkspace';

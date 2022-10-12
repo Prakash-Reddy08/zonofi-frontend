@@ -10,6 +10,7 @@ import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
 import { useLinkTo } from '@react-navigation/native';
 import { GroupOperations } from '../GroupOperations';
+import { BlurView } from '../BlurView';
 
 const CustomerListGrid = (props: any) => {
   const { setInviteSuccessModal, inviteSuccessModal, onNavigationToGroup } =
@@ -387,7 +388,7 @@ const CustomerListGrid = (props: any) => {
         animationType="fade"
         transparent={true}
       >
-        <View style={styles.blur} />
+        <BlurView />
         <View style={styles.Modal}>
           <TouchableOpacity
             style={styles.iconViewStyle}
@@ -956,7 +957,7 @@ const CustomerListGrid = (props: any) => {
           setInviteSuccessModal(false);
         }}
       >
-        <View style={styles.blur} />
+        <BlurView />
         <View style={styles.modal}>
           <View
             style={{
@@ -1048,15 +1049,6 @@ const CustomerListGrid = (props: any) => {
 };
 
 const styles = EStyleSheet.create({
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-    backdropFilter: 'saturate(180%) blur(12px)',
-    backgroundColor: 'rgba(255, 255, 255, 0.18)',
-  },
   pendingPhonePending: {
     color: '#9295a5',
     flex: 1,
