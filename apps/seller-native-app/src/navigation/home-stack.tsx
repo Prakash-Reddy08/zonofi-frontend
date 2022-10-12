@@ -6,6 +6,7 @@ import { createSideBarNavigator } from 'react-native-sidebar-navigator';
 import Icon from 'react-native-easy-icon';
 import { heightPercentageToDP } from 'react-native-responsive-screen';
 import { StyleSheet } from 'react-native';
+import { Z_SVGS } from '@zonofi/seller-design-system';
 
 const Stack = createSideBarNavigator<HomeStackParamList>();
 type HomeStackProps = {};
@@ -41,14 +42,8 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
         component={ZonoMoneyScreen}
         options={{
           title: 'Zono Money',
-          sideBarIcon: ({ focused }) => (
-            <Icon
-              name="bar-graph"
-              type="entypo"
-              size={25}
-              color={focused ? '#64E6BA' : '#FFFFFF'}
-            />
-          ),
+          sideBarIcon: ({ focused }) =>
+            focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
           sideBarLabelStyle: styles.labelStyle,
         }}
       />
