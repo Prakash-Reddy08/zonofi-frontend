@@ -84,7 +84,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   BOTTOMNAVIGATIONSTACK: 'BottomNavigationStack',
   HOMESTACK: 'HomeStack',
   CHANNELSSTACK: 'ChannelsStack',
-  PRINCIPALSTACK: 'PrincipalStack',
+  OUTSTANDINGSTACK: 'OutstandingStack',
   ZONOMONEYSTACK: 'ZonoMoneyStack',
   MORESTACK: 'MoreStack',
   LOGIN_SCREEN: 'LoginScreen',
@@ -96,4 +96,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   PRINCIPAL_CHANNEL_SCREEN: 'PrincipalChannelScreen',
   CUSTOMER_SCREEN: 'CustomerScreen',
   THREAD_SCREEN: 'ThreadsScreen',
+  COLLECTION_SCREEN: 'CollectionScreen',
 };

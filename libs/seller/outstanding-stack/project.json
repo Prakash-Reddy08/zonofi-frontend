@@ -1,0 +1,25 @@
+{
+  "root": "libs/seller/outstanding-stack",
+  "sourceRoot": "libs/seller/outstanding-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/seller/outstanding-stack/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller/outstanding-stack"],
+      "options": {
+        "jestConfig": "libs/seller/outstanding-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

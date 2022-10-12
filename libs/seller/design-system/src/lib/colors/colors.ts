@@ -17,6 +17,7 @@ export const colors = {
   },
   manatee: {
     color: '#9295A5',
+    opacity20: '#9295A533',
   },
   mediumSeaGreen: {
     color: '#34AA54',
@@ -30,7 +31,7 @@ export const colors = {
   gray: {
     color: '#808080',
   },
-  arsenic: { color: '#3E454A' },
+  arsenic: { primary: '#3E454A', secondary: '#373A46', tertiary: '#373A48' },
   burntSienna: { color: '#EB7554' },
   venetianRed: { color: '#E85B49' },
   crayolaGreen: { color: '#1EC17F' },
@@ -41,9 +42,6 @@ export const colors = {
   PearlAqua: { color: '#87E2BD' },
   gunMetal: {
     color: '#2D2F39',
-  },
-  Arsenic: {
-    color: '#373A46',
   },
   maximumBlue: {
     color: '#4CA6D0',
@@ -58,4 +56,5 @@ export const colors = {
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
+  mayaBlue: { color: '#6ED2FF' },
 };

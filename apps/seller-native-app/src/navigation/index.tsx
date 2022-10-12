@@ -9,7 +9,7 @@ import {
 import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
-import { PrincipalStack } from './principal-stack';
+import { OutstandingStack } from './outstanding-stack';
 import { ZonoMoneyStack } from './zono-money-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 
@@ -27,7 +27,7 @@ export const RootNavigator = () => {
     >
       <Stack.Navigator>
         {/* {isAuthenticated ? AppNavigator() : AuthNavigator()} */}
-        {AuthNavigator()}
+        {AppNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -62,8 +62,8 @@ const AppNavigator = () => {
         options={{ headerShown: false }}
       />
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PRINCIPALSTACK}
-        component={PrincipalStack}
+        name={SELLER_NATIVE_APP_ROUTES.OUTSTANDINGSTACK}
+        component={OutstandingStack}
         options={{ headerShown: false }}
       />
       <Stack.Screen

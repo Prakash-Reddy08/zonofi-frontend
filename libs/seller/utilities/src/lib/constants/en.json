@@ -1,0 +1,9 @@
+{
+  "TO_COLLECT": "To Collect",
+  "PAYMENT_LINK": "Payment Link",
+  "TOTAL_AMT": "TOTAL AMT",
+  "DUE_DATE": "DUE DATE",
+  "NO_OF_INVOICES": "NO OF INVOICES",
+  "AMOUNT_RUPPES": "₹ X",
+  "DATE_FORMAT_SHORT": "Do MMM","NO_OUTSTANDING_DATA":"No data available for collection"
+}

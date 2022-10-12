@@ -4,7 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
-import { PrincipalStack } from './principal-stack';
+import { OutstandingStack } from './outstanding-stack';
 import { ZonoMoneyStack } from './zono-money-stack';
 import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
@@ -52,8 +52,8 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PRINCIPALSTACK}
-        component={PrincipalStack}
+        name={SELLER_NATIVE_APP_ROUTES.OUTSTANDINGSTACK}
+        component={OutstandingStack}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.PRINCIPAL,
