@@ -46,7 +46,7 @@ export const CustomerInviteLoadingScreen: React.FC<
         navigate(WEBROUTES.ERROR_SCREEN);
        }
     }, ANIMATION_DURATION);
-  }, [isGuestAuthenticated, inviteDetailsResponse]);
+  }, [isGuestUserAuthenticated, inviteDetailsResponse]);
 
   return (
     <LinearGradient
