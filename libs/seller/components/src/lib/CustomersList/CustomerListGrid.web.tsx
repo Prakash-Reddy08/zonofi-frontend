@@ -5,7 +5,6 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
-// import { BlurView } from 'expo-blur';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
@@ -388,7 +387,7 @@ const CustomerListGrid = (props: any) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.blur} />
         <View style={styles.Modal}>
           <TouchableOpacity
             style={styles.iconViewStyle}
@@ -407,7 +406,6 @@ const CustomerListGrid = (props: any) => {
             />
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -958,7 +956,7 @@ const CustomerListGrid = (props: any) => {
           setInviteSuccessModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.blur} />
         <View style={styles.modal}>
           <View
             style={{
@@ -1021,7 +1019,6 @@ const CustomerListGrid = (props: any) => {
             </TouchableOpacity>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -1051,6 +1048,15 @@ const CustomerListGrid = (props: any) => {
 };
 
 const styles = EStyleSheet.create({
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'saturate(180%) blur(12px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
   pendingPhonePending: {
     color: '#9295a5',
     flex: 1,

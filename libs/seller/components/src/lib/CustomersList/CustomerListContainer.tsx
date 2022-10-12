@@ -13,7 +13,6 @@ import CustomersListMobile from './renderCustomerFlatList.native';
 import CustomerListGrid from './CustomerListGrid.web';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { AlertMessage } from '../AlertMessage';
-// import { BlurView } from 'expo-blur';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import {
   isWeb,
@@ -313,7 +312,7 @@ const Container = (props) => {
           setShowUploadCustomerModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <View style={styles.blur} />
         <View style={styles.modalUploadHistory}>
           <TabledUploadHistory
             label={'Customer Upload Log'}
@@ -327,7 +326,6 @@ const Container = (props) => {
             isUploaded={isUploaded}
           />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -542,6 +540,15 @@ const Container = (props) => {
 };
 
 const styles = EStyleSheet.create({
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'saturate(180%) blur(12px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
   iconView: {
     width: '52rem',
     height: '52rem',

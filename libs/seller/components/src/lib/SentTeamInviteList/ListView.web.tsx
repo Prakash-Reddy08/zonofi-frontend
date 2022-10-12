@@ -13,9 +13,7 @@ import { useTheme, Snackbar, TouchableRipple } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { CustomAvatar } from '../Threads/Web';
 import { imageTitle, isWeb } from '@zonofi/seller-helpers';
-// import { BlurView } from 'expo-blur';
 import { GroupOperations } from '../GroupOperations';
-import { Group } from '../Icons';
 
 const ACCEPTED = 'A';
 const PENDING = 'P';
@@ -142,7 +140,7 @@ export default (props) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <View style={styles.blur} />
         <View style={styles.Modal}>
           <TouchableOpacity
             style={styles.iconViewStyle}
@@ -159,7 +157,6 @@ export default (props) => {
             />
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -608,6 +605,15 @@ export default (props) => {
 };
 
 const styles = EStyleSheet.create({
+  blur: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    backdropFilter: 'saturate(180%) blur(12px)',
+    backgroundColor: 'rgba(255, 255, 255, 0.18)',
+  },
   iconViewStyle: {
     position: 'absolute',
     top: '25rem',
