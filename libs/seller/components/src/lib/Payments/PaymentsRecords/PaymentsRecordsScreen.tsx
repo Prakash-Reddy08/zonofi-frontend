@@ -28,10 +28,10 @@ import { PaymentModeCode } from '../types/enums';
 import { Strings } from '../constants';
 import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
-// import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../../AlertMessage';
+import { BlurView } from '../../BlurView';
 
 interface Props extends PropsFromRedux {}
 
@@ -261,7 +261,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
           setShowRecordConfrimationModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalRecordConfirmation}>
           <View style={styles.recordModalTitle}>
             {/* <View style={styles.recordPaymentHeader}> */}
@@ -306,7 +306,6 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
             </TouchableOpacity>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

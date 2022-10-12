@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
-import { PNGS, SVGS } from '../Assets';
+import { PNGS, SVGS } from '../../Assets';
 
 const ZonoMoneyDownLoad = () => {
   const theme = useTheme() as any;

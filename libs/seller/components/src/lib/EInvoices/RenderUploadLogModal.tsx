@@ -9,12 +9,12 @@ import {
 } from 'react-native';
 import axios from 'axios';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import {BlurView} from 'expo-blur';
 import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import { useTheme } from 'react-native-paper';
 import { AlertMessage } from '../AlertMessage';
 import { envConfig, bugsnagService } from '@zonofi/seller-helpers';
+import { BlurView } from '../BlurView';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 
@@ -91,7 +91,7 @@ const RenderUploadLogModal = (props) => {
         visible={isModalVisible}
         onRequestClose={oncloseModal}
       >
-        {/* <BlurView intensity={60} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modal}>
           <TouchableOpacity style={styles.iconView} onPress={oncloseModal}>
             <Icon
@@ -413,7 +413,6 @@ const RenderUploadLogModal = (props) => {
             })}
           </ScrollView>
         </View>
-        {/* </BlurView> */}
       </Modal>
     </View>
   );

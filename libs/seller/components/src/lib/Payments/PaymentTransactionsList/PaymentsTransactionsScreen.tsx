@@ -27,7 +27,6 @@ import { SVGS } from '../../Assets';
 import usePaymentPage from '../custom-hooks/getPaymentScreen';
 import { Colors } from '../colors';
 import { DateRangePickerModal } from './DateFilter';
-// import { BlurView } from 'expo-blur';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { TextInput, Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
@@ -45,6 +44,7 @@ import { TabledUploadHistory } from '../../UploadHistoryTable';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
+import { BlurView } from '../../BlurView';
 
 interface PaymentsScreenProps {
   getPaymentsTransactionsDataRecords: (
@@ -470,7 +470,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
           setShowUploadPaymentsModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalUploadHistory}>
           <TabledUploadHistory
             label={'Payment Upload Log'}
@@ -484,7 +484,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
             isUploaded={isUploaded}
           />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -565,26 +564,7 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                 </ScrollView>
               </View>
             )}
-            <Pressable
-              onPress={() => {
-                setShowCustomersModal(false);
-                navigation.reset({
-                  //@ts-ignore
-                  routes: [{ name: 'channels' }],
-                });
-                // navigation.navigate('records', {
-                //   id: '',
-                //   inviteId: selectedCustomer?.id,
-                // });
-                //@ts-ignore
-                navigation.navigate('payments', {
-                  screen: 'records',
-                  params: {
-                    inviteId: selectedCustomer?.id,
-                  },
-                });
-              }}
-            >
+            <Pressable>
               <View style={styles.modalButtonContainer}>
                 <LinearGradient
                   colors={['#50C9FF', '#007AB2']}
@@ -602,9 +582,6 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
                           inviteId: selectedCustomer?.id,
                         },
                       });
-                      // navigation.navigate('records', {
-                      //   inviteId: selectedCustomer?.id,
-                      // });
                     }}
                     uppercase={false}
                     disabled={selectedCustomer?.companyName?.length === 0}
