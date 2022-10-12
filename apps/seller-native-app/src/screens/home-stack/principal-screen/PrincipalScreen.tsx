@@ -6,7 +6,7 @@ export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
   return (
-    <View style={{ flex: 1, backgroundColor: 'blue' }}>
+    <View style={{ flex: 1 }}>
       <TouchableOpacity>
         <Text>Principal Screen</Text>
       </TouchableOpacity>

@@ -1,38 +1,45 @@
 import React from 'react';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { FeedsScreen, PrincipalScreen, ZonoMoneyScreen } from '../screens';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import { PrincipalScreen, ZonoMoneyScreen } from '../screens';
 import { HomeStackParamList } from './stack-param-list';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
 import Icon from 'react-native-easy-icon';
-import { heightPercentageToDP } from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import { StyleSheet } from 'react-native';
-import { Z_SVGS } from '@zonofi/seller-design-system';
+import { colors, Z_SVGS } from '@zonofi/seller-design-system';
+import _ from 'lodash';
 
 const Stack = createSideBarNavigator<HomeStackParamList>();
 type HomeStackProps = {};
 
 export const HomeStack: React.FC<HomeStackProps> = () => {
+  const focusedStateWiseColors = (focused: boolean) => {
+    return focused ? colors.mediumAquamarine.color : colors.white.color;
+  };
   return (
     <Stack.Navigator
       sideBarItemStyle={styles.itemStyle}
       sideBarStyle={styles.barStyle}
-      sideBarActiveTintColor="#64E6BA"
-      sideBarInactiveBackgroundColor="#31323B"
-      sideBarActiveBackgroundColor="#020203"
-      sideBarInactiveTintColor="#FFFFFF"
+      sideBarActiveTintColor={colors.mediumAquamarine.color}
+      sideBarInactiveBackgroundColor={colors.outerSpace.color}
+      sideBarActiveBackgroundColor={colors.richBlack.color}
+      sideBarInactiveTintColor={colors.white.color}
     >
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
         component={PrincipalScreen}
         options={{
-          title: 'Principal',
+          title: Strings.PRINCIPAL,
           sideBarLabelStyle: styles.labelStyle,
           sideBarIcon: ({ focused }) => (
             <Icon
               name="piechart"
               type="antdesign"
               size={25}
-              color={focused ? '#64E6BA' : '#FFFFFF'}
+              color={focusedStateWiseColors(focused)}
             />
           ),
         }}
@@ -41,7 +48,7 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
         component={ZonoMoneyScreen}
         options={{
-          title: 'Zono Money',
+          title: _.startCase(_.camelCase(Strings.ZONOMONEY)),
           sideBarIcon: ({ focused }) =>
             focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
           sideBarLabelStyle: styles.labelStyle,
@@ -55,15 +62,15 @@ const styles = StyleSheet.create({
   itemStyle: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 5,
-    marginHorizontal: 5,
-    paddingVertical: 10,
-    paddingHorizontal: 4,
+    marginVertical: hp(0.7),
+    marginHorizontal: wp(1.2),
+    paddingVertical: hp(1.2),
+    paddingHorizontal: wp(1),
     borderRadius: 10,
   },
   barStyle: {
-    backgroundColor: '#202129',
-    paddingTop: heightPercentageToDP(2.5),
+    backgroundColor: colors.darkGunmetal.color,
+    paddingTop: hp(2.5),
   },
   labelStyle: {
     textAlign: 'center',

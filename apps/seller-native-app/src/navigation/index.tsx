@@ -14,9 +14,7 @@ import { BottomNavigationStack } from './bottom-navigation-stack';
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  //   const isAuthenticated = useAppSelector((state) =>
-  //     isFieldAgentAuthenticated(state)
-  //   );
+  const isAuthenticated = true;
 
   return (
     <NavigationContainer
@@ -24,9 +22,7 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
     >
       <Stack.Navigator>
-        {/* {isAuthenticated ? AppNavigator() : AuthNavigator()} */}
-        {/* {AuthNavigator()} */}
-        {AppNavigator()}
+        {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );

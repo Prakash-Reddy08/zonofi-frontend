@@ -16,6 +16,11 @@ type BottomNavigationStackProps = {};
 export const BottomNavigationStack: React.FC<
   BottomNavigationStackProps
 > = () => {
+  const focusedStateWiseColors = (focused: boolean) => {
+    return focused
+      ? colors.mediumAquamarine.color
+      : colors.metallicSilver.color;
+  };
   return (
     <Tab.Navigator
       screenOptions={{
@@ -33,7 +38,7 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.HOME,
           headerShown: false,
           tabBarIcon: ({ focused }) => (
-            <ICONS.Home color={focused ? '#64e6ba' : '#a1a3b4'} />
+            <ICONS.Home color={focusedStateWiseColors(focused)} />
           ),
         }}
       />
@@ -45,7 +50,7 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.CHANNELS,
           headerShown: false,
           tabBarIcon: ({ focused }) => (
-            <ICONS.Channels color={focused ? '#64e6ba' : '#a1a3b4'} />
+            <ICONS.Channels color={focusedStateWiseColors(focused)} />
           ),
         }}
       />
@@ -62,7 +67,7 @@ export const BottomNavigationStack: React.FC<
               name="th-large"
               type="font-awesome"
               size={25}
-              color={focused ? '#64e6ba' : '#a1a3b4'}
+              color={focusedStateWiseColors(focused)}
             />
           ),
         }}

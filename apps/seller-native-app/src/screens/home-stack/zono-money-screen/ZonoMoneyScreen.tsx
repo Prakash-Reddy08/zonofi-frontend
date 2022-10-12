@@ -6,7 +6,7 @@ export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
   return (
-    <View style={{ flex: 1, backgroundColor: 'yellow' }}>
+    <View style={{ flex: 1 }}>
       <TouchableOpacity>
         <Text>ZonoMoney Screen</Text>
       </TouchableOpacity>
