@@ -18,7 +18,7 @@ import {
   getUserPreferencesState,
   updateFilterInfo,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   dispatch,
 } from '@zonofi/seller-store';
 
@@ -32,7 +32,8 @@ const Daybook = ({
 }) => {
   const [openDatePickerModal, setOpenDatePickerModal] = useState(false);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.DAYBOOK];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.DAYBOOK];
   const { getDateFilter } = useDaybookPage(date);
   const getSelectedDay = () => {
     if (!_.isUndefined(date)) {
@@ -45,7 +46,7 @@ const Daybook = ({
   const updateDaybookFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        id: UserPreferenceEnum.DAYBOOK,
+        segment: SelectedDateFilterType.DAYBOOK,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,

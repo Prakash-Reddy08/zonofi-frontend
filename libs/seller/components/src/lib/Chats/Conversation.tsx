@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Platform, Text } from 'react-native';
+
 import moment from 'moment';
 import { GiftedChat } from 'react-native-gifted-chat';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -60,89 +61,6 @@ const Conversation = (props) => {
     hideInput,
   } = props;
 
-  if (channelItem?.appId === 'CLMAPP01') {
-    // messages = JSON.parse(`[
-    //     {
-    //         "contentUrl": "",
-    //         "status": "RCVDACKD",
-    //         "contentType": "",
-    //         "received": false,
-    //         "text": "The Claim Template for the month of August has been generated. Raise the required Claim by 25th September",
-    //         "channelID": "408e4120-8352-4366-a40f-f66aedce9b61",
-    //         "senderID": "fccfcd59-9f4d-4992-99f6-8871383acc0c",
-    //         "localPath": "",
-    //         "messageType": "CLM",
-    //         "system": true,
-    //         "user": {
-    //             "city": null,
-    //             "subtitle": null,
-    //             "firstName": "Claims Bot",
-    //             "mobile": null,
-    //             "lastName": null,
-    //             "email": null,
-    //             "userType": "BOT",
-    //             "address": null,
-    //             "profilePic": "https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/users/fccfcd59-9f4d-4992-99f6-8871383acc0c.jpeg",
-    //             "id": "fccfcd59-9f4d-4992-99f6-8871383acc0c",
-    //             "_id": "fccfcd59-9f4d-4992-99f6-8871383acc0c"
-    //         },
-    //         "data": {
-    //             "status": "Active",
-    //             "claimNo": "6738829",
-    //             "totalActivities": 5
-    //         },
-    //         "_v": "v1",
-    //         "isChannel": true,
-    //         "messageSubType": "",
-    //         "_id": "c9900ae5-14d8-41fa-8db7-6c2a9d8cf2f7",
-    //         "storageStatus": "active",
-    //         "createdAt": 1631523568000,
-    //         "isInDB": false
-    //     },
-    //     {
-    //         "contentUrl": "",
-    //         "status": "RCVDACKD",
-    //         "contentType": "",
-    //         "received": false,
-    //         "text": "Claim Template for the month of August has been submitted and is pending for approval from ABI’s end.",
-    //         "channelID": "408e4120-8352-4366-a40f-f66aedce9b61",
-    //         "senderID": "fccfcd59-9f4d-4992-99f6-8871383acc0c",
-    //         "localPath": "",
-    //         "messageType": "CLM",
-    //         "system": true,
-    //         "user": {
-    //             "city": null,
-    //             "subtitle": null,
-    //             "firstName": "Claims Bot",
-    //             "mobile": null,
-    //             "lastName": null,
-    //             "email": null,
-    //             "userType": "BOT",
-    //             "address": null,
-    //             "profilePic": "https://zono-media-public-stage.s3.ap-south-1.amazonaws.com/users/fccfcd59-9f4d-4992-99f6-8871383acc0c.jpeg",
-    //             "id": "fccfcd59-9f4d-4992-99f6-8871383acc0c",
-    //             "_id": "fccfcd59-9f4d-4992-99f6-8871383acc0c"
-    //         },
-    //         "data": {
-    //             "status": "Pending for ABI approval",
-    //             "claimNo": "6738829",
-    //             "totalClaimedAmt": "Rs. 10,000",
-    //             "claimedActivities": 5
-    //         },
-    //         "_v": "v1",
-    //         "isChannel": true,
-    //         "messageSubType": "",
-    //         "_id": "c9900ae5-14d8-41fa-8db7-6c2a9d8cf2f7",
-    //         "storageStatus": "active",
-    //         "createdAt": 1631523568000,
-    //         "isInDB": false
-    //     }
-    // ]`);
-    console.log('Claim messages', messages);
-  }
-  if (channelItem?.appId === 'ORDAPP01') {
-    console.log('Order messages', messages);
-  }
   const [isHovered, setIsHovered] = useState(false);
   const [selectedMsgId, setSelectedMsgId] = useState('');
   const [isModalVisible, setIsModalVisible] = useState(false);
@@ -605,6 +523,7 @@ const Conversation = (props) => {
     { title: 'Cancel', type: 'cancel' },
   ];
 
+  // helper method that is sends a message
   console.log('isModalImage', isModalImage);
   return (
     <View
@@ -615,7 +534,11 @@ const Conversation = (props) => {
       }}
     >
       <GiftedChat
-        messages={messages}
+        messages={
+          messages?.length > 0
+            ? messages.filter((m) => m.storageStatus !== 'DEL2')
+            : []
+        }
         renderMessage={renderMessage}
         renderAvatar={null}
         onSend={onSend}
@@ -627,7 +550,7 @@ const Conversation = (props) => {
           channelItem?.appId !== 'CLMAPP01' &&
           renderChatFooter
         }
-        renderChatEmpty={() => <View style={{ height: 50 }} />}
+        // renderChatEmpty={() => <View style={{ height: 50 }} />}
         renderInputToolbar={renderInputToolbar}
         extraData={{
           user,
@@ -636,30 +559,28 @@ const Conversation = (props) => {
         }}
         renderLoadEarlier={renderLoadEarlier}
         loadEarlier={true}
-        scrollToBottom={isWeb()}
+        scrollToBottom={true}
         scrollToBottomStyle={
-          isWeb()
-            ? {
-                opacity: 0.9,
-                elevation: 1,
-                position: 'absolute',
-                right: 10,
-                bottom: 26,
-                zIndex: 999,
-                height: 40,
-                width: 40,
-                borderRadius: 20,
-                backgroundColor: '#fff',
-                alignItems: 'center',
-                justifyContent: 'center',
-                shadowColor: '#000',
-                shadowOpacity: 0.5,
-                shadowOffset: { width: 0, height: 0 },
-                shadowRadius: 1,
-              }
-            : null
+          isWeb() && {
+            opacity: 0.9,
+            elevation: 1,
+            position: 'absolute',
+            right: 10,
+            bottom: 26,
+            zIndex: 999,
+            height: 40,
+            width: 40,
+            borderRadius: 20,
+            backgroundColor: '#fff',
+            alignItems: 'center',
+            justifyContent: 'center',
+            shadowColor: '#000',
+            shadowOpacity: 0.5,
+            shadowOffset: { width: 0, height: 0 },
+            shadowRadius: 1,
+          }
         }
-        scrollToBottomComponent={isWeb() ? renderScrollToBottomComponent : null}
+        scrollToBottomComponent={isWeb() && renderScrollToBottomComponent}
       />
       {isModalImage && (
         <View

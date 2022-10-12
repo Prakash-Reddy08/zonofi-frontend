@@ -1,5 +1,3 @@
-// @ts-nocheck
-
 import moment from 'moment-timezone';
 import { Colors } from '../colors';
 import {
@@ -7,6 +5,7 @@ import {
   PaymentInvoicesStatusParamCode,
   InvoicePaymentSummaryStatus,
 } from '../types/enum';
+import React from 'react';
 
 export const getPaymentSummaryCardType = (type: string) => {
   switch (type) {
@@ -31,11 +30,11 @@ export const getPaymentSummaryCardType = (type: string) => {
         color: Colors.zonoMellowYellow,
       };
     default:
-      break;
+      return null;
   }
 };
 
-export const DateSelectionOptions = {
+export const InvoiceDateSelectionOptions = {
   Today: {
     label: InvoicesDateFilterOption.Today,
     dateTime: {
@@ -73,7 +72,7 @@ export const DateSelectionOptions = {
   },
 };
 
-export const DateSelectionOptionsArray = [
+export const InvoiceDateSelectionOptionsArray = [
   {
     label: InvoicesDateFilterOption.Today,
     dateTime: {
@@ -162,7 +161,7 @@ export const getFitlerSelectionOptionQueryParamCode = (
   }
 };
 
-export const splitStrToKeyValuePair = (searchString: string) => {
+export const splitStrToKeyValuePairInvoice = (searchString: string) => {
   const searchValue = searchString.split(':');
   return { [searchValue[0].trim()]: searchValue[1].trim() };
 };
@@ -178,12 +177,11 @@ export const mapInitialIdToSummaryStatus = (initialSelectedId) => {
     case 'overDue':
       return InvoicePaymentSummaryStatus.OverDue;
     default:
-      break;
-    // return InvoicePaymentSummaryStatus.All_Payments;
+      return null;
   }
 };
 
-export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
+export const mapSummaryStatusToInitialIdInvoice = (summaryStatus: string) => {
   switch (summaryStatus) {
     case InvoicePaymentSummaryStatus.All_Payments:
       return 'all';
@@ -194,7 +192,6 @@ export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
     case InvoicePaymentSummaryStatus.OverDue:
       return 'overDue';
     default:
-      break;
-    // return InvoicePaymentSummaryStatus.All_Payments;
+      return null;
   }
 };

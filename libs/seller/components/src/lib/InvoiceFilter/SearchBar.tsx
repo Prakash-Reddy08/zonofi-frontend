@@ -1,9 +1,7 @@
-// @ts-nocheck
-import { MaterialIcons } from '@expo/vector-icons';
 import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { colors } from './colors';
-
+import Icon from 'react-native-easy-icon';
 interface SearchBarProps {
   placeholder: string;
   setSearchTerm: (term: string) => void;

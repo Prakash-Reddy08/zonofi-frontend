@@ -1,5 +1,3 @@
-import { channelsAdapter } from './ChannelsReducer';
-import { dispatch, store } from '../../root/root';
 import _orderBy from 'lodash/orderBy';
 import { workspacesOperations } from '../Workspaces';
 import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
@@ -7,46 +5,45 @@ import moment from 'moment';
 import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
 import { updateChannelGroup } from '../Groups/Operations';
 import { groupOperations } from '../Groups';
+import { channelsAdapter } from './ChannelsReducer';
+import { dispatch, store } from '../../root/root';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
-  //@ts-ignore
-
   (state) => state.channels
 );
-//@ts-ignore
 
 export const channelsNativeSelectors = channelsAdapter.getSelectors();
 
 export const getAllChannels = (channels) => {
   if (!channels) {
-    channels = store.getState()?.channelsData?.channels;
-    console.log(channels, 'THIS IS MY CHANNEL');
+    channels = store.getState().channelsData.channels;
+    // console.log(channels, 'THIS IS MY CHANNEL');
   }
-  console.log(channels, 'THIS IS MY CHANNEL');
+  // console.log(channels, 'THIS IS MY CHANNEL');
   return channelsNativeSelectors.selectAll(channels);
 };
 export const getAllChannelIds = (channels) => {
   if (!channels) {
-    channels = store.getState()?.channelsData?.channels;
+    channels = store.getState().channelsData.channels;
   }
   return channelsNativeSelectors.selectIds(channels);
 };
 export const getChannelById = (id, channels) => {
   if (!channels) {
-    channels = store.getState()?.channelsData?.channels;
+    channels = store.getState().channelsData.channels;
   }
   return channelsNativeSelectors.selectById(channels, id);
 };
 export const getChannelsCount = (channels) => {
   if (!channels) {
-    channels = store.getState()?.channelsData?.channels;
+    channels = store.getState().channelsData.channels;
   }
   return channelsNativeSelectors.selectTotal(channels);
 };
 
 export const getChannelsById = (ids, channels) => {
   if (!channels) {
-    channels = store.getState()?.channelsData?.channels;
+    channels = store.getState().channelsData.channels;
   }
 
   let idChannels = ids.map((id) => {
@@ -56,18 +53,15 @@ export const getChannelsById = (ids, channels) => {
 };
 
 export const getChannelsByRecency = (workspaceId) => {
-  //@ts-ignore
   let workspace = workspacesOperations.getWorkspaceById(workspaceId);
-  //@ts-ignore
   let principals = linkedWorkspacesOperations.getLinkedWorkspacesById(
     workspace.principals
   );
-  //@ts-ignore
   let clients = linkedWorkspacesOperations.getLinkedWorkspacesById(
     workspace.clients
   );
   //GET ALL CHANNELS ->
-  console.log('workspace in recency', workspace, principals, clients);
+  // console.log('workspace in recency', workspace, principals, clients);
   let workspaceChannelIds = workspace.channels;
   let principalsChannelIds = principals
     .map((principal) => principal.channels)
@@ -78,17 +72,16 @@ export const getChannelsByRecency = (workspaceId) => {
     ...principalsChannelIds,
     ...clientsChannelIds,
   ];
-  console.log('channelIds in recency', channelIds);
-  //@ts-ignore
+  // console.log('channelIds in recency', channelIds);
   let channels = getChannelsById(channelIds);
 
-  console.log('channels in recency', channels);
+  // console.log('channels in recency', channels);
 
   let filteredChannels = channels.filter((channel) => {
     return channel?.workspaceId === workspaceId;
   });
 
-  console.log('filtered channels', filteredChannels);
+  // console.log('filtered channels', filteredChannels);
 
   let sortedChannels = _orderBy(
     filteredChannels,
@@ -106,37 +99,37 @@ export const getChannelsByRecency = (workspaceId) => {
     ['desc', 'desc', 'desc']
   );
 
-  console.log('sorted channels', sortedChannels);
+  // console.log('sorted channels', sortedChannels);
+
+  // // console.log('normal channels', channelsNativeSelectors.selectAll(channels));
+
   return sortedChannels;
 };
 
 export const getPageNoChannels = () =>
-  store.getState()?.channelsData?.channelsInfo.page;
+  store.getState().channelsData.channelsInfo?.page;
 
 export const totalRecordsStore = () =>
-  store.getState()?.channelsData?.channelsInfo.totalRecords;
+  store.getState().channelsData.channelsInfo?.totalRecords;
 
 export const startRecordsStore = () =>
-  store.getState()?.channelsData?.channelsInfo.startRecord;
+  store.getState().channelsData.channelsInfo?.startRecord;
 
 export const filterIdStore = () =>
-  store.getState()?.channelsData?.channelsInfo.filterId;
+  store.getState().channelsData.channelsInfo?.filterId;
 
 export const endRecordsStore = () =>
-  store.getState()?.channelsData?.channelsInfo.endRecord;
+  store.getState().channelsData.channelsInfo?.endRecord;
 
 export const getTotalCountChannels = () =>
-  store.getState()?.channelsData?.channelsInfo?.unreadCount;
+  store.getState().channelsData.channelsInfo?.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  var result = Object.values(
-    store.getState()?.channelsData?.channels?.entities
-  );
+  var result = Object.values(store.getState().channelsData.channels.entities);
   var countState = 0;
 
   if (result) {
     result.map((el) => {
-      //@ts-ignore
       if (el.unreadMessageCount > 0) {
         countState++;
       }
@@ -146,7 +139,7 @@ export const unreadMessegeCountChannel = () => {
 };
 
 export const unreadMessegeCountMyChannels = (data, flag) => {
-  let channels = store.getState()?.channelsData?.channels;
+  let channels = store.getState().channelsData.channels;
 
   let idChannels = data?.map((id) => {
     return channelsNativeSelectors.selectById(channels, id);
@@ -165,8 +158,8 @@ export const unreadMessegeCountMyChannels = (data, flag) => {
 
 export const unreadMessegeCountCustomerChannelsHeader = (data) => {
   let customerChannel = store.getState().groupData.customerChanneslData;
-  let idChannels = Object.keys(customerChannel?.entities).map(function (key) {
-    return customerChannel?.entities[key];
+  let idChannels = Object.keys(customerChannel.entities).map(function (key) {
+    return customerChannel.entities[key];
   });
   var countState = 0;
   idChannels &&
@@ -204,7 +197,7 @@ export const unreadMessegeObjectUpdateInTree = async (updateData) => {
 /// got the channel parent id here.
 export async function findChannelParentId(id) {
   let customerChannel = store.getState().groupData.customerChanneslData;
-  let data = Object.keys(customerChannel?.entities).map(function (key) {
+  let data = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });
   let varObj = {
@@ -217,7 +210,6 @@ export async function findChannelParentId(id) {
   while (k < data.length) {
     let dataa = data[k];
     if (!varObj.flag) {
-      //@ts-ignore
       let res = loopTree(dataa, id, varObj);
       ParentId.push(res);
     }
@@ -246,16 +238,12 @@ async function traversedata(currentdata, addmessagecount, checkid) {
           checkid
         );
 
-        //@ts-ignore
         if (ChannelResults.status) {
           if (currentgroup.unreadMessageCount) {
-            //@ts-ignore
             currentgroup.unreadMessageCount += ChannelResults.channelRealCount;
           } else {
-            //@ts-ignore
             currentgroup.unreadMessageCount = ChannelResults.channelRealCount;
           }
-          //@ts-ignore
           return { status: true, count: ChannelResults.channelRealCount };
         }
       }
@@ -328,7 +316,6 @@ async function loopTree(group, id, varObj, updateChannelData) {
   if (!varObj.flag) {
     let j = 0;
     while (j < group.customerGroups.length) {
-      //@ts-ignore
       loopTree(group.customerGroups[j], id, varObj);
       j++;
     }
@@ -378,15 +365,12 @@ async function traversedataDecrease(currentdata, addmessagecount, checkid) {
           checkid
         );
 
-        //@ts-ignore
         if (ChannelResults.status) {
           if (currentgroup.unreadMessageCount) {
-            //@ts-ignore
             currentgroup.unreadMessageCount -= ChannelResults.channelRealCount;
           } else {
             currentgroup.unreadMessageCount = 0;
           }
-          //@ts-ignore
           return { status: true, count: ChannelResults.channelRealCount };
         }
       }

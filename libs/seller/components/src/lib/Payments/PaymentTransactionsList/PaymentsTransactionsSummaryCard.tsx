@@ -1,3 +1,4 @@
+import { currencyFormat } from '@zonofi/seller-helpers';
 import React from 'react';
 import { StyleProp, Text, TextStyle, View } from 'react-native';
 //todo
@@ -6,7 +7,7 @@ import { PaymentSyles } from '../style';
 
 interface PaymentsTransactionsSummaryCardProps {
   amountTextStyle: StyleProp<TextStyle>;
-  amount: string;
+  amount: number;
   label: string;
 }
 
@@ -16,7 +17,7 @@ const PaymentsTransactionsSummaryCard: React.FC<
   return (
     <View style={styles.summaryCardView}>
       <Text style={[PaymentSyles.FiraSansDarkGrey12]}>{label}</Text>
-      <Text style={amountTextStyle}>{amount}</Text>
+      <Text style={amountTextStyle}>{currencyFormat.format(amount)}</Text>
     </View>
   );
 };

@@ -9,7 +9,6 @@ import {
 } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-// import { BlurView } from 'expo-blur';
 import { SVGS } from '../../Assets';
 import ItemListLayout from './ItemListLayout';
 import ConfirmModal from './ConfirmModal';
@@ -27,6 +26,7 @@ import {
 } from '@zonofi/seller-store';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
+import { BlurView } from '../../BlurView';
 
 const isWebPlatform = isWeb();
 
@@ -221,7 +221,7 @@ const BankDetails = ({
   const bankIfscModal = () => {
     return (
       <Modal animationType="fade" transparent visible={showModal}>
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
           {isWebPlatform ? (
             <View style={styles.modalHeader}>
@@ -356,7 +356,6 @@ const BankDetails = ({
             <View style={styles.modalMobileButtons}>{modalButtons()}</View>
           )}
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

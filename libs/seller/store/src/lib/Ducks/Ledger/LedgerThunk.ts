@@ -96,7 +96,7 @@ export const getLedgerTransaction = (payload) => async (dispatch) => {
           pageNo: paramObject.pageNo,
         })
       );
-      console.log('ledger data', response.data);
+
       return response;
     } else {
       const ledgerItems = response.data;

@@ -4,10 +4,10 @@ import moment from 'moment';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import ChequeBookTable from './ChequeBookTable.web';
-import { statusType, voucherTypes } from './ChequeBookDetails.web';
-import Icon from 'react-native-easy-icon';
 import _ from 'lodash';
 import { ChequeReportDetails } from './interfaces';
+import { statusType, voucherTypes } from './ChequeBookDetails.web';
+import Icon from 'react-native-easy-icon';
 import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const windowWidth = Dimensions.get('window').width;
@@ -84,6 +84,12 @@ const ChequeBookGrid = (props: any) => {
       return '#1ec17f';
     }
   };
+
+  // const convertPxToVw = (px: number) => {
+  //   if (px) {
+  //     return (100 * px) / window.innerWidth;
+  //   }
+  // };
 
   const columns = useMemo(
     () => [

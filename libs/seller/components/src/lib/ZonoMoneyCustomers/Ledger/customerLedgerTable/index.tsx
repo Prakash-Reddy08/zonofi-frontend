@@ -1,12 +1,11 @@
 import ReactTable from '../../../ReactTable';
 import { Colors } from '../../colors';
-//todo
 import moment from 'moment-timezone';
 import React, { useMemo } from 'react';
 import { View } from 'react-native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getTransactionType } from '../DatePicker';
+import { currencyFormat } from '@zonofi/seller-helpers';
 const CustomerLedgerTable = (props) => {
   const { data } = props;
 
@@ -39,12 +38,10 @@ const CustomerLedgerTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '100%',
+                width: '80%',
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
-                borderWidth: 1,
-                borderColor: 'red',
                 fontFamily: 'Fira Sans',
                 paddingLeft: '5%',
               }}
@@ -82,7 +79,7 @@ const CustomerLedgerTable = (props) => {
                 alignItems: 'center',
                 fontFamily: 'Fira Sans',
                 textAlign: 'center',
-                width: '100%',
+                width: '70%',
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
@@ -107,8 +104,6 @@ const CustomerLedgerTable = (props) => {
                 width: '5.7rem',
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
-                borderColor: 'red',
-                borderWidth: 2,
               }}
             >
               Transaction type
@@ -123,7 +118,7 @@ const CustomerLedgerTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '100%',
+                width: '70%',
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
@@ -179,12 +174,14 @@ const CustomerLedgerTable = (props) => {
           return (
             <div
               style={{
-                justifyContent: 'center',
+                justifyContent: 'right',
                 color: Colors.zonoDarkGrey,
                 fontSize: 12,
-                width: '50%',
+                width: '70%',
+                marginLeft: '9%',
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
+                textAlign: 'right',
               }}
             >
               Credit
@@ -193,7 +190,7 @@ const CustomerLedgerTable = (props) => {
         },
         accessor: (data: { creditAmount: any }) => {
           let creditedAmount = data?.creditAmount
-            ? `₹ ${data?.creditAmount}`
+            ? currencyFormat.format(data?.creditAmount)
             : '-';
           return (
             <div
@@ -203,8 +200,12 @@ const CustomerLedgerTable = (props) => {
                 fontSize: 14,
                 color: '#EB7554',
                 fontFamily: 'Fira Sans',
-                width: '32.3%',
+                width: '70%',
+                marginLeft: '9%',
                 justifyContent: 'right',
+                textAlign: 'right',
+                overflowWrap: 'break-word',
+                wordBreak: 'break-all',
               }}
             >
               {creditedAmount}
@@ -223,7 +224,7 @@ const CustomerLedgerTable = (props) => {
                 justifyContent: 'flex-end',
                 textAlign: 'left',
                 marginLeft: 10,
-                width: 100,
+                width: 70,
                 color: Colors.zonoDarkGrey,
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
@@ -234,19 +235,22 @@ const CustomerLedgerTable = (props) => {
         },
         accessor: (data: { debitAmount: any }) => {
           let DebitedAmount = data?.debitAmount
-            ? `₹ ${data?.debitAmount}`
+            ? currencyFormat.format(data?.debitAmount)
             : '-';
           return (
             <div
               style={{
                 alignItems: 'center',
-                width: '100px',
+                width: '70%',
                 display: 'flex',
                 justifyContent: 'flex-end',
                 marginLeft: 10,
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                textAlign: 'right',
+                overflowWrap: 'break-word',
+                wordBreak: 'break-all',
               }}
             >
               {DebitedAmount}
@@ -275,7 +279,9 @@ const CustomerLedgerTable = (props) => {
           );
         },
         accessor: (data: { balance: any }) => {
-          let balanceAmount = data?.balance ? `₹ ${data?.balance}` : '-';
+          let balanceAmount = data?.balance
+            ? currencyFormat.format(data?.balance)
+            : '-';
           return (
             <div
               style={{
@@ -287,6 +293,9 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                textAlign: 'right',
+                overflowWrap: 'break-word',
+                wordBreak: 'break-all',
               }}
             >
               {balanceAmount}
@@ -299,12 +308,13 @@ const CustomerLedgerTable = (props) => {
   );
 
   return (
-    <View>
+    <View style={{ height: '100%' }}>
       <ReactTable
         columns={columns}
         data={data ?? []}
         isCustomer={true}
         navigation={() => {}}
+        padding={15}
       />
     </View>
   );

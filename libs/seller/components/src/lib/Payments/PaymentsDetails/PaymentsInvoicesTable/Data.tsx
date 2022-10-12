@@ -14,6 +14,7 @@ import {
   InvoicePaymentSummaryStatus,
   getInvoicePaymentStatusAsset,
 } from '../../../Invoices';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -131,16 +132,10 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.INVOICE_AMOUNT}</Text>;
     },
-    accessor: (data: { invoiceAmount: string }) => {
+    accessor: (data: { invoiceAmount: number }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
-          ₹{' '}
-          {data.invoiceAmount
-            ? (+data.invoiceAmount)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(data?.invoiceAmount ?? 0)}
         </Text>
       );
     },
@@ -154,13 +149,7 @@ export const Columns = (paymentId: string) => [
     accessor: (data: { amountCleared: number }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
-          ₹{' '}
-          {data.amountCleared
-            ? (+data.amountCleared)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(data?.amountCleared ?? 0)}
         </Text>
       );
     },
@@ -171,16 +160,10 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.TOTAL_SETTELED}</Text>;
     },
-    accessor: (data: { invoiceAmount: string; pendingAmount: string }) => {
+    accessor: (data: { invoiceAmount: number; pendingAmount: number }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
-          ₹{' '}
-          {+data.invoiceAmount - +data.pendingAmount
-            ? (+data.invoiceAmount - +data.pendingAmount)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(data.invoiceAmount - data.pendingAmount ?? 0)}
         </Text>
       );
     },
@@ -192,16 +175,10 @@ export const Columns = (paymentId: string) => [
     Header: () => {
       return <Text style={styles.header}>{STRINGS.TOTAL_PENDING}</Text>;
     },
-    accessor: (data: { pendingAmount: string }) => {
+    accessor: (data: { pendingAmount: number }) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
-          ₹{' '}
-          {data.pendingAmount
-            ? (+data.pendingAmount)
-                .toFixed(2)
-                .toString()
-                .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-            : '0.00'}
+          {currencyFormat.format(data?.pendingAmount ?? 0)}
         </Text>
       );
     },

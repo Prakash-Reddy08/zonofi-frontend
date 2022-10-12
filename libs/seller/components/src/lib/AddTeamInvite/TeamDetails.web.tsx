@@ -78,6 +78,7 @@ const TeamDetails = (props: TeamListProps) => {
     //   const isValidPhone = phoneArray.filter((p) => p.length === 10) || [];
     //   return !isValidPhone.length;
     // }
+    return false;
   };
 
   const onDeleteClick = (index) => {

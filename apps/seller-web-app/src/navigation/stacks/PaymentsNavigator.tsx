@@ -21,6 +21,14 @@ import {
   InvoiceHelpSectionLayout,
   PaymentsDetailsLayout,
   InvoiceDetailsLayout,
+  DaybookCollectionSummary,
+  DaybookViewAllCollection,
+  DaybookViewAllDueByCustomer,
+  DaybookOutStandingByRoute,
+  DaybookOutStandingTeamMemberSummary,
+  DaybookCustomerLedgerSummary,
+  DaybookViewAllDueByRoute,
+  DaybookTeamMemberOutstanding,
 } from '../../screens';
 
 import { connect } from 'react-redux';
@@ -30,6 +38,7 @@ import {
   workspacesOperations,
 } from '@zonofi/seller-store';
 import { useRoute } from '@react-navigation/native';
+import SettlementHomeLayout from '../../screens/Settlement/SettlementLayout';
 
 const Payments = createStackNavigator();
 const InovicesStack = createStackNavigator();
@@ -94,6 +103,38 @@ function DaybookStackScreen() {
     >
       <DaybookStack.Screen name="details" component={DaybookLayout} />
       <DaybookStack.Screen name="collection" component={DaybookViewAllLayout} />
+      <DaybookStack.Screen
+        name="teamCollection"
+        component={DaybookViewAllCollection}
+      />
+      <DaybookStack.Screen
+        name="teamCollectionSummary"
+        component={DaybookCollectionSummary}
+      />
+      <DaybookStack.Screen
+        name="dueByCustomerReport"
+        component={DaybookViewAllDueByCustomer}
+      />
+      <DaybookStack.Screen
+        name="dueByRoute"
+        component={DaybookViewAllDueByRoute}
+      />
+      <DaybookStack.Screen
+        name="teamMemberOutstandingSummary"
+        component={DaybookOutStandingTeamMemberSummary}
+      />
+      <DaybookStack.Screen
+        name="customerLedgerSummary"
+        component={DaybookCustomerLedgerSummary}
+      />
+      <DaybookStack.Screen
+        name="outstandingByRoute"
+        component={DaybookOutStandingByRoute}
+      />
+      <DaybookStack.Screen
+        name="outstandingByTeamMember"
+        component={DaybookTeamMemberOutstanding}
+      />
       <DaybookStack.Screen name="due" component={DaybookViewAllLayout} />
       <DaybookStack.Screen name="deposited" component={DaybookViewAllLayout} />
     </DaybookStack.Navigator>
@@ -128,7 +169,7 @@ const PaymentsNavigator = (props) => {
           isKycCompleted
             ? !isPaymentInvoicesAvailable
               ? 'invoiceHelp'
-              : 'dashboard'
+              : 'daybook'
             : isInitStep
             ? 'getStarted'
             : 'ekyc'
@@ -140,13 +181,18 @@ const PaymentsNavigator = (props) => {
       >
         {isKycCompleted && isPaymentInvoicesAvailable ? (
           <>
-            <Payments.Screen name="dashboard" component={DashboardHomeLayout} />
+            {/* <Payments.Screen name="dashboard" component={DashboardHomeLayout} /> */}
             <Payments.Screen name="daybook" component={DaybookStackScreen} />
             <Payments.Screen name="invoices" component={InvoicesStackScreen} />
             <Payments.Screen name="transactions" component={PaymentsLayout} />
             <Payments.Screen name="customers" component={CustomerStackScreen} />
             <Payments.Screen name="records" component={PaymentsRecordsLayout} />
             <Payments.Screen name="details" component={PaymentsDetailsLayout} />
+            <Payments.Screen
+              name="settlements"
+              component={SettlementHomeLayout}
+            />
+
             {(route.params as any)?.screen === 'invoiceHelp' && (
               <Payments.Screen
                 name="invoiceHelp"

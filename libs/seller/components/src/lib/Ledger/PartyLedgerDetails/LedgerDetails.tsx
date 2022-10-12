@@ -1,5 +1,13 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { View, BackHandler } from 'react-native';
+import {
+  SectionList,
+  Text,
+  TouchableOpacity,
+  View,
+  BackHandler,
+  Dimensions,
+  Animated,
+} from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useLinkTo, useIsFocused } from '@react-navigation/native';
 import { connect } from 'react-redux';
@@ -7,20 +15,22 @@ import moment from 'moment';
 import _groupBy from 'lodash/groupBy';
 import _orderBy from 'lodash/orderBy';
 import _uniq from 'lodash/uniq';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 
 import Header from './header';
-import {
-  ledgerOperations,
-  userOperations,
-  workspacesOperations,
-  linkedWorkspacesOperations,
-  downloadsOperations,
-} from '@zonofi/seller-store';
-import LedgerDetailsListView from './LedgerDetailsListView';
+import LedgerDetailsListView from './LedgerDetailsListView.web';
 import ClearingTransactionHeader from './ClearingTransactionHeader.web';
 import ClearingTransactionView from './ClearingTransactionView.web';
+import {
+  downloadsOperations,
+  getSelectedPrincipal,
+  ledgerOperations,
+  linkedWorkspacesOperations,
+  useAppSelector,
+  userOperations,
+  workspacesOperations,
+} from '@zonofi/seller-store';
+// import {voucherType} from '../voucherType';
 
 // const voucherType = [
 //   {name: 'Purchase Invoice', type: 'PI'},
@@ -31,8 +41,7 @@ import ClearingTransactionView from './ClearingTransactionView.web';
 
 const LedgerDetails = (props) => {
   const theme = useTheme();
-  //@ts-ignore
-  const { colors, fonts, fontSize } = theme;
+  const { colors, fonts } = theme;
   const linkTo = useLinkTo();
   const isFocused = useIsFocused();
   const {
@@ -83,8 +92,9 @@ const LedgerDetails = (props) => {
   const [startRecord, setStartRecord] = useState(0);
   const [endRecord, setEndRecord] = useState(0);
   const [voucherTypes, setVoucherTypes] = useState([]);
-  console.log('ledgerItems', ledgerItems);
+  // console.log('ledgerItems', ledgerItems);
   const flatListRef = useRef(null);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   // let isShowHeader;
   // if (isSearchOpen) {
   //   if (selectedFilter?.size) {
@@ -105,7 +115,7 @@ const LedgerDetails = (props) => {
       }
       buildData();
     }
-  }, [tabIndex, endDate, isFocused, selectedFilter]);
+  }, [tabIndex, endDate, isFocused, selectedFilter, selectedPrincipal]);
 
   useEffect(() => {
     if (searchText.length > 2) {
@@ -177,7 +187,7 @@ const LedgerDetails = (props) => {
   const handleDownload = async (type) => {
     setIsDownload(true);
 
-    let partyWorkspaceId = props.route?.params?.id ?? '';
+    let partyWorkspaceId = selectedPrincipal?.id;
     let fromDate;
     let toDate;
 
@@ -219,13 +229,13 @@ const LedgerDetails = (props) => {
   //       type: 'application/pdf',
   //     };
   //     if (downloaded[0]?.status === 'S') {
-  //       Share.open(shareImage).catch((err) => console.log(err));
+  //       Share.open(shareImage).catch((err) => // console.log(err));
   //       setDownloadFileId('');
   //     }
   //   }
 
   const handleLedgerBalance = async () => {
-    let partyWorkspaceId = props.route?.params?.id ?? '';
+    let partyWorkspaceId = selectedPrincipal?.id;
 
     const balanceResponse = await getLedgerBalance({
       workspaceId: workspaceData.id,
@@ -237,7 +247,7 @@ const LedgerDetails = (props) => {
   };
 
   const handleLedgerSummary = async () => {
-    let partyWorkspaceId = props.route?.params?.id ?? '';
+    let partyWorkspaceId = selectedPrincipal?.id;
 
     const summaryResponse = await getLedgerSummary({
       workspaceId: workspaceData.id,
@@ -250,26 +260,25 @@ const LedgerDetails = (props) => {
   };
 
   const handleLedgerTransactions = async (number = 1) => {
-    let partyWorkspaceId = props.route?.params?.id ?? '';
+    let partyWorkspaceId = selectedPrincipal?.id;
     let payloadObj = {
       workspaceId: workspaceData.id,
       partyWorkspaceId,
       pageNo: number,
       pageSize: pageSize,
       paginate: true,
+      fromDate: moment(startDate).format('DD/MM/YYYY'),
+      toDate: moment(endDate).format('DD/MM/YYYY'),
+      filter: '',
     };
-    //@ts-ignore
-    payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
-    //@ts-ignore
-    payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
-    if (selectedFilter.size) {
-      //@ts-ignore
+
+    if (selectedFilter?.size) {
       payloadObj.filter = JSON.stringify({
         voucherType: Array.from(selectedFilter.keys()),
       });
     }
     const response = await getLedgerTransactions(payloadObj);
-    // console.log("3432432432", response);
+    // // console.log("3432432432", response);
     if (response?.data?.records?.length) {
       setTotalRecords(response?.data?.totalCount);
       setStartRecord(response?.data?.startRecord);
@@ -392,6 +401,7 @@ const LedgerDetails = (props) => {
           isDownload={isDownload}
           // handleDownloadCSV={handleDownloadCSV}
           handleCSV={handleCSV}
+          handlePDF={handlePDF}
           filterData={voucherTypes}
           onFilterSelection={onFilterSelection}
           selectedFilter={selectedFilter}
@@ -466,7 +476,7 @@ const mapStateToProps = ({}, props) => {
   let id = props.route?.params?.id ?? '';
   let customerName = props.route?.params?.customerName ?? '';
   let user = userOperations.getUser();
-  //@ts-ignore
+  // @ts-ignore
   let workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   let ledgerItems = ledgerOperations.getLedgerItems();
   // const voucherTypesArray = _uniq(ledgerItems.map((item) => item.voucherType));
@@ -476,14 +486,16 @@ const mapStateToProps = ({}, props) => {
   //     voucherTypes.push(voucher);
   //   }
   // }
+
   let linkedWorkSpaceData =
-    //@ts-ignore
+    // @ts-ignore
     linkedWorkspacesOperations.getLinkedWorkspaceById(id);
   let pendingLedgerDownloadTasks =
     downloadsOperations.getPendingLedgerDownloadTasks(id);
-  //@ts-ignore
+
+  // @ts-ignore
   let downloadedFiles = downloadsOperations.getAllDownloads();
-  console.log('pendingLedgerDownloadTasks', pendingLedgerDownloadTasks);
+  // console.log('pendingLedgerDownloadTasks', pendingLedgerDownloadTasks);
   return {
     workspaceData,
     ledgerItems,

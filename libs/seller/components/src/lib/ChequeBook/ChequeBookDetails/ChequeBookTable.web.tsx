@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React from 'react';
 import {
   useTable,
@@ -7,7 +8,7 @@ import {
   useExpanded,
 } from 'react-table';
 import { Table, Container, Row, Col } from 'react-bootstrap';
-// import './style.css';
+import './style.css';
 import ChequeBookSubComponent from './ChequeBookTableSubComponent';
 
 function ChequeBookTable({
@@ -42,7 +43,7 @@ function ChequeBookTable({
     rows,
     prepareRow,
     //@ts-ignore
-    page,
+    page = rows,
     visibleColumns,
   } = useTable(
     {
@@ -65,87 +66,76 @@ function ChequeBookTable({
       prepareRow(row);
       return (
         <React.Fragment>
-          {
-            //@ts-ignore
-            row.original.chequeAmount &&
-            //@ts-ignore
-            row.original.clearingTransactions.length ? (
-              <tr
-                {
-                  //@ts-ignore
-                  ...row.getToggleRowExpandedProps({
-                    style,
-                  })
-                }
-              >
-                {row.cells.map((cell) => {
-                  return (
-                    <td
-                      style={{
-                        color: 'white',
-                        paddingTop: 14,
-                        paddingBottom: 14,
-                        fontSize: 12,
-                        fontFamily: 'regular',
-                      }}
-                      {...cell.getCellProps()}
-                    >
-                      {cell.render('Cell')}
-                    </td>
-                  );
-                })}
-              </tr>
-            ) : (
-              <tr
-                {...row.getRowProps({
-                  style,
-                })}
-              >
-                {row.cells.map((cell) => {
-                  return (
-                    <td
-                      style={{
-                        color: 'white',
-                        paddingTop: 14,
-                        paddingBottom: 14,
-                        fontSize: 12,
-                        fontFamily: 'regular',
-                      }}
-                      {...cell.getCellProps()}
-                    >
-                      {cell.render('Cell')}
-                    </td>
-                  );
-                })}
-              </tr>
-            )
-          }
+          {row.original.chequeAmount &&
+          row.original.clearingTransactions.length ? (
+            <tr
+              {...row.getToggleRowExpandedProps({
+                style,
+              })}
+            >
+              {row.cells.map((cell) => {
+                return (
+                  <td
+                    style={{
+                      color: 'white',
+                      paddingTop: 14,
+                      paddingBottom: 14,
+                      fontSize: 12,
+                      fontFamily: 'regular',
+                    }}
+                    {...cell.getCellProps()}
+                  >
+                    {cell.render('Cell')}
+                  </td>
+                );
+              })}
+            </tr>
+          ) : (
+            <tr
+              {...row.getRowProps({
+                style,
+              })}
+            >
+              {row.cells.map((cell) => {
+                return (
+                  <td
+                    style={{
+                      color: 'white',
+                      paddingTop: 14,
+                      paddingBottom: 14,
+                      fontSize: 12,
+                      fontFamily: 'regular',
+                    }}
+                    {...cell.getCellProps()}
+                  >
+                    {cell.render('Cell')}
+                  </td>
+                );
+              })}
+            </tr>
+          )}
 
-          {
-            //@ts-ignore
-            row.isExpanded ? (
-              <tr>
-                <td colSpan={visibleColumns.length}>
-                  {/*
+          {row.isExpanded ? (
+            <tr>
+              <td colSpan={visibleColumns.length}>
+                {/*
                           Inside it, call our renderRowSubComponent function. In reality,
                           you could pass whatever you want as props to
                           a component like this, including the entire
                           table instance. But for this example, we'll just
                           pass the row
                         */}
-                  <div>
-                    {
-                      <ChequeBookSubComponent
-                        //@ts-ignore
-                        data={row.original.clearingTransactions}
-                        columns={subComponentColumns}
-                      />
-                    }
-                  </div>
-                </td>
-              </tr>
-            ) : null
-          }
+                <div>
+                  {
+                    <ChequeBookSubComponent
+                      data={row.original.clearingTransactions}
+                      columns={subComponentColumns}
+                    />
+                  }
+                </div>
+              </td>
+            </tr>
+          ) : null}
         </React.Fragment>
       );
     },

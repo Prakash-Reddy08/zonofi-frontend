@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useTable } from 'react-table';
-import { Table, Container, Row, Col } from 'react-bootstrap';
+import { Table } from 'react-bootstrap';
 
 const ReactTable = (props) => {
-  const { columns, data } = props;
+  const { columns, data, padding } = props;
   const [hoveredItemId, setHoveredItemId] = useState('');
   const { getTableProps, getTableBodyProps, headerGroups, rows, prepareRow } =
     useTable({
@@ -15,27 +15,71 @@ const ReactTable = (props) => {
   return (
     <Table
       className="flex-table"
-      style={{ marginTop: 20 }}
       borderless
       {...getTableProps()}
+      style={{
+        backgroundColor: 'transparent',
+        display: 'flex',
+        flexDirection: 'column',
+        width: '100%',
+        height: '100%',
+      }}
     >
-      <thead>
+      <thead
+        style={{
+          width: '98%',
+          marginLeft: '1%',
+          borderLeft: 0,
+          borderRight: 0,
+        }}
+      >
         {headerGroups.map((headerGroup) => (
-          <tr {...headerGroup.getHeaderGroupProps()}>
+          <tr
+            {...headerGroup.getHeaderGroupProps()}
+            style={{
+              justifyContent: 'center',
+              alignItems: 'center',
+              width: '100%',
+              display: 'flex',
+              height: '100%',
+            }}
+          >
             {headerGroup.headers.map((column) => (
-              <th {...column.getHeaderProps()}>{column.render('Header')}</th>
+              <th
+                {...column.getHeaderProps()}
+                style={{
+                  borderBottom: 'none',
+                  display: 'flex',
+                  marginRight:
+                    (column as any)?.alignment === 'flex-end' ? '3%' : 0,
+                  justifyContent: (column as any)?.alignment ?? 'center',
+                  flex: 1,
+                  paddingTop: padding,
+                  paddingBottom: padding,
+                }}
+              >
+                {column.render('Header')}
+              </th>
             ))}
           </tr>
         ))}
-        <div style={{ border: '0.2px solid #292933', marginTop: 10 }} />
       </thead>
+      <div
+        style={{
+          backgroundColor: '#292933',
+          height: 2,
+          width: '98%',
+          marginLeft: '1%',
+        }}
+      />
 
       <tbody
         style={{
-          justifyContent: 'center',
-          alignItems: 'center',
           overflowY: 'scroll',
           overflowX: 'hidden',
+          display: 'block',
+          justifyContent: 'center',
+          alignItems: 'center',
         }}
         {...getTableBodyProps()}
       >
@@ -49,28 +93,32 @@ const ReactTable = (props) => {
               style={{
                 backgroundColor:
                   hoveredItemId === rowId
-                    ? '#2E2E34'
+                    ? '#1b1c24'
                     : evenRow
                     ? null
-                    : '#15161B',
+                    : 'rgb(33, 34, 43)',
                 justifyContent: 'center',
                 alignItems: 'center',
+                width: '98%',
+                display: 'flex',
                 cursor: 'pointer',
-                width: '100%',
-                borderRadius: '6px',
+                marginLeft: '1%',
+                borderRadius: 6,
               }}
               {...row.getRowProps()}
-              //@ts-ignore
-
-              onClick={() => props.navigation(row.original.id)}
+              onClick={() =>
+                props.isSummary
+                  ? //@ts-ignore
+                    props.navigation(row.original.id, row.original.inviteId)
+                  : //@ts-ignore
+                    props.navigation(row.original.id)
+              }
               onMouseEnter={() => {
                 //@ts-ignore
-
                 setHoveredItemId(row.original.id);
               }}
               onMouseLeave={() => {
                 //@ts-ignore
-
                 if (hoveredItemId === row.original.id) {
                   setHoveredItemId('');
                 }
@@ -81,10 +129,16 @@ const ReactTable = (props) => {
                   <td
                     style={{
                       color: 'white',
-                      justifyContent: 'center',
-                      alignItems: 'center',
-                      paddingTop: 15,
-                      paddingBottom: 15,
+                      marginRight:
+                        (cell.column as any)?.alignment === 'flex-end'
+                          ? '3%'
+                          : 0,
+                      justifyContent:
+                        (cell.column as any)?.alignment ?? 'center',
+                      paddingTop: padding,
+                      paddingBottom: padding,
+                      display: 'flex',
+                      flex: 1,
                     }}
                     {...cell.getCellProps()}
                   >
@@ -100,7 +154,7 @@ const ReactTable = (props) => {
             style={{
               height: '16%',
             }}
-          ></div>
+          />
         )}
       </tbody>
     </Table>

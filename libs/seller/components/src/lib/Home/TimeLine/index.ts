@@ -1,2 +1,2 @@
-export * from './PaymentTimelineItem';
+export * from './TimelineItem';
 export * from './TimeLine';

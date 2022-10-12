@@ -1,13 +1,13 @@
 export interface linkedWorkspacesModel {
   id: string;
   spaceName: string;
-  profilePic: string;
-  createdDate: string;
-  updatedDate: string;
-  address: address;
-  channels: string[];
+  profilePic?: string;
+  createdDate?: string;
+  updatedDate?: string;
+  address?: address;
+  channels?: string[];
   inviteId: string;
-  clientWorkspaceId: string;
+  clientWorkspaceId?: string;
   principalWorkspaceId: string;
 }
 

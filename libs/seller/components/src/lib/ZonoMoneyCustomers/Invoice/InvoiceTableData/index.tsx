@@ -1,14 +1,14 @@
 import React from 'react';
 import { Colors } from '../../colors';
 import { STRINGS } from '../../../Invoices/strings';
-import { getInvoicePaymentStatusAsset } from '../../../Invoices/helpers';
-//todo
+import {
+  getFitlerSelectionOptionQueryParamCode,
+  getInvoicePaymentStatusAsset,
+  MoreOptionArray2,
+} from '../../../Invoices/helpers';
 import Popup from 'reactjs-popup';
-import { MoreOptionArray2 } from '../../../Invoices/helpers';
 import { InvoicesEntity } from '@zonofi/seller-store';
-//todo
 import moment from 'moment-timezone';
-import { getFitlerSelectionOptionQueryParamCode } from '../../../Invoices/helpers/helpers';
 import {
   PaymentInvoicesStatusParamCode,
   InvoiceSortDirection,

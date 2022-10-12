@@ -1,7 +1,6 @@
 import React from 'react';
 import { View, Modal, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import {BlurView} from 'expo-blur';
 import { connect } from 'react-redux';
 import {
   ForwardLayout,
@@ -11,6 +10,7 @@ import {
 } from '../screens';
 import { sessionOperations } from '@zonofi/seller-store';
 import Icon from 'react-native-easy-icon';
+import { BlurView } from '@zonofi/seller-components';
 
 const RootModal = (props) => {
   const { isModalVisible, oncloseModal, url } = props;
@@ -60,14 +60,13 @@ const RootModal = (props) => {
         visible={isModalVisible}
         onRequestClose={onClose}
       >
-        {/* <BlurView intensity={60} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modal}>
           <TouchableOpacity style={styles.iconView} onPress={onClose}>
             <Icon name="close-sharp" type="ionicon" style={styles.iconStyles} />
           </TouchableOpacity>
           {renderPath()}
         </View>
-        {/* </BlurView> */}
       </Modal>
     </View>
   );

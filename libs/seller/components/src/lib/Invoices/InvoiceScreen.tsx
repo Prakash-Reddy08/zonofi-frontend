@@ -21,7 +21,7 @@ import {
   getUserPreferencesState,
   updateFilterInfo,
   useAppSelector,
-  UserPreferenceEnum,
+  SelectedDateFilterType,
   dispatch,
 } from '@zonofi/seller-store';
 import { AxiosResponse } from 'axios';
@@ -38,7 +38,6 @@ import {
   DocumentPickerWeb as DocumentPicker,
   DocumentDownloader as DocumentDownloaderWeb,
 } from '@zonofi/seller-helpers';
-// import { BlurView } from 'expo-blur';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';
@@ -47,6 +46,7 @@ import { AlertMessage } from '../AlertMessage';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
+import { BlurView } from '../BlurView';
 
 interface SelectState {
   value: string;
@@ -83,7 +83,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   triggerSMS,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
-  const date = userPreferencesData?.data[UserPreferenceEnum.INVOICE];
+  const date =
+    userPreferencesData?.selectedDateFilters[SelectedDateFilterType.INVOICE];
   const linkTo = useLinkTo();
   const route = useRoute();
   const navigation = useNavigation();
@@ -143,7 +144,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   const updateInvoiceFilterInfo = (startDate, endDate, selectedId) => {
     dispatch(
       updateFilterInfo({
-        id: UserPreferenceEnum.INVOICE,
+        segment: SelectedDateFilterType.INVOICE,
         startDate: startDate,
         endDate: endDate,
         type: selectedId,
@@ -471,7 +472,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setShowUploadInvoicesModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalUploadHistory}>
           <TabledUploadHistory
             label={'Invoice Upload Log'}
@@ -485,7 +486,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             isUploaded={isUploaded}
           />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -762,19 +762,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
               style={{ marginRight: '0.3rem', width: '90%' }}
             />
           </TouchableOpacity>
-          {/* <InvoiceFilter
-            setSelectedFilters={setSelectedFilters}
-            workspaceID={workspaceId}
-            appliedFilters={appliedFilters}
-          /> */}
         </View>
       </View>
-      {/* {selectedFilters && (
-        <AppliedFiltersView
-          setAppliedFilters={setAppliedFilters}
-          selectedFilters={selectedFilters}
-        />
-      )} */}
       {selectedFilters && (
         <View style={styles.filterView}>
           <AppliedFiltersView

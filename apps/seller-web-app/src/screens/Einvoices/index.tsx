@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { Invoice } from '@zonofi/seller-components';
+import { Invoices } from '@zonofi/seller-components';
 
 export const EInvoiceLayout = (props) => {
   return (
@@ -13,7 +13,7 @@ export const EInvoiceLayout = (props) => {
         flex: 1,
       }}
     >
-      <Invoice {...props} />
+      <Invoices {...props} />
     </LinearGradient>
   );
 };

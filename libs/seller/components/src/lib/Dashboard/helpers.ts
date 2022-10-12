@@ -5,8 +5,8 @@ import {
   SummaryStatus,
   DashboardPaymentMode,
   DashboardPaymentModeCode,
-  InvoiceAging,
-  InvoiceAgingCode,
+  DashboardInvoiceAging,
+  DashboardInvoiceAgingCode,
 } from './enum';
 
 //@ts-ignore
@@ -66,20 +66,20 @@ export const getMapOfPaymentsModeCode = (code: string) => {
 
 export const getMapOfInvoiceAgingCode = (code: string) => {
   switch (code) {
-    case InvoiceAgingCode.NO_DUE:
-      return InvoiceAging.NO_DUE;
-    case InvoiceAgingCode.ZERO_TO_FIFTEEN:
-      return InvoiceAging.ZERO_TO_FIFTEEN;
-    case InvoiceAgingCode.FIFTEEN_TO_THIRTY:
-      return InvoiceAging.FIFTEEN_TO_THIRTY;
-    case InvoiceAgingCode.GREATER_THAN_THIRTY:
-      return InvoiceAging.GREATER_THAN_THIRTY;
+    case DashboardInvoiceAgingCode.NO_DUE:
+      return DashboardInvoiceAging.NO_DUE;
+    case DashboardInvoiceAgingCode.ZERO_TO_FIFTEEN:
+      return DashboardInvoiceAging.ZERO_TO_FIFTEEN;
+    case DashboardInvoiceAgingCode.FIFTEEN_TO_THIRTY:
+      return DashboardInvoiceAging.FIFTEEN_TO_THIRTY;
+    case DashboardInvoiceAgingCode.GREATER_THAN_THIRTY:
+      return DashboardInvoiceAging.GREATER_THAN_THIRTY;
     default:
       return null;
   }
 };
 
-export const DateSelectionOptions = {
+export const DashboardDateSelectionOptions = {
   Today: {
     label: DateFilterOption.Today,
     dateTime: {
@@ -146,20 +146,20 @@ export const DateSelectionOptionsArray = [
       endDate: moment().endOf('month').format('DD/MM/YYYY').toString(),
     },
   },
-  {
-    label: DateFilterOption.This_Quarter,
-    dateTime: {
-      startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
-    },
-  },
-  {
-    label: DateFilterOption.This_Year,
-    dateTime: {
-      startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
-      endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
-    },
-  },
+  // {
+  //   label: DateFilterOption.This_Quarter,
+  //   dateTime: {
+  //     startDate: moment().startOf('quarter').format('DD/MM/YYYY').toString(),
+  //     endDate: moment().endOf('quarter').format('DD/MM/YYYY').toString(),
+  //   },
+  // },
+  // {
+  //   label: DateFilterOption.This_Year,
+  //   dateTime: {
+  //     startDate: moment().startOf('year').format('DD/MM/YYYY').toString(),
+  //     endDate: moment().endOf('year').format('DD/MM/YYYY').toString(),
+  //   },
+  // },
   {
     label: DateFilterOption.Date_Range,
     dateTime: {
@@ -204,3 +204,14 @@ export const mapSummaryStatusToInitialId = (summaryStatus: string) => {
       break;
   }
 };
+
+export const PaymentType = [
+  {
+    key: 'OFLN',
+    value: 'Offline',
+  },
+  {
+    key: 'ONLN',
+    value: 'Online',
+  },
+];

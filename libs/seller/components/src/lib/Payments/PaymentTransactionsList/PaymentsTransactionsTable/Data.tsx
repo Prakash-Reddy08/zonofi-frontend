@@ -13,6 +13,7 @@ import { Text } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { PaymentModeObj } from '../../constants';
 import _ from 'lodash';
+import { currencyFormat } from '@zonofi/seller-helpers';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.

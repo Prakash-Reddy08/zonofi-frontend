@@ -11,7 +11,7 @@ import LinearGradient from 'react-native-linear-gradient';
 import {
   ChatsContainer,
   WorkspaceContainer,
-  Events,
+  TimeLine,
 } from '@zonofi/seller-components';
 import { ChannelDetailsLayout } from '../ChannelDetails';
 import {
@@ -22,6 +22,9 @@ import {
   dispatch,
   pubnubOperations,
   unreadMessegeObjectDecreaseInTree,
+  getChannelsLastRefreshedDateTime,
+  useAppSelector,
+  eventsOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { MarketPromotionLabel, AnalyticsService } from '@zonofi/seller-helpers';
@@ -47,6 +50,10 @@ const ChatsLayout = (props) => {
   if (width < 1024) {
     isIpad = true;
   }
+
+  const lastRefreshedDateTime = useAppSelector(
+    getChannelsLastRefreshedDateTime
+  );
 
   const onChannelPress = (item) => {
     if (item?.channelName === MarketPromotionLabel) {
@@ -203,7 +210,13 @@ const ChatsLayout = (props) => {
     } else if (showEvents) {
       return (
         <View style={{ flex: 0.7, backgroundColor: '#21222b' }}>
-          <Events onCloseEvent={() => setShowEvents(false)} />
+          <TimeLine
+            getEvents={props?.getEvents}
+            workSpaceId={props?.workspaceData?.id}
+            events={props?.events}
+            lastRefreshedDateTime={lastRefreshedDateTime}
+            selectedPrincipal={''}
+          />
         </View>
       );
     }
@@ -280,11 +293,14 @@ const mapStateToProps = () => {
   const workspaceData = workspacesOperations.getWorkspaceById(user.workspaceId);
   //@ts-ignore
   const recentlyViewedChannelId = workspaceData?.recentlyViewedChannelId ?? '';
+  const workspaceId = user?.workSpaceId;
+  const events = eventsOperations.getAllEventsInWorkspace({ workspaceId });
 
   return {
     user,
     recentlyViewedChannelId,
     workspaceData,
+    events,
     principals:
       workspaceData?.principals && workspaceData?.principals.length
         ? //@ts-ignore
@@ -298,6 +314,7 @@ const mapStateToProps = () => {
 const mapDispatchToProps = {
   updateRecentlyViewedChannelInWorkspace:
     workspacesOperations.updateRecentlyViewedChannelInWorkspace,
+  getEvents: eventsOperations.getEventsFromServer,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(ChatsLayout);

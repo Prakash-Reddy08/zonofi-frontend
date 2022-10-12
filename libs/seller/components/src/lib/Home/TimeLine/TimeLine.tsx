@@ -3,10 +3,11 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import { Colors } from '../colors';
-import { PaymentTimelineItem } from './PaymentTimelineItem';
+import { TimelineItem } from './TimelineItem';
 import moment from 'moment';
 import { EntityType } from '@zonofi/seller-store';
 import _ from 'lodash';
+import OnHoverScrollContainer from '../../CustomScrollDiv';
 
 export interface TimeLineProps {
   getEvents: any;
@@ -14,6 +15,8 @@ export interface TimeLineProps {
   lastRefreshedDateTime?: number;
   events: any;
   entityTypes?: EntityType[];
+  selectedPrincipal?: string;
+  workspaceObject: {};
 }
 
 export const TimeLine: React.FC<TimeLineProps> = ({
@@ -22,6 +25,8 @@ export const TimeLine: React.FC<TimeLineProps> = ({
   lastRefreshedDateTime,
   events,
   entityTypes,
+  selectedPrincipal,
+  workspaceObject,
 }) => {
   const [data, setData] = useState([]);
   const [pageNo, setPageNo] = useState(1);
@@ -38,8 +43,11 @@ export const TimeLine: React.FC<TimeLineProps> = ({
       const eventValues: any = _.flatten(Object.values(events));
       const notifications = applyReadNotification(
         !_.isUndefined(entityTypes)
-          ? eventValues?.filter((x) => entityTypes.includes(x.entity))
-          : eventValues
+          ? eventValues?.filter(
+              (x) =>
+                entityTypes.includes(x.entity) && x.workspaceId === workSpaceId
+            )
+          : eventValues?.filter((x) => x.workspaceId === workSpaceId)
       );
       setData(notifications);
     }
@@ -72,12 +80,22 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     <View style={styles.container}>
       <Text style={styles.headingText}>Live Feed</Text>
       <Divider style={styles.divider} />
-      <FlatList
-        data={data}
-        renderItem={({ item }) => <PaymentTimelineItem item={item} />}
-        onEndReached={onFetchNewData}
-        extraData={data}
-      />
+      <OnHoverScrollContainer
+        className={undefined}
+        style={{ rightPosition: '-6px', height: '97%' }}
+      >
+        <FlatList
+          data={data}
+          renderItem={({ item }) => (
+            <TimelineItem
+              item={item}
+              selectedPrincipal={selectedPrincipal}
+            />
+          )}
+          onEndReached={onFetchNewData}
+          extraData={data}
+        />
+      </OnHoverScrollContainer>
     </View>
   );
 };
@@ -90,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.darkGunMetal,
     margin: '1%',
     padding: '1%',
-    paddingBottom: '10%',
+    paddingBottom: '3%',
     paddingTop: '3%',
   },
   headingText: {

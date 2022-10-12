@@ -31,6 +31,7 @@ import { dayBookReducer } from './DayBook';
 import { userPreferencesReducer } from './UserPreferences';
 import { claimsReducer } from './Claims';
 import { ordersReducer } from './Orders';
+import { settlementsReducers } from './Settlements';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -73,4 +74,5 @@ export default combineReducers({
   claimsData: claimsReducer,
   ordersData: ordersReducer,
   channelsData: channelsReducer,
+  settlementsData: settlementsReducers,
 });

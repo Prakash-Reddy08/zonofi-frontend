@@ -9,8 +9,8 @@ import {
   PaymentInvoicesPayloadProps,
 } from '@zonofi/seller-store';
 import {
-  mapSummaryStatusToInitialId,
-  splitStrToKeyValuePair,
+  mapSummaryStatusToInitialIdInvoice,
+  splitStrToKeyValuePairInvoice,
 } from '../helpers/helpers';
 import {
   InvoiceAsyncStateStatus,
@@ -80,11 +80,12 @@ const useInvoicePage = (
       }
     };
 
-    const routeName = mapSummaryStatusToInitialId(selectedStatusId);
+    const routeName = mapSummaryStatusToInitialIdInvoice(selectedStatusId);
     const searchDocString = `${searchDocText.type}: ${searchDocText.text}`;
     const searchCustomerString = `${searchCustomerText.type}: ${searchCustomerText.text}`;
-    const searchDocObject = splitStrToKeyValuePair(searchDocString);
-    const searchCustomerObject = splitStrToKeyValuePair(searchCustomerString);
+    const searchDocObject = splitStrToKeyValuePairInvoice(searchDocString);
+    const searchCustomerObject =
+      splitStrToKeyValuePairInvoice(searchCustomerString);
     let requestObject: PaymentInvoicesPayloadProps = {
       endDate: `${moment(date.endDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
@@ -303,7 +304,7 @@ const useInvoicePage = (
     )}&endDate=${moment(endDate, 'DD/MM/YYYY').format(
       'DDMMYYYY'
     )}&labelId=${selectedId}`;
-    const initialId = mapSummaryStatusToInitialId(paymentStatus);
+    const initialId = mapSummaryStatusToInitialIdInvoice(paymentStatus);
     window.history.pushState(
       {},
       '',
