@@ -152,7 +152,7 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-export const getIsGuestAuthenticated = createSelector(
+export const isGuestAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isGuestAuthenticated
 );

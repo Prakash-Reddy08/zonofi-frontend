@@ -28,7 +28,7 @@ import {
   PaymentOptionsScreen,
   UpiQRCodeScreen,
 } from '../../screens';
-import { getIsAuthenticated, getIsGuestAuthenticated, store } from '@zonofi/zono-money-store';
+import { getIsAuthenticated, isGuestAuthenticated, store } from '@zonofi/zono-money-store';
 
 export const AppNavigator = () => {
   return (
@@ -112,7 +112,7 @@ const RequireAuth = () => {
   return <Outlet />;
 };
 const RequireGuestAuth = () => {
-  const isAuthenticated = useAppSelector(getIsGuestAuthenticated);
+  const isAuthenticated = useAppSelector(isGuestAuthenticated);
   const location = useLocation();
 
   if (!isAuthenticated) {

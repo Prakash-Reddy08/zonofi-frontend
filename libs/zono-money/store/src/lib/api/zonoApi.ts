@@ -19,7 +19,7 @@ import {
   getFCRefreshToken,
   fieldCollectionRefreshToken,
   fieldCollectionLogOut,
-  getIsGuestAuthenticated,
+  isGuestAuthenticated,
   getCustomerInvite,
   OnGuestUserAuthenticated,
 } from '@zonofi/zono-money-store';
@@ -61,10 +61,9 @@ export const baseQueryWithReAuth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  const isGuestAuthenticated = getIsGuestAuthenticated(store.getState());
 
   if (result.error && result.error.status === 401) {
-    isGuestAuthenticated
+    isGuestAuthenticated(store.getState())
       ? await handleZonoMoneyGuestRegenerateToken(api, extraOptions)
       : await handleAppsRegenerateToken(api, extraOptions, args);
 

@@ -10,7 +10,7 @@ import {
   updatePayableAmount,
   useLazyGetCustomerInviteDeatilsQuery,
   useLazyGetGuestTokenQuery,
-  getIsGuestAuthenticated,
+  isGuestAuthenticated,
 } from '@zonofi/zono-money-store';
 import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -33,46 +33,16 @@ export const CustomerInviteLoadingScreen: React.FC<
   const isAuthenticated = getIsAuthenticated(store.getState());
   const [fetchInviteDetails, inviteDetailsResponse] = useLazyGetCustomerInviteDeatilsQuery();
   const lastLinkedClicked = getLastLinkClicked(store.getState());
-  const userData = getUserData(store.getState());
-  const storeInviteId = lastLinkedClicked.inviteId;
   const [fetchGuestToken, guestTokenResponse ] = useLazyGetGuestTokenQuery();
-  const isGuestAuthenticated = useAppSelector(getIsGuestAuthenticated);
+  const isGuestUserAuthenticated = useAppSelector(isGuestAuthenticated);
 
   const invitedUserOperations = (inviteId: string | undefined) => {
     if (inviteId) {
       fetchInviteDetails(inviteId);
       fetchGuestToken({inviteId : inviteId});
-      dispatch(
-        updateLastlinkClicked({
-          inviteId: inviteId,
-          path: WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN,
-        })
-      );
     }
   };
 
-
-
-  // useEffect(() => {
-  //   if (storeInviteId) {
-  //     if (inviteId) {
-  //       if (inviteId !== storeInviteId) {
-  //         dispatch(logOut());
-  //         dispatch(
-  //           updatePayableAmount({
-  //             amountToPay: 0,
-  //             canPay: true,
-  //           })
-  //         );
-  //         invitedUserOperations(inviteId);
-  //       } else {
-  //         invitedUserOperations(inviteId);
-  //       }
-  //     }
-  //   } else {
-  //     invitedUserOperations(inviteId);
-  //   }
-  // }, [inviteId, storeInviteId]);
 
 
   useEffect(() => {
@@ -115,7 +85,7 @@ export const CustomerInviteLoadingScreen: React.FC<
 
   useEffect(() => {
     setTimeout(() => {
-      if(isGuestAuthenticated){
+      if(isGuestUserAuthenticated){
         navigateToVendorScreen();
        }
     }, ANIMATION_DURATION);
