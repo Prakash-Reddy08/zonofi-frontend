@@ -127,7 +127,7 @@ export const downloadRecieptOnWeb = (paymentId: string) => {
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
   axios
     .get(
-      `${baseUrl}invoiceservice/payments/download-receipt?paymentId=${paymentId}`,
+      `${baseUrl}invoiceservice/guest/payments/download-receipt?paymentId=${paymentId}`,
       {
         responseType: 'blob',
         headers: {

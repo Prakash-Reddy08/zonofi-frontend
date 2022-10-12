@@ -20,7 +20,7 @@ import {
   getFieldAgentOTP,
   getTeamMember,
   getTeamMemberID,
-  useLazyGetCustomerInviteDeatilsQuery,
+  useLazyGetCustomerInviteDetailsQuery,
 } from '@zonofi/zono-money-store';
 import {
   widthPercentageToDP as wp,
@@ -60,7 +60,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getFieldAgentOTP);
   const teamMemberID = useAppSelector(getTeamMemberID);
-  const [fetchSeller, sellerResponse] = useLazyGetCustomerInviteDeatilsQuery();
+  const [fetchSeller, sellerResponse] = useLazyGetCustomerInviteDetailsQuery();
 
   const [value, setValue] = useState('');
 

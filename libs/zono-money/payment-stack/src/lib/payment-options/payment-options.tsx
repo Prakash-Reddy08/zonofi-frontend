@@ -259,7 +259,6 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       createPaymentWithoutTokenResponse.isSuccess &&
       !_.isUndefined(createPaymentWithoutTokenResponse.data)
     ) {
-      console.log(createPaymentWithoutTokenResponse, 'createPaymentWithoutTokenResponse')
       if (createPaymentWithoutTokenResponse.data.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
         setTimeout(() => {

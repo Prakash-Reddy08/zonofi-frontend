@@ -1,14 +1,7 @@
 import { colors, FadeInView, ZonoLogo } from '@zonofi/zono-money-design-system';
-import { searchParams, useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
+import { useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
-  getIsAuthenticated,
-  store,
-  updateLastlinkClicked,
-  getLastLinkClicked,
-  getUserData,
-  logOut,
-  updatePayableAmount,
-  useLazyGetCustomerInviteDeatilsQuery,
+  useLazyGetCustomerInviteDetailsQuery,
   useLazyGetGuestTokenQuery,
   isGuestAuthenticated,
 } from '@zonofi/zono-money-store';
@@ -16,7 +9,6 @@ import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 
 interface CustomerInviteLoadingScreenProps {}
@@ -27,12 +19,9 @@ export const CustomerInviteLoadingScreen: React.FC<
   CustomerInviteLoadingScreenProps
 > = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const params = useParams();
   const { inviteId } = params;
-  const isAuthenticated = getIsAuthenticated(store.getState());
-  const [fetchInviteDetails, inviteDetailsResponse] = useLazyGetCustomerInviteDeatilsQuery();
-  const lastLinkedClicked = getLastLinkClicked(store.getState());
+  const [fetchInviteDetails, inviteDetailsResponse] = useLazyGetCustomerInviteDetailsQuery();
   const [fetchGuestToken, guestTokenResponse ] = useLazyGetGuestTokenQuery();
   const isGuestUserAuthenticated = useAppSelector(isGuestAuthenticated);
 
@@ -43,39 +32,21 @@ export const CustomerInviteLoadingScreen: React.FC<
     }
   };
 
-
-
   useEffect(() => {
     if(inviteId){
       invitedUserOperations(inviteId);
     }
   }, [inviteId])
-  
-
-  const navigateToAuthScreen = (phoneNumber: string | undefined) => {
-    if (phoneNumber) {
-      const updatePhoneNumber = phoneNumber.replace('091', '');
-      navigate(
-        `${WEBROUTES.OTP_SCREEN}/${updatePhoneNumber}?${
-          searchParams.INVITED_CHECK
-        }=${true}`
-      );
-    } else {
-      navigate(`${WEBROUTES.LOGIN_SCREEN}`);
-    }
-  };
-
-  const navigateToVendorScreen = () => {
-    navigate(WEBROUTES.VENDOR_SCREEN);
-  };
 
   useEffect(() => {
     setTimeout(() => {
-      if(isGuestUserAuthenticated){
-        navigateToVendorScreen();
+      if(inviteDetailsResponse?.isSuccess && isGuestUserAuthenticated){
+        navigate(WEBROUTES.VENDOR_SCREEN);
+       }else{
+        navigate(WEBROUTES.ERROR_SCREEN);
        }
     }, ANIMATION_DURATION);
-  }, [inviteDetailsResponse, isGuestAuthenticated]);
+  }, [isGuestAuthenticated, inviteDetailsResponse]);
 
   return (
     <LinearGradient
