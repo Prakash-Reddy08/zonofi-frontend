@@ -1,4 +1,3 @@
-// import { BlurView } from 'expo-blur';
 import React, { useState } from 'react';
 import {
   Modal,
@@ -9,6 +8,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
+import { BlurView } from '../../BlurView';
 
 interface RenameHierarchyModalProps {
   openDialog: boolean;
@@ -39,7 +39,7 @@ export const RenameHierarchyModal: React.FC<RenameHierarchyModalProps> = ({
 
   return (
     <Modal transparent visible={openDialog}>
-      {/* <BlurView intensity={60} style={styles.absolute} /> */}
+      <BlurView />
       <View style={styles.blur}>
         <View style={styles.container}>
           <Text style={styles.heading}>EDIT NAME</Text>

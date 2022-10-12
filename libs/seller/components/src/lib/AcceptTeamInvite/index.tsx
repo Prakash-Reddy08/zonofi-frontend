@@ -5,7 +5,6 @@ import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import EStyleSheet from 'react-native-extended-stylesheet';
-// import { BlurView } from 'expo-blur';
 import {
   workspacesOperations,
   invitesOperations,
@@ -16,6 +15,7 @@ import {
 import { isWeb, AnalyticsService, Api } from '@zonofi/seller-helpers';
 import { PNGS } from '../Assets';
 import SuccessInviteScreen from '../SuccessInviteScreen/SuccessInviteScreen';
+import { BlurView } from '../BlurView';
 
 const isWebPlatform = isWeb();
 
@@ -46,11 +46,10 @@ const AcceptTeamInvite = (props) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <BlurView />
         <View style={styles.Modal}>
           <SuccessInviteScreen />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

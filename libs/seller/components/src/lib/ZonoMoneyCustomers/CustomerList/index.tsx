@@ -402,7 +402,7 @@ const CustomerList = (props: any) => {
           setInviteSuccessModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modal}>
           <View
             style={{
@@ -464,7 +464,6 @@ const CustomerList = (props: any) => {
             </TouchableOpacity>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -575,7 +574,6 @@ const CustomerList = (props: any) => {
             />
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

@@ -8,11 +8,11 @@ import {
   Keyboard,
   Modal,
 } from 'react-native';
-// import { BlurView } from 'expo-blur';
 import { useTheme, Button } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb } from '@zonofi/seller-helpers';
 import LinearGradient from 'react-native-linear-gradient';
+import { BlurView } from '../../BlurView';
 
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
@@ -74,7 +74,7 @@ const DocumentPreview = (props) => {
       onBackdropPress={onCloseModal}
       onRequestClose={onCloseModal}
     >
-      {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+      <BlurView />
       <View style={styles.modal}>
         <View
           style={{
@@ -139,7 +139,6 @@ const DocumentPreview = (props) => {
           </TouchableOpacity>
         </View>
       </View>
-      {/* </BlurView> */}
     </Modal>
   );
 };

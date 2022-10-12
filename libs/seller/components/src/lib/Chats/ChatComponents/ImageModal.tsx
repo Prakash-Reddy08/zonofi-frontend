@@ -12,12 +12,12 @@ import {
   Keyboard,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-// import { BlurView } from 'expo-blur';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, imageTitle, titleTruncate } from '@zonofi/seller-helpers';
 import CustomAvatar from '../../CustomAvatar';
 import PreviewImageWrapper from './PreviewImageWrapper';
+import { BlurView } from '../../BlurView';
 
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
@@ -310,10 +310,11 @@ const ImageModal = (props) => {
   return (
     <View>
       {isWeb() ? (
-        // <BlurView intensity={40} tint="light">
-        renderInnerView()
+        <>
+          <BlurView />
+          {renderInnerView()}
+        </>
       ) : (
-        // </BlurView>
         <View>{renderInnerView()}</View>
       )}
     </View>
