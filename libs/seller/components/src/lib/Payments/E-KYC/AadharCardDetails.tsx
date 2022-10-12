@@ -9,7 +9,6 @@ import {
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-// import { BlurView } from 'expo-blur';
 import OtpInput from 'react-otp-input';
 import {
   CodeField,
@@ -27,6 +26,7 @@ import { connect } from 'react-redux';
 import { userOperations, ekycOperations } from '@zonofi/seller-store';
 import { FloatingTextInput } from '../../FloatingTextInput';
 import { KYCStatusEnum } from '../types/enums';
+import { BlurView } from '../../BlurView';
 
 const isWebPlatform = isWeb();
 const CELL_COUNT = 4;
@@ -144,7 +144,7 @@ const AadharCardDetails = ({
   const renderModal = () => {
     return (
       <Modal animationType="fade" transparent visible={showModal}>
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={isWebPlatform ? styles.modal : styles.modalMobile}>
           {isWebPlatform && (
             <TouchableOpacity
@@ -219,7 +219,6 @@ const AadharCardDetails = ({
             </LinearGradient>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

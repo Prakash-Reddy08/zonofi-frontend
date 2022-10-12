@@ -7,7 +7,6 @@ import { useIsFocused, useLinkTo } from '@react-navigation/native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LinearGradient from 'react-native-linear-gradient';
-// import {BlurView} from 'expo-blur';
 //Todo
 import Icon from 'react-native-easy-icon';
 import Header from './Header';
@@ -27,6 +26,7 @@ import {
   AddTeamInviteContainer,
   AddTeamInviteContainerWeb,
 } from '../AddTeamInvite';
+import { BlurView } from '../BlurView';
 // import EditGroupAssignmentLayout from '../../Layouts/Web/GroupOperations';
 
 interface TeamLIstProps {
@@ -82,7 +82,7 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <BlurView />
         <View style={styles.Modal}>
           {isWebPlatform ? (
             <AddTeamInviteContainerWeb
@@ -96,8 +96,6 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
           )}
         </View>
         {/* <AddTeamInviteContainer /> */}
-
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -159,14 +157,13 @@ const SentTeamInviteListContainer = (props: TeamLIstProps) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <BlurView />
         <View style={styles.Modal}>
           {/* <EditGroupAssignmentLayout
             isModal={true}
             onModalClose={() => setShowModal(false)}
           /> */}
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

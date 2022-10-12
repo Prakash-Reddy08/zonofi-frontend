@@ -21,6 +21,7 @@ import {
 //todo
 import moment from 'moment-timezone';
 import { GroupOperations } from '../../GroupOperations';
+import { BlurView } from '../../BlurView';
 
 const CustomerList = (props: any) => {
   const theme = useTheme() as any;
@@ -401,7 +402,7 @@ const CustomerList = (props: any) => {
           setInviteSuccessModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modal}>
           <View
             style={{
@@ -463,7 +464,6 @@ const CustomerList = (props: any) => {
             </TouchableOpacity>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -554,7 +554,7 @@ const CustomerList = (props: any) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <BlurView />
         <View style={styles.Modal}>
           <TouchableOpacity
             style={styles.iconViewStyle}
@@ -574,7 +574,6 @@ const CustomerList = (props: any) => {
             />
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

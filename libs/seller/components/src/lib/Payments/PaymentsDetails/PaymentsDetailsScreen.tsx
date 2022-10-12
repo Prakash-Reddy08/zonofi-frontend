@@ -33,8 +33,8 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { PendingPayment, PaymentFailed } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
-// import { BlurView } from 'expo-blur';
 import { Strings } from '../constants';
+import { BlurView } from '../../BlurView';
 
 interface Props extends PropsFromRedux {}
 
@@ -341,7 +341,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
           setShowCancellationConfrimationModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalBackground}>
           <View style={styles.modalRecordConfirmation}>
             <View style={styles.recordModalTitle}>
@@ -383,7 +383,6 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
             </View>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

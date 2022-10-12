@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-// import { BlurView } from 'expo-blur';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
@@ -141,7 +140,6 @@ const ShareModal = ({
         setShowShareModal(false);
       }}
     >
-      {/* <BlurView intensity={100} style={styles.modalBackground}> */}
       <View style={styles.modalBackground}>
         <View style={styles.modalShareLink}>
           <View style={styles.modalTitle}>
@@ -265,7 +263,6 @@ const ShareModal = ({
           )}
         </View>
       </View>
-      {/* </BlurView> */}
     </Modal>
   );
 };
