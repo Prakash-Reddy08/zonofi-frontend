@@ -10,6 +10,7 @@ import {
 } from '@zonofi/seller-components';
 import _ from 'lodash';
 import { getPaymentPreference, useAppSelector } from '@zonofi/seller-store';
+import { getPaymentMode } from '../../Home/helpers';
 
 interface PaymentSettingProps {
   workspaceId: string;
@@ -21,109 +22,118 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
   preferenceSettings,
 }) => {
   const paymentPreferences = useAppSelector(getPaymentPreference);
-  const [settings, setSettings] = useState(paymentPreferences)
-  
+  const [settings, setSettings] = useState(paymentPreferences);
+  enum PaymentType {
+    UPI = 'UPI',
+    NETBANKING = 'Net Banking',
+    WALLET = 'Virtual Account',
+    CREDITCARD = 'Credit Card',
+    DEBITCARD = 'Debit Card',
+  }
+
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
       const response = await preferenceSettings({
         sellerWorkspaceId: workspaceId,
         expiry: 0,
-        upi: type === 'UPI'? isSelected : paymentPreferences?.upi,
-        netBanking: type === 'Net Banking'? isSelected : paymentPreferences?.netBanking,
-        wallet: type === 'Virtual Account'? isSelected : paymentPreferences?.wallet,
-        creditCard: type === 'Credit Card'? isSelected : paymentPreferences?.creditCard,
-        debitCard: type === 'Debit Card'? isSelected : paymentPreferences?.debitCard,
+        upi: type === PaymentType.UPI ? isSelected : paymentPreferences?.upi,
+        netBanking:
+          type === PaymentType.NETBANKING
+            ? isSelected
+            : paymentPreferences?.netBanking,
+        wallet:
+          type === PaymentType.WALLET ? isSelected : paymentPreferences?.wallet,
+        creditCard:
+          type === PaymentType.CREDITCARD
+            ? isSelected
+            : paymentPreferences?.creditCard,
+        debitCard:
+          type === PaymentType.DEBITCARD
+            ? isSelected
+            : paymentPreferences?.debitCard,
       });
     }
   };
 
   useEffect(() => {
     setSettings(paymentPreferences);
-  }, [settings])
-  
+  }, [settings]);
 
-  
   return (
     <View style={styles.container}>
-        <View style={styles.flexRow}>
-          <img src={SVGS.PaymentsIcon} height={30} width={33} />
-          <Text style={styles.text}>Payment receiving preferences</Text>
-        </View>
-        <Text style={styles.subText}>
-          Configure Payment Receiving Methods For Your Firm
-        </Text>
-        <View style={styles.preferenceView}>
-          <PreferenceSelectionCard
-            iconName={SVGS.Bank}
-            paymentType={'Net Banking'}
-            isSelected={settings?.netBanking}
-            onChange={setPaymentPreferences}
-          />
-          <PreferenceSelectionCard
-            iconName={SVGS.Upi}
-            paymentType={'UPI'}
-            isSelected={settings?.upi}
-            onChange={setPaymentPreferences}
-           
-          />
-          <PreferenceSelectionCard
-            iconName={SVGS.UserLogo}
-            paymentType={'Virtual Account'}
-            isSelected={settings?.wallet}
-            onChange={setPaymentPreferences}
-           
-          />
-          <PreferenceSelectionCard
-            iconName={SVGS.CreditCard}
-            paymentType={'Credit Card'}
-            isSelected={settings?.creditCard}
-            onChange={setPaymentPreferences}
-           
-          />
-            <PreferenceSelectionCard
-            iconName={SVGS.CreditCard}
-            paymentType={'Debit Card'}
-            isSelected={settings?.debitCard}
-            onChange={setPaymentPreferences}
-           
-          />
-        </View>
-        <View style={styles.textView}>
-          <View>
-            <View style={styles.flexRow}>
-              <img src={SVGS.BankIcon} height={30} width={33} />
-              <Text
-                style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}
-              >
-                Manage Bank Accounts
-              </Text>
-            </View>
-            <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
-              All Payments Received Through Zono.Money Collection Infra Will Be
-              Settled In Your Default Bank Account
+      <View style={styles.flexRow}>
+        <img src={SVGS.PaymentsIcon} height={30} width={33} />
+        <Text style={styles.text}>Payment receiving preferences</Text>
+      </View>
+      <Text style={styles.subText}>
+        Configure Payment Receiving Methods For Your Firm
+      </Text>
+      <View style={styles.preferenceView}>
+        <PreferenceSelectionCard
+          iconName={SVGS.Bank}
+          paymentType={PaymentType.NETBANKING}
+          isSelected={settings?.netBanking}
+          onChange={setPaymentPreferences}
+        />
+        <PreferenceSelectionCard
+          iconName={SVGS.Upi}
+          paymentType={PaymentType.UPI}
+          isSelected={settings?.upi}
+          onChange={setPaymentPreferences}
+        />
+        <PreferenceSelectionCard
+          iconName={SVGS.UserLogo}
+          paymentType={PaymentType.WALLET}
+          isSelected={settings?.wallet}
+          onChange={setPaymentPreferences}
+        />
+        <PreferenceSelectionCard
+          iconName={SVGS.CreditCard}
+          paymentType={PaymentType.CREDITCARD}
+          isSelected={settings?.creditCard}
+          onChange={setPaymentPreferences}
+        />
+        <PreferenceSelectionCard
+          iconName={SVGS.CreditCard}
+          paymentType={PaymentType.DEBITCARD}
+          isSelected={settings?.debitCard}
+          onChange={setPaymentPreferences}
+        />
+      </View>
+      <View style={styles.textView}>
+        <View>
+          <View style={styles.flexRow}>
+            <img src={SVGS.BankIcon} height={30} width={33} />
+            <Text style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}>
+              Manage Bank Accounts
             </Text>
           </View>
-          <AddBankButton />
+          <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
+            All Payments Received Through Zono.Money Collection Infra Will Be
+            Settled In Your Default Bank Account
+          </Text>
         </View>
-        <View style={styles.detailsView}>
-          <AccountDetailsCard
-            accountHolderName={'Gopal Krishna'}
-            bankName={'HDFC BANK'}
-            accountNumber={'3388116529758'}
-            ifsc={'HDFC0003569'}
-            alias={'HDFC Bank'}
-            accountType={true}
-          />
-          <AccountDetailsCard
-            accountHolderName={'Gopal Krishna'}
-            bankName={'ICICI BANK'}
-            accountNumber={'881325839658'}
-            ifsc={'ICICI0003569'}
-            alias={'ICICI Bank'}
-            accountType={false}
-          />
-        </View>
+        <AddBankButton />
       </View>
+      <View style={styles.detailsView}>
+        <AccountDetailsCard
+          accountHolderName={'Gopal Krishna'}
+          bankName={'HDFC BANK'}
+          accountNumber={'3388116529758'}
+          ifsc={'HDFC0003569'}
+          alias={'HDFC Bank'}
+          accountType={true}
+        />
+        <AccountDetailsCard
+          accountHolderName={'Gopal Krishna'}
+          bankName={'ICICI BANK'}
+          accountNumber={'881325839658'}
+          ifsc={'ICICI0003569'}
+          alias={'ICICI Bank'}
+          accountType={false}
+        />
+      </View>
+    </View>
   );
 };
 const styles = StyleSheet.create({
