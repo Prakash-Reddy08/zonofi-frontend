@@ -482,3 +482,18 @@ export interface OfflinePaymentDetails {
   paymentDate: string;
   paymentId: string;
 }
+
+export interface PaymentSettings {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  expiry: number;
+  creditCard: boolean;
+  debitCard: boolean;
+  upi: boolean;
+  netBanking: boolean;
+  wallet: boolean;
+  statusCode: number;
+  responseStatus: string;
+}

@@ -14,6 +14,7 @@ import {
   useLazyGetUPIIdQuery,
   getPaymentState,
   showToast,
+  useLazyGetPaymentSettingsQuery,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import {
@@ -80,6 +81,8 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
   const dispatch = useDispatch();
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
+  const [fetchPaymentSettings, paymentSettingsResponse] =
+    useLazyGetPaymentSettingsQuery();
 
   const [isVisible, setIsVisible] = useState(false);
   const [appPaymentState, setAppPaymentState] = useState({
@@ -232,6 +235,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
     if (customerInviteData.inviteId) {
       getUpiId(customerInviteData.inviteId);
     }
+    if (customerInviteData?.seller?.workspaceId) {
+      fetchPaymentSettings({
+        sellerWorkSpaceId: customerInviteData?.seller?.workspaceId,
+      });
+    }
   }, [customerInviteData]);
 
   const onQRCodeOptionPress = () => {
@@ -324,46 +332,82 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         </ZCard>
       </ZCard>
       <View style={{ flex: 1 }}>
-        <ArrowOptionButton
-          icon={
-            <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
-          }
-          heading={Strings.QR_CODE}
-          description={Strings.QR_CODE_DESC}
-          triggerNavigation={onQRCodeOptionPress}
-          isLoading={
-            createPaymentWithoutTokenResponse.isLoading &&
-            appPaymentState.mode === PaymentMode.UPI
-          }
-        />
-        <ArrowOptionButton
-          icon={
-            <Icon name="credit-card" color={colors.zonoWhite.color} size={20} />
-          }
-          heading={Strings.CARDS}
-          description={Strings.CARDS_DESC}
-          triggerNavigation={() => {
-            InitiatePayment(PaymentMode.CARD);
-          }}
-          isLoading={
-            createPaymentWithoutTokenResponse.isLoading &&
-            appPaymentState.mode === PaymentMode.CARD
-          }
-        />
-        <ArrowOptionButton
-          icon={
-            <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
-          }
-          heading={Strings.NET_BANKING}
-          description={Strings.NET_BANKING_DESC}
-          triggerNavigation={() => {
-            InitiatePayment(PaymentMode.NET_BANKING);
-          }}
-          isLoading={
-            createPaymentWithoutTokenResponse.isLoading &&
-            appPaymentState.mode === PaymentMode.NET_BANKING
-          }
-        />
+        {paymentSettingsResponse?.data &&
+          paymentSettingsResponse?.data?.upi && (
+            <ArrowOptionButton
+              icon={
+                <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
+              }
+              heading={Strings.QR_CODE}
+              description={Strings.QR_CODE_DESC}
+              triggerNavigation={onQRCodeOptionPress}
+              isLoading={
+                createPaymentWithoutTokenResponse.isLoading &&
+                appPaymentState.mode === PaymentMode.UPI
+              }
+            />
+          )}
+        {paymentSettingsResponse?.data &&
+          paymentSettingsResponse?.data?.creditCard &&
+          (
+            <ArrowOptionButton
+              icon={
+                <Icon
+                  name="credit-card"
+                  color={colors.zonoWhite.color}
+                  size={20}
+                />
+              }
+              heading={Strings.CREDIT_CARD}
+              description={Strings.CARDS_DESC}
+              triggerNavigation={() => {
+                InitiatePayment(PaymentMode.CARD);
+              }}
+              isLoading={
+                createPaymentWithoutTokenResponse.isLoading &&
+                appPaymentState.mode === PaymentMode.CARD
+              }
+            />
+          )}
+          {paymentSettingsResponse?.data &&
+          paymentSettingsResponse?.data?.debitCard &&
+          (
+            <ArrowOptionButton
+              icon={
+                <Icon
+                  name="credit-card"
+                  color={colors.zonoWhite.color}
+                  size={20}
+                />
+              }
+              heading={Strings.DEBIT_CARD}
+              description={Strings.CARDS_DESC}
+              triggerNavigation={() => {
+                InitiatePayment(PaymentMode.CARD);
+              }}
+              isLoading={
+                createPaymentWithoutTokenResponse.isLoading &&
+                appPaymentState.mode === PaymentMode.CARD
+              }
+            />
+          )}
+        {paymentSettingsResponse?.data &&
+          paymentSettingsResponse?.data?.netBanking && (
+            <ArrowOptionButton
+              icon={
+                <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
+              }
+              heading={Strings.NET_BANKING}
+              description={Strings.NET_BANKING_DESC}
+              triggerNavigation={() => {
+                InitiatePayment(PaymentMode.NET_BANKING);
+              }}
+              isLoading={
+                createPaymentWithoutTokenResponse.isLoading &&
+                appPaymentState.mode === PaymentMode.NET_BANKING
+              }
+            />
+          )}
       </View>
       <LoadingComponent
         isVisible={isVisible}

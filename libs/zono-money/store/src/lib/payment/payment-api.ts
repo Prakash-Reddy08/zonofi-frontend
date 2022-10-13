@@ -11,6 +11,7 @@ import {
   PaymentCollectionReportsRequestParams,
   PaymentCollectionReportsResponse,
   PaymentHistory,
+  PaymentSettings,
   RecordPaymentRequest,
   RecordPaymentResponse,
   UPIIdResponse,
@@ -117,8 +118,16 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: FieldCollectionPaymentRequestParams,
       }),
     }),
+    getPaymentSettings: builder.query<
+      PaymentSettings,
+      { sellerWorkSpaceId: string }
+    >({
+      query: (params) => ({
+        url: `invoiceservice/settings/paymentlink/${params?.sellerWorkSpaceId}`,
+        method: 'GET',
+      }),
+    }),
   }),
-
   overrideExisting: true,
 });
 
@@ -161,4 +170,5 @@ export const {
   useRecordPaymentMutation,
   useGetPaymentsByTeamMemberMutation,
   useGetPaymentsReportsMutation,
+  useLazyGetPaymentSettingsQuery,
 } = paymentApi;
