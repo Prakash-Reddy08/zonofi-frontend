@@ -1,5 +1,5 @@
 /* eslint-disable-next-line */
-import { fontConfig, SVGS } from '@zonofi/seller-design-system';
+import { fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/seller-design-system';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -15,15 +15,15 @@ export interface QrCodeProps {}
 
 export const QrCode: React.FC<QrCodeProps> = () => {
   const svgList = [
-    { svg: SVGS.GooglePay, height: 33, width: 37 },
-    { svg: SVGS.PhonePeLogo, height: 36, width: 36 },
-    { svg: SVGS.PaytmLogo, height: 38, width: 64 },
-    { svg: SVGS.BhimUpi, height: 43, width: 32 },
+    { svg: Z_SVGS.GooglePay, height: 33, width: 37 },
+    { svg: Z_SVGS.PhonePeLogo, height: 36, width: 36 },
+    { svg: Z_SVGS.PaytmLogo, height: 38, width: 64 },
+    { svg: Z_SVGS.BhimUpi, height: 43, width: 32 },
   ];
 
   return (
     <View style={styles.center}>
-      <SVGS.QRCode
+      <Z_SVGS.QRCode
         //@ts-ignore
         height={220}
         width={220}

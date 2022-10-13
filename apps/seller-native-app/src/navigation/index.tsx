@@ -9,17 +9,13 @@ import {
 import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
-import { PrincipalStack } from './principal-stack';
-import { ZonoMoneyStack } from './zono-money-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  //   const isAuthenticated = useAppSelector((state) =>
-  //     isFieldAgentAuthenticated(state)
-  //   );
+  const isAuthenticated = true;
 
   return (
     <NavigationContainer
@@ -27,8 +23,7 @@ export const RootNavigator = () => {
       fallback={<Text>Loading ...</Text>}
     >
       <Stack.Navigator>
-        {/* {isAuthenticated ? AppNavigator() : AuthNavigator()} */}
-        {AuthNavigator()}
+        {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -60,16 +55,6 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PRINCIPALSTACK}
-        component={PrincipalStack}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ZONOMONEYSTACK}
-        component={ZonoMoneyStack}
         options={{ headerShown: false }}
       />
       <Stack.Screen

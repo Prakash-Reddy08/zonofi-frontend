@@ -1,4 +1,4 @@
-import { fontConfig, SVGS } from '@zonofi/seller-design-system';
+import { fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/seller-design-system';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -50,7 +50,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
               handlePaymentIDCopy();
             }}
           >
-            <SVGS.Copy
+            <Z_SVGS.Copy
               //@ts-ignore
               width={11}
               height={14}

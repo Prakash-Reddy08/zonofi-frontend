@@ -72,6 +72,7 @@ import User from './svgs/user.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
 import Whatsapp from './svgs/whatsapp.svg';
+import Zono_Money_Icon from './svgs/Zono_Money_Icon.svg';
 import StatusSuccess from './svgs/statusSuccess.svg';
 import StatusFailed from './svgs/statusFailed.svg';
 import StatusCancelled from './svgs/statusCancelled.svg';
@@ -94,7 +95,7 @@ export const PNGS = {
   ZonoDownload: ZonoDownload,
   ZonoMoneyIcon: ZonoMoneyIcon,
   ZonoLogoSimple: ZonoLogoSimple,
-  ZonoSettingsLogo: ZonoSettingsLogo,
+  ZonoSettingsLogo: ZonoSettingsLogo
 };
 
 export const SVGS = {
@@ -159,10 +160,11 @@ export const SVGS = {
   UserAddIcon: UserAddIcon,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,
+  ZonoMoneyIcon: Zono_Money_Icon,
   StatusSuccess: StatusSuccess,
   StatusCancelled: StatusCancelled,
   StatusFailed: StatusFailed,
   StatusPending: StatusPending,
   FilterStatus: FilterStatus,
-  NoPrincipalData: NoPrincipalData,
+  NoPrincipalData: NoPrincipalData
 };

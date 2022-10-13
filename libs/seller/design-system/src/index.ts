@@ -4,4 +4,4 @@ export * from './lib/gradient-view/gradient-view';
 export * from './lib/seller-app-design-system';
 export * from './lib/colors/colors';
 export * from './lib/fonts/fonts';
-export * from './lib/assets/index';
+export * from './lib/assets';

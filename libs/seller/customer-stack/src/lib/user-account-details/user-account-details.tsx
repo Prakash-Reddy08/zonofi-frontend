@@ -1,5 +1,10 @@
 /* eslint-disable-next-line */
-import { Button, fontConfig, SVGS, colors } from '@zonofi/seller-design-system';
+import {
+  Button,
+  fontConfig,
+  Z_SVGS,
+  colors,
+} from '@zonofi/seller-design-system';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import {
@@ -27,10 +32,10 @@ export interface UserAccountDetailsProps {}
 
 export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
   const svgList = [
-    { svg: SVGS.GooglePay, height: 23, width: 27 },
-    { svg: SVGS.PhonePeLogo, height: 26, width: 26 },
-    { svg: SVGS.PaytmLogo, height: 28, width: 51 },
-    { svg: SVGS.BhimUpi, height: 30, width: 20 },
+    { svg: Z_SVGS.GooglePay, height: 23, width: 27 },
+    { svg: Z_SVGS.PhonePeLogo, height: 26, width: 26 },
+    { svg: Z_SVGS.PaytmLogo, height: 28, width: 51 },
+    { svg: Z_SVGS.BhimUpi, height: 30, width: 20 },
   ];
   const [request, response] = useGetAccountDetailsMutation();
   useEffect(() => {

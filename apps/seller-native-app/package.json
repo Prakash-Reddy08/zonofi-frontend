@@ -87,6 +87,7 @@
     "react-native-fast-image": "*",
     "react-native-image-resizer": "*",
     "@react-native-firebase/app": "*",
-    "react-native-firebase_analytics": "*"
+    "react-native-firebase_analytics": "*",
+    "react-native-sidebar-navigator": "*"
   }
 }

@@ -64,4 +64,6 @@ export const colors = {
   japaneseIndigo: { color: '#2F4445' },
   black: { color: '#000000' },
   babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
+  outerSpace: { color: '#31323B' },
+  richBlack: { color: '#020203' },
 };
