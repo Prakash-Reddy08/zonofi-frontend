@@ -4,10 +4,18 @@ import { COMMUNICATION, PAYMENTS } from '../constants';
 import CustomSetting from './CustomSetting';
 import { PaymentSetting } from './PaymentSetting';
 import SettingsHeader from './SettingsHeader';
-import { useAppSelector, getUserPreferencesState } from '@zonofi/seller-store';
+import {
+  useAppSelector,
+  getUserPreferencesState,
+  workspacesOperations,
+  userOperations,
+} from '@zonofi/seller-store';
+import { connect } from 'react-redux';
+import { userPreferenceOperations } from '@zonofi/seller-store';
 
 const Container = (props) => {
-  const { workspaceData, workspaceId, getWorkspace, throwError } = props;
+  const { workspace, workspaceData, workspaceId, getWorkspace, throwError } =
+    props;
   const [isSandBox, setIsSandBox] = useState(
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
   );
@@ -41,10 +49,20 @@ const Container = (props) => {
           onSaveClick={saveFirmDetails}
         />
       ) : (
-        <PaymentSetting />
+        <PaymentSetting workspaceId={workspace} />
       )}
     </View>
   );
 };
 
-export default Container;
+const mapDispatchToProps = {
+  preferenceSettings: userPreferenceOperations.getPaymentPreferences,
+};
+
+const mapStateToProps = () => {
+  const user = userOperations.getUser();
+  //@ts-ignore
+  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
+};
+
+export default connect(mapStateToProps, mapDispatchToProps)(Container);

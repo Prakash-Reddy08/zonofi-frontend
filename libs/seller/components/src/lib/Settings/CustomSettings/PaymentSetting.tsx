@@ -8,9 +8,13 @@ import {
   AccountDetailsCard,
   PreferenceSelectionCard,
 } from '@zonofi/seller-components';
-interface PaymentSettingProps {}
+interface PaymentSettingProps {
+  workspaceId: string;
+}
 
-export const PaymentSetting: React.FC<PaymentSettingProps> = () => {
+export const PaymentSetting: React.FC<PaymentSettingProps> = ({
+  workspaceId,
+}) => {
   return (
     <>
       <View style={styles.container}>

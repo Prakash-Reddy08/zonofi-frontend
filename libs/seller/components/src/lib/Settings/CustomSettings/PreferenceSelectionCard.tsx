@@ -12,6 +12,7 @@ export const PreferenceSelectionCard: React.FC<
 > = ({ iconName, paymentType }) => {
   const [isSwitchOn, setIsSwitchOn] = React.useState(false);
   const onToggleSwitch = () => setIsSwitchOn(!isSwitchOn);
+
   return (
     <View style={styles.container}>
       <View style={styles.subContainer}>

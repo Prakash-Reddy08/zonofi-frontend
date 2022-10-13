@@ -12,3 +12,4 @@ export {
   getSelectedPrincipal,
   updateSelectedPreferences,
 } from './userPreferencesSlice';
+export { getPaymentPreferences } from './UserPreferencesThunk';

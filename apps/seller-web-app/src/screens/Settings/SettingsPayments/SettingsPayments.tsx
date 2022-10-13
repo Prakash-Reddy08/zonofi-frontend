@@ -19,7 +19,7 @@ export const SettingsPayments = () => {
         flex: 1,
       }}
     >
-      <PaymentSetting />
+      <PaymentSetting workspaceId={''} />
     </LinearGradient>
   );
 };
