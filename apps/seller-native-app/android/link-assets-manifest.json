@@ -146,6 +146,10 @@
       "sha1": "eab0f36462c3f6c5a4e38a3d78d83af1fe378873"
     },
     {
+      "path": "src/assets/fonts/fira-sans-book.ttf",
+      "sha1": "043e0274bbafae7425a14161c1c522f7014b0398"
+    },
+    {
       "path": "src/assets/fonts/zono-icon.ttf",
       "sha1": "a5be6f410056bfd25f4e500f18c9de3df048a371"
     }

@@ -39,3 +39,10 @@ export interface SelectedPrincipal {
   principalWorkspaceId: string;
   spaceName: string;
 }
+
+export interface Toast {
+  canDisplay: boolean;
+  title: string;
+  message: string;
+  colorCode: string;
+}

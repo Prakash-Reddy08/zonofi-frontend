@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   barStyle: {
-    backgroundColor: colors.darkGunmetal.color,
+    backgroundColor: colors.darkGunmetal.secondary,
     paddingTop: hp(2.5),
   },
   labelStyle: {
