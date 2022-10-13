@@ -5,9 +5,9 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../colors';
 import { STRINGS } from '../strings';
 import { Calendar } from 'react-date-range';
-// import { BlurView } from 'expo-blur';
 import { Constants } from '../constants';
 import { SVGS } from '../../Assets';
+import { BlurView } from '../../BlurView';
 
 interface InvoiceDateCalendarModalProps {
   getSelectedDate: (date: string) => void;
@@ -27,17 +27,7 @@ const InvoiceDateCalendarModal: React.FC<InvoiceDateCalendarModalProps> = ({
 
   return (
     <Modal transparent visible={openDialog}>
-      {/* <BlurView
-        intensity={60}
-        style={{
-          width: '100%',
-          height: '100%',
-          backgroundColor: '#24252ee3',
-          justifyContent: 'center',
-          alignItems: 'center',
-          paddingVertical: 70,
-        }}
-      > */}
+      <BlurView />
       <View
         style={{
           flex: 1,
@@ -136,7 +126,6 @@ const InvoiceDateCalendarModal: React.FC<InvoiceDateCalendarModalProps> = ({
           </LinearGradient>
         </View>
       </View>
-      {/* </BlurView> */}
     </Modal>
   );
 };

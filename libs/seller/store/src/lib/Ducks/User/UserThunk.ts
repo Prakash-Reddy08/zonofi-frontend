@@ -20,7 +20,7 @@ import {
   localStorage,
 } from '@zonofi/seller-helpers';
 import { sessionOperations } from '../Session';
-import { authenticationTokenOperations } from '../AuthenticationNew';
+import { authenticationTokenOperations } from '../AuthenticationToken';
 
 export const onSendOTP = createAsyncThunk(
   'users/onSendOTP',
@@ -150,6 +150,16 @@ export const onSuccessOtp =
         await dispatch(onVerifyOTPSuccess(user));
       }
       dispatch(invitesOperations.getReceivedPrincipalInvite());
+
+      if (user.id) {
+        dispatch(
+          invitesOperations.getRecievedTeamInvites({
+            userId: user.id,
+            workspaceId: user.workspaceId,
+          })
+        );
+      }
+
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isOnBoarding',

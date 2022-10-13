@@ -154,11 +154,6 @@ export enum DayBookSummaryCardType {
   PENDINGINVOICE = 'pending-invoice',
 }
 
-export enum SellerButtonVariants {
-  PLAIN = 'plain',
-  GRADIENT = 'gradient',
-}
-
 export enum AvatarSizeVariants {
   SMALL = 'small',
   LARGE = 'large',

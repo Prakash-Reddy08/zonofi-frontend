@@ -87,6 +87,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   PRINCIPALSTACK: 'PrincipalStack',
   ZONOMONEYSTACK: 'ZonoMoneyStack',
   MORESTACK: 'MoreStack',
+  PAYMENTSTACK: 'PaymentStack',
   LOGIN_SCREEN: 'LoginScreen',
   OTP_SCREEN: 'OtpScreen',
   PRINCIPAL_SCREEN: 'PrincipalScreen',
@@ -96,4 +97,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   PRINCIPAL_CHANNEL_SCREEN: 'PrincipalChannelScreen',
   CUSTOMER_SCREEN: 'CustomerScreen',
   THREAD_SCREEN: 'ThreadsScreen',
+  RECORD_PAYMENT_SCREEN: 'RecordPaymentScreen',
 };

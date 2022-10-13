@@ -11,6 +11,7 @@ export {
   getThreadsLastRefreshedDateTime,
   getSelectedPrincipal,
   updateSelectedPreferences,
+  getToastState
 } from './userPreferencesSlice';
 export {
   getPaymentPreferences,

@@ -7,6 +7,7 @@ import {
   SelectedPrincipal,
   SelectedPreferences,
   PaymentPreferences,
+  Toast,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -19,6 +20,7 @@ export interface UserPreferencesState {
   selectedPrincipalAccount: SelectedPrincipal;
   selectedPreferences: SelectedPreferences;
   paymentPreferences: PaymentPreferences;
+  toast: Toast;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -132,6 +134,7 @@ const initialState: UserPreferencesState = {
     creditCard: false,
     debitCard: false,
   },
+  toast: { canDisplay: false, title: '', message: '', colorCode: '' },
 };
 
 const userPreferencesSlice = createSlice({
@@ -165,6 +168,12 @@ const userPreferencesSlice = createSlice({
     updatePaymentPreferences(state, action: PayloadAction<PaymentPreferences>) {
       console.log('updatePaymentPreferences', action);
       state.paymentPreferences = action.payload;
+   },
+    showToast(state, action: PayloadAction<Toast>) {
+      state.toast = action?.payload;
+    },
+    hideToast(state) {
+      state.toast.canDisplay = false;
     },
   },
 });
@@ -212,12 +221,18 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
+
 export const getPaymentPreferences = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.paymentPreferences,
   (PaymentPreferences: PaymentPreferences) => {
     return PaymentPreferences;
   }
+
+export const getToastState = createSelector(
+  (state: RootState) => state.userPreferencesData.userPreferences,
+  (state: UserPreferencesState) => state.toast
+
 );
 
 export const {
@@ -229,6 +244,8 @@ export const {
   updateSelectedPrincipal,
   updateSelectedPreferences,
   updatePaymentPreferences,
+  showToast,
+  hideToast,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

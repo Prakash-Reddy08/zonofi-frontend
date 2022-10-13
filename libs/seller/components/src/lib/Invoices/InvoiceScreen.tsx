@@ -38,7 +38,6 @@ import {
   DocumentPickerWeb as DocumentPicker,
   DocumentDownloader as DocumentDownloaderWeb,
 } from '@zonofi/seller-helpers';
-// import { BlurView } from 'expo-blur';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { UploadInvoiceKeyMapper } from './types/constants';
@@ -47,6 +46,7 @@ import { AlertMessage } from '../AlertMessage';
 import ZonoMoneyHeader from '../ZonoMoney/ZonoMoneyHeader';
 import { AppliedFiltersView, FilterInputs } from '../InvoiceFilter';
 import _isUndefined from 'lodash/isUndefined';
+import { BlurView } from '../BlurView';
 
 interface SelectState {
   value: string;
@@ -472,7 +472,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setShowUploadInvoicesModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalUploadHistory}>
           <TabledUploadHistory
             label={'Invoice Upload Log'}
@@ -486,7 +486,6 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
             isUploaded={isUploaded}
           />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

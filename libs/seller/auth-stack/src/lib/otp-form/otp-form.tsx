@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     height: 70,
     width: 70,
-    borderColor: colors.arsenic.color,
+    borderColor: colors.arsenic.primary,
     fontSize: 28,
     paddingTop: 10,
     lineHeight: 68,

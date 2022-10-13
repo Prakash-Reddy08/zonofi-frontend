@@ -44,6 +44,7 @@ export interface SelectedPrincipal {
   spaceName: string;
 }
 
+
 export interface PaymentPreferences {
   sellerWorkspaceId?: string;
   expiry?: number;
@@ -57,4 +58,11 @@ export interface PaymentPreferencesResponse {
   linkSetting: PaymentPreferences;
   statusCode: number;
   responseStatus: string;
+
+export interface Toast {
+  canDisplay: boolean;
+  title: string;
+  message: string;
+  colorCode: string;
+
 }

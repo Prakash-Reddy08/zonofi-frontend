@@ -13,7 +13,6 @@ import CustomersListMobile from './renderCustomerFlatList.native';
 import CustomerListGrid from './CustomerListGrid.web';
 import CustomersFloatingNav from './CustomersFloatingNav';
 import { AlertMessage } from '../AlertMessage';
-// import { BlurView } from 'expo-blur';
 import { TabledUploadHistory } from '../UploadHistoryTable';
 import {
   isWeb,
@@ -37,6 +36,7 @@ import {
   totalRecordsStore,
   paymentInvoiceOperations,
 } from '@zonofi/seller-store';
+import { BlurView } from '../BlurView';
 
 const Container = (props) => {
   const linkTo = useLinkTo();
@@ -313,7 +313,7 @@ const Container = (props) => {
           setShowUploadCustomerModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalUploadHistory}>
           <TabledUploadHistory
             label={'Customer Upload Log'}
@@ -327,7 +327,6 @@ const Container = (props) => {
             isUploaded={isUploaded}
           />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

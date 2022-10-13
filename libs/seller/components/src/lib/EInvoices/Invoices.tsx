@@ -25,8 +25,8 @@ import {
 } from '@zonofi/seller-helpers';
 import NoInvoices from './NoInvoices';
 import SubHeader from './SubHeader';
-// import { BlurView } from 'expo-blur';
 import { useLinkTo } from '@react-navigation/native';
+import { BlurView } from '../BlurView';
 
 const API_ENDPOINT = envConfig.getConfigValue('API_ENDPOINT');
 
@@ -414,7 +414,7 @@ const Invoices = (props) => {
           setShowGSTToast(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modal}>
           <View
             style={{
@@ -454,7 +454,6 @@ const Invoices = (props) => {
             </Text>
           </TouchableOpacity>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

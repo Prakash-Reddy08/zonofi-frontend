@@ -8,7 +8,6 @@ import {
   Platform,
 } from 'react-native';
 import Icon from 'react-native-easy-icon';
-// import {BlurView} from 'expo-blur';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -18,6 +17,7 @@ import CustomAvatar from '../../CustomAvatar';
 import { useLinkTo } from '@react-navigation/native';
 import { sessionOperations, mediaOperations } from '@zonofi/seller-store';
 import PreviewImageWrapper from './PreviewImageWrapper';
+import { BlurView } from '../../BlurView';
 
 const isWebPlatform = isWeb();
 const width = Dimensions.get('window').width;
@@ -298,9 +298,10 @@ const PreviewImageOverlay = (props) => {
   return (
     <View>
       {isWeb() ? (
-        // <BlurView intensity={60} tint="light">
-        // </BlurView>
-        renderInnerView()
+        <>
+          <BlurView />
+          {renderInnerView()}
+        </>
       ) : (
         <View style={styles.modalContainer}>{renderInnerView()}</View>
       )}
