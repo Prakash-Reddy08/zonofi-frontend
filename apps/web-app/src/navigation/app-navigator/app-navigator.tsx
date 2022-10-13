@@ -35,7 +35,7 @@ export const AppNavigator = () => {
     <BrowserRouter>
       <Routes>
         <Route path="*" element={<ErrorScreen />} />
-        <Route path="/" element={<HomeScreen />} />
+        {/* <Route path="/" element={<VendorScreen />} /> */}
         <Route
           path={WEBROUTES.MOBILE_NUMBER_CHANGE}
           element={<MobileNumberChangeScreen />}
@@ -56,7 +56,7 @@ export const AppNavigator = () => {
         >
           <Route path=":inviteId" element={<CustomerInviteLoadingScreen />} />
         </Route>
-        <Route path={'/'} element={<LoginScreen />} />
+        {/* <Route path={'/'} element={<LoginScreen />} /> */}
         <Route element={<RequireGuestAuth />}>
           {/* <Route path={WEBROUTES.HOME_SCREEN} element={<HomeScreen />} /> */}
           <Route path={WEBROUTES.VENDOR_SCREEN} element={<VendorScreen />} />
