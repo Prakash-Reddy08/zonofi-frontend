@@ -21,32 +21,30 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
   preferenceSettings,
 }) => {
   const paymentPreferences = useAppSelector(getPaymentPreference);
-  console.log(paymentPreferences, 'paymentPreferences');
-  const [upi, setUpi] = useState(paymentPreferences?.upi);
-  const [netBanking, setNetBanking] = useState(paymentPreferences?.netBanking);
-  const [card, setCard] = useState(paymentPreferences?.creditCard);
-  const [wallet, setWallet] = useState(paymentPreferences?.wallet);
-
-  const setPaymentPreferences = async () => {
+  const [settings, setSettings] = useState(paymentPreferences)
+  
+  const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
       const response = await preferenceSettings({
         sellerWorkspaceId: workspaceId,
         expiry: 0,
-        upi: upi,
-        netBanking: netBanking,
-        wallet: wallet,
-        creditCard: card,
-        debitCard: card,
+        upi: type === 'UPI'? isSelected : paymentPreferences?.upi,
+        netBanking: type === 'Net Banking'? isSelected : paymentPreferences?.netBanking,
+        wallet: type === 'Virtual Account'? isSelected : paymentPreferences?.wallet,
+        creditCard: type === 'Credit Card'? isSelected : paymentPreferences?.creditCard,
+        debitCard: type === 'Debit Card'? isSelected : paymentPreferences?.debitCard,
       });
     }
   };
-  console.log(workspaceId, 'workspaceId found');
+
   useEffect(() => {
-    setPaymentPreferences();
-  }, [upi, netBanking, card, wallet]);
+    setSettings(paymentPreferences);
+  }, [settings])
+  
+
+  
   return (
-    <>
-      <View style={styles.container}>
+    <View style={styles.container}>
         <View style={styles.flexRow}>
           <img src={SVGS.PaymentsIcon} height={30} width={33} />
           <Text style={styles.text}>Payment receiving preferences</Text>
@@ -58,27 +56,36 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
           <PreferenceSelectionCard
             iconName={SVGS.Bank}
             paymentType={'Net Banking'}
-            isSwitchOn={netBanking}
-            setIsSwitchOn={setNetBanking}
-            disable={true}
+            isSelected={settings?.netBanking}
+            onChange={setPaymentPreferences}
           />
           <PreferenceSelectionCard
             iconName={SVGS.Upi}
             paymentType={'UPI'}
-            isSwitchOn={upi}
-            setIsSwitchOn={setUpi}
+            isSelected={settings?.upi}
+            onChange={setPaymentPreferences}
+           
           />
           <PreferenceSelectionCard
             iconName={SVGS.UserLogo}
             paymentType={'Virtual Account'}
-            isSwitchOn={wallet}
-            setIsSwitchOn={setWallet}
+            isSelected={settings?.wallet}
+            onChange={setPaymentPreferences}
+           
           />
           <PreferenceSelectionCard
             iconName={SVGS.CreditCard}
-            paymentType={'Card Payment'}
-            isSwitchOn={card}
-            setIsSwitchOn={setCard}
+            paymentType={'Credit Card'}
+            isSelected={settings?.creditCard}
+            onChange={setPaymentPreferences}
+           
+          />
+            <PreferenceSelectionCard
+            iconName={SVGS.CreditCard}
+            paymentType={'Debit Card'}
+            isSelected={settings?.debitCard}
+            onChange={setPaymentPreferences}
+           
           />
         </View>
         <View style={styles.textView}>
@@ -117,7 +124,6 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
           />
         </View>
       </View>
-    </>
   );
 };
 const styles = StyleSheet.create({

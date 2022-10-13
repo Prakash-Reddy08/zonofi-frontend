@@ -1,3 +1,4 @@
+import _ from 'lodash';
 import React from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 import { Switch } from 'react-native-paper';
@@ -5,18 +6,14 @@ import { Switch } from 'react-native-paper';
 interface PreferenceSelectionCardProps {
   iconName: string;
   paymentType: string;
-  isSwitchOn: boolean;
-  setIsSwitchOn: (state: boolean) => void;
-  disable?: boolean;
+  isSelected: boolean;
+  onChange: (type: string, selected: boolean) => void
 }
 
 export const PreferenceSelectionCard: React.FC<
   PreferenceSelectionCardProps
-> = ({ iconName, paymentType, isSwitchOn, setIsSwitchOn, disable }) => {
-  const onToggleSwitch = () => {
-    disable ? setIsSwitchOn(true) : setIsSwitchOn(!isSwitchOn);
-  };
-
+> = ({ iconName, paymentType, isSelected, onChange}) => {
+  
   return (
     <View style={styles.container}>
       <View style={styles.subContainer}>
@@ -29,15 +26,15 @@ export const PreferenceSelectionCard: React.FC<
 
         <Text style={styles.paymentType}>{paymentType}</Text>
         <Switch
-          value={isSwitchOn}
-          onValueChange={onToggleSwitch}
+          value={isSelected}
+          onValueChange={()=> onChange(paymentType, !isSelected)}
           style={styles.switch}
           // disabled={disable}
         />
       </View>
       <Text style={styles.text}>
-        a fixed amount of 0 & 0% of total trasaction amount will be levied as
-        transation charge
+        a fixed amount of 0 & 0% of total transaction amount will be levied as
+        transaction charge
       </Text>
     </View>
   );
