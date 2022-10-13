@@ -9,55 +9,58 @@ import {
   PreferenceSelectionCard,
 } from '@zonofi/seller-components';
 import _ from 'lodash';
-import { getPaymentPreference, useAppSelector } from '@zonofi/seller-store';
-import { getPaymentMode } from '../../Home/helpers';
+import { getPaymentPreferences, useAppSelector } from '@zonofi/seller-store';
 
-interface PaymentSettingProps {
+interface PaymentSettingsProps {
   workspaceId: string;
-  preferenceSettings: any;
+  get: any;
+  update: any;
 }
 
-export const PaymentSetting: React.FC<PaymentSettingProps> = ({
+enum PaymentMode{
+  UPI = 'UPI',
+  Net_Banking= 'Net Banking',
+  Virtual_Account='Virtual Account',
+  Credit_Card= 'Credit Card',
+  Debit_Card= 'Debit Card',
+
+}
+
+export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
   workspaceId,
-  preferenceSettings,
+  get,
+  update,
 }) => {
-  const paymentPreferences = useAppSelector(getPaymentPreference);
+  const paymentPreferences = useAppSelector(getPaymentPreferences);
   const [settings, setSettings] = useState(paymentPreferences);
-  enum PaymentType {
-    UPI = 'UPI',
-    NETBANKING = 'Net Banking',
-    WALLET = 'Virtual Account',
-    CREDITCARD = 'Credit Card',
-    DEBITCARD = 'Debit Card',
-  }
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
-      const response = await preferenceSettings({
+      await update({
         sellerWorkspaceId: workspaceId,
         expiry: 0,
-        upi: type === PaymentType.UPI ? isSelected : paymentPreferences?.upi,
+        upi: type === PaymentMode.UPI ? isSelected : paymentPreferences?.upi,
         netBanking:
-          type === PaymentType.NETBANKING
-            ? isSelected
-            : paymentPreferences?.netBanking,
+          type === PaymentMode.Net_Banking ? isSelected : paymentPreferences?.netBanking,
         wallet:
-          type === PaymentType.WALLET ? isSelected : paymentPreferences?.wallet,
+          type === PaymentMode.Virtual_Account ? isSelected : paymentPreferences?.wallet,
         creditCard:
-          type === PaymentType.CREDITCARD
-            ? isSelected
-            : paymentPreferences?.creditCard,
+          type === PaymentMode.Credit_Card ? isSelected : paymentPreferences?.creditCard,
         debitCard:
-          type === PaymentType.DEBITCARD
-            ? isSelected
-            : paymentPreferences?.debitCard,
+          type === PaymentMode.Debit_Card ? isSelected : paymentPreferences?.debitCard,
       });
     }
   };
 
   useEffect(() => {
+    get({
+      workspaceId: workspaceId,
+    });
+  }, []);
+
+  useEffect(() => {
     setSettings(paymentPreferences);
-  }, [settings]);
+  }, [paymentPreferences]);
 
   return (
     <View style={styles.container}>
@@ -71,37 +74,37 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
       <View style={styles.preferenceView}>
         <PreferenceSelectionCard
           iconName={SVGS.Bank}
-          paymentType={PaymentType.NETBANKING}
+          paymentType={PaymentMode.Net_Banking}
           isSelected={settings?.netBanking}
           onChange={setPaymentPreferences}
         />
         <PreferenceSelectionCard
           iconName={SVGS.Upi}
-          paymentType={PaymentType.UPI}
+          paymentType={PaymentMode.UPI}
           isSelected={settings?.upi}
           onChange={setPaymentPreferences}
         />
         <PreferenceSelectionCard
           iconName={SVGS.UserLogo}
-          paymentType={PaymentType.WALLET}
+          paymentType={PaymentMode.Virtual_Account}
           isSelected={settings?.wallet}
           onChange={setPaymentPreferences}
         />
         <PreferenceSelectionCard
           iconName={SVGS.CreditCard}
-          paymentType={PaymentType.CREDITCARD}
+          paymentType={PaymentMode.Credit_Card}
           isSelected={settings?.creditCard}
           onChange={setPaymentPreferences}
         />
         <PreferenceSelectionCard
           iconName={SVGS.CreditCard}
-          paymentType={PaymentType.DEBITCARD}
+          paymentType={PaymentMode.Debit_Card}
           isSelected={settings?.debitCard}
           onChange={setPaymentPreferences}
         />
       </View>
       <View style={styles.textView}>
-        <View>
+        {/* <View>
           <View style={styles.flexRow}>
             <img src={SVGS.BankIcon} height={30} width={33} />
             <Text style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}>
@@ -109,14 +112,14 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
             </Text>
           </View>
           <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
-            All Payments Received Through Zono.Money Collection Infra Will Be
+            All Payments Received Through zono.money Collection Infra Will Be
             Settled In Your Default Bank Account
           </Text>
         </View>
-        <AddBankButton />
+        <AddBankButton /> */}
       </View>
       <View style={styles.detailsView}>
-        <AccountDetailsCard
+        {/* <AccountDetailsCard
           accountHolderName={'Gopal Krishna'}
           bankName={'HDFC BANK'}
           accountNumber={'3388116529758'}
@@ -131,7 +134,7 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
           ifsc={'ICICI0003569'}
           alias={'ICICI Bank'}
           accountType={false}
-        />
+        /> */}
       </View>
     </View>
   );

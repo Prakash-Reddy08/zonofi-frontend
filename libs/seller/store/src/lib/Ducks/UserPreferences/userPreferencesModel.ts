@@ -45,8 +45,8 @@ export interface SelectedPrincipal {
 }
 
 export interface PaymentPreferences {
-  sellerWorkspaceId: string;
-  expiry: number;
+  sellerWorkspaceId?: string;
+  expiry?: number;
   upi: boolean;
   netBanking: boolean;
   wallet: boolean;
@@ -54,24 +54,7 @@ export interface PaymentPreferences {
   debitCard: boolean;
 }
 export interface PaymentPreferencesResponse {
-  sellerWorkspaceId: string;
-  expiry: number;
-  upi: number;
-  netBanking: number;
-  wallet: number;
-  creditCard: number;
-  debitCard: number;
-  id: string;
-  createdDate: string;
-  updatedDate: string;
+  linkSetting: PaymentPreferences;
   statusCode: number;
   responseStatus: string;
-}
-
-export interface PaymentPreference {
-  upi: boolean;
-  netBanking: boolean;
-  wallet: boolean;
-  creditCard: boolean;
-  debitCard: boolean;
 }

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View } from 'react-native';
 import { COMMUNICATION, PAYMENTS } from '../constants';
 import CustomSetting from './CustomSetting';
-import { PaymentSetting } from './PaymentSetting';
+import { PaymentSettings } from './PaymentSettings';
 import SettingsHeader from './SettingsHeader';
 import {
   useAppSelector,
@@ -20,7 +20,8 @@ const Container = (props) => {
     workspaceId,
     getWorkspace,
     throwError,
-    preferenceSettings,
+    getPaymentPreferences,
+    updatePaymentPreferences,
   } = props;
   const [isSandBox, setIsSandBox] = useState(
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
@@ -55,9 +56,10 @@ const Container = (props) => {
           onSaveClick={saveFirmDetails}
         />
       ) : (
-        <PaymentSetting
+        <PaymentSettings
           workspaceId={workspaceId}
-          preferenceSettings={preferenceSettings}
+          get={getPaymentPreferences}
+          update={updatePaymentPreferences}
         />
       )}
     </View>
@@ -65,7 +67,9 @@ const Container = (props) => {
 };
 
 const mapDispatchToProps = {
-  preferenceSettings: userPreferenceOperations.getPaymentPreferences,
+  getPaymentPreferences: userPreferenceOperations.getPaymentPreferences,
+  updatePaymentPreferences: userPreferenceOperations.updatePaymentPreferences,
+
 };
 
 const mapStateToProps = () => {

@@ -6,7 +6,7 @@ import {
   SelectedDateFilterType,
   SelectedPrincipal,
   SelectedPreferences,
-  PaymentPreference,
+  PaymentPreferences,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -18,7 +18,7 @@ export interface UserPreferencesState {
   channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
   selectedPreferences: SelectedPreferences;
-  PaymentPreferences: PaymentPreference;
+  paymentPreferences: PaymentPreferences;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -125,7 +125,7 @@ const initialState: UserPreferencesState = {
   selectedPreferences: {
     activeTab: 'COMMUNICATION',
   },
-  PaymentPreferences: {
+  paymentPreferences: {
     upi: false,
     netBanking: false,
     wallet: false,
@@ -162,9 +162,9 @@ const userPreferencesSlice = createSlice({
     ) {
       state.selectedPreferences = action.payload;
     },
-    updatePaymentPreferences(state, action: PayloadAction<PaymentPreference>) {
+    updatePaymentPreferences(state, action: PayloadAction<PaymentPreferences>) {
       console.log('updatePaymentPreferences', action);
-      state.PaymentPreferences = action.payload;
+      state.paymentPreferences = action.payload;
     },
   },
 });
@@ -212,10 +212,10 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
-export const getPaymentPreference = createSelector(
+export const getPaymentPreferences = createSelector(
   (state: RootState) =>
-    state?.userPreferencesData?.userPreferences?.PaymentPreferences,
-  (PaymentPreferences: PaymentPreference) => {
+    state?.userPreferencesData?.userPreferences?.paymentPreferences,
+  (PaymentPreferences: PaymentPreferences) => {
     return PaymentPreferences;
   }
 );
