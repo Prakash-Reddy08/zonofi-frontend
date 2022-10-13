@@ -5,10 +5,19 @@ import {
   dispatch,
 } from '@zonofi/seller-store';
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Platform,
+} from 'react-native';
 import { Snackbar } from './Snackbar';
+import { isWeb } from '@zonofi/seller-helpers';
+import EStyleSheet from 'react-native-extended-stylesheet';
 
 /* eslint-disable-next-line */
+const isWebPlatform = isWeb();
 export interface ToastComponentProps {}
 
 export const ToastComponent: React.FC<ToastComponentProps> = () => {
@@ -16,66 +25,96 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
 
   return (
     <Snackbar
-      borderRadius={10}
-      colors={['#DBA800', '#ce4837']}
+      borderRadius={5}
+      color={toast.colorCode}
       delay={10000}
       trigger={toast?.canDisplay}
       dismiss={() => {
         dispatch(hideToast());
       }}
     >
-      <View style={[styles.container, { padding: 20 }]}>
-        <View style={styles.leftContainer}>
-          <Text style={styles.headerText}>{toast?.message}</Text>
+      <View style={styles.container}>
+        <View style={styles['wrapper']}>
+          <View style={styles['textView']}>
+            <Text style={styles['title']}>{toast?.title}</Text>
+            <Text style={styles['message']}>{toast?.message}</Text>
+          </View>
+          <View style={styles['dismissView']}>
+            <TouchableOpacity
+              onPress={() => dispatch(hideToast())}
+              style={styles['dismissText']}
+            >
+              DISMISS
+            </TouchableOpacity>
+          </View>
         </View>
-        <TouchableOpacity
-          style={styles.rightContainer}
-          onPress={() => {
-            dispatch(hideToast());
-          }}
-        >
-          <Text style={styles.dimissText}>{'DISMISS'}</Text>
-        </TouchableOpacity>
       </View>
     </Snackbar>
   );
 };
 
-const styles = StyleSheet.create({
+const styles = EStyleSheet.create({
   container: {
-    flexDirection: 'row',
-    flex: 0,
-    alignItems: 'center',
+    marginBottom: 22,
+    marginLeft: 'auto',
+    marginRight: 20,
+    borderRadius: 4,
+    width: '492rem',
+    height: '60rem',
   },
-  leftContainer: {
-    flexDirection: 'column',
-    justifyContent: 'flex-start',
+  wrapper: {
     flex: 1,
+    flexDirection: 'row',
   },
-  rightContainer: {
-    alignItems: 'center',
+  textView: {
+    flexBasis: isWebPlatform ? '70%' : '77%',
   },
-  headerText: {
+  title: {
+    marginLeft: 10,
+    marginTop: 12,
+    color: 'rgba(255, 255, 255, 0.7)',
     fontSize: 12,
-    // fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    // fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    lineHeight: 20,
     letterSpacing: 1.2,
-    // color: colors.zonoWhite.opacity70,
+    fontFamily: Platform.select({
+      ios: 'FiraSans-SemiBold',
+      android: 'FiraSans-SemiBold',
+      web: 'Fira Sans, sans-serif',
+    }),
+    fontWeight: Platform.select({
+      web: '600',
+    }),
   },
-  bodyText: {
+  message: {
     fontSize: 14,
-    // fontFamily: fontConfig.default.circularStdRegular.fontFamily,
-    // fontWeight: fontConfig.default.circularStdRegular.fontWeight,
-    lineHeight: 20,
-    // color: colors.zonoWhite.color,
+    marginTop: isWebPlatform ? 5 : -2,
+    color: 'white',
+    marginLeft: 10,
+    marginBottom: 11,
+    fontFamily: Platform.select({
+      ios: 'FiraSans-Regular',
+      android: 'FiraSans-Regular',
+      web: 'Fira Sans, sans-serif',
+    }),
+    fontWeight: Platform.select({
+      web: '500',
+    }),
   },
-  dimissText: {
-    fontSize: 12,
-    // fontFamily: fontConfig.default.circularStdBold.fontFamily,
-    // fontWeight: fontConfig.default.circularStdBold.fontWeight,
-    lineHeight: 20,
+  dismissView: {
+    marginLeft: 'auto',
+    marginRight: 12,
+    justifyContent: 'center',
+  },
+  dismissText: {
+    color: 'white',
+    textAlign: 'center',
     letterSpacing: 1.2,
-    // color: colors.zonoWhite.color,
+    fontFamily: Platform.select({
+      ios: 'FiraSans-SemiBold',
+      android: 'FiraSans-SemiBold',
+      web: 'Fira Sans, sans-serif',
+    }),
+    fontWeight: Platform.select({
+      web: '600',
+    }),
   },
 });

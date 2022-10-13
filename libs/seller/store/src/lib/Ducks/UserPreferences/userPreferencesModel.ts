@@ -23,7 +23,7 @@ export enum SelectedDateFilterType {
   CUSTOMER_LEDGER_SUMMARY = 'customerLedgerSummaryFilters',
   OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
-  TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters'
+  TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
 }
 
 export interface SettlementInputs {
@@ -44,4 +44,5 @@ export interface Toast {
   canDisplay: boolean;
   title: string;
   message: string;
+  colorCode: string;
 }

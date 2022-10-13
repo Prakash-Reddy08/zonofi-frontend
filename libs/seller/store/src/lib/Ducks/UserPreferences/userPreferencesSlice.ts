@@ -6,7 +6,7 @@ import {
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
-  Toast
+  Toast,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -27,88 +27,88 @@ const initialState: UserPreferencesState = {
     [SelectedDateFilterType.INVOICE]: {
       endDate: moment().endOf('week').format('DD/MM/YYYY'),
       startDate: moment().startOf('week').format('DD/MM/YYYY'),
-      type: 'This Week'
+      type: 'This Week',
     },
     [SelectedDateFilterType.PAYMENT]: {
       endDate: moment().endOf('week').format('DD/MM/YYYY'),
       startDate: moment().startOf('week').format('DD/MM/YYYY'),
-      type: 'This Week'
+      type: 'This Week',
     },
     [SelectedDateFilterType.DAYBOOK]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.DUE_BY_CUSTOMER]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.DUE_BY_ROUTE]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.TEAM_MEMBER_COLLECTION]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.TEAM_MEMBER_COLLECTION_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.HOME]: {
       endDate: moment().endOf('week').format('DD/MM/YYYY'),
       startDate: moment().startOf('week').format('DD/MM/YYYY'),
-      type: 'This Week'
+      type: 'This Week',
     },
     [SelectedDateFilterType.SETTLEMENT]: {
       endDate: moment().endOf('month').format('DD/MM/YYYY'),
       startDate: moment().startOf('month').format('DD/MM/YYYY'),
-      type: 'This Month'
+      type: 'This Month',
     },
     [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.SETTLEMENT]: {
       endDate: moment().endOf('month').format('DD/MM/YYYY'),
       startDate: moment().startOf('month').format('DD/MM/YYYY'),
-      type: 'This Month'
+      type: 'This Month',
     },
     [SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.OUTSTANDING_TEAM_MEMBER_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.OUTSTANDING_ROUTE_SUMMARY]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
+      type: 'Today',
     },
     [SelectedDateFilterType.TEAM_MEMBER_OUTSTANDING]: {
       endDate: moment().format('DD/MM/YYYY'),
       startDate: moment().format('DD/MM/YYYY'),
-      type: 'Today'
-    }
+      type: 'Today',
+    },
   },
   dayBookLastRefreshedDateTime: null,
   homePageLastRefreshedDateTime: null,
@@ -119,9 +119,9 @@ const initialState: UserPreferencesState = {
     id: '',
     inviteId: '',
     principalWorkspaceId: '',
-    spaceName: ''
+    spaceName: '',
   },
-  toast: { canDisplay: false, title: '', message: '' }
+  toast: { canDisplay: false, title: '', message: '', colorCode: '' },
 };
 
 const userPreferencesSlice = createSlice({
@@ -147,16 +147,12 @@ const userPreferencesSlice = createSlice({
       state.selectedPrincipalAccount = action.payload;
     },
     showToast(state, action: PayloadAction<Toast>) {
-      state.toast = {
-        canDisplay: true,
-        title: action.payload.title,
-        message: action.payload.message
-      };
+      state.toast = action?.payload;
     },
     hideToast(state) {
       state.toast.canDisplay = false;
-    }
-  }
+    },
+  },
 });
 
 export const getUserPreferencesState = createSelector(
@@ -215,7 +211,7 @@ export const {
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,
   showToast,
-  hideToast
+  hideToast,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

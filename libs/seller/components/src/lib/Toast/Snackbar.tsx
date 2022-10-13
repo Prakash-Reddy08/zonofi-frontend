@@ -1,11 +1,10 @@
 import React, { PropsWithChildren } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { AppearAnimatedComponent } from './AppearAnimated';
-import LinearGradient from 'react-native-linear-gradient';
 
 type SnackbarProps = PropsWithChildren<{
   borderRadius: number;
-  colors: string[];
+  color: string;
   delay: number;
   trigger: boolean;
   dismiss: () => void;
@@ -14,7 +13,7 @@ type SnackbarProps = PropsWithChildren<{
 export const Snackbar: React.FC<SnackbarProps> = ({
   borderRadius,
   children,
-  colors,
+  color,
   delay,
   trigger,
   dismiss,
@@ -26,15 +25,15 @@ export const Snackbar: React.FC<SnackbarProps> = ({
   return (
     <View style={[styles.toastPostionContainer, { marginHorizontal: 20 }]}>
       <AppearAnimatedComponent delay={delay} trigger={trigger}>
-        <LinearGradient
+        <View
           style={{
             ...styles.toastContainer,
             borderRadius: borderRadius,
+            backgroundColor: color,
           }}
-          colors={colors}
         >
           {children}
-        </LinearGradient>
+        </View>
       </AppearAnimatedComponent>
     </View>
   );
@@ -56,8 +55,7 @@ const styles = StyleSheet.create({
 
   toastPostionContainer: {
     position: 'absolute',
-    bottom: 100,
-    left: 0,
+    bottom: 40,
     right: 0,
   },
 });

@@ -18,52 +18,16 @@ export const AlertMessage = (
 ) => {
   console.log(title, msg, isSuccess, duration, notify, linkThread);
   let isSucessOrError = isSuccess ? '#00b778' : warning ? '#DBA800' : '#ce4837';
-  let colorSelect = notify ? '#34353e' : isSucessOrError;
-
-  function notifyMe() {
-    SnackBar.dismiss();
-    NavigationService.navigateToPath(linkThread);
-  }
+  let colorCode = notify ? '#34353e' : isSucessOrError;
 
   dispatch(
     showToast({
       canDisplay: true,
       title: title,
       message: msg,
+      colorCode: colorCode,
     })
   );
-
-  // SnackBar.show(msg, {
-  //   renderContent: () =>
-  //     !notify ? (
-  //       <View style={styles['wrapper']}>
-  //         <View style={styles['textView']}>
-  //           <Text style={styles['title']}>{title}</Text>
-  //           <Text style={styles['message']}>{msg}</Text>
-  //         </View>
-  //         <View style={styles['dismissView']}>
-  //           <Text
-  //             onPress={() => SnackBar.dismiss()}
-  //             style={styles['dismissText']}
-  //           >
-  //             DISMISS
-  //           </Text>
-  //         </View>
-  //       </View>
-  //     ) : (
-  //       <TouchableOpacity onPress={() => notifyMe()} style={styles['wrapper']}>
-  //         <View style={styles['textView']}>
-  //           <Text style={styles['title']}>{title}</Text>
-  //           <Text style={styles['message']}>{msg}</Text>
-  //         </View>
-  //       </TouchableOpacity>
-  //     ),
-  //   duration: duration,
-  //   backgroundColor: colorSelect,
-  //   position: isWebPlatform ? 'bottom' : 'top',
-  //   tapToClose: true,
-  //   style: isWebPlatform ? styles['containerWeb'] : styles['container'],
-  // });
 };
 
 const styles = EStyleSheet.create({
