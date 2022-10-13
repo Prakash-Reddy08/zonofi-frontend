@@ -150,6 +150,16 @@ export const onSuccessOtp =
         await dispatch(onVerifyOTPSuccess(user));
       }
       dispatch(invitesOperations.getReceivedPrincipalInvite());
+
+      if (user.id) {
+        dispatch(
+          invitesOperations.getRecievedTeamInvites({
+            userId: user.id,
+            workspaceId: user.workspaceId,
+          })
+        );
+      }
+
       dispatch(
         sessionOperations.writeSessionData({
           param: 'isOnBoarding',
