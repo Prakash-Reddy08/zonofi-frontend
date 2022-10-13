@@ -1,0 +1,23 @@
+{
+  "root": "libs/seller/customer-stack",
+  "sourceRoot": "libs/seller/customer-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/seller/customer-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller/customer-stack"],
+      "options": {
+        "jestConfig": "libs/seller/customer-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
