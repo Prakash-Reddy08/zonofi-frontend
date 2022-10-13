@@ -213,7 +213,7 @@ const Home = (props) => {
                   <View style={styles.DateSelector}>
                     <View style={styles.zonoView}>
                       <Text style={styles.zonoMoneyText}>
-                        Zono.money Dashboard
+                        zono.money Dashboard
                       </Text>
                     </View>
                     <Header

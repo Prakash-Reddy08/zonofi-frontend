@@ -14,6 +14,8 @@ import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrow from './svgs/backArrow.svg';
+import Bank from './svgs/Bank.svg';
+import BankIcon from './svgs/bank.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
 import CalendarIcon from './svgs/calendar.svg';
 import Cancel from './svgs/cancel.svg';
@@ -29,10 +31,14 @@ import CircleDown from './svgs/circleDown.svg';
 import CloseIconSVG from './svgs/closeIcon.svg';
 import CopyLink from './svgs/copyLink.svg';
 import CreateIcon from './svgs/createIcon.svg';
+import CreditCard from './svgs/credit-card.svg';
 import CustomersIcon from './svgs/customers.svg';
+import Delete from './svgs/Delete.svg';
+import DeleteRed from './svgs/DeleteRed.svg';
 import DocumentIcon from './svgs/document.svg';
 import DropdownIcon from './svgs/Dropdown.svg';
 import Dropdown from './svgs/Dropdown.svg';
+import Edit from './svgs/edit.svg';
 import FileUploadSVG from './svgs/fileUpload.svg';
 import GooglePay from './svgs/google_pay.svg';
 import HelpIcon from './svgs/helpIcon.svg';
@@ -52,6 +58,7 @@ import MoreVertIcon from './svgs/moreVertIcon.svg';
 import OverDue from './svgs/overdue.svg';
 import PartiallyPaid from './svgs/partially_paid.svg';
 import PaytmIcon from './svgs/paytm.svg';
+import PaymentsIcon from './svgs/payments.svg';
 import Phone from './svgs/phone.svg';
 import PhonePeIcon from './svgs/phone_pe.svg';
 import QRCode from './svgs/qrcode.svg';
@@ -66,8 +73,10 @@ import SuccessTick from './svgs/success_tick.svg';
 import SwitchIcon from './svgs/switchIcon.svg';
 import ThreadsIcon from './svgs/Threads_Icon.svg';
 import Unpaid from './svgs/unpaid.svg';
+import Upi from './svgs/UPI.svg';
 import UploadInvoice from './svgs/uploadInvoice.svg';
 import UploadInvoiceHistory from './svgs/uploadInvoiceHistory.svg';
+import UserLogo from './svgs/userLogo.svg';
 import User from './svgs/user.svg';
 import UserAddIcon from './svgs/userAddIcon.svg';
 import WarningSymbol from './svgs/warningSymbol.svg';
@@ -101,6 +110,8 @@ export const PNGS = {
 export const SVGS = {
   ArrowNavigate: ArrowNavigate,
   BackArrow: BackArrow,
+  Bank: Bank,
+  BankIcon: BankIcon,
   BhimUpi: BhimUpi,
   CalendarIcon: CalendarIcon,
   Cancel: Cancel,
@@ -116,10 +127,14 @@ export const SVGS = {
   CloseIconSVG: CloseIconSVG,
   CopyLink: CopyLink,
   CreateIcon: CreateIcon,
+  CreditCard: CreditCard,
   CustomersIcon: CustomersIcon,
+  Delete: Delete,
+  DeleteRed: DeleteRed,
   DocumentIcon: DocumentIcon,
   Dropdown: Dropdown,
   DropdownIcon: DropdownIcon,
+  Edit: Edit,
   FileUploadSVG: FileUploadSVG,
   GooglePay: GooglePay,
   HelpIcon: HelpIcon,
@@ -139,6 +154,7 @@ export const SVGS = {
   OverDue: OverDue,
   PartiallyPaid: PartiallyPaid,
   PaytmIcon: PaytmIcon,
+  PaymentsIcon: PaymentsIcon,
   Phone: Phone,
   PhonePeIcon: PhonePeIcon,
   QRCode: QRCode,
@@ -154,9 +170,11 @@ export const SVGS = {
   SwitchIcon: SwitchIcon,
   ThreadsIcon: ThreadsIcon,
   Unpaid: Unpaid,
+  Upi: Upi,
   UploadInvoice: UploadInvoice,
   UploadInvoiceHistory: UploadInvoiceHistory,
   User: User,
+  UserLogo: UserLogo,
   UserAddIcon: UserAddIcon,
   WarningSymbol: WarningSymbol,
   Whatsapp: Whatsapp,

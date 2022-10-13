@@ -2,10 +2,11 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
-  SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
+  SelectedPreferences,
+  PaymentPreferences,
   Toast,
 } from './userPreferencesModel';
 
@@ -17,6 +18,8 @@ export interface UserPreferencesState {
   threadsLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
+  selectedPreferences: SelectedPreferences;
+  paymentPreferences: PaymentPreferences;
   toast: Toast;
 }
 
@@ -121,6 +124,16 @@ const initialState: UserPreferencesState = {
     principalWorkspaceId: '',
     spaceName: '',
   },
+  selectedPreferences: {
+    activeTab: 'COMMUNICATION',
+  },
+  paymentPreferences: {
+    upi: false,
+    netBanking: false,
+    wallet: false,
+    creditCard: false,
+    debitCard: false,
+  },
   toast: { canDisplay: false, title: '', message: '', colorCode: '' },
 };
 
@@ -146,6 +159,16 @@ const userPreferencesSlice = createSlice({
     updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
       state.selectedPrincipalAccount = action.payload;
     },
+    updateSelectedPreferences(
+      state,
+      action: PayloadAction<SelectedPreferences>
+    ) {
+      state.selectedPreferences = action.payload;
+    },
+    updatePaymentPreferences(state, action: PayloadAction<PaymentPreferences>) {
+      console.log('updatePaymentPreferences', action);
+      state.paymentPreferences = action.payload;
+   },
     showToast(state, action: PayloadAction<Toast>) {
       state.toast = action?.payload;
     },
@@ -198,9 +221,18 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
+
+export const getPaymentPreferences = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.paymentPreferences,
+  (PaymentPreferences: PaymentPreferences) => {
+    return PaymentPreferences;
+  }
+
 export const getToastState = createSelector(
   (state: RootState) => state.userPreferencesData.userPreferences,
   (state: UserPreferencesState) => state.toast
+
 );
 
 export const {
@@ -210,6 +242,8 @@ export const {
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,
+  updateSelectedPreferences,
+  updatePaymentPreferences,
   showToast,
   hideToast,
 } = userPreferencesSlice.actions;
