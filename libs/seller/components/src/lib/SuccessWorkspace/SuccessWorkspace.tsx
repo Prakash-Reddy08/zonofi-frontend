@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, StatusBar } from 'react-native';
 import { connect } from 'react-redux';
 import { useTheme } from 'react-native-paper';

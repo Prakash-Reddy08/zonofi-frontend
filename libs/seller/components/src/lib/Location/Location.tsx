@@ -75,7 +75,8 @@ const Location = (props) => {
 
   const firmName = name;
   const firmEmail = email;
-  const shortName = name.substring(0, name.indexOf(' '));
+  const shortName =
+    name.indexOf(' ') > 0 ? name.substring(0, name.indexOf(' ')) : name;
   const formatAddress = (s) => (!s ? '' : `${s}, `);
   const firmAddress = `${formatAddress(apartment)}${formatAddress(
     neighborhood
@@ -291,7 +292,7 @@ const Location = (props) => {
     const workspaceObj = {
       address: _pickBy(address, _identity),
       companyName: firmName,
-      location: [userLatitude, userLongitude],
+      location: [userLatitude?.toString(), userLongitude?.toString()],
       gstin: gst,
       spaceName: shortName,
       companyEmail: firmEmail,
