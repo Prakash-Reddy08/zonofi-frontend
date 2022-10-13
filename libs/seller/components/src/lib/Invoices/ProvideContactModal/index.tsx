@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#FFFFFF',
     textAlign: 'center',
-    marginHorizontal: '15%',
+    marginHorizontal: '20%',
     lineHeight: 19,
   },
   placeholder: {
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   buttonContainer: {
-    width: '60%',
+    width: '45%',
     height: 40,
     justifyContent: 'center',
     alignSelf: 'center',
