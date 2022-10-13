@@ -79,7 +79,7 @@ export const BottomNavigationStack: React.FC<
 const styles = StyleSheet.create({
   tabStyle: {
     borderTopWidth: 0,
-    backgroundColor: colors.darkGunmetal.secondary,
+    backgroundColor: colors.darkGunmetal.color,
     height: 70,
     paddingTop: 10,
     alignItems: 'center',

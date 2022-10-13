@@ -1,4 +1,4 @@
-import { SellerButtonVariants } from '@zonofi/seller-utilities';
+import { SellerButtonVariants } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import {
@@ -11,7 +11,6 @@ import {
   StyleSheet,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 
@@ -39,7 +38,6 @@ export const Button: React.FC<ButtonProps> = ({
   textStyle,
   outerStyle,
   Icon,
-  isLoading = false,
 }) => {
   switch (variant) {
     case SellerButtonVariants.GRADIENT:
@@ -55,11 +53,7 @@ export const Button: React.FC<ButtonProps> = ({
             end={{ x: 1.0, y: 0.0 }}
             style={style ? style : styles.container}
           >
-            {isLoading ? (
-              <ActivityIndicator size={'small'} color={colors.white.color} />
-            ) : (
-              <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
-            )}
+            <Text style={[textStyle ? textStyle : styles.text]}>{text}</Text>
           </LinearGradient>
         </TouchableOpacity>
       );
@@ -71,20 +65,14 @@ export const Button: React.FC<ButtonProps> = ({
           style={outerStyle}
         >
           <View style={style ? style : styles.plainContainer}>
-            {
-              isLoading ? (
-                <ActivityIndicator size={'small'} color={colors.white.color} />
-              ) : Icon ? (
-                <View style={styles.alignmentStyle}>
-                  {Icon}
-                  <Text style={textStyle ? textStyle : styles.text}>
-                    {text}
-                  </Text>
-                </View>
-              )
-                : (
-                  <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
-                )}
+            {Icon ? (
+              <View style={styles.alignmentStyle}>
+                {Icon}
+                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+              </View>
+            ) : (
+              <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            )}
           </View>
         </TouchableOpacity>
       );
@@ -106,11 +94,11 @@ export const Button: React.FC<ButtonProps> = ({
 const styles = StyleSheet.create({
   text: {
     ...fontConfig.default.semiBold,
-    fontSize: 16,
+    fontSize: 18,
     textAlign: 'center',
     color: colors.white.color,
   },
-  container: { paddingVertical: 18, borderRadius: 6 },
+  container: { paddingVertical: 18, borderRadius: 5 },
   plainContainer: {
     paddingVertical: 18,
     borderRadius: 10,
