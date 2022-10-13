@@ -165,8 +165,8 @@ const Menu = (props) => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={async() => {
-           await dispatch(userOperations.logout());  
+          onPress={() => {
+            dispatch(userOperations.logout());  
           }}
           style={[styles['logout']]}
         >
