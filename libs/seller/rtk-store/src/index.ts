@@ -2,5 +2,3 @@ export * from './api';
 export * from './auth';
 export * from './root';
 export * from './toast';
-export * from './invoice';
-export * from './payment';

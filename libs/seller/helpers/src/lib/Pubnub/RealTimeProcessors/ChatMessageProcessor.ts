@@ -1,4 +1,4 @@
-//@ts-nocheck
+// @ts-nocheck
 import NavigationService from '../../NavigationService';
 import SpecialMessageProcessor from './SpecialMessageProcessor';
 import { showNotification } from '../PubnubService';
