@@ -7,10 +7,16 @@ import { isWeb, envConfig, bugsnagService } from '@zonofi/seller-helpers';
 import { ZonoDarkTheme } from '@zonofi/seller-styles';
 // import 'react-notifications-component/dist/theme.css';
 import { Provider as ReduxProvider } from 'react-redux';
-import { persistor, store } from '@zonofi/seller-store';
+import {
+  getToastState,
+  persistor,
+  store,
+  useAppSelector,
+} from '@zonofi/seller-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { SafeAreaView } from 'react-native';
+import { ToastComponent } from '@zonofi/seller-components';
 
 const entireScreenWidth = Dimensions.get('window').width;
 const rem = !isWeb() ? entireScreenWidth / 411 : 1;
@@ -39,6 +45,7 @@ export default () => {
           <PaperProvider theme={ZonoDarkTheme}>
             <Routes />
           </PaperProvider>
+          <ToastComponent />
         </PersistGate>
       </ReduxProvider>
     </SafeAreaView>
