@@ -5,13 +5,17 @@ import { Switch } from 'react-native-paper';
 interface PreferenceSelectionCardProps {
   iconName: string;
   paymentType: string;
+  isSwitchOn: boolean;
+  setIsSwitchOn: (state: boolean) => void;
+  disable?: boolean;
 }
 
 export const PreferenceSelectionCard: React.FC<
   PreferenceSelectionCardProps
-> = ({ iconName, paymentType }) => {
-  const [isSwitchOn, setIsSwitchOn] = React.useState(false);
-  const onToggleSwitch = () => setIsSwitchOn(!isSwitchOn);
+> = ({ iconName, paymentType, isSwitchOn, setIsSwitchOn, disable }) => {
+  const onToggleSwitch = () => {
+    disable ? setIsSwitchOn(true) : setIsSwitchOn(!isSwitchOn);
+  };
 
   return (
     <View style={styles.container}>
@@ -28,6 +32,7 @@ export const PreferenceSelectionCard: React.FC<
           value={isSwitchOn}
           onValueChange={onToggleSwitch}
           style={styles.switch}
+          // disabled={disable}
         />
       </View>
       <Text style={styles.text}>

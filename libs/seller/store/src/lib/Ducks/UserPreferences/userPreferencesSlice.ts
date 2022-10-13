@@ -7,6 +7,7 @@ import {
   SelectedDateFilterType,
   SelectedPrincipal,
   SelectedPreferences,
+  PaymentPreference,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -18,6 +19,7 @@ export interface UserPreferencesState {
   channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
   selectedPreferences: SelectedPreferences;
+  PaymentPreferences: PaymentPreference;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -124,6 +126,13 @@ const initialState: UserPreferencesState = {
   selectedPreferences: {
     activeTab: 'COMMUNICATION',
   },
+  PaymentPreferences: {
+    upi: false,
+    netBanking: false,
+    wallet: false,
+    creditCard: false,
+    debitCard: false,
+  },
 };
 
 const userPreferencesSlice = createSlice({
@@ -153,6 +162,10 @@ const userPreferencesSlice = createSlice({
       action: PayloadAction<SelectedPreferences>
     ) {
       state.selectedPreferences = action.payload;
+    },
+    updatePaymentPreferences(state, action: PayloadAction<PaymentPreference>) {
+      console.log('updatePaymentPreferences', action);
+      state.PaymentPreferences = action.payload;
     },
   },
 });
@@ -200,6 +213,14 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
+export const getPaymentPreference = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.PaymentPreferences,
+  (PaymentPreferences: PaymentPreference) => {
+    return PaymentPreferences;
+  }
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
@@ -208,6 +229,7 @@ export const {
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,
   updateSelectedPreferences,
+  updatePaymentPreferences,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

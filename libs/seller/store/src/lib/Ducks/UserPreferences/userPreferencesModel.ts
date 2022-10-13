@@ -53,7 +53,6 @@ export interface PaymentPreferences {
   creditCard: boolean;
   debitCard: boolean;
 }
-
 export interface PaymentPreferencesResponse {
   sellerWorkspaceId: string;
   expiry: number;
@@ -67,4 +66,12 @@ export interface PaymentPreferencesResponse {
   updatedDate: string;
   statusCode: number;
   responseStatus: string;
+}
+
+export interface PaymentPreference {
+  upi: boolean;
+  netBanking: boolean;
+  wallet: boolean;
+  creditCard: boolean;
+  debitCard: boolean;
 }

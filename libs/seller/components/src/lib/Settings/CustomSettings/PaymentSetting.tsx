@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, View, StyleSheet } from 'react-native';
 //todo
 import { isWeb } from '@zonofi/seller-helpers';
@@ -8,13 +8,42 @@ import {
   AccountDetailsCard,
   PreferenceSelectionCard,
 } from '@zonofi/seller-components';
+import _ from 'lodash';
+import { getPaymentPreference, useAppSelector } from '@zonofi/seller-store';
+
 interface PaymentSettingProps {
   workspaceId: string;
+  preferenceSettings: any;
 }
 
 export const PaymentSetting: React.FC<PaymentSettingProps> = ({
   workspaceId,
+  preferenceSettings,
 }) => {
+  const paymentPreferences = useAppSelector(getPaymentPreference);
+  console.log(paymentPreferences, 'paymentPreferences');
+  const [upi, setUpi] = useState(paymentPreferences?.upi);
+  const [netBanking, setNetBanking] = useState(paymentPreferences?.netBanking);
+  const [card, setCard] = useState(paymentPreferences?.creditCard);
+  const [wallet, setWallet] = useState(paymentPreferences?.wallet);
+
+  const setPaymentPreferences = async () => {
+    if (!_.isEmpty(workspaceId)) {
+      const response = await preferenceSettings({
+        sellerWorkspaceId: workspaceId,
+        expiry: 0,
+        upi: upi,
+        netBanking: netBanking,
+        wallet: wallet,
+        creditCard: card,
+        debitCard: card,
+      });
+    }
+  };
+  console.log(workspaceId, 'workspaceId found');
+  useEffect(() => {
+    setPaymentPreferences();
+  }, [upi, netBanking, card, wallet]);
   return (
     <>
       <View style={styles.container}>
@@ -29,15 +58,27 @@ export const PaymentSetting: React.FC<PaymentSettingProps> = ({
           <PreferenceSelectionCard
             iconName={SVGS.Bank}
             paymentType={'Net Banking'}
+            isSwitchOn={netBanking}
+            setIsSwitchOn={setNetBanking}
+            disable={true}
           />
-          <PreferenceSelectionCard iconName={SVGS.Upi} paymentType={'UPI'} />
+          <PreferenceSelectionCard
+            iconName={SVGS.Upi}
+            paymentType={'UPI'}
+            isSwitchOn={upi}
+            setIsSwitchOn={setUpi}
+          />
           <PreferenceSelectionCard
             iconName={SVGS.UserLogo}
             paymentType={'Virtual Account'}
+            isSwitchOn={wallet}
+            setIsSwitchOn={setWallet}
           />
           <PreferenceSelectionCard
             iconName={SVGS.CreditCard}
             paymentType={'Card Payment'}
+            isSwitchOn={card}
+            setIsSwitchOn={setCard}
           />
         </View>
         <View style={styles.textView}>

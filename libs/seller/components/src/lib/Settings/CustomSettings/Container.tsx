@@ -9,13 +9,19 @@ import {
   getUserPreferencesState,
   workspacesOperations,
   userOperations,
+  userPreferenceOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-import { userPreferenceOperations } from '@zonofi/seller-store';
 
 const Container = (props) => {
-  const { workspace, workspaceData, workspaceId, getWorkspace, throwError } =
-    props;
+  const {
+    workspace,
+    workspaceData,
+    workspaceId,
+    getWorkspace,
+    throwError,
+    preferenceSettings,
+  } = props;
   const [isSandBox, setIsSandBox] = useState(
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
   );
@@ -49,7 +55,10 @@ const Container = (props) => {
           onSaveClick={saveFirmDetails}
         />
       ) : (
-        <PaymentSetting workspaceId={workspace} />
+        <PaymentSetting
+          workspaceId={workspaceId}
+          preferenceSettings={preferenceSettings}
+        />
       )}
     </View>
   );
