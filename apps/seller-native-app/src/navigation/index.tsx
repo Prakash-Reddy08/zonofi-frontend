@@ -10,6 +10,7 @@ import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
+import { PaymentStack } from './payment-stack';
 
 const Stack = createNativeStackNavigator();
 
@@ -54,6 +55,11 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
+        component={PaymentStack}
         options={{ headerShown: false }}
       />
     </>

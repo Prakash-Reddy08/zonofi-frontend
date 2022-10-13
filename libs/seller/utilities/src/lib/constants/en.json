@@ -1,0 +1,10 @@
+{
+  "AMOUNT": "Amount",
+  "ENTER_AMOUNT": "Enter Amount",
+  "RECORD_PAYMENT": "Record Payment",
+  "INVOICE_NUMBER": "Invoice No",
+  "TOTAL_OUTSTANDING": "Total Outstanding",
+  "SELECT_INVOICE_SETTLE": "Select Invoice to Settle",
+  "AMOUNT_RUPPES": "₹ X",
+  "DATE_FORMAT": "Do MMM YYYY"
+}

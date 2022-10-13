@@ -4,7 +4,7 @@ import {
   FetchArgs,
   fetchBaseQuery,
   FetchBaseQueryError,
-  FetchBaseQueryMeta
+  FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 import { sellerStore } from '../root/store';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../auth';
@@ -25,7 +25,7 @@ const baseQuery = fetchBaseQuery({
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
-  }
+  },
 });
 
 export const baseQueryWithReauth: BaseQueryFn<
@@ -45,8 +45,8 @@ export const baseQueryWithReauth: BaseQueryFn<
         method: 'POST',
         body: {
           refreshToken: refreshToken,
-          token: accessToken
-        }
+          token: accessToken,
+        },
       },
       api,
       extraOptions
@@ -67,5 +67,5 @@ export const sellerApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User']
+  tagTypes: ['User', 'Payment'],
 });
