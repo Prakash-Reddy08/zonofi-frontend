@@ -228,6 +228,7 @@ const styles = EStyleSheet.create({
     display: 'flex',
     justifyContent: 'center',
     marginRight: 10,
+    marginLeft: '14%',
   },
   flextNinetyStart: {
     width: '90%',

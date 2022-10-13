@@ -25,7 +25,7 @@ const styles = EStyleSheet.create({
     alignItems: 'flex-start',
     justifyContent: 'center',
     width: '15.78vw',
-    height: '100%',
+    height: '87%',
     minHeight: 60,
     backgroundColor: Colors.zonoPrimaryDark,
     borderColor: Colors.zonoMidnightGrety,

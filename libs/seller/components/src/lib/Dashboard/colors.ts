@@ -11,4 +11,5 @@ export enum DashboardColors {
   zonoBlack = '#000000',
   zonoBlackishShade = '#131419',
   zonoBlurGrey = '#585A6E',
+  ZonoNeoBlue = '#4CA6D0',
 }

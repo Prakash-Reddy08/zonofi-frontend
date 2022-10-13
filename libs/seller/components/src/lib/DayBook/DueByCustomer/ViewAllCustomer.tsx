@@ -91,6 +91,60 @@ const ViewAllCustomer = (props) => {
   const columns = useMemo(
     () => [
       {
+        id: 'date',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'left',
+                display: 'flex',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+
+                  alignSelf: 'center',
+                }}
+              >
+                Due Date
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'left',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                }}
+              >
+                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
         id: 'customerCode',
         Header: () => {
           return (
@@ -144,60 +198,6 @@ const ViewAllCustomer = (props) => {
         },
       },
       {
-        id: 'date',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Due Date
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
         id: 'customer',
         Header: () => {
           return (
@@ -207,7 +207,7 @@ const ViewAllCustomer = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '15rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -232,7 +232,9 @@ const ViewAllCustomer = (props) => {
                 width: '15rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                paddingTop: '11px',
+                paddingBottom: '11px',
               }}
             >
               <div
@@ -242,7 +244,6 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -253,6 +254,7 @@ const ViewAllCustomer = (props) => {
       },
       {
         id: 'invoices',
+
         Header: () => {
           return (
             <div
@@ -260,8 +262,8 @@ const ViewAllCustomer = (props) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
+                width: '11rem',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -286,7 +288,7 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -296,7 +298,6 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.noOfInvoices ?? '-'}

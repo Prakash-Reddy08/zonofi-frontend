@@ -507,6 +507,9 @@ const TeamMemberOutstanding = ({
   const SummaryCards = () => {
     return (
       <>
+        <Card title={'Name'} amount={0} color={Colors.zonoNeonGreen} />
+        <Card title={'Customers'} amount={0} color={Colors.maximumBlue} />
+        <Card title={'Invoice Due'} amount={0} color={Colors.zonoBrightRed} />
         <Card
           title={'Total Amount'}
           amount={

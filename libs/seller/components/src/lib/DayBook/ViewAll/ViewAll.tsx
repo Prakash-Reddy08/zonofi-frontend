@@ -15,6 +15,7 @@ import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { updateDateFilters } from '../helpers/helpers';
 import ReactTable from '../../ReactTable';
+import { DashboardColors } from '../../Dashboard';
 
 const ViewAll = ({
   columns,
@@ -100,6 +101,38 @@ const ViewAll = ({
           isDownload={props.isDownload}
           disableDownload={data?.length > 0}
         />
+      </View>
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        {route?.name === 'teamMemberOutstandingSummary' && (
+          <View style={styles.summaryCard2}>
+            <Card
+              title={'Team Members'}
+              amount={0}
+              color={DashboardColors.zonoWhite}
+            />
+            <Card
+              title={'Customers'}
+              amount={0}
+              color={DashboardColors.ZonoNeoBlue}
+            />
+            <Card
+              title={'Invoices Due'}
+              amount={0}
+              color={DashboardColors.zonoMellowYellow}
+            />
+            <Card
+              title={'Amount Due'}
+              amount={0}
+              color={DashboardColors.zonoBrightRed}
+            />
+          </View>
+        )}
       </View>
       {showCards &&
         (isTeamRoute ? (
@@ -205,6 +238,13 @@ const styles = EStyleSheet.create({
   },
   summaryCard: {
     height: '15%',
+    padding: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  summaryCard2: {
+    height: '100%',
+    width: '85%',
     padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',

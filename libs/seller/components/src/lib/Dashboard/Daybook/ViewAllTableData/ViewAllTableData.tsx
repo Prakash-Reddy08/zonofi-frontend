@@ -542,6 +542,16 @@ const ViewAllTableData = ({
         {route?.name === 'due' && (
           <View style={styles.summaryCard}>
             <Card
+              title={'Customers'}
+              amount={0}
+              color={DashboardColors.ZonoNeoBlue}
+            />
+            <Card
+              title={'Invoices Due'}
+              amount={0}
+              color={DashboardColors.zonoBrightRed}
+            />
+            <Card
               title={'Total Amount'}
               amount={summary.totalInvoicesAmount ?? 0}
               color={DashboardColors.zonoNeonGreen}

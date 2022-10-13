@@ -101,22 +101,22 @@ const Reports = (props) => {
                 )}&selectedId=Today&startDate=${moment().format('DD-MM-YYYY')}`
               )
             )}
-          </View>
-          <View style={styles.buttonContainer}>
-            {renderButton('Customer ledger summary', () => {
-              linkTo(
-                `/admin/payments/daybook/customerLedgerSummary?isDaybook=false`
-              );
-            })}
             {renderButton(
-              'Outstanding summary of team members',
+              'Customer ledger summary',
               () => {
                 linkTo(
-                  `/admin/payments/daybook/teamMemberOutstandingSummary?isDaybook=false`
+                  `/admin/payments/daybook/customerLedgerSummary?isDaybook=false`
                 );
               },
               true
             )}
+          </View>
+          <View style={styles.buttonContainer}>
+            {renderButton('Outstanding summary of team members', () => {
+              linkTo(
+                `/admin/payments/daybook/teamMemberOutstandingSummary?isDaybook=false`
+              );
+            })}
           </View>
         </View>
       </View>
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
     marginTop: '1%',
   },
   button: {
-    width: '32%',
+    width: '18.9%',
     backgroundColor: '#21222B',
     borderRadius: 6,
     justifyContent: 'space-between',
