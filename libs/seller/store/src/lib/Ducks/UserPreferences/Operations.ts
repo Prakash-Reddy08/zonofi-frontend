@@ -10,4 +10,5 @@ export {
   getChannelsLastRefreshedDateTime,
   getThreadsLastRefreshedDateTime,
   getSelectedPrincipal,
+  getToastState
 } from './userPreferencesSlice';

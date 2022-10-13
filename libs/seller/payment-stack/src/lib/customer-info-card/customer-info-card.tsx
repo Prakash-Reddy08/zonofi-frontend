@@ -17,16 +17,12 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
     invoiceNumber: '123678222',
     date: moment(),
     amount: 25345,
-    outstanding: 52900,
   };
+
   const formattedInvoiceNumber = `${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`;
   const formattedAmount = Strings.AMOUNT_RUPPES.replace(
     'X',
     MOCK_DATA.amount.toLocaleString()
-  );
-  const formattedOutstanding = Strings.AMOUNT_RUPPES.replace(
-    'X',
-    MOCK_DATA.outstanding.toLocaleString()
   );
 
   return (
@@ -38,7 +34,7 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
           <View>
             <Text style={styles.boldText16}>{formattedInvoiceNumber}</Text>
             <Text style={styles.regularText14}>
-              {moment(MOCK_DATA.date).format('Do MMM YYYY')}
+              {moment(MOCK_DATA.date).format(Strings.DATE_FORMAT)}
             </Text>
           </View>
           <View style={styles.paddingV}>
@@ -74,13 +70,13 @@ const styles = StyleSheet.create({
     ...fontConfig.default.medium,
     fontSize: 16,
     color: colors.white.color,
-    lineHeight: 18,
+    lineHeight: hp(2.5),
   },
   regularText14: {
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.white.color,
-    lineHeight: 18,
+    lineHeight: hp(2.5),
   },
   paddingV: { paddingVertical: hp(0.5) },
   boldText18: {

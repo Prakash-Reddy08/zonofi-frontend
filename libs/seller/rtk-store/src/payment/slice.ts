@@ -21,11 +21,15 @@ export const paymentSlice = createSlice({
     },
   },
 });
+
 export const paymentReducer = paymentSlice.reducer;
+
 export const { addQRImage, updatePaymentRequestId } = paymentSlice.actions;
+
 export const getPaymentSliceState = (
   rootState: SellerRootState
 ): PaymentState => rootState[PAYMENT_FEATURE_KEY];
+
 export const getQRCodeBase64 = createSelector(
   getPaymentSliceState,
   (state) => state.qrImage

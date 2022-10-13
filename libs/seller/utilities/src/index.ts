@@ -1,2 +1,4 @@
 export * from './lib/seller-utilities';
-export { default as Strings } from '../../utilities/src/lib/constants/strings';
+export { default as Strings } from './lib/constants/strings';
+export * from './lib/types/enum';
+export * from './lib/types/interfaces';

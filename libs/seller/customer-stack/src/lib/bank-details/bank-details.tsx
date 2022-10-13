@@ -1,5 +1,4 @@
-import { fontConfig } from '@zonofi/seller-design-system';
-import { colors } from '@zonofi/seller-design-system';
+import { fontConfig, colors } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';

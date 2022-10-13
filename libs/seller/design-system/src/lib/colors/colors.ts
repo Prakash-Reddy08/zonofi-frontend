@@ -18,6 +18,7 @@ export const colors = {
   },
   manatee: {
     color: '#9295A5',
+    opacity20: '#9295A533',
   },
   mediumSeaGreen: {
     color: '#34AA54',
@@ -37,7 +38,7 @@ export const colors = {
     teritiary: '#373A48',
   },
   burntSienna: { color: '#EB7554' },
-  venetianRed: { color: '#E85B49' },
+  venetianRed: { color: '#E85B49', opacity10: '#E85B491A' },
   crayolaGreen: { color: '#1EC17F' },
   munsellGreen: {
     primary: '#00C17F',
@@ -64,6 +65,12 @@ export const colors = {
   japaneseIndigo: { color: '#2F4445' },
   black: { color: '#000000' },
   babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
+  mayaBlue: { color: '#6ED2FF' },
+  transparent: { color: 'transparent' },
+  davysGrey: { color: '#52585D' },
+  charlestonGrey: {
+    color: '#232630',
+  },
   outerSpace: { color: '#31323B' },
   richBlack: { color: '#020203' },
 };

@@ -6,6 +6,7 @@ import {
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
+  Toast,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -16,6 +17,7 @@ export interface UserPreferencesState {
   threadsLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
+  toast: Toast;
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -119,6 +121,7 @@ const initialState: UserPreferencesState = {
     principalWorkspaceId: '',
     spaceName: '',
   },
+  toast: { canDisplay: false, title: '', message: '', colorCode: '' },
 };
 
 const userPreferencesSlice = createSlice({
@@ -142,6 +145,12 @@ const userPreferencesSlice = createSlice({
     },
     updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
       state.selectedPrincipalAccount = action.payload;
+    },
+    showToast(state, action: PayloadAction<Toast>) {
+      state.toast = action?.payload;
+    },
+    hideToast(state) {
+      state.toast.canDisplay = false;
     },
   },
 });
@@ -189,6 +198,11 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
+export const getToastState = createSelector(
+  (state: RootState) => state.userPreferencesData.userPreferences,
+  (state: UserPreferencesState) => state.toast
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
@@ -196,6 +210,8 @@ export const {
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,
+  showToast,
+  hideToast,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

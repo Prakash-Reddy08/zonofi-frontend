@@ -5,7 +5,7 @@ import {
   Z_SVGS,
   colors,
 } from '@zonofi/seller-design-system';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { View, Text, StyleSheet, Image } from 'react-native';
 import {
   heightPercentageToDP as hp,
