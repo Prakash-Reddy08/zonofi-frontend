@@ -19,6 +19,7 @@ import { STRINGS } from '../strings';
 import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import ProvideContactModal from '../ProvideContactModal';
 
 interface Props extends PropsFromRedux {}
 
@@ -34,6 +35,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   const [billDetails, setBillDetails] = useState<BillDetail>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showModal, setShowModal] = useState(false);
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
   const [customerDetails, setCustomerDetails] = useState({});
   const [isShare, setIsShare] = useState(true);
   const [inviteId, setInvteId] = useState('');
@@ -246,6 +248,13 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           setBodyText={setBodyText}
           isLoading={loaders.message}
           setIsLoading={setLoaders}
+          setAddNumberModal={setShowAddNumberModal}
+        />
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
         />
       )}
     </View>

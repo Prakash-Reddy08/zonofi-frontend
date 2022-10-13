@@ -22,6 +22,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
+import ProvideContactModal from '../ProvideContactModal';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -91,6 +92,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredItemId, setHoveredItemId] = useState('');
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
+
   useEffect(() => {
     if (isSearchView) {
       const searchViewTable = [
@@ -618,6 +621,13 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           setBodyText={setBodyText}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          setAddNumberModal={setShowAddNumberModal}
+        />
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
         />
       )}
     </>

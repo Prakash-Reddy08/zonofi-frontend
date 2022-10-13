@@ -16,6 +16,8 @@ import { SVGS } from '../../Assets';
 import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
+import { BlurView } from '../../BlurView';
+
 const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
 
 const ShareModal = ({
@@ -33,6 +35,7 @@ const ShareModal = ({
   setBodyText,
   isLoading,
   setIsLoading,
+  setAddNumberModal,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
@@ -140,6 +143,7 @@ const ShareModal = ({
         setShowShareModal(false);
       }}
     >
+      <BlurView />
       <View style={styles.modalBackground}>
         <View style={styles.modalShareLink}>
           <View style={styles.modalTitle}>

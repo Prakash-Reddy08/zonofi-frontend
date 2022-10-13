@@ -24,3 +24,4 @@ export { default as DateSelectionOption } from './DateSelectionOption';
 export { default as DateRangePickerModal } from './DateRangePickerModal';
 export { default as DateRangePicker } from './DateRangePicker';
 export { default as DateFilterPickerModal } from './DateFilterPickerModal';
+export { default as ProvideContactModal } from './ProvideContactModal';

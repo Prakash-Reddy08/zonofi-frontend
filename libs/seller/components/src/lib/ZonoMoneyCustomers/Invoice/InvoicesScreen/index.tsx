@@ -8,6 +8,7 @@ import { AlertMessage } from '../../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
+import { ProvideContactModal } from '../../../Invoices';
 
 const InvoicesScreen = (props) => {
   const {
@@ -35,6 +36,7 @@ const InvoicesScreen = (props) => {
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
 
   const navigateDetailPage = (id) => {
     navigation.reset({
@@ -150,6 +152,13 @@ const InvoicesScreen = (props) => {
           setBodyText={setBodyText}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          setAddNumberModal={setShowAddNumberModal}
+        />
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
         />
       )}
     </View>
