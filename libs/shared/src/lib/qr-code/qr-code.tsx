@@ -2,7 +2,7 @@
 import { fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import { colors } from '@zonofi/seller-design-system';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -11,9 +11,11 @@ import { Strings } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
-export interface QrCodeProps {}
+export interface QrCodeProps {
+  qrImage: string;
+}
 
-export const QrCode: React.FC<QrCodeProps> = () => {
+export const QrCode: React.FC<QrCodeProps> = ({ qrImage }) => {
   const svgList = [
     { svg: Z_SVGS.GooglePay, height: 33, width: 37 },
     { svg: Z_SVGS.PhonePeLogo, height: 36, width: 36 },
@@ -23,11 +25,14 @@ export const QrCode: React.FC<QrCodeProps> = () => {
 
   return (
     <View style={styles.center}>
-      <Z_SVGS.QRCode
-        //@ts-ignore
-        height={220}
-        width={220}
+      <Image
+        source={{
+          uri: qrImage,
+          width: wp(50),
+          height: hp(50),
+        }}
         style={styles.qrCode}
+        resizeMode={'contain'}
       />
       <Text style={styles.scanQR}>{Strings.SCAN_QR_HURRY}</Text>
       <View style={styles.svgs}>

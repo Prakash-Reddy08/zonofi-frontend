@@ -67,5 +67,5 @@ export const sellerApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User'],
+  tagTypes: ['User', 'Payment'],
 });
