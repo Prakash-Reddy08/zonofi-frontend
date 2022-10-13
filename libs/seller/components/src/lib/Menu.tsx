@@ -8,9 +8,8 @@ import {
   userOperations,
   hierarchyOperations,
   workspacesOperations,
+  dispatch,
 } from '@zonofi/seller-store';
-import { CommonActions , StackActions} from '@react-navigation/native';
-import { configureStore } from '@zonofi/seller-store';
 import Icon from 'react-native-easy-icon';
 
 const Menu = (props) => {
@@ -27,7 +26,6 @@ const Menu = (props) => {
   const navigation = useNavigation();
   let title = props.workspaceTitle.split(' ').join('');
   const { userRole } = props;
-  const { dispatch } = configureStore({});
 
   React.useEffect(() => {
     if (workspaceData) {
@@ -167,22 +165,8 @@ const Menu = (props) => {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => {
-            dispatch(userOperations.logout());           
-            setTimeout(() => {
-              navigation.dispatch(
-                CommonActions.reset({
-                  index: 1,
-                  routes: [{ name: 'AuthStack' }],
-                })
-              );
-             
-            }, 0);
-            // Very Bad Patch
-            setTimeout(() => {
-              window.location.reload();
-            }, 300);
-            
+          onPress={async() => {
+           await dispatch(userOperations.logout());  
           }}
           style={[styles['logout']]}
         >

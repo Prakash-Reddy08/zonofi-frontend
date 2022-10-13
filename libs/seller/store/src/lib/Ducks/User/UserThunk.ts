@@ -20,7 +20,7 @@ import {
   localStorage,
 } from '@zonofi/seller-helpers';
 import { sessionOperations } from '../Session';
-import { authenticationTokenOperations } from '../AuthenticationNew';
+import { authenticationTokenOperations } from '../AuthenticationToken';
 
 export const onSendOTP = createAsyncThunk(
   'users/onSendOTP',
