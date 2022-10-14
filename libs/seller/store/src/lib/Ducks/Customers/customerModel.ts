@@ -350,3 +350,9 @@ export interface AccountDetails {
   statusCode: number;
   responseStatus: string;
 }
+
+export interface UpdateMobile {
+  inviteId: string;
+  senderWorkspaceId: string;
+  phone: string;
+}

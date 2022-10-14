@@ -12,16 +12,57 @@ import LinearGradient from 'react-native-linear-gradient';
 import { SVGS } from '../../Assets';
 import { BlurView } from '../../BlurView';
 
+export interface CustomerData {
+  name: string;
+  inviteId: string;
+  workspaceId: string;
+  phone: string;
+}
 export interface ProvideContactModalProps {
   showModal: boolean;
   setShowModal: (state: boolean) => void;
+  handleShareClick: (subject: string, body: string) => void;
+  customerData: CustomerData;
+  setCustomerData: (state: CustomerData) => void;
+  updatePhone: any;
+  editedSubject: string;
+  editedBody: string;
 }
+
+const MOBILE_DIGITS = 10;
 
 export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
   showModal,
   setShowModal,
+  handleShareClick,
+  customerData,
+  setCustomerData,
+  editedBody,
+  editedSubject,
+  updatePhone,
 }) => {
   const [phone, setPhone] = useState('');
+
+  const formatPhone = (rawPhone) => {
+    let phone = rawPhone.match(/\d+/g) || [];
+    phone = phone[0] || '';
+    if (phone.length >= MOBILE_DIGITS) {
+      phone = phone.substring(0, MOBILE_DIGITS);
+    }
+    setPhone(phone);
+  };
+
+  const handleUpdateAndShareClick = async (phoneNumber: string) => {
+    await updatePhone({
+      inviteId: customerData.inviteId,
+      senderWorkspaceId: customerData.workspaceId,
+      phone: phoneNumber,
+    });
+    handleShareClick(editedSubject, editedBody);
+    setCustomerData({ ...customerData, phone: phoneNumber });
+    setShowModal(false);
+  };
+
   return (
     <Modal visible={showModal} transparent>
       <BlurView />
@@ -62,12 +103,15 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
                 placeholder="Mobile Number"
                 placeholderTextColor={'#767D93'}
                 value={phone}
-                onChangeText={(phone) => setPhone(phone)}
+                onChangeText={(phone) => formatPhone(phone)}
                 style={styles.inputText}
               />
             </View>
           </View>
-          <TouchableOpacity style={styles.buttonContainer}>
+          <TouchableOpacity
+            style={styles.buttonContainer}
+            onPress={() => handleUpdateAndShareClick(phone)}
+          >
             <LinearGradient
               colors={['#50C9FF', '#007AB2']}
               start={{ x: 0, y: 1 }}

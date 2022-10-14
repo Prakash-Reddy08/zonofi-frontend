@@ -14,4 +14,5 @@ export {
   getAccountDetails,
   getInvoicesTableList,
   getPaymentsTableList,
+  updateMobileNumber,
 } from './customersThunk';

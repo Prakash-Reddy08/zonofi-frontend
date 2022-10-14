@@ -1,6 +1,7 @@
 import React from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import {
+  customerOperations,
   importOperations,
   invitesOperations,
   paymentInvoiceOperations,
@@ -23,7 +24,8 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
     getCommunicationTemplateData,
     triggerShareEvent,
     triggerSMS,
-    getInviteLink
+    getInviteLink,
+    updatePhone,
   } = props;
 
   return (
@@ -40,6 +42,7 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
       triggerShareEvent={triggerShareEvent}
       triggerSMS={triggerSMS}
       getInviteLink={getInviteLink}
+      updatePhone={updatePhone}
     />
   );
 };
@@ -67,7 +70,8 @@ const mapDispatchToProps = {
     paymentInvoiceOperations.getCommunicationTemplateData,
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
   triggerSMS: paymentInvoiceOperations.sendSMS,
-  getInviteLink: invitesOperations.getInviteLink
+  getInviteLink: invitesOperations.getInviteLink,
+  updatePhone: customerOperations.updateMobileNumber,
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);

@@ -3,12 +3,15 @@ import { View } from 'react-native';
 import { Columns } from '../InvoiceTableData';
 import ReactTable from '../../../ReactTable';
 import { STRINGS } from '../../../Invoices/strings';
-import ShareModal from '../../../Invoices/ShareModal';
 import { AlertMessage } from '../../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
-import { ProvideContactModal } from '../../../Invoices';
+import {
+  ProvideContactModal,
+  ShareModal,
+  CustomerData,
+} from '../../../Invoices';
 
 const InvoicesScreen = (props) => {
   const {
@@ -24,9 +27,10 @@ const InvoicesScreen = (props) => {
     sortCreatedDateTableHeader,
     setSortCreatedDateTableHeader,
     getInviteLink,
+    updatePhone,
   } = props;
   const [showModal, setShowModal] = useState(false);
-  const [customerDetails, setCustomerDetails] = useState({});
+  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
   const [isShare, setIsShare] = useState(true);
   const [communicationType, setCommunicationType] = useState('EMAIL');
   const [communicationEvent, setCommunicationEvent] = useState('');
@@ -36,8 +40,11 @@ const InvoicesScreen = (props) => {
   const [emailList, setEmailList] = useState([]);
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const navigation = useNavigation();
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedBody, setEditedBody] = useState('');
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
+
+  const navigation = useNavigation();
 
   const navigateDetailPage = (id) => {
     navigation.reset({
@@ -67,6 +74,7 @@ const InvoicesScreen = (props) => {
       name: customerData.customerName,
       inviteId: customerData.inviteId,
       workspaceId: customerData.workspaceId,
+      phone: customerData.customerPhoneNumber,
     });
     setShowModal(true);
   };
@@ -155,13 +163,23 @@ const InvoicesScreen = (props) => {
           isLoading={isLoading}
           setIsLoading={setIsLoading}
           getInviteLink={getInviteLink}
-          setAddNumberModal={setShowAddNumberModal}
+          editedSubject={editedSubject}
+          setEditedSubject={setEditedSubject}
+          editedBody={editedBody}
+          setEditedBody={setEditedBody}
+          setShowAddNumberModal={setShowAddNumberModal}
         />
       )}
       {showAddNumberModal && (
         <ProvideContactModal
           showModal={showAddNumberModal}
           setShowModal={setShowAddNumberModal}
+          handleShareClick={handleShareClick}
+          customerData={customerDetails}
+          updatePhone={updatePhone}
+          editedSubject={editedSubject}
+          editedBody={editedBody}
+          setCustomerData={setCustomerDetails}
         />
       )}
     </View>

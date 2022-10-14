@@ -13,15 +13,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SVGS } from '../../Assets';
-import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
-<<<<<<< HEAD
 import { BlurView } from '../../BlurView';
-
-const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
-=======
->>>>>>> 88ea5748e188241f1f040b28efda2cc694919e69
+import ProvideContactModal from '../ProvideContactModal';
+import _ from 'lodash';
 
 const ShareModal = ({
   showShareModal,
@@ -38,30 +34,27 @@ const ShareModal = ({
   setBodyText,
   isLoading,
   setIsLoading,
-<<<<<<< HEAD
-  setAddNumberModal,
-=======
   getInviteLink,
->>>>>>> 88ea5748e188241f1f040b28efda2cc694919e69
+  editedSubject,
+  setEditedSubject,
+  editedBody,
+  setEditedBody,
+  setShowAddNumberModal,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
-  const [editedSubject, setEditedSubject] = useState('');
-  const [editedBody, setEditedBody] = useState('');
 
   useEffect(() => {
-     const getLink = async() => {
+    const getLink = async () => {
       const response = await getInviteLink({
         workspaceId: customerDetails.workspaceId,
-        inviteId: customerDetails.inviteId
-      })
+        inviteId: customerDetails.inviteId,
+      });
       setLink(response);
-    }
+    };
     getLink();
-
   }, []);
-
 
   useEffect(() => {
     setEditedSubject(subjectText);
@@ -93,6 +86,15 @@ const ShareModal = ({
 
   const handleWhatsappShare = () => {
     window.open(whatsappLink, '_blank');
+  };
+
+  const handleSmsShare = () => {
+    if (!_.isUndefined(customerDetails?.phone)) {
+      handleShareClick(editedSubject, editedBody);
+    } else {
+      setShowShareModal(false);
+      setShowAddNumberModal(true);
+    }
   };
 
   const tabs = (tab, lable, icon, type) => {
@@ -129,6 +131,8 @@ const ShareModal = ({
           onPress={() => {
             activeTab === STRINGS.WHATSAPP
               ? handleWhatsappShare()
+              : activeTab === STRINGS.SMS
+              ? handleSmsShare()
               : handleShareClick(editedSubject, editedBody);
           }}
           style={styles.button}

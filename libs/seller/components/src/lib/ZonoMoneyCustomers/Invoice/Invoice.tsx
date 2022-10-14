@@ -25,7 +25,8 @@ const Invoice = (props) => {
     getInvoicesTableList,
     getCommunicationTemplateData,
     triggerShareEvent,
-    getInviteLink
+    getInviteLink,
+    updatePhone,
   } = props;
   const [pageNo, setPageNo] = useState(1);
   const [startRecord, setStartRecord] = useState(0);
@@ -162,6 +163,7 @@ const Invoice = (props) => {
                 sortCreatedDateTableHeader={sortCreatedDateTableHeader}
                 setSortCreatedDateTableHeader={setSortCreatedDateTableHeader}
                 getInviteLink={getInviteLink}
+                updatePhone={updatePhone}
               />
             )}
           </View>
@@ -229,10 +231,11 @@ const mapStateToProps = (props) => {
 
 const mapDispatchToProps = {
   getInvoicesTableList: customerOperations.getInvoicesTableList,
-   getInviteLink : invitesOperations.getInviteLink,
+  getInviteLink: invitesOperations.getInviteLink,
   getCommunicationTemplateData:
     paymentInvoiceOperations.getCommunicationTemplateData,
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
+  updatePhone: customerOperations.updateMobileNumber,
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(Invoice);

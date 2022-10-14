@@ -1,5 +1,3 @@
-//@ts-nocheck
-
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import { Api } from '@zonofi/seller-helpers';
 import {
@@ -11,6 +9,7 @@ import {
   AccountDetails,
   CustomerPaymentInvoices,
   PaymentTransactions,
+  UpdateMobile,
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -127,6 +126,7 @@ export const getCustomerPartyAccount = (payload) => async (dispatch) => {
       );
     }
   }
+  return null;
 };
 export const getCheckinDetails = (userId) => async (dispatch) => {
   const response = await Api.get<Visits[]>(`visit?userID=${userId}}`);
@@ -199,4 +199,17 @@ export const getAccountDetails = (inviteId) => async (dispatch) => {
     );
   }
   return response.data;
+};
+
+export const updateMobileNumber = (payload: UpdateMobile) => async () => {
+  const { inviteId, senderWorkspaceId, phone } = payload;
+  const response = await Api.put(`customers/edit/${inviteId}`, {
+    senderWorkspaceId: senderWorkspaceId,
+    phone: phone,
+  });
+  //@ts-ignore
+  if (!_.isString(response) && response?.message) {
+    //@ts-ignore
+    AlertMessage('ERROR', response?.message);
+  }
 };

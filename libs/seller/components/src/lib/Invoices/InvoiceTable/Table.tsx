@@ -22,7 +22,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
-import ProvideContactModal from '../ProvideContactModal';
+import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -46,6 +46,7 @@ interface InvoiceTableProps {
   setSelected: any;
   selectAllCheckBoxState: any;
   getInviteLink: any;
+  updatePhone: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -67,6 +68,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   setSelected,
   selectAllCheckBoxState,
   getInviteLink,
+  updatePhone,
 }) => {
   const [isSearchView, setIsSearchView] = useState(false);
 
@@ -82,7 +84,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [filterInputCustomerNameValue, setFilterInputCustomerNameValue] =
     useState('');
   const [showModal, setShowModal] = useState(false);
-  const [customerDetails, setCustomerDetails] = useState({});
+  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
   const [isShare, setIsShare] = useState(true);
   const [inviteId, setInvteId] = useState('');
   const [communicationType, setCommunicationType] = useState('EMAIL');
@@ -94,6 +96,8 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredItemId, setHoveredItemId] = useState('');
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedBody, setEditedBody] = useState('');
   const [showAddNumberModal, setShowAddNumberModal] = useState(false);
 
   useEffect(() => {
@@ -177,6 +181,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
       workspaceId: customerData.workspaceId,
+      phone: customerData.customerPhoneNumber,
     });
     setShowModal(true);
   };
@@ -625,13 +630,23 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           isLoading={isLoading}
           setIsLoading={setIsLoading}
           getInviteLink={getInviteLink}
-          setAddNumberModal={setShowAddNumberModal}
+          editedSubject={editedSubject}
+          setEditedSubject={setEditedSubject}
+          editedBody={editedBody}
+          setEditedBody={setEditedBody}
+          setShowAddNumberModal={setShowAddNumberModal}
         />
       )}
       {showAddNumberModal && (
         <ProvideContactModal
           showModal={showAddNumberModal}
           setShowModal={setShowAddNumberModal}
+          handleShareClick={handleShareClick}
+          customerData={customerDetails}
+          updatePhone={updatePhone}
+          editedSubject={editedSubject}
+          editedBody={editedBody}
+          setCustomerData={setCustomerDetails}
         />
       )}
     </>
