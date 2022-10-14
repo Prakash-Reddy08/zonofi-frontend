@@ -268,6 +268,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           editedBody={editedBody}
           setEditedBody={setEditedBody}
           setShowAddNumberModal={setShowAddNumberModal}
+          getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (

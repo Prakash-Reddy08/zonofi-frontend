@@ -170,7 +170,7 @@ const Invoice = (props) => {
                 setSortCreatedDateTableHeader={setSortCreatedDateTableHeader}
                 getInviteLink={getInviteLink}
                 updatePhone={updatePhone}
-                customerMobile={customerMobile}
+                getCustomerDetails={getCustomerDetails}
               />
             )}
           </View>
@@ -244,6 +244,7 @@ const mapDispatchToProps = {
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
   updatePhone: customerOperations.updateMobileNumber,
   getCustomerDetails: customerOperations.getCustomerById,
+
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(Invoice);

@@ -47,7 +47,7 @@ interface InvoiceTableProps {
   selectAllCheckBoxState: any;
   getInviteLink: any;
   updatePhone: any;
-  customerMobile: (inviteId: string, workspaceId: string) => string | null;
+  getCustomerDetails: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -70,7 +70,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   selectAllCheckBoxState,
   getInviteLink,
   updatePhone,
-  customerMobile,
+  getCustomerDetails,
 }) => {
   const [isSearchView, setIsSearchView] = useState(false);
 
@@ -183,7 +183,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
       workspaceId: customerData.workspaceId,
-      phone: customerMobile(customerData.inviteId, customerData.workspaceId),
     });
     setShowModal(true);
   };
@@ -637,6 +636,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           editedBody={editedBody}
           setEditedBody={setEditedBody}
           setShowAddNumberModal={setShowAddNumberModal}
+          getCustomerDetails={getCustomerDetails}
         />
       )}
       {showAddNumberModal && (

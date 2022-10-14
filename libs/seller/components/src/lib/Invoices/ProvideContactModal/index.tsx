@@ -16,7 +16,6 @@ export interface CustomerData {
   name: string;
   inviteId: string;
   workspaceId: string;
-  phone: string | null;
 }
 export interface ProvideContactModalProps {
   showModal: boolean;
@@ -59,7 +58,6 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
       phone: phoneNumber,
     });
     handleShareClick(editedSubject, editedBody);
-    setCustomerData({ ...customerData, phone: phoneNumber });
     setShowModal(false);
   };
 

@@ -40,10 +40,12 @@ const ShareModal = ({
   editedBody,
   setEditedBody,
   setShowAddNumberModal,
+  getCustomerDetails
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
+  const [mobileNumber, setMobileNumber] = useState('');
 
   useEffect(() => {
     const getLink = async () => {
@@ -53,7 +55,16 @@ const ShareModal = ({
       });
       setLink(response);
     };
+    const getCustomer = async () => {
+      const response = await getCustomerDetails(
+        customerDetails.inviteId,
+        customerDetails.workspaceId,
+      );
+      response?.records && setMobileNumber(response?.records[0]?.phone)
+     
+    };
     getLink();
+    getCustomer();
   }, []);
 
   useEffect(() => {
@@ -89,7 +100,7 @@ const ShareModal = ({
   };
 
   const handleSmsShare = () => {
-    if (!_.isUndefined(customerDetails?.phone)) {
+    if (!_.isNull(mobileNumber)) {
       handleShareClick(editedSubject, editedBody);
     } else {
       setShowShareModal(false);
