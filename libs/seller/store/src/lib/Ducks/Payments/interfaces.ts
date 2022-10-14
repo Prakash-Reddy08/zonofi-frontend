@@ -130,6 +130,7 @@ export interface RecordDetails {
     settlementAmount: number;
     settlementStatus: string;
     settlementUtr: string;
+    transferUtr?: string;
   };
 }
 
