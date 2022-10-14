@@ -406,6 +406,23 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             }
           />
          : null}
+         {paymentSettingsResponse?.data &&
+        paymentSettingsResponse?.data?.linkSetting?.wallet ? 
+          <ArrowOptionButton
+            icon={
+              <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
+            }
+            heading={Strings.NET_BANKING}
+            description={Strings.NET_BANKING_DESC}
+            triggerNavigation={() => {
+              InitiatePayment(PaymentMode.WALLET);
+            }}
+            isLoading={
+              createPaymentWithoutTokenResponse.isLoading &&
+              appPaymentState.mode === PaymentMode.WALLET
+            }
+          />
+         : null}
       </View>
       <LoadingComponent
         isVisible={isVisible}
