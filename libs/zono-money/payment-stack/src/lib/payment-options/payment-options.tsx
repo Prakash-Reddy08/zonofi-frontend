@@ -414,11 +414,11 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             heading={Strings.WALLET}
             description={Strings.WALLET_DESC}
             triggerNavigation={() => {
-              InitiatePayment(PaymentMode.WALLET);
+              InitiatePayment(PaymentMode.ONLINE_WALLET);
             }}
             isLoading={
               createPaymentWithoutTokenResponse.isLoading &&
-              appPaymentState.mode === PaymentMode.WALLET
+              appPaymentState.mode === PaymentMode.ONLINE_WALLET
             }
           />
         ) : null}

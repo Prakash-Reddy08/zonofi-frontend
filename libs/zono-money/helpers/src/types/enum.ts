@@ -69,7 +69,7 @@ export enum PaymentMode {
   BANK_TRANSFER = 'BNTR',
   ONLINE = 'ONLINE',
   CASH = 'CASH',
-  WALLET = 'WALLET',
+  ONLINE_WALLET = 'APP',
   CREDIT_CARD = 'CC',
   DEBIT_CARD = 'DC',
   TRANSFER = 'TF',
