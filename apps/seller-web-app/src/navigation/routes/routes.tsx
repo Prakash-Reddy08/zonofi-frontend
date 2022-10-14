@@ -305,14 +305,7 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
-          settings: {
-            path: 'settings',
-            screens: {
-              payments: {
-                path: 'payments',
-              },
-            },
-          },
+          
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
@@ -505,6 +498,14 @@ const linking = {
               },
               list: {
                 path: 'list',
+              },
+            },
+          },
+          settings: {
+            path: 'settings',
+            screens: {
+              payment: {
+                path: 'payment',
               },
             },
           },
