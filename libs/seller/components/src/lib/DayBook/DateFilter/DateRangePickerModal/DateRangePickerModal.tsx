@@ -36,8 +36,9 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
           backgroundColor: Colors.zonoPrimaryDark,
           width: '32%',
           height: 515,
-          alignItems: 'center',
           borderRadius: 22,
+          alignSelf: 'center',
+          margin: 'auto',
         }}
       >
         <View
