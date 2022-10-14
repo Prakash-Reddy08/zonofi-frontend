@@ -57,6 +57,7 @@ export interface PaymentPreferencesResponse {
   linkSetting: PaymentPreferences;
   statusCode: number;
   responseStatus: string;
+  message?: string;
 }
 export interface Toast {
   canDisplay: boolean;

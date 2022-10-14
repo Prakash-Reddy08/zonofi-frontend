@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { COMMUNICATION, PAYMENTS } from '../constants';
 import CustomSetting from './CustomSetting';
 import { PaymentSettings } from './PaymentSettings';
-import SettingsHeader from './SettingsHeader';
 import {
   useAppSelector,
   getUserPreferencesState,
@@ -69,7 +68,6 @@ const Container = (props) => {
 const mapDispatchToProps = {
   getPaymentPreferences: userPreferenceOperations.getPaymentPreferences,
   updatePaymentPreferences: userPreferenceOperations.updatePaymentPreferences,
-
 };
 
 const mapStateToProps = () => {
