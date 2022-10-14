@@ -78,8 +78,10 @@ const SettlementTable = (props) => {
           return (
             <div
               style={{
+                borderBottomWidth: 0.1,
+                borderBottomColor: '#292933',
                 justifyContent: 'center',
-                color: 'white',
+                color: '#9295A5',
                 fontSize: 12,
                 width: 90,
                 height: 14,
@@ -290,7 +292,7 @@ const SettlementTable = (props) => {
         },
       },
       {
-        id: 'settlementutr',
+        id: 'transferutr',
         Header: () => {
           return (
             <div
@@ -305,14 +307,12 @@ const SettlementTable = (props) => {
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
-              Settlement UTR
+              Transfer UTR
             </div>
           );
         },
-        accessor: (data: { settlementUtr: any }) => {
-          let settlementUtr = data?.settlementUtr
-            ? `${data?.settlementUtr}`
-            : '-';
+        accessor: (data: { transferUtr: any }) => {
+          let settlementUtr = data?.transferUtr ? `${data?.transferUtr}` : '-';
           return (
             <div
               style={{
@@ -362,9 +362,8 @@ const SettlementTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '140px',
+                width: '72%',
                 display: 'flex',
-
                 textAlign: 'right',
                 flexDirection: 'row',
                 fontSize: 14,
@@ -378,6 +377,7 @@ const SettlementTable = (props) => {
                   fontSize: 14,
                   fontFamily: 'Fira Sans',
                   color: '#FFFFFF',
+                  textAlign: 'left',
                 }}
               >{`${status}`}</Text>
             </div>

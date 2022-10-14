@@ -5,7 +5,7 @@ import Icon from 'react-native-easy-icon';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import { Colors } from '../Invoices/colors';
 import { COMMUNICATION, PAYMENTS } from './constants';
 import {
@@ -21,6 +21,7 @@ export default (props: any) => {
   const route = useRoute();
   const navigation = useNavigation();
   const { show } = props;
+  const linkTo = useLinkTo();
   const navigateTo = (screen: string) => {
     navigation.reset({
       //@ts-ignore
@@ -40,17 +41,6 @@ export default (props: any) => {
     );
   };
 
-  // const title = () => {
-  //   switch (activeTab) {
-  //     case COMMUNICATION:
-  //       return 'Communication';
-  //     case PAYMENTS:
-  //       return 'Payments';
-  //     default:
-  //       return 'Communication';
-  //   }
-  // };
-
   return (
     <View style={styles.wrapper}>
       <Icon
@@ -61,40 +51,7 @@ export default (props: any) => {
         style={styles.headerIcon}
       />
       <Text style={[styles.headerTitle, fonts.regular]}>Preferences</Text>
-      {/* {isSaveActive && (
-        <LinearGradient
-          colors={['#34353e', '#34353e']}
-          start={{y: 0.0, x: 0.}}
-          end={{y: 0.0, x: 1.0}}
-          style={styles.linearGradientCancel}>
-          <Button
-            uppercase={false}
-            style={[styles.button]}
-            disabled={false}
-            onPress={onCancelClick}
-          >
-            <Text style={[styles.headerCancelButton, fonts.semiBold]}>
-              Cancel
-            </Text>
-          </Button>
-        </LinearGradient>
-      )}
-      <LinearGradient
-        colors={saveButtonGradient}
-        start={{y: 0.0, x: 0.0}}
-        end={{y: 0.0, x: 1.0}}
-        style={[styles.linearGradient, saveButtonMarginLeftStyle]}>
-        <Button
-          uppercase={false}
-          style={[styles.button]}
-          disabled={!isSaveActive}
-          onPress={onSaveClick}
-        >
-          <Text style={[styles.headerSaveButton, fonts.semiBold, {color: saveButtonfontColor}]}>
-            Save Changes
-          </Text>
-        </Button>
-      </LinearGradient> */}
+     
       {show && (
         <View style={styles.mainView}>
           <Animated.View>
@@ -131,6 +88,7 @@ export default (props: any) => {
                 <TouchableOpacity
                   style={{ marginLeft: '22%' }}
                   onPress={() => {
+                    //linkTo('/admin/settings/payment')
                     dispatchSelectedTab(PAYMENTS);
                   }}
                 >

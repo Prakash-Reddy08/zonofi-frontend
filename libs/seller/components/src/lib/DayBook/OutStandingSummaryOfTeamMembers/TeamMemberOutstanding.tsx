@@ -191,7 +191,7 @@ const TeamMemberOutstanding = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  // textAlign: 'center',
                   padding: '16px',
                 }}
               >
@@ -200,6 +200,7 @@ const TeamMemberOutstanding = ({
             </div>
           );
         },
+        alignment: 'flex-start',
       },
       {
         id: 'invoiceNumber',
@@ -360,6 +361,7 @@ const TeamMemberOutstanding = ({
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'paidAmount',
@@ -415,6 +417,7 @@ const TeamMemberOutstanding = ({
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'status',
@@ -499,6 +502,7 @@ const TeamMemberOutstanding = ({
             </div>
           );
         },
+        alignment: 'flex-start',
       },
     ],
     []

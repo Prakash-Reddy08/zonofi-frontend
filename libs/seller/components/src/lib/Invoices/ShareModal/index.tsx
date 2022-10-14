@@ -334,7 +334,7 @@ const styles = EStyleSheet.create({
   },
   searchInput: {
     height: '65rem',
-    width: '520rem',
+    width: '250rem',
     backgroundColor: '#21222B',
     display: 'flex',
     justifyContent: 'center',
@@ -346,7 +346,7 @@ const styles = EStyleSheet.create({
     fontSize: '16rem',
     color: '#4BC4FA',
     lineHeight: '25rem',
-    marginLeft: '10rem',
+    textAlign: 'center',
   },
   whatsappContent: {
     fontSize: '13rem',

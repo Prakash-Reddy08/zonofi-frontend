@@ -7,13 +7,13 @@ interface PreferenceSelectionCardProps {
   iconName: string;
   paymentType: string;
   isSelected: boolean;
-  onChange: (type: string, selected: boolean) => void
+  onChange: (type: string, selected: boolean) => void;
+  text: string;
 }
 
 export const PreferenceSelectionCard: React.FC<
   PreferenceSelectionCardProps
-> = ({ iconName, paymentType, isSelected, onChange}) => {
-  
+> = ({ iconName, paymentType, isSelected, onChange, text }) => {
   return (
     <View style={styles.container}>
       <View style={styles.subContainer}>
@@ -27,14 +27,15 @@ export const PreferenceSelectionCard: React.FC<
         <Text style={styles.paymentType}>{paymentType}</Text>
         <Switch
           value={isSelected}
-          onValueChange={()=> onChange(paymentType, !isSelected)}
+          onValueChange={() => onChange(paymentType, !isSelected)}
           style={styles.switch}
           // disabled={disable}
         />
       </View>
       <Text style={styles.text}>
-        a fixed amount of 0 & 0% of total transaction amount will be levied as
-        transaction charge
+        {text}
+        {/* A fixed amount of 0 & 0% of total transaction amount will be levied as
+        transaction charge */}
       </Text>
     </View>
   );
@@ -47,7 +48,7 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 8,
     marginRight: '1%',
-    justifyContent: 'space-between',
+    // justifyContent: 'space-between',
     paddingBottom: 20,
     paddingHorizontal: 15,
   },
@@ -56,6 +57,7 @@ const styles = StyleSheet.create({
     color: '#9295A5',
     fontFamily: 'Fira Sans, Regular',
     fontSize: 14,
+    textAlign: 'left',
   },
   paymentType: {
     fontSize: 19,
@@ -65,5 +67,6 @@ const styles = StyleSheet.create({
   subContainer: {
     flexDirection: 'row',
     paddingTop: 20,
+    paddingBottom: 22,
   },
 });

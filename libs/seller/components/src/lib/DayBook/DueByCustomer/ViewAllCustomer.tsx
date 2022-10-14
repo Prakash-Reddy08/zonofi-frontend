@@ -110,7 +110,6 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Customer Code
@@ -134,7 +133,6 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.customerCode ?? '-'}
@@ -203,11 +201,6 @@ const ViewAllCustomer = (props) => {
           return (
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '15rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -229,10 +222,8 @@ const ViewAllCustomer = (props) => {
           return (
             <div
               style={{
-                width: '15rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -241,8 +232,6 @@ const ViewAllCustomer = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -250,6 +239,7 @@ const ViewAllCustomer = (props) => {
             </div>
           );
         },
+        alignment: 'flex-start',
       },
       {
         id: 'invoices',
@@ -260,8 +250,6 @@ const ViewAllCustomer = (props) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -283,10 +271,8 @@ const ViewAllCustomer = (props) => {
           return (
             <div
               style={{
-                width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -314,8 +300,6 @@ const ViewAllCustomer = (props) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -337,10 +321,8 @@ const ViewAllCustomer = (props) => {
           return (
             <div
               style={{
-                width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
               }}
             >
               <div
@@ -349,8 +331,6 @@ const ViewAllCustomer = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {currencyFormat.format(data?.amount) ?? '-'}
@@ -358,6 +338,7 @@ const ViewAllCustomer = (props) => {
             </div>
           );
         },
+        alignment: 'flex-end',
       },
     ],
     []

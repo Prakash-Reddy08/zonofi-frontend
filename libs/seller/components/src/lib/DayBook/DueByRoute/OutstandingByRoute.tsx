@@ -188,7 +188,7 @@ const OutStandingByRoute = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  // textAlign: 'center',
                   padding: '16px',
                 }}
               >
@@ -197,6 +197,7 @@ const OutStandingByRoute = ({
             </div>
           );
         },
+        alignment: 'flex-start',
       },
       {
         id: 'invoiceNumber',
@@ -354,6 +355,7 @@ const OutStandingByRoute = ({
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'paidAmount',
@@ -409,6 +411,7 @@ const OutStandingByRoute = ({
             </div>
           );
         },
+        alignment: 'flex-end',
       },
       {
         id: 'status',
@@ -493,6 +496,7 @@ const OutStandingByRoute = ({
             </div>
           );
         },
+        alignment: 'flex-start',
       },
     ],
     []
