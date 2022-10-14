@@ -22,6 +22,7 @@ const InvoicesScreen = (props) => {
     setSortInvoiceAmountTableHeader,
     sortCreatedDateTableHeader,
     setSortCreatedDateTableHeader,
+    getInviteLink
   } = props;
   const [showModal, setShowModal] = useState(false);
   const [customerDetails, setCustomerDetails] = useState({});
@@ -63,6 +64,7 @@ const InvoicesScreen = (props) => {
     setCustomerDetails({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
+      workspaceId: customerData.workspaceId,
     });
     setShowModal(true);
   };
@@ -150,6 +152,7 @@ const InvoicesScreen = (props) => {
           setBodyText={setBodyText}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          getInviteLink ={getInviteLink}
         />
       )}
     </View>

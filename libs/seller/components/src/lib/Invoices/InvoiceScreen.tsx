@@ -68,6 +68,7 @@ interface InvoiceScreenProps {
   getCommunicationTemplateData: any;
   triggerShareEvent: any;
   triggerSMS: any;
+  getInviteLink: any;
 }
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
@@ -81,6 +82,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   getCommunicationTemplateData,
   triggerShareEvent,
   triggerSMS,
+  getInviteLink
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -812,6 +814,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           getAllIds={getAllIds}
           selected={allSelected}
           setSelected={setAllSelected}
+          getInviteLink={getInviteLink}
         />
       </View>
       <UploadInvoicesFloatingNav
