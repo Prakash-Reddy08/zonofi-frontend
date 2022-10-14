@@ -1,2 +1,2 @@
 export * from './SettingsLayout';
-export * from './PaymentSettings';
+export * from './PaymentSettingsLayout';
