@@ -125,7 +125,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
       const customerData = partyAccountData?.data.customers?.find(
-        (x) => x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId
+        (x) => x.inviteId === custInviteData?.inviteId
       );
       if (!_.isUndefined(customerData)) {
         const paymentData: PaymentFormData[] =

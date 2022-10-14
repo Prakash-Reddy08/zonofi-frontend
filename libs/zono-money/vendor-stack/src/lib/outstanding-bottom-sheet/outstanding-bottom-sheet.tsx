@@ -63,7 +63,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       const customerData = partyAccountData?.data.customers?.find(
-        (x) => x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId
+        (x) => x.inviteId === custInviteData?.inviteId
       );
       setCustomer(customerData);
       setCanViewVendorData(true);

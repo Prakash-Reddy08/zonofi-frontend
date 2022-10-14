@@ -57,7 +57,7 @@ export const invoiceApi = zonoApi.injectEndpoints({
     >({
       query(arg) {
         return {
-          url: `invoiceservice/invoice/${arg.invoiceId}`,
+          url: `invoiceservice/guest/invoice/${arg.invoiceId}`,
           method: 'GET',
           params: { includePayment: arg.includePayment },
         };
