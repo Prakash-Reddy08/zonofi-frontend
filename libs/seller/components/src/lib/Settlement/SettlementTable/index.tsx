@@ -290,7 +290,7 @@ const SettlementTable = (props) => {
         },
       },
       {
-        id: 'settlementutr',
+        id: 'transferutr',
         Header: () => {
           return (
             <div
