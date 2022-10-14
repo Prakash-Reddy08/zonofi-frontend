@@ -10,6 +10,10 @@ export interface SelectedPrincipal {
   id: string;
 }
 
+export interface SelectedPreferences {
+  activeTab: string;
+}
+
 export enum SelectedDateFilterType {
   INVOICE = 'invoiceFilters',
   PAYMENT = 'paymentFilters',
@@ -40,6 +44,20 @@ export interface SelectedPrincipal {
   spaceName: string;
 }
 
+export interface PaymentPreferences {
+  sellerWorkspaceId?: string;
+  expiry?: number;
+  upi: boolean;
+  netBanking: boolean;
+  wallet: boolean;
+  creditCard: boolean;
+  debitCard: boolean;
+}
+export interface PaymentPreferencesResponse {
+  linkSetting: PaymentPreferences;
+  statusCode: number;
+  responseStatus: string;
+}
 export interface Toast {
   canDisplay: boolean;
   title: string;

@@ -1,5 +1,6 @@
 //@ts-nocheck
 import { Api } from '@zonofi/seller-helpers';
+import { dispatch } from '../../root/root';
 
 export const getPendingInvitesFromServer = (payload) => async (dispatch) => {
   try {
@@ -19,6 +20,18 @@ export const getPendingInvitesFromServer = (payload) => async (dispatch) => {
     // );
   } catch (err) {
     // dispatch(getRecievedTeamInvitesFailed(err.toString()));
+    console.log(err);
+  }
+};
+
+export const getInviteLink = (payload) => async (dispatch) => {
+  try {
+    const { workspaceId, inviteId } = payload;
+    const response = await Api.get(
+      `invoiceservice/party/shortlink/${workspaceId}?inviteId=${inviteId}`
+    );
+    return response?.data?.linkURL;
+  } catch (err) {
     console.log(err);
   }
 };

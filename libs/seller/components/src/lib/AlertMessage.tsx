@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, Platform, TouchableOpacity } from 'react-native';
-import SnackBar from 'rn-snackbar';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { isWeb, NavigationService } from '@zonofi/seller-helpers';
 import { dispatch, showToast } from '@zonofi/seller-store';

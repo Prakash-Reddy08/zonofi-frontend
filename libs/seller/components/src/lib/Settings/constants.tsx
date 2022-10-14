@@ -6,3 +6,5 @@ export const ADDRESS_DETAILS = 'Address Details';
 export const CURRENCY_TIME = 'Currency & Time Zone';
 export const HIERARCHY = 'Hierarchy';
 export const CUSTOMSETTINGS = 'SETTINGS';
+export const COMMUNICATION = 'COMMUNICATION';
+export const PAYMENTS = 'PAYMENTS';

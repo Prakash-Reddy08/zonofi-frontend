@@ -45,6 +45,7 @@ interface InvoiceTableProps {
   selected: any;
   setSelected: any;
   selectAllCheckBoxState: any;
+  getInviteLink: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -65,6 +66,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   selected,
   setSelected,
   selectAllCheckBoxState,
+  getInviteLink,
 }) => {
   const [isSearchView, setIsSearchView] = useState(false);
 
@@ -174,6 +176,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     setCustomerDetails({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
+      workspaceId: customerData.workspaceId,
     });
     setShowModal(true);
   };
@@ -621,6 +624,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           setBodyText={setBodyText}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          getInviteLink={getInviteLink}
           setAddNumberModal={setShowAddNumberModal}
         />
       )}

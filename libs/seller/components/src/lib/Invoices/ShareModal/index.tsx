@@ -16,9 +16,12 @@ import { SVGS } from '../../Assets';
 import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
+<<<<<<< HEAD
 import { BlurView } from '../../BlurView';
 
 const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
+=======
+>>>>>>> 88ea5748e188241f1f040b28efda2cc694919e69
 
 const ShareModal = ({
   showShareModal,
@@ -35,7 +38,11 @@ const ShareModal = ({
   setBodyText,
   isLoading,
   setIsLoading,
+<<<<<<< HEAD
   setAddNumberModal,
+=======
+  getInviteLink,
+>>>>>>> 88ea5748e188241f1f040b28efda2cc694919e69
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
@@ -44,8 +51,17 @@ const ShareModal = ({
   const [editedBody, setEditedBody] = useState('');
 
   useEffect(() => {
-    setLink(`${PAYMENT_URL}${customerDetails.inviteId}`);
+     const getLink = async() => {
+      const response = await getInviteLink({
+        workspaceId: customerDetails.workspaceId,
+        inviteId: customerDetails.inviteId
+      })
+      setLink(response);
+    }
+    getLink();
+
   }, []);
+
 
   useEffect(() => {
     setEditedSubject(subjectText);

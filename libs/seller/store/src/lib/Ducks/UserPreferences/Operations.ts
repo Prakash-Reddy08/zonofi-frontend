@@ -10,5 +10,10 @@ export {
   getChannelsLastRefreshedDateTime,
   getThreadsLastRefreshedDateTime,
   getSelectedPrincipal,
+  updateSelectedPreferences,
   getToastState
 } from './userPreferencesSlice';
+export {
+  getPaymentPreferences,
+  updatePaymentPreferences,
+} from './UserPreferencesThunk';

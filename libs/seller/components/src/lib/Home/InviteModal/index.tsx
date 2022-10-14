@@ -11,6 +11,7 @@ import {
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Api } from '@zonofi/seller-helpers';
+import _ from 'lodash';
 
 interface InviteModalProps {
   setModalVisible: (visible: boolean) => void;
@@ -29,11 +30,18 @@ const InviteModal: React.FC<InviteModalProps> = ({
   const { colors, fonts, fontSize } = theme;
 
   const onAcceptInvite = async () => {
-    const response = await Api.put(`teaminvite/accept/${inviteId}`);
-    if (response?.status === 200) {
-      await getReceivedTeamInvites();
-    }
-    if (response) {
+    if (!_.isEmpty(inviteId)) {
+      const response = await Api.put(`teaminvite/accept/${inviteId}`);
+      if (response?.status === 200) {
+        console.log(response, 'Success Accept');
+        await getReceivedTeamInvites();
+      }
+      if (response) {
+        console.log(response, 'Error accept modal');
+        setModalVisible(false);
+      }
+    } else {
+      console.log(inviteId, 'Error, InviteId Not Found');
       setModalVisible(false);
     }
   };

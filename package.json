@@ -137,7 +137,6 @@
     "redux-persist": "^6.0.0",
     "regenerator-runtime": "0.13.7",
     "rn-fetch-blob": "^0.12.0",
-    "rn-snackbar": "^1.0.7",
     "tslib": "^2.0.0",
     "victory": "^36.6.6",
     "victory-native": "^36.6.6",
