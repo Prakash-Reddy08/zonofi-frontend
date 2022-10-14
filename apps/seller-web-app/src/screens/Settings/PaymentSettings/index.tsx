@@ -1,22 +1,14 @@
 import React from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { PaymentSettings } from '@zonofi/seller-components';
+import { PaymentSettings as Settings } from '@zonofi/seller-components';
 import {
-  useAppSelector,
-  getUserPreferencesState,
   workspacesOperations,
   userOperations,
   userPreferenceOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-export const SettingsPayments = (props) => {
-  const {
-    workspace,
-    workspaceId,
-    getPaymentPreferences,
-    updatePaymentPreferences,
-  } = props;
+export const PaymentSettings = (props) => {
   const { width, height } = Dimensions.get('window');
   console.log('dim', width, height);
   let isIpad = false;
@@ -32,23 +24,20 @@ export const SettingsPayments = (props) => {
         flex: 1,
       }}
     >
-      <PaymentSettings
-        workspaceId={workspaceId}
-        get={getPaymentPreferences}
-        update={updatePaymentPreferences}
+      <Settings {...props}
       />
     </LinearGradient>
   );
 };
 const mapDispatchToProps = {
-  getPaymentPreferences: userPreferenceOperations.getPaymentPreferences,
-  updatePaymentPreferences: userPreferenceOperations.updatePaymentPreferences,
+  get: userPreferenceOperations.getPaymentPreferences,
+  update: userPreferenceOperations.updatePaymentPreferences,
 };
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   //@ts-ignore
-  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
+  const workspaceId = workspacesOperations.getWorkspaceById(user?.workspaceId);
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(SettingsPayments);
+export default connect(mapStateToProps, mapDispatchToProps)(PaymentSettings);

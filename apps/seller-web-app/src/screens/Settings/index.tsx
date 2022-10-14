@@ -1,2 +1,2 @@
-export * from './SettingsCommunication/SettingsCommunication';
-export * from './SettingsPayments/SettingsPayments';
+export * from './SettingsLayout';
+export * from './PaymentSettings';
