@@ -305,7 +305,6 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
-
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
