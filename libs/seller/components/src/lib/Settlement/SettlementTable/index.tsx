@@ -305,14 +305,12 @@ const SettlementTable = (props) => {
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
-              Settlement UTR
+              Transfer UTR
             </div>
           );
         },
-        accessor: (data: { settlementUtr: any }) => {
-          let settlementUtr = data?.settlementUtr
-            ? `${data?.settlementUtr}`
-            : '-';
+        accessor: (data: { transferUtr: any }) => {
+          let settlementUtr = data?.transferUtr ? `${data?.transferUtr}` : '-';
           return (
             <div
               style={{
