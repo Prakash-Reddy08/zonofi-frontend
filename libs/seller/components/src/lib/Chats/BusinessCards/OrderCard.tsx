@@ -128,7 +128,7 @@ const OrderCard = (props) => {
               //   );
               // } else {
               linkTo(
-                `/admin/channels/app?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}&appId=ORDAPP01&mode=new`
+                `/admin/principal/order?id=${currentMessage?.channelID}&orderId=${currentMessage?.data?.orderId}&appId=ORDAPP01&mode=new`
               );
               // }
             }
