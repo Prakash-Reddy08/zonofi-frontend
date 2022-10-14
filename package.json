@@ -14,6 +14,7 @@
     "publish-web:qa": "aws s3 cp dist/apps/web-app/ s3://stage.app.zono.money --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2HRK4Y67G3L1O --paths /index.html",
     "publish-web:prod": "aws s3 cp dist/apps/web-app/ s3://app.zono.money --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E13R5WA1R0NV16 --paths /index.html",
     "start-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx serve seller-web-app",
+    "start-seller-web-app:prod": "npx env-cmd -f .env.seller.prod nx serve seller-web-app",
     "seller:android": "nx run-android seller-native-app",
     "android:staging": "nx run-android native-app --variant=stagingdebug",
     "android:staging-release": "nx run-android native-app --variant=stagingrelease",
@@ -28,7 +29,9 @@
     "android:fc:prod-debug": "nx run-android field-collection-native-app --variant=productiondebug",
     "postinstall": "patch-package",
     "build-seller-web-app:qa": "npx env-cmd -f .env.seller.qa nx build seller-web-app",
-    "publish-seller-web-app:qa": "aws s3 cp dist/apps/seller-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2HRK4Y67G3L1O --paths /index.html"
+    "publish-seller-web-app:qa": "aws s3 cp dist/apps/seller-web-app/ s3://stagev2.app.zonoapp.com --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id E2HRK4Y67G3L1O --paths /index.html",
+    "build-seller-web-app:prod": "GENERATE_SOURCEMAP=false env-cmd -f .env.seller.production craco build",
+    "publish-seller-web-app:prod": "aws s3 cp dist/apps/seller-web-app/ s3://app.zonoapp.com/ --recursive --acl public-read --region ap-southeast-1 && aws cloudfront create-invalidation --distribution-id EVBG8I2PBAR5Y --paths /index.html"
   },
   "private": true,
   "dependencies": {
