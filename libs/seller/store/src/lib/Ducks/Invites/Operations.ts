@@ -1,4 +1,8 @@
-export { getPendingInvitesFromServer, getInviteDetails } from './InvitesThunk';
+export {
+  getPendingInvitesFromServer,
+  getInviteDetails,
+  getInviteLink,
+} from './InvitesThunk';
 
 export {
   getTeamMembersAndAllCustomersFromServer,

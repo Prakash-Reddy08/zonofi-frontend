@@ -29,6 +29,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   triggerShareEvent,
   downloadInvoiceDetailsPdf,
   cancelInvoice,
+  getInviteLink,
 }) => {
   const [data, setData] = useState<InvoicesEntity>();
   const [billDetails, setBillDetails] = useState<BillDetail>();
@@ -107,6 +108,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     setCustomerDetails({
       name: data.customerName,
       inviteId: data.inviteId,
+      workspaceId: data.workspaceId,
     });
     setShowModal(true);
   };
@@ -246,6 +248,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           setBodyText={setBodyText}
           isLoading={loaders.message}
           setIsLoading={setLoaders}
+          getInviteLink={getInviteLink}
         />
       )}
     </View>
@@ -282,6 +285,7 @@ const styles = EStyleSheet.create({
 const mapDispatchToProps = {
   getPaymentInvoiceById: paymentInvoiceOperations.getPaymentInvoiceById,
   getInviteDetails: invitesOperations.getInviteDetails,
+  getInviteLink: invitesOperations.getInviteLink,
   getCommunicationTemplateData:
     paymentInvoiceOperations.getCommunicationTemplateData,
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,

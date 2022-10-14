@@ -16,7 +16,6 @@ import { SVGS } from '../../Assets';
 import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
-const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
 
 const ShareModal = ({
   showShareModal,
@@ -33,6 +32,7 @@ const ShareModal = ({
   setBodyText,
   isLoading,
   setIsLoading,
+  getInviteLink,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
@@ -41,8 +41,17 @@ const ShareModal = ({
   const [editedBody, setEditedBody] = useState('');
 
   useEffect(() => {
-    setLink(`${PAYMENT_URL}${customerDetails.inviteId}`);
+     const getLink = async() => {
+      const response = await getInviteLink({
+        workspaceId: customerDetails.workspaceId,
+        inviteId: customerDetails.inviteId
+      })
+      setLink(response);
+    }
+    getLink();
+
   }, []);
+
 
   useEffect(() => {
     setEditedSubject(subjectText);
