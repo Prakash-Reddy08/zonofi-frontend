@@ -299,5 +299,7 @@
   "CHANNELS": "Channels",
   "PRINCIPAL": "Principal",
   "MONEY": "Money",
-  "MORE": "More"
+  "MORE": "More",
+  "WALLET_DESC": "Paytm, Phonepe, GPay",
+  "WALLET": "WALLETS"
 }

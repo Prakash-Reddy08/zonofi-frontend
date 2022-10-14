@@ -313,7 +313,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
         </Text>
       </View>
       {paymentSettingsResponse?.data &&
-        paymentSettingsResponse?.data?.linkSetting?.upi ? 
+      paymentSettingsResponse?.data?.linkSetting?.upi ? (
         <ZCard style={styles.outerCardStyle}>
           <Text style={styles.sectionStyle}>
             {Strings.UPI.toLocaleUpperCase()}
@@ -326,14 +326,13 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               }}
               navigate={navigate}
               upiId={upiIdresponse?.data?.upi}
-            />x
+            />
           </ZCard>
         </ZCard>
-       : null}
-      {/* <View style={{ flex: 1 }}> */}
-      <View>
+      ) : null}
+      <View style={{ flex: 1 }}>
         {paymentSettingsResponse?.data &&
-        paymentSettingsResponse?.data?.linkSetting?.upi ? 
+        paymentSettingsResponse?.data?.linkSetting?.upi ? (
           <ArrowOptionButton
             icon={
               <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
@@ -346,9 +345,9 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               appPaymentState.mode === PaymentMode.UPI
             }
           />
-         : null}
+        ) : null}
         {paymentSettingsResponse?.data &&
-        paymentSettingsResponse?.data?.linkSetting?.creditCard ? 
+        paymentSettingsResponse?.data?.linkSetting?.creditCard ? (
           <ArrowOptionButton
             icon={
               <Icon
@@ -367,9 +366,9 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               appPaymentState.mode === PaymentMode.CREDIT_CARD
             }
           />
-         : null}
+        ) : null}
         {paymentSettingsResponse?.data &&
-        paymentSettingsResponse?.data?.linkSetting?.debitCard ? 
+        paymentSettingsResponse?.data?.linkSetting?.debitCard ? (
           <ArrowOptionButton
             icon={
               <Icon
@@ -388,9 +387,9 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               appPaymentState.mode === PaymentMode.DEBIT_CARD
             }
           />
-         : null}
+        ) : null}
         {paymentSettingsResponse?.data &&
-        paymentSettingsResponse?.data?.linkSetting?.netBanking ? 
+        paymentSettingsResponse?.data?.linkSetting?.netBanking ? (
           <ArrowOptionButton
             icon={
               <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
@@ -405,15 +404,15 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               appPaymentState.mode === PaymentMode.NET_BANKING
             }
           />
-         : null}
-         {paymentSettingsResponse?.data &&
-        paymentSettingsResponse?.data?.linkSetting?.wallet ? 
+        ) : null}
+        {paymentSettingsResponse?.data &&
+        paymentSettingsResponse?.data?.linkSetting?.wallet ? (
           <ArrowOptionButton
             icon={
-              <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
+              <SvgAsset SVGComponent={SVGS.Wallet} height={20} width={20} />
             }
-            heading={Strings.NET_BANKING}
-            description={Strings.NET_BANKING_DESC}
+            heading={Strings.WALLET}
+            description={Strings.WALLET_DESC}
             triggerNavigation={() => {
               InitiatePayment(PaymentMode.WALLET);
             }}
@@ -422,7 +421,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
               appPaymentState.mode === PaymentMode.WALLET
             }
           />
-         : null}
+        ) : null}
       </View>
       <LoadingComponent
         isVisible={isVisible}
