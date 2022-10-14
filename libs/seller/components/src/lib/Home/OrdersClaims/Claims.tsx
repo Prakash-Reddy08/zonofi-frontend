@@ -553,7 +553,7 @@ export const Claims: React.FC<ClaimsProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/channels/claimApp?claimId=${claimsState?.claim?.id}&inviteId=${inviteId}&workspaceId=${principalWorkspaceID}&appId=CLMAPP01&mode=new`
+          `/admin/principal/claims?claimId=${claimsState?.claim?.id}&inviteId=${inviteId}&workspaceId=${principalWorkspaceID}&appId=CLMAPP01&mode=new`
         )
       }
     />

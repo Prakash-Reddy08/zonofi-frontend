@@ -136,7 +136,7 @@ const getOrderFeed = (item: EventModel, addInfo: OrderAddInfo, linkTo: any) => {
 
         if (channelObj) {
           linkTo(
-            `/admin/channels/app?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`,
+            `/admin/principal/order?id=${addInfo?.channelId}&orderId=${addInfo?.orderId}&appId=ORDAPP01&mode=new`,
           );
         } else {
           AlertMessage('Error', 'You are not authorized to view the order');
@@ -358,7 +358,7 @@ const getClaimFeed = (item: EventModel, addInfo: ClaimAddInfo, linkTo: any) => {
       style={styles.container}
       onPress={() => {
         linkTo(
-          `/admin/channels/claimApp?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`,
+          `/admin/principal/claims?claimId=${addInfo?.claimId}&inviteId=${addInfo?.inviteId}&workspaceId=${addInfo?.principalWorkspaceId}&appId=CLMAPP01&mode=new`,
         );
       }}>
       <View

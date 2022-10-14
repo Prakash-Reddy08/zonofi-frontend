@@ -295,6 +295,17 @@ const linking = {
           details: {
             path: 'channels/chat/details',
           },
+          principal: {
+            path: 'principal',
+            screens: {
+              order: {
+                path: 'order',
+              },
+              claims: {
+                path: 'claims',
+              },
+            },
+          },
           app: {
             path: 'channels/chat/app',
           },
@@ -311,6 +322,14 @@ const linking = {
           threads: {
             path: 'threads/chat',
             // exact: true,
+          },
+          ledgerDetails: {
+            path: 'principal/ledgerDetails',
+            screens: {
+              order: {
+                path: 'principal/order',
+              },
+            },
           },
           threadDetails: {
             path: 'threads/chat/details',
@@ -409,6 +428,7 @@ const linking = {
                   },
                 },
               },
+
               customers: {
                 path: 'customers',
                 screens: {
