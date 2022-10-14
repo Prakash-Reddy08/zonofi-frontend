@@ -69,6 +69,7 @@ interface InvoiceScreenProps {
   triggerSMS: any;
   getInviteLink: any;
   updatePhone: any;
+  customerMobile: (inviteId: string, workspaceId: string) => string | null;
 }
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
@@ -84,6 +85,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   triggerSMS,
   getInviteLink,
   updatePhone,
+  customerMobile,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -821,6 +823,7 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           setSelected={setAllSelected}
           getInviteLink={getInviteLink}
           updatePhone={updatePhone}
+          customerMobile={customerMobile}
         />
       </View>
       <UploadInvoicesFloatingNav

@@ -33,6 +33,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   cancelInvoice,
   getInviteLink,
   updatePhone,
+  getCustomerDetails,
 }) => {
   const [data, setData] = useState<InvoicesEntity>();
   const [billDetails, setBillDetails] = useState<BillDetail>();
@@ -101,6 +102,11 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     }
   };
 
+  const customerMobile = async (inviteId: string, workspaceId: string) => {
+    const response = await getCustomerDetails(inviteId, workspaceId);
+    return response.records[0].phone;
+  };
+
   const shareRemindEventHandler = (eventName: string) => {
     if (eventName === STRINGS.SHARE) {
       setIsShare(true);
@@ -115,7 +121,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       name: data.customerName,
       inviteId: data.inviteId,
       workspaceId: data.workspaceId,
-      phone: data.customerPhoneNumber,
+      phone: customerMobile(data.inviteId, data.workspaceId),
     });
     setShowModal(true);
   };
@@ -316,6 +322,7 @@ const mapDispatchToProps = {
   downloadInvoiceDetailsPdf: paymentInvoiceOperations.downloadInvoiceDetailsPdf,
   cancelInvoice: paymentInvoiceOperations.cancelInvoice,
   updatePhone: customerOperations.updateMobileNumber,
+  getCustomerDetails: customerOperations.getCustomerById,
 };
 const ReduxConnector = connect(null, mapDispatchToProps);
 

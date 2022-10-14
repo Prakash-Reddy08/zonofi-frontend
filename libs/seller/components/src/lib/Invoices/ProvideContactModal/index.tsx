@@ -16,7 +16,7 @@ export interface CustomerData {
   name: string;
   inviteId: string;
   workspaceId: string;
-  phone: string;
+  phone: string | null;
 }
 export interface ProvideContactModalProps {
   showModal: boolean;

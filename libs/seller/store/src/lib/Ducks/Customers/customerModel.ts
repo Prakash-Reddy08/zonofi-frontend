@@ -356,3 +356,36 @@ export interface UpdateMobile {
   senderWorkspaceId: string;
   phone: string;
 }
+
+export interface InvitedCustomer {
+  records: InvitedCustomerRecord[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface InvitedCustomerRecord {
+  id: string;
+  phone: string;
+  senderUserId: string;
+  senderWorkspaceId: string;
+  status: string;
+  createdDate: Date;
+  updatedDate: Date;
+  gstin: string;
+  businessPAN: string;
+  distributorCode: string;
+  postalCode: string;
+  physicalAddress: string;
+  companyName: string;
+  stateId: string;
+  countryId: string;
+  mobile: null;
+  cityName: string;
+  name: string;
+  email: string;
+  spaceName: null;
+  address: null;
+  profilePic: null;
+  wgstin: null;
+}

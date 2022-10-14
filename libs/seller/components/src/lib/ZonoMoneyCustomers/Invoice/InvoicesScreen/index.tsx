@@ -28,6 +28,7 @@ const InvoicesScreen = (props) => {
     setSortCreatedDateTableHeader,
     getInviteLink,
     updatePhone,
+    customerMobile,
   } = props;
   const [showModal, setShowModal] = useState(false);
   const [customerDetails, setCustomerDetails] = useState<CustomerData>();
@@ -74,7 +75,7 @@ const InvoicesScreen = (props) => {
       name: customerData.customerName,
       inviteId: customerData.inviteId,
       workspaceId: customerData.workspaceId,
-      phone: customerData.customerPhoneNumber,
+      phone: customerMobile(customerData.inviteId, customerData.workspaceId),
     });
     setShowModal(true);
   };

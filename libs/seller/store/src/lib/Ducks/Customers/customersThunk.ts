@@ -10,6 +10,7 @@ import {
   CustomerPaymentInvoices,
   PaymentTransactions,
   UpdateMobile,
+  InvitedCustomer,
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -213,3 +214,14 @@ export const updateMobileNumber = (payload: UpdateMobile) => async () => {
     AlertMessage('ERROR', response?.message);
   }
 };
+
+export const getCustomerById =
+  (inviteId: string, workspaceId: string) => async () => {
+    const response = await Api.get<InvitedCustomer>(
+      `customers/${workspaceId}?inviteId=${inviteId}`
+    );
+    if (response?.data) {
+      return response.data;
+    }
+    return null;
+  };

@@ -26,7 +26,13 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
     triggerSMS,
     getInviteLink,
     updatePhone,
+    getCustomerDetails,
   } = props;
+
+  const customerMobile = async (inviteId: string, workspaceId: string) => {
+    const response = await getCustomerDetails(inviteId, workspaceId);
+    return response.records[0].phone;
+  };
 
   return (
     <InvoiceScreen
@@ -43,6 +49,8 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
       triggerSMS={triggerSMS}
       getInviteLink={getInviteLink}
       updatePhone={updatePhone}
+      //@ts-ignore
+      customerMobile={customerMobile}
     />
   );
 };
@@ -72,6 +80,7 @@ const mapDispatchToProps = {
   triggerSMS: paymentInvoiceOperations.sendSMS,
   getInviteLink: invitesOperations.getInviteLink,
   updatePhone: customerOperations.updateMobileNumber,
+  getCustomerDetails: customerOperations.getCustomerById,
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
