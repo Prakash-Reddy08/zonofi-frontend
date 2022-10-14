@@ -9,7 +9,7 @@
     ["@babel/preset-env", {"useBuiltIns": "entry"}],
     "@babel/preset-react",
     "@babel/preset-flow",
-    "@babel/preset-typescript"
+    ["@babel/preset-typescript",{"useBuiltIns": "entry"}]
   ],
   "plugins": [
     ["react-native-web", { "commonjs": true }],

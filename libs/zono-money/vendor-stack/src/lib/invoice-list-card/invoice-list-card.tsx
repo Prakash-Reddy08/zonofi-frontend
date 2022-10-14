@@ -346,10 +346,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
     };
 
     useEffect(() => {
-      if (
-        custInviteData.inviteId &&
-        custInviteData.seller?.workspaceId
-      ) {
+      if (custInviteData.inviteId && custInviteData.seller?.workspaceId) {
         getNewInvoiceRequest({
           pageNo: 1,
           pageSize: 1,
@@ -462,6 +459,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
         headings={headings}
         changeTabs={changeTabs}
         navigateToListItem={(id) => triggerNavigation(id)}
+        //@ts-ignore
         info={getData(variant)}
         type={type}
         extraLoading={extraLoading}

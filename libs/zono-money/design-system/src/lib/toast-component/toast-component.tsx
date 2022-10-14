@@ -1,20 +1,14 @@
 import {
   ErrorVariants,
   Strings,
-  // useAppSelector,
-} from '@zonofi/zono-money-helpers';
-// import {
-//   getToast,
-//   getToastVisibility,
-//   hideToast,
-//   store,
-// } from '@zonofi/zono-money-store';
-import {
-  getToastState,
-  showToast,
   useAppSelector,
+} from '@zonofi/zono-money-helpers';
+import {
+  getToast,
+  getToastVisibility,
   hideToast,
-} from '@zonofi/seller-store';
+  store,
+} from '@zonofi/zono-money-store';
 import React from 'react';
 
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
@@ -27,7 +21,7 @@ import { Snackbar } from '../snackbar/snackbar';
 export interface ToastComponentProps {}
 
 export const ToastComponent: React.FC<ToastComponentProps> = () => {
-  const toast = useAppSelector((state) => getToastState(state));
+  const toast = useAppSelector((state) => getToast(state));
   const dispatch = useDispatch();
 
   const variantToColors = (variant: string) => {
