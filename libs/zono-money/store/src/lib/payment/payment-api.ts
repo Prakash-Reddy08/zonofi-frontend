@@ -11,7 +11,7 @@ import {
   PaymentCollectionReportsRequestParams,
   PaymentCollectionReportsResponse,
   PaymentHistory,
-  PaymentSettings,
+  PaymentSettingsResponse,
   RecordPaymentRequest,
   RecordPaymentResponse,
   UPIIdResponse,
@@ -119,7 +119,7 @@ export const paymentApi = zonoApi.injectEndpoints({
       }),
     }),
     getPaymentSettings: builder.query<
-      PaymentSettings,
+      PaymentSettingsResponse,
       { sellerWorkSpaceId: string }
     >({
       query: (params) => ({

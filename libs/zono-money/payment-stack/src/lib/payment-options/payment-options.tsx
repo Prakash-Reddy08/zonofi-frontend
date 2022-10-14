@@ -333,7 +333,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
       </ZCard>
       <View style={{ flex: 1 }}>
         {paymentSettingsResponse?.data &&
-          paymentSettingsResponse?.data?.upi && (
+          paymentSettingsResponse?.data?.linkSetting?.upi && (
             <ArrowOptionButton
               icon={
                 <Icon name="qr-code" color={colors.zonoWhite.color} size={20} />
@@ -348,7 +348,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             />
           )}
         {paymentSettingsResponse?.data &&
-          paymentSettingsResponse?.data?.creditCard &&
+          paymentSettingsResponse?.data?.linkSetting?.creditCard &&
           (
             <ArrowOptionButton
               icon={
@@ -370,7 +370,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             />
           )}
           {paymentSettingsResponse?.data &&
-          paymentSettingsResponse?.data?.debitCard &&
+          paymentSettingsResponse?.data?.linkSetting?.debitCard &&
           (
             <ArrowOptionButton
               icon={
@@ -392,7 +392,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
             />
           )}
         {paymentSettingsResponse?.data &&
-          paymentSettingsResponse?.data?.netBanking && (
+          paymentSettingsResponse?.data?.linkSetting?.netBanking && (
             <ArrowOptionButton
               icon={
                 <SvgAsset SVGComponent={SVGS.Internet} height={20} width={20} />
