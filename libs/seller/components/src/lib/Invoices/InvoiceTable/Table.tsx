@@ -22,7 +22,6 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
-import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -46,8 +45,6 @@ interface InvoiceTableProps {
   setSelected: any;
   selectAllCheckBoxState: any;
   getInviteLink: any;
-  updatePhone: any;
-  getCustomerDetails: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -68,9 +65,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   selected,
   setSelected,
   selectAllCheckBoxState,
-  getInviteLink,
-  updatePhone,
-  getCustomerDetails,
+  getInviteLink
 }) => {
   const [isSearchView, setIsSearchView] = useState(false);
 
@@ -86,7 +81,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [filterInputCustomerNameValue, setFilterInputCustomerNameValue] =
     useState('');
   const [showModal, setShowModal] = useState(false);
-  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
+  const [customerDetails, setCustomerDetails] = useState({});
   const [isShare, setIsShare] = useState(true);
   const [inviteId, setInvteId] = useState('');
   const [communicationType, setCommunicationType] = useState('EMAIL');
@@ -98,10 +93,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredItemId, setHoveredItemId] = useState('');
-  const [editedSubject, setEditedSubject] = useState('');
-  const [editedBody, setEditedBody] = useState('');
-  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
-
   useEffect(() => {
     if (isSearchView) {
       const searchViewTable = [
@@ -631,24 +622,6 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           isLoading={isLoading}
           setIsLoading={setIsLoading}
           getInviteLink={getInviteLink}
-          editedSubject={editedSubject}
-          setEditedSubject={setEditedSubject}
-          editedBody={editedBody}
-          setEditedBody={setEditedBody}
-          setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
-        />
-      )}
-      {showAddNumberModal && (
-        <ProvideContactModal
-          showModal={showAddNumberModal}
-          setShowModal={setShowAddNumberModal}
-          handleShareClick={handleShareClick}
-          customerData={customerDetails}
-          updatePhone={updatePhone}
-          editedSubject={editedSubject}
-          editedBody={editedBody}
-          setCustomerData={setCustomerDetails}
         />
       )}
     </>
