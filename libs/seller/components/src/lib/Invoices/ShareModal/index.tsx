@@ -16,6 +16,7 @@ import { SVGS } from '../../Assets';
 import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
+import { BlurView } from '../../BlurView';
 
 const ShareModal = ({
   showShareModal,
@@ -147,6 +148,7 @@ const ShareModal = ({
         setShowShareModal(false);
       }}
     >
+      <BlurView />
       <View style={styles.modalBackground}>
         <View style={styles.modalShareLink}>
           <View style={styles.modalTitle}>

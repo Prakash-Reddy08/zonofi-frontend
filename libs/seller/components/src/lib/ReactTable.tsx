@@ -57,7 +57,7 @@ const ReactTable = (props) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 cursor: 'pointer',
-                width: '100%',
+                width: '98%',
                 borderRadius: '6px',
               }}
               {...row.getRowProps()}
