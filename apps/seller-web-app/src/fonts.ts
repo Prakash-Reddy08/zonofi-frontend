@@ -206,9 +206,4 @@ export const fonts = `
   @font-face {
     font-family: 'FiraSansCondensed-ThinItalic';
     src: url(${require('./assets/fonts/FiraSansCondensed-ThinItalic.ttf')}) format('truetype');
-  }
-  @font-face {
-    font-family: 'CircularStd-Medium';
-    src: url(${require('./assets/fonts/CircularStd-Medium.otf')}) format('truetype');
-  }
-`;
+  }`;

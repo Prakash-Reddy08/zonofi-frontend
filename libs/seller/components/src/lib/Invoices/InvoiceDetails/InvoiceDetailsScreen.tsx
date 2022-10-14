@@ -14,13 +14,11 @@ import {
   BillDetail,
   InvoicesEntity,
   PaymentInvoiceByIdPayloadProps,
-  customerOperations,
 } from '@zonofi/seller-store';
 import { STRINGS } from '../strings';
 import { AlertMessage } from '../../AlertMessage';
 import ShareModal from '../ShareModal';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
-import ProvideContactModal, { CustomerData } from '../ProvideContactModal';
 
 interface Props extends PropsFromRedux {}
 
@@ -32,14 +30,12 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   downloadInvoiceDetailsPdf,
   cancelInvoice,
   getInviteLink,
-  updatePhone,
-  getCustomerDetails,
 }) => {
   const [data, setData] = useState<InvoicesEntity>();
   const [billDetails, setBillDetails] = useState<BillDetail>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showModal, setShowModal] = useState(false);
-  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
+  const [customerDetails, setCustomerDetails] = useState({});
   const [isShare, setIsShare] = useState(true);
   const [inviteId, setInvteId] = useState('');
   const [communicationType, setCommunicationType] = useState('EMAIL');
@@ -55,9 +51,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
   });
   const route = useRoute();
   const [isCancelled, setIsCancelled] = useState(false);
-  const [editedSubject, setEditedSubject] = useState('');
-  const [editedBody, setEditedBody] = useState('');
-  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
 
   useEffect(() => {
     if (route.params['id']) {
@@ -102,11 +95,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     }
   };
 
-  const customerMobile = async (inviteId: string, workspaceId: string) => {
-    const response = await getCustomerDetails(inviteId, workspaceId);
-    return response.records[0].phone;
-  };
-
   const shareRemindEventHandler = (eventName: string) => {
     if (eventName === STRINGS.SHARE) {
       setIsShare(true);
@@ -121,8 +109,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       name: data.customerName,
       inviteId: data.inviteId,
       workspaceId: data.workspaceId,
-      //@ts-ignore
-      phone: customerMobile(data.inviteId, data.workspaceId),
     });
     setShowModal(true);
   };
@@ -260,27 +246,9 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
           bodyText={bodyText}
           setSubjectText={setSubjectText}
           setBodyText={setBodyText}
-          isLoading={isLoading}
-          setIsLoading={setIsLoading}
+          isLoading={loaders.message}
+          setIsLoading={setLoaders}
           getInviteLink={getInviteLink}
-          editedSubject={editedSubject}
-          setEditedSubject={setEditedSubject}
-          editedBody={editedBody}
-          setEditedBody={setEditedBody}
-          setShowAddNumberModal={setShowAddNumberModal}
-          getCustomerDetails={getCustomerDetails}
-        />
-      )}
-      {showAddNumberModal && (
-        <ProvideContactModal
-          showModal={showAddNumberModal}
-          setShowModal={setShowAddNumberModal}
-          handleShareClick={handleShareClick}
-          customerData={customerDetails}
-          updatePhone={updatePhone}
-          editedSubject={editedSubject}
-          editedBody={editedBody}
-          setCustomerData={setCustomerDetails}
         />
       )}
     </View>
@@ -323,8 +291,6 @@ const mapDispatchToProps = {
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
   downloadInvoiceDetailsPdf: paymentInvoiceOperations.downloadInvoiceDetailsPdf,
   cancelInvoice: paymentInvoiceOperations.cancelInvoice,
-  updatePhone: customerOperations.updateMobileNumber,
-  getCustomerDetails: customerOperations.getCustomerById,
 };
 const ReduxConnector = connect(null, mapDispatchToProps);
 
