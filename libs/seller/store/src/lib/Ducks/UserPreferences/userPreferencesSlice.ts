@@ -168,7 +168,7 @@ const userPreferencesSlice = createSlice({
     updatePaymentPreferences(state, action: PayloadAction<PaymentPreferences>) {
       console.log('updatePaymentPreferences', action);
       state.paymentPreferences = action.payload;
-   },
+    },
     showToast(state, action: PayloadAction<Toast>) {
       state.toast = action?.payload;
     },
@@ -221,18 +221,17 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
-
 export const getPaymentPreferences = createSelector(
   (state: RootState) =>
     state?.userPreferencesData?.userPreferences?.paymentPreferences,
   (PaymentPreferences: PaymentPreferences) => {
     return PaymentPreferences;
   }
+);
 
 export const getToastState = createSelector(
   (state: RootState) => state.userPreferencesData.userPreferences,
   (state: UserPreferencesState) => state.toast
-
 );
 
 export const {

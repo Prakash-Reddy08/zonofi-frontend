@@ -17,13 +17,12 @@ interface PaymentSettingsProps {
   update: any;
 }
 
-enum PaymentMode{
+enum PaymentMode {
   UPI = 'UPI',
-  Net_Banking= 'Net Banking',
-  Virtual_Account='Virtual Account',
-  Credit_Card= 'Credit Card',
-  Debit_Card= 'Debit Card',
-
+  Net_Banking = 'Net Banking',
+  Wallet = 'Wallet',
+  Credit_Card = 'Credit Card',
+  Debit_Card = 'Debit Card',
 }
 
 export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
@@ -41,13 +40,19 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
         expiry: 0,
         upi: type === PaymentMode.UPI ? isSelected : paymentPreferences?.upi,
         netBanking:
-          type === PaymentMode.Net_Banking ? isSelected : paymentPreferences?.netBanking,
+          type === PaymentMode.Net_Banking
+            ? isSelected
+            : paymentPreferences?.netBanking,
         wallet:
-          type === PaymentMode.Virtual_Account ? isSelected : paymentPreferences?.wallet,
+          type === PaymentMode.Wallet ? isSelected : paymentPreferences?.wallet,
         creditCard:
-          type === PaymentMode.Credit_Card ? isSelected : paymentPreferences?.creditCard,
+          type === PaymentMode.Credit_Card
+            ? isSelected
+            : paymentPreferences?.creditCard,
         debitCard:
-          type === PaymentMode.Debit_Card ? isSelected : paymentPreferences?.debitCard,
+          type === PaymentMode.Debit_Card
+            ? isSelected
+            : paymentPreferences?.debitCard,
       });
     }
   };
@@ -73,38 +78,53 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
       </Text>
       <View style={styles.preferenceView}>
         <PreferenceSelectionCard
-          iconName={SVGS.Bank}
-          paymentType={PaymentMode.Net_Banking}
-          isSelected={settings?.netBanking}
-          onChange={setPaymentPreferences}
-        />
-        <PreferenceSelectionCard
           iconName={SVGS.Upi}
           paymentType={PaymentMode.UPI}
           isSelected={settings?.upi}
           onChange={setPaymentPreferences}
+          text={
+            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+          }
+        />
+        <PreferenceSelectionCard
+          iconName={SVGS.Bank}
+          paymentType={PaymentMode.Net_Banking}
+          isSelected={settings?.netBanking}
+          onChange={setPaymentPreferences}
+          text={
+            "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform."
+          }
         />
         <PreferenceSelectionCard
           iconName={SVGS.UserLogo}
-          paymentType={PaymentMode.Virtual_Account}
+          paymentType={PaymentMode.Wallet}
           isSelected={settings?.wallet}
           onChange={setPaymentPreferences}
+          text={
+            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+          }
         />
         <PreferenceSelectionCard
           iconName={SVGS.CreditCard}
           paymentType={PaymentMode.Credit_Card}
           isSelected={settings?.creditCard}
           onChange={setPaymentPreferences}
+          text={
+            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+          }
         />
         <PreferenceSelectionCard
           iconName={SVGS.CreditCard}
           paymentType={PaymentMode.Debit_Card}
           isSelected={settings?.debitCard}
           onChange={setPaymentPreferences}
+          text={
+            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+          }
         />
       </View>
-      <View style={styles.textView}>
-        {/* <View>
+      {/* <View style={styles.textView}>
+        <View>
           <View style={styles.flexRow}>
             <img src={SVGS.BankIcon} height={30} width={33} />
             <Text style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}>
@@ -116,10 +136,10 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
             Settled In Your Default Bank Account
           </Text>
         </View>
-        <AddBankButton /> */}
+        <AddBankButton />
       </View>
       <View style={styles.detailsView}>
-        {/* <AccountDetailsCard
+        <AccountDetailsCard
           accountHolderName={'Gopal Krishna'}
           bankName={'HDFC BANK'}
           accountNumber={'3388116529758'}
@@ -134,8 +154,8 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           ifsc={'ICICI0003569'}
           alias={'ICICI Bank'}
           accountType={false}
-        /> */}
-      </View>
+        />
+      </View> */}
     </View>
   );
 };
@@ -164,11 +184,13 @@ const styles = StyleSheet.create({
     marginRight: 'auto',
     borderRadius: 5,
     marginTop: isWeb() ? 30 : 10,
+    // width: '75vw',
     width: '72vw',
   },
   preferenceView: {
     flexDirection: 'row',
-    height: '32%',
+    // height: '32%',
+    height: '63%',
     marginVertical: '2%',
   },
   detailsView: {
