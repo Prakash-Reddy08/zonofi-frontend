@@ -221,7 +221,7 @@ const getValidPath = (path: string) => {
   const isTeamInviteScreenVisible = user?.teamInviteId;
   const sessionData = sessionOperations.getAllSessionData();
   const authenticationToken = authenticationTokenOperations.getAllTokens();
-  const isLoginScreenVisible = !user?.mobile;
+  const isLoginScreenVisible = !authenticationToken?.token || !user?.mobile;
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;
@@ -305,7 +305,7 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
-
+          
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
