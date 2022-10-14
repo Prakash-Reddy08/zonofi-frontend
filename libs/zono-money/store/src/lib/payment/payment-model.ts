@@ -78,6 +78,7 @@ export interface CreatePaymentRequest {
   docNumberToClear?: string[];
   paymentDate?: string;
   teamMemberId?: string;
+  paymentMode?: string;
 }
 
 export interface SellerDetails {

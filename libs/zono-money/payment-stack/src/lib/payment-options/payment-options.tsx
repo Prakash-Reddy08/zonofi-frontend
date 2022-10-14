@@ -204,6 +204,7 @@ export const PaymentOptions: React.FC<PaymentOptionsProps> = ({
           amountPaid: data?.amountToPay,
           currencyCode: 'INR',
           paymentProvider: PaymentProvider.CASHFREE,
+          paymentMode:mode?.toLowerCase()
         },
       });
     }
