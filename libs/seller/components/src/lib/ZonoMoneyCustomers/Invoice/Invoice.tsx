@@ -25,7 +25,9 @@ const Invoice = (props) => {
     getInvoicesTableList,
     getCommunicationTemplateData,
     triggerShareEvent,
-    getInviteLink
+    getInviteLink,
+    updatePhone,
+    getCustomerDetails,
   } = props;
   const [pageNo, setPageNo] = useState(1);
   const [startRecord, setStartRecord] = useState(0);
@@ -85,6 +87,11 @@ const Invoice = (props) => {
 
   const onPreviousPage = () => {
     setPageNo(pageNo - 1);
+  };
+
+  const customerMobile = async (inviteId: string, workspaceId: string) => {
+    const response = await getCustomerDetails(inviteId, workspaceId);
+    return response.records[0].phone;
   };
 
   return (
@@ -162,6 +169,8 @@ const Invoice = (props) => {
                 sortCreatedDateTableHeader={sortCreatedDateTableHeader}
                 setSortCreatedDateTableHeader={setSortCreatedDateTableHeader}
                 getInviteLink={getInviteLink}
+                updatePhone={updatePhone}
+                getCustomerDetails={getCustomerDetails}
               />
             )}
           </View>
@@ -229,10 +238,13 @@ const mapStateToProps = (props) => {
 
 const mapDispatchToProps = {
   getInvoicesTableList: customerOperations.getInvoicesTableList,
-   getInviteLink : invitesOperations.getInviteLink,
+  getInviteLink: invitesOperations.getInviteLink,
   getCommunicationTemplateData:
     paymentInvoiceOperations.getCommunicationTemplateData,
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
+  updatePhone: customerOperations.updateMobileNumber,
+  getCustomerDetails: customerOperations.getCustomerById,
+
 };
 
 export default connect(mapStateToProps, mapDispatchToProps)(Invoice);
