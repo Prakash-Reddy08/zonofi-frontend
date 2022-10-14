@@ -85,7 +85,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
   useEffect(() => {
     if (
-      custInviteData.buyer?.workspaceId &&
+      custInviteData.inviteId &&
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({

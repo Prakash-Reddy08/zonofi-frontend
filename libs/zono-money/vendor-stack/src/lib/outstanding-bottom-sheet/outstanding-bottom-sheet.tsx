@@ -50,7 +50,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
 
   useEffect(() => {
     if (
-      custInviteData.buyer?.workspaceId &&
+      custInviteData.inviteId &&
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
