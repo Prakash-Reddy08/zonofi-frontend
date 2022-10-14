@@ -40,7 +40,7 @@ const ShareModal = ({
   editedBody,
   setEditedBody,
   setShowAddNumberModal,
-  getCustomerDetails
+  getCustomerDetails,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
@@ -58,10 +58,9 @@ const ShareModal = ({
     const getCustomer = async () => {
       const response = await getCustomerDetails(
         customerDetails.inviteId,
-        customerDetails.workspaceId,
+        customerDetails.workspaceId
       );
-      response?.records && setMobileNumber(response?.records[0]?.phone)
-     
+      response?.records && setMobileNumber(response?.records[0]?.phone);
     };
     getLink();
     getCustomer();

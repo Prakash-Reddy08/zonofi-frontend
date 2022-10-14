@@ -6,7 +6,6 @@ import { useTheme } from 'react-native-paper';
 import { DateRangePicker, DateRangePickerModal } from '../Invoices';
 import { DateFilterPickerModal } from '../Payments/PaymentTransactionsList/DateFilter';
 import { PaymentsDateFilterOption } from '../Payments';
-import { SearchIcon } from '../Icons';
 import { SVGS } from '../Assets';
 
 const HeaderMain = (props) => {
@@ -130,7 +129,7 @@ const HeaderMain = (props) => {
             }}
           >
             <View style={styles.searchIconView}>
-              <SearchIcon style={{ cursor: 'pointer' }} />
+              <img src={SVGS.SearchIcon} alt="" height="16px" />
             </View>
           </TouchableOpacity>
           <Popup
