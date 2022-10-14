@@ -9,15 +9,19 @@ export interface CustomerInviteResponse {
 export interface Seller {
   workspaceId: string;
   name: string;
-  // address: Address
+  shortName?: string;
+  address?: any;
   phone: string;
+  userId?: string;
 }
 
 export interface Buyer {
   workspaceId: string;
   name: string;
-  // address: Address
+  address?: any;
   phone: string;
+  customerCode?: string;
+  userId?: string;
 }
 
 export interface LastLinkClicked {
