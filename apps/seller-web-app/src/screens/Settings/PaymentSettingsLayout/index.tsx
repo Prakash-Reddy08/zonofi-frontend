@@ -1,14 +1,14 @@
 import React from 'react';
 import { View, Dimensions, Text, TouchableOpacity } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { PaymentSettings as Settings } from '@zonofi/seller-components';
+import { PaymentSettings } from '@zonofi/seller-components';
 import {
   workspacesOperations,
   userOperations,
   userPreferenceOperations,
 } from '@zonofi/seller-store';
 import { connect } from 'react-redux';
-export const PaymentSettings = (props) => {
+const PaymentSettingsLayout = (props) => {
   const { width, height } = Dimensions.get('window');
   console.log('dim', width, height);
   let isIpad = false;
@@ -24,7 +24,7 @@ export const PaymentSettings = (props) => {
         flex: 1,
       }}
     >
-      <Settings {...props}
+      <PaymentSettings {...props}
       />
     </LinearGradient>
   );
@@ -37,7 +37,10 @@ const mapDispatchToProps = {
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   //@ts-ignore
-  const workspaceId = workspacesOperations.getWorkspaceById(user?.workspaceId);
+  const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
+  return{
+   workspaceId: workspace?.id
+  }
 };
 
-export default connect(mapStateToProps, mapDispatchToProps)(PaymentSettings);
+export default connect(mapStateToProps, mapDispatchToProps)(PaymentSettingsLayout);

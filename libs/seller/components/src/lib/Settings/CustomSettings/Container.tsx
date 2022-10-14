@@ -46,7 +46,7 @@ const Container = (props) => {
   };
   return (
     <View>
-    
+      {activeTab === COMMUNICATION ? (
         <CustomSetting
           workspaceData={workspaceData}
           isSandBox={isSandBox}
@@ -55,7 +55,13 @@ const Container = (props) => {
           setIsSaveActive={setIsSaveActive}
           onSaveClick={saveFirmDetails}
         />
-      
+      ) : (
+        <PaymentSettings
+          workspaceId={workspaceId}
+          get={getPaymentPreferences}
+          update={updatePaymentPreferences}
+        />
+      )}
     </View>
   );
 };
