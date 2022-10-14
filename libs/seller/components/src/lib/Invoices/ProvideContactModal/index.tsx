@@ -57,7 +57,10 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
       senderWorkspaceId: customerData.workspaceId,
       phone: phoneNumber,
     });
-    handleShareClick(editedSubject, editedBody);
+    setTimeout(() => {
+      handleShareClick(editedSubject, editedBody);
+    }, 1000);
+   
     setShowModal(false);
   };
 
