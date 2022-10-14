@@ -15,7 +15,7 @@ import {
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
 import {
-  Customer,
+  CustomersEntity,
   getCustomerInvite,
   store,
   updatePayableAmount,
@@ -45,7 +45,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
-  const [customer, setCustomer] = useState<Customer>();
+  const [customer, setCustomer] = useState<CustomersEntity>();
   const [getPartyAccountData, partyAccountData] =
     useGetPatyBookAccountMutation();
   const [getPartyAccountDataByBuyerId, partyAccountDataByBuyerId] =
@@ -54,12 +54,12 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
 
   useEffect(() => {
     if (
-      custInviteData.buyer?.workspaceId &&
+      custInviteData.inviteId &&
       custInviteData.seller?.workspaceId &&
       variant !== CardVariant.without_button
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
@@ -77,7 +77,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
   useEffect(() => {
     if (partyAccountData?.isSuccess && partyAccountData.data) {
       const customerData = partyAccountData?.data.customers?.find(
-        (x) => x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId
+        (x) => x.inviteId === custInviteData?.inviteId
       );
       setCustomer(customerData);
       setCanViewVendorData(true);

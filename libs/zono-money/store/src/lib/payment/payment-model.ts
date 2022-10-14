@@ -78,6 +78,7 @@ export interface CreatePaymentRequest {
   docNumberToClear?: string[];
   paymentDate?: string;
   teamMemberId?: string;
+  paymentMode?: string;
 }
 
 export interface SellerDetails {
@@ -481,4 +482,23 @@ export interface InvoicesEntity {
 export interface OfflinePaymentDetails {
   paymentDate: string;
   paymentId: string;
+}
+
+export interface PaymentSettingsResponse {
+  linkSetting: PaymentSettings;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentSettings {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  expiry: number;
+  creditCard: number;
+  debitCard: number;
+  upi: number;
+  netBanking: number;
+  wallet: number;
 }

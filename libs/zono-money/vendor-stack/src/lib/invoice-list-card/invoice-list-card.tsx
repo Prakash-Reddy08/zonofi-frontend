@@ -240,12 +240,12 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
           }, [getSellerResponse]);
 
           useEffect(() => {
-            if (type && custInviteData.buyer?.workspaceId) {
+            if (type && custInviteData.inviteId) {
               getSellerRequest({
                 pageNo: 1,
                 pageSize: 20,
                 invoiceStatus: getStatusByType(type),
-                buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+                inviteId: custInviteData?.inviteId,
               });
             }
           }, [type]);
@@ -347,14 +347,14 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
 
     useEffect(() => {
       if (
-        custInviteData.buyer?.workspaceId &&
+        custInviteData.inviteId &&
         custInviteData.seller?.workspaceId
       ) {
         getNewInvoiceRequest({
           pageNo: 1,
           pageSize: 1,
           invoiceStatus: 'N',
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+          inviteId: custInviteData?.inviteId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         });
       }
@@ -439,7 +439,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
           pageNo: getPageNo(type),
           pageSize: 20,
           invoiceStatus: getStatusByType(type),
-          buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+          inviteId: custInviteData.inviteId,
           sellerWorkspaceId: custInviteData.seller?.workspaceId,
         });
       } else {
@@ -448,7 +448,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
             pageNo: getPageNo(type),
             pageSize: 20,
             invoiceStatus: getStatusByType(type),
-            buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+            inviteId: custInviteData.inviteId,
             sellerWorkspaceId: custInviteData.seller?.workspaceId,
           });
         }

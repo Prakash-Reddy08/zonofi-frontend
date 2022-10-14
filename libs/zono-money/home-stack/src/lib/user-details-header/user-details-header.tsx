@@ -52,11 +52,14 @@ export const UserDetailsHeader: React.FC<UserDetailsHeaderProps> = ({}) => {
               paddingLeft: wp(1),
             }}
           >
-            {workSpaceDetails?.data &&
-              `${Strings.WELCOME} ${
-                workSpaceDetails.data?.businessDetails?.companyName ||
-                workSpaceDetails.data?.spaceName
-              }`}
+            {`${Strings.WELCOME} ${
+              workSpaceDetails?.data
+                ? `${
+                    workSpaceDetails.data?.businessDetails?.companyName ||
+                    workSpaceDetails.data?.spaceName
+                  }`
+                : customerInviteData?.buyer?.name
+            }`}
           </Text>
         </>
       }
