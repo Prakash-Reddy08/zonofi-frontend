@@ -121,6 +121,7 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       name: data.customerName,
       inviteId: data.inviteId,
       workspaceId: data.workspaceId,
+      //@ts-ignore
       phone: customerMobile(data.inviteId, data.workspaceId),
     });
     setShowModal(true);
