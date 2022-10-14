@@ -1,36 +1,36 @@
 export const colors = {
   mediumAquamarine: {
-    color: '#64E6BA',
+    color: '#64E6BA'
   },
   metallicSilver: {
-    color: '#A1A3B4',
+    color: '#A1A3B4'
   },
   darkGunmetal: {
     primary: '#21222B',
-    secondary: '#202129',
+    secondary: '#202129'
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
-    secondColor: '#000000',
+    secondColor: '#000000'
   },
   white: {
-    color: '#FFFFFF',
+    color: '#FFFFFF'
   },
   manatee: {
     color: '#9295A5',
-    opacity20: '#9295A533',
+    opacity20: '#9295A533'
   },
   mediumSeaGreen: {
-    color: '#34AA54',
+    color: '#34AA54'
   },
   chalestonGreen: { color: '#272D31' },
   cadetGrey: { color: '#98A5AC' },
   blueLinearGradient: {
     firstColor: '#50c9ff',
-    secondColor: '#007ab2',
+    secondColor: '#007ab2'
   },
   gray: {
-    color: '#808080',
+    color: '#808080'
   },
   arsenic: { primary: '#3E454A', secondary: '#373A46', tertiary: '#373A48' },
   burntSienna: { color: '#EB7554' },
@@ -38,14 +38,14 @@ export const colors = {
   crayolaGreen: { color: '#1EC17F' },
   munsellGreen: {
     color: '#00C17F',
-    opacity10: '#00C17F1A',
+    opacity10: '#00C17F1A'
   },
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {
-    color: '#2D2F39',
+    color: '#2D2F39'
   },
   maximumBlue: {
-    color: '#4CA6D0',
+    color: '#4CA6D0'
   },
   pastelRed: { color: '#ff7069' },
   chineseGold: { color: '#cc9308' },
@@ -62,8 +62,15 @@ export const colors = {
   transparent: { color: 'transparent' },
   davysGrey: { color: '#52585D' },
   charlestonGrey: {
-    color: '#232630',
+    color: '#232630'
   },
   outerSpace: { color: '#31323B' },
   richBlack: { color: '#020203' },
+  emerald: { color: '#5BBE84' },
+  fuzzyWuzzyRed: {
+    color: '#D1685D',
+    primaryShadeDark: '#BC5B50',
+    secondaryShadeDark: '#A84F44',
+    tertiaryShadeDark: '#9A473D'
+  }
 };

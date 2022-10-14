@@ -298,5 +298,17 @@
   "CHANNELS": "Channels",
   "PRINCIPAL": "Principal",
   "MONEY": "Money",
-  "MORE": "More"
+  "MORE": "More",
+  "COLLECTED_AMNT": "Collected Amount",
+  "DUE_AMNT": "Due Amount",
+  "NUM_CUSTOMER":"No Of Customer",
+  "TODAY_TARGET":"Today’s Target",
+  "INVOICE_CLEARED":"Invoice Cleared",
+  "DUE_TODAY_BY_CUST":"Due Today By Customer",
+  "LESS_THAN_30DAYS": "Less then 30 Days",
+  "RANGE_DAYS": "X-Y DAYS",
+  "NOT_DUE": "Not Due",
+  "X_CUSTOMERS": "X Customers",
+  "DUE_BY_ROUTE": "Due By Route",
+  "TODAYS_COLLECTION_TEAM_MEMBERS": "Todays Collection by team members"
 }

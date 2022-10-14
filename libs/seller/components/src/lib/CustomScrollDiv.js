@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import './onHoverStyle.css';
+// import './onHoverStyle.css';
 
 export default function CustomScrollDiv({
   children,

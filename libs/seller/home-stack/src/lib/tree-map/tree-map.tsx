@@ -3,6 +3,8 @@ import {
   Group,
   ImageSVG,
   Rect,
+  SkFont,
+  SkSVG,
   Text as SkiaText,
   useFont,
   useSVG,
@@ -21,6 +23,10 @@ interface TreemapProps {
   tooltipWidth: number;
   canvasHeight: number;
   canvasWidth: number;
+  fontLight12: SkFont;
+  fontLight17: SkFont;
+  fontSemiBold: SkFont;
+  iconSVG?: SkSVG;
   primaryColors: string[];
   secondaryColors: string[];
 }
@@ -34,8 +40,13 @@ interface NodeData {
   amount: any;
   routeName: any;
 }
+
 export const Treemap: React.FC<TreemapProps> = ({
   data,
+  fontLight12,
+  fontLight17,
+  fontSemiBold,
+  iconSVG,
   canvasHeight,
   canvasWidth,
   tooltipHeight,
@@ -43,10 +54,6 @@ export const Treemap: React.FC<TreemapProps> = ({
   primaryColors,
   secondaryColors,
 }) => {
-  const font = useFont(require('../../FiraSans-SemiBold.ttf'), 12);
-  const font_light = useFont(require('../../FiraSans-Light.ttf'), 12);
-  const font_light_17 = useFont(require('../../FiraSans-Light.ttf'), 17);
-  const route_svg = useSVG(require('../../route_icon.svg'));
   const transform = useValue([{ translateX: 0 }, { translateY: 0 }]);
   const [opacity, setOpacity] = React.useState(0);
   const [tooltipConfig, setTooltipConfig] = React.useState({
@@ -148,7 +155,7 @@ export const Treemap: React.FC<TreemapProps> = ({
     },
   });
 
-  if (!font || !font_light || !font_light_17 || !route_svg) {
+  if (!fontSemiBold || !fontLight12 || !fontLight17) {
     return <View />;
   }
 
@@ -158,13 +165,13 @@ export const Treemap: React.FC<TreemapProps> = ({
       onTouch={touchHandler}
     >
       {treemapRoot.leaves().map((leave: any) => {
-        const routeTextWidth = font.getTextWidth(leave.data.routeName);
-        const fontHeight = font.getSize();
-        const fontLigthHeight = font_light.getSize();
-        const invoicesTextWidth = font_light.getTextWidth(
+        const routeTextWidth = fontSemiBold.getTextWidth(leave.data.routeName);
+        const fontHeight = fontSemiBold.getSize();
+        const fontLigthHeight = fontLight12.getSize();
+        const invoicesTextWidth = fontLight12.getTextWidth(
           `${leave.data.noOfDueInvoices} Invoices`
         );
-        const dueAmountWidth = font_light_17.getTextWidth(
+        const dueAmountWidth = fontLight17.getTextWidth(
           leave.data.dueAmount.toString()
         );
         const width = leave.x1 - leave.x0;
@@ -193,7 +200,7 @@ export const Treemap: React.FC<TreemapProps> = ({
             {routeTextWidth < width && (
               <SkiaText
                 key={Math.random() * 12453}
-                font={font}
+                font={fontSemiBold}
                 x={routeTextXCoord}
                 y={routeTextYCoord}
                 text={leave.data.routeName}
@@ -213,14 +220,14 @@ export const Treemap: React.FC<TreemapProps> = ({
               <Group>
                 <SkiaText
                   key={Math.random() * 12453}
-                  font={font_light}
+                  font={fontLight12}
                   x={invoicesTextXCoord}
                   y={invoicesTextYCoord}
                   text={`${leave.data.noOfDueInvoices} Invoices`}
                   color="white"
                 />
                 <SkiaText
-                  font={font_light_17}
+                  font={fontLight17}
                   x={amountXCoord}
                   y={amountYCoord}
                   text={leave.data.dueAmount.toString()}
@@ -229,20 +236,20 @@ export const Treemap: React.FC<TreemapProps> = ({
               </Group>
             )}
 
-            {svgYCoordinate > leave.y0 && (
+            {/* {svgYCoordinate > leave.y0 && (
               <ImageSVG
-                svg={route_svg}
+                svg={iconSVG}
                 x={svgXCoordinate}
                 y={svgYCoordinate}
                 width={12}
                 height={16}
               />
-            )}
+            )} */}
             <TreemapTooltip
               color={tooltipConfig.color}
               opacity={opacity}
-              primaryFont={font}
-              secondaryFont={font_light_17}
+              primaryFont={fontSemiBold}
+              secondaryFont={fontLight17}
               primaryFontHeight={fontHeight}
               primaryText={tooltipConfig.invoice}
               primaryTextWidth={invoicesTextWidth}

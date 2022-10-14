@@ -80,6 +80,7 @@ import StatusPending from './svgs/statusPending.svg';
 import FilterStatus from './svgs/filterStatus.svg';
 import Switch from './svgs/Switch.svg';
 import NoPrincipalData from './svgs/NoPrincipalData.svg';
+import RouteIcon from './svgs/route_icon.svg';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -166,5 +167,7 @@ export const SVGS = {
   StatusFailed: StatusFailed,
   StatusPending: StatusPending,
   FilterStatus: FilterStatus,
-  NoPrincipalData: NoPrincipalData
+  NoPrincipalData: NoPrincipalData,
+  RouteIcon: RouteIcon,
+  RouteIconRequire: require('./svgs/route_icon.svg')
 };

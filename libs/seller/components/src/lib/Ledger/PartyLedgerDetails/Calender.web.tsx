@@ -8,11 +8,11 @@ import { useTheme, Button } from 'react-native-paper';
 //todo
 import Icon from 'react-native-easy-icon';
 import LinearGradient from 'react-native-linear-gradient';
-import 'react-date-range/dist/styles.css'; // main style file
-import 'react-date-range/dist/theme/default.css'; // theme css file
+// import 'react-date-range/dist/styles.css'; // main style file
+// import 'react-date-range/dist/theme/default.css'; // theme css file
 //todo
 import { DateRangePicker } from 'react-date-range';
-import './style.css';
+// import './style.css';
 import { AnalyticsService } from '@zonofi/seller-helpers';
 
 const Calendar = (props) => {
