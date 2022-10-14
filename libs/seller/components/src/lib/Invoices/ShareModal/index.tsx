@@ -41,17 +41,15 @@ const ShareModal = ({
   const [editedBody, setEditedBody] = useState('');
 
   useEffect(() => {
-     const getLink = async() => {
+    const getLink = async () => {
       const response = await getInviteLink({
         workspaceId: customerDetails.workspaceId,
-        inviteId: customerDetails.inviteId
-      })
+        inviteId: customerDetails.inviteId,
+      });
       setLink(response);
-    }
+    };
     getLink();
-
   }, []);
-
 
   useEffect(() => {
     setEditedSubject(subjectText);
@@ -319,7 +317,7 @@ const styles = EStyleSheet.create({
   },
   searchInput: {
     height: '65rem',
-    width: '520rem',
+    width: '250rem',
     backgroundColor: '#21222B',
     display: 'flex',
     justifyContent: 'center',
@@ -331,7 +329,7 @@ const styles = EStyleSheet.create({
     fontSize: '16rem',
     color: '#4BC4FA',
     lineHeight: '25rem',
-    marginLeft: '10rem',
+    textAlign: 'center',
   },
   whatsappContent: {
     fontSize: '13rem',
