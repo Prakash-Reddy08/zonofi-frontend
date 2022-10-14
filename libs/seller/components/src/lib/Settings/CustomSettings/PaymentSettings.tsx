@@ -91,16 +91,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           isSelected={settings?.netBanking}
           onChange={setPaymentPreferences}
           text={
-            "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform."
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.UserLogo}
-          paymentType={PaymentMode.Wallet}
-          isSelected={settings?.wallet}
-          onChange={setPaymentPreferences}
-          text={
-            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+            "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
           }
         />
         <PreferenceSelectionCard
@@ -109,7 +100,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           isSelected={settings?.creditCard}
           onChange={setPaymentPreferences}
           text={
-            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+            'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
           }
         />
         <PreferenceSelectionCard
@@ -118,7 +109,16 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           isSelected={settings?.debitCard}
           onChange={setPaymentPreferences}
           text={
-            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+            'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
+          }
+        />
+        <PreferenceSelectionCard
+          iconName={SVGS.UserLogo}
+          paymentType={PaymentMode.Wallet}
+          isSelected={settings?.wallet}
+          onChange={setPaymentPreferences}
+          text={
+            'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
           }
         />
       </View>
