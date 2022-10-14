@@ -5,7 +5,7 @@ import Icon from 'react-native-easy-icon';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { useNavigation, useRoute } from '@react-navigation/native';
+import { useLinkTo, useNavigation, useRoute } from '@react-navigation/native';
 import { Colors } from '../Invoices/colors';
 import { COMMUNICATION, PAYMENTS } from './constants';
 import {
@@ -21,6 +21,7 @@ export default (props: any) => {
   const route = useRoute();
   const navigation = useNavigation();
   const { show } = props;
+  const linkTo = useLinkTo();
   const navigateTo = (screen: string) => {
     navigation.reset({
       //@ts-ignore
@@ -87,7 +88,8 @@ export default (props: any) => {
                 <TouchableOpacity
                   style={{ marginLeft: '22%' }}
                   onPress={() => {
-                    navigateTo('payment');
+                    //linkTo('/admin/settings/payment')
+                    dispatchSelectedTab(PAYMENTS);
                   }}
                 >
                   <Text
