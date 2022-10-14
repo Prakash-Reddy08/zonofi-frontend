@@ -3,21 +3,20 @@ import { createStackNavigator } from '@react-navigation/stack';
 
 // Note: As per project convention, we should import from Layout here
 // As of now directly referencing the Features folder intentionally
-import { SettingsPayments } from '../../screens';
+import { PaymentSettings, SettingsLayout } from '../../screens';
 
-const PaymentSettings = createStackNavigator();
+const settings = createStackNavigator();
 
-export const PaymentSettingsNavigator = () => {
+export const SettingsNavigator = () => {
   return (
-    <>
-      <PaymentSettings.Navigator
+    <settings.Navigator
         initialRouteName="settings"
         screenOptions={{
           headerShown: false,
         }}
       >
-        <PaymentSettings.Screen name="payments" component={SettingsPayments} />
-      </PaymentSettings.Navigator>
-    </>
+         <settings.Screen name="settings" component={SettingsLayout} />
+        <settings.Screen name="payment" component={PaymentSettings} />
+      </settings.Navigator>
   );
 };

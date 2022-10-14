@@ -40,17 +40,6 @@ export default (props: any) => {
     );
   };
 
-  // const title = () => {
-  //   switch (activeTab) {
-  //     case COMMUNICATION:
-  //       return 'Communication';
-  //     case PAYMENTS:
-  //       return 'Payments';
-  //     default:
-  //       return 'Communication';
-  //   }
-  // };
-
   return (
     <View style={styles.wrapper}>
       <Icon
@@ -61,40 +50,7 @@ export default (props: any) => {
         style={styles.headerIcon}
       />
       <Text style={[styles.headerTitle, fonts.regular]}>Preferences</Text>
-      {/* {isSaveActive && (
-        <LinearGradient
-          colors={['#34353e', '#34353e']}
-          start={{y: 0.0, x: 0.}}
-          end={{y: 0.0, x: 1.0}}
-          style={styles.linearGradientCancel}>
-          <Button
-            uppercase={false}
-            style={[styles.button]}
-            disabled={false}
-            onPress={onCancelClick}
-          >
-            <Text style={[styles.headerCancelButton, fonts.semiBold]}>
-              Cancel
-            </Text>
-          </Button>
-        </LinearGradient>
-      )}
-      <LinearGradient
-        colors={saveButtonGradient}
-        start={{y: 0.0, x: 0.0}}
-        end={{y: 0.0, x: 1.0}}
-        style={[styles.linearGradient, saveButtonMarginLeftStyle]}>
-        <Button
-          uppercase={false}
-          style={[styles.button]}
-          disabled={!isSaveActive}
-          onPress={onSaveClick}
-        >
-          <Text style={[styles.headerSaveButton, fonts.semiBold, {color: saveButtonfontColor}]}>
-            Save Changes
-          </Text>
-        </Button>
-      </LinearGradient> */}
+     
       {show && (
         <View style={styles.mainView}>
           <Animated.View>
@@ -131,7 +87,7 @@ export default (props: any) => {
                 <TouchableOpacity
                   style={{ marginLeft: '22%' }}
                   onPress={() => {
-                    dispatchSelectedTab(PAYMENTS);
+                    navigateTo('payment');
                   }}
                 >
                   <Text

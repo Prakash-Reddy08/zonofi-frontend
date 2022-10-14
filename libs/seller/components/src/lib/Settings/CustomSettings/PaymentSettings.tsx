@@ -25,11 +25,12 @@ enum PaymentMode {
   Debit_Card = 'Debit Card',
 }
 
-export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
-  workspaceId,
-  get,
-  update,
-}) => {
+export const PaymentSettings = (props) => {
+  const {
+    get,
+    update,
+    workspaceId
+  } = props
   const paymentPreferences = useAppSelector(getPaymentPreferences);
   const [settings, setSettings] = useState(paymentPreferences);
 
