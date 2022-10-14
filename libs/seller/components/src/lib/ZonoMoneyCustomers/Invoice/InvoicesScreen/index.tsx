@@ -12,6 +12,7 @@ import {
   ShareModal,
   CustomerData,
 } from '../../../Invoices';
+import _ from 'lodash';
 
 const InvoicesScreen = (props) => {
   const {
@@ -97,12 +98,12 @@ const InvoicesScreen = (props) => {
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody) => {
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber) => {
     const payloadObj = {
       inviteId: inviteId,
       communicationType: communicationType,
       communicationEvent: communicationEvent,
-      providedPhone: phone,
+      providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
       providedEmail: emailList,
       providedSubject: editedSubject,
       providedContent: editedBody,

@@ -23,6 +23,7 @@ import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
+import _ from 'lodash';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -205,12 +206,12 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody) => {
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber) => {
     const payloadObj = {
       inviteId: inviteId,
       communicationType: communicationType,
       communicationEvent: communicationEvent,
-      providedPhone: phone,
+      providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
       providedEmail: emailList,
       providedSubject: editedSubject,
       providedContent: editedBody,

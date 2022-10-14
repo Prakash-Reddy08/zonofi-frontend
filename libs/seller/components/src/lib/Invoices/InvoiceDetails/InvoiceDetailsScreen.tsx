@@ -121,8 +121,6 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       name: data.customerName,
       inviteId: data.inviteId,
       workspaceId: data.workspaceId,
-      //@ts-ignore
-      phone: customerMobile(data.inviteId, data.workspaceId),
     });
     setShowModal(true);
   };
@@ -153,12 +151,12 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody) => {
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber) => {
     const payloadObj = {
       inviteId: inviteId,
       communicationType: communicationType,
       communicationEvent: communicationEvent,
-      providedPhone: phone,
+      providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
       providedEmail: emailList,
       providedSubject: editedSubject,
       providedContent: editedBody,

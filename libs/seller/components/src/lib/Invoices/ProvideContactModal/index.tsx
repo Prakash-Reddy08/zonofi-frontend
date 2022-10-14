@@ -20,7 +20,7 @@ export interface CustomerData {
 export interface ProvideContactModalProps {
   showModal: boolean;
   setShowModal: (state: boolean) => void;
-  handleShareClick: (subject: string, body: string) => void;
+  handleShareClick: (subject: string, body: string, phone: string) => void;
   customerData: CustomerData;
   setCustomerData: (state: CustomerData) => void;
   updatePhone: any;
@@ -58,7 +58,7 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
       phone: phoneNumber,
     });
     setTimeout(() => {
-      handleShareClick(editedSubject, editedBody);
+      handleShareClick(editedSubject, editedBody, phoneNumber);
     }, 1000);
    
     setShowModal(false);
