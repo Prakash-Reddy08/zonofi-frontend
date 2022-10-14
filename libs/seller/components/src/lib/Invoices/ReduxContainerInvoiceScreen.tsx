@@ -2,6 +2,7 @@ import React from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import {
   importOperations,
+  invitesOperations,
   paymentInvoiceOperations,
   userOperations,
 } from '@zonofi/seller-store';
@@ -22,6 +23,7 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
     getCommunicationTemplateData,
     triggerShareEvent,
     triggerSMS,
+    getInviteLink
   } = props;
 
   return (
@@ -37,6 +39,7 @@ const ReduxContainerInvoiceScreen = (props: Props) => {
       getCommunicationTemplateData={getCommunicationTemplateData}
       triggerShareEvent={triggerShareEvent}
       triggerSMS={triggerSMS}
+      getInviteLink={getInviteLink}
     />
   );
 };
@@ -64,6 +67,7 @@ const mapDispatchToProps = {
     paymentInvoiceOperations.getCommunicationTemplateData,
   triggerShareEvent: paymentInvoiceOperations.triggerShareEvent,
   triggerSMS: paymentInvoiceOperations.sendSMS,
+  getInviteLink: invitesOperations.getInviteLink
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);

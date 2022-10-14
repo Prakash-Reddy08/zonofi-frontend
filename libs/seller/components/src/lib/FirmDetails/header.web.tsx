@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, Pressable, View, TouchableOpacity } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import { Ionicons as Icon, Entypo } from '@expo/vector-icons';
+import Icon from 'react-native-vector-icons/Ionicons';
 
 export default (props) => {
   const { goBack = () => {} } = props;
@@ -33,12 +33,7 @@ export default (props) => {
         </Text>
       </View>
       <TouchableOpacity style={styles.crossIconView} onPress={goBack}>
-        <Icon
-          type="entypo"
-          name="circle-with-cross"
-          color={'#34353e'}
-          size={30}
-        />
+        <Icon name="circle-with-cross" color={'#34353e'} size={30} />
       </TouchableOpacity>
     </View>
   );

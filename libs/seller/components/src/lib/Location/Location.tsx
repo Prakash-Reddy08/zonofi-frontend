@@ -12,7 +12,6 @@ import LocationServicesDialogBox from 'react-native-android-location-services-di
 import EStyleSheet from 'react-native-extended-stylesheet';
 import _identity from 'lodash/identity';
 import _pickBy from 'lodash/pickBy';
-// import { BlurView } from 'expo-blur';
 
 import LocationHeader from './LocationHeader';
 import LocationFooter from './LocationFooter';
@@ -25,6 +24,7 @@ import {
   userOperations,
 } from '@zonofi/seller-store';
 import { SuccessWorkspace } from '../SuccessWorkspace';
+import { BlurView } from '../BlurView';
 
 const GOOGLE_API_KEY = envConfig.getConfigValue('GOOGLE_API_KEY');
 const isWebPlatform = isWeb();
@@ -75,7 +75,8 @@ const Location = (props) => {
 
   const firmName = name;
   const firmEmail = email;
-  const shortName = name.substring(0, name.indexOf(' '));
+  const shortName =
+    name.indexOf(' ') > 0 ? name.substring(0, name.indexOf(' ')) : name;
   const formatAddress = (s) => (!s ? '' : `${s}, `);
   const firmAddress = `${formatAddress(apartment)}${formatAddress(
     neighborhood
@@ -125,14 +126,13 @@ const Location = (props) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <BlurView />
         <View style={styles.Modal}>
           <SuccessWorkspace
             //@ts-ignore
             workspaceId={workspace.id}
           />
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -292,7 +292,7 @@ const Location = (props) => {
     const workspaceObj = {
       address: _pickBy(address, _identity),
       companyName: firmName,
-      location: [userLatitude, userLongitude],
+      location: [userLatitude?.toString(), userLongitude?.toString()],
       gstin: gst,
       spaceName: shortName,
       companyEmail: firmEmail,

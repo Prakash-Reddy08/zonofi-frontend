@@ -43,6 +43,10 @@ export const fontConfig = {
       fontFamily: 'Fira Sans Condensed, sans-serif',
       fontWeight: '600' as '600',
     },
+    firaSansBook: {
+      fontFamily: 'Fira Sans Book, sans-serif',
+      fontWeight: '500' as '500',
+    },
   },
   ios: {
     bold: {
@@ -85,6 +89,10 @@ export const fontConfig = {
       fontFamily: 'FiraSansCondensed-SemiBold',
       fontWeight: '600' as '600',
     },
+    firaSansBook: {
+      fontFamily: 'FiraSans-Book,',
+      fontWeight: '500' as '500',
+    },
   },
   default: {
     bold: {
@@ -126,6 +134,10 @@ export const fontConfig = {
     condensedSemiBold: {
       fontFamily: 'FiraSansCondensed-SemiBold',
       fontWeight: '600' as '600',
+    },
+    firaSansBook: {
+      fontFamily: 'FiraSans-Book',
+      fontWeight: '500' as '500',
     },
   },
 };

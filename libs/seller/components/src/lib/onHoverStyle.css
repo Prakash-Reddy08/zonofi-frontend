@@ -1,8 +1,13 @@
 .scrollhost::-webkit-scrollbar {
   background-color: transparent;
-  width: 0px;
+  width: 5px;
+}
+.scrollhost::-webkit-scrollbar-thumb {
+  border-radius: 7px;
+  background-color: transparent;
 }
 .scrollhost:hover::-webkit-scrollbar {
+  background-color: transparent;
   width: 5px;
 }
 .scrollhost:hover::-webkit-scrollbar-thumb {

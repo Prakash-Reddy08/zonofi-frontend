@@ -4,9 +4,9 @@ import { View, Text, TouchableOpacity, Modal, Pressable } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Colors } from '../../colors';
 import { DateRangePicker } from 'react-date-range';
-// import { BlurView } from 'expo-blur';
 import { SVGS } from '../../../Assets';
 import { RFPercentage } from 'react-native-responsive-fontsize';
+import { BlurView } from '../../../BlurView';
 
 interface DateRangePickerModalProps {
   getRangeDates: (fromDate: string, toDate: string) => void;
@@ -30,22 +30,15 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
   };
   return (
     <Modal transparent visible={openDialog}>
-      {/* <BlurView
-        intensity={60}
-        style={{
-          width: '100%',
-          height: '100%',
-          backgroundColor: '#24252ee3',
-          justifyContent: 'center',
-          alignItems: 'center',
-        }}> */}
+      <BlurView />
       <View
         style={{
           backgroundColor: Colors.zonoPrimaryDark,
           width: '32%',
           height: 515,
-          alignItems: 'center',
           borderRadius: 22,
+          alignSelf: 'center',
+          margin: 'auto',
         }}
       >
         <View
@@ -169,7 +162,6 @@ const DateRangePickerModal: React.FC<DateRangePickerModalProps> = ({
           </Pressable>
         </View>
       </View>
-      {/* </BlurView> */}
     </Modal>
   );
 };

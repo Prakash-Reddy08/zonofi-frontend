@@ -305,7 +305,7 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
-          settings: 'settings',
+          
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
@@ -316,7 +316,7 @@ const linking = {
           threadDetails: {
             path: 'threads/chat/details',
           },
-    
+
           chequeBookPartyList: {
             path: 'chequebook/chequebookpartylist',
           },
@@ -498,6 +498,14 @@ const linking = {
               },
               list: {
                 path: 'list',
+              },
+            },
+          },
+          settings: {
+            path: 'settings',
+            screens: {
+              payment: {
+                path: 'payment',
               },
             },
           },

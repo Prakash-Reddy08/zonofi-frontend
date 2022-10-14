@@ -20,7 +20,7 @@ import { downloadsReducer } from './Downloads';
 import { hierarchyReducer } from './Hierarchy';
 import { groupReducer } from './Groups';
 import { onBoardingReducer } from './OnBoarding';
-import { authenticationTokenReducer } from './AuthenticationNew';
+import { authenticationTokenReducer } from './AuthenticationToken';
 import { threadsReducer } from './Threads';
 import { paymentInvoicesReducer } from './Invoices';
 import { ekycReducer } from './Ekyc';
@@ -39,15 +39,11 @@ const messagesPersistConfig = {
   blacklist: ['messages'],
 };
 
-console.log(channelsReducer, 'channelsReducerchannelsReducer');
 export default combineReducers({
   usersData: usersReducer,
-  usersData3: usersReducer,
-
   workspacesData: workspacesReducer,
   threadsData: threadsReducer,
   linkedWorkspacesData: linkedWorkspacesReducer,
-
   contactsData: contactsReducer,
   messagesData: persistReducer(messagesPersistConfig, messagesReducer),
   invitesData: invitesReducer,

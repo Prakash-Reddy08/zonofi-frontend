@@ -5,12 +5,12 @@ import Icon from 'react-native-easy-icon';
 import Popup from 'reactjs-popup';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { Snackbar } from 'react-native-paper';
-// import { BlurView } from 'expo-blur';
 import CustomAvatar from '../CustomAvatar';
 import { imageTitle } from '@zonofi/seller-helpers';
 import CustomerListTable from './CustomerListTable.web';
 import { useLinkTo } from '@react-navigation/native';
 import { GroupOperations } from '../GroupOperations';
+import { BlurView } from '../BlurView';
 
 const CustomerListGrid = (props: any) => {
   const { setInviteSuccessModal, inviteSuccessModal, onNavigationToGroup } =
@@ -388,7 +388,7 @@ const CustomerListGrid = (props: any) => {
         animationType="fade"
         transparent={true}
       >
-        {/* <BlurView intensity={60} style={styles.ModalBackground}> */}
+        <BlurView />
         <View style={styles.Modal}>
           <TouchableOpacity
             style={styles.iconViewStyle}
@@ -407,7 +407,6 @@ const CustomerListGrid = (props: any) => {
             />
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -958,7 +957,7 @@ const CustomerListGrid = (props: any) => {
           setInviteSuccessModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modal}>
           <View
             style={{
@@ -1021,7 +1020,6 @@ const CustomerListGrid = (props: any) => {
             </TouchableOpacity>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
