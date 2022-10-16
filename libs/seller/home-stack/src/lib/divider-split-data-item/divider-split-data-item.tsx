@@ -1,12 +1,11 @@
 import { fontConfig, colors } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
-} from './responsive-dimensions-viewport';
+} from '@zonofi/shared';
 
 interface DividerSplitDataItemProps {
   primaryHeader: string;

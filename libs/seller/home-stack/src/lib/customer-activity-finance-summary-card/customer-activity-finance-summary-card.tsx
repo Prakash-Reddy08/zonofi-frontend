@@ -3,11 +3,11 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
-import { DividerSplitDataItem } from './DividerSplitDataItem';
+import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
-} from './responsive-dimensions-viewport';
+} from '@zonofi/shared';
 
 interface CustomerActivityFinanceSummaryCardProps {}
 export const CustomerActivityFinanceSummaryCard: React.FC<

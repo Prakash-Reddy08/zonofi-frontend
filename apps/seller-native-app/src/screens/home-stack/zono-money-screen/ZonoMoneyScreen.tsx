@@ -1,48 +1,23 @@
 import { HomeStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import {
-  SafeAreaView,
-  Text,
-  TouchableOpacity,
-  View,
-  Image,
-  ScrollView,
-  StyleSheet,
-} from 'react-native';
+import { Text, View, ScrollView, StyleSheet } from 'react-native';
 import { Treemap } from '@zonofi/seller-home-stack';
 import {
   heightPercentageToDP,
   widthPercentageToDP,
 } from 'react-native-responsive-screen';
-import {
-  rect,
-  rrect,
-  Group,
-  RoundedRect,
-  FitBox,
-  Paint,
-  Shadow,
-  Box,
-  BoxShadow,
-  Canvas,
-  useFont,
-  useSVG,
-} from '@shopify/react-native-skia';
-import {
-  colors,
-  fontConfig,
-  GradientView,
-  Z_SVGS,
-} from '@zonofi/seller-design-system';
+import { useFont } from '@shopify/react-native-skia';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { Strings } from '@zonofi/zono-money-helpers';
-import { Divider, ProgressBar } from 'react-native-paper';
-import { DividerSplitDataItem } from './DividerSplitDataItem';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
-} from './responsive-dimensions-viewport';
-import { CustomerActivityFinanceSummaryCard } from './CustomerActivityFinanceSummaryCard';
-import { SliceDiceMap } from './SliceDiceMap';
+} from '@zonofi/shared';
+import {
+  SliceDiceMap,
+  CustomerActivityFinanceSummaryCard,
+} from '@zonofi/seller-home-stack';
+import { COLORS, VARIATION_COLORS } from '@zonofi/seller-utilities';
 
 export const data = {
   name: 'Records',
@@ -143,33 +118,10 @@ export const data = {
 export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
-  const COLORS = [
-    '#46917C',
-    '#A84F44',
-    '#755F98',
-    '#439EC9',
-    '#5466B1',
-    '#DEA944',
-    '#BC709F',
-    '#D08937',
-    '#ED1576',
-    '#018b8f',
-  ];
+  const [scrollEnabled, setscrollEnabled] = React.useState(true);
 
-  const VARIATION_COLORS = [
-    '#418370',
-    '#9A4A40',
-    '#655283',
-    '#3797C4',
-    '#4557A3',
-    '#CB9A3E',
-    '#AA608E',
-    '#BE7D33',
-    '#C51162',
-    '#006063',
-  ];
-  const graphHeight = heightPercentageToDP(65);
-  const graphWidth = widthPercentageToDP(78);
+  const graphHeight = heightPercentageToDP(64);
+  const graphWidth = widthPercentageToDP(76);
   const font = useFont(
     require('../../../assets/fonts/FiraSans-SemiBold.ttf'),
     12
@@ -182,27 +134,45 @@ export const ZonoMoneyScreen: React.FC<
     require('../../../assets/fonts/FiraSans-Light.ttf'),
     17
   );
-  // const route_svg = useSVG(Z_SVGS.RouteIconReq);
-  // const routes = Image.resolveAssetSource(Z_SVGS.RouteIconReq);
-  // console.log(routes, 'R');
+  const enableScroll = () => {
+    setscrollEnabled(true);
+  };
+
+  const disableScroll = () => {
+    setscrollEnabled(false);
+  };
   return (
     <GradientView style={{ flex: 1 }}>
-      <ScrollView>
+      <ScrollView scrollEnabled={scrollEnabled}>
         <CustomerActivityFinanceSummaryCard />
         <SliceDiceMap />
-        <Treemap
-          data={data}
-          canvasHeight={graphHeight}
-          canvasWidth={graphWidth}
-          fontLight12={font_light}
-          fontLight17={font_light_17}
-          fontSemiBold={font}
-          // iconSVG={route_svg}
-          primaryColors={COLORS}
-          secondaryColors={VARIATION_COLORS}
-          tooltipHeight={100}
-          tooltipWidth={100}
-        />
+        <View style={styles.treemapWrapperContainer}>
+          <View style={styles.treemapHeader}>
+            <Text style={styles.dueTodayCustomerText}>
+              {Strings.DUE_TODAY_BY_CUST}
+            </Text>
+          </View>
+          <View
+            onTouchStart={disableScroll}
+            onTouchEnd={enableScroll}
+            onTouchCancel={enableScroll}
+            style={styles.alignItemsCenter}
+          >
+            <Treemap
+              data={data}
+              canvasHeight={graphHeight}
+              canvasWidth={graphWidth}
+              fontLight12={font_light}
+              fontLight17={font_light_17}
+              fontSemiBold={font}
+              // iconSVG={route_svg}
+              primaryColors={COLORS}
+              secondaryColors={VARIATION_COLORS}
+              tooltipHeight={100}
+              tooltipWidth={100}
+            />
+          </View>
+        </View>
       </ScrollView>
     </GradientView>
   );
@@ -214,4 +184,25 @@ const styles = StyleSheet.create({
     width: 0.4,
     height: heightPercentageToDP(5),
   },
+  treemapWrapperContainer: {
+    backgroundColor: colors.darkGunmetal.primary,
+    marginTop: hvp(10),
+    borderBottomLeftRadius: 6,
+    borderBottomRightRadius: 6,
+  },
+  treemapHeader: {
+    backgroundColor: colors.gunMetal.color,
+    flex: 1,
+    flexDirection: 'row',
+    paddingHorizontal: wvp(7),
+    paddingVertical: hvp(9),
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+  dueTodayCustomerText: {
+    ...fontConfig.default.medium,
+    fontSize: 12,
+    color: colors.white.color,
+  },
+  alignItemsCenter: { alignItems: 'center' },
 });
