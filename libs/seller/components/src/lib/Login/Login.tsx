@@ -95,7 +95,7 @@ export default ({
   };
 
   const renderLogo = () => (
-    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoSimple }} />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogo }} />
   );
 
   const renderTitle = () => (

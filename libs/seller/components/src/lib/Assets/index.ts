@@ -12,6 +12,7 @@ import ZonoDownload from './pngs/ZonoDownload.png';
 import ZonoMoneyIcon from './pngs/ZonoMoneyIcon.png';
 import ZonoSettingsLogo from './pngs/ZonoSettingsLogo.png';
 import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
+import ZonoLogo from './pngs/ZonoLogo.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrow from './svgs/backArrow.svg';
 import Bank from './svgs/Bank.svg';
@@ -104,7 +105,8 @@ export const PNGS = {
   ZonoDownload: ZonoDownload,
   ZonoMoneyIcon: ZonoMoneyIcon,
   ZonoLogoSimple: ZonoLogoSimple,
-  ZonoSettingsLogo: ZonoSettingsLogo
+  ZonoLogo: ZonoLogo,
+  ZonoSettingsLogo: ZonoSettingsLogo,
 };
 
 export const SVGS = {
@@ -184,5 +186,5 @@ export const SVGS = {
   StatusFailed: StatusFailed,
   StatusPending: StatusPending,
   FilterStatus: FilterStatus,
-  NoPrincipalData: NoPrincipalData
+  NoPrincipalData: NoPrincipalData,
 };
