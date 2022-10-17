@@ -30,7 +30,6 @@ import {
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
   showToast,
-  Customer,
 } from '@zonofi/zono-money-store';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
@@ -86,11 +85,11 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
 
   useEffect(() => {
     if (
-      custInviteData.buyer?.workspaceId &&
+      custInviteData.inviteId &&
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
@@ -126,7 +125,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   useEffect(() => {
     if (partyAccountData.isSuccess && partyAccountData.data) {
       const customerData = partyAccountData?.data.customers?.find(
-        (x) => x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId
+        (x) => x.inviteId === custInviteData?.inviteId
       );
       if (!_.isUndefined(customerData)) {
         const paymentData: PaymentFormData[] =

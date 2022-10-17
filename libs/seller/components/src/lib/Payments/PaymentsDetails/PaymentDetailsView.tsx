@@ -575,6 +575,14 @@ const PaymentDetailsView: React.FC<PaymentDetailsViewProps> = ({
               '2%',
               18
             )}
+          {recordDetails.paymentSettleMent.settlementUtr &&
+            renderField(
+              'TRANSFER UTR',
+              recordDetails.paymentSettleMent?.transferUtr || '-',
+              '20.2%',
+              '1%',
+              18
+            )}
         </View>
       )}
     </View>

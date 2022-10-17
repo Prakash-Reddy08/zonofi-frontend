@@ -43,7 +43,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
 
 const styles = StyleSheet.create({
   plainContainer: {
-    paddingVertical: 18,
+    paddingVertical: hp(2.2),
     borderRadius: 4,
     backgroundColor: colors.arsenic.teritiary,
     marginTop: hp(1.5),

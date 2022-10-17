@@ -49,8 +49,19 @@ export const userApi = zonoApi.injectEndpoints({
       },
       invalidatesTags: ['User'],
     }),
+    getGuestToken: build.query<string, { inviteId: string }>({
+      query: (input) => ({
+        url: `user/guestToken/${input?.inviteId}`,
+        method: 'GET',
+        responseHandler: (response) => response.text(),
+      }),
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useLazySendOtpQuery, useCreateUserMutation } = userApi;
+export const {
+  useLazySendOtpQuery,
+  useCreateUserMutation,
+  useLazyGetGuestTokenQuery,
+} = userApi;

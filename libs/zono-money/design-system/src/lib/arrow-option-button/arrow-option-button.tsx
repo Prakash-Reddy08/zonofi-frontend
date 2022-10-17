@@ -85,7 +85,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconStyle: { justifyContent: 'center', paddingHorizontal: wp(5) },
+  iconStyle: {
+    justifyContent: 'center',
+    width: wp(10),
+    alignItems: 'center',
+  },
   checkCircle: {
     paddingRight: wp(4),
     justifyContent: 'center',

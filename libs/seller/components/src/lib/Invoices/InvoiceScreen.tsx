@@ -1,4 +1,3 @@
-// @ts-nocheck
 import React, { useEffect, useRef, useState } from 'react';
 import { Text, Modal, TouchableOpacity, View, Platform } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
@@ -68,6 +67,9 @@ interface InvoiceScreenProps {
   getCommunicationTemplateData: any;
   triggerShareEvent: any;
   triggerSMS: any;
+  getInviteLink: any;
+  updatePhone: any;
+  getCustomerDetails: any;
 }
 
 const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
@@ -81,6 +83,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
   getCommunicationTemplateData,
   triggerShareEvent,
   triggerSMS,
+  getInviteLink,
+  updatePhone,
+  getCustomerDetails,
 }) => {
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -167,6 +172,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
     disabled: true,
   });
   const [allSelected, setAllSelected] = useState(false);
+
+  console.log(data, 'sms');
 
   useEffect(() => {
     setData(invoiceDetails);
@@ -625,6 +632,8 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
       .filter((item) => {
         if (item.selected === true) {
           return item;
+        } else {
+          return null;
         }
       })
       ?.map((x) => x.value);
@@ -812,6 +821,9 @@ const InvoiceScreen: React.FC<InvoiceScreenProps> = ({
           getAllIds={getAllIds}
           selected={allSelected}
           setSelected={setAllSelected}
+          getInviteLink={getInviteLink}
+          updatePhone={updatePhone}
+          getCustomerDetails={getCustomerDetails}
         />
       </View>
       <UploadInvoicesFloatingNav

@@ -131,7 +131,7 @@ const Events = (props) => {
         //   );
         // } else {
         linkTo(
-          `/admin/channels/app?id=${channelId}&orderId=${orderId}&appId=ORDAPP01&mode=new`
+          `/admin/principal/order?id=${channelId}&orderId=${orderId}&appId=ORDAPP01&mode=new`
         );
         // }
       } else {
@@ -147,7 +147,7 @@ const Events = (props) => {
   const gotoClaimScreen = async (claimId, workspaceId, inviteId) => {
     if (isWebPlatform) {
       linkTo(
-        `/admin/channels/claimApp?claimId=${claimId}&inviteId=${inviteId}&workspaceId=${workspaceId}&appId=CLMAPP01&mode=new`
+        `/admin/principal/claims?claimId=${claimId}&inviteId=${inviteId}&workspaceId=${workspaceId}&appId=CLMAPP01&mode=new`
       );
     } else {
       linkTo(

@@ -116,7 +116,7 @@ const ClaimCard = (props) => {
             );
           } else {
             linkTo(
-              `/admin/channels/claimApp?claimId=${currentMessage?.data?.claimId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
+              `/admin/principal/claims?claimId=${currentMessage?.data?.claimId}&inviteId=${currentMessage?.data?.inviteId}&workspaceId=${currentMessage?.data?.principalWorkspaceId}&appId=CLMAPP01&mode=new`
             );
           }
         }}
