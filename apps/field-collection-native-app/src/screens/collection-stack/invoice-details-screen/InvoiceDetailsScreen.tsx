@@ -11,20 +11,17 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import moment from 'moment';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import {
-  areNil,
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
-import {
-  getSelectedCustomerInfo,
-  useGetInvoiceDetailsBySellerMutation,
-} from '@zonofi/store';
+import { getSelectedCustomerInfo } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import { InvoiceInfoIconCardGroup } from '@zonofi/field-collection-payment-stack';
+import { TouchableOpacity } from 'react-native-gesture-handler';
 
 export const InvoiceDetailsScreen: React.FC<
   CollectionStackNavProps<'InvoiceDetailsScreen'>
@@ -45,24 +42,6 @@ export const InvoiceDetailsScreen: React.FC<
       screen: FIELD_COLLECTION_ROUTES.PAYMENT_INPUT_SCREEN,
     });
   };
-
-  const [fetch, response] = useGetInvoiceDetailsBySellerMutation();
-
-  React.useEffect(() => {
-    if (
-      !areNil([
-        customerInfo,
-        customerInfo.sellerWorkspaceId,
-        customerInfo.inviteId,
-      ])
-    ) {
-      fetch({
-        inviteId: customerInfo?.inviteId,
-        sellerWorkspaceId: customerInfo?.sellerWorkspaceId,
-        invoiceStatus: 'UD',
-      });
-    }
-  }, [customerInfo]);
 
   return (
     <GradientView style={styles.container}>
@@ -94,17 +73,14 @@ export const InvoiceDetailsScreen: React.FC<
         <UnpaidInvoiceCardList
           customerInfo={customerInfo}
           navigate={navigateToPaymentScreen}
-          invoices={response?.data?.invoices}
-          isLoading={response?.isLoading}
         />
       </ScrollView>
       <View style={styles.buttonGroup}>
         <Button
           text={Strings.COLLECT_PAYMENT}
-          variant={_.isEmpty(response?.data?.invoices) ? 'plain' : 'gradient'}
+          variant="gradient"
           onPress={navigateToPaymentInputScreen}
           outerStyle={{ marginVertical: hp(2) }}
-          disabled={_.isEmpty(response?.data?.invoices)}
         />
       </View>
     </GradientView>

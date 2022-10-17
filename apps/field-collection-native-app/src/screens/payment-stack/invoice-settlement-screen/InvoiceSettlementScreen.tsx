@@ -6,7 +6,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { colors, GradientView } from '@zonofi/field-collection-design-system';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
 import {
   ButtonInvoiceScreen,
@@ -17,8 +17,11 @@ import {
   FIELD_COLLECTION_ROUTES,
   Strings,
   useAppSelector,
-} from '@zonofi/helpers';
-import { getAmountPaid, getSelectedCustomerInfo } from '@zonofi/store';
+} from '@zonofi/zono-money-helpers';
+import {
+  getAmountPaid,
+  getSelectedCustomerInfo,
+} from '@zonofi/zono-money-store';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
@@ -26,12 +29,11 @@ export const InvoiceSettlementScreen: React.FC<
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const totalAmount = useAppSelector(getAmountPaid);
 
-  const navigateToPaymentScreen = () => {
+  const navigateToPaymentScreen = (id: string) => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-      screen: route?.params?.editPayment
-        ? FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN
-        : FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN
+      screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
+      params: { paymentRequestId: id },
     });
   };
 
@@ -73,10 +75,7 @@ export const InvoiceSettlementScreen: React.FC<
           enteredAmount={totalAmount}
           customerInfo={customerInfo}
         />
-        <ButtonInvoiceScreen
-          editPayment={route?.params?.editPayment}
-          navigate={navigateToPaymentScreen}
-        />
+        <ButtonInvoiceScreen navigate={navigateToPaymentScreen} />
       </View>
     </GradientView>
   );

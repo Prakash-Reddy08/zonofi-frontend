@@ -1,15 +1,14 @@
 import React from 'react';
 import { Provider } from 'react-redux';
-import { persistor, store } from '@zonofi/store';
+import { persistor, store } from '@zonofi/zono-money-store';
 import { PersistGate } from 'redux-persist/integration/react';
 import { fonts } from '../fonts';
 import { AppNavigator } from '../navigation';
 import PubNub from 'pubnub';
 import { PubNubProvider } from 'pubnub-react';
-import { ToastComponent } from '@zonofi/design-system';
-import { ErrorVariants , getConfigValue } from '@zonofi/helpers';
-import { Button } from 'react-native';
-
+import { ToastComponent } from '@zonofi/zono-money-design-system';
+import { ErrorVariants, getConfigValue } from '@zonofi/zono-money-helpers';
+import { Button, SafeAreaView } from 'react-native';
 
 export function App() {
   const pubNubClient = new PubNub({
@@ -18,7 +17,7 @@ export function App() {
     uuid: PubNub.generateUUID(),
   });
   return (
-    <>
+    <SafeAreaView>
       <style type="text/css">{fonts}</style>
       <Provider store={store}>
         <PubNubProvider client={pubNubClient}>
@@ -26,9 +25,9 @@ export function App() {
             <AppNavigator />
           </PersistGate>
         </PubNubProvider>
-        <ToastComponent/>
+        <ToastComponent />
       </Provider>
-    </>
+    </SafeAreaView>
   );
 }
 

@@ -1,0 +1,77 @@
+import React from 'react';
+import { Platform, View, TouchableOpacity, Text } from 'react-native';
+import Icon from 'react-native-easy-icon';
+
+import { useTheme } from 'react-native-paper';
+import EStyleSheet from 'react-native-extended-stylesheet';
+import ProgressiveImage from '../../ProgressiveImage';
+
+const FourImagesLayout = (props) => {
+  const theme = useTheme() as any;
+  const { fonts, fontSize, colors } = theme;
+
+  return (
+    <View style={styles.container}>
+      {props?.currentMessage.storageStatus === 'UF' && (
+        <TouchableOpacity
+          style={{
+            alignItems: 'center',
+            justifyContent: 'center',
+            position: 'absolute',
+          }}
+        >
+          <Icon type="antdesign" name="upload" size={24} color="#9295a5" />
+          <Text style={[fonts.regular, fontSize.p2, { color: colors.white }]}>
+            Retry
+          </Text>
+        </TouchableOpacity>
+      )}
+      {props.currentMessage.data.items.map((item) => (
+        <ProgressiveImage
+          {...props}
+          imageStyle={styles.images}
+          mediaID={item}
+        />
+      ))}
+    </View>
+  );
+};
+
+const styles = EStyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    borderRadius: '6rem',
+    backgroundColor: '#21222b',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    paddingVertical: '2rem',
+    justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        width: 318,
+        height: 318,
+      },
+      default: {
+        width: '300rem',
+        height: '300rem',
+      },
+    }),
+  },
+  images: {
+    borderRadius: '6rem',
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...Platform.select({
+      web: {
+        width: 153,
+        height: 153,
+      },
+      default: {
+        width: '144rem',
+        height: '144rem',
+      },
+    }),
+  },
+});
+
+export default FourImagesLayout;

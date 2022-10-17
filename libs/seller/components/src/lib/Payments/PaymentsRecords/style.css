@@ -1,0 +1,98 @@
+.react-datepicker-component .react-datepicker-input {
+  height: 40px !important;
+  border: 1px solid #34353e !important;
+  font-family: 'Fira Sans', sans-serif;
+}
+
+.react-datepicker-component .react-datepicker-input input {
+  font-weight: 400 !important;
+  font-family: 'Fira Sans', sans-serif !important;
+  position: absolute;
+  left: 3;
+  font-size: 14px !important;
+  padding-left: '11rem';
+  padding-top: 1px !important;
+}
+
+.react-datepicker-component
+  .react-datepicker-input
+  input::-webkit-input-placeholder {
+  color: #9098a7;
+  font-weight: 400 !important;
+}
+
+.react-datepicker-component .react-datepicker-input input:-moz-placeholder {
+  color: #9098a7;
+  font-weight: 400 !important;
+}
+
+.react-datepicker-component .react-datepicker-input input::-moz-placeholder {
+  color: #9098a7;
+  font-weight: 400 !important;
+}
+
+.react-datepicker-component
+  .react-datepicker-input
+  input:-ms-input-placeholder {
+  color: #9098a7;
+  font-weight: 400 !important;
+}
+
+.react-datepicker__input-container {
+  border-color: '#34353e';
+  border-width: 1;
+  height: 45;
+  border-radius: '6rem';
+  margin-right: 49;
+  width: '100%';
+}
+
+.date-picker-input {
+  border-color: #9295a5;
+  color: #ffffff;
+  border-width: 1px;
+  height: 45px;
+  border-radius: 0.5rem;
+  margin-right: 49px;
+  width: 100%;
+  background-color: #131419;
+  font-family: 'Fira Sans';
+  font-size: '12px';
+  border-style: solid;
+  border-color: rgb(52, 53, 62);
+}
+
+.react-datepicker {
+  background-color: #131419 !important;
+  color: #ffffff !important;
+}
+
+.react-datepicker__header {
+  background-color: #0e0d0d !important;
+}
+
+.react-datepicker__current-month,
+.react-datepicker-time__header,
+.react-datepicker-year-header,
+.react-datepicker__day-name,
+.react-datepicker__day,
+.react-datepicker__time-name {
+  color: #fff !important;
+}
+
+.react-datepicker__time-container .react-datepicker__time {
+  background: #131419 !important;
+}
+
+.react-datepicker__time-container
+  .react-datepicker__time
+  .react-datepicker__time-box
+  ul.react-datepicker__time-list
+  li.react-datepicker__time-list-item:hover {
+  cursor: pointer;
+  background-color: #21222b !important;
+}
+
+.react-datepicker__day:hover {
+  background-color: #21222b !important;
+}

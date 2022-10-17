@@ -9,6 +9,8 @@
 /node_modules
 /apps/native-app/node_modules
 /apps/field-collection-native-app/node_modules
+/apps/seller-native-app/node_modules
+
 # IDEs and editors
 /.idea
 .project
@@ -108,3 +110,23 @@ node_modules/
 node_modules/
 
 apps/field-collection-native-app-e2e/artifacts
+## Nested node_modules
+
+node_modules/
+
+apps/seller-native-app-e2e/artifacts
+## Nested node_modules
+
+node_modules/
+## Nested node_modules
+
+node_modules/
+## Nested node_modules
+
+node_modules/
+## Nested node_modules
+
+node_modules/
+## Nested node_modules
+
+node_modules/

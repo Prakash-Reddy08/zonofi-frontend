@@ -10,8 +10,8 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { View, Text, StyleSheet } from 'react-native';
-import { fontConfig } from '@zonofi/design-system';
-import { Strings } from '@zonofi/helpers';
+import { fontConfig } from '@zonofi/zono-money-design-system';
+import { Strings } from '@zonofi/zono-money-helpers';
 
 export const SettingsScreen: React.FC<
   BottomNavigationStackNavProps<'SettingsScreen'>

@@ -1,21 +1,25 @@
 import { VendorStackNavProps } from '../../../navigation/stack-param-list';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { colors } from '@zonofi/design-system';
+import { colors } from '@zonofi/zono-money-design-system';
 import LinearGradient from 'react-native-linear-gradient';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { RewardEntity, ROUTES, usePubNubService } from '@zonofi/helpers';
+import {
+  RewardEntity,
+  ROUTES,
+  usePubNubService,
+} from '@zonofi/zono-money-helpers';
 import {
   CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
   TripCard,
   VacationCard,
-} from '@zonofi/payment-stack';
+} from '@zonofi/zono-money-payment-stack';
 
-export const PaymentSuccessScreen: React.FC<VendorStackNavProps<
-  'PaymentSuccessScreen'
->> = ({ navigation, route }) => {
+export const PaymentSuccessScreen: React.FC<
+  VendorStackNavProps<'PaymentSuccessScreen'>
+> = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
   const navigateToAddBankUPIScreen = () => {
     navigation.navigate(ROUTES.BANKLINKAGESTACK, {

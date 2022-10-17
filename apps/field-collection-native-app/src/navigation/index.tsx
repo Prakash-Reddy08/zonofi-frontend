@@ -7,11 +7,11 @@ import {
   FIELD_COLLECTION_ROUTES,
   navigationRef,
   useAppSelector,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { CollectionStack } from './collection-stack';
 import { PaymentStack } from './payment-stack';
-import { isFieldAgentAuthenticated } from '@zonofi/store';
+import { isFieldAgentAuthenticated } from '@zonofi/zono-money-store';
 import { ConnectivityComponent } from '@zonofi/field-collection-design-system';
 
 const Stack = createNativeStackNavigator();

@@ -4,6 +4,7 @@
     "rootDir": ".",
     "sourceMap": true,
     "declaration": false,
+    "strict": false,
     "moduleResolution": "node",
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
@@ -13,40 +14,81 @@
     "lib": ["es2017", "dom"],
     "skipLibCheck": true,
     "skipDefaultLibCheck": true,
+    "noUnusedLocals": false,
+    "noImplicitReturns": false,
     "baseUrl": ".",
     "paths": {
-      "@zonofi/auth-stack": ["libs/auth-stack/src/index.ts"],
-      "@zonofi/bank-stack": ["libs/bank-stack/src/index.ts"],
-      "@zonofi/design-system": ["libs/design-system/src/index.ts"],
+      "@zonofi/field-collection": ["libs/field-collection/src/index.ts"],
       "@zonofi/field-collection-auth-stack": [
-        "libs/field-collection-auth-stack/src/index.ts"
+        "libs/field-collection/auth-stack/src/index.ts"
       ],
       "@zonofi/field-collection-collection-stack": [
-        "libs/field-collection-collection-stack/src/index.ts"
+        "libs/field-collection/collection-stack/src/index.ts"
       ],
       "@zonofi/field-collection-daybook-stack": [
-        "libs/field-collection-daybook-stack/src/index.ts"
+        "libs/field-collection/daybook-stack/src/index.ts"
       ],
       "@zonofi/field-collection-design-system": [
-        "libs/field-collection-design-system/src/index.ts"
+        "libs/field-collection/design-system/src/index.ts"
       ],
       "@zonofi/field-collection-home-stack": [
-        "libs/field-collection-home-stack/src/index.ts"
+        "libs/field-collection/home-stack/src/index.ts"
       ],
       "@zonofi/field-collection-payment-stack": [
-        "libs/field-collection-payment-stack/src/index.ts"
+        "libs/field-collection/payment-stack/src/index.ts"
       ],
       "@zonofi/field-collection-settings-stack": [
-        "libs/field-collection-settings-stack/src/index.ts"
+        "libs/field-collection/settings-stack/src/index.ts"
       ],
-      "@zonofi/helpers": ["libs/helpers/src/index.ts"],
-      "@zonofi/home-stack": ["libs/home-stack/src/index.ts"],
-      "@zonofi/onboarding-stack": ["libs/onboarding-stack/src/index.ts"],
-      "@zonofi/payment-stack": ["libs/payment-stack/src/index.ts"],
-      "@zonofi/profile-stack": ["libs/profile-stack/src/index.ts"],
-      "@zonofi/reward-stack": ["libs/reward-stack/src/index.ts"],
-      "@zonofi/store": ["libs/store/src/index.ts"],
-      "@zonofi/vendor-stack": ["libs/vendor-stack/src/index.ts"]
+      "@zonofi/rtk-store/api": ["libs/rtk-store/api/src/index.ts"],
+      "@zonofi/seller": ["libs/seller/src/index.ts"],
+      "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
+      "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
+      "@zonofi/seller-customer-stack": [
+        "libs/seller/customer-stack/src/index.ts"
+      ],
+      "@zonofi/seller-design-system": [
+        "libs/seller/design-system/src/index.ts"
+      ],
+      "@zonofi/seller-helpers": ["libs/seller/helpers/src/index.ts"],
+      "@zonofi/seller-payment-stack": [
+        "libs/seller/payment-stack/src/index.ts"
+      ],
+      "@zonofi/seller-rtk-store": ["libs/seller/rtk-store/src/index.ts"],
+      "@zonofi/seller-store": ["libs/seller/store/src/index.ts"],
+      "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
+      "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
+      "@zonofi/shared": ["libs/shared/src/index.ts"],
+      "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
+      "@zonofi/zono-money-auth-stack": [
+        "libs/zono-money/auth-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-bank-stack": [
+        "libs/zono-money/bank-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-design-system": [
+        "libs/zono-money/design-system/src/index.ts"
+      ],
+      "@zonofi/zono-money-helpers": ["libs/zono-money/helpers/src/index.ts"],
+      "@zonofi/zono-money-home-stack": [
+        "libs/zono-money/home-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-onboarding-stack": [
+        "libs/zono-money/onboarding-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-payment-stack": [
+        "libs/zono-money/payment-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-profile-stack": [
+        "libs/zono-money/profile-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-reward-stack": [
+        "libs/zono-money/reward-stack/src/index.ts"
+      ],
+      "@zonofi/zono-money-store": ["libs/zono-money/store/src/index.ts"],
+      "@zonofi/zono-money-vendor-stack": [
+        "libs/zono-money/vendor-stack/src/index.ts"
+      ]
     }
   },
   "exclude": ["node_modules", "tmp"]

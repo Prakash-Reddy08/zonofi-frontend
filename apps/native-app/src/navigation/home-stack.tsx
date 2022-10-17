@@ -2,7 +2,7 @@ import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { HomeStackParamList } from './stack-param-list';
 import { HomeScreen, RewardScreen, VendorScreen } from '../screens';
-import { Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import HomeIconUnFocused from '../assets/svgs/home_icon_unfocused.svg';
 import HomeIconFocused from '../assets/svgs/home_icon_focused.svg';
 import BillsIconFocused from '../assets/svgs/bills_icon_focused.svg';
@@ -14,8 +14,8 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { StyleSheet, View } from 'react-native';
-import { colors } from '@zonofi/design-system';
-import { ProfileHeader } from '@zonofi/profile-stack';
+import { colors } from '@zonofi/zono-money-design-system';
+import { ProfileHeader } from '@zonofi/zono-money-profile-stack';
 
 const Tab = createBottomTabNavigator<HomeStackParamList>();
 
@@ -57,7 +57,7 @@ export const HomeStack: React.FC = () => {
         component={VendorScreen}
         options={{
           tabBarLabel: Strings.VENDORS,
-          unmountOnBlur : true,
+          unmountOnBlur: true,
           tabBarIcon: ({ focused }) =>
             focused ? (
               <React.Fragment>

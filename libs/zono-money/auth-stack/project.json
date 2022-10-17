@@ -1,0 +1,23 @@
+{
+  "root": "libs/zono-money/auth-stack",
+  "sourceRoot": "libs/zono-money/auth-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/zono-money/auth-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/auth-stack"],
+      "options": {
+        "jestConfig": "libs/zono-money/auth-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

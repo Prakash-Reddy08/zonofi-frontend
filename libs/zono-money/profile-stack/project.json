@@ -1,0 +1,25 @@
+{
+  "root": "libs/zono-money/profile-stack",
+  "sourceRoot": "libs/zono-money/profile-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": [
+          "libs/zono-money/profile-stack/**/*.{ts,tsx,js,jsx}"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/profile-stack"],
+      "options": {
+        "jestConfig": "libs/zono-money/profile-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

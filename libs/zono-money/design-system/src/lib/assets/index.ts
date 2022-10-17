@@ -1,0 +1,103 @@
+import ZonoFiSmallLogo from './svgs/zonofi_small_logo.svg';
+import ZonoFiLogo from './svgs/zono_login.svg';
+import ZonoFieldCollection from './svgs/zono_filed_collection_login.svg';
+import ZonoFieldCollectionOtpLogo from './svgs/zono_filed_collection_otp_.svg';
+import Tick from './svgs/tick.svg';
+import GoaTripWeb from './svgs/goatripweb.svg';
+import CreditCard from './svgs/credit_card.svg';
+import Internet from './svgs/internet.svg';
+import OTPLock from './svgs/otp_lock.svg';
+import UpiIcon from './svgs/upi-icon.svg';
+import UserIcon from './svgs/user.svg';
+import Group96 from './svgs/Group96.svg';
+import GetStarted from './svgs/getStarted.svg';
+import SplashScreenImage from './svgs/SplashscreenImage.svg';
+import SplashScreenNewImage from './svgs/SplashscreenImage1.svg';
+import WalletIcon from './svgs/wallet-icon.svg';
+import BankAccountIcon from './svgs/bank-account.svg';
+import UserProfileIcon from './svgs/user-profile-icon.svg';
+import LogOutIcon from './svgs/power-off-logout-icon.svg';
+import UserReceivingZCoins from './svgs/user-receiving-zcoins.svg';
+import ZonoCoin from './svgs/ZonoCoin.svg';
+import DebitedArrowTransaction from './svgs/debited_arrow_transaction.svg';
+import CreditedArrowTransaction from './svgs/credited_arrow_transaction.svg';
+import ErrorSVG from './svgs/error.svg';
+import ErrorScreenImage from './svgs/error-image.svg';
+import Share from './svgs/share.svg';
+import Offer1 from './pngs/offer1.png';
+import Offer2 from './pngs/offer2.png';
+import Offer3 from './pngs/offer3.png';
+import Offer4 from './pngs/offer4.png';
+import UserLogin from './svgs/login_user.svg';
+import ZCoinBackground from './svgs/Zcoins.svg';
+import Promo from './svgs/promo.svg';
+import OfferCard from './svgs/offer1.svg';
+import PaytmLogo from './svgs/paytm.svg';
+import PhonePeLogo from './svgs/phone_pe.svg';
+import GooglePay from './svgs/google_pay.svg';
+import BhimUpi from './svgs/bhim_upi.svg';
+import CircularTick from './svgs/tick-circle.svg';
+import QRCode from './svgs/qrcode.svg';
+import SbiLogo from './svgs/sbilogo.svg';
+import CheckIn from './svgs/check-in.svg';
+import LogOut from './svgs/log-out.svg';
+import ZonoSellerLogo from './svgs/zono_seller_logo.svg';
+import Wallet from './svgs/wallet.svg';
+import { HomeIcon, ChannelIcon, ZonoMoneyIcon } from './icons';
+
+export const SVGS = {
+  ZonoFiSmallLogo: ZonoFiSmallLogo,
+  ZonoFieldCollectionLogo: ZonoFieldCollection,
+  ZonoFiLogo: ZonoFiLogo,
+  ZonoFieldCollectionOtpLogo: ZonoFieldCollectionOtpLogo,
+  Tick: Tick,
+  GoaTripWeb: GoaTripWeb,
+  CreditCard: CreditCard,
+  Internet: Internet,
+  OTPLock: OTPLock,
+  UpiIcon: UpiIcon,
+  UserIcon: UserIcon,
+  Group96: Group96,
+  GetStarted: GetStarted,
+  SplashScreenImage: SplashScreenImage,
+  SplashScreenNewImage: SplashScreenNewImage,
+  WalletIcon: WalletIcon,
+  BankAccountIcon: BankAccountIcon,
+  UserProfileIcon: UserProfileIcon,
+  LogOutIcon: LogOutIcon,
+  UserReceivingZCoins: UserReceivingZCoins,
+  ZonoCoin: ZonoCoin,
+  CreditedArrowTransaction: CreditedArrowTransaction,
+  DebitedArrowTransaction: DebitedArrowTransaction,
+  ErrorSVG: ErrorSVG,
+  ErrorScreenImage: ErrorScreenImage,
+  Share: Share,
+  UserLogin: UserLogin,
+  Promo: Promo,
+  ZCoinBackground: ZCoinBackground,
+  OfferCard: OfferCard,
+  PaytmLogo: PaytmLogo,
+  BhimUpi: BhimUpi,
+  GooglePay: GooglePay,
+  PhonePeLogo: PhonePeLogo,
+  CircularTick: CircularTick,
+  QRCode: QRCode,
+  SbiLogo: SbiLogo,
+  CheckIn: CheckIn,
+  LogOut: LogOut,
+  ZonoSellerLogo: ZonoSellerLogo,
+  Wallet: Wallet,
+};
+
+export const PNGS = {
+  Offer1: Offer1,
+  Offer2: Offer2,
+  Offer3: Offer3,
+  Offer4: Offer4,
+};
+
+export const ICONS = {
+  Home: HomeIcon,
+  Channels: ChannelIcon,
+  ZonoMoney: ZonoMoneyIcon,
+};

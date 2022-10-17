@@ -47,6 +47,7 @@
     "prop-types": "*",
     "react-native-blob-util": "*",
     "react-native-share": "*",
-    "@react-native-community/netinfo": "*"
+    "@react-native-community/netinfo": "*",
+    "react-native-restart": "*"
   }
 }

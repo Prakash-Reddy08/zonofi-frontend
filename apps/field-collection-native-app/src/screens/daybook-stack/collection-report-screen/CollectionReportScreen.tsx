@@ -13,7 +13,7 @@ export const CollectionReportScreen: React.FC<
   const selectedDate = route?.params?.selectedDate;
   return (
     <GradientView>
-      <TotalCollectionInfoCard />
+      <TotalCollectionInfoCard selectedDate={selectedDate} />
       <CollectionReportList selectedDate={selectedDate} />
     </GradientView>
   );

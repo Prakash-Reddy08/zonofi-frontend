@@ -6,7 +6,7 @@ import {
   fontConfig,
   IconList,
   LinearBackgroundWrapper,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
@@ -14,8 +14,8 @@ import {
   PaymentRequestStatusEnum,
   ROUTES,
   Strings,
-} from '@zonofi/helpers';
-import { UpiVerificationTimer } from '@zonofi/vendor-stack';
+} from '@zonofi/zono-money-helpers';
+import { UpiVerificationTimer } from '@zonofi/zono-money-vendor-stack';
 
 const infoList = [
   {
@@ -129,6 +129,6 @@ const styles = StyleSheet.create({
     color: colors.zonoWhite.color,
     paddingLeft: 10,
   },
-  centerAlign: { alignItems: 'center'},
+  centerAlign: { alignItems: 'center' },
   container: { justifyContent: 'space-between', flex: 1 },
 });

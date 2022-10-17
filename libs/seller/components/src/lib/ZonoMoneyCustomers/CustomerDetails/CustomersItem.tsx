@@ -1,0 +1,115 @@
+import React from 'react';
+import { Text, View, TouchableOpacity } from 'react-native';
+//todo
+import EStyleSheet from 'react-native-extended-stylesheet';
+import { useTheme } from 'react-native-paper';
+import CustomAvatar from '../../CustomAvatar';
+import { imageTitle } from '@zonofi/seller-helpers';
+
+const CustomersItem = (props) => {
+  const theme = useTheme();
+  //@ts-ignore
+  const { fontSize } = theme;
+  const { customerObj, selectedId, onCustomerPress } = props;
+
+  const renderCustomerName = () => {
+    return (
+      <Text numberOfLines={1} ellipsizeMode="tail" style={styles.nameStyle}>
+        {customerObj?.companyName ?? 'Unknown'}
+      </Text>
+    );
+  };
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.customerStyle,
+        { backgroundColor: customerObj?.id === selectedId ? '#1A1B23' : '' },
+      ]}
+      onPress={() => {
+        if (customerObj?.id) {
+          onCustomerPress(customerObj?.id);
+        }
+        if (customerObj?.inviteId) {
+          onCustomerPress(customerObj?.inviteId);
+        }
+      }}
+    >
+      <View style={styles.customerAvtarStyles}>
+        <CustomAvatar
+          style={{
+            width: 48,
+            height: 48,
+            borderRadius: 24,
+            marginLeft: 10,
+            marginRight: 15,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+          userName={customerObj?.companyName ?? 'Unknown'}
+          source={customerObj?.profilePic}
+          title={imageTitle(customerObj?.companyName, 1)}
+        />
+      </View>
+      {customerObj && (
+        <View
+          //@ts-ignore
+          numberOfLines={1}
+          ellipsizeMode="tail"
+          style={styles.mainContainerView}
+        >
+          <View
+            style={{
+              paddingTop: 2,
+              flexDirection: 'row',
+            }}
+          >
+            {renderCustomerName()}
+          </View>
+          <Text
+            numberOfLines={1}
+            ellipsizeMode="tail"
+            style={styles.addressStyle}
+          >
+            {customerObj?.cityName ?? '-'}
+          </Text>
+        </View>
+      )}
+    </TouchableOpacity>
+  );
+};
+
+const styles = EStyleSheet.create({
+  customerStyle: {
+    height: '100%',
+    width: '98%',
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  mainContainerView: {
+    display: 'flex',
+    width: '78%',
+    flexDirection: 'column',
+    justifyContent: 'center',
+    marginLeft: 5,
+  },
+  customerAvtarStyles: {
+    width: '20%',
+    marginLeft: '3%',
+  },
+  nameStyle: {
+    fontSize: '16rem',
+    fontFamily: 'Fira Sans',
+    fontWeight: 500,
+    color: '#ffffff',
+  },
+  addressStyle: {
+    fontSize: '12rem',
+    fontFamily: 'Fira Sans',
+    color: '#9295A5',
+  },
+});
+
+export default CustomersItem;

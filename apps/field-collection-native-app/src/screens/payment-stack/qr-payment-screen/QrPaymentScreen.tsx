@@ -9,9 +9,8 @@ import {
   FIELD_COLLECTION_ROUTES,
   PaymentRequestStatusEnum,
   Strings,
-  useAppSelector,
   usePaymentVerificationStatus,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   colors,
   GradientView,
@@ -21,13 +20,11 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { getPaymentRequestId } from '@zonofi/store';
 
 export const QRPaymentScreen: React.FC<
   PaymentStackNavProps<'QRPaymentScreen'>
 > = ({ route, navigation }) => {
-
-  const paymentRequestId = useAppSelector(getPaymentRequestId);
+  const paymentRequestId = route?.params?.paymentRequestId;
   const navigate = (status: string) => {
     switch (status) {
       case PaymentRequestStatusEnum.SUCCESS:
@@ -46,7 +43,6 @@ export const QRPaymentScreen: React.FC<
   const FIVE_SECONDS = 5000;
 
   React.useEffect(() => {
-    console.log(paymentResponse?.data, 'paymentResponse?.data?.status')
     const timer = setInterval(() => {
       if (paymentResponse?.data?.status !== PaymentRequestStatusEnum.SUCCESS) {
         getPaymentRequest();
@@ -64,9 +60,7 @@ export const QRPaymentScreen: React.FC<
       style={[styles.container, { paddingHorizontal: 0, paddingVertical: 0 }]}
     >
       <ScrollView>
-        <ClearedInvoicesCard
-          containerStyle={styles.marginW3}
-        />
+        <ClearedInvoicesCard containerStyle={styles.marginW3} />
         <QrPayment />
       </ScrollView>
       <View style={styles.buttonContainer}>

@@ -1,5 +1,5 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FIELD_COLLECTION_ROUTES } from '@zonofi/helpers';
+import { FIELD_COLLECTION_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { LoginScreen, OtpScreen } from '../screens';
 import { AuthStackParamList } from './stack-param-list';

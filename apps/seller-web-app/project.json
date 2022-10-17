@@ -1,0 +1,73 @@
+{
+  "root": "apps/seller-web-app",
+  "sourceRoot": "apps/seller-web-app/src",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nrwl/web:webpack",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "compiler": "babel",
+        "outputPath": "dist/apps/seller-web-app",
+        "index": "apps/seller-web-app/src/index.html",
+        "baseHref": "/",
+        "main": "apps/seller-web-app/src/main.tsx",
+        "polyfills": "apps/seller-web-app/src/polyfills.ts",
+        "tsConfig": "apps/seller-web-app/tsconfig.app.json",
+        "assets": [
+          "apps/seller-web-app/src/favicon.ico",
+          "apps/seller-web-app/src/assets"
+        ],
+        "styles": [],
+        "scripts": [],
+        "webpackConfig": "apps/seller-web-app/webpack.js"
+      },
+      "configurations": {
+        "production": {
+          "fileReplacements": [
+            {
+              "replace": "apps/seller-web-app/src/environments/environment.ts",
+              "with": "apps/seller-web-app/src/environments/environment.prod.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false
+        }
+      }
+    },
+    "serve": {
+      "executor": "@nrwl/web:dev-server",
+      "options": {
+        "buildTarget": "seller-web-app:build",
+        "hmr": true
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "seller-web-app:build:production",
+          "hmr": false
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/seller-web-app/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/apps/seller-web-app"],
+      "options": {
+        "jestConfig": "apps/seller-web-app/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  },
+  "tags": []
+}

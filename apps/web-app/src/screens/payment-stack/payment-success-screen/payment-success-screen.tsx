@@ -1,22 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, StyleSheet } from 'react-native';
-import { LinearBackgroundWrapper } from '@zonofi/design-system';
+import { LinearBackgroundWrapper } from '@zonofi/zono-money-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   RewardEntity,
   UrlParamKeys,
+  useAppSelector,
   usePubNubService,
   WEBROUTES,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   CashBackCard,
   PaymentSuccessCard,
   RedeemNowCard,
   VacationCard,
-} from '@zonofi/payment-stack';
+} from '@zonofi/zono-money-payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
-import { getUserData, store } from '@zonofi/store';
+import { isGuestAuthenticated, getUserData, store } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
@@ -26,6 +27,8 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const [searchParams] = useSearchParams();
   const order_id = searchParams.get(UrlParamKeys.ORDER_ID);
   const navigate = useNavigate();
+  const isGuestUserAuthenticated = useAppSelector(isGuestAuthenticated);
+
 
   const navigateToPaymentScreen = (paymentRequestId?: string) => {
     navigate(
@@ -79,33 +82,34 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
         count: 2,
       },
       (status: any, response: { channels: { [x: string]: any[] } }) => {
-        !_.isEmpty(response.channels) && response.channels[channel].map(
-          (item: {
-            message: {
-              pn_gcm: {
-                android: {
-                  data: { entity: RewardEntity; data: { amount: any } };
+        !_.isEmpty(response.channels) &&
+          response.channels[channel].map(
+            (item: {
+              message: {
+                pn_gcm: {
+                  android: {
+                    data: { entity: RewardEntity; data: { amount: any } };
+                  };
                 };
               };
-            };
-          }) => {
-            if (item.message.pn_gcm.android.data) {
-              if (
-                item.message.pn_gcm.android.data.entity === RewardEntity.COINS
-              ) {
-                setRewards((rewards) => ({
-                  ...rewards,
-                  coins: item.message.pn_gcm.android.data.data.amount,
-                }));
-              } else {
-                setRewards((rewards) => ({
-                  ...rewards,
-                  cashback: item.message.pn_gcm.android.data.data.amount,
-                }));
+            }) => {
+              if (item.message.pn_gcm.android.data) {
+                if (
+                  item.message.pn_gcm.android.data.entity === RewardEntity.COINS
+                ) {
+                  setRewards((rewards) => ({
+                    ...rewards,
+                    coins: item.message.pn_gcm.android.data.data.amount,
+                  }));
+                } else {
+                  setRewards((rewards) => ({
+                    ...rewards,
+                    cashback: item.message.pn_gcm.android.data.data.amount,
+                  }));
+                }
               }
             }
-          }
-        );
+          );
       }
     );
   };
@@ -126,10 +130,10 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
             navigateToDownloadReceipt(paymentId)
           }
         />
-        <CashBackCard
+       { !isGuestUserAuthenticated && <CashBackCard
           cashBackReceived={rewards?.cashback}
           navigateToAddBankAccount={navigateToAddBankAccountScreen}
-        />
+        />}
         {rewards?.coins && (
           <RedeemNowCard
             triggerNavigation={navigateToOffersScreen}

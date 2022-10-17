@@ -1,7 +1,10 @@
 import React from 'react';
 import { AuthStackNavProps } from '../../../navigation/stack-param-list';
-import { ROUTES } from '@zonofi/helpers';
-import { LinearBackgroundWrapper, ZonoLogo } from '@zonofi/design-system';
+import { ROUTES } from '@zonofi/zono-money-helpers';
+import {
+  LinearBackgroundWrapper,
+  ZonoLogo,
+} from '@zonofi/zono-money-design-system';
 import { OtpCardForm } from '@zonofi/field-collection-auth-stack';
 import { GradientView } from '@zonofi/field-collection-design-system';
 

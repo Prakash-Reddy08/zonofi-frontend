@@ -3,14 +3,17 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors, Button } from '@zonofi/field-collection-design-system';
-import { fontConfig } from '@zonofi/design-system';
+import { fontConfig } from '@zonofi/zono-money-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { RouteList } from '@zonofi/field-collection-collection-stack';
-import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
-import { getSelectedCustomerGroup } from '@zonofi/store';
+import {
+  FIELD_COLLECTION_ROUTES,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
+import { getSelectedCustomerGroup } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 
 export const RoutesScreen: React.FC<
@@ -38,7 +41,7 @@ export const RoutesScreen: React.FC<
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList navigate={navigateToCollectionScreen} />
+      <RouteList />
       <View style={styles.buttonGroup}>
         <Button
           text={'Continue'}

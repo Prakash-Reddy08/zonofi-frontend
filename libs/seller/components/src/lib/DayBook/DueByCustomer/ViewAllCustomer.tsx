@@ -1,0 +1,398 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Colors } from '../colors';
+import _isUndefined from 'lodash/isUndefined';
+import _ from 'lodash';
+import { ViewAll } from '../ViewAll';
+import moment from 'moment';
+import {
+  currencyFormat,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
+import { getFiscalDates } from '../helpers/helpers';
+import { connect } from 'react-redux';
+import {
+  useAppSelector,
+  getDayBookState,
+  getUserPreferencesState,
+  SelectedDateFilterType,
+  dayBookOperations,
+} from '@zonofi/seller-store';
+import Card from '../ViewAll/Card';
+
+const ViewAllCustomer = (props) => {
+  const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
+  const dayBookData = useAppSelector(getDayBookState);
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date =
+    userPreferencesData?.selectedDateFilters[
+      SelectedDateFilterType.DUE_BY_CUSTOMER
+    ];
+  const [data, setData] = useState([]);
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalCount, setTotalCount] = useState(0);
+  const lastPage = Math.ceil(totalCount / 10);
+  const [pageNo, setPageNo] = useState(1);
+  const [isDownload, setIsDownload] = useState(true);
+  useEffect(() => {
+    async function getData() {
+      const response = await dueByCustomerReport({
+        workspaceId: workspaceId,
+        startDate: getFiscalDates().thisFiscalStart,
+        endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
+        pageNo: pageNo,
+      });
+      setStartRecord(response?.startRecord);
+      setEndRecord(response?.endRecord);
+      setTotalCount(response?.totalCustomers);
+    }
+    if (workspaceId) {
+      getData();
+    }
+  }, [workspaceId, date, pageNo]);
+
+  useEffect(() => {
+    const data = dayBookData?.dueByCustomerReport?.records?.map((object) => {
+      return { ...object, id: object.inviteId };
+    });
+    setData(data);
+  }, [dayBookData?.dueByCustomerReport]);
+
+  const onNextPage = () => {
+    setPageNo(pageNo + 1);
+  };
+
+  const onPreviousPage = () => {
+    setPageNo(pageNo - 1);
+  };
+
+  const handleDownload = async (type) => {
+    setIsDownload(false);
+    let toDate;
+    toDate = moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD');
+
+    const response = await downloadDueByCustomers({
+      workspaceId: workspaceId,
+      startDate: getFiscalDates().thisFiscalStart,
+      endDate: toDate,
+      format: type,
+    });
+    if (response?.status === 200) {
+      if (response?.data) {
+        DocumentDownloaderWeb.downloadText(
+          response.data,
+          `due_by_customers.csv`
+        );
+        setIsDownload(true);
+      }
+    }
+  };
+
+  const columns = useMemo(
+    () => [
+      {
+        id: 'customerCode',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Customer Code
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                }}
+              >
+                {data?.customerCode ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'date',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'center',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Due Date
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'customer',
+        Header: () => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Customer Name
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                }}
+              >
+                {data?.customerName ?? '-'}
+              </div>
+            </div>
+          );
+        },
+        alignment: 'flex-start',
+      },
+      {
+        id: 'invoices',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Number of Invoices
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.noOfInvoices ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'amount',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Due Amount
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                }}
+              >
+                {currencyFormat.format(data?.amount) ?? '-'}
+              </div>
+            </div>
+          );
+        },
+        alignment: 'flex-end',
+      },
+    ],
+    []
+  );
+
+  const SummaryCards = () => {
+    return (
+      <>
+        <Card
+          title={'Total Customers'}
+          count={dayBookData?.dueByCustomerReport?.totalCustomers ?? '-'}
+          color={Colors.zonoNeonGreen}
+        />
+        <Card
+          title={'Total Invoices'}
+          count={dayBookData?.dueByCustomerReport?.totalInvoices ?? '-'}
+          color={Colors.zonoMellowYellow}
+        />
+        <Card
+          title={'Total Due Amount'}
+          amount={dayBookData?.dueByCustomerReport?.totalAmount ?? 0}
+          color={Colors.zonoBrightRed}
+        />
+      </>
+    );
+  };
+
+  return (
+    <ViewAll
+      columns={columns}
+      data={data ?? []}
+      title={'Due by customers'}
+      navigation={() => {}}
+      startRecord={startRecord}
+      endRecord={endRecord}
+      totalCount={totalCount}
+      lastPage={lastPage}
+      pageNo={pageNo}
+      onNextPage={onNextPage}
+      onPreviousPage={onPreviousPage}
+      segment={SelectedDateFilterType.DUE_BY_CUSTOMER}
+      setPageNo={setPageNo}
+      showPagination={true}
+      handleDownload={handleDownload}
+      isDownload={isDownload}
+      noDataMessage={'No Customer Data Found'}
+      isLoading={dayBookData?.dueByCustomerReportLoadingState}
+      SummaryCards={SummaryCards}
+    />
+  );
+};
+
+const mapDispatchToProps = {
+  downloadDueByCustomers: dayBookOperations.downloadDueByCustomers,
+};
+
+export default connect(null, mapDispatchToProps)(ViewAllCustomer);

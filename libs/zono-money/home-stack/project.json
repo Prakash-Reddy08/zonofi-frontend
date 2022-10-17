@@ -1,0 +1,23 @@
+{
+  "root": "libs/zono-money/home-stack",
+  "sourceRoot": "libs/zono-money/home-stack/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/zono-money/home-stack/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/zono-money/home-stack"],
+      "options": {
+        "jestConfig": "libs/zono-money/home-stack/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}

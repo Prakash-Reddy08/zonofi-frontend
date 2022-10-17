@@ -1,20 +1,14 @@
-import { colors, FadeInView, ZonoLogo } from '@zonofi/design-system';
-import { searchParams, WEBROUTES } from '@zonofi/helpers';
+import { colors, FadeInView, ZonoLogo } from '@zonofi/zono-money-design-system';
+import { useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
-  getIsAuthenticated,
-  store,
-  updateLastlinkClicked,
-  getLastLinkClicked,
-  getUserData,
-  logOut,
-  updatePayableAmount,
-  useLazyGetCustomerInviteDeatilsQuery,
-} from '@zonofi/store';
+  useLazyGetCustomerInviteDetailsQuery,
+  useLazyGetGuestTokenQuery,
+  isGuestAuthenticated,
+} from '@zonofi/zono-money-store';
 import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
 import { ActivityIndicator } from 'react-native-paper';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 
 interface CustomerInviteLoadingScreenProps {}
@@ -25,83 +19,34 @@ export const CustomerInviteLoadingScreen: React.FC<
   CustomerInviteLoadingScreenProps
 > = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const params = useParams();
   const { inviteId } = params;
-  const isAuthenticated = getIsAuthenticated(store.getState());
-  const [getSellerData, sellerData] = useLazyGetCustomerInviteDeatilsQuery();
-  const lastLinkedClicked = getLastLinkClicked(store.getState());
-  const userData = getUserData(store.getState());
-  const storeInviteId = lastLinkedClicked.inviteId;
+  const [fetchInviteDetails, inviteDetailsResponse] = useLazyGetCustomerInviteDetailsQuery();
+  const [fetchGuestToken, guestTokenResponse ] = useLazyGetGuestTokenQuery();
+  const isGuestUserAuthenticated = useAppSelector(isGuestAuthenticated);
 
   const invitedUserOperations = (inviteId: string | undefined) => {
     if (inviteId) {
-      getSellerData(inviteId);
-      dispatch(
-        updateLastlinkClicked({
-          inviteId: inviteId,
-          path: WEBROUTES.CUSTOMER_INVITE_LOADING_SCREEN,
-        })
-      );
+      fetchInviteDetails(inviteId);
+      fetchGuestToken({inviteId : inviteId});
     }
   };
 
   useEffect(() => {
-    if (storeInviteId) {
-      if (inviteId) {
-        if (inviteId !== storeInviteId) {
-          dispatch(logOut());
-          dispatch(
-            updatePayableAmount({
-              amountToPay: 0,
-              canPay: true,
-            })
-          );
-          invitedUserOperations(inviteId);
-        } else {
-          invitedUserOperations(inviteId);
-        }
-      }
-    } else {
+    if(inviteId){
       invitedUserOperations(inviteId);
     }
-  }, [inviteId, storeInviteId]);
-
-  const navigateToAuthScreen = (phoneNumber: string | undefined) => {
-    if (phoneNumber) {
-      const updatePhoneNumber = phoneNumber.replace('091', '');
-      navigate(
-        `${WEBROUTES.OTP_SCREEN}/${updatePhoneNumber}?${
-          searchParams.INVITED_CHECK
-        }=${true}`
-      );
-    } else {
-      navigate(`${WEBROUTES.LOGIN_SCREEN}`);
-    }
-  };
-
-  const navigateToVendorScreen = () => {
-    navigate(WEBROUTES.VENDOR_SCREEN);
-  };
-
-  const checkAuth = () => {
-    if (sellerData.isSuccess && sellerData.data) {
-      if (isAuthenticated) {
-        navigateToVendorScreen();
-      } else {
-        const phoneNumber = sellerData.data.buyer?.phone;
-        navigateToAuthScreen(phoneNumber);
-      }
-    } else if (!sellerData.isUninitialized && sellerData.isError) {
-      //navigate to some error screen -todo
-    }
-  };
+  }, [inviteId])
 
   useEffect(() => {
     setTimeout(() => {
-      checkAuth();
+      if(inviteDetailsResponse?.isSuccess && isGuestUserAuthenticated){
+        navigate(WEBROUTES.VENDOR_SCREEN);
+       }else if(inviteDetailsResponse?.isError){
+        navigate(WEBROUTES.ERROR_SCREEN);
+       }
     }, ANIMATION_DURATION);
-  }, [sellerData, isAuthenticated]);
+  }, [isGuestUserAuthenticated, inviteDetailsResponse]);
 
   return (
     <LinearGradient
@@ -118,7 +63,7 @@ export const CustomerInviteLoadingScreen: React.FC<
       <FadeInView duration={ANIMATION_DURATION}>
         <ZonoLogo align="column" />
       </FadeInView>
-      {sellerData.isLoading && (
+      {inviteDetailsResponse.isLoading && (
         <ActivityIndicator animating={true} color={colors.zonoWhite.color} />
       )}
     </LinearGradient>

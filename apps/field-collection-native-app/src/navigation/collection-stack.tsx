@@ -6,13 +6,16 @@ import {
 } from '../screens';
 import { CollectionStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/helpers';
+import {
+  FIELD_COLLECTION_ROUTES,
+  useAppSelector,
+} from '@zonofi/zono-money-helpers';
 import {
   CollectionHeader,
   Header,
   RouteHeader,
 } from '@zonofi/field-collection-collection-stack';
-import { getSelectedCustomerInfo } from '@zonofi/store';
+import { getSelectedCustomerInfo } from '@zonofi/zono-money-store';
 
 const Stack = createNativeStackNavigator<CollectionStackParamList>();
 type CollectionStackProps = {};
@@ -31,7 +34,9 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
                 header={customerDetails?.companyName}
                 subHeader={customerDetails?.address}
                 navigation={navigation}
-                allowShare={true}
+                isIcon={true}
+                iconType={'entypo'}
+                iconName={'share'}
               />
             );
           },
