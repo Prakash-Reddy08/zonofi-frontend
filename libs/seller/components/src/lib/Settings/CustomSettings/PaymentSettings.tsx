@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet, ScrollView } from 'react-native';
 import { isWeb } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { AddBankButton } from './AddBankButton';
@@ -83,7 +83,10 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
   }, [paymentPreferences]);
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.container}
+    >
       <View style={styles.flexRow}>
         <img src={SVGS.PaymentsIcon} height={30} width={33} />
         <Text style={styles.text}>Payment receiving preferences</Text>
@@ -166,26 +169,8 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
             />
           );
         })}
-        {/* <AccountDetailsCard
-          accountHolderName={
-            userData?.customerBankDetails[0]?.accountHolderName
-          }
-          bankName={userData?.customerBankDetails[0]?.bankName}
-          accountNumber={userData?.customerBankDetails[0]?.accountNumber}
-          ifsc={userData?.customerBankDetails[0]?.IFSCCode}
-          alias={userData?.customerBankDetails[0]?.bankName}
-          accountType={true}
-        />
-        <AccountDetailsCard
-          accountHolderName={'Gopal Krishna'}
-          bankName={'ICICI BANK'}
-          accountNumber={'881325839658'}
-          ifsc={'ICICI0003569'}
-          alias={'ICICI Bank'}
-          accountType={false}
-        /> */}
       </View>
-    </View>
+    </ScrollView>
   );
 };
 const styles = StyleSheet.create({
@@ -212,19 +197,22 @@ const styles = StyleSheet.create({
     marginLeft: 24,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: isWeb() ? 30 : 10,
-    // width: '75vw',
-    width: '72vw',
+    marginTop: isWeb() ? 25 : 10,
+    width: '75vw',
+    marginBottom: '2%',
   },
   preferenceView: {
     flexDirection: 'row',
-    height: '32%',
+    minHeight: '35%',
     // height: '63%',
     marginVertical: '2%',
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'space-between',
   },
   detailsView: {
     flexDirection: 'row',
-    height: '45%',
+    minHeight: '43%',
     marginVertical: '3%',
   },
   textView: {
