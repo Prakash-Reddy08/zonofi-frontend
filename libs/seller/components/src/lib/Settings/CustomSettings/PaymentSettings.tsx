@@ -8,12 +8,17 @@ import {
   PreferenceSelectionCard,
 } from '@zonofi/seller-components';
 import _ from 'lodash';
-import { getPaymentPreferences, useAppSelector } from '@zonofi/seller-store';
+import {
+  getPaymentPreferences,
+  getUserPreferencesState,
+  useAppSelector,
+} from '@zonofi/seller-store';
 
 interface PaymentSettingsProps {
   workspaceId: string;
   get: any;
   update: any;
+  getBankDetails: any;
 }
 
 enum PaymentMode {
@@ -28,9 +33,20 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
   workspaceId,
   get,
   update,
+  getBankDetails,
 }) => {
   const paymentPreferences = useAppSelector(getPaymentPreferences);
   const [settings, setSettings] = useState(paymentPreferences);
+
+  useEffect(() => {
+    if (workspaceId) {
+      getData();
+    }
+  }, [workspaceId]);
+  const getData = async () => {
+    const response = await getBankDetails({ workspaceId: workspaceId });
+  };
+  const userData = useAppSelector(getUserPreferencesState);
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
@@ -122,7 +138,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
       </View>
-      {/* <View style={styles.textView}>
+      <View style={styles.textView}>
         <View>
           <View style={styles.flexRow}>
             <img src={SVGS.BankIcon} height={30} width={33} />
@@ -138,12 +154,26 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
         <AddBankButton />
       </View>
       <View style={styles.detailsView}>
-        <AccountDetailsCard
-          accountHolderName={'Gopal Krishna'}
-          bankName={'HDFC BANK'}
-          accountNumber={'3388116529758'}
-          ifsc={'HDFC0003569'}
-          alias={'HDFC Bank'}
+        {userData?.customerBankDetails.map((item) => {
+          return (
+            <AccountDetailsCard
+              accountHolderName={item?.accountHolderName}
+              bankName={item?.bankName}
+              accountNumber={item?.accountNumber}
+              ifsc={item?.IFSCCode}
+              alias={item?.bankName}
+              accountType={true}
+            />
+          );
+        })}
+        {/* <AccountDetailsCard
+          accountHolderName={
+            userData?.customerBankDetails[0]?.accountHolderName
+          }
+          bankName={userData?.customerBankDetails[0]?.bankName}
+          accountNumber={userData?.customerBankDetails[0]?.accountNumber}
+          ifsc={userData?.customerBankDetails[0]?.IFSCCode}
+          alias={userData?.customerBankDetails[0]?.bankName}
           accountType={true}
         />
         <AccountDetailsCard
@@ -153,8 +183,8 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           ifsc={'ICICI0003569'}
           alias={'ICICI Bank'}
           accountType={false}
-        />
-      </View> */}
+        /> */}
+      </View>
     </View>
   );
 };
@@ -188,8 +218,8 @@ const styles = StyleSheet.create({
   },
   preferenceView: {
     flexDirection: 'row',
-    // height: '32%',
-    height: '63%',
+    height: '32%',
+    // height: '63%',
     marginVertical: '2%',
   },
   detailsView: {
