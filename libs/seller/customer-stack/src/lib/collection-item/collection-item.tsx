@@ -1,5 +1,6 @@
-import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/seller-utilities';
+import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { StatusVariants, Strings } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
@@ -15,9 +16,11 @@ import CollectionItemDetails from '../collection-item-details/collection-item-de
 export interface CollectionItemProps {
   customerCode: string;
   customerName: string;
-  amount: number;
-  date: string;
-  numberOfInvoices: number;
+  amount?: number;
+  date?: string;
+  numberOfInvoices?: number;
+  overdue?: boolean;
+  showOverdue?: boolean;
 }
 
 export const CollectionItem: React.FC<CollectionItemProps> = ({
@@ -26,29 +29,44 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   amount,
   date,
   numberOfInvoices,
+  overdue = false,
+  showOverdue = true,
 }) => {
-  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
-    'X',
-    amount.toLocaleString()
-  );
-  const formattedDate = moment(date).format(Strings.DATE_FORMAT_SHORT);
+  const formattedName =
+    showOverdue && overdue && customerName.length > 20
+      ? `${customerName.slice(0, 19)}..`
+      : customerName;
+  const formattedAmount = amount
+    ? Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())
+    : '-';
+  const formattedDate = date
+    ? moment(date).format(Strings.DATE_FORMAT_SHORT)
+    : '-';
+  const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
 
   return (
     <View style={styles.container}>
       <View style={styles.upperSection}>
         <View>
           <Text style={styles.regularText}>{customerCode}</Text>
-          <Text style={styles.boldText}>{customerName}</Text>
+          <View style={{ flexDirection: 'row' }}>
+            <Text style={styles.boldText}>{formattedName}</Text>
+            {showOverdue && overdue && (
+              <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
+            )}
+          </View>
         </View>
-        <TouchableOpacity style={styles.button}>
-          <Icon
-            name="forward"
-            type="entypo"
-            color={colors.mayaBlue.color}
-            size={25}
-          />
-          <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
-        </TouchableOpacity>
+        {!_.isUndefined(amount) && (
+          <TouchableOpacity style={styles.button}>
+            <Icon
+              name="forward"
+              type="entypo"
+              color={colors.mayaBlue.color}
+              size={22}
+            />
+            <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
+          </TouchableOpacity>
+        )}
       </View>
       <Divider style={styles.divider} />
       <View style={styles.lowerSection}>
@@ -62,7 +80,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
         />
         <CollectionItemDetails
           heading={Strings.NO_OF_INVOICES}
-          value={numberOfInvoices.toString()}
+          value={formattedNumber}
         />
       </View>
     </View>
@@ -92,12 +110,12 @@ const styles = StyleSheet.create({
   },
   boldText: {
     ...fontConfig.default.bold,
-    fontSize: 16,
+    fontSize: 14,
     color: colors.white.color,
   },
   button: {
     backgroundColor: colors.arsenic.tertiary,
-    paddingVertical: hp(0.5),
+    paddingVertical: hp(0.25),
     paddingHorizontal: wp(2),
     alignItems: 'center',
     justifyContent: 'center',

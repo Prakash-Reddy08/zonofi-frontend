@@ -8,3 +8,9 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
 }
+
+export enum CollectionListVariants {
+  OUTSTANDING = 'outstanding',
+  OVERDUE = 'overdue',
+  ALL = 'all',
+}

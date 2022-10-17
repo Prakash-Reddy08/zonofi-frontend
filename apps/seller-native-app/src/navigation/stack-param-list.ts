@@ -39,14 +39,14 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   route: RouteProp<ChannelsStackParamList, T>;
 };
 
-export type OutstandingStackParamList = {
-  CollectionScreen: undefined;
+export type CustomerStackParamList = {
+  OutstandingScreen: undefined;
+  OverdueScreen: undefined;
+  AllCustomersScreen: undefined;
 };
-export type OutstandingStackNavProps<
-  T extends keyof OutstandingStackParamList
-> = {
-  navigation: NativeStackNavigationProp<OutstandingStackParamList, T>;
-  route: RouteProp<OutstandingStackParamList, T>;
+export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
+  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
+  route: RouteProp<CustomerStackParamList, T>;
 };
 
 export type ZonoMoneyStackParamList = {};

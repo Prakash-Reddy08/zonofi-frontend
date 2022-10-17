@@ -4,8 +4,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
-import { OutstandingStack } from './outstanding-stack';
-import { ZonoMoneyStack } from './zono-money-stack';
+import { CustomerStack } from './customer-stack';
 import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
 import { colors } from '@zonofi/seller-design-system';
@@ -45,23 +44,11 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
-        component={ChannelsStack}
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
+        component={CustomerStack}
         options={{
           unmountOnBlur: true,
-          tabBarLabel: Strings.CHANNELS,
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <ICONS.Channels color={focusedStateWiseColors(focused)} />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.OUTSTANDINGSTACK}
-        component={OutstandingStack}
-        options={{
-          unmountOnBlur: true,
-          tabBarLabel: Strings.PRINCIPAL,
+          tabBarLabel: Strings.CUSTOMERS,
           headerShown: false,
           tabBarIcon: ({ focused }) => (
             <Icon
@@ -74,14 +61,14 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ZONOMONEYSTACK}
-        component={ZonoMoneyStack}
+        name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
+        component={ChannelsStack}
         options={{
           unmountOnBlur: true,
-          tabBarLabel: Strings.MONEY,
+          tabBarLabel: Strings.CHANNELS,
           headerShown: false,
           tabBarIcon: ({ focused }) => (
-            <ICONS.ZonoMoney color={focused ? '#64e6ba' : '#a1a3b4'} />
+            <ICONS.Channels color={focusedStateWiseColors(focused)} />
           ),
         }}
       />

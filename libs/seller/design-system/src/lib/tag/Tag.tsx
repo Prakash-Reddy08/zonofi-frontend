@@ -67,8 +67,9 @@ export const Tag: React.FC<TagProps> = ({ variant, text }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: hp(0.5),
-    paddingHorizontal: wp(3),
+    paddingVertical: hp(0.25),
+    paddingHorizontal: wp(1.5),
+    marginHorizontal: wp(1),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,

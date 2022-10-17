@@ -17,5 +17,9 @@
   "DUE_DATE": "DUE DATE",
   "NO_OF_INVOICES": "NO OF INVOICES",
   "DATE_FORMAT_SHORT": "Do MMM",
-  "NO_OUTSTANDING_DATA": "No data available for collection"
+  "NO_OUTSTANDING_DATA": "No data available for collection",
+  "OUTSTANDING": "Out- standing",
+  "OVERDUE": "Overdue",
+  "ALL": "All",
+  "ALL_CUSTOMERS": "All Customers"
 }

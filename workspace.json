@@ -22,7 +22,6 @@
     "seller-helpers": "libs/seller/helpers",
     "seller-native-app": "apps/seller-native-app",
     "seller-native-app-e2e": "apps/seller-native-app-e2e",
-    "seller-outstanding-stack": "libs/seller/outstanding-stack",
     "seller-payment-stack": "libs/seller/payment-stack",
     "seller-rtk-store": "libs/seller/rtk-store",
     "seller-store": "libs/seller/store",
