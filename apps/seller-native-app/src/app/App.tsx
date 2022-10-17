@@ -5,7 +5,7 @@ import { RootNavigator } from '../navigation';
 import { sellerPersistor, sellerStore } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
-import { colors } from '@zonofi/seller-design-system';
+import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 
 const theme = {

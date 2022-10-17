@@ -58,7 +58,6 @@ export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
 };
 
 export type PaymentStackParamList = {
-  QrCodeScreen: undefined;
   RecordPaymentScreen: undefined;
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
