@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   boldText: {
     ...fontConfig.default.semiBold,
     fontSize: 14,
-    color: colors.munsellGreen.color,
+    color: colors.munsellGreen.primary,
   },
 });
 
