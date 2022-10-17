@@ -25,7 +25,6 @@
     "pubnub-react": "*",
     "axios": "*",
     "react-native-gesture-handler": "*",
-    "@react-native-clipboard/clipboard": "*",
     "react-native-paper": "*",
     "@testing-library/react": "*",
     "react-native-responsive-screen": "*",
