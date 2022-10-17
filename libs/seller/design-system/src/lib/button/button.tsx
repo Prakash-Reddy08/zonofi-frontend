@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   container: { paddingVertical: 18, borderRadius: 6 },
   plainContainer: {
     paddingVertical: 18,
-    borderRadius: 4,
+    borderRadius: 10,
     backgroundColor: colors.gray.color,
   },
   alignmentStyle: {
