@@ -25,24 +25,9 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
+import { Font } from '../helpers';
 
 /* eslint-disable-next-line */
-interface Font {
-  fontFamily: string;
-  fontWeight:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
-}
-
 export interface InvoiceItemProps {
   id: string;
   date: string;
@@ -82,8 +67,14 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
     }, 1000);
   }, []);
 
-const formattedInvoiceNumber = Strings.INVOICE_NUM.replace('X', invoiceNumber)
-const formattedAmount = Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())
+  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
+    'X',
+    invoiceNumber
+  );
+  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
+    'X',
+    amount.toLocaleString()
+  );
   return (
     <TouchableOpacity key={id} onPress={onPress} style={[styles.container]}>
       <View style={styles.rowCenterAlign}>

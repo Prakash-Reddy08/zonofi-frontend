@@ -1,5 +1,5 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
@@ -8,11 +8,31 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
+import { ShimmerText } from '@zonofi/field-collection-design-system';
 
 interface CustomerActivityFinanceSummaryCardProps {}
 export const CustomerActivityFinanceSummaryCard: React.FC<
   CustomerActivityFinanceSummaryCardProps
 > = () => {
+  //This is just to explain the loading process, please use the loading
+  //provided by rtk query.
+  const [loading, setLoading] = React.useState(true);
+  const contentRef = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      setLoading(false);
+    }, 800);
+  }, []);
+
+  React.useEffect(() => {
+    if (!loading) {
+      contentRef.current?.show();
+    } else {
+      contentRef.current?.hide();
+    }
+  }, [loading]);
+
   return (
     <View style={styles.container}>
       <DividerSplitDataItem
@@ -39,13 +59,18 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
 
       <ProgressBar
         progress={0.75}
+        indeterminate={loading}
         color={colors.emerald.color}
         style={styles.progressBar}
       />
 
-      <Text
-        style={styles.progressCompletionText}
-      >{`75% ${Strings.COMPLETED}`}</Text>
+      <ShimmerText
+        ref={contentRef}
+        width={wvp(105)}
+        text={`75% ${Strings.COMPLETED}`}
+        textStyle={styles.progressCompletionText}
+        shimmerStyle={{ alignItems: 'center' }}
+      />
     </View>
   );
 };

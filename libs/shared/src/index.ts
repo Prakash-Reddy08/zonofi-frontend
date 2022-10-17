@@ -1,3 +1,5 @@
+export * from './lib/header-subheader/header-subheader';
+export * from './lib/icon-card/icon-card';
 export { default as InvoiceItem } from './lib/invoice-item/invoice-item';
 export * from './lib/shared';
 export * from './lib/helpers';

@@ -3,7 +3,8 @@ export const colors = {
     color: '#64E6BA'
   },
   metallicSilver: {
-    color: '#A1A3B4'
+    color: '#A1A3B4',
+    primaryShade: '#A1A3B3'
   },
   darkGunmetal: {
     primary: '#21222B',
@@ -18,7 +19,8 @@ export const colors = {
   },
   manatee: {
     color: '#9295A5',
-    opacity20: '#9295A533'
+    opacity20: '#9295A533',
+    opacity10: 'rgba(146, 149, 165, 0.1)'
   },
   mediumSeaGreen: {
     color: '#34AA54'

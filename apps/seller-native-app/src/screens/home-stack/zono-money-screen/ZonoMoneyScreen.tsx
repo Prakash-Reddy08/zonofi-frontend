@@ -1,6 +1,12 @@
 import { HomeStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { Text, View, ScrollView, StyleSheet } from 'react-native';
+import {
+  Text,
+  View,
+  ScrollView,
+  StyleSheet,
+  ActivityIndicator,
+} from 'react-native';
 import { Treemap } from '@zonofi/seller-home-stack';
 import {
   heightPercentageToDP,
@@ -18,6 +24,7 @@ import {
   CustomerActivityFinanceSummaryCard,
 } from '@zonofi/seller-home-stack';
 import { COLORS, VARIATION_COLORS } from '@zonofi/seller-utilities';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 
 export const data = {
   name: 'Records',
@@ -119,7 +126,7 @@ export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
   const [scrollEnabled, setscrollEnabled] = React.useState(true);
-
+  const [loading, setLoading] = React.useState(true);
   const graphHeight = heightPercentageToDP(64);
   const graphWidth = widthPercentageToDP(76);
   const font = useFont(
@@ -158,19 +165,29 @@ export const ZonoMoneyScreen: React.FC<
             onTouchCancel={enableScroll}
             style={styles.alignItemsCenter}
           >
-            <Treemap
-              data={data}
-              canvasHeight={graphHeight}
-              canvasWidth={graphWidth}
-              fontLight12={font_light}
-              fontLight17={font_light_17}
-              fontSemiBold={font}
-              // iconSVG={route_svg}
-              primaryColors={COLORS}
-              secondaryColors={VARIATION_COLORS}
-              tooltipHeight={100}
-              tooltipWidth={100}
-            />
+            {!loading ? (
+              <LoadingSpinner
+                size={'large'}
+                containerStyle={{
+                  paddingVertical: hvp(80),
+                  paddingHorizontal: wvp(60),
+                }}
+              />
+            ) : (
+              <Treemap
+                data={data}
+                canvasHeight={graphHeight}
+                canvasWidth={graphWidth}
+                fontLight12={font_light}
+                fontLight17={font_light_17}
+                fontSemiBold={font}
+                // iconSVG={route_svg}
+                primaryColors={COLORS}
+                secondaryColors={VARIATION_COLORS}
+                tooltipHeight={100}
+                tooltipWidth={100}
+              />
+            )}
           </View>
         </View>
       </ScrollView>
