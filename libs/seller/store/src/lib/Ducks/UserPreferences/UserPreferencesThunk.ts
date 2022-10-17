@@ -1,12 +1,19 @@
 import { AxiosResponse } from 'axios';
 import {
+  BankDetails,
   PaymentPreferences,
   PaymentPreferencesResponse,
 } from './userPreferencesModel';
 import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
-import { updatePaymentPreferences as update } from './userPreferencesSlice';
+import {
+  updateBankDetails,
+  updatePaymentPreferences as update,
+} from './userPreferencesSlice';
+import _pickBy from 'lodash/pickBy';
+import _identity from 'lodash/identity';
+import { dispatch } from '../../root/root';
 
 export const updatePaymentPreferences =
   (payload: PaymentPreferences) => async (dispatch) => {
@@ -67,6 +74,38 @@ export const getPaymentPreferences = (payload) => async (dispatch) => {
       );
       bugsnagService.notify({
         error: 'Error in getting payment invoice record',
+      });
+    }
+    return null;
+  }
+};
+
+export const getBankDetails = (payload) => async (dispatch) => {
+  try {
+    const { workspaceId } = payload;
+    const response: AxiosResponse<BankDetails> = await Api.get(
+      `invoiceservice/bankaccount/${workspaceId}`
+    );
+    console.log(response, 'found');
+    const data = response?.data?.bankAccounts?.map((item) => {
+      return {
+        accountNumber: item?.accountNumber,
+        accountHolderName: item?.accountHolderName,
+        IFSCCode: item?.IFSCCode,
+        bankName: item?.bankName,
+      };
+    });
+    await dispatch(updateBankDetails(data));
+    return response;
+  } catch (err) {
+    if (err && err.response && err.response.status !== 401) {
+      console.log(err);
+      AlertMessage(
+        'ERROR',
+        'Something went wrong, Please try after some time.'
+      );
+      bugsnagService.notify({
+        error: 'Error in downloading',
       });
     }
     return null;

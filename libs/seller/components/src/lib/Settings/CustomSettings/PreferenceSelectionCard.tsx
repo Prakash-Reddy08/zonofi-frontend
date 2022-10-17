@@ -29,14 +29,9 @@ export const PreferenceSelectionCard: React.FC<
           value={isSelected}
           onValueChange={() => onChange(paymentType, !isSelected)}
           style={styles.switch}
-          // disabled={disable}
         />
       </View>
-      <Text style={styles.text}>
-        {text}
-        {/* A fixed amount of 0 & 0% of total transaction amount will be levied as
-        transaction charge */}
-      </Text>
+      <Text style={styles.text}>{text}</Text>
     </View>
   );
 };
@@ -44,12 +39,10 @@ export const PreferenceSelectionCard: React.FC<
 const styles = StyleSheet.create({
   container: {
     backgroundColor: '#21222B',
-    width: '20%',
+    width: '19%',
     height: '100%',
     borderRadius: 8,
     marginRight: '1%',
-    // justifyContent: 'space-between',
-    paddingBottom: 20,
     paddingHorizontal: 15,
   },
   switch: { marginLeft: 15, marginTop: 4 },
