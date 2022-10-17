@@ -169,7 +169,7 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 9,
                 }}
               >
                 Customer Name
@@ -222,7 +222,7 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 3,
                 }}
               >
                 Invoice Number
@@ -375,7 +375,7 @@ const TeamMemberOutstanding = ({
                 justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                marginRight: '30%',
               }}
             >
               <div
@@ -384,7 +384,7 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
+                  paddingRight: '3px',
                 }}
               >
                 Paid Amount
@@ -425,12 +425,12 @@ const TeamMemberOutstanding = ({
           return (
             <div
               style={{
+                width: '20%',
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
               }}
             >
               <div
@@ -457,7 +457,8 @@ const TeamMemberOutstanding = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                width: '60%',
+                marginLeft: '12%',
               }}
             >
               <div

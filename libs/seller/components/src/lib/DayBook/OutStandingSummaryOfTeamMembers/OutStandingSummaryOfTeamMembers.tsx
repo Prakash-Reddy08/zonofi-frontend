@@ -116,7 +116,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -141,7 +141,10 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+
+                paddingTop: 13,
+                paddingBottom: 13,
               }}
             >
               <div
@@ -151,7 +154,6 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.teamMemberName ?? '-'}
