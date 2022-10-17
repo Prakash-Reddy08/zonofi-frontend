@@ -49,12 +49,6 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   route: RouteProp<CustomerStackParamList, T>;
 };
 
-export type ZonoMoneyStackParamList = {};
-export type ZonoMoneyStackNavProps<T extends keyof ZonoMoneyStackParamList> = {
-  navigation: NativeStackNavigationProp<ZonoMoneyStackParamList, T>;
-  route: RouteProp<ZonoMoneyStackParamList, T>;
-};
-
 export type MoreStackParamList = {};
 export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
   navigation: NativeStackNavigationProp<MoreStackParamList, T>;

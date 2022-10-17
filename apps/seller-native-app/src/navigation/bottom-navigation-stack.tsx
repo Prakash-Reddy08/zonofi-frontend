@@ -52,8 +52,8 @@ export const BottomNavigationStack: React.FC<
           headerShown: false,
           tabBarIcon: ({ focused }) => (
             <Icon
-              name="projector-screen"
-              type="material-community"
+              name="group"
+              type="font-awesome"
               size={25}
               color={focused ? '#64e6ba' : '#a1a3b4'}
             />

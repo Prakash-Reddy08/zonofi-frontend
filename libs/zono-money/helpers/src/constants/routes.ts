@@ -85,7 +85,6 @@ export const SELLER_NATIVE_APP_ROUTES = {
   HOMESTACK: 'HomeStack',
   CHANNELSSTACK: 'ChannelsStack',
   CUSTOMERSTACK: 'CustomerStack',
-  ZONOMONEYSTACK: 'ZonoMoneyStack',
   MORESTACK: 'MoreStack',
   PAYMENTSTACK: 'PaymentStack',
   LOGIN_SCREEN: 'LoginScreen',
