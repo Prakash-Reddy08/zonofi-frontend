@@ -83,6 +83,7 @@ const CustomerLedgerTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
+                marginLeft: '1%',
               }}
             >
               {id}
@@ -123,6 +124,7 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                marginLeft: '4.1%',
               }}
             >
               {transactionType}
@@ -138,12 +140,14 @@ const CustomerLedgerTable = (props) => {
               style={{
                 borderBottomWidth: 0.1,
                 borderBottomColor: '#292933',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 color: Colors.zonoDarkGrey,
                 fontSize: 12,
-                width: 40,
+                width: '40%',
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
+                marginRight: '9%',
+                textAlign: 'left',
               }}
             >
               Narration
@@ -156,11 +160,12 @@ const CustomerLedgerTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '100%',
+                width: '75%',
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
+                marginLeft: '6.2%',
               }}
             >
               {narration}
@@ -178,7 +183,7 @@ const CustomerLedgerTable = (props) => {
                 color: Colors.zonoDarkGrey,
                 fontSize: 12,
                 width: '70%',
-                marginLeft: '9%',
+                marginLeft: '1%',
                 height: 14,
                 font: 'normal normal normal 12px/15px Fira Sans',
                 textAlign: 'right',
@@ -201,7 +206,7 @@ const CustomerLedgerTable = (props) => {
                 color: '#EB7554',
                 fontFamily: 'Fira Sans',
                 width: '70%',
-                marginLeft: '9%',
+                marginLeft: '9.4%',
                 justifyContent: 'right',
                 textAlign: 'right',
                 overflowWrap: 'break-word',
@@ -223,7 +228,7 @@ const CustomerLedgerTable = (props) => {
                 flexDirection: 'row',
                 justifyContent: 'flex-end',
                 textAlign: 'left',
-                marginLeft: 10,
+                marginLeft: '22%',
                 width: 70,
                 color: Colors.zonoDarkGrey,
                 font: 'normal normal normal 12px/15px Fira Sans',
@@ -286,16 +291,16 @@ const CustomerLedgerTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '100px',
+                width: '130px',
                 display: 'flex',
                 justifyContent: 'flex-end',
-                marginLeft: 10,
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
                 textAlign: 'right',
                 overflowWrap: 'break-word',
                 wordBreak: 'break-all',
+                marginLeft: '3%',
               }}
             >
               {balanceAmount}

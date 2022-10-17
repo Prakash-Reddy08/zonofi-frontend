@@ -210,7 +210,6 @@ const ViewAllCollection = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'right',
-
                 marginLeft: '8%',
               }}
             >
@@ -239,7 +238,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -264,7 +263,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                marginLeft: '5.3%',
               }}
             >
               <div
@@ -292,7 +292,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -317,7 +317,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                marginLeft: '7.9%',
               }}
             >
               <div
@@ -327,7 +328,6 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.noOfInvoices ?? '-'}

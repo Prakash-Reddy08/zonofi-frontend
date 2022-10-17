@@ -166,7 +166,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 8,
                 }}
               >
                 Customer Name
@@ -218,7 +218,7 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 5,
                 }}
               >
                 Invoice Number

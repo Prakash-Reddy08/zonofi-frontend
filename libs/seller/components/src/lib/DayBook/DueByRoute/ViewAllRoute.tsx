@@ -191,6 +191,7 @@ const ViewAllRoute = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -245,6 +246,7 @@ const ViewAllRoute = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                marginLeft: '4%',
               }}
             >
               <div
@@ -299,6 +301,7 @@ const ViewAllRoute = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                marginLeft: '7%',
               }}
             >
               <div
@@ -327,7 +330,7 @@ const ViewAllRoute = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -352,7 +355,8 @@ const ViewAllRoute = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '9%',
               }}
             >
               <div
@@ -362,7 +366,6 @@ const ViewAllRoute = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {currencyFormat.format(data?.dueAmount ?? '-')}
