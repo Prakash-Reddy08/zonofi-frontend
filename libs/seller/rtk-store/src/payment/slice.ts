@@ -1,18 +1,14 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SellerRootState } from '../root';
-
 export const PAYMENT_FEATURE_KEY = 'paymentData';
-
 export interface PaymentState {
   qrImage: string;
   paymentRequestId: string;
 }
-
 export const initialPaymentState: PaymentState = {
   qrImage: '',
   paymentRequestId: '',
 };
-
 export const paymentSlice = createSlice({
   name: PAYMENT_FEATURE_KEY,
   initialState: initialPaymentState,
@@ -38,7 +34,6 @@ export const getQRCodeBase64 = createSelector(
   getPaymentSliceState,
   (state) => state.qrImage
 );
-
 export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.paymentRequestId

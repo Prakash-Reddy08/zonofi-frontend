@@ -1,6 +1,5 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { Strings } from '@zonofi/seller-utilities';
-import moment from 'moment';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -8,10 +7,10 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface CustomerInfoCardProps {}
-
 export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
   const MOCK_DATA = {
     name: 'Sri Karilali Amman Agency',
@@ -46,7 +45,6 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
     </View>
   );
 };
-
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
@@ -98,8 +96,7 @@ const styles = StyleSheet.create({
   boldText14Green: {
     ...fontConfig.default.semiBold,
     fontSize: 14,
-    color: colors.munsellGreen.color,
+    color: colors.munsellGreen.primary,
   },
 });
-
 export default CustomerInfoCard;

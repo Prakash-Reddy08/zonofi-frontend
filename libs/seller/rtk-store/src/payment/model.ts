@@ -7,7 +7,6 @@ export interface CreatePaymentResponse {
   responseStatus: string;
   qrImage?: string;
 }
-
 export interface CreatePaymentRequest {
   sellerWorkspaceId?: string;
   buyerWorkspaceId?: string;

@@ -1,6 +1,5 @@
 import { sellerApi } from '../api';
 import { CreatePaymentRequest, CreatePaymentResponse } from './model';
-
 export const paymentApi = sellerApi.injectEndpoints({
   endpoints: (builder) => ({
     createPaymentWithOutToken: builder.mutation<
@@ -20,5 +19,4 @@ export const paymentApi = sellerApi.injectEndpoints({
     }),
   }),
 });
-
 export const { useCreatePaymentWithOutTokenMutation } = paymentApi;
