@@ -30,11 +30,8 @@ export function configureStore(initialState) {
       'linkedWorkspacesData',
       'mediaData',
       'onBoardingData',
-      'authenticationTokenData',
       'threadsData',
-      'customersData',
       'hierarchyData',
-      'userPreferencesData',
     ],
     // whitelist: ['usersData', 'groupsData', 'contactsData'],
     blacklist: ['messagesData'],
@@ -44,9 +41,8 @@ export function configureStore(initialState) {
   const rootReducer = (state, action) => {
     console.log('rootReducer', action);
     if (action.type === 'logout' || action.type === 'onboarding') {
-      state = undefined;
+      return appReducer(undefined, action);
     }
-
     return appReducer(state, action);
   };
   const pReducer = persistReducer(persistConfig, rootReducer);

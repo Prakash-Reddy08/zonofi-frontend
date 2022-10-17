@@ -77,9 +77,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
         setCode(otpResponse.data.otp.toString());
       }
       //@ts-ignore
-      if (
-        otpResponse.data.message &&
-        otpResponse.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
+      if (otpResponse.data.message &&  otpResponse.data.message === Strings.ACCOUNT_LOCKED_RESPONSE
       ) {
         navigateToOtpLockScreen();
       }
@@ -116,10 +114,7 @@ export const OtpCardForm: React.FC<OtpCardFormProps> = ({
       } else if (
         userData.isError &&
         //@ts-ignore
-        userData.error.status === 422 &&
-        userData.error.data &&
-        userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
-      ) {
+        userData.error.status === 422 && userData.error.data && userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE) {
         navigateToOtpLockScreen();
         setIsValid(false);
       }

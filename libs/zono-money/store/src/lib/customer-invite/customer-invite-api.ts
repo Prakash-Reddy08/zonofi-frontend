@@ -3,7 +3,7 @@ import { CustomerInviteResponse } from './customer-invite.interface';
 
 export const customerInviteApi = zonoApi.injectEndpoints({
   endpoints: (builder) => ({
-    getCustomerInviteDeatils: builder.query<CustomerInviteResponse, string>({
+    getCustomerInviteDetails: builder.query<CustomerInviteResponse, string>({
       query: (id) => ({
         url: `invite/${id}`,
         method: 'GET',
@@ -15,6 +15,6 @@ export const customerInviteApi = zonoApi.injectEndpoints({
 });
 
 export const {
-  useGetCustomerInviteDeatilsQuery,
-  useLazyGetCustomerInviteDeatilsQuery,
+  useGetCustomerInviteDetailsQuery,
+  useLazyGetCustomerInviteDetailsQuery,
 } = customerInviteApi;

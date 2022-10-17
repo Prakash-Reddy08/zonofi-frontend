@@ -5,13 +5,13 @@ import {
   Button,
   ButtonVariants,
   ToastComponent,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import {
   ErrorVariants,
   Strings,
   valueRequired,
   UPIValidate,
-} from '@zonofi/helpers';
+} from '@zonofi/zono-money-helpers';
 import {
   BankAccount,
   getCustomerInvite,
@@ -19,7 +19,7 @@ import {
   store,
   useCreateUPIAccountMutation,
   useLazyGetUPIAccountsQuery,
-} from '@zonofi/store';
+} from '@zonofi/zono-money-store';
 import React, { useState } from 'react';
 import { useEffect } from 'react';
 import { View, StyleSheet, Text } from 'react-native';

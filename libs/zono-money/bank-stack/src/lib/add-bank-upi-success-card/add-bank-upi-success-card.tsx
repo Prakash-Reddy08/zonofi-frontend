@@ -5,8 +5,8 @@ import {
   GradientText,
   SVGS,
   ShimmerPlaceHolder,
-} from '@zonofi/design-system';
-import { currencyFormat, isWeb, Strings } from '@zonofi/helpers';
+} from '@zonofi/zono-money-design-system';
+import { currencyFormat, isWeb, Strings } from '@zonofi/zono-money-helpers';
 import React, { useEffect, useState } from 'react';
 import {
   widthPercentageToDP as wp,
@@ -19,7 +19,7 @@ import {
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
-} from '@zonofi/store';
+} from '@zonofi/zono-money-store';
 
 /* eslint-disable-next-line */
 

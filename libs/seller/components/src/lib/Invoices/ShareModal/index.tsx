@@ -13,10 +13,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SVGS } from '../../Assets';
-import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
-const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
+import { BlurView } from '../../BlurView';
+import ProvideContactModal from '../ProvideContactModal';
+import _ from 'lodash';
 
 const ShareModal = ({
   showShareModal,
@@ -33,15 +34,36 @@ const ShareModal = ({
   setBodyText,
   isLoading,
   setIsLoading,
+  getInviteLink,
+  editedSubject,
+  setEditedSubject,
+  editedBody,
+  setEditedBody,
+  setShowAddNumberModal,
+  getCustomerDetails,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
-  const [editedSubject, setEditedSubject] = useState('');
-  const [editedBody, setEditedBody] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
 
   useEffect(() => {
-    setLink(`${PAYMENT_URL}${customerDetails.inviteId}`);
+    const getLink = async () => {
+      const response = await getInviteLink({
+        workspaceId: customerDetails.workspaceId,
+        inviteId: customerDetails.inviteId,
+      });
+      setLink(response);
+    };
+    const getCustomer = async () => {
+      const response = await getCustomerDetails(
+        customerDetails.inviteId,
+        customerDetails.workspaceId
+      );
+      response?.records && setMobileNumber(response?.records[0]?.phone);
+    };
+    getLink();
+    getCustomer();
   }, []);
 
   useEffect(() => {
@@ -74,6 +96,15 @@ const ShareModal = ({
 
   const handleWhatsappShare = () => {
     window.open(whatsappLink, '_blank');
+  };
+
+  const handleSmsShare = () => {
+    if (!_.isNull(mobileNumber)) {
+      handleShareClick(editedSubject, editedBody);
+    } else {
+      setShowShareModal(false);
+      setShowAddNumberModal(true);
+    }
   };
 
   const tabs = (tab, lable, icon, type) => {
@@ -110,6 +141,8 @@ const ShareModal = ({
           onPress={() => {
             activeTab === STRINGS.WHATSAPP
               ? handleWhatsappShare()
+              : activeTab === STRINGS.SMS
+              ? handleSmsShare()
               : handleShareClick(editedSubject, editedBody);
           }}
           style={styles.button}
@@ -140,6 +173,7 @@ const ShareModal = ({
         setShowShareModal(false);
       }}
     >
+      <BlurView />
       <View style={styles.modalBackground}>
         <View style={styles.modalShareLink}>
           <View style={styles.modalTitle}>
@@ -310,7 +344,7 @@ const styles = EStyleSheet.create({
   },
   searchInput: {
     height: '65rem',
-    width: '520rem',
+    width: '250rem',
     backgroundColor: '#21222B',
     display: 'flex',
     justifyContent: 'center',
@@ -322,7 +356,7 @@ const styles = EStyleSheet.create({
     fontSize: '16rem',
     color: '#4BC4FA',
     lineHeight: '25rem',
-    marginLeft: '10rem',
+    textAlign: 'center',
   },
   whatsappContent: {
     fontSize: '13rem',

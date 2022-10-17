@@ -60,3 +60,11 @@ export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
   navigation: NativeStackNavigationProp<MoreStackParamList, T>;
   route: RouteProp<MoreStackParamList, T>;
 };
+
+export type PaymentStackParamList = {
+  RecordPaymentScreen: undefined;
+};
+export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
+  navigation: NativeStackNavigationProp<PaymentStackParamList, T>;
+  route: RouteProp<PaymentStackParamList, T>;
+};

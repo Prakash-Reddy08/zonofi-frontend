@@ -1,9 +1,21 @@
 {
+  "AMOUNT": "Amount",
+  "ENTER_AMOUNT": "Enter Amount",
+  "RECORD_PAYMENT": "Record Payment",
+  "INVOICE_NUM": "Invoice No",
+  "TOTAL_OUTSTANDING": "Total Outstanding",
+  "SELECT_INVOICE_SETTLE": "Select Invoice to Settle",
+  "AMOUNT_RUPPES": "₹ X",
+  "UNPAID": "unpaid",
+  "RECORD_MANUALLY": "Record Manually",
+  "GENERATE_QR": "Generate QR Code",
+  "DATE_FORMAT": "Do MMM YYYY",
+  "NO_LEDGERS": "No Ledgers",
   "TO_COLLECT": "To Collect",
   "PAYMENT_LINK": "Payment Link",
   "TOTAL_AMT": "TOTAL AMT",
   "DUE_DATE": "DUE DATE",
   "NO_OF_INVOICES": "NO OF INVOICES",
-  "AMOUNT_RUPPES": "₹ X",
-  "DATE_FORMAT_SHORT": "Do MMM","NO_OUTSTANDING_DATA":"No data available for collection"
+  "DATE_FORMAT_SHORT": "Do MMM",
+  "NO_OUTSTANDING_DATA": "No data available for collection"
 }

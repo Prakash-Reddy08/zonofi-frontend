@@ -25,7 +25,7 @@ export * from './Threads';
 export * from './UserPreferences';
 export * from './Workspaces';
 export * from './rootReducer';
-export * from './AuthenticationNew';
+export * from './AuthenticationToken';
 export * from './ChannelsNew';
 export * from './User';
 export * from './Downloads';

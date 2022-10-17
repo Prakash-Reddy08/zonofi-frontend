@@ -6,7 +6,8 @@ export const colors = {
     color: '#A1A3B4',
   },
   darkGunmetal: {
-    color: '#202129',
+    primary: '#21222B',
+    secondary: '#202129',
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
@@ -33,13 +34,13 @@ export const colors = {
   },
   arsenic: { primary: '#3E454A', secondary: '#373A46', tertiary: '#373A48' },
   burntSienna: { color: '#EB7554' },
-  venetianRed: { color: '#E85B49' },
+  venetianRed: { color: '#E85B49', opacity10: '#E85B491A' },
   crayolaGreen: { color: '#1EC17F' },
-  MunsellGreen: {
+  munsellGreen: {
     color: '#00C17F',
-    opacity: '#00C17F1A',
+    opacity10: '#00C17F1A',
   },
-  PearlAqua: { color: '#87E2BD' },
+  pearlAqua: { color: '#87E2BD' },
   gunMetal: {
     color: '#2D2F39',
   },
@@ -57,4 +58,12 @@ export const colors = {
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
   mayaBlue: { color: '#6ED2FF' },
+  japaneseIndigo: { color: '#2F4445' },
+  transparent: { color: 'transparent' },
+  davysGrey: { color: '#52585D' },
+  charlestonGrey: {
+    color: '#232630',
+  },
+  outerSpace: { color: '#31323B' },
+  richBlack: { color: '#020203' },
 };
