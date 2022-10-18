@@ -127,6 +127,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 17,
                 }}
               >
                 Team Member Name
@@ -142,7 +143,6 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
-
                 paddingTop: 13,
                 paddingBottom: 13,
               }}
@@ -154,6 +154,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
+                  paddingLeft: 17,
                 }}
               >
                 {data?.teamMemberName ?? '-'}

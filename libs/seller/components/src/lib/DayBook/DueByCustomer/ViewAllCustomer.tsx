@@ -110,6 +110,7 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 17,
                 }}
               >
                 Customer Code
@@ -133,6 +134,7 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
+                  paddingLeft: 17,
                 }}
               >
                 {data?.customerCode ?? '-'}
@@ -335,8 +337,8 @@ const ViewAllCustomer = (props) => {
                 alignItems: 'center',
                 width: '10rem',
                 marginLeft: '8.3%',
-                paddingBottom: 12,
-                paddingTop: 12,
+                paddingBottom: 17,
+                paddingTop: 17,
                 justifyContent: 'right',
               }}
             >
