@@ -11,9 +11,12 @@ export {
   getThreadsLastRefreshedDateTime,
   getSelectedPrincipal,
   updateSelectedPreferences,
-  getToastState
+  getToastState,
+  updateBankDetails,
+  getBankAccountDetails,
 } from './userPreferencesSlice';
 export {
   getPaymentPreferences,
   updatePaymentPreferences,
+  getBankDetails,
 } from './UserPreferencesThunk';

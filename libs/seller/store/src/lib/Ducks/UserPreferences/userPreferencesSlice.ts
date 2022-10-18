@@ -8,6 +8,7 @@ import {
   SelectedPreferences,
   PaymentPreferences,
   Toast,
+  CustomerBankDetails,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -21,6 +22,7 @@ export interface UserPreferencesState {
   selectedPreferences: SelectedPreferences;
   paymentPreferences: PaymentPreferences;
   toast: Toast;
+  customerBankDetails: CustomerBankDetails[];
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -135,6 +137,14 @@ const initialState: UserPreferencesState = {
     debitCard: false,
   },
   toast: { canDisplay: false, title: '', message: '', colorCode: '' },
+  customerBankDetails: [
+    {
+      bankName: '',
+      IFSCCode: '',
+      accountHolderName: '',
+      accountNumber: '',
+    },
+  ],
 };
 
 const userPreferencesSlice = createSlice({
@@ -174,6 +184,9 @@ const userPreferencesSlice = createSlice({
     },
     hideToast(state) {
       state.toast.canDisplay = false;
+    },
+    updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {
+      state.customerBankDetails = action.payload;
     },
   },
 });
@@ -234,6 +247,13 @@ export const getToastState = createSelector(
   (state: UserPreferencesState) => state.toast
 );
 
+export const getBankAccountDetails = createSelector(
+  (state: RootState) => state?.userPreferencesData?.customerBankDetails,
+  (CustomerBankDetails: CustomerBankDetails) => {
+    return CustomerBankDetails;
+  }
+);
+
 export const {
   updateFilterInfo,
   updateDayBookLastRefreshedDateTime,
@@ -245,6 +265,7 @@ export const {
   updatePaymentPreferences,
   showToast,
   hideToast,
+  updateBankDetails,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

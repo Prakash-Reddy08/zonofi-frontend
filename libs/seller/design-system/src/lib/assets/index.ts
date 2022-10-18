@@ -5,6 +5,7 @@ import PhonePeLogo from './svgs/phone_pe.svg';
 import GooglePay from './svgs/google_pay.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
 import Copy from './svgs/copyLink.svg';
+import RouteIcon from './svgs/route_icon.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -14,4 +15,5 @@ export const Z_SVGS = {
   GooglePay: GooglePay,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
+  RouteIconReq: require('./svgs/route_icon.svg'),
 };

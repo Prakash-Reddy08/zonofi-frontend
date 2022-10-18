@@ -4,6 +4,7 @@ export const colors = {
   },
   metallicSilver: {
     color: '#A1A3B4',
+    primaryShade: '#A1A3B3',
   },
   darkGunmetal: {
     primary: '#21222B',
@@ -19,6 +20,7 @@ export const colors = {
   manatee: {
     color: '#9295A5',
     opacity20: '#9295A533',
+    opacity10: 'rgba(146, 149, 165, 0.1)',
   },
   mediumSeaGreen: {
     color: '#34AA54',
@@ -73,4 +75,11 @@ export const colors = {
   },
   outerSpace: { color: '#31323B' },
   richBlack: { color: '#020203' },
+  emerald: { color: '#5BBE84' },
+  fuzzyWuzzyRed: {
+    color: '#D1685D',
+    primaryShadeDark: '#BC5B50',
+    secondaryShadeDark: '#A84F44',
+    tertiaryShadeDark: '#9A473D',
+  },
 };

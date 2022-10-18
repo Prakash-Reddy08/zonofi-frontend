@@ -107,6 +107,7 @@ const OutStandingByRoute = ({
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                width: '50%',
               }}
             >
               <div
@@ -129,6 +130,7 @@ const OutStandingByRoute = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                width: '99%',
               }}
             >
               <div
@@ -158,6 +160,7 @@ const OutStandingByRoute = ({
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                width: '80%',
               }}
             >
               <div
@@ -166,7 +169,6 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Customer Name
@@ -180,6 +182,9 @@ const OutStandingByRoute = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                width: '80%',
+                marginLeft: '2%',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -188,8 +193,7 @@ const OutStandingByRoute = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  // textAlign: 'center',
-                  padding: '16px',
+                  textAlign: 'left',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -206,10 +210,12 @@ const OutStandingByRoute = ({
             <div
               style={{
                 height: 30,
+                width: '80%',
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -218,7 +224,6 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Invoice Number
@@ -232,6 +237,9 @@ const OutStandingByRoute = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                width: '80%',
+                justifyContent: 'left',
+                marginLeft: '6%',
               }}
             >
               <div
@@ -240,8 +248,8 @@ const OutStandingByRoute = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
+                  textAlign: 'left',
+                  width: '80%',
                 }}
               >
                 {data?.docNumber ?? '-'}
@@ -261,6 +269,8 @@ const OutStandingByRoute = ({
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                width: '80%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -269,7 +279,6 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: '16px',
                 }}
               >
                 Invoice Date
@@ -283,6 +292,9 @@ const OutStandingByRoute = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                width: '80%',
+                justifyContent: 'center',
+                marginLeft: '8%',
               }}
             >
               <div
@@ -314,6 +326,7 @@ const OutStandingByRoute = ({
                 display: 'flex',
                 alignItems: 'center',
                 marginRight: '15%',
+                width: '72%',
               }}
             >
               <div
@@ -322,7 +335,6 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
                 }}
               >
                 Invoice Amount
@@ -337,7 +349,9 @@ const OutStandingByRoute = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '15%',
+                marginLeft: '8%',
+
+                width: '74%',
               }}
             >
               <div
@@ -346,8 +360,7 @@ const OutStandingByRoute = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
+                  textAlign: 'right',
                 }}
               >
                 ₹{data?.invoiceAmount ?? 0}
@@ -363,13 +376,13 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
+                width: '61%',
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
               }}
             >
               <div
@@ -378,7 +391,6 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
                 }}
               >
                 Paid Amount
@@ -393,7 +405,7 @@ const OutStandingByRoute = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '15%',
+                width: '73%',
               }}
             >
               <div
@@ -403,7 +415,6 @@ const OutStandingByRoute = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 ₹{data?.paidAmount ?? 0}
@@ -419,12 +430,13 @@ const OutStandingByRoute = ({
           return (
             <div
               style={{
+                width: '40%',
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -451,7 +463,9 @@ const OutStandingByRoute = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                width: '60%',
+                justifyContent: 'left',
+                marginLeft: '16%',
               }}
             >
               <div
@@ -461,7 +475,12 @@ const OutStandingByRoute = ({
                   color: Colors.zonoWhite,
                 }}
               >
-                <Text style={{ textAlignVertical: 'center' }}>
+                <Text
+                  style={{
+                    textAlign: 'left',
+                    textAlignVertical: 'center',
+                  }}
+                >
                   {getInvoicePaymentStatusAsset(
                     getFitlerSelectionOptionQueryParamCode(
                       isOverDue
@@ -479,6 +498,7 @@ const OutStandingByRoute = ({
                     textAlignVertical: 'center',
                     lineHeight: 15,
                     color: Colors.zonoWhite,
+                    textAlign: 'left',
                   }}
                 >
                   {`${

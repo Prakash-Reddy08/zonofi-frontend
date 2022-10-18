@@ -21,6 +21,7 @@ const Container = (props) => {
     throwError,
     getPaymentPreferences,
     updatePaymentPreferences,
+    getBankAccountDetails,
   } = props;
   const [isSandBox, setIsSandBox] = useState(
     workspaceData?.businessDetails?.isAutoInvoiceComm ?? true
@@ -59,6 +60,7 @@ const Container = (props) => {
           workspaceId={workspaceId}
           get={getPaymentPreferences}
           update={updatePaymentPreferences}
+          getBankDetails={getBankAccountDetails}
         />
       )}
     </View>
@@ -68,6 +70,7 @@ const Container = (props) => {
 const mapDispatchToProps = {
   getPaymentPreferences: userPreferenceOperations.getPaymentPreferences,
   updatePaymentPreferences: userPreferenceOperations.updatePaymentPreferences,
+  getBankAccountDetails: userPreferenceOperations.getBankDetails,
 };
 
 const mapStateToProps = () => {
