@@ -98,13 +98,14 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     return list[0]?.name;
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async (settleAutomatically = false) => {
     if (
       (selectedIds && selectedIds.length > 0) ||
-      recordDetails.invoicesWithDetail?.some((i) => i.isSelected)
+      settleAutomatically ||
+      recordDetails.invoicesWithDetail?.some(i => i.isSelected)
     ) {
-      recordDetails.invoice = selectedIds.map((si) => {
-        return { invoiceId: si };
+      recordDetails.invoice = selectedIds.map(si => {
+        return {invoiceId: si};
       });
       recordDetails.automatedInvoiceClearance = true;
       if (route.params['id']) {
@@ -143,10 +144,10 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
       await getPaymentsTransactionsDataRecords(requestObject);
       navigation.reset({
         //@ts-ignore
-        routes: [{ name: 'transactions' }],
+        routes: [{name: 'transactions'}],
       });
       //@ts-ignore
-      navigation.navigate('payments', { screen: 'transactions' });
+      navigation.navigate('payments', {screen: 'transactions'});
     } else {
       setShowRecordConfrimationModal(true);
     }
@@ -293,7 +294,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.buttonWidthHeight}
-              onPress={onSubmit}
+              onPress={() => onSubmit(true)}
             >
               <LinearGradient
                 colors={['#49CCA0', '#00AA70']}
@@ -325,7 +326,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     <>
       <View style={styles.header}>
         <PaymentRecordsHeader
-          onSubmit={onSubmit}
+           onSubmit={() => onSubmit()}
           customerName={customerName}
           paymentId={recordDetails.paymentId}
           id={recordDetails.id}

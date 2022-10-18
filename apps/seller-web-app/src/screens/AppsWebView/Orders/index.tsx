@@ -40,8 +40,9 @@ const OrdersAppWebView = (props) => {
   const [isDownload, setIsDownload] = useState(false);
   const webviewRef = useRef(null);
   const token = authenticationTokenOperations.getAllTokens().token;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   let user = userOperations.getUser();
-  let linkedWorkspaceId = props?.id;
+  let linkedWorkspaceId = props?.id || selectedPrincipal?.id;
   let orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
   let mode = props?.route?.params?.mode ?? 'new';
 
@@ -53,7 +54,6 @@ const OrdersAppWebView = (props) => {
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
 
   const [show, setShow] = useState(true);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [index, setIndex] = useState(1);
   const navigation = useNavigation();
   

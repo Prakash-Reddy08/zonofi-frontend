@@ -28,7 +28,9 @@ const ClaimsAppWebView = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
-  let linkedWorkspaceId = props?.route ? props?.route.params?.id : props?.id;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  let linkedWorkspaceId =(props?.route ? props?.route.params?.id : props?.id) || selectedPrincipal?.id;
   let claimId = props?.route?.params?.claimId;
   let workspaceId = props?.route
     ? props?.route?.params?.workspaceId
@@ -53,7 +55,6 @@ const ClaimsAppWebView = (props) => {
   let user = userOperations.getUser();
   const navigation = useNavigation();
   const [index, setIndex] = useState(1);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   useEffect(() => {
     if (selectedPrincipal) {
