@@ -1,0 +1,83 @@
+import { colors, fontConfig } from '@zonofi/seller-design-system';
+import React from 'react';
+
+import {
+  View,
+  Text,
+  StyleProp,
+  TextStyle,
+  StyleSheet,
+  ViewStyle,
+  TouchableOpacity,
+} from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
+import {
+  widthPercentageToDPBoundsViewPort as wvp,
+  heightPercentageToDPBoundsViewPort as hvp,
+} from '../helpers';
+
+/* eslint-disable-next-line */
+export interface IconCardProps {
+  text: string;
+  iconType: IconType;
+  iconName: string;
+  iconColor: string;
+  iconSize?: number;
+  iconStyle?: StyleProp<TextStyle>;
+  badgeCounter?: number;
+  containerStyle?: StyleProp<ViewStyle>;
+}
+
+export const IconCard: React.FC<IconCardProps> = ({
+  text,
+  iconName,
+  iconType,
+  iconStyle,
+  iconColor,
+  iconSize = 25,
+  badgeCounter,
+  containerStyle,
+}) => {
+  return (
+    <TouchableOpacity style={[styles.container, containerStyle]}>
+      <View style={[styles.badge, { opacity: badgeCounter ? 1 : 0 }]}>
+        <Text style={styles.badgeCounter}>{badgeCounter}</Text>
+      </View>
+      <Icon
+        name={iconName}
+        type={iconType}
+        style={iconStyle}
+        size={iconSize}
+        color={iconColor}
+      />
+      <Text style={styles.text}>{text}</Text>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.outerSpace.color,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 6,
+  },
+  text: {
+    ...fontConfig.default.regular,
+    fontSize: 12,
+    color: colors.white.color,
+  },
+  badge: {
+    backgroundColor: colors.venetianRed.color,
+    height: 20,
+    width: 20,
+    borderRadius: 10,
+    position: 'absolute',
+  },
+  badgeCounter: {
+    ...fontConfig.default.bold,
+    color: colors.white.color,
+    fontSize: 10,
+  },
+});

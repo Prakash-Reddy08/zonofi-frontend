@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
 import { ActivityIndicator } from 'react-native-paper';
 import { colors } from '../colors/colors';
@@ -7,17 +7,19 @@ import { colors } from '../colors/colors';
 /* eslint-disable-next-line */
 export interface LoadingSpinnerProps {
   size?: number | 'small' | 'large' | undefined;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
 export const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   size = 'large',
+  containerStyle,
 }) => {
   return (
     <ActivityIndicator
       color={colors.lightGrey.color}
       animating
       size={size}
-      style={styles.container}
+      style={[styles.container, containerStyle]}
     />
   );
 };

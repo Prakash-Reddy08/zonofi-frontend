@@ -8,7 +8,7 @@ import {
   useExpanded,
 } from 'react-table';
 import { Table, Container, Row, Col } from 'react-bootstrap';
-import './style.css';
+// import './style.css';
 import ChequeBookSubComponent from './ChequeBookTableSubComponent';
 
 function ChequeBookTable({
