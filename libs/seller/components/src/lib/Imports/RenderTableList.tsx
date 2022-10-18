@@ -18,7 +18,7 @@ const RenderTableandImportActions = (props) => {
   } = props;
 
   const renderLogo = () => (
-    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoSimple }} />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogo }} />
   );
 
   console.log('loading', props.loading, data);
