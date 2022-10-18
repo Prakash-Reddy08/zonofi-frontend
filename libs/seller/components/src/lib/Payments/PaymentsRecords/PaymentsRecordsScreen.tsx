@@ -208,7 +208,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
         customerName: data.customerName ?? '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
-        date: moment(data.createdDate).format('Do, MMMM YYYY'),
+        date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentDate: data.paymentDate
           ? moment(data.paymentDate).format('YYYY-MM-DD HH:mm:ss')
           : '',

@@ -28,7 +28,7 @@ export const Columns = [
     accessor: (data: PaymentsTransactionsEntity) => {
       return (
         <Text style={styles.textAccessor}>
-          {moment(data.paymentDate).format('Do MMMM, YYYY, hh:mm A')}
+          {moment(data.paymentDate).format('Do MMM, YYYY, hh:mm A')}
         </Text>
       );
     },

@@ -7,7 +7,13 @@ import LinearGradient from 'react-native-linear-gradient';
 import { isWeb, AnalyticsService } from '@zonofi/seller-helpers';
 import { AlertMessage } from '../AlertMessage';
 import Header from './Header';
-import { userOperations, workspacesOperations } from '@zonofi/seller-store';
+import {
+  userOperations,
+  workspacesOperations,
+  clearSession,
+  dispatch,
+  eventsOperations,
+} from '@zonofi/seller-store';
 import { connect } from 'react-redux';
 import { useLinkTo } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
@@ -60,8 +66,10 @@ const LoginOnBehalf = (props) => {
   };
 
   const onLoginSubmit = async (mobile) => {
-    let response = await onLoginOnBehalf(mobile);
+    const response = await onLoginOnBehalf(mobile);
     if (response.status === 200 && channelId && isWebPlatform) {
+      dispatch(clearSession);
+      dispatch(eventsOperations?.removeEvents());
       linkTo(`/admin/channels/chat?channelID=${channelId}`);
     } else if (!isWebPlatform) {
       linkTo('/admin');
