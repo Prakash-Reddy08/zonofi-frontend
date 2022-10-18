@@ -30,7 +30,7 @@ const ClaimsAppWebView = (props) => {
   const [webviewRoute, setWebviewRoute] = useState('/');
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
-  let linkedWorkspaceId =(props?.route ? props?.route.params?.id : props?.id) || selectedPrincipal?.id;
+  let linkedWorkspaceId = selectedPrincipal?.id;
   let claimId = props?.route?.params?.claimId;
   let workspaceId = props?.route
     ? props?.route?.params?.workspaceId

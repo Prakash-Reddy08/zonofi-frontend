@@ -42,11 +42,11 @@ const OrdersAppWebView = (props) => {
   const token = authenticationTokenOperations.getAllTokens().token;
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   let user = userOperations.getUser();
-  let linkedWorkspaceId = props?.id || selectedPrincipal?.id;
+  let linkedWorkspaceId = selectedPrincipal?.id;
   let orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
   let mode = props?.route?.params?.mode ?? 'new';
 
-  let channel = channelsOperations
+  let channel =  channelsOperations
     .getAllChannels()
     ?.find((x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01');
 
@@ -105,8 +105,8 @@ const OrdersAppWebView = (props) => {
     return true;
   };
 
-  const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  // const webviewUrl = 'http://localhost:3001/apps/orders/index.html';
+  //const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
+  const webviewUrl = 'http://localhost:3001/apps/orders/index.html';
 
   let payload = {};
   payload.sellerWorkspaceId =

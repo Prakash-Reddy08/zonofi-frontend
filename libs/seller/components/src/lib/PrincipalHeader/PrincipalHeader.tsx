@@ -49,7 +49,7 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
   };
 
   React.useEffect(() => {
-    if (!selectedPrincipal?.id && linkedWorkSpaces ) {
+    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
       dispatch(
         updateSelectedPrincipal({
           customerName: linkedWorkSpaces[0].spaceName,

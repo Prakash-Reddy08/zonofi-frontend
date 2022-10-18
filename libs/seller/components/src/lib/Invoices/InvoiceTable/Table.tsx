@@ -206,7 +206,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend) => {
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend = true) => {
     if(canSend){
       const payloadObj = {
         inviteId: inviteId,
