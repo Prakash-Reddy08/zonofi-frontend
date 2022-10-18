@@ -91,59 +91,6 @@ const ViewAllCustomer = (props) => {
   const columns = useMemo(
     () => [
       {
-        id: 'customerCode',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 17,
-                }}
-              >
-                Customer Code
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 17,
-                }}
-              >
-                {data?.customerCode ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
         id: 'date',
         Header: () => {
           return (
@@ -153,7 +100,7 @@ const ViewAllCustomer = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -164,6 +111,7 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 19,
                 }}
               >
                 Due Date
@@ -178,8 +126,65 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 marginLeft: '2%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  paddingLeft: 17,
+                }}
+              >
+                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'customerCode',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+
+                justifyContent: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Customer Code
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+
+                marginLeft: '2%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -191,7 +196,7 @@ const ViewAllCustomer = (props) => {
                   textAlign: 'center',
                 }}
               >
-                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
+                {data?.customerCode ?? '-'}
               </div>
             </div>
           );
