@@ -209,9 +209,9 @@ export const updateMobileNumber = (payload: UpdateMobile) => async () => {
     phone: phone,
   });
   //@ts-ignore
-  if (!_.isString(response) && response?.message) {
+  if (response?.data?.statusCode === 422 && response?.data?.message) {
     //@ts-ignore
-    AlertMessage('ERROR', response?.message);
+    AlertMessage('ERROR', response?.data?.message);
   }
 };
 

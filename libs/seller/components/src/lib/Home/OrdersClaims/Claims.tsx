@@ -371,7 +371,7 @@ export const Claims: React.FC<ClaimsProps> = ({
               claimsState.claim?.claimMonth
             } - Last Date of Submission is ${moment(
               claimsState.claim?.claimLockTime
-            ).format('Do MMMM')}`,
+            ).format('Do MMM')}`,
           },
         ];
       case ClaimsVariants.DRAFT:
@@ -389,7 +389,7 @@ export const Claims: React.FC<ClaimsProps> = ({
               claimsState.claim?.claimMonth
             } - Last Date of Submission is ${moment(
               claimsState.claim?.claimLockTime
-            ).format('Do MMMM')}`,
+            ).format('Do MMM')}`,
           },
         ];
       case ClaimsVariants.SUBMITTED:
@@ -407,7 +407,7 @@ export const Claims: React.FC<ClaimsProps> = ({
               claimsState.claim?.claimYear
             } is submitted on ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
-            ).format('Do MMMM, YYYY')}.`,
+            ).format('Do MMM, YYYY')}.`,
           },
         ];
       case ClaimsVariants.ABI_APPROVED:
@@ -465,7 +465,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             ),
             value: `Claim is rejected by ABI - Resubmit by ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
-            ).format('Do MMMM, YYYY')} \nReason: ${
+            ).format('Do MMM, YYYY')} \nReason: ${
               claimsState.claim?.remarks[0]?.remark
             }.`,
           },
@@ -485,7 +485,7 @@ export const Claims: React.FC<ClaimsProps> = ({
               claimsState.claim?.claimYear
             } is approved by Finance team on ${moment(
               claimsState.claim?.validatedDate
-            ).format('Do MMMM, YYYY')}.`,
+            ).format('Do MMM, YYYY')}.`,
           },
         ];
       case ClaimsVariants.FT_REJECTED:
@@ -501,7 +501,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             ),
             value: `Claim is rejected by Finance team on ${moment(
               claimsState.claim?.remarks[0]?.updatedDate
-            ).format('Do MMMM, YYYY')}  \nReason: ${
+            ).format('Do MMM, YYYY')}  \nReason: ${
               claimsState.claim?.remarks[0]?.remark
             }.`,
           },
@@ -522,7 +522,7 @@ export const Claims: React.FC<ClaimsProps> = ({
             )}
             for the claim generated on ${moment(
               claimsState.claim?.creditNoteDate
-            ).format('DD MMMM, YYYY')}.`,
+            ).format('DD MMM, YYYY')}.`,
           },
         ];
       default:

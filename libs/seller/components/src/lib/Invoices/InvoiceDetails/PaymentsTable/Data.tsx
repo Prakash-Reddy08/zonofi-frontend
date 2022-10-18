@@ -23,7 +23,7 @@ export const Columns = (inviteId?: string) => [
       return (
         <View style={styles.flexAlignCenter}>
           <Text style={styles.accessor}>
-            {moment(data.paymenDate).format('Do MMMM, YYYY')}
+            {moment(data.paymenDate).format('Do MMM, YYYY')}
           </Text>
         </View>
       );

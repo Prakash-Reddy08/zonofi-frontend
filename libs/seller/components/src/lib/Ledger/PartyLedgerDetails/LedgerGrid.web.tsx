@@ -60,7 +60,7 @@ const LedgerGrid = (props: any) => {
                     { color: colors.white, paddingLeft: '12px' },
                   ]}
                 >
-                  {moment(data.postingDate).format('DD MMMM, YYYY')}
+                  {moment(data.postingDate).format('DD MMM, YYYY')}
                 </Text>
               )}
             </View>
