@@ -1,5 +1,7 @@
 import { AxiosResponse } from 'axios';
 import {
+  BankAccountDetails,
+  BankAccountDetailsResponse,
   BankDetails,
   PaymentPreferences,
   PaymentPreferencesResponse,
@@ -8,6 +10,7 @@ import { Api } from '@zonofi/seller-helpers';
 import { AlertMessage } from '@zonofi/seller-components';
 import { bugsnagService } from '@zonofi/seller-helpers';
 import {
+  updateAccountDetails,
   updateBankDetails,
   updatePaymentPreferences as update,
 } from './userPreferencesSlice';
@@ -111,3 +114,34 @@ export const getBankDetails = (payload) => async (dispatch) => {
     return null;
   }
 };
+
+export const updateBankAccountDetails =
+  (payload: BankAccountDetails) => async (dispatch) => {
+    const response: AxiosResponse<BankAccountDetailsResponse> = await Api.post(
+      'invoiceservice/bankaccount',
+      payload
+    );
+    try {
+      // if (response?.data?.statusCode === 200) {
+      await dispatch(
+        updateAccountDetails({
+          IFSCCode: response?.data?.IFSCCode,
+          accountNumber: response?.data?.accountNumber,
+        })
+      );
+      // } else {
+      // AlertMessage('ERROR', response?.data?.message);
+      // bugsnagService.notify({
+      //   error: 'Error in getting payment invoice record',
+      // });
+      // }
+    } catch (err) {
+      if (err && err.response && err.response.status !== 401) {
+        AlertMessage('ERROR', 'Something went wrong...');
+        bugsnagService.notify({
+          error: 'Something went wrong...',
+        });
+      }
+    }
+    return response;
+  };

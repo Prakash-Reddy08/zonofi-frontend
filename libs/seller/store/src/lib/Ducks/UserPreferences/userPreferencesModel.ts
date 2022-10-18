@@ -100,3 +100,12 @@ export interface CustomerBankDetails {
   IFSCCode: string;
   bankName: string;
 }
+
+export interface BankAccountDetails {
+  workspaceId?: string;
+  accountNumber: string;
+  IFSCCode: string;
+  isUsedForCashBack?: boolean;
+  isUsedForSettlement?: boolean;
+}
+export interface BankAccountDetailsResponse {}

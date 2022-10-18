@@ -6,9 +6,15 @@ import { useTheme, Button } from 'react-native-paper';
 import { isWeb } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 
-interface AddBankButtonProps {}
+interface AddBankButtonProps {
+  showModal: boolean;
+  setShowModal: (state: boolean) => void;
+}
 
-export const AddBankButton: React.FC<AddBankButtonProps> = () => {
+export const AddBankButton: React.FC<AddBankButtonProps> = ({
+  showModal,
+  setShowModal,
+}) => {
   return (
     <LinearGradient
       colors={['#50C9FF', '#007AB2']}
@@ -16,7 +22,9 @@ export const AddBankButton: React.FC<AddBankButtonProps> = () => {
     >
       <Button
         uppercase={false}
-        onPress={() => {}}
+        onPress={() => {
+          setShowModal(!showModal);
+        }}
         style={styles.buttonContainer}
       >
         <Text style={styles.text}>Add Bank Account</Text>

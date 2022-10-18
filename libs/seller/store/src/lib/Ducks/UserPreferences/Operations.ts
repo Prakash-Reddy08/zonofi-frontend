@@ -14,9 +14,12 @@ export {
   getToastState,
   updateBankDetails,
   getBankAccountDetails,
+  updateAccountDetails,
+  editBankAccountDetails,
 } from './userPreferencesSlice';
 export {
   getPaymentPreferences,
   updatePaymentPreferences,
   getBankDetails,
+  updateBankAccountDetails,
 } from './UserPreferencesThunk';

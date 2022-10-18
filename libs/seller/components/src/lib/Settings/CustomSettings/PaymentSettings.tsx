@@ -13,6 +13,7 @@ import {
   getUserPreferencesState,
   useAppSelector,
 } from '@zonofi/seller-store';
+import AddBankModal from './AddBankModal';
 
 interface PaymentSettingsProps {
   workspaceId: string;
@@ -47,6 +48,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
     const response = await getBankDetails({ workspaceId: workspaceId });
   };
   const userData = useAppSelector(getUserPreferencesState);
+  const [showModal, setShowModal] = useState(false);
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
@@ -83,94 +85,101 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
   }, [paymentPreferences]);
 
   return (
-    <ScrollView
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.container}
-    >
-      <View style={styles.flexRow}>
-        <img src={SVGS.PaymentsIcon} height={30} width={33} />
-        <Text style={styles.text}>Payment receiving preferences</Text>
-      </View>
-      <Text style={styles.subText}>
-        Configure Payment Receiving Methods For Your Firm
-      </Text>
-      <View style={styles.preferenceView}>
-        <PreferenceSelectionCard
-          iconName={SVGS.Upi}
-          paymentType={PaymentMode.UPI}
-          isSelected={settings?.upi}
-          onChange={setPaymentPreferences}
-          text={
-            'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.Bank}
-          paymentType={PaymentMode.Net_Banking}
-          isSelected={settings?.netBanking}
-          onChange={setPaymentPreferences}
-          text={
-            "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.CreditCard}
-          paymentType={PaymentMode.Credit_Card}
-          isSelected={settings?.creditCard}
-          onChange={setPaymentPreferences}
-          text={
-            'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.CreditCard}
-          paymentType={PaymentMode.Debit_Card}
-          isSelected={settings?.debitCard}
-          onChange={setPaymentPreferences}
-          text={
-            'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
-          }
-        />
-        <PreferenceSelectionCard
-          iconName={SVGS.UserLogo}
-          paymentType={PaymentMode.Wallet}
-          isSelected={settings?.wallet}
-          onChange={setPaymentPreferences}
-          text={
-            'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
-          }
-        />
-      </View>
-      <View style={styles.textView}>
-        <View>
-          <View style={styles.flexRow}>
-            <img src={SVGS.BankIcon} height={30} width={33} />
-            <Text style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}>
-              Manage Bank Accounts
+    <>
+      <ScrollView
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.container}
+      >
+        <View style={styles.flexRow}>
+          <img src={SVGS.PaymentsIcon} height={30} width={33} />
+          <Text style={styles.text}>Payment receiving preferences</Text>
+        </View>
+        <Text style={styles.subText}>
+          Configure Payment Receiving Methods For Your Firm
+        </Text>
+        <View style={styles.preferenceView}>
+          <PreferenceSelectionCard
+            iconName={SVGS.Upi}
+            paymentType={PaymentMode.UPI}
+            isSelected={settings?.upi}
+            onChange={setPaymentPreferences}
+            text={
+              'Payment mode Unified Payment Interface (UPI) enables your customer to pay through various UPI apps like GPay, PhonePay, AmazonPay as well as through QR codes'
+            }
+          />
+          <PreferenceSelectionCard
+            iconName={SVGS.Bank}
+            paymentType={PaymentMode.Net_Banking}
+            isSelected={settings?.netBanking}
+            onChange={setPaymentPreferences}
+            text={
+              "This payment mode enables your customer to pay through various banks integrated into ZONO's payment platform. Please be notified that transaction commission will be charged by the banks while settling money to you for this facility"
+            }
+          />
+          <PreferenceSelectionCard
+            iconName={SVGS.CreditCard}
+            paymentType={PaymentMode.Credit_Card}
+            isSelected={settings?.creditCard}
+            onChange={setPaymentPreferences}
+            text={
+              'Enable this payment mode if you are looking to provide the option of credit card payments to your customer. Please be notified that transaction commission will be charged by the credit card platforms while settling money to you for this facility'
+            }
+          />
+          <PreferenceSelectionCard
+            iconName={SVGS.CreditCard}
+            paymentType={PaymentMode.Debit_Card}
+            isSelected={settings?.debitCard}
+            onChange={setPaymentPreferences}
+            text={
+              'Enable this payment mode if you are looking to provide the option of debit card payments to your customer. Please be notified that transaction commission will be charged by the debit card platforms and banks while settling money to you for this facility'
+            }
+          />
+          <PreferenceSelectionCard
+            iconName={SVGS.UserLogo}
+            paymentType={PaymentMode.Wallet}
+            isSelected={settings?.wallet}
+            onChange={setPaymentPreferences}
+            text={
+              'The payment mode enables your customer to pay using their existing wallets created with our integrated wallet partners e.g. Paytm, Mobiquick and the bank wallets'
+            }
+          />
+        </View>
+        <View style={styles.textView}>
+          <View>
+            <View style={styles.flexRow}>
+              <img src={SVGS.BankIcon} height={30} width={33} />
+              <Text
+                style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}
+              >
+                Manage Bank Accounts
+              </Text>
+            </View>
+            <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
+              All Payments Received Through zono.money Collection Infra Will Be
+              Settled In Your Default Bank Account
             </Text>
           </View>
-          <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
-            All Payments Received Through zono.money Collection Infra Will Be
-            Settled In Your Default Bank Account
-          </Text>
+          <AddBankButton showModal={showModal} setShowModal={setShowModal} />
         </View>
-        <AddBankButton />
-      </View>
-      <View style={styles.detailsView}>
-        {userData?.customerBankDetails.map((item) => {
-          return (
-            <AccountDetailsCard
-              accountHolderName={item?.accountHolderName}
-              bankName={item?.bankName}
-              accountNumber={item?.accountNumber}
-              ifsc={item?.IFSCCode}
-              alias={item?.bankName}
-              accountType={true}
-            />
-          );
-        })}
-      </View>
-    </ScrollView>
+        <View style={styles.detailsView}>
+          {userData?.customerBankDetails.map((item) => {
+            return (
+              <AccountDetailsCard
+                accountHolderName={item?.accountHolderName}
+                bankName={item?.bankName}
+                accountNumber={item?.accountNumber}
+                ifsc={item?.IFSCCode}
+                alias={item?.bankName}
+                accountType={true}
+              />
+            );
+          })}
+        </View>
+      </ScrollView>
+      {showModal && (
+        <AddBankModal showModal={showModal} setShowModal={setShowModal} />
+      )}
+    </>
   );
 };
 const styles = StyleSheet.create({
