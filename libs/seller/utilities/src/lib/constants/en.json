@@ -1,4 +1,5 @@
 {
+  "DONE": "Done",
   "AMOUNT": "Amount",
   "ENTER_AMOUNT": "Enter Amount",
   "RECORD_PAYMENT": "Record Payment",
@@ -10,5 +11,9 @@
   "RECORD_MANUALLY": "Record Manually",
   "GENERATE_QR": "Generate QR Code",
   "DATE_FORMAT": "Do MMM YYYY",
-  "NO_LEDGERS": "No Ledgers"
+  "NO_LEDGERS": "No Ledgers",
+  "CUSTOMER_NAME": "Customer Name",
+  "MODE_OF_PAYMENT": "Mode Of Payment",
+  "TRANSACTION_ID": "Transaction Id",
+  "DATE_TIME_FORMAT": "MMMM DD, YYYY [At] h:mm A"
 }
