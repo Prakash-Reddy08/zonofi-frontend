@@ -1,18 +1,32 @@
 import { sellerApi } from '../api';
 import {
   DaybookDueByRouteRecordsRequest,
-  DaybookDueByRouteRecordsResponse
+  DaybookDueByRouteRecordsResponse,
+  DueTodayByCustomersRequest,
+  DueTodayByCustomersResponse
 } from './model';
 
 export const daybookApi = sellerApi.injectEndpoints({
   endpoints: (builder) => ({
-    getInvoiceDetailsBySeller: builder.query<
+    getDueSellersByRoutes: builder.query<
       DaybookDueByRouteRecordsResponse,
       DaybookDueByRouteRecordsRequest
     >({
       query(params: DaybookDueByRouteRecordsRequest) {
         return {
-          url: `invoiceservice/invoiceBySeller`,
+          url: `https://integration.zonoapp.com/stage/reports/daybook/due-by-route`,
+          method: 'GET',
+          params: params
+        };
+      }
+    }),
+    getDueTodayByCustomers: builder.query<
+      DueTodayByCustomersResponse[],
+      DueTodayByCustomersRequest
+    >({
+      query(params: DueTodayByCustomersRequest) {
+        return {
+          url: `https://integration.zonoapp.com/stage/reports/daybook/due-today-by-customer`,
           method: 'GET',
           params: params
         };
@@ -22,6 +36,8 @@ export const daybookApi = sellerApi.injectEndpoints({
 });
 
 export const {
-  useGetInvoiceDetailsBySellerQuery,
-  useLazyGetInvoiceDetailsBySellerQuery
+  useGetDueSellersByRoutesQuery,
+  useLazyGetDueSellersByRoutesQuery,
+  useGetDueTodayByCustomersQuery,
+  useLazyGetDueTodayByCustomersQuery
 } = daybookApi;

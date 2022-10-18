@@ -7,7 +7,7 @@ import {
   StyleSheet,
   ActivityIndicator,
 } from 'react-native';
-import { Treemap } from '@zonofi/seller-home-stack';
+import { Treemap, TreemapWrapper } from '@zonofi/seller-home-stack';
 import {
   heightPercentageToDP,
   widthPercentageToDP,
@@ -126,9 +126,15 @@ export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
   const [scrollEnabled, setscrollEnabled] = React.useState(true);
-  const [loading, setLoading] = React.useState(true);
-  const graphHeight = heightPercentageToDP(64);
-  const graphWidth = widthPercentageToDP(76);
+
+  const enableScroll = () => {
+    setscrollEnabled(true);
+  };
+
+  const disableScroll = () => {
+    setscrollEnabled(false);
+  };
+
   const font = useFont(
     require('../../../assets/fonts/FiraSans-SemiBold.ttf'),
     12
@@ -141,13 +147,6 @@ export const ZonoMoneyScreen: React.FC<
     require('../../../assets/fonts/FiraSans-Light.ttf'),
     17
   );
-  const enableScroll = () => {
-    setscrollEnabled(true);
-  };
-
-  const disableScroll = () => {
-    setscrollEnabled(false);
-  };
   return (
     <GradientView style={{ flex: 1 }}>
       <ScrollView scrollEnabled={scrollEnabled}>
@@ -156,39 +155,16 @@ export const ZonoMoneyScreen: React.FC<
         <View style={styles.treemapWrapperContainer}>
           <View style={styles.treemapHeader}>
             <Text style={styles.dueTodayCustomerText}>
-              {Strings.DUE_TODAY_BY_CUST}
+              {Strings.DUE_BY_ROUTE}
             </Text>
           </View>
-          <View
-            onTouchStart={disableScroll}
-            onTouchEnd={enableScroll}
-            onTouchCancel={enableScroll}
-            style={styles.alignItemsCenter}
-          >
-            {!loading ? (
-              <LoadingSpinner
-                size={'large'}
-                containerStyle={{
-                  paddingVertical: hvp(80),
-                  paddingHorizontal: wvp(60),
-                }}
-              />
-            ) : (
-              <Treemap
-                data={data}
-                canvasHeight={graphHeight}
-                canvasWidth={graphWidth}
-                fontLight12={font_light}
-                fontLight17={font_light_17}
-                fontSemiBold={font}
-                // iconSVG={route_svg}
-                primaryColors={COLORS}
-                secondaryColors={VARIATION_COLORS}
-                tooltipHeight={100}
-                tooltipWidth={100}
-              />
-            )}
-          </View>
+          <TreemapWrapper
+            disableScroll={disableScroll}
+            enableScroll={enableScroll}
+            font={font}
+            font_light={font_light}
+            font_light_17={font_light_17}
+          />
         </View>
       </ScrollView>
     </GradientView>

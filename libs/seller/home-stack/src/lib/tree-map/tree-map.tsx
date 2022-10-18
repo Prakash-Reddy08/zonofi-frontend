@@ -23,9 +23,9 @@ interface TreemapProps {
   tooltipWidth: number;
   canvasHeight: number;
   canvasWidth: number;
-  fontLight12: SkFont;
-  fontLight17: SkFont;
-  fontSemiBold: SkFont;
+  fontLight12: SkFont | null;
+  fontLight17: SkFont | null;
+  fontSemiBold: SkFont | null;
   iconSVG?: SkSVG;
   primaryColors: string[];
   secondaryColors: string[];
@@ -75,6 +75,8 @@ export const Treemap: React.FC<TreemapProps> = ({
     .tile(d3.treemapResquarify)
     .padding(3)(root);
 
+  console.log(treemapRoot.leaves(), 'TREEMAPR');
+
   const nodeCoordsAndData = treemapRoot.leaves().map((leave: any) => {
     return {
       x0: leave.x0,
@@ -84,6 +86,7 @@ export const Treemap: React.FC<TreemapProps> = ({
       invoices: `${leave.data.noOfDueInvoices} Invoices`,
       amount: leave.data.dueAmount.toString(),
       routeName: leave.data.routeName,
+      routeId: leave.data.routeId,
     };
   });
 
@@ -100,7 +103,7 @@ export const Treemap: React.FC<TreemapProps> = ({
       setTooltipConfig({
         amount: object?.amount,
         invoice: object?.invoices,
-        color: colorScaleUpper(object?.routeName),
+        color: colorScaleUpper(object?.routeId),
         xflip: xflip,
         yflip: yflip,
       }),
@@ -189,17 +192,17 @@ export const Treemap: React.FC<TreemapProps> = ({
         return (
           <Group>
             <Rect
-              key={Math.random() * 12453}
+              key={leave.data.routeId}
               x={leave.x0}
               y={leave.y0}
               width={width}
               height={height}
               style="fill"
-              color={colorScale(leave.data.routeName)}
+              color={colorScale(leave.data.routeId)}
             />
             {routeTextWidth < width && (
               <SkiaText
-                key={Math.random() * 12453}
+                key={leave.data.routeId}
                 font={fontSemiBold}
                 x={routeTextXCoord}
                 y={routeTextYCoord}
@@ -208,18 +211,18 @@ export const Treemap: React.FC<TreemapProps> = ({
               />
             )}
             <Rect
-              key={Math.random() * 12453}
+              key={leave.data.routeId}
               x={leave.x0}
               y={leave.y0 + height / 2}
               width={width}
               height={height / 2}
               style="fill"
-              color={colorScaleUpper(leave.data.routeName)}
+              color={colorScaleUpper(leave.data.routeId)}
             />
             {invoicesTextWidth < width && dueAmountWidth < width && (
               <Group>
                 <SkiaText
-                  key={Math.random() * 12453}
+                  key={leave.data.routeId}
                   font={fontLight12}
                   x={invoicesTextXCoord}
                   y={invoicesTextYCoord}

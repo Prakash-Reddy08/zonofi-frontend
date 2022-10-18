@@ -21,3 +21,17 @@ export interface DaybookDueByRouteRecordsRequest {
   startDate: string;
   endDate: string;
 }
+
+export interface DueTodayByCustomersRequest {
+  workspaceId: string;
+  startDate: string;
+  endDate: string;
+}
+
+export interface DueTodayByCustomersResponse {
+  amount: number;
+  countOfCustomers: number;
+  noOfInvoices: number;
+  segment: string;
+  color?: string;
+}
