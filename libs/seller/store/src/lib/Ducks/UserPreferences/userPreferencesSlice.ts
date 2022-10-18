@@ -2,11 +2,13 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import moment from 'moment-timezone';
 import { RootState } from '../../root/ReduxStore';
 import {
-  SettlementInputs,
   SelectedDateFilter,
   SelectedDateFilterType,
   SelectedPrincipal,
+  SelectedPreferences,
+  PaymentPreferences,
   Toast,
+  CustomerBankDetails,
 } from './userPreferencesModel';
 
 const USER_PREFERENCES_STATE_KEY = 'UserPreferences';
@@ -17,7 +19,10 @@ export interface UserPreferencesState {
   threadsLastRefreshedDateTime: number;
   channelsLastRefreshedDateTime: number;
   selectedPrincipalAccount: SelectedPrincipal;
+  selectedPreferences: SelectedPreferences;
+  paymentPreferences: PaymentPreferences;
   toast: Toast;
+  customerBankDetails: CustomerBankDetails[];
 }
 
 type SelectedDateFilters = { [id: string]: SelectedDateFilter };
@@ -121,7 +126,25 @@ const initialState: UserPreferencesState = {
     principalWorkspaceId: '',
     spaceName: '',
   },
+  selectedPreferences: {
+    activeTab: 'COMMUNICATION',
+  },
+  paymentPreferences: {
+    upi: false,
+    netBanking: false,
+    wallet: false,
+    creditCard: false,
+    debitCard: false,
+  },
   toast: { canDisplay: false, title: '', message: '', colorCode: '' },
+  customerBankDetails: [
+    {
+      bankName: '',
+      IFSCCode: '',
+      accountHolderName: '',
+      accountNumber: '',
+    },
+  ],
 };
 
 const userPreferencesSlice = createSlice({
@@ -146,11 +169,24 @@ const userPreferencesSlice = createSlice({
     updateSelectedPrincipal(state, action: PayloadAction<SelectedPrincipal>) {
       state.selectedPrincipalAccount = action.payload;
     },
+    updateSelectedPreferences(
+      state,
+      action: PayloadAction<SelectedPreferences>
+    ) {
+      state.selectedPreferences = action.payload;
+    },
+    updatePaymentPreferences(state, action: PayloadAction<PaymentPreferences>) {
+      console.log('updatePaymentPreferences', action);
+      state.paymentPreferences = action.payload;
+    },
     showToast(state, action: PayloadAction<Toast>) {
       state.toast = action?.payload;
     },
     hideToast(state) {
       state.toast.canDisplay = false;
+    },
+    updateBankDetails(state, action: PayloadAction<CustomerBankDetails[]>) {
+      state.customerBankDetails = action.payload;
     },
   },
 });
@@ -198,9 +234,24 @@ export const getSelectedPrincipal = createSelector(
   }
 );
 
+export const getPaymentPreferences = createSelector(
+  (state: RootState) =>
+    state?.userPreferencesData?.userPreferences?.paymentPreferences,
+  (PaymentPreferences: PaymentPreferences) => {
+    return PaymentPreferences;
+  }
+);
+
 export const getToastState = createSelector(
   (state: RootState) => state.userPreferencesData.userPreferences,
   (state: UserPreferencesState) => state.toast
+);
+
+export const getBankAccountDetails = createSelector(
+  (state: RootState) => state?.userPreferencesData?.customerBankDetails,
+  (CustomerBankDetails: CustomerBankDetails) => {
+    return CustomerBankDetails;
+  }
 );
 
 export const {
@@ -210,8 +261,11 @@ export const {
   updateChannelsLastRefreshedDateTime,
   updateThreadsLastRefreshedDateTime,
   updateSelectedPrincipal,
+  updateSelectedPreferences,
+  updatePaymentPreferences,
   showToast,
   hideToast,
+  updateBankDetails,
 } = userPreferencesSlice.actions;
 
 export default userPreferencesSlice.reducer;

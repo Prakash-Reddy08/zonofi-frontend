@@ -82,7 +82,7 @@ export const customerInviteSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder.addMatcher(
-      customerInviteApi.endpoints.getCustomerInviteDeatils.matchFulfilled,
+      customerInviteApi.endpoints.getCustomerInviteDetails.matchFulfilled,
       (state, action) => {
         customerInviteSlice.caseReducers.onSuccess(state, action);
       }

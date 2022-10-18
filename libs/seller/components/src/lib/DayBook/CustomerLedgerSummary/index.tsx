@@ -100,7 +100,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -111,6 +111,7 @@ const CustomerLedgerSummary = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 17,
                 }}
               >
                 Customer Name
@@ -122,10 +123,12 @@ const CustomerLedgerSummary = (props) => {
           return (
             <div
               style={{
-                width: '10rem',
+                width: '12rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                paddingTop: 13,
+                paddingBottom: 13,
               }}
             >
               <div
@@ -134,8 +137,8 @@ const CustomerLedgerSummary = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
+                  textAlign: 'left',
+                  paddingLeft: 17,
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -154,7 +157,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -179,7 +182,9 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+
+                marginLeft: '1.2%',
               }}
             >
               <div
@@ -189,7 +194,6 @@ const CustomerLedgerSummary = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.openingBalance ?? '-'}
@@ -208,7 +212,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -233,7 +237,8 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '3.9%',
               }}
             >
               <div
@@ -243,7 +248,6 @@ const CustomerLedgerSummary = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.totalCredit ?? '-'}
@@ -262,7 +266,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -287,7 +291,8 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '7.4%',
               }}
             >
               <div
@@ -297,7 +302,6 @@ const CustomerLedgerSummary = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.totalDebit ?? '-'}
@@ -316,7 +320,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -341,7 +345,8 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '8%',
               }}
             >
               <div
@@ -351,7 +356,6 @@ const CustomerLedgerSummary = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.amountToPayOrReceive ?? '-'}
@@ -370,7 +374,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -395,7 +399,8 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '11%',
               }}
             >
               <div
@@ -405,7 +410,6 @@ const CustomerLedgerSummary = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.countOfCreditTransaction ?? '-'}
@@ -424,7 +428,7 @@ const CustomerLedgerSummary = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -449,7 +453,8 @@ const CustomerLedgerSummary = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '14%',
               }}
             >
               <div

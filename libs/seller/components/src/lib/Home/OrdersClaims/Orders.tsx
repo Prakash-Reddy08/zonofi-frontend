@@ -177,8 +177,7 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'OFFER ITEMS',
             value:
               order?.lineCountBySkuType
-                .find((x) => x.skuType === 'OF')
-                .totalLines.toString() ?? '0',
+                .find((x) => x.skuType === 'OF')?.totalLines?.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
@@ -353,7 +352,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/channels/app?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
+          `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
         )
       }
     />

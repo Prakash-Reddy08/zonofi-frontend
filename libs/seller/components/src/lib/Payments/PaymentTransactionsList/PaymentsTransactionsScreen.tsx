@@ -45,6 +45,7 @@ import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import _groupBy from 'lodash/groupBy';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import { BlurView } from '../../BlurView';
+import Blur from '../../BlurView/Blur';
 
 interface PaymentsScreenProps {
   getPaymentsTransactionsDataRecords: (
@@ -496,7 +497,15 @@ const PaymentsTransactionsScreen: React.FC<PaymentsScreenProps> = ({
           setShowCustomersModal(false);
         }}
       >
-        <View style={styles.customerModalBackground}>
+        <View
+          style={[
+            styles.customerModalBackground,
+            {
+              height: '56rem',
+            },
+          ]}
+        >
+          <BlurView />
           <View style={styles.customerModalUploadHistory}>
             <View style={styles.customerModalTitle}>
               <View style={styles.recordPaymentHeader}>

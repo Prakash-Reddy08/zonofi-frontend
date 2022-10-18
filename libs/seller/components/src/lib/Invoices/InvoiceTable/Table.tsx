@@ -22,6 +22,8 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { SearchIcon } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
+import { CustomerData, ProvideContactModal } from '../ProvideContactModal';
+import _ from 'lodash';
 
 interface InvoiceTableProps {
   loadingStatus: {
@@ -44,6 +46,9 @@ interface InvoiceTableProps {
   selected: any;
   setSelected: any;
   selectAllCheckBoxState: any;
+  getInviteLink: any;
+  updatePhone: any;
+  getCustomerDetails: any;
 }
 
 const TabledInvoice: React.FC<InvoiceTableProps> = ({
@@ -64,6 +69,9 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   selected,
   setSelected,
   selectAllCheckBoxState,
+  getInviteLink,
+  updatePhone,
+  getCustomerDetails,
 }) => {
   const [isSearchView, setIsSearchView] = useState(false);
 
@@ -79,7 +87,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [filterInputCustomerNameValue, setFilterInputCustomerNameValue] =
     useState('');
   const [showModal, setShowModal] = useState(false);
-  const [customerDetails, setCustomerDetails] = useState({});
+  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
   const [isShare, setIsShare] = useState(true);
   const [inviteId, setInvteId] = useState('');
   const [communicationType, setCommunicationType] = useState('EMAIL');
@@ -91,6 +99,10 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [hoveredItemId, setHoveredItemId] = useState('');
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedBody, setEditedBody] = useState('');
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
+
   useEffect(() => {
     if (isSearchView) {
       const searchViewTable = [
@@ -171,6 +183,7 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     setCustomerDetails({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
+      workspaceId: customerData.workspaceId,
     });
     setShowModal(true);
   };
@@ -193,12 +206,12 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody) => {
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber) => {
     const payloadObj = {
       inviteId: inviteId,
       communicationType: communicationType,
       communicationEvent: communicationEvent,
-      providedPhone: phone,
+      providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
       providedEmail: emailList,
       providedSubject: editedSubject,
       providedContent: editedBody,
@@ -618,6 +631,25 @@ const TabledInvoice: React.FC<InvoiceTableProps> = ({
           setBodyText={setBodyText}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          getInviteLink={getInviteLink}
+          editedSubject={editedSubject}
+          setEditedSubject={setEditedSubject}
+          editedBody={editedBody}
+          setEditedBody={setEditedBody}
+          setShowAddNumberModal={setShowAddNumberModal}
+          getCustomerDetails={getCustomerDetails}
+        />
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
+          handleShareClick={handleShareClick}
+          customerData={customerDetails}
+          updatePhone={updatePhone}
+          editedSubject={editedSubject}
+          editedBody={editedBody}
+          setCustomerData={setCustomerDetails}
         />
       )}
     </>

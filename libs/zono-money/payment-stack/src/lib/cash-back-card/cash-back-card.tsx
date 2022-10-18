@@ -21,7 +21,7 @@ import {
 } from '@zonofi/zono-money-store';
 
 export interface CashBackCardProps {
-  cashBackReceived?: number;
+  cashBackReceived?: number
   navigateToAddBankAccount: () => void;
 }
 

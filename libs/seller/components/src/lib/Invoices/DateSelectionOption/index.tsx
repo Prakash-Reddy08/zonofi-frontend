@@ -35,7 +35,7 @@ const DateSelectionOption: React.FC<DateSelectionOptionProps> = ({
           <img src={SVGS.CheckCircleIconSVG} />
         </View>
       ) : (
-        <img src={SVGS.CircleIconSVG} />
+        <img src={SVGS.CircleIcon} />
       )}
     </View>
   );

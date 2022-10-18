@@ -250,7 +250,8 @@
   "RECORD_CHECKIN_SUCCESS": "Record checked-in successfully",
   "QR_CODE": "Generate QR Code",
   "QR_CODE_DESC": "Generate a new QR code &\n Pay the amount",
-  "CARDS": "Credit and Debit Cards",
+  "CREDIT_CARD": "Credit Card",
+  "DEBIT_CARD": "Debit Card",
   "CARDS_DESC": "Visa, Master card, Rupay & more",
   "NET_BANKING": "Net Banking",
   "NET_BANKING_DESC": "Pay through your favourite bank",
@@ -331,5 +332,7 @@
   "CLAIMS": "Claims",
   "CHEQUES": "Cheques",
   "LATEST_ORDERS": "Latest Orders",
-  "LATEST_CLAIM": "Latest Claim"
+  "LATEST_CLAIM": "Latest Claim",
+  "WALLET_DESC": "Paytm, Phonepe, GPay",
+  "WALLET": "WALLETS"
 }

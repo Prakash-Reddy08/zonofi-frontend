@@ -49,9 +49,7 @@ export const UpiQRCodeScreen: React.FC<UpiQRCodeScreenProps> = () => {
   ];
 
   return (
-    <LinearBackgroundWrapper
-      style={{ height: '100%', alignItems: 'center', flex: 1 }}
-    >
+    <LinearBackgroundWrapper>
       <Text style={styles.paymentProcessing}>
         {Strings.PLEASE_WAIT_PAYMENT_PROCESSING}
       </Text>

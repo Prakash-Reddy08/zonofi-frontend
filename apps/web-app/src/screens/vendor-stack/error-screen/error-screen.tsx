@@ -1,11 +1,10 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View, Text } from 'react-native';
+import { StyleSheet, View, Text } from 'react-native';
 import {
   Button,
   ButtonVariants,
   colors,
   fontConfig,
-  LinearBackgroundWrapper,
   SvgAsset,
   SVGS,
 } from '@zonofi/zono-money-design-system';
@@ -14,7 +13,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings, WEBROUTES } from '@zonofi/zono-money-helpers';
 import LinearGradient from 'react-native-linear-gradient';
 
 export const ErrorScreen: React.FC = () => {
@@ -44,7 +43,9 @@ export const ErrorScreen: React.FC = () => {
           colors.teritiaryButtonBackgroundColor.firstcolor,
           colors.teritiaryButtonBackgroundColor.secondcolor,
         ]}
-        onPress={() => {}}
+        onPress={() => {
+          navigate(WEBROUTES.VENDOR_SCREEN);
+        }}
         style={{
           marginBottom: hp(2),
           marginTop: hp(10),

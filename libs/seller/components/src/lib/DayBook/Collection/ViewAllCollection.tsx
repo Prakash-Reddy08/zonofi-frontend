@@ -121,7 +121,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -132,6 +132,7 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 17,
                 }}
               >
                 Team Member
@@ -146,7 +147,10 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+
+                paddingTop: 10,
+                paddingBottom: 10,
               }}
             >
               <div
@@ -156,7 +160,9 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 17,
+                  paddingTop: 8,
+                  paddingBottom: 8,
                 }}
               >
                 <span
@@ -179,8 +185,8 @@ const ViewAllCollection = (props) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
+                width: '11.5rem',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -205,7 +211,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '8%',
               }}
             >
               <div
@@ -214,8 +221,7 @@ const ViewAllCollection = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
+                  textAlign: 'left',
                 }}
               >
                 {currencyFormat.format(data?.amount) ?? '-'}
@@ -234,7 +240,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -259,7 +265,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                marginLeft: '5.3%',
               }}
             >
               <div
@@ -287,7 +294,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -312,7 +319,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                marginLeft: '7.9%',
               }}
             >
               <div
@@ -322,7 +330,6 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.noOfInvoices ?? '-'}

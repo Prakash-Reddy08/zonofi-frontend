@@ -11,6 +11,7 @@ import {
   PaymentCollectionReportsRequestParams,
   PaymentCollectionReportsResponse,
   PaymentHistory,
+  PaymentSettingsResponse,
   RecordPaymentRequest,
   RecordPaymentResponse,
   UPIIdResponse,
@@ -52,7 +53,7 @@ export const paymentApi = zonoApi.injectEndpoints({
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
-        url: `invoiceservice/payments/paymentrequest`,
+        url: `invoiceservice/guest/payments/paymentrequest`,
         method: 'GET',
         params: { paymentRequestId: id },
       }),
@@ -117,8 +118,16 @@ export const paymentApi = zonoApi.injectEndpoints({
         params: FieldCollectionPaymentRequestParams,
       }),
     }),
+    getPaymentSettings: builder.query<
+      PaymentSettingsResponse,
+      { sellerWorkSpaceId: string }
+    >({
+      query: (params) => ({
+        url: `invoiceservice/settings/paymentlink/${params?.sellerWorkSpaceId}`,
+        method: 'GET',
+      }),
+    }),
   }),
-
   overrideExisting: true,
 });
 
@@ -127,7 +136,7 @@ export const downloadRecieptOnWeb = (paymentId: string) => {
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
   axios
     .get(
-      `${baseUrl}invoiceservice/payments/download-receipt?paymentId=${paymentId}`,
+      `${baseUrl}invoiceservice/guest/payments/download-receipt?paymentId=${paymentId}`,
       {
         responseType: 'blob',
         headers: {
@@ -161,4 +170,5 @@ export const {
   useRecordPaymentMutation,
   useGetPaymentsByTeamMemberMutation,
   useGetPaymentsReportsMutation,
+  useLazyGetPaymentSettingsQuery,
 } = paymentApi;
