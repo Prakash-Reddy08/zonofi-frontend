@@ -8,7 +8,6 @@ import { Strings } from '@zonofi/seller-utilities';
 import { QrCode } from '@zonofi/shared';
 import { Share } from 'react-native';
 import { getQRCodeBase64, sellerStore } from '@zonofi/seller-rtk-store';
-import { UserAccountDetails } from '@zonofi/seller-customer-stack';
 
 export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
   navigation,
@@ -25,7 +24,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
   const qrCode = getQRCodeBase64(sellerStore.getState());
   return (
     <GradientView>
-      {/* <CustomerInfoCard />
+      <CustomerInfoCard />
       <QrCode qrImage={qrCode} />
       <View style={styles.buttonContainer}>
         <Button variant={'gradient'} text={Strings.DONE} onPress={() => {}} />
@@ -37,8 +36,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
           }}
           style={styles.plainContainer}
         />
-      </View> */}
-      <UserAccountDetails />
+      </View>
     </GradientView>
   );
 };
