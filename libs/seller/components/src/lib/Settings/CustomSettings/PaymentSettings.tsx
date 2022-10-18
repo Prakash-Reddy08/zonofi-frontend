@@ -159,7 +159,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
               Settled In Your Default Bank Account
             </Text>
           </View>
-          <AddBankButton showModal={showModal} setShowModal={setShowModal} />
+          {/* <AddBankButton showModal={showModal} setShowModal={setShowModal} /> */}
         </View>
         <View style={styles.detailsView}>
           {userData?.customerBankDetails.map((item) => {
@@ -171,6 +171,8 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
                 ifsc={item?.IFSCCode}
                 alias={item?.bankName}
                 accountType={true}
+                showModal={showModal}
+                setShowModal={setShowModal}
               />
             );
           })}

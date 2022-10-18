@@ -123,12 +123,12 @@ export const updateBankAccountDetails =
     );
     try {
       // if (response?.data?.statusCode === 200) {
-      await dispatch(
-        updateAccountDetails({
-          IFSCCode: response?.data?.IFSCCode,
-          accountNumber: response?.data?.accountNumber,
-        })
-      );
+      // await dispatch(
+      //   updateAccountDetails({
+      //     // IFSCCode: response?.data?.IFSCCode,
+      //     // accountNumber: response?.data?.accountNumber,
+      //   })
+      // );
       // } else {
       // AlertMessage('ERROR', response?.data?.message);
       // bugsnagService.notify({

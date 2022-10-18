@@ -11,6 +11,8 @@ interface AccountDetailsCardProps {
   ifsc: string;
   alias: string;
   accountType: boolean;
+  showModal: boolean;
+  setShowModal: (state: boolean) => void;
 }
 
 export const AccountDetailsCard: React.FC<AccountDetailsCardProps> = ({
@@ -20,6 +22,8 @@ export const AccountDetailsCard: React.FC<AccountDetailsCardProps> = ({
   ifsc,
   alias,
   accountType,
+  showModal,
+  setShowModal,
 }) => {
   const renderDetails = (heading: string, value: string) => {
     return (
@@ -55,7 +59,11 @@ export const AccountDetailsCard: React.FC<AccountDetailsCardProps> = ({
                   style={{ marginRight: 10 }}
                 />
               </TouchableOpacity>
-              <TouchableOpacity onPress={() => {}}>
+              <TouchableOpacity
+                onPress={() => {
+                  setShowModal(!showModal);
+                }}
+              >
                 <img
                   src={SVGS.Edit}
                   height={14}
