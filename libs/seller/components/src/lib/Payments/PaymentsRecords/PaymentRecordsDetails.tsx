@@ -11,7 +11,7 @@ import { getMapOfPaymentsMode, getMapOfPaymentsModeCode } from '../helpers';
 import { PaymentMode, PaymentModeCode } from '../types/enums';
 import moment from 'moment-timezone';
 import { Strings } from '../constants';
-// import 'rc-datepicker/lib/style.css';
+import 'rc-datepicker/lib/style.css';
 import './style.css';
 import SelectDropDown from './selectDropDown';
 import DatePicker from 'react-datepicker';

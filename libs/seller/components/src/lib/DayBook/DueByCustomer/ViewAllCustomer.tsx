@@ -91,6 +91,62 @@ const ViewAllCustomer = (props) => {
   const columns = useMemo(
     () => [
       {
+        id: 'date',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'left',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                  paddingLeft: 19,
+                }}
+              >
+                Due Date
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '2%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  paddingLeft: 17,
+                }}
+              >
+                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
         id: 'customerCode',
         Header: () => {
           return (
@@ -102,6 +158,8 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
+
+                justifyContent: 'center',
               }}
             >
               <div
@@ -124,6 +182,9 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
+
+                marginLeft: '2%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -136,60 +197,6 @@ const ViewAllCustomer = (props) => {
                 }}
               >
                 {data?.customerCode ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'date',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Due Date
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginLeft: '2%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
               </div>
             </div>
           );
@@ -335,8 +342,8 @@ const ViewAllCustomer = (props) => {
                 alignItems: 'center',
                 width: '10rem',
                 marginLeft: '8.3%',
-                paddingBottom: 12,
-                paddingTop: 12,
+                paddingBottom: 17,
+                paddingTop: 17,
                 justifyContent: 'right',
               }}
             >

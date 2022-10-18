@@ -132,7 +132,7 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 7,
+                  paddingLeft: 17,
                 }}
               >
                 Team Member
@@ -160,7 +160,9 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  paddingLeft: 7,
+                  paddingLeft: 17,
+                  paddingTop: 8,
+                  paddingBottom: 8,
                 }}
               >
                 <span

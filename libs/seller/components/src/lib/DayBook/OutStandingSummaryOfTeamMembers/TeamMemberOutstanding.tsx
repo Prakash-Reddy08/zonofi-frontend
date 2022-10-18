@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import _isUndefined from 'lodash/isUndefined';
 import _ from 'lodash';
-import { ViewAll } from '../ViewAll';
+import { CardName, ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
 import { useRoute } from '@react-navigation/native';
@@ -16,7 +16,7 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
@@ -24,6 +24,7 @@ import {
   getFitlerSelectionOptionQueryParamCode,
 } from '../../Invoices';
 import Card from '../ViewAll/Card';
+import { SVGS } from '../../Assets';
 
 const TeamMemberOutstanding = ({
   getOutstandingByTeamMember,
@@ -99,6 +100,175 @@ const TeamMemberOutstanding = ({
   const columns = useMemo(
     () => [
       {
+        id: 'invoiceDate',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                  paddingLeft: '16px',
+                }}
+              >
+                Invoice Date
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexDirection: 'row',
+              }}
+            >
+              <View
+                style={{
+                  width: '18px',
+                  display: 'flex',
+                  justifyContent: 'center',
+                  marginLeft: '5%',
+                }}
+              >
+                {data?.isSelected ? (
+                  <img src={SVGS.CheckBoxGreenSVG} />
+                ) : (
+                  <img src={SVGS.CheckBox} />
+                )}
+              </View>
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  paddingLeft: 9,
+                }}
+              >
+                {moment(data?.invoiceDate).format('Do MMM, YYYY') ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'invoiceNumber',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                  paddingLeft: 5,
+                }}
+              >
+                Invoice Number
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.docNumber ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'customerName',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                  paddingLeft: 3,
+                }}
+              >
+                Customer Name
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  // textAlign: 'center',
+                  padding: '16px',
+                }}
+              >
+                {data?.customerName ?? '-'}
+              </div>
+            </div>
+          );
+        },
+        alignment: 'flex-start',
+      },
+      {
         id: 'dueDate',
         Header: () => {
           return (
@@ -144,163 +314,6 @@ const TeamMemberOutstanding = ({
                 }}
               >
                 {moment(data?.dueDate).format('Do MMM, YYYY') ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'customerName',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 9,
-                }}
-              >
-                Customer Name
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  // textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {data?.customerName ?? '-'}
-              </div>
-            </div>
-          );
-        },
-        alignment: 'flex-start',
-      },
-      {
-        id: 'invoiceNumber',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 3,
-                }}
-              >
-                Invoice Number
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {data?.docNumber ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'invoiceDate',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: '16px',
-                }}
-              >
-                Invoice Date
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {moment(data?.invoiceDate).format('Do MMM, YYYY') ?? '-'}
               </div>
             </div>
           );
@@ -512,6 +525,19 @@ const TeamMemberOutstanding = ({
   const SummaryCards = () => {
     return (
       <>
+        <CardName
+          title={'Name'}
+          subTitle={'Rahul 9963872400'}
+          address={'Nagol'}
+          color={Colors.maximumBlue}
+        />
+        <Card title={'Customer'} amount={0} color={Colors.maximumBlue} />
+        <Card
+          title={'Invoice Due'}
+          amount={0}
+          color={Colors.zonoMellowYellow}
+        />
+
         <Card
           title={'Total Amount'}
           amount={
