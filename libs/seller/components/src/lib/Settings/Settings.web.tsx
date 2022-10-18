@@ -38,7 +38,7 @@ export default (props) => {
   } = props;
 
   const renderLogo = () => (
-    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogo }} />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
   );
 
   const [customTab, setCustomTab] = useState(COMMUNICATION);
