@@ -49,7 +49,7 @@ const ClaimsAppWebView = (props) => {
 
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    channel?.linkedWorkspaceId
+    channel?.linkedWorkspaceId || selectedPrincipal?.id
   );
   const [show, setShow] = useState(true);
   let user = userOperations.getUser();
@@ -131,7 +131,7 @@ const ClaimsAppWebView = (props) => {
       const tokens = authenticationTokenOperations.getAllTokens();
       setIsLoading(true);
       Api.post('regenerate/token', tokens).then((res) => {
-        if (res.status === 200) {
+        if (res?.status === 200) {
           dispatch(
             authenticationTokenOperations.writeAuthenticationTokenData({
               param: 'token',
@@ -145,7 +145,7 @@ const ClaimsAppWebView = (props) => {
             })
           );
           setTimeout(() => setIsLoading(false), 2300);
-        } else if (res.status === 401) {
+        } else if (res?.status === 401) {
           dispatch(userOperations.logout());
           AlertMessage(
             'ERROR',

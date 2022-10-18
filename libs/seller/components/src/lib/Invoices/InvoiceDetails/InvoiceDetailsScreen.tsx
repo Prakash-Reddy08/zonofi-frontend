@@ -151,7 +151,8 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody, phoneNumber) => {
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend) => {
+   if(canSend){
     const payloadObj = {
       inviteId: inviteId,
       communicationType: communicationType,
@@ -169,6 +170,8 @@ const InvoiceDetailsScreen: React.FC<Props> = ({
       setCommunicationType('EMAIL');
       AlertMessage('Success', 'Message sent successfully', true);
     }
+   }
+    
   };
 
   const handleCancelInvoice = async () => {

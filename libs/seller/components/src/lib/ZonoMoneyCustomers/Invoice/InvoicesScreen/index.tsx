@@ -98,24 +98,27 @@ const InvoicesScreen = (props) => {
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody, phoneNumber) => {
-    const payloadObj = {
-      inviteId: inviteId,
-      communicationType: communicationType,
-      communicationEvent: communicationEvent,
-      providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
-      providedEmail: emailList,
-      providedSubject: editedSubject,
-      providedContent: editedBody,
-      docNumber: [docNumber],
-    };
-
-    const response = await triggerShareEvent(payloadObj);
-    if (response?.status === 200) {
-      setShowModal(false);
-      setCommunicationType('EMAIL');
-      AlertMessage('Success', 'Message sent successfully', true);
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend) => {
+    if(canSend){
+      const payloadObj = {
+        inviteId: inviteId,
+        communicationType: communicationType,
+        communicationEvent: communicationEvent,
+        providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
+        providedEmail: emailList,
+        providedSubject: editedSubject,
+        providedContent: editedBody,
+        docNumber: [docNumber],
+      };
+  
+      const response = await triggerShareEvent(payloadObj);
+      if (response?.status === 200) {
+        setShowModal(false);
+        setCommunicationType('EMAIL');
+        AlertMessage('Success', 'Message sent successfully', true);
+      }
     }
+    
   };
 
   return (
