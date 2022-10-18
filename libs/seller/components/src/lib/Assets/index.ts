@@ -90,6 +90,7 @@ import StatusPending from './svgs/statusPending.svg';
 import FilterStatus from './svgs/filterStatus.svg';
 import Switch from './svgs/Switch.svg';
 import NoPrincipalData from './svgs/NoPrincipalData.svg';
+import ZonoBrand from './pngs/ZonoBrand.png';
 
 export const PNGS = {
   BroadCast: BroadCast,
@@ -107,6 +108,7 @@ export const PNGS = {
   ZonoLogoSimple: ZonoLogoSimple,
   ZonoLogo: ZonoLogo,
   ZonoSettingsLogo: ZonoSettingsLogo,
+  ZonoLogoV2: ZonoBrand,
 };
 
 export const SVGS = {
