@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet, ScrollView } from 'react-native';
 import { isWeb } from '@zonofi/seller-helpers';
 import { SVGS } from '../../Assets';
 import { AddBankButton } from './AddBankButton';
@@ -8,12 +8,17 @@ import {
   PreferenceSelectionCard,
 } from '@zonofi/seller-components';
 import _ from 'lodash';
-import { getPaymentPreferences, useAppSelector } from '@zonofi/seller-store';
+import {
+  getPaymentPreferences,
+  getUserPreferencesState,
+  useAppSelector,
+} from '@zonofi/seller-store';
 
 interface PaymentSettingsProps {
   workspaceId: string;
   get: any;
   update: any;
+  getBankDetails: any;
 }
 
 enum PaymentMode {
@@ -28,9 +33,20 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
   workspaceId,
   get,
   update,
+  getBankDetails,
 }) => {
   const paymentPreferences = useAppSelector(getPaymentPreferences);
   const [settings, setSettings] = useState(paymentPreferences);
+
+  useEffect(() => {
+    if (workspaceId) {
+      getData();
+    }
+  }, [workspaceId]);
+  const getData = async () => {
+    const response = await getBankDetails({ workspaceId: workspaceId });
+  };
+  const userData = useAppSelector(getUserPreferencesState);
 
   const setPaymentPreferences = async (type: string, isSelected: boolean) => {
     if (!_.isEmpty(workspaceId)) {
@@ -67,7 +83,10 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
   }, [paymentPreferences]);
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.container}
+    >
       <View style={styles.flexRow}>
         <img src={SVGS.PaymentsIcon} height={30} width={33} />
         <Text style={styles.text}>Payment receiving preferences</Text>
@@ -122,7 +141,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
       </View>
-      {/* <View style={styles.textView}>
+      <View style={styles.textView}>
         <View>
           <View style={styles.flexRow}>
             <img src={SVGS.BankIcon} height={30} width={33} />
@@ -138,24 +157,20 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
         <AddBankButton />
       </View>
       <View style={styles.detailsView}>
-        <AccountDetailsCard
-          accountHolderName={'Gopal Krishna'}
-          bankName={'HDFC BANK'}
-          accountNumber={'3388116529758'}
-          ifsc={'HDFC0003569'}
-          alias={'HDFC Bank'}
-          accountType={true}
-        />
-        <AccountDetailsCard
-          accountHolderName={'Gopal Krishna'}
-          bankName={'ICICI BANK'}
-          accountNumber={'881325839658'}
-          ifsc={'ICICI0003569'}
-          alias={'ICICI Bank'}
-          accountType={false}
-        />
-      </View> */}
-    </View>
+        {userData?.customerBankDetails.map((item) => {
+          return (
+            <AccountDetailsCard
+              accountHolderName={item?.accountHolderName}
+              bankName={item?.bankName}
+              accountNumber={item?.accountNumber}
+              ifsc={item?.IFSCCode}
+              alias={item?.bankName}
+              accountType={true}
+            />
+          );
+        })}
+      </View>
+    </ScrollView>
   );
 };
 const styles = StyleSheet.create({
@@ -182,19 +197,22 @@ const styles = StyleSheet.create({
     marginLeft: 24,
     marginRight: 'auto',
     borderRadius: 5,
-    marginTop: isWeb() ? 30 : 10,
-    // width: '75vw',
-    width: '72vw',
+    marginTop: isWeb() ? 25 : 10,
+    width: '75vw',
+    marginBottom: '2%',
   },
   preferenceView: {
     flexDirection: 'row',
-    // height: '32%',
-    height: '63%',
+    minHeight: '35%',
+    // height: '63%',
     marginVertical: '2%',
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'space-between',
   },
   detailsView: {
     flexDirection: 'row',
-    height: '45%',
+    minHeight: '43%',
     marginVertical: '3%',
   },
   textView: {

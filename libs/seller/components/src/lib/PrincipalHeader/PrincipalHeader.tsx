@@ -20,6 +20,8 @@ import {
   useAppSelector,
   userOperations,
   workspacesOperations,
+  dispatch,
+  updateSelectedPrincipal,
 } from '@zonofi/seller-store';
 import _ from 'lodash';
 import { Colors } from '../Invoices/colors';
@@ -33,12 +35,10 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
   const route = useRoute();
   const navigation = useNavigation();
   const linkTo = useLinkTo();
-  const user = userOperations.getUser();
   const backbutton = route?.params?.channels ?? false;
   const ordersApp = route.name === 'order' || route.name === 'orderApp';
   const claimsApp = route.name === 'claims' || route.name === 'claimApp';
   const [show, setShow] = useState(false);
-  const [data, setData] = useState();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const navigateTo = (screen, params) => {
@@ -48,19 +48,22 @@ const PrincipalHeader = ({ PrincipalTabSearch, linkedWorkSpaces, disable }) => {
     navigation.navigate(screen, params);
   };
 
-  // React.useEffect(() => {
-  //   if (!selectedLinkedWorkSpace.id) {
-  //     dispatch(
-  //       updateSelectedPrincipal({
-  //         customerName: linkedWorkSpaces[0].spaceName,
-  //         id: linkedWorkSpaces[0].id,
-  //         inviteId: linkedWorkSpaces[0].inviteId,
-  //         principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
-  //         spaceName: linkedWorkSpaces[0].spaceName,
-  //       })
-  //     );
-  //   }
-  // }, []);
+  React.useEffect(() => {
+    if (!selectedPrincipal?.id && !_.isEmpty(linkedWorkSpaces)) {
+      dispatch(
+        updateSelectedPrincipal({
+          customerName: linkedWorkSpaces[0].spaceName,
+          id: linkedWorkSpaces[0].id,
+          inviteId: linkedWorkSpaces[0].inviteId,
+          principalWorkspaceId: linkedWorkSpaces[0].principalWorkspaceId,
+          spaceName: linkedWorkSpaces[0].spaceName,
+        })
+      );
+    }
+    navigation.reset({
+      routes: [{ name: 'Principal' }],
+    });
+  }, []);
 
   return (
     <View

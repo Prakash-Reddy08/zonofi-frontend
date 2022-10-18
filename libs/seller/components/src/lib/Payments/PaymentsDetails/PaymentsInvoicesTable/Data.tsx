@@ -40,13 +40,13 @@ export const Columns = (paymentId: string) => [
               </View>
               <View style={styles.flextNinetyStart}>
                 <Text style={[styles.accessor, { marginLeft: '1%' }]}>
-                  {moment(data.invoiceDate).format('Do MMMM, YYYY')}
+                  {moment(data.invoiceDate).format('Do MMM, YYYY')}
                 </Text>
               </View>
             </>
           ) : (
             <Text style={styles.accessor}>
-              {moment(data.invoiceDate).format('Do MMMM, YYYY')}
+              {moment(data.invoiceDate).format('Do MMM, YYYY')}
             </Text>
           )}
         </View>
@@ -62,7 +62,7 @@ export const Columns = (paymentId: string) => [
     accessor: (data: InvoicesEntity) => {
       return (
         <Text style={paymentId ? styles.accessorView : styles.accessor}>
-          {moment(data.dueDate).format('Do MMMM, YYYY')}
+          {moment(data.dueDate).format('Do MMM, YYYY')}
         </Text>
       );
     },

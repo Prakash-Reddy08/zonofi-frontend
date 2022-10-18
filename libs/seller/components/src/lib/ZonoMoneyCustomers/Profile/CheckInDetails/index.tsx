@@ -16,7 +16,9 @@ import { SVGS } from '../../../Assets';
 const CheckInDetails = () => {
   const customerState = useAppSelector(getCustomerState);
   const customer = customerState?.data[customerState?.inviteId];
-  const address = JSON.parse(customer?.physicalAddress);
+  const address = customer?.physicalAddress
+    ? JSON.parse(customer?.physicalAddress)
+    : {};
   console.log(customer);
 
   useEffect(() => {

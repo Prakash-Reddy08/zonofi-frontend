@@ -65,3 +65,38 @@ export interface Toast {
   message: string;
   colorCode: string;
 }
+
+export interface BankDetails {
+  bankAccounts: BankAccounts[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface BankAccounts {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  accountNumber: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
+  bankCity: string;
+  bankStateCode: string;
+  bankCountryCode: string;
+  utr: string;
+  branch: string;
+  micr: string;
+  accessType: string;
+  upiId: string;
+  isUsedForSettlement: boolean;
+  isUsedForCashBack: boolean;
+  status: string;
+}
+
+export interface CustomerBankDetails {
+  accountNumber: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
+}

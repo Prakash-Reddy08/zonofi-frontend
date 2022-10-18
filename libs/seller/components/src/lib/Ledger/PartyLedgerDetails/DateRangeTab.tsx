@@ -72,9 +72,9 @@ const DayTab = (props) => {
                   { color: colors.white, marginLeft: 10 },
                 ]}
               >
-                {`${moment(startDate).format('DD MMMM YYYY')} • ${moment(
+                {`${moment(startDate).format('DD MMM YYYY')} • ${moment(
                   endDate
-                ).format('DD MMMM YYYY')}`}
+                ).format('DD MMM YYYY')}`}
               </Text>
               <Icon
                 type="material-community"
