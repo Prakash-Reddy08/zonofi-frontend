@@ -22,19 +22,11 @@ const DATE_FORMAT = 'DD MMMM,YYYY';
 export const LatestSummaryOrderCard: React.FC<
   LatestSummaryOrderCardProps
 > = () => {
-  const [order, setOrder] = useState<Order>();
-
   const { data, isLoading } = useGetLatestOrderQuery({
     sellerWorkspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3',
     customerId: '71aa0f31-00c2-4606-a29c-71f06524f6f1',
     requestedTotalItems: 1,
   });
-
-  useEffect(() => {
-    if (data) {
-      setOrder(data[0]);
-    }
-  }, [data]);
 
   const getFormattedAmount = (amount: number) => {
     return Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString());
@@ -69,27 +61,27 @@ export const LatestSummaryOrderCard: React.FC<
     return [
       {
         header: Strings.ORDER_DATE,
-        subHeader: order?.documentDate
-          ? moment(order.documentDate).format(DATE_FORMAT)
+        subHeader: data?.documentDate
+          ? moment(data.documentDate).format(DATE_FORMAT)
           : '-',
       },
       type === OrderStatus.CONFIRMED ||
       type === OrderStatus.WAITING_FOR_CONFIRMATION
         ? {
             header: Strings.CONFIRMED_ORDER_NO,
-            subHeader: order?.erpOrderNumber ?? '-',
+            subHeader: data?.erpOrderNumber ?? '-',
           }
         : type === OrderStatus.BILLED
         ? {
             header: Strings.BILL_NO,
-            subHeader: !_.isEmpty(order?.getBilledOrderLineCountByNumber)
-              ? order?.getBilledOrderLineCountByNumber[0].billingRefNumber
+            subHeader: !_.isEmpty(data?.getBilledOrderLineCountByNumber)
+              ? data?.getBilledOrderLineCountByNumber[0].billingRefNumber
               : '-',
           }
         : {
             header: Strings.OFFER_ITEMS,
             subHeader:
-              order?.lineCountBySkuType
+              data?.lineCountBySkuType
                 .find((x) => x.skuType === 'OF')
                 ?.totalLines?.toString() ?? '0',
           },
@@ -98,7 +90,7 @@ export const LatestSummaryOrderCard: React.FC<
             header: Strings.MODIFIED_ITEMS,
             subHeader: (
               <Text style={styles.regularText}>
-                {order?.lineCount.total.toString() ?? '0'}
+                {data?.lineCount.total.toString() ?? '0'}
                 <Icon
                   type="antdesign"
                   name="arrowright"
@@ -106,51 +98,51 @@ export const LatestSummaryOrderCard: React.FC<
                   size={14}
                   style={styles.paddingH2}
                 />
-                {order?.lineCount.edited.toString() ?? '0'}
+                {data?.lineCount.edited.toString() ?? '0'}
               </Text>
             ),
           }
         : {
             header: Strings.SUGGESTED_ITEMS,
-            subHeader: order?.lineCount.total.toString() ?? '0',
+            subHeader: data?.lineCount.total.toString() ?? '0',
           },
       type === OrderStatus.CANCELLED || type === OrderStatus.MODIFYING
         ? {
             header: Strings.ALLOCATION_ITEMS,
             subHeader: !_.isUndefined(
-              order?.lineCountBySkuType.find((x) => x.skuType === 'XM')
+              data?.lineCountBySkuType.find((x) => x.skuType === 'XM')
             )
               ? Strings.BOUGHT_FREE.replace(
                   'X',
-                  (order?.lineCount?.opted ?? 0) +
-                    (order?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
+                  (data?.lineCount?.opted ?? 0) +
+                    (data?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
                       ?.totalLines ?? 0)
                 )
-                  .replace('Y', order?.lineCount?.opted)
+                  .replace('Y', data?.lineCount?.opted)
                   .replace(
                     'Z',
-                    order?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
+                    data?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
                       ?.totalLines ?? 0
                   )
-              : order?.lineCount.opted.toString(),
+              : data?.lineCount.opted.toString(),
           }
         : type === OrderStatus.CONFIRMED ||
           type === OrderStatus.WAITING_FOR_CONFIRMATION
         ? {
             header: Strings.CONFIRMED_ITEMS,
-            subHeader: order?.lineCount.edited.toString() ?? '0',
+            subHeader: data?.lineCount.edited.toString() ?? '0',
           }
         : type === OrderStatus.BILLED
         ? {
             header: Strings.BILLED_ITEMS,
-            subHeader: !_.isEmpty(order?.getBilledOrderLineCountByNumber)
-              ? order?.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
+            subHeader: !_.isEmpty(data?.getBilledOrderLineCountByNumber)
+              ? data?.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
                 '0'
               : '-',
           }
         : {
             header: Strings.ALLOCATION_ITEMS,
-            subHeader: order?.lineCount.opted.toString(),
+            subHeader: data?.lineCount.opted.toString(),
           },
     ];
   };
@@ -162,7 +154,7 @@ export const LatestSummaryOrderCard: React.FC<
       case OrderStatus.ARRANGING_PAYMENT:
       case OrderStatus.PAYMENT_AUTHORIZED:
       case OrderStatus.MODIFYING:
-        return !_.isEmpty(order?.orderConfirmationETA) ? (
+        return !_.isEmpty(data?.orderConfirmationETA) ? (
           <LinearGradient
             colors={Object.values(colors.greenLinearGradient)}
             start={{ x: 0, y: 0.5 }}
@@ -170,7 +162,7 @@ export const LatestSummaryOrderCard: React.FC<
             style={styles.bannerStyle}
           >
             <Text style={styles.bannerText}>
-              {Strings.TIME_LEFT.replace('X', order?.orderConfirmationETA)}
+              {Strings.TIME_LEFT.replace('X', data?.orderConfirmationETA)}
             </Text>
           </LinearGradient>
         ) : null;
@@ -189,7 +181,7 @@ export const LatestSummaryOrderCard: React.FC<
           <View style={styles.card}>
             <HeaderSubheader
               header={Strings.SUGGESTED_VALUE}
-              subHeader={getFormattedAmount(Number(order?.totalWithTax))}
+              subHeader={getFormattedAmount(Number(data?.totalWithTax))}
               containerStyle={styles.headerSubheaderContainer}
               loading={isLoading}
             />
@@ -205,7 +197,7 @@ export const LatestSummaryOrderCard: React.FC<
               header={Strings.SUGGESTED_VALUE}
               subHeader={getFormattedAmount(
                 Number(
-                  order?.orderHistory.find(
+                  data?.orderHistory.find(
                     (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                   )?.totalWithTax ?? '0'
                 )
@@ -226,7 +218,7 @@ export const LatestSummaryOrderCard: React.FC<
                   ? Strings.CHANGED_ORDER_VALUE
                   : Strings.CONFIRMED_ORDER_VALUE
               }
-              subHeader={getFormattedAmount(Number(order?.totalWithTax))}
+              subHeader={getFormattedAmount(Number(data?.totalWithTax))}
               subHeaderColor={
                 type === OrderStatus.CANCELLED
                   ? colors.venetianRed.color
@@ -244,7 +236,7 @@ export const LatestSummaryOrderCard: React.FC<
               header={Strings.SUGGESTED_VALUE}
               subHeader={getFormattedAmount(
                 Number(
-                  order?.orderHistory.find(
+                  data?.orderHistory.find(
                     (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
                   )?.totalWithTax ?? '0'
                 )
@@ -263,20 +255,20 @@ export const LatestSummaryOrderCard: React.FC<
               <HeaderSubheader
                 header={Strings.CONFIRMED_ORDER_VALUE}
                 subHeader={getFormattedAmount(
-                  Number(order?.totalWithTax ?? '0')
+                  Number(data?.totalWithTax ?? '0')
                 )}
                 subHeaderColor={colors.munsellGreen.color}
                 containerStyle={styles.headerSubheaderContainer}
                 loading={isLoading}
               />
-              {!_.isEmpty(order?.getBilledOrderLineCountByNumber) && (
+              {!_.isEmpty(data?.getBilledOrderLineCountByNumber) && (
                 <Tag
                   variant={StatusVariants.SUCCESS}
                   text={Strings.NET_VALUE.replace(
                     'X',
                     `\n${getFormattedAmount(
                       Number(
-                        order?.getBilledOrderLineCountByNumber[0]
+                        data?.getBilledOrderLineCountByNumber[0]
                           ?.invoiceAmount ?? 0
                       )
                     )}`
@@ -291,18 +283,18 @@ export const LatestSummaryOrderCard: React.FC<
     }
   };
 
-  const orderData = getOrderData(order?.status ?? '');
+  const orderData = getOrderData(data?.status ?? '');
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.orderNo}>
-          {Strings.ORDER_NUMBER_X.replace('X', order?.erpOrderNumber)}
+          {Strings.ORDER_NUMBER_X.replace('X', data?.erpOrderNumber)}
         </Text>
-        {getStatusTag(order?.status ?? '')}
+        {getStatusTag(data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
-      {getTopCard(order?.status ?? '')}
+      {getTopCard(data?.status ?? '')}
       <View style={styles.row}>
         <HeaderSubheader
           header={orderData[0].header}
@@ -327,7 +319,7 @@ export const LatestSummaryOrderCard: React.FC<
           loading={isLoading}
         />
       </View>
-      {getBottomCard(order?.status ?? '')}
+      {getBottomCard(data?.status ?? '')}
     </View>
   );
 };

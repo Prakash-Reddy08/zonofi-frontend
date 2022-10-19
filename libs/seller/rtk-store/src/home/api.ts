@@ -22,7 +22,7 @@ export const homeApi = sellerApi.injectEndpoints({
         };
       },
     }),
-    getLatestClaim: builder.query<Claim[], ClaimRequestParams>({
+    getLatestClaim: builder.query<Claim, ClaimRequestParams>({
       query(params: ClaimRequestParams) {
         return {
           url: `ledger/claims/view/latest`,
@@ -30,14 +30,20 @@ export const homeApi = sellerApi.injectEndpoints({
           params: params,
         };
       },
+      transformResponse: (responseData: Claim[]) => {
+        return responseData[0];
+      },
     }),
-    getLatestOrder: builder.query<Order[], OrderRequest>({
+    getLatestOrder: builder.query<Order, OrderRequest>({
       query(params: OrderRequest) {
         return {
           url: `commerce/orders/view/latest`,
           method: 'GET',
           params: params,
         };
+      },
+      transformResponse: (responseData: Order[]) => {
+        return responseData[0];
       },
     }),
   }),
