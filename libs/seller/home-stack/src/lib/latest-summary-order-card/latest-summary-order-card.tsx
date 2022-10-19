@@ -13,6 +13,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import _ from 'lodash';
+import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryOrderCardProps {}
@@ -154,6 +155,30 @@ export const LatestSummaryOrderCard: React.FC<
     ];
   };
 
+  const getTopCard = (type: string) => {
+    switch (type) {
+      case OrderStatus.CREATED:
+      case OrderStatus.ADDING_ITEMS:
+      case OrderStatus.ARRANGING_PAYMENT:
+      case OrderStatus.PAYMENT_AUTHORIZED:
+      case OrderStatus.MODIFYING:
+        return !_.isEmpty(order?.orderConfirmationETA) ? (
+          <LinearGradient
+            colors={Object.values(colors.greenLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>
+              {Strings.TIME_LEFT.replace('X', order?.orderConfirmationETA)}
+            </Text>
+          </LinearGradient>
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
   const getBottomCard = (type: string) => {
     switch (type) {
       case OrderStatus.CREATED:
@@ -182,7 +207,7 @@ export const LatestSummaryOrderCard: React.FC<
                 Number(
                   order?.orderHistory.find(
                     (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
-                  )?.totalWithTax
+                  )?.totalWithTax ?? '0'
                 )
               )}
               containerStyle={styles.headerSubheaderContainer}
@@ -221,7 +246,7 @@ export const LatestSummaryOrderCard: React.FC<
                 Number(
                   order?.orderHistory.find(
                     (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
-                  )?.totalWithTax
+                  )?.totalWithTax ?? '0'
                 )
               )}
               containerStyle={styles.headerSubheaderContainer}
@@ -237,7 +262,9 @@ export const LatestSummaryOrderCard: React.FC<
             <View>
               <HeaderSubheader
                 header={Strings.CONFIRMED_ORDER_VALUE}
-                subHeader={getFormattedAmount(Number(order?.totalWithTax))}
+                subHeader={getFormattedAmount(
+                  Number(order?.totalWithTax ?? '0')
+                )}
                 subHeaderColor={colors.munsellGreen.color}
                 containerStyle={styles.headerSubheaderContainer}
                 loading={isLoading}
@@ -247,12 +274,12 @@ export const LatestSummaryOrderCard: React.FC<
                   variant={StatusVariants.SUCCESS}
                   text={Strings.NET_VALUE.replace(
                     'X',
-                    getFormattedAmount(
+                    `\n${getFormattedAmount(
                       Number(
                         order?.getBilledOrderLineCountByNumber[0]
                           ?.invoiceAmount ?? 0
                       )
-                    )
+                    )}`
                   )}
                 />
               )}
@@ -275,6 +302,7 @@ export const LatestSummaryOrderCard: React.FC<
         {getStatusTag(order?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
+      {getTopCard(order?.status ?? '')}
       <View style={styles.row}>
         <HeaderSubheader
           header={orderData[0].header}
@@ -346,4 +374,18 @@ const styles = StyleSheet.create({
   paddingH2: { paddingHorizontal: wvp(2) },
   center: { alignSelf: 'center' },
   headerSubheaderContainer: { flex: 1, alignItems: 'center' },
+  bannerStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: wvp(5),
+    paddingVertical: hvp(1),
+    marginTop: -hvp(10),
+    marginBottom: hvp(10),
+  },
+  bannerText: {
+    ...fontConfig.default.regular,
+    fontSize: 10,
+    color: colors.white.color,
+  },
 });

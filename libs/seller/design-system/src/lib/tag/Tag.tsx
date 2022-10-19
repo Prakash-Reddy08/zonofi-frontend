@@ -68,6 +68,8 @@ export const Tag: React.FC<TagProps> = ({ variant, text }) => {
             color: tagColors.textColor,
           },
         ]}
+        numberOfLines={2}
+        ellipsizeMode="tail"
       >
         {text.toLocaleUpperCase()}
       </Text>
@@ -83,12 +85,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,
+    maxWidth: wp(35),
   },
   text: {
     ...fontConfig.default.semiBold,
     fontSize: 10,
     letterSpacing: 1,
     textTransform: 'uppercase',
+    flexShrink: 1,
+    textAlign: 'center',
   },
 });
 

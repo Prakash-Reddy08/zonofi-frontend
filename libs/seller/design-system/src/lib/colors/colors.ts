@@ -27,7 +27,7 @@ export const colors = {
   },
   chalestonGreen: { color: '#272D31' },
   cadetGrey: { color: '#98A5AC' },
-  blueLinearGradient: {
+  blueGreenLinearGradient: {
     firstColor: '#50c9ff',
     secondColor: '#007ab2',
   },
@@ -80,4 +80,16 @@ export const colors = {
     opacity10: '#E8A5491A',
   },
   jade: { color: '#00A66D' },
+  greenLinearGradient: {
+    firstColor: '#00A66D',
+    secondColor: '#005337',
+  },
+  redLinearGradient: {
+    firstColor: '#D95043',
+    secondColor: '#6D2822',
+  },
+  blueLinearGradient: {
+    firstColor: '#4CA6D0',
+    secondColor: '#07567B',
+  },
 };
