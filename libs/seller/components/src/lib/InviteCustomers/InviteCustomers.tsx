@@ -11,6 +11,7 @@ import AddressDetails from './AddressDetails';
 import ContactPerson from './ContactPerson';
 import FirmDetails from './FirmDetails';
 import { AlertMessage } from '../AlertMessage';
+
 import {
   isWeb,
   isValidPhone,
@@ -23,6 +24,7 @@ import {
   useAppSelector,
   getCustomerState,
 } from '@zonofi/seller-store';
+import { ProfileImage } from '@zonofi/seller-components';
 
 const Container = (props) => {
   const totalSteps = 3;
@@ -33,6 +35,7 @@ const Container = (props) => {
     ...customerData?.data[props.route?.params?.id ?? ''],
     ...props.customerDetails,
   };
+  const { userData, updateUserToServer } = props;
   // On web, if steps are to be persisted, we can store state in redux
   // For now, keeping the logic bare minimum
   const [currentStep, setCurrentStep] = useState(1);
@@ -68,6 +71,9 @@ const Container = (props) => {
   const [pincode, setPincode] = useState(customerDetails?.postalCode ?? '');
   const [statesData, setStatesData] = useState([]);
   const [countriesData, setCountriesData] = useState([]);
+  const [contentType, setContentType] = useState('');
+  const [isSaveActive, setIsSaveActive] = useState(false);
+
   let validName = isValidName(firmName);
   let validMobileNo = isValidPhone(customerMobile);
 
@@ -328,10 +334,17 @@ const Container = (props) => {
         keyboardShouldPersistTaps="always"
         contentContainerStyle={[styles.container, props.containerStyle]}
       >
+        <ProfileImage
+          userData={userData}
+          setContentType={setContentType}
+          setIsSaveActive={setIsSaveActive}
+          updateUserToServer={updateUserToServer}
+        />
+
         <AddCustomer {...addCustomersProps} />
         <ContactPerson
           {...contactPersonProps}
-          isEditable={!props.route?.params?.id ? true : false}
+          isEditable={props.route?.params?.id}
         />
         <FirmDetails {...firmDetailsProps} onSelectCluster={onSelectCluster} />
         <AddressDetails {...addressDetailsProps} />
@@ -401,6 +414,7 @@ const Container = (props) => {
 const styles = EStyleSheet.create({
   container: {
     paddingHorizontal: '25rem',
+    paddingTop: '20rem',
   },
   loginButton: {
     // marginTop: 84,
@@ -434,6 +448,7 @@ const mapStateToProps = (state, props) => {
   return {
     isLoading: invitesOperations.isSentPrincipalInvitesLoading(),
     workspaceId,
+    userData: user,
     customerDetails,
   } as StateProps;
 };
@@ -443,6 +458,7 @@ const mapDispatchToProps = {
   editCustomer: invitesOperations.editCustomer,
   getStates: invitesOperations.getStates,
   getCountries: invitesOperations.getCountries,
+  updateUserToServer: userOperations.updateUserToServer,
 } as ActionProps;
 
 export default connect(mapStateToProps, mapDispatchToProps)(Container);
