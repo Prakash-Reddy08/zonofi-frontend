@@ -196,7 +196,9 @@ const OutStandingByRoute = ({
                   textAlign: 'left',
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -252,7 +254,9 @@ const OutStandingByRoute = ({
                   width: '80%',
                 }}
               >
-                {data?.docNumber ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.docNumber ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -363,7 +367,23 @@ const OutStandingByRoute = ({
                   textAlign: 'right',
                 }}
               >
-                ₹{data?.invoiceAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.invoiceAmount
+                    ? (+data?.invoiceAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -417,7 +437,23 @@ const OutStandingByRoute = ({
                   textAlign: 'center',
                 }}
               >
-                ₹{data?.paidAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.paidAmount
+                    ? (+data?.paidAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -501,16 +537,14 @@ const OutStandingByRoute = ({
                     textAlign: 'left',
                   }}
                 >
-                  {`${
-                    data?.invoiceStatus === 'PP' && isOverDue
-                      ? 'Partially Paid - '
-                      : ''
-                  } ${getFitlerSelectionOptionQueryParamCode(
-                    isOverDue
-                      ? PaymentInvoicesStatusParamCode.OverDue
-                      : data?.invoiceStatus,
-                    false
-                  )}`}
+                  {data?.invoiceStatus === 'PP' && isOverDue
+                    ? 'Partially Paid'
+                    : getFitlerSelectionOptionQueryParamCode(
+                        isOverDue
+                          ? PaymentInvoicesStatusParamCode.OverDue
+                          : data?.invoiceStatus,
+                        false
+                      )}
                 </Text>
               </div>
             </div>

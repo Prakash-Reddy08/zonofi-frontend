@@ -141,7 +141,9 @@ const CustomerLedgerSummary = (props) => {
                   paddingLeft: 17,
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );

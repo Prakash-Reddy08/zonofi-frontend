@@ -11,7 +11,13 @@ const Card = (props) => {
     <View style={styles.summaryCardContainer}>
       <Text style={styles.summaryTitle}>{title}</Text>
       <Text style={[styles.summaryAmount, { color: color }]}>
-        {props.count ?? currencyFormat.format(props.amount ?? 0)}
+        <sup>₹</sup>
+        {props.amount
+          ? (+props.amount)
+              .toFixed(2)
+              .toString()
+              .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+          : '0.00'}
       </Text>
     </View>
   );

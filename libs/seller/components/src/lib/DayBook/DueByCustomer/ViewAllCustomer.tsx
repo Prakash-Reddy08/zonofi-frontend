@@ -196,7 +196,9 @@ const ViewAllCustomer = (props) => {
                   textAlign: 'center',
                 }}
               >
-                {data?.customerCode ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerCode ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -245,7 +247,9 @@ const ViewAllCustomer = (props) => {
                   color: Colors.zonoWhite,
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -355,7 +359,23 @@ const ViewAllCustomer = (props) => {
                   color: Colors.zonoWhite,
                 }}
               >
-                {currencyFormat.format(data?.amount) ?? '-'}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.amount
+                    ? (+data?.amount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );

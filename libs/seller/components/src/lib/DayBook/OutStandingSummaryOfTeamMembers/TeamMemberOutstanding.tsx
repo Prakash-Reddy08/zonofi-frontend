@@ -135,7 +135,7 @@ const TeamMemberOutstanding = ({
                 flexDirection: 'row',
               }}
             >
-              <View
+              {/* <View
                 style={{
                   width: '18px',
                   display: 'flex',
@@ -148,7 +148,7 @@ const TeamMemberOutstanding = ({
                 ) : (
                   <img src={SVGS.CheckBox} />
                 )}
-              </View>
+              </View> */}
               <div
                 style={{
                   fontFamily: 'Fira Sans',
@@ -156,7 +156,7 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  paddingLeft: 9,
+                  paddingLeft: 16,
                 }}
               >
                 {moment(data?.invoiceDate).format('Do MMM, YYYY') ?? '-'}
@@ -210,7 +210,9 @@ const TeamMemberOutstanding = ({
                   padding: '16px',
                 }}
               >
-                {data?.docNumber ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.docNumber ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -261,7 +263,9 @@ const TeamMemberOutstanding = ({
                   padding: '16px',
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -369,7 +373,23 @@ const TeamMemberOutstanding = ({
                   padding: '16px',
                 }}
               >
-                ₹{data?.invoiceAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.invoiceAmount
+                    ? (+data?.invoiceAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -425,7 +445,23 @@ const TeamMemberOutstanding = ({
                   padding: '16px',
                 }}
               >
-                ₹{data?.paidAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.paidAmount
+                    ? (+data?.paidAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );

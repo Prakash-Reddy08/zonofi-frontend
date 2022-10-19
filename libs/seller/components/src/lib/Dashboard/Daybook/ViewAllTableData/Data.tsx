@@ -10,6 +10,7 @@ import {
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
 } from '../../../Invoices';
+import { useNavigation } from '@react-navigation/native';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -35,7 +36,11 @@ export const CollectionColumns = [
     },
     accessor: (data) => {
       return (
-        <Text style={styles.textAccessor}>{data?.customerName ?? ''}</Text>
+        <Text style={styles.textAccessor}>
+          <span style={{ borderBottom: '1px solid white' }}>
+            {data?.customerName ?? ''}
+          </span>
+        </Text>
       );
     },
     alignment: 'flex-start',
@@ -61,7 +66,11 @@ export const CollectionColumns = [
     },
     accessor: (data) => {
       return (
-        <Text style={styles.textAccessor}>{data?.paymentRefCode ?? ''}</Text>
+        <Pressable onPress={() => {}} style={styles.textAccessor}>
+          <span style={{ borderBottom: '1px solid white' }}>
+            {data?.paymentRefCode ?? ''}
+          </span>
+        </Pressable>
       );
     },
     alignment: 'flex-start',
@@ -104,7 +113,23 @@ export const CollectionColumns = [
     accessor: (data) => {
       return (
         <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-          ₹{data?.amountPaid ?? 0}
+          <div
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              fontWeight: 500,
+              color: 'white',
+              textAlign: 'center',
+            }}
+          >
+            <sup>₹</sup>
+            {data?.amountPaid
+              ? (+data?.amountPaid)
+                  .toFixed(2)
+                  .toString()
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+              : '0.00'}
+          </div>
         </Text>
       );
     },
@@ -189,7 +214,13 @@ export const DueColumns = [
       return <Text style={styles.thead}>Invoice Number</Text>;
     },
     accessor: (data) => {
-      return <Text style={styles.textAccessor}>{data?.docNumber ?? ''}</Text>;
+      return (
+        <Text style={styles.textAccessor}>
+          <span style={{ borderBottom: '1px solid white' }}>
+            {data?.docNumber ?? ''}
+          </span>
+        </Text>
+      );
     },
     alignment: 'flex-start',
   },
@@ -199,7 +230,13 @@ export const DueColumns = [
       return <Text style={styles.thead}>Customer Name</Text>;
     },
     accessor: (data) => {
-      return <Text style={styles.textAccessor}>{data?.customerName}</Text>;
+      return (
+        <Text style={styles.textAccessor}>
+          <span style={{ borderBottom: '1px solid white' }}>
+            {data?.customerName}
+          </span>
+        </Text>
+      );
     },
     alignment: 'flex-start',
   },
@@ -234,7 +271,23 @@ export const DueColumns = [
             },
           ]}
         >
-          ₹{data?.invoiceAmount ?? 0}
+          <div
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              fontWeight: 500,
+              color: 'white',
+              textAlign: 'center',
+            }}
+          >
+            <sup>₹</sup>
+            {data?.invoiceAmount
+              ? (+data?.invoiceAmount)
+                  .toFixed(2)
+                  .toString()
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+              : '0.00'}
+          </div>
         </Text>
       );
     },
@@ -250,7 +303,23 @@ export const DueColumns = [
     accessor: (data) => {
       return (
         <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-          ₹{data?.paidAmount ?? 0}
+          <div
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              fontWeight: 500,
+              color: 'white',
+              textAlign: 'center',
+            }}
+          >
+            <sup>₹</sup>
+            {data?.amountPaid
+              ? (+data?.amountPaid)
+                  .toFixed(2)
+                  .toString()
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+              : '0.00'}
+          </div>
         </Text>
       );
     },
@@ -364,7 +433,11 @@ export const DepositedColumns = [
     },
     accessor: (data) => {
       return (
-        <Text style={styles.textAccessor}>{data?.customerName ?? ''}</Text>
+        <Text style={styles.textAccessor}>
+          <span style={{ borderBottom: '1px solid white' }}>
+            {data?.customerName ?? ''}
+          </span>
+        </Text>
       );
     },
     alignment: 'flex-start',
@@ -376,7 +449,11 @@ export const DepositedColumns = [
     },
     accessor: (data) => {
       return (
-        <Text style={styles.textAccessor}>{data?.paymentRefCode ?? ''}</Text>
+        <Text style={styles.textAccessor}>
+          <span style={{ borderBottom: '1px solid white' }}>
+            {data?.paymentRefCode ?? ''}
+          </span>
+        </Text>
       );
     },
     alignment: 'flex-start',
@@ -389,7 +466,23 @@ export const DepositedColumns = [
     accessor: (data) => {
       return (
         <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-          ₹{data?.amountPaid ?? 0}
+          <div
+            style={{
+              fontFamily: 'Fira Sans',
+              fontSize: 14,
+              fontWeight: 500,
+              color: 'white',
+              textAlign: 'center',
+            }}
+          >
+            <sup>₹</sup>
+            {data?.amountPaid
+              ? (+data?.amountPaid)
+                  .toFixed(2)
+                  .toString()
+                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+              : '0.00'}
+          </div>
         </Text>
       );
     },
