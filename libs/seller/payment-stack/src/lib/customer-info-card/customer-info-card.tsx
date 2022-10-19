@@ -86,20 +86,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: colors.white.color,
   },
-  outstandingContainer: {
-    backgroundColor: colors.japaneseIndigo.color,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginVertical: hp(1),
-    paddingVertical: hp(2),
-    paddingHorizontal: wp(3),
-    borderRadius: 4,
-  },
-  boldText14Green: {
-    ...fontConfig.default.semiBold,
-    fontSize: 14,
-    color: colors.munsellGreen.color,
-  },
 });
 
 export default CustomerInfoCard;
