@@ -30,7 +30,7 @@ export const getLedgerItemsGroupBy = ({ ledger = getLedgerStore() }) => {
   const ledgerItems = getLedgerItems(ledger);
   const descLedgerItems = _orderBy(ledgerItems, ['postingDate'], ['desc']);
   const groupedLedgerItems = _groupBy(descLedgerItems, (item) => {
-    return moment(item.postingDate).format('DD MMMM, YYYY');
+    return moment(item.postingDate).format('DD MMM, YYYY');
   });
   const ledgerItemArray = [];
   Object.entries(groupedLedgerItems).map(([key, value]) => {

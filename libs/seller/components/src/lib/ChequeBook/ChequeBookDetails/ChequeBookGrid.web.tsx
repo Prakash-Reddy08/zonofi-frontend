@@ -197,7 +197,7 @@ const ChequeBookGrid = (props: any) => {
                 ]}
               >
                 {data.chequePaymentDate
-                  ? moment(data.chequePaymentDate).format('DD MMMM, YYYY')
+                  ? moment(data.chequePaymentDate).format('DD MMM, YYYY')
                   : ''}
               </Text>
             </View>
@@ -312,7 +312,7 @@ const ChequeBookGrid = (props: any) => {
                 ]}
               >
                 {data.transactionDate
-                  ? moment(data.transactionDate).format('DD MMMM, YYYY')
+                  ? moment(data.transactionDate).format('DD MMM, YYYY')
                   : ''}
               </Text>
             </View>
@@ -768,7 +768,7 @@ const ChequeBookGrid = (props: any) => {
                 ]}
               >
                 {data.postingDate
-                  ? moment(data.postingDate).format('DD MMMM, YYYY')
+                  ? moment(data.postingDate).format('DD MMM, YYYY')
                   : ''}
               </Text>
             </View>

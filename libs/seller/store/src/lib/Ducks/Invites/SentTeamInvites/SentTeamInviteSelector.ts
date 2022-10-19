@@ -12,11 +12,11 @@ const getWorkSpaceId = () => getUser()?.workspaceId || '';
 const entitites = (state) => state.entities;
 
 const teamInvitesStaus = createSelector(entitites, (invite) =>
-  _filter(invite, (i) => i.status === 'P')
+  _filter(invite, (i) => i.inviteStatus === 'P')
 );
 
 const acceptedTeamInvitesStaus = createSelector(entitites, (invite) =>
-  _filter(invite, (i) => i.status === 'A')
+  _filter(invite, (i) => i.inviteStatus === 'A')
 );
 
 const invitesInWorkspace = createSelector(entitites, (invite) => {
