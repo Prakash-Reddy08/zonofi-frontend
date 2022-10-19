@@ -44,6 +44,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: '1%',
     paddingHorizontal: 15,
+    paddingBottom: 15,
   },
   switch: { marginLeft: 15, marginTop: 4 },
   text: {

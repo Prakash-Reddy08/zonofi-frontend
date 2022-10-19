@@ -83,7 +83,11 @@ export const AccountDetailsCard: React.FC<AccountDetailsCardProps> = ({
                 style={{ marginRight: 10 }}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => {}}>
+            <TouchableOpacity
+              onPress={() => {
+                setShowModal(!showModal);
+              }}
+            >
               <img
                 src={SVGS.Edit}
                 height={14}
@@ -147,8 +151,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginRight: '1%',
     justifyContent: 'space-between',
-    paddingVertical: 20,
-    paddingHorizontal: 15,
+    paddingVertical: 25,
+    paddingHorizontal: 25,
   },
   primaryContainer: {
     flexDirection: 'row',

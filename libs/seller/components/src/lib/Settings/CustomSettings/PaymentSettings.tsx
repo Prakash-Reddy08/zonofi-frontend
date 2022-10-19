@@ -144,33 +144,39 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
             }
           />
         </View>
-        <View style={styles.textView}>
-          <View>
-            <View style={styles.flexRow}>
-              <img src={SVGS.BankIcon} height={30} width={33} />
+        {userData?.customerBankDetails.length !== 0 && (
+          <View style={styles.textView}>
+            <View>
+              <View style={styles.flexRow}>
+                <img src={SVGS.BankIcon} height={30} width={33} />
+                <Text
+                  style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}
+                >
+                  Manage Bank Accounts
+                </Text>
+              </View>
               <Text
-                style={[styles.text, { marginTop: '2%', paddingLeft: '1%' }]}
+                style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}
               >
-                Manage Bank Accounts
+                All Payments Received Through zono.money Collection Infra Will
+                Be Settled In Your Default Bank Account
               </Text>
             </View>
-            <Text style={[styles.subText, { paddingLeft: '6%', width: '72%' }]}>
-              All Payments Received Through zono.money Collection Infra Will Be
-              Settled In Your Default Bank Account
-            </Text>
+            {/* <AddBankButton showModal={showModal} setShowModal={setShowModal} /> */}
           </View>
-          {/* <AddBankButton showModal={showModal} setShowModal={setShowModal} /> */}
-        </View>
+        )}
+
         <View style={styles.detailsView}>
-          {userData?.customerBankDetails.map((item) => {
+          {userData?.customerBankDetails.map((item, index) => {
             return (
               <AccountDetailsCard
+                key={index}
                 accountHolderName={item?.accountHolderName}
                 bankName={item?.bankName}
                 accountNumber={item?.accountNumber}
                 ifsc={item?.IFSCCode}
                 alias={item?.bankName}
-                accountType={true}
+                accountType={index === 0}
                 showModal={showModal}
                 setShowModal={setShowModal}
               />
@@ -223,7 +229,7 @@ const styles = StyleSheet.create({
   },
   detailsView: {
     flexDirection: 'row',
-    minHeight: '43%',
+    minHeight: '40%',
     marginVertical: '3%',
   },
   textView: {
