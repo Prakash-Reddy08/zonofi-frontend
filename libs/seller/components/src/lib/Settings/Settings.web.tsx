@@ -76,6 +76,7 @@ export default (props) => {
             updateWorkspaceDetails={updateWorkspaceDetails}
             throwError={throwError}
             hierarchyList={hierarchyList}
+            updateUserToServer={updateUserToServer}
           />
         )}
         {activeTab === USERPROFILE && (

@@ -81,7 +81,7 @@ class MediaService {
   uploadMediaWeb = async (mediaItem) => {
     console.log('upload media entered', mediaItem);
     // //
-    const lastIndex = mediuploadMediaWebaItem?.contentUrl.lastIndexOf('.');
+    const lastIndex = mediaItem?.contentUrl.lastIndexOf('.');
     const fileExt = mediaItem?.contentUrl.substr(lastIndex + 1);
 
     // Getting signed url

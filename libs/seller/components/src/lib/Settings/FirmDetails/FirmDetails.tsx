@@ -19,6 +19,8 @@ import {
   CURRENCY_TIME,
   HIERARCHY,
 } from '../constants';
+import RenderProfileImage from '../renderProfileImage';
+import { updateUserToServer } from 'libs/seller/store/src/lib/Ducks/User/UserThunk';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWebPlatform ? 20 : 16;
@@ -59,6 +61,7 @@ export default (props) => {
     setFirmEmail,
     routesHierarchyName,
     setRoutesHieararchyName,
+    workspaceId,
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -108,6 +111,11 @@ export default (props) => {
     );
   };
 
+  const userData = {
+    id: workspaceId,
+    firstName: spaceName,
+  };
+
   return (
     <ScrollView
       showsHorizontalScrollIndicator={false}
@@ -115,6 +123,12 @@ export default (props) => {
       contentContainerStyle={[styles.container, props.containerStyle]}
     >
       <View>
+        <View style={styles.imageStyle}>
+          <RenderProfileImage
+            userData={userData}
+            updateUserToServer={updateUserToServer}
+          />
+        </View>
         <View style={styles.labelView}>
           <Text style={[styles.number, fonts.semiBold]}>1</Text>
           <Text style={[fonts.reglar, styles.label]}>{GST_NAME}</Text>
@@ -460,5 +474,8 @@ const styles = EStyleSheet.create({
   },
   placeholderTextstyle: {
     marginTop: isWebPlatform ? undefined : -4,
+  },
+  imageStyle: {
+    marginTop: '25rem',
   },
 });

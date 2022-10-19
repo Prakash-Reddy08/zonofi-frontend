@@ -35,7 +35,6 @@ const Container = (props) => {
     ...customerData?.data[props.route?.params?.id ?? ''],
     ...props.customerDetails,
   };
-  const { userData, updateUserToServer } = props;
   // On web, if steps are to be persisted, we can store state in redux
   // For now, keeping the logic bare minimum
   const [currentStep, setCurrentStep] = useState(1);
@@ -71,8 +70,6 @@ const Container = (props) => {
   const [pincode, setPincode] = useState(customerDetails?.postalCode ?? '');
   const [statesData, setStatesData] = useState([]);
   const [countriesData, setCountriesData] = useState([]);
-  const [contentType, setContentType] = useState('');
-  const [isSaveActive, setIsSaveActive] = useState(false);
 
   let validName = isValidName(firmName);
   let validMobileNo = isValidPhone(customerMobile);
@@ -334,13 +331,6 @@ const Container = (props) => {
         keyboardShouldPersistTaps="always"
         contentContainerStyle={[styles.container, props.containerStyle]}
       >
-        <ProfileImage
-          userData={userData}
-          setContentType={setContentType}
-          setIsSaveActive={setIsSaveActive}
-          updateUserToServer={updateUserToServer}
-        />
-
         <AddCustomer {...addCustomersProps} />
         <ContactPerson
           {...contactPersonProps}
@@ -448,7 +438,6 @@ const mapStateToProps = (state, props) => {
   return {
     isLoading: invitesOperations.isSentPrincipalInvitesLoading(),
     workspaceId,
-    userData: user,
     customerDetails,
   } as StateProps;
 };
@@ -458,7 +447,6 @@ const mapDispatchToProps = {
   editCustomer: invitesOperations.editCustomer,
   getStates: invitesOperations.getStates,
   getCountries: invitesOperations.getCountries,
-  updateUserToServer: userOperations.updateUserToServer,
 } as ActionProps;
 
 export default connect(mapStateToProps, mapDispatchToProps)(Container);
