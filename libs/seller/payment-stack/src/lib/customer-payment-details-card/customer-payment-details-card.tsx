@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   outstandingContainer: {
     backgroundColor: colors.charlestonGrey.color,
     justifyContent: 'space-between',
-    marginVertical: hp(5),
+    marginVertical: hp(4),
     paddingVertical: hp(3),
     paddingHorizontal: wp(5),
     borderRadius: 10,

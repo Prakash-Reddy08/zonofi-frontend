@@ -21,16 +21,16 @@ export const PaymentDetailsItem: React.FC<PaymentDetailsItemProps> = ({
     switch (heading) {
       case Strings.CUSTOMER_NAME:
         return (
-          <Z_SVGS.GooglePayIcon
+          <Z_SVGS.Avatar
             //@ts-ignore
-            width={32}
-            height={28}
+            width={26}
+            height={29}
             style={styles.icon}
           />
         );
       case Strings.MODE_OF_PAYMENT:
         return (
-          <Z_SVGS.GooglePayIcon
+          <Z_SVGS.RupeeSymbol
             //@ts-ignore
             width={30}
             height={30}
@@ -39,9 +39,9 @@ export const PaymentDetailsItem: React.FC<PaymentDetailsItemProps> = ({
         );
       case Strings.TRANSACTION_ID:
         return (
-          <Z_SVGS.ZonoMoneyIcon
+          <Z_SVGS.GooglePayIcon
             //@ts-ignore
-            width={32}
+            width={31}
             height={28}
             style={styles.icon}
           />
