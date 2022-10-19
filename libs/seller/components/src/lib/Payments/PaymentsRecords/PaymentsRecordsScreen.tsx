@@ -98,9 +98,10 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     return list[0]?.name;
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async (settleAutomatically = false) => {
     if (
       (selectedIds && selectedIds.length > 0) ||
+      settleAutomatically ||
       recordDetails.invoicesWithDetail?.some((i) => i.isSelected)
     ) {
       recordDetails.invoice = selectedIds.map((si) => {
@@ -207,7 +208,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
         customerName: data.customerName ?? '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
-        date: moment(data.createdDate).format('Do, MMMM YYYY'),
+        date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentDate: data.paymentDate
           ? moment(data.paymentDate).format('YYYY-MM-DD HH:mm:ss')
           : '',
@@ -293,7 +294,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.buttonWidthHeight}
-              onPress={onSubmit}
+              onPress={() => onSubmit(true)}
             >
               <LinearGradient
                 colors={['#49CCA0', '#00AA70']}
@@ -325,7 +326,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     <>
       <View style={styles.header}>
         <PaymentRecordsHeader
-          onSubmit={onSubmit}
+          onSubmit={() => onSubmit()}
           customerName={customerName}
           paymentId={recordDetails.paymentId}
           id={recordDetails.id}
@@ -409,6 +410,7 @@ const styles = EStyleSheet.create({
     height: '40%',
     borderRadius: 12,
     backgroundColor: '#21222B',
+    margin: 'auto',
   },
   closeIconView: { width: '33%', alignItems: 'flex-end' },
   recordModalTitle: {

@@ -45,6 +45,9 @@ const eventsSlice = createSlice({
       state.monthCount = action.payload;
       return state;
     },
+    removeEvents(state) {
+      eventsAdapter?.removeAll(state);
+    },
   },
   extraReducers: {
     [getEventsFromServer.pending as unknown as string]: (state) => {
@@ -81,6 +84,7 @@ export const {
   getEventsSuccess,
   getEventsFailed,
   updateMonthCount,
+  removeEvents,
 } = eventsSlice.actions;
 
 export default eventsSlice.reducer;

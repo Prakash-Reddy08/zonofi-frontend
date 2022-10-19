@@ -162,7 +162,7 @@ export const Orders: React.FC<OrdersProps> = ({
         heading: 'ORDER DATE',
         value:
           !_.isUndefined(order?.documentDate) &&
-          moment(order?.documentDate).format('DD MMMM, YYYY'),
+          moment(order?.documentDate).format('DD MMM, YYYY'),
       },
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }

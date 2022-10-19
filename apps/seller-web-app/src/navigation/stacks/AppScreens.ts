@@ -57,14 +57,14 @@ export const screens = [
     // component: Ledger,
     layout: '/admin',
   },
-  {
-    path: 'ledgerDetails',
-    name: 'LedgerDetails',
-    icon: 'clipboard-pencil',
-    component: PartyLedgerDetails,
-    layout: '/admin',
-    hide: true,
-  },
+  // {
+  //   path: 'ledgerDetails',
+  //   name: 'LedgerDetails',
+  //   icon: 'clipboard-pencil',
+  //   component: PartyLedgerDetails,
+  //   layout: '/admin',
+  //   hide: true,
+  // },
   {
     path: 'invites',
     name: 'Invites',

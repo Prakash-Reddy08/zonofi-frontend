@@ -160,14 +160,14 @@ const mapStateToProps = () => {
   );
   const channels = channelsOperations.getAllChannels();
   const linkedWorkSpaces = linkedWorkspacesOperations
-    ?.getAllLinkedWorkspaces(undefined)
+  //@ts-ignore
+    ?.getAllLinkedWorkspaces()
+      //@ts-ignore
     ?.filter((item) => {
       if (item?.clientWorkspaceId === workspaceData?.id) {
         return item;
       }
-      return [];
     });
-
   if (channels) {
     const claimId = channels?.filter((el) => el.appId === 'CLMAPP01');
     const orderId = channels?.filter((el) => el.appId === 'ORDAPP01');

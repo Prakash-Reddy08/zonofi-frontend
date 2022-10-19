@@ -454,7 +454,7 @@ const RenderTableList = (props) => {
                 { color: colors.white, alignItems: 'center' },
               ]}
             >
-              {moment(invoiceDate).format('Do MMMM yyyy')}
+              {moment(invoiceDate).format('Do MMM yyyy')}
             </Text>
           </View>
         );

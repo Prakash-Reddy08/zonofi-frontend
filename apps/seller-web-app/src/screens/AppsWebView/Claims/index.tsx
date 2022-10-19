@@ -28,7 +28,9 @@ const ClaimsAppWebView = (props) => {
   const [isLoading, setIsLoading] = useState(false);
   const webviewRef = useRef(null);
   const [webviewRoute, setWebviewRoute] = useState('/');
-  let linkedWorkspaceId = props?.route ? props?.route.params?.id : props?.id;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+  let linkedWorkspaceId = selectedPrincipal?.id;
   let claimId = props?.route?.params?.claimId;
   let workspaceId = props?.route
     ? props?.route?.params?.workspaceId
@@ -47,13 +49,12 @@ const ClaimsAppWebView = (props) => {
 
   let channelType = channel?.linkedWorkspaceId === '' ? 'C' : 'P';
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(
-    channel?.linkedWorkspaceId
+    channel?.linkedWorkspaceId || selectedPrincipal?.id
   );
   const [show, setShow] = useState(true);
   let user = userOperations.getUser();
   const navigation = useNavigation();
   const [index, setIndex] = useState(1);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   useEffect(() => {
     if (selectedPrincipal) {
@@ -130,7 +131,7 @@ const ClaimsAppWebView = (props) => {
       const tokens = authenticationTokenOperations.getAllTokens();
       setIsLoading(true);
       Api.post('regenerate/token', tokens).then((res) => {
-        if (res.status === 200) {
+        if (res?.status === 200) {
           dispatch(
             authenticationTokenOperations.writeAuthenticationTokenData({
               param: 'token',
@@ -144,7 +145,7 @@ const ClaimsAppWebView = (props) => {
             })
           );
           setTimeout(() => setIsLoading(false), 2300);
-        } else if (res.status === 401) {
+        } else if (res?.status === 401) {
           dispatch(userOperations.logout());
           AlertMessage(
             'ERROR',

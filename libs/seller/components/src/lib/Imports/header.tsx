@@ -6,6 +6,8 @@ import { useJsonToCsv } from 'react-json-csv';
 import moment from 'moment-timezone';
 import { FileDownload } from '../Icons';
 import { AlertMessage } from '../AlertMessage';
+import _ from 'lodash';
+
 
 const headers = {
   recordNumber: 'Record Number',
@@ -15,8 +17,10 @@ const headers = {
   description: 'Error Description',
 };
 
-const Header = (props) => {
-  const { saveAsCsv } = useJsonToCsv();
+const Header = props => {
+  const {saveAsCsv} = useJsonToCsv();
+  const headers: any = {};
+  console.log(headers, 'headers');
   const {
     goBack = () => {},
     batchId,
@@ -24,7 +28,7 @@ const Header = (props) => {
     getBatchLogsForCsvDownload,
   } = props;
   const theme: any = useTheme();
-  const { colors } = theme;
+  const {colors} = theme;
   const [loader, setLoader] = useState(false);
 
   async function getDate() {
@@ -35,30 +39,46 @@ const Header = (props) => {
     });
 
     if (csvResponse?.result) {
-      let csvArray = csvResponse?.result[0]?.batchLogs?.map(function (
-        el,
-        index
-      ) {
-        let val = Object.assign({}, el);
-        val.recordNumber = `#${index + 1}`;
+      const csvArray = csvResponse?.result[0]?.batchLogs?.map(function (el) {
+        const val = Object.assign({}, el);
+        const emptyKeys =
+          Object.keys(val?.rawData)?.filter(
+            key => val?.rawData[key] === '' || val?.rawData[key] === null,
+          ) ?? [];
+        Object.keys(val?.rawData).map(function (key) {
+          if (
+            !Array.isArray(val?.rawData[key]) &&
+            !emptyKeys.includes(key) &&
+            key?.toLowerCase() !== 'workspaceid'
+          ) {
+            val[key] = val?.rawData[key];
+            headers[key] = _.startCase(key);
+          }
+        });
+        headers.description = 'Description';
+        headers.refNumber = 'Ref Number';
+        headers.status = 'Status';
         val.createdDate = moment(val.createdDate).format(
-          'hh:mm A • DD/MM/YYYY'
+          'hh:mm A • DD/MM/YYYY',
         );
         return val;
       });
 
-      let csvReport = {
+      const csvReport = {
         data: csvArray ?? [],
         fields: headers,
-        filename: `${csvResponse?.result[0]?.uploadedFileName}`,
+        filename: csvResponse?.result[0]?.uploadedFileName
+          ? `${csvResponse?.result[0]?.uploadedFileName} `
+          : 'uploadlog',
       };
-      saveAsCsv({ ...csvReport });
+
+      saveAsCsv({...csvReport});
       setLoader(false);
     } else {
       setLoader(false);
       AlertMessage(
         'ERROR',
-        'Something went wrong, Please try download after some time.'
+        'Something went wrong, Please try download after some time.',
       );
     }
   }
@@ -70,13 +90,15 @@ const Header = (props) => {
   return (
     <View>
       <StatusBar backgroundColor={'#21222b'} />
-      <Appbar.Header style={{ backgroundColor: '#21222b', height: 70 }}>
+      <Appbar.Header
+        statusBarHeight={0}
+        style={{backgroundColor: '#21222b', height: 70}}>
         <Pressable onPress={goBack}>
           <IonIcon
             name="chevron-back"
             color={colors.white}
             size={32}
-            style={{ alignItems: 'center', justifyContent: 'center' }}
+            style={{alignItems: 'center', justifyContent: 'center'}}
           />
         </Pressable>
         <Appbar.Content
@@ -84,7 +106,7 @@ const Header = (props) => {
           titleStyle={[
             theme.fonts.regular,
             theme.fontSize.h4,
-            { color: colors.white, marginLeft: -9 },
+            {color: colors.white, marginLeft: -9},
           ]}
         />
 
@@ -100,8 +122,7 @@ const Header = (props) => {
             alignItems: 'center',
             backgroundColor: '#34353E',
             marginRight: 10,
-          }}
-        >
+          }}>
           {loader ? (
             <ActivityIndicator size="small" color="#fff" {...props} />
           ) : (
@@ -112,5 +133,6 @@ const Header = (props) => {
     </View>
   );
 };
+
 
 export default Header;
