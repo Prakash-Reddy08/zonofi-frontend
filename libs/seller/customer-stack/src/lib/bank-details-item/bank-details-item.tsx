@@ -44,7 +44,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
             text={value}
             width={wp(20)}
             shimmerStyle={styles.marginV}
-          ></ShimmerText>
+          />
           <TouchableOpacity
             onPress={() => {
               handlePaymentIDCopy();
@@ -70,7 +70,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
           text={value}
           width={wp(20)}
           shimmerStyle={styles.marginV}
-        ></ShimmerText>
+        />
       </View>
     );
   }
