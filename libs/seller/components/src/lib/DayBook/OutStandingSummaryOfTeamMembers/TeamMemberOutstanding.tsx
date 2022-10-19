@@ -5,7 +5,7 @@ import _ from 'lodash';
 import { CardName, ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   useAppSelector,
@@ -15,6 +15,13 @@ import {
   dayBookOperations,
   userOperations,
   workspacesOperations,
+  dispatch,
+  updateInviteId,
+  getCustomerState,
+  getCustomerPartyAccount,
+  ledgerInformation,
+  invoiceInformation,
+  paymentInformation,
 } from '@zonofi/seller-store';
 import { Text, View } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
@@ -32,6 +39,8 @@ const TeamMemberOutstanding = ({
   downloadOutstandingSummary,
 }) => {
   const route = useRoute();
+  const navigation = useNavigation();
+  const customerState = useAppSelector(getCustomerState);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -201,6 +210,20 @@ const TeamMemberOutstanding = ({
               }}
             >
               <div
+                onClick={() => {
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('invoices', {
+                    screen: 'details',
+                    params: {
+                      id: data.id,
+                      inviteId: data.inviteId,
+                    },
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
@@ -254,6 +277,17 @@ const TeamMemberOutstanding = ({
               }}
             >
               <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,

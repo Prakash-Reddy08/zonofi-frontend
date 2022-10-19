@@ -16,12 +16,16 @@ import {
   getUserPreferencesState,
   SelectedDateFilterType,
   dayBookOperations,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-store';
 import Card from '../ViewAll/Card';
+import { useNavigation } from '@react-navigation/native';
 
 const ViewAllCustomer = (props) => {
   const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
   const dayBookData = useAppSelector(getDayBookState);
+  const navigation = useNavigation();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -182,12 +186,22 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-
                 marginLeft: '2%',
                 justifyContent: 'center',
               }}
             >
               <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,

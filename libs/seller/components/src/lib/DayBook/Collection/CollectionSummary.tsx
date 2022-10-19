@@ -15,6 +15,8 @@ import {
   useAppSelector,
   SelectedDateFilterType,
   getDayBookState,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
@@ -254,7 +256,17 @@ const CollectionSummary = ({
       accessor: (data: PaymentsTransactionsEntity) => {
         return (
           <div
-            onClick={() => {}}
+            onClick={() => {
+              dispatch(updateInviteId(data.inviteId));
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('customers', {
+                screen: 'profile',
+              });
+            }}
             style={{
               alignItems: 'center',
               width: '60%',

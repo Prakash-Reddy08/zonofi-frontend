@@ -62,10 +62,10 @@ const ViewAllTableData = ({
 
   const Columns =
     route.name === 'collection'
-      ? CollectionColumns
+      ? CollectionColumns()
       : route.name === 'due'
-      ? DueColumns
-      : DepositedColumns;
+      ? DueColumns()
+      : DepositedColumns();
   const [title, setTitle] = useState('');
   const [data, setData] = useState([]);
   const [summary, setSummary] = useState({

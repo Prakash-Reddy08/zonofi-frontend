@@ -11,485 +11,587 @@ import {
   PaymentInvoicesStatusParamCode,
 } from '../../../Invoices';
 import { useNavigation } from '@react-navigation/native';
+import { dispatch, updateInviteId } from '@zonofi/seller-store';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
  * @information Header - For Column Header & Accessor renders the cells under that columns.
  * */
-export const CollectionColumns = [
-  {
-    id: 'customerCode',
-    Header: () => {
-      return <Text style={styles.thead}>Customer Code</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>{data?.customerCode ?? ''}</Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'customerName',
-    Header: () => {
-      return <Text style={styles.thead}>Customer Name</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          <span style={{ borderBottom: '1px solid white' }}>
-            {data?.customerName ?? ''}
-          </span>
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'paymentDate',
-    Header: () => {
-      return <Text style={styles.thead}>Payment Date</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {moment(data?.paymentDate).format('Do MMM, YYYY')}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'paymentId',
-    Header: () => {
-      return <Text style={styles.thead}>Payment ID</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Pressable onPress={() => {}} style={styles.textAccessor}>
-          <span style={{ borderBottom: '1px solid white' }}>
-            {data?.paymentRefCode ?? ''}
-          </span>
-        </Pressable>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'paymentType',
-    Header: () => {
-      return <Text style={styles.thead}>Payment Type</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {PaymentType.find((p) => p.key === data.paymentType)?.value ?? ''}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'paymentMode',
-    Header: () => {
-      return <Text style={styles.thead}>Payment Mode</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'paidAmount',
-    Header: () => {
-      return (
-        <Text style={[styles.thead, { marginRight: 20 }]}>Paid Amount</Text>
-      );
-    },
-    accessor: (data) => {
-      return (
-        <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-          <div
-            style={{
-              fontFamily: 'Fira Sans',
-              fontSize: 14,
-              fontWeight: 500,
-              color: 'white',
-              textAlign: 'center',
-            }}
-          >
-            <sup>₹</sup>
-            {data?.amountPaid
-              ? (+data?.amountPaid)
-                  .toFixed(2)
-                  .toString()
-                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-              : '0.00'}
-          </div>
-        </Text>
-      );
-    },
-    alignment: 'flex-end',
-  },
-  {
-    id: 'teamMemberName',
-    Header: () => {
-      return <Text style={styles.thead}>Team Member Name</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>{data?.teamMemberName ?? ''}</Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-];
 
-export const DueColumns = [
-  {
-    id: 'dueDate',
-    Header: () => {
-      const [show, setShow] = useState(false);
-
-      const getSvgComponent = (flip) => {
-        return flip ? (
-          <img
-            alt=""
-            src={SVGS.SortByIcon}
-            style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
-          />
-        ) : (
-          <img alt="" src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
+export const CollectionColumns = () => {
+  const navigation = useNavigation();
+  const navigateDetailPage = (id, inviteId) => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('payments', {
+      screen: 'details',
+      params: {
+        id: id,
+        inviteId: inviteId,
+      },
+    });
+  };
+  return [
+    {
+      id: 'customerCode',
+      Header: () => {
+        return <Text style={styles.thead}>Customer Code</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>{data?.customerCode ?? ''}</Text>
         );
-      };
-      return (
-        <>
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'customerName',
+      Header: () => {
+        return <Text style={styles.thead}>Customer Name</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Pressable
+            onPress={() => {
+              dispatch(updateInviteId(data.inviteId));
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('customers', {
+                screen: 'profile',
+              });
+            }}
+            style={styles.textAccessor}
+          >
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.customerName ?? ''}
+            </span>
+          </Pressable>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'paymentDate',
+      Header: () => {
+        return <Text style={styles.thead}>Payment Date</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {moment(data?.paymentDate).format('Do MMM, YYYY')}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'paymentId',
+      Header: () => {
+        return <Text style={styles.thead}>Payment ID</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Pressable
+            onPress={() => navigateDetailPage(data.id, data.inviteId)}
+            style={styles.textAccessor}
+          >
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.paymentRefCode ?? ''}
+            </span>
+          </Pressable>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'paymentType',
+      Header: () => {
+        return <Text style={styles.thead}>Payment Type</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {PaymentType.find((p) => p.key === data.paymentType)?.value ?? ''}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'paymentMode',
+      Header: () => {
+        return <Text style={styles.thead}>Payment Mode</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'paidAmount',
+      Header: () => {
+        return (
+          <Text style={[styles.thead, { marginRight: 20 }]}>Paid Amount</Text>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <Text style={[styles.textAccessor, { marginRight: 20 }]}>
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'white',
+                textAlign: 'center',
+              }}
+            >
+              <sup>₹</sup>
+              {data?.amountPaid
+                ? (+data?.amountPaid)
+                    .toFixed(2)
+                    .toString()
+                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                : '0.00'}
+            </div>
+          </Text>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'teamMemberName',
+      Header: () => {
+        return <Text style={styles.thead}>Team Member Name</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>{data?.teamMemberName ?? ''}</Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+  ];
+};
+
+export const DueColumns = () => {
+  const navigation = useNavigation();
+  const navigateDetailPage = (id, inviteId) => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('invoices', {
+      screen: 'details',
+      params: {
+        id: id,
+        inviteId: inviteId,
+      },
+    });
+  };
+  return [
+    {
+      id: 'dueDate',
+      Header: () => {
+        const [show, setShow] = useState(false);
+
+        const getSvgComponent = (flip) => {
+          return flip ? (
+            <img
+              alt=""
+              src={SVGS.SortByIcon}
+              style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
+            />
+          ) : (
+            <img alt="" src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
+          );
+        };
+        return (
+          <>
+            <Text
+              style={[
+                styles.thead,
+                {
+                  marginLeft: 5,
+                },
+              ]}
+            >
+              Due Date
+            </Text>
+            <Pressable
+              onPress={() => {
+                setShow(!show);
+              }}
+            >
+              {/* {getSvgComponent(show)} */}
+            </Pressable>
+          </>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <View style={styles.flexAlignCenter}>
+            <View style={styles.flextTenStart}>
+              {data?.isSelected ? (
+                <img src={SVGS.CheckBoxGreenSVG} />
+              ) : (
+                <img src={SVGS.CheckBox} />
+              )}
+            </View>
+            <View style={styles.flextNinetyStart}>
+              <Text style={[styles.accessor, { marginLeft: '1%' }]}>
+                {moment(data?.dueDate).format('Do MMM, YYYY')}
+              </Text>
+            </View>
+          </View>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'invoiceNumber',
+      Header: () => {
+        return <Text style={styles.thead}>Invoice Number</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Pressable
+            onPress={() => navigateDetailPage(data.id, data.inviteId)}
+            style={styles.textAccessor}
+          >
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.docNumber ?? ''}
+            </span>
+          </Pressable>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'customerName',
+      Header: () => {
+        return <Text style={styles.thead}>Customer Name</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Pressable
+            onPress={() => {
+              dispatch(updateInviteId(data.inviteId));
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('customers', {
+                screen: 'profile',
+              });
+            }}
+            style={styles.textAccessor}
+          >
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.customerName}
+            </span>
+          </Pressable>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'invoiceDate',
+      Header: () => {
+        return <Text style={styles.thead}>Invoice Date</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {moment(data?.invoiceDate).format('Do MMM, YYYY')}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'invoiceAmount',
+      Header: () => {
+        return (
+          <Text style={[styles.thead, { marginRight: 20 }]}>
+            Invoice Amount
+          </Text>
+        );
+      },
+      accessor: (data) => {
+        return (
           <Text
             style={[
-              styles.thead,
+              styles.textAccessor,
               {
-                marginLeft: 5,
+                marginRight: 20,
               },
             ]}
           >
-            Due Date
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'white',
+                textAlign: 'center',
+              }}
+            >
+              <sup>₹</sup>
+              {data?.invoiceAmount
+                ? (+data?.invoiceAmount)
+                    .toFixed(2)
+                    .toString()
+                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                : '0.00'}
+            </div>
           </Text>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'amountPaid',
+      Header: () => {
+        return (
+          <Text style={[styles.thead, { marginRight: 20 }]}>Paid Amount</Text>
+        );
+      },
+      accessor: (data) => {
+        return (
+          <Text style={[styles.textAccessor, { marginRight: 20 }]}>
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'white',
+                textAlign: 'center',
+              }}
+            >
+              <sup>₹</sup>
+              {data?.amountPaid
+                ? (+data?.amountPaid)
+                    .toFixed(2)
+                    .toString()
+                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                : '0.00'}
+            </div>
+          </Text>
+        );
+      },
+      alignment: 'flex-end',
+    },
+    {
+      id: 'status',
+      Header: () => {
+        return <Text style={styles.thead}>Status</Text>;
+      },
+      accessor: (data) => {
+        let isOverDue =
+          (data?.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
+            data?.invoiceStatus ===
+              PaymentInvoicesStatusParamCode.PartiallyPaid) &&
+          moment().diff(data?.dueDate, 'days') > 0;
+        return (
+          <View
+            style={{
+              display: 'flex',
+              flexDirection: 'row',
+              alignItems: 'center',
+              width: '100%',
+            }}
+          >
+            {getInvoicePaymentStatusAsset(
+              getFitlerSelectionOptionQueryParamCode(
+                isOverDue
+                  ? PaymentInvoicesStatusParamCode.OverDue
+                  : data?.invoiceStatus,
+                false
+              )
+            )}
+            <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
+              {`${
+                data?.invoiceStatus === 'PP' && isOverDue
+                  ? 'Partially Paid - '
+                  : ''
+              } ${getFitlerSelectionOptionQueryParamCode(
+                isOverDue
+                  ? PaymentInvoicesStatusParamCode.OverDue
+                  : data?.invoiceStatus,
+                false
+              )}`}
+            </Text>{' '}
+          </View>
+        );
+      },
+      alignment: 'flex-start',
+    },
+  ];
+};
+export const DepositedColumns = () => {
+  const navigation = useNavigation();
+  const navigateDetailPage = (id, inviteId) => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('payments', {
+      screen: 'details',
+      params: {
+        id: id,
+        inviteId: inviteId,
+      },
+    });
+  };
+  return [
+    {
+      id: 'paymentDate',
+      Header: () => {
+        return <Text style={styles.thead}>Payment Date</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {moment(data?.paymentDate).format('Do MMM, YYYY')}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'chequeNumber',
+      Header: () => {
+        return <Text style={styles.thead}>Cheque No.</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {data?.instrumentNumber?.length > 20
+              ? `${data?.instrumentNumber?.substring(0, 20)}`
+              : data?.instrumentNumber ?? ''}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'chequeDate',
+      Header: () => {
+        return <Text style={styles.thead}>Cheque Date</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={styles.textAccessor}>
+            {moment(data?.instrumentDate).format('Do MMM, YYYY')}
+          </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'bankName',
+      Header: () => {
+        return <Text style={styles.thead}>Bank Name</Text>;
+      },
+      accessor: (data) => {
+        return <Text style={styles.textAccessor}>{data?.bankName ?? ''}</Text>;
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'customerName',
+      Header: () => {
+        return <Text style={styles.thead}>Customer Name</Text>;
+      },
+      accessor: (data) => {
+        return (
           <Pressable
             onPress={() => {
-              setShow(!show);
+              dispatch(updateInviteId(data.inviteId));
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('customers', {
+                screen: 'profile',
+              });
             }}
+            style={styles.textAccessor}
           >
-            {/* {getSvgComponent(show)} */}
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.customerName ?? ''}
+            </span>
           </Pressable>
-        </>
-      );
+        );
+      },
+      alignment: 'flex-start',
     },
-    accessor: (data) => {
-      return (
-        <View style={styles.flexAlignCenter}>
-          <View style={styles.flextTenStart}>
-            {data?.isSelected ? (
-              <img src={SVGS.CheckBoxGreenSVG} />
-            ) : (
-              <img src={SVGS.CheckBox} />
-            )}
-          </View>
-          <View style={styles.flextNinetyStart}>
-            <Text style={[styles.accessor, { marginLeft: '1%' }]}>
-              {moment(data?.dueDate).format('Do MMM, YYYY')}
-            </Text>
-          </View>
-        </View>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'invoiceNumber',
-    Header: () => {
-      return <Text style={styles.thead}>Invoice Number</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          <span style={{ borderBottom: '1px solid white' }}>
-            {data?.docNumber ?? ''}
-          </span>
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'customerName',
-    Header: () => {
-      return <Text style={styles.thead}>Customer Name</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          <span style={{ borderBottom: '1px solid white' }}>
-            {data?.customerName}
-          </span>
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'invoiceDate',
-    Header: () => {
-      return <Text style={styles.thead}>Invoice Date</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {moment(data?.invoiceDate).format('Do MMM, YYYY')}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'invoiceAmount',
-    Header: () => {
-      return (
-        <Text style={[styles.thead, { marginRight: 20 }]}>Invoice Amount</Text>
-      );
-    },
-    accessor: (data) => {
-      return (
-        <Text
-          style={[
-            styles.textAccessor,
-            {
-              marginRight: 20,
-            },
-          ]}
-        >
-          <div
-            style={{
-              fontFamily: 'Fira Sans',
-              fontSize: 14,
-              fontWeight: 500,
-              color: 'white',
-              textAlign: 'center',
-            }}
+    {
+      id: 'paymentId',
+      Header: () => {
+        return <Text style={styles.thead}>Payment ID</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Pressable
+            onPress={() => navigateDetailPage(data.id, data.inviteId)}
+            style={styles.textAccessor}
           >
-            <sup>₹</sup>
-            {data?.invoiceAmount
-              ? (+data?.invoiceAmount)
-                  .toFixed(2)
-                  .toString()
-                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-              : '0.00'}
-          </div>
-        </Text>
-      );
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.paymentRefCode ?? ''}
+            </span>
+          </Pressable>
+        );
+      },
+      alignment: 'flex-start',
     },
-    alignment: 'flex-end',
-  },
-  {
-    id: 'amountPaid',
-    Header: () => {
-      return (
-        <Text style={[styles.thead, { marginRight: 20 }]}>Paid Amount</Text>
-      );
+    {
+      id: 'amount',
+      Header: () => {
+        return <Text style={[styles.thead, { marginRight: 20 }]}>Amount</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Text style={[styles.textAccessor, { marginRight: 20 }]}>
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'white',
+                textAlign: 'center',
+              }}
+            >
+              <sup>₹</sup>
+              {data?.amountPaid
+                ? (+data?.amountPaid)
+                    .toFixed(2)
+                    .toString()
+                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                : '0.00'}
+            </div>
+          </Text>
+        );
+      },
+      alignment: 'flex-end',
     },
-    accessor: (data) => {
-      return (
-        <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-          <div
-            style={{
-              fontFamily: 'Fira Sans',
-              fontSize: 14,
-              fontWeight: 500,
-              color: 'white',
-              textAlign: 'center',
-            }}
-          >
-            <sup>₹</sup>
-            {data?.amountPaid
-              ? (+data?.amountPaid)
-                  .toFixed(2)
-                  .toString()
-                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-              : '0.00'}
-          </div>
-        </Text>
-      );
-    },
-    alignment: 'flex-end',
-  },
-  {
-    id: 'status',
-    Header: () => {
-      return <Text style={styles.thead}>Status</Text>;
-    },
-    accessor: (data) => {
-      let isOverDue =
-        (data?.invoiceStatus === PaymentInvoicesStatusParamCode.Pending ||
-          data?.invoiceStatus ===
-            PaymentInvoicesStatusParamCode.PartiallyPaid) &&
-        moment().diff(data?.dueDate, 'days') > 0;
-      return (
-        <View
-          style={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            width: '100%',
-          }}
-        >
-          {getInvoicePaymentStatusAsset(
-            getFitlerSelectionOptionQueryParamCode(
-              isOverDue
-                ? PaymentInvoicesStatusParamCode.OverDue
-                : data?.invoiceStatus,
-              false
-            )
-          )}
-          <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
-            {`${
-              data?.invoiceStatus === 'PP' && isOverDue
-                ? 'Partially Paid - '
-                : ''
-            } ${getFitlerSelectionOptionQueryParamCode(
-              isOverDue
-                ? PaymentInvoicesStatusParamCode.OverDue
-                : data?.invoiceStatus,
-              false
-            )}`}
-          </Text>{' '}
-        </View>
-      );
-    },
-    alignment: 'flex-start',
-  },
-];
-export const DepositedColumns = [
-  {
-    id: 'paymentDate',
-    Header: () => {
-      return <Text style={styles.thead}>Payment Date</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {moment(data?.paymentDate).format('Do MMM, YYYY')}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'chequeNumber',
-    Header: () => {
-      return <Text style={styles.thead}>Cheque No.</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {data?.instrumentNumber?.length > 20
-            ? `${data?.instrumentNumber?.substring(0, 20)}`
-            : data?.instrumentNumber ?? ''}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'chequeDate',
-    Header: () => {
-      return <Text style={styles.thead}>Cheque Date</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          {moment(data?.instrumentDate).format('Do MMM, YYYY')}
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'bankName',
-    Header: () => {
-      return <Text style={styles.thead}>Bank Name</Text>;
-    },
-    accessor: (data) => {
-      return <Text style={styles.textAccessor}>{data?.bankName ?? ''}</Text>;
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'customerName',
-    Header: () => {
-      return <Text style={styles.thead}>Customer Name</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          <span style={{ borderBottom: '1px solid white' }}>
-            {data?.customerName ?? ''}
-          </span>
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'paymentId',
-    Header: () => {
-      return <Text style={styles.thead}>Payment ID</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={styles.textAccessor}>
-          <span style={{ borderBottom: '1px solid white' }}>
-            {data?.paymentRefCode ?? ''}
-          </span>
-        </Text>
-      );
-    },
-    alignment: 'flex-start',
-  },
-  {
-    id: 'amount',
-    Header: () => {
-      return <Text style={[styles.thead, { marginRight: 20 }]}>Amount</Text>;
-    },
-    accessor: (data) => {
-      return (
-        <Text style={[styles.textAccessor, { marginRight: 20 }]}>
-          <div
-            style={{
-              fontFamily: 'Fira Sans',
-              fontSize: 14,
-              fontWeight: 500,
-              color: 'white',
-              textAlign: 'center',
-            }}
-          >
-            <sup>₹</sup>
-            {data?.amountPaid
-              ? (+data?.amountPaid)
-                  .toFixed(2)
-                  .toString()
-                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-              : '0.00'}
-          </div>
-        </Text>
-      );
-    },
-    alignment: 'flex-end',
-  },
-];
-
+  ];
+};
 const styles = EStyleSheet.create({
   thead: {
     fontSize: '12px',

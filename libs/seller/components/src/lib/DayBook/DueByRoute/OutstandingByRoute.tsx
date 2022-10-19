@@ -5,7 +5,7 @@ import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   useAppSelector,
@@ -15,6 +15,11 @@ import {
   userOperations,
   workspacesOperations,
   dayBookOperations,
+  dispatch,
+  updateInviteId,
+  ledgerInformation,
+  invoiceInformation,
+  paymentInformation,
 } from '@zonofi/seller-store';
 import { Text } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
@@ -30,6 +35,8 @@ const OutStandingByRoute = ({
   downloadOutstandingSummary,
 }) => {
   const route = useRoute();
+  const navigation = useNavigation();
+
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -188,6 +195,17 @@ const OutStandingByRoute = ({
               }}
             >
               <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
@@ -245,6 +263,21 @@ const OutStandingByRoute = ({
               }}
             >
               <div
+                onClick={() => {
+                  console.log(data, '0090');
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('invoices', {
+                    screen: 'details',
+                    params: {
+                      id: data.id,
+                      inviteId: data.inviteId,
+                    },
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
