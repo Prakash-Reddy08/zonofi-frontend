@@ -147,13 +147,13 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         customerName: data.customerName ?? '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
-        date: moment(data.createdDate).format('Do, MMMM YYYY'),
+        date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentMode: data.paymentMode,
         paymentType: data.paymentType,
         amountPaid: data.amountPaid,
         instrumentNumber: data.instrumentNumber ?? '-',
         instrumentDate: data.instrumentDate
-          ? moment(data.instrumentDate).format('Do, MMMM YYYY')
+          ? moment(data.instrumentDate).format('Do, MMM YYYY')
           : '-',
         paymentRefCode: data.paymentRefCode ?? '-',
         bankName: data.bankName ?? '-',
@@ -174,7 +174,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         errorDetails: data.errorDetails,
         paymentSettleMent: data.paymentSettleMent,
         bankReference: data.bankReference ?? '-',
-        paymentDate: moment(data.paymentDate).format('Do, MMMM YYYY, hh:mm A'),
+        paymentDate: moment(data.paymentDate).format('Do, MMM YYYY, hh:mm A'),
       });
 
       setIsLoading(false);

@@ -1,4 +1,4 @@
-export { addEvent, getEventsSuccess } from './EventsSlice';
+export { addEvent, getEventsSuccess, removeEvents } from './EventsSlice';
 export {
   getEventsFromServer,
   getEventsSummaryFromServer,

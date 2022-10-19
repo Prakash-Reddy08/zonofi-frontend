@@ -144,7 +144,7 @@ export const DueColumns = [
     accessor: (data) => {
       return (
         <Text style={styles.textAccessor}>
-          {moment(data?.dueDate).format('Do MMMM, YYYY')}
+          {moment(data?.dueDate).format('Do MMM, YYYY')}
         </Text>
       );
     },

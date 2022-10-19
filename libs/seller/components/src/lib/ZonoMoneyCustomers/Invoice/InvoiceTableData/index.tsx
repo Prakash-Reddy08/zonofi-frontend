@@ -100,7 +100,7 @@ export const Columns = (
               fontFamily: 'Fira Sans',
             }}
           >
-            {moment(data.invoiceDate).format('Do MMMM, YYYY')}
+            {moment(data.invoiceDate).format('Do MMM, YYYY')}
           </div>
         );
       },
@@ -192,7 +192,7 @@ export const Columns = (
               fontFamily: 'Fira Sans',
             }}
           >
-            {data.dueDate ? moment(data.dueDate).format('Do MMMM, YYYY') : ''}
+            {data.dueDate ? moment(data.dueDate).format('Do MMM, YYYY') : ''}
           </div>
         );
       },

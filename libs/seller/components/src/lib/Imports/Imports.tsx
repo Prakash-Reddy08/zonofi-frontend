@@ -570,7 +570,7 @@ const Imports = (props) => {
                 },
               ]}
             >
-              {moment(uploadTime).format('Do MMMM, yyyy • hh:mm A ')}
+              {moment(uploadTime).format('Do MMM, yyyy • hh:mm A ')}
             </Text>
           </View>
         );

@@ -33,7 +33,7 @@ const CustomerLedgerTable = (props) => {
         },
         accessor: (data: { transactionDate: any }) => {
           let transactionDate =
-            moment(data?.transactionDate).format('Do MMMM, YYYY') ?? '-';
+            moment(data?.transactionDate).format('Do MMM, YYYY') ?? '-';
           return (
             <div
               style={{
