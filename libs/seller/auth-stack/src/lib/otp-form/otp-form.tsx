@@ -1,4 +1,4 @@
-import { Strings } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, OtpStatus, Strings } from '@zonofi/zono-money-helpers';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
@@ -14,6 +14,14 @@ import {
 } from 'react-native-confirmation-code-field';
 import Icon from 'react-native-easy-icon';
 import CountDown from 'react-native-countdown-component';
+import {
+  getOtp,
+  showToast,
+  useSendOTPMutation,
+  useVerifyOTPMutation,
+} from '@zonofi/seller-rtk-store';
+import { useDispatch } from 'react-redux';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -32,6 +40,73 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
+  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
+  const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const dispatch = useDispatch();
+  const otpFromStore = useAppSelector(getOtp);
+
+  useEffect(() => {
+    if (otpFromStore) {
+      setValue(otpFromStore);
+    }
+  }, [otpFromStore]);
+
+  useEffect(() => {
+    if (
+      sendOTPResponse?.isSuccess &&
+      sendOTPResponse?.data &&
+      //@ts-ignore
+      sendOTPResponse?.data?.message === Strings.SELLER_OTP_MAX_LIMIT_MSG
+    ) {
+      InitializeToast(
+        sendOTPResponse?.data?.loginAttemptsLeftMessage,
+        ErrorVariants.WARNING,
+        'Warning'
+      );
+    }
+  }, [sendOTPResponse]);
+
+  useEffect(() => {
+    if (verifyUserResponse) {
+      if (verifyUserResponse.isSuccess) {
+        if (
+          verifyUserResponse.data.alertMessage &&
+          verifyUserResponse.data.alertMessage ===
+            Strings.INVALID_OTP_MESSAGE &&
+          verifyUserResponse.data.attemptsLeft
+        ) {
+          InitializeToast(
+            variantToContent(ErrorVariants.WARNING).bodyText.replace(
+              'x',
+              verifyUserResponse.data.attemptsLeft.toString()
+            ),
+            ErrorVariants.WARNING,
+            variantToContent(ErrorVariants.WARNING).headerText
+          );
+        } else {
+          navigateToHomeScreen();
+        }
+      } else if (
+        verifyUserResponse.isError &&
+        //@ts-ignore
+        verifyUserResponse.error.status === 422 &&
+        //@ts-ignore
+        verifyUserResponse.error.data &&
+        //@ts-ignore
+        verifyUserResponse.error.data.message.message ===
+          Strings.ACCOUNT_LOCKED_RESPONSE
+      ) {
+        setIsValid(false);
+      } else if (verifyUserResponse.isError) {
+        InitializeToast(
+          //@ts-ignore
+          verifyUserResponse.error.data.message.message,
+          ErrorVariants.DANGER,
+          'Error'
+        );
+      }
+    }
+  }, [verifyUserResponse]);
 
   const ref = useBlurOnFulfill({ value: value, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -53,6 +128,56 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setIsOTPInputEmpty(true);
     }
   }, [value]);
+
+  const InitializeToast = (
+    errorMsg: string,
+    errorType: ErrorVariants,
+    responseStatus: string
+  ) => {
+    dispatch(
+      showToast({
+        message: errorMsg,
+        type: errorType,
+        canDisplay: true,
+        responseStatus: responseStatus,
+      })
+    );
+  };
+
+  const variantToContent = (variant: string) => {
+    switch (variant) {
+      case ErrorVariants.DANGER:
+        return {
+          headerText: OtpStatus.INCORRECT_OTP,
+          bodyText: Strings.INCORRECT_OTP_ENTERED,
+        };
+      case ErrorVariants.SUCCESS:
+        return {
+          headerText: OtpStatus.OTP_RESENT,
+          bodyText: Strings.NEW_OTP_GENERATED,
+        };
+      case ErrorVariants.WARNING:
+        return {
+          headerText: OtpStatus.WARNING_OTP,
+          bodyText: Strings.ATTEMPTS_REMAINING,
+        };
+      default:
+        return {
+          headerText: OtpStatus.OTP_RESENT,
+          bodyText: Strings.NEW_OTP_GENERATED,
+        };
+    }
+  };
+
+  const resendOTPInput = () => {
+    InitializeToast(
+      variantToContent(ErrorVariants.SUCCESS).bodyText,
+      ErrorVariants.SUCCESS,
+      variantToContent(ErrorVariants.SUCCESS).headerText
+    );
+    sendOtp({ mobile: `091${mobileNumber}` });
+    setValue('');
+  };
 
   return (
     <View>
@@ -105,6 +230,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <TouchableOpacity
             onPress={() => {
               setResendCodeEnabled(false);
+              resendOTPInput();
             }}
             style={styles.resendCodeAlignment}
           >
@@ -141,9 +267,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         disabled={isOTPInputEmpty && !(isValid && value)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
-        onPress={() => {
-          navigateToHomeScreen();
-        }}
+        onPress={() =>
+          verifyUser({
+            mobile: `091${mobileNumber}`,
+            otp: value,
+          })
+        }
       />
     </View>
   );
