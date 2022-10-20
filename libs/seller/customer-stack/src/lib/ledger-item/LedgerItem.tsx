@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     width: wp(42),
   },
   buttonContainer: {
-    backgroundColor: colors.arsenic.tertiary,
+    backgroundColor: colors.arsenic.teritiary,
     paddingVertical: hp(1.5),
     borderRadius: 4,
   },

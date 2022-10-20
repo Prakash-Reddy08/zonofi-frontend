@@ -135,6 +135,30 @@ export const fontConfig = {
       fontFamily: 'FiraSansCondensed-SemiBold',
       fontWeight: '600' as '600',
     },
+    circularStdThin: {
+      fontFamily: 'CircularStd-Black',
+      fontWeight: '100' as '100',
+    },
+    circularStdLight: {
+      fontFamily: 'CircularStd-Light',
+      fontWeight: '300' as '300',
+    },
+    circularStdRegular: {
+      fontFamily: 'CircularStd-Book',
+      fontWeight: '400' as '400',
+    },
+    circularStdMedium: {
+      fontFamily: 'CircularStd-Medium',
+      fontWeight: '500' as '500',
+    },
+    circularStdBold: {
+      fontFamily: 'CircularStd-Bold',
+      fontWeight: '600' as '600',
+    },
+    RupeeForadianRegular: {
+      fontFamily: 'RupeeForadian-Regular',
+      fontWeight: '400' as '400',
+    },
     firaSansBook: {
       fontFamily: 'FiraSans-Book',
       fontWeight: '500' as '500',

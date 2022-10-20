@@ -15,6 +15,8 @@ import {
   useAppSelector,
   SelectedDateFilterType,
   getDayBookState,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
@@ -203,6 +205,20 @@ const CollectionSummary = ({
       accessor: (data: PaymentsTransactionsEntity) => {
         return (
           <div
+            onClick={() => {
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('payments', {
+                screen: 'details',
+                params: {
+                  id: data.id,
+                  inviteId: data.inviteId,
+                },
+              });
+            }}
             style={{
               alignItems: 'center',
               width: '100%',
@@ -213,7 +229,9 @@ const CollectionSummary = ({
               fontFamily: 'Fira Sans',
             }}
           >
-            {data.paymentRefCode}
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data.paymentRefCode}
+            </span>
           </div>
         );
       },
@@ -226,8 +244,7 @@ const CollectionSummary = ({
           <div
             style={{
               textAlign: 'left',
-              marginLeft: 10,
-              width: 100,
+              width: '60%',
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
@@ -239,17 +256,30 @@ const CollectionSummary = ({
       accessor: (data: PaymentsTransactionsEntity) => {
         return (
           <div
+            onClick={() => {
+              dispatch(updateInviteId(data.inviteId));
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('customers', {
+                screen: 'profile',
+              });
+            }}
             style={{
               alignItems: 'center',
-              width: '100%',
+              width: '60%',
               display: 'flex',
               flexDirection: 'row',
-              marginLeft: 10,
               fontSize: 14,
               fontFamily: 'Fira Sans',
+              marginLeft: '5.5%',
             }}
           >
-            {data?.customerName}
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.customerName}
+            </span>
           </div>
         );
       },
@@ -261,6 +291,7 @@ const CollectionSummary = ({
         return (
           <div
             style={{
+              width: '60%',
               textAlign: 'left',
               marginLeft: 10,
               color: Colors.zonoDarkGrey,
@@ -276,10 +307,10 @@ const CollectionSummary = ({
           <div
             style={{
               alignItems: 'center',
-              width: '100%',
+              width: '60%',
               display: 'flex',
               flexDirection: 'row',
-              marginLeft: 10,
+              marginLeft: '12%',
               fontSize: 14,
               fontFamily: 'Fira Sans',
             }}
@@ -304,7 +335,6 @@ const CollectionSummary = ({
               width: 100,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
-              marginRight: '19%',
             }}
           >
             {STRINGS.Amount}
@@ -319,20 +349,30 @@ const CollectionSummary = ({
               width: '100px',
               display: 'flex',
               justifyContent: 'flex-end',
-              marginLeft: 10,
               flexDirection: 'row',
               fontSize: 14,
               fontFamily: 'Fira Sans',
-              marginRight: '19%',
+              marginLeft: '14%',
+              textAlign: 'left',
             }}
           >
-            ₹
-            {data?.amountPaid
-              ? (+data?.amountPaid)
-                  .toFixed(2)
-                  .toString()
-                  .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-              : '0.00'}
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'center',
+              }}
+            >
+              <sup>₹</sup>
+              {data?.amountPaid
+                ? (+data?.amountPaid)
+                    .toFixed(2)
+                    .toString()
+                    .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                : '0.00'}
+            </div>
           </div>
         );
       },
@@ -428,7 +468,7 @@ const CollectionSummary = ({
             columns={columns}
             data={dayBookData?.collectionReport ?? []}
             isSummary={true}
-            navigation={navigateDetailPage}
+            navigation={() => {}}
             padding={20}
           />
         ) : (
