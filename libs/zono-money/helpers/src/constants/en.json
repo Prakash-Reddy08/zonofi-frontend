@@ -334,5 +334,8 @@
   "LATEST_ORDERS": "Latest Orders",
   "LATEST_CLAIM": "Latest Claim",
   "WALLET_DESC": "Paytm, Phonepe, GPay",
-  "WALLET": "WALLETS"
+  "WALLET": "WALLETS",
+  "MODE_OF_PAYMNT": "Mode Of Payment",
+  "RECORD_PAYMENT": "Record Payment",
+  "NEXT": "Next"
 }

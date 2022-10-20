@@ -9,6 +9,7 @@ import { StyleSheet } from 'react-native';
 import { colors } from '@zonofi/seller-design-system';
 import { ICONS } from '@zonofi/zono-money-design-system';
 import Icon from 'react-native-easy-icon';
+import { PaymentStack } from './payment-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -57,7 +58,7 @@ export const BottomNavigationStack: React.FC<
 
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.MORESTACK}
-        component={MoreStack}
+        component={PaymentStack}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.MORE,
