@@ -1,14 +1,18 @@
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
-import { Order, useGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
+import { useGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { Strings } from '@zonofi/zono-money-helpers';
-import moment from 'moment';
-import React, { useEffect, useState } from 'react';
-import { OrderStatus, StatusVariants } from '@zonofi/seller-utilities';
+import React from 'react';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  OrderStatus,
+  StatusVariants,
+} from '@zonofi/seller-utilities';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -27,10 +31,6 @@ export const LatestSummaryOrderCard: React.FC<
     customerId: '71aa0f31-00c2-4606-a29c-71f06524f6f1',
     requestedTotalItems: 1,
   });
-
-  const getFormattedAmount = (amount: number) => {
-    return Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString());
-  };
 
   const getStatusTag = (type: string) => {
     switch (type) {
@@ -61,9 +61,7 @@ export const LatestSummaryOrderCard: React.FC<
     return [
       {
         header: Strings.ORDER_DATE,
-        subHeader: data?.documentDate
-          ? moment(data.documentDate).format(DATE_FORMAT)
-          : '-',
+        subHeader: getFormattedDate(data?.documentDate),
       },
       type === OrderStatus.CONFIRMED ||
       type === OrderStatus.WAITING_FOR_CONFIRMATION
@@ -181,7 +179,7 @@ export const LatestSummaryOrderCard: React.FC<
           <View style={styles.card}>
             <HeaderSubheader
               header={Strings.SUGGESTED_VALUE}
-              subHeader={getFormattedAmount(Number(data?.totalWithTax))}
+              subHeader={getFormattedAmount(Number(data?.totalWithTax ?? '0'))}
               containerStyle={styles.headerSubheaderContainer}
               loading={isLoading}
             />
@@ -218,7 +216,7 @@ export const LatestSummaryOrderCard: React.FC<
                   ? Strings.CHANGED_ORDER_VALUE
                   : Strings.CONFIRMED_ORDER_VALUE
               }
-              subHeader={getFormattedAmount(Number(data?.totalWithTax))}
+              subHeader={getFormattedAmount(Number(data?.totalWithTax ?? '0'))}
               subHeaderColor={
                 type === OrderStatus.CANCELLED
                   ? colors.venetianRed.color

@@ -393,12 +393,14 @@
   "UNABLE_FETCH_DATA": "Unable to fetch details ",
   "ENTER_AMOUNT": "Enter Amount",
   "RECORD_PAYMENT": "Record Payment",
-  "UNPAID": "unpaid",
+  "UNPAID": "Unpaid",
   "RECORD_MANUALLY": "Record Manually",
-  "GENERATE_QR": "Generate QR Code",
-  "DATE_FORMAT": "Do MMM YYYY",
   "NO_LEDGERS": "No Ledgers",
   "MODE_OF_PAYMNT": "Mode Of Payment",
   "NEXT": "Next",
+  "TOTAL_AMT": "Total Amount",
+  "TOTAL_INVOICES": "Total Invoices",
+  "DUE_CUSTOMERS": "Due Customers",
   "CUSTOMERS": "Customers"
+
 }
