@@ -175,7 +175,7 @@ const Container = (props) => {
       hierarchyData={hierarchyData}
       firmEmail={firmEmail}
       setFirmEmail={setFirmEmail}
-      workspaceId={workspaceData?.id}
+      workspaceData={workspaceData}
     />
   );
 };

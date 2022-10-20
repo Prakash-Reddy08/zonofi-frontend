@@ -19,8 +19,7 @@ import {
   CURRENCY_TIME,
   HIERARCHY,
 } from '../constants';
-import RenderProfileImage from '../renderProfileImage';
-import { updateUserToServer } from 'libs/seller/store/src/lib/Ducks/User/UserThunk';
+import WorkSpaceProfileImage  from '../renderWorkSpaceProfileImage';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWebPlatform ? 20 : 16;
@@ -61,7 +60,7 @@ export default (props) => {
     setFirmEmail,
     routesHierarchyName,
     setRoutesHieararchyName,
-    workspaceId,
+    workspaceData,
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -111,10 +110,7 @@ export default (props) => {
     );
   };
 
-  const userData = {
-    id: workspaceId,
-    firstName: spaceName,
-  };
+
 
   return (
     <ScrollView
@@ -124,9 +120,8 @@ export default (props) => {
     >
       <View>
         <View style={styles.imageStyle}>
-          <RenderProfileImage
-            userData={userData}
-            updateUserToServer={updateUserToServer}
+          <WorkSpaceProfileImage
+            workspaceData={workspaceData}
           />
         </View>
         <View style={styles.labelView}>
