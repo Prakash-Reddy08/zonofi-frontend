@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   button: {
-    backgroundColor: colors.arsenic.tertiary,
+    backgroundColor: colors.arsenic.teritiary,
     paddingVertical: hp(0.25),
     paddingHorizontal: wp(2),
     alignItems: 'center',
