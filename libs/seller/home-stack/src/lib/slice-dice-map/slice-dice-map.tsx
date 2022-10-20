@@ -7,7 +7,10 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { DueCustomerSegments, useAppSelector } from '@zonofi/seller-utilities';
+import {
+  DueCustomerSegments,
+  useSellerAppSelector,
+} from '@zonofi/seller-utilities';
 import {
   DueTodayByCustomersResponse,
   getWorkspaceId,
@@ -19,7 +22,7 @@ import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 interface SliceDiceMapProps {}
 
 export const SliceDiceMap: React.FC<SliceDiceMapProps> = () => {
-  const workspaceId = useAppSelector((state) => getWorkspaceId(state));
+  const workspaceId = useSellerAppSelector((state) => getWorkspaceId(state));
   const [fetch, response] = useLazyGetDueTodayByCustomersQuery();
   const [data, setData] = React.useState<DueTodayByCustomersResponse[]>([]);
   React.useEffect(() => {
