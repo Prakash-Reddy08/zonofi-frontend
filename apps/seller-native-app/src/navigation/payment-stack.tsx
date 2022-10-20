@@ -3,7 +3,7 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { QrCodeScreen, RecordPaymentScreen } from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings } from '@zonofi/zono-money-helpers';
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
 
@@ -13,7 +13,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN}
         component={QrCodeScreen}
-        options={{ title: Strings.QR_CODE }}
+        options={{ title: Strings.QRCODE }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN}

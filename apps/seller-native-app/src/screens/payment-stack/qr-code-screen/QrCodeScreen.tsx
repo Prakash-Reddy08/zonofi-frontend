@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors, GradientView, Button } from '@zonofi/seller-design-system';
 import { CustomerInfoCard } from '@zonofi/seller-payment-stack';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings } from '@zonofi/zono-money-helpers';
 import { QrCode } from '@zonofi/shared';
 import { Share } from 'react-native';
 import { getQRCodeBase64, sellerStore } from '@zonofi/seller-rtk-store';
