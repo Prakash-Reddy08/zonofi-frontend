@@ -50,7 +50,70 @@ export interface GetPaymentResponse {
   statusCode: number;
   responseStatus: string;
 }
+export interface Order {
+  order_id: string;
+  order_tags?: any;
+  order_amount: number;
+  order_currency: string;
+}
+export interface Netbanking {
+  channel?: any;
+  netbanking_bank_code: string;
+  netbanking_bank_name: string;
+}
 
+export interface PaymentMethod {
+  netbanking: Netbanking;
+  card: Card;
+  upi: Upi;
+  wallet: wallet;
+}
+export interface wallet {
+  wallet_name: string;
+}
+export interface Upi {
+  upi_id: string;
+  channel?: any;
+}
+export interface Card {
+  channel?: any;
+  card_type: string;
+  card_number: string;
+  card_country: string;
+  card_network: string;
+  card_bank_name: string;
+}
+
+export interface Payment {
+  auth_id?: any;
+  payment_time: Date;
+  cf_payment_id: number;
+  payment_group: string;
+  bank_reference: string;
+  payment_amount: number;
+  payment_method: PaymentMethod;
+  payment_status: string;
+  payment_message: string;
+  payment_currency: string;
+}
+
+export interface CustomerDetails3 {
+  customer_id: string;
+  customer_name?: any;
+  customer_email: string;
+  customer_phone: string;
+}
+export interface Data {
+  order: Order;
+  payment: Payment;
+  customer_details: CustomerDetails3;
+}
+export interface PaymentResponse {
+  data: Data;
+  type: string;
+  event_time: Date;
+  remitterVpa?: string;
+}
 export interface PaymentTransaction {
   id: string;
   createdDate: Date;

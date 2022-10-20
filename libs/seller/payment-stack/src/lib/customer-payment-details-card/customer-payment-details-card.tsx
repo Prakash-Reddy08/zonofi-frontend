@@ -1,4 +1,4 @@
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings, useGetTransactionDetails } from '@zonofi/seller-utilities';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
@@ -10,20 +10,74 @@ import { Divider } from 'react-native-paper';
 import AmountDetailsItem from '../amount-details-item/amount-details-item';
 import moment from 'moment';
 import PaymentDetailsItem from '../payment-details-item/payment-details-item';
+import {
+  getOfflinePaymentDetails,
+  getSelectedCustomerInfo,
+  sellerStore,
+} from '@zonofi/seller-rtk-store';
+import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
-export interface CustomerPaymentDetailsCardProps {}
+export interface CustomerPaymentDetailsCardProps {
+  paymentRequestId: string;
+}
 
 export const CustomerPaymentDetailsCard: React.FC<
   CustomerPaymentDetailsCardProps
-> = () => {
+> = ({ paymentRequestId }) => {
+  const customerInfo = getSelectedCustomerInfo(sellerStore.getState());
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const {
+    isPaymentLoading,
+    isSellerLoading,
+    getSellerDataAPI,
+    getPaymentDetails,
+    getSellerBankAccount,
+    getTransactionDetailsAPI,
+  } = useGetTransactionDetails(() => {});
+
+  React.useEffect(() => {
+    if (customerInfo) {
+      getSellerDataAPI(customerInfo);
+    }
+  }, [customerInfo]);
+
+  // React.useEffect(() => {
+  //   if (paymentRequestId) {
+  //     getTransactionDetailsAPI(paymentRequestId);
+  //   }
+  // }, [paymentRequestId]);
+
+  React.useEffect(() => {
+    if ('fdf21c32-4fc6-40f5-ac04-96760a404d13') {
+      getTransactionDetailsAPI('fdf21c32-4fc6-40f5-ac04-96760a404d13');
+    }
+  }, ['fdf21c32-4fc6-40f5-ac04-96760a404d13']);
+
+  React.useEffect(() => {
+    if (isPaymentLoading) {
+      ref1.current?.hide();
+      ref2.current?.hide();
+    } else {
+      ref1.current?.show();
+      ref2.current?.show();
+    }
+  }, [isPaymentLoading]);
+
+  const sellerData = getSellerBankAccount();
+  const paymentBuyerDetails = getPaymentDetails();
+  const offlinePaymentDetails = getOfflinePaymentDetails(
+    sellerStore.getState()
+  );
   return (
     <>
       <AmountDetailsItem amount={'25,345'} dateTime={moment().toString()} />
       <View style={styles.outstandingContainer}>
         <PaymentDetailsItem
           heading={Strings.CUSTOMER_NAME}
-          value={'Sri Karilali Amman Agency'}
+          value={paymentBuyerDetails?.customerName}
+          // value={'Sri Karilali Amman Agency'}
         />
         <Divider style={styles.divider} />
         <PaymentDetailsItem
@@ -33,7 +87,7 @@ export const CustomerPaymentDetailsCard: React.FC<
         <Divider style={styles.divider} />
         <PaymentDetailsItem
           heading={Strings.TRANSACTION_ID}
-          value={'12345678907865478'}
+          value={paymentBuyerDetails?.transactionId}
         />
       </View>
     </>

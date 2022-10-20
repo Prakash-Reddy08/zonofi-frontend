@@ -8,6 +8,7 @@ export interface PaymentState {
   qrImage: string;
   paymentRequestId: string;
   offlinePaymentDetails: OfflinePaymentDetails;
+  amountPaid: number;
 }
 
 export const initialPaymentState: PaymentState = {
@@ -17,6 +18,7 @@ export const initialPaymentState: PaymentState = {
     paymentDate: '',
     paymentId: '',
   },
+  amountPaid: 0,
 };
 
 export const paymentSlice = createSlice({
@@ -35,6 +37,9 @@ export const paymentSlice = createSlice({
     ) {
       state.offlinePaymentDetails = action.payload;
     },
+    updateAmountPaid(state, action: PayloadAction<number>) {
+      state.amountPaid = action.payload;
+    },
   },
 });
 
@@ -44,6 +49,7 @@ export const {
   addQRImage,
   updatePaymentRequestId,
   updateOfflinePaymentDetails,
+  updateAmountPaid,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (
@@ -63,4 +69,9 @@ export const getPaymentRequestId = createSelector(
 export const getOfflinePaymentDetails = createSelector(
   getPaymentSliceState,
   (state) => state.offlinePaymentDetails
+);
+
+export const getAmountPaid = createSelector(
+  getPaymentSliceState,
+  (state) => state.amountPaid
 );

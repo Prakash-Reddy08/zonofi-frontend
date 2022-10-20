@@ -135,3 +135,56 @@ export interface DueInvoice {
   inviteId: string;
   linkedWorkspacesId: string;
 }
+export interface workspaceDetails {
+  id: string;
+  spaceName: string;
+  location: number[];
+  address?: Address;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy?: any;
+  profilePic?: any;
+  timeZone?: any;
+  defaultCurrencyCode?: any;
+  isoLanguageCode?: any;
+  isoCountryCode: string;
+  businessDetails: BusinessDetails;
+  isoCode: IsoCode;
+}
+
+export interface Address {
+  neighborhood: string;
+  suburb: string;
+  apartment: string;
+  postcode: string;
+  city: string;
+  state: string;
+  country: string;
+}
+
+export interface BusinessDetails {
+  id: string;
+  companyEmail?: string;
+  companyName?: any;
+  gstin: string;
+  businessPAN?: any;
+  mobile?: any;
+  physicalAddress?: any;
+  gstPortalUserName?: any;
+  gstPortalPassword?: any;
+  legalName?: any;
+  workspaceId: string;
+  createdDate: string;
+  updatedDate: string;
+  isSandBox: boolean;
+  communicationHierarchy: string;
+}
+
+export interface IsoCode {
+  isoCountryCode: string;
+  startFY: string;
+  endFY: string;
+  createdDate?: any;
+  updatedDate?: any;
+}

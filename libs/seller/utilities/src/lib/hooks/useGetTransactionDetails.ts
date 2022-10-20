@@ -2,9 +2,9 @@ import {
   CustomersEntity,
   getSelectedCustomerInfo,
   sellerStore,
-  //   useLazyGetBankAccountsQuery,
+  useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
-  //   useLazyGetWorkSpaceDetailsByIdQuery,
+  useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/seller-rtk-store';
 
 import { areNil } from '../assists/functions';
@@ -28,20 +28,20 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
   const customerInfo = getSelectedCustomerInfo(sellerStore.getState());
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetPaymentQuery();
-  //   const [fetchSellerData, sellerDataResponse] =
-  //     useLazyGetWorkSpaceDetailsByIdQuery();
-  //   const [fetchSellerBankAccount, sellerBankAccountResponse] =
-  //     useLazyGetBankAccountsQuery();
+  const [fetchSellerData, sellerDataResponse] =
+    useLazyGetWorkSpaceDetailsByIdQuery();
+  const [fetchSellerBankAccount, sellerBankAccountResponse] =
+    useLazyGetBankAccountsQuery();
 
-  //   const getSellerDataAPI = (customerInfo: CustomersEntity) => {
-  //     if (!areNil([customerInfo, customerInfo?.sellerWorkspaceId])) {
-  //       fetchSellerData(customerInfo?.sellerWorkspaceId);
-  //       fetchSellerBankAccount({
-  //         id: customerInfo?.sellerWorkspaceId,
-  //         isUsedForCashBack: false,
-  //       });
-  //     }
-  //   };
+  const getSellerDataAPI = (customerInfo: CustomersEntity) => {
+    if (!areNil([customerInfo, customerInfo?.sellerWorkspaceId])) {
+      fetchSellerData(customerInfo?.sellerWorkspaceId);
+      fetchSellerBankAccount({
+        id: customerInfo?.sellerWorkspaceId,
+        isUsedForCashBack: false,
+      });
+    }
+  };
 
   const getTransactionDetailsAPI = (id: string) => {
     fetchPaymentDetails(id);
@@ -71,7 +71,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       switch (paymentMode?.toLocaleLowerCase()) {
         case PaymentMode.credit_card: {
           const cardDetails =
-            paymentDetailsResponse?.data?.paymentResponse.data?.payment
+            paymentDetailsResponse?.data?.paymentResponse?.data?.payment
               ?.payment_method.card;
           config = {
             cardNetwork: cardDetails?.card_network,
@@ -86,7 +86,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
 
         case PaymentMode.net_banking: {
           const netbankDetails =
-            paymentDetailsResponse?.data?.paymentResponse.data?.payment
+            paymentDetailsResponse?.data?.paymentResponse?.data?.payment
               ?.payment_method.netbanking;
           config = {
             paymentMode: PaymentMode.net_banking,
@@ -133,41 +133,41 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     }
   };
 
-  //   const getSellerBankAccount = () => {
-  //     if (
-  //       !areNil([
-  //         sellerBankAccountResponse,
-  //         sellerBankAccountResponse?.data,
-  //         sellerBankAccountResponse?.data?.bankAccounts,
-  //         sellerBankAccountResponse?.data?.bankAccounts[0],
-  //         sellerDataResponse.data,
-  //       ])
-  //     ) {
-  //       return {
-  //         sellerName:
-  //           sellerDataResponse?.data?.businessDetails?.companyName ||
-  //           sellerDataResponse?.data?.spaceName,
-  //         bankAccountNumber:
-  //           sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber ??
-  //           undefined,
-  //         bankMICR:
-  //           sellerBankAccountResponse?.data?.bankAccounts[0].micr ?? undefined,
-  //       };
-  //     } else {
-  //       return {
-  //         sellerName: undefined,
-  //         bankAccountNumber: undefined,
-  //         bankMICR: undefined,
-  //       };
-  //     }
-  //   };
+  const getSellerBankAccount = () => {
+    if (
+      !areNil([
+        sellerBankAccountResponse,
+        sellerBankAccountResponse?.data,
+        sellerBankAccountResponse?.data?.bankAccounts,
+        sellerBankAccountResponse?.data?.bankAccounts[0],
+        sellerDataResponse.data,
+      ])
+    ) {
+      return {
+        sellerName:
+          sellerDataResponse?.data?.businessDetails?.companyName ||
+          sellerDataResponse?.data?.spaceName,
+        bankAccountNumber:
+          sellerBankAccountResponse?.data?.bankAccounts[0].accountNumber ??
+          undefined,
+        bankMICR:
+          sellerBankAccountResponse?.data?.bankAccounts[0].micr ?? undefined,
+      };
+    } else {
+      return {
+        sellerName: undefined,
+        bankAccountNumber: undefined,
+        bankMICR: undefined,
+      };
+    }
+  };
 
   return {
     isPaymentLoading: paymentDetailsResponse.isFetching,
-    // isSellerLoading: sellerDataResponse.isFetching,
-    // getSellerDataAPI,
+    isSellerLoading: sellerDataResponse.isFetching,
+    getSellerDataAPI,
     getTransactionDetailsAPI,
     getPaymentDetails,
-    // getSellerBankAccount,
+    getSellerBankAccount,
   };
 };

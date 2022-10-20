@@ -4,7 +4,7 @@ import {
   FetchArgs,
   fetchBaseQuery,
   FetchBaseQueryError,
-  FetchBaseQueryMeta
+  FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
 import { sellerStore } from '../root/store';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../auth';
@@ -22,12 +22,12 @@ const baseQuery = fetchBaseQuery({
   prepareHeaders: (headers) => {
     // const accessToken = getToken(sellerStore.getState());
     const accessToken =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NjAxMTM3MywiZXhwIjoxNjY2MDk3NzczfQ.CvuvVqcFE35qogvCzfLXvhIp7YFxrnX0Mg8bMPk8ndg';
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NjI2MTUzNCwiZXhwIjoxNjY2MzQ3OTM0fQ.0GYex87sRxDefXuP-qNtT80_GptCFYO5zpOnPUaDNFg';
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
     return headers;
-  }
+  },
 });
 
 export const baseQueryWithReauth: BaseQueryFn<
@@ -47,8 +47,8 @@ export const baseQueryWithReauth: BaseQueryFn<
         method: 'POST',
         body: {
           refreshToken: refreshToken,
-          token: accessToken
-        }
+          token: accessToken,
+        },
       },
       api,
       extraOptions
@@ -69,5 +69,5 @@ export const sellerApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User', 'Payment']
+  tagTypes: ['User', 'Payment', 'BankAccount', 'WorkSpaceDetails'],
 });

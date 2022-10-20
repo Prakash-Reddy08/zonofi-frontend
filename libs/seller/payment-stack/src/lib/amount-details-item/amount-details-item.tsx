@@ -6,9 +6,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Divider } from 'react-native-paper';
 import moment from 'moment';
-import { SVGS } from '@zonofi/zono-money-design-system';
 
 /* eslint-disable-next-line */
 export interface AmountDetailsItemProps {

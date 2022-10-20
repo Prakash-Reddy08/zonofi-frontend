@@ -1,5 +1,9 @@
 import { sellerApi } from '../api';
-import { InvoiceBysellerRequest, ListInvoices } from './model';
+import {
+  InvoiceBysellerRequest,
+  ListInvoices,
+  workspaceDetails,
+} from './model';
 
 export const invoiceApi = sellerApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -15,7 +19,14 @@ export const invoiceApi = sellerApi.injectEndpoints({
         };
       },
     }),
+    getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
+      query: (workSpaceId) => `guest/workspace/${workSpaceId}`,
+      providesTags: ['WorkSpaceDetails'],
+    }),
   }),
 });
 
-export const { useGetInvoiceDetailsBySellerMutation } = invoiceApi;
+export const {
+  useGetInvoiceDetailsBySellerMutation,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+} = invoiceApi;
