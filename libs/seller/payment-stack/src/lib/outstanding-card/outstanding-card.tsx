@@ -27,7 +27,7 @@ export const OutstandingCard: React.FC<OutstandingCardProps> = () => {
 
 const styles = StyleSheet.create({
   outstandingContainer: {
-    backgroundColor: colors.japaneseIndigo.color,
+    backgroundColor: colors.japaneseIndigo.primary,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginVertical: hp(1),

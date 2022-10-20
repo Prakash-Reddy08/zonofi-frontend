@@ -1,17 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
 import {
+  ErrorVariants,
   InputKeyboardType,
   mobileNumberValidate,
   Strings,
   valueRequired,
 } from '@zonofi/zono-money-helpers';
 import { Checkbox } from 'react-native-paper';
-// import { useSendOTPMutation } from 'libs/seller-store/src/lib/RTK/User/user-api';
-// import { useSendOTPMutation } from '@zonofi/seller-store';
+import { useDispatch } from 'react-redux';
+import { showToast, useSendOTPMutation } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface LoginFormProps {
@@ -26,8 +27,40 @@ export const LoginForm: React.FC<LoginFormProps> = ({
   const [mobileNumber, setMobileNumber] = useState('');
   const [isValid, setIsValid] = useState(false);
   const [checked, setChecked] = useState(false);
+  const dispatch = useDispatch();
 
-  // const [sendOTP, sendOTPResponse] = useSendOTPMutation();
+  const [sendOTP, sendOTPResponse] = useSendOTPMutation();
+
+  useEffect(() => {
+    if (sendOTPResponse?.isSuccess && sendOTPResponse?.data) {
+      navigateToOtpScreen(mobileNumber);
+      //@ts-ignore
+      if (sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG) {
+        dispatch(
+          showToast({
+            canDisplay: true,
+            message: sendOTPResponse?.data?.loginAttemptsLeftMessage,
+            responseStatus: 'Error',
+            type: ErrorVariants.WARNING,
+          })
+        );
+      }
+    } else if (
+      sendOTPResponse?.isError &&
+      //@ts-ignore
+      sendOTPResponse?.error?.data?.statusCode == 422
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: sendOTPResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [sendOTPResponse]);
 
   return (
     <View>
@@ -117,9 +150,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({
         variant={isValid && checked ? 'gradient' : 'plain'}
         text={Strings.LOGIN}
         disabled={!(isValid && checked)}
-        onPress={() => {
-          navigateToOtpScreen(mobileNumber);
-        }}
+        onPress={() => sendOTP({ mobile: `091${mobileNumber}` })}
       />
     </View>
   );

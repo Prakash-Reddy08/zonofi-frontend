@@ -9,6 +9,7 @@ export const colors = {
   darkGunmetal: {
     primary: '#21222B',
     secondary: '#202129',
+    tertiary: '#24252F',
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
@@ -27,7 +28,7 @@ export const colors = {
   },
   chalestonGreen: { primary: '#272D31', secondary: '#292933' },
   cadetGrey: { color: '#98A5AC' },
-  blueLinearGradient: {
+  blueGreenLinearGradient: {
     firstColor: '#50c9ff',
     secondColor: '#007ab2',
   },
@@ -46,6 +47,7 @@ export const colors = {
     primary: '#00C17F',
     opacity10: '#00C17F1A',
     secondary: '#00B174',
+    color: '#00C17F',
   },
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {
@@ -64,10 +66,10 @@ export const colors = {
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
-  japaneseIndigo: { color: '#2F4445' },
   black: { color: '#000000' },
   babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
   mayaBlue: { color: '#6ED2FF' },
+  japaneseIndigo: { primary: '#2F4445', secondary: '#1E4253' },
   transparent: { color: 'transparent' },
   davysGrey: { color: '#52585D' },
   charlestonGrey: {
@@ -81,5 +83,31 @@ export const colors = {
     primaryShadeDark: '#BC5B50',
     secondaryShadeDark: '#A84F44',
     tertiaryShadeDark: '#9A473D',
+  },
+  indianYellow: {
+    color: '#E8A549',
+    opacity10: '#E8A5491A',
+  },
+  jade: { color: '#00A66D' },
+  greenLinearGradient: {
+    firstColor: '#00A66D',
+    secondColor: '#005337',
+  },
+  redLinearGradient: {
+    firstColor: '#D95043',
+    secondColor: '#6D2822',
+  },
+  blueLinearGradient: {
+    firstColor: '#4CA6D0',
+    secondColor: '#07567B',
+  },
+  quartz: {
+    color: '#4A4C58',
+  },
+  eerieBlack: {
+    color: '#1A1B23',
+  },
+  chineseBlack: {
+    color: '#0F0F12',
   },
 };
