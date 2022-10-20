@@ -36,18 +36,18 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
     Clipboard.setString(value);
   };
 
-  if (allowCopy) {
-    return (
-      <View>
-        <Text style={styles.heading}>{heading}</Text>
-        <View style={styles.iconContainer}>
-          <ShimmerText
-            ref={ref1}
-            textStyle={styles.shimmerText}
-            text={value}
-            width={wp(20)}
-            shimmerStyle={styles.marginV}
-          />
+  return (
+    <View>
+      <Text style={styles.heading}>{heading}</Text>
+      <View style={styles.iconContainer}>
+        <ShimmerText
+          ref={ref1}
+          textStyle={styles.shimmerText}
+          text={value}
+          width={wp(20)}
+          shimmerStyle={styles.marginV}
+        />
+        {allowCopy && (
           <TouchableOpacity
             onPress={() => {
               handlePaymentIDCopy();
@@ -60,23 +60,10 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
               style={styles.icon}
             />
           </TouchableOpacity>
-        </View>
+        )}
       </View>
-    );
-  } else {
-    return (
-      <View style={styles.details}>
-        <Text style={styles.heading}>{heading}</Text>
-        <ShimmerText
-          ref={ref1}
-          textStyle={styles.shimmerText}
-          text={value}
-          width={wp(20)}
-          shimmerStyle={styles.marginV}
-        />
-      </View>
-    );
-  }
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({

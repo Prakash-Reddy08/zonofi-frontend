@@ -14,7 +14,10 @@ import {
   dayBookOperations,
   userOperations,
 } from '@zonofi/seller-store';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import {
+  currencyFormat,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
@@ -157,7 +160,9 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   paddingLeft: 17,
                 }}
               >
-                {data?.teamMemberName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.teamMemberName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -228,7 +233,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -253,7 +258,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 marginLeft: '5%',
               }}
             >
@@ -264,7 +269,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 4,
                 }}
               >
                 {data?.noOfCustomers ?? '-'}
@@ -283,7 +288,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -308,8 +313,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-
+                justifyContent: 'left',
                 marginLeft: '7.4%',
               }}
             >
@@ -320,7 +324,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 4,
                 }}
               >
                 {data?.noOfDueInvoices ?? '-'}
@@ -339,7 +343,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -364,7 +368,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 marginLeft: '9.3%',
               }}
             >
@@ -375,10 +379,12 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
-                {data?.dueAmount ?? '-'}
+                <sup>₹</sup>
+                {data?.dueAmount
+                  ?.toString()
+                  .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
               </div>
             </div>
           );
