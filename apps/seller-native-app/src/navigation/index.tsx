@@ -9,6 +9,7 @@ import {
 import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
+import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -52,6 +53,11 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
         component={HomeStack}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
+        component={CustomerStack}
         options={{ headerShown: false }}
       />
       <Stack.Screen

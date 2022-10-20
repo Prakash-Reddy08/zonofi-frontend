@@ -399,5 +399,6 @@
   "DATE_FORMAT": "Do MMM YYYY",
   "NO_LEDGERS": "No Ledgers",
   "MODE_OF_PAYMNT": "Mode Of Payment",
-  "NEXT": "Next"
+  "NEXT": "Next",
+  "CUSTOMERS": "Customers"
 }

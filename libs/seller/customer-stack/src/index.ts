@@ -1,3 +1,6 @@
+export * from './lib/collection-item-details/collection-item-details';
+export * from './lib/collection-item/collection-item';
+export * from './lib/collection-list/collection-list';
 export * from './lib/user-account-details/user-account-details';
 export * from './lib/bank-details-item/bank-details-item';
 export * from './lib/bank-details/bank-details';

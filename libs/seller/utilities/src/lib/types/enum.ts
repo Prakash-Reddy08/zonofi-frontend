@@ -45,3 +45,9 @@ export enum OrderStatus {
   BILLED = 'Billed',
   WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
 }
+
+export enum CollectionListVariants {
+  OUTSTANDING = 'outstanding',
+  OVERDUE = 'overdue',
+  ALL = 'all',
+}
