@@ -400,5 +400,7 @@
   "NEXT": "Next",
   "TOTAL_AMT": "Total Amount",
   "TOTAL_INVOICES": "Total Invoices",
-  "DUE_CUSTOMERS": "Due Customers"
+  "DUE_CUSTOMERS": "Due Customers",
+  "CUSTOMERS": "Customers"
+
 }
