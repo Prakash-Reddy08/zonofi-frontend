@@ -1,5 +1,9 @@
 import { sellerApi } from '../api';
-import { CreatePaymentRequest, CreatePaymentResponse } from './model';
+import {
+  CreatePaymentRequest,
+  CreatePaymentResponse,
+  GetPaymentResponse,
+} from './model';
 
 export const paymentApi = sellerApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -18,7 +22,16 @@ export const paymentApi = sellerApi.injectEndpoints({
       },
       invalidatesTags: ['Payment'],
     }),
+    getPayment: builder.query<GetPaymentResponse, string>({
+      query: (id) => ({
+        url: `invoiceservice/guest/payments/paymentrequest`,
+        method: 'GET',
+        params: { paymentRequestId: id },
+      }),
+      providesTags: ['Payment'],
+    }),
   }),
 });
 
-export const { useCreatePaymentWithOutTokenMutation } = paymentApi;
+export const { useCreatePaymentWithOutTokenMutation, useLazyGetPaymentQuery } =
+  paymentApi;

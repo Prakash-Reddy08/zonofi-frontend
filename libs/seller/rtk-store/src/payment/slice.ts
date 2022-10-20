@@ -1,16 +1,22 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SellerRootState } from '../root';
+import { OfflinePaymentDetails } from './model';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
 export interface PaymentState {
   qrImage: string;
   paymentRequestId: string;
+  offlinePaymentDetails: OfflinePaymentDetails;
 }
 
 export const initialPaymentState: PaymentState = {
   qrImage: '',
   paymentRequestId: '',
+  offlinePaymentDetails: {
+    paymentDate: '',
+    paymentId: '',
+  },
 };
 
 export const paymentSlice = createSlice({
@@ -23,12 +29,22 @@ export const paymentSlice = createSlice({
     updatePaymentRequestId(state, action: PayloadAction<string>) {
       state.paymentRequestId = action.payload;
     },
+    updateOfflinePaymentDetails(
+      state,
+      action: PayloadAction<OfflinePaymentDetails>
+    ) {
+      state.offlinePaymentDetails = action.payload;
+    },
   },
 });
 
 export const paymentReducer = paymentSlice.reducer;
 
-export const { addQRImage, updatePaymentRequestId } = paymentSlice.actions;
+export const {
+  addQRImage,
+  updatePaymentRequestId,
+  updateOfflinePaymentDetails,
+} = paymentSlice.actions;
 
 export const getPaymentSliceState = (
   rootState: SellerRootState
@@ -42,4 +58,9 @@ export const getQRCodeBase64 = createSelector(
 export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.paymentRequestId
+);
+
+export const getOfflinePaymentDetails = createSelector(
+  getPaymentSliceState,
+  (state) => state.offlinePaymentDetails
 );
