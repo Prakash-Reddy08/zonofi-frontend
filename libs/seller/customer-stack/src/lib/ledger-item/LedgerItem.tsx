@@ -10,11 +10,11 @@ import {
   getFormattedAmount,
   getFormattedDate,
   StatusVariants,
-  Strings,
 } from '@zonofi/seller-utilities';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
+  Strings,
 } from '@zonofi/zono-money-helpers';
 import {
   ShimmerText,
@@ -54,7 +54,10 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
     }
   }, [isLoading]);
 
-  const formattedInvoiceNumber = `${Strings.INVOICE_NUM} • ${invoiceNumber}`;
+  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
+    'X',
+    invoiceNumber
+  );
 
   return (
     <View style={styles.container}>

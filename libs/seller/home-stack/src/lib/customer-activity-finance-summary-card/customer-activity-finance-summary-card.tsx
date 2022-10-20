@@ -1,5 +1,5 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
@@ -11,7 +11,6 @@ import { ShimmerText } from '@zonofi/field-collection-design-system';
 import {
   getCurrentFinancialYearDates,
   getFormattedAmount,
-  Strings,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import {
