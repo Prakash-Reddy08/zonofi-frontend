@@ -6,9 +6,15 @@
   "TOTAL_OUTSTANDING": "Total Outstanding",
   "SELECT_INVOICE_SETTLE": "Select Invoice to Settle",
   "AMOUNT_RUPPES": "₹ X",
-  "UNPAID": "unpaid",
+  "UNPAID": "Unpaid",
   "RECORD_MANUALLY": "Record Manually",
   "GENERATE_QR": "Generate QR Code",
   "DATE_FORMAT": "Do MMM YYYY",
-  "NO_LEDGERS": "No Ledgers"
+  "NO_LEDGERS": "No Ledgers",
+  "TOTAL_AMT": "Total Amount",
+  "TOTAL_INVOICES": "Total Invoices",
+  "PAID": "Paid",
+  "UNPAID_INVOICES": "Unpaid Invoices",
+  "DUE_CUSTOMERS": "Due Customers",
+  "COMPLETED": "Completed"
 }
