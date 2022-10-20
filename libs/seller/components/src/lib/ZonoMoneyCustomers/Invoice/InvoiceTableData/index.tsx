@@ -384,17 +384,15 @@ export const Columns = (
                 fontFamily: 'Fira Sans',
               }}
             >
-              {`${
-                data.invoiceStatus === 'PP' && isOverDue
-                  ? 'Partially Paid - '
-                  : ''
-              } ${getFitlerSelectionOptionQueryParamCode(
-                isOverDue
-                  ? PaymentInvoicesStatusParamCode.OverDue
-                  : data.invoiceStatus,
-                false
-              )}`}
-            </div>{' '}
+              {data?.invoiceStatus === 'PP' && isOverDue
+                ? 'Partially Paid'
+                : getFitlerSelectionOptionQueryParamCode(
+                    isOverDue
+                      ? PaymentInvoicesStatusParamCode.OverDue
+                      : data?.invoiceStatus,
+                    false
+                  )}
+            </div>
           </div>
         );
       },

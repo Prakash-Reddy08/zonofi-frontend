@@ -97,11 +97,11 @@ const TableData = ({
             <tr
               {...row.getRowProps()}
               onClick={() => {
-                routeName === 'collection' &&
-                  navigateRecordDetailPage(
-                    row.original['id'],
-                    row.original['inviteId']
-                  );
+                // routeName === 'collection' &&
+                //   navigateRecordDetailPage(
+                //     row.original['id'],
+                //     row.original['inviteId']
+                //   );
               }}
               style={{
                 borderBottom: 'none',
