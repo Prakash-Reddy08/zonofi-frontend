@@ -1,0 +1,28 @@
+import _ from 'lodash';
+import moment from 'moment';
+import Strings from '../constants/strings';
+
+export const getFormattedAmount = (amt?: number) => {
+  if (!_.isUndefined(amt)) {
+    return Strings.AMOUNT_RUPPES.replace('X', Math.abs(amt).toLocaleString());
+  }
+  return Strings.AMOUNT_RUPPES.replace('X', '0');
+};
+
+export const getFormattedDate = (date?: string, format?: string) => {
+  if (!_.isUndefined(date)) {
+    switch (format) {
+      case 'short':
+        return moment(date).format('Do MMMM');
+      case 'long':
+        return moment(date).format('Do MMMM, YYYY');
+      case 'long-simple':
+        return moment(date).format('DD MMMM, YYYY');
+      case 'date-time':
+        return moment(date).format('DD MMM YYYY | hh:mm a');
+      default:
+        return moment(date).format('Do MMM, YYYY');
+    }
+  }
+  return '-';
+};

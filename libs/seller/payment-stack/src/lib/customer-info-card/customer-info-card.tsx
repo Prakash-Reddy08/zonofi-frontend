@@ -1,5 +1,9 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/seller-utilities';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  Strings,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -21,10 +25,6 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
   };
 
   const formattedInvoiceNumber = `${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`;
-  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
-    'X',
-    MOCK_DATA.amount.toLocaleString()
-  );
 
   return (
     <View>
@@ -35,11 +35,13 @@ export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
           <View>
             <Text style={styles.boldText16}>{formattedInvoiceNumber}</Text>
             <Text style={styles.regularText14}>
-              {moment(MOCK_DATA.date).format(Strings.DATE_FORMAT)}
+              {getFormattedDate(MOCK_DATA.date.toString())}
             </Text>
           </View>
           <View style={styles.paddingV}>
-            <Text style={styles.boldText18}>{formattedAmount}</Text>
+            <Text style={styles.boldText18}>
+              {getFormattedAmount(MOCK_DATA.amount)}
+            </Text>
           </View>
         </View>
       </View>

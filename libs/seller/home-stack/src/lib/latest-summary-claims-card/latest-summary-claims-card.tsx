@@ -1,7 +1,12 @@
 import { ShimmerText } from '@zonofi/field-collection-design-system';
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
-import { Claim, useGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ClaimStatus, StatusVariants } from '@zonofi/seller-utilities';
+import { useGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
+import {
+  ClaimStatus,
+  getFormattedAmount,
+  getFormattedDate,
+  StatusVariants,
+} from '@zonofi/seller-utilities';
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
@@ -9,8 +14,7 @@ import {
 } from '@zonofi/shared';
 import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
-import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -30,26 +34,6 @@ export const LatestSummaryClaimsCard: React.FC<
   });
 
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
-
-  const getFormattedAmount = (amount: number) => {
-    return Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString());
-  };
-
-  const getFormattedDate = (
-    date: string,
-    type?: 'short' | 'long' | 'date-time'
-  ) => {
-    switch (type) {
-      case 'short':
-        return moment(date).format('Do MMMM');
-      case 'long':
-        return moment(date).format('Do MMMM, YYYY');
-      case 'date-time':
-        return moment(date).format('DD MMM YYYY | hh:mm a');
-      default:
-        return moment(date).format('DD MMMM, YYYY');
-    }
-  };
 
   React.useEffect(() => {
     setTimeout(() => {
@@ -87,7 +71,7 @@ export const LatestSummaryClaimsCard: React.FC<
       type === ClaimStatus.INITIATED
         ? {
             header: Strings.CREATED_DATE,
-            subHeader: getFormattedDate(data?.createdDate ?? ''),
+            subHeader: getFormattedDate(data?.createdDate),
           }
         : type === ClaimStatus.DRAFT ||
           type === ClaimStatus.SUBMITTED ||
@@ -146,7 +130,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.APPROVED_ON.replace(
                 'X',
-                getFormattedDate(data?.ABIApprovalDate ?? '', 'date-time')
+                getFormattedDate(data?.ABIApprovalDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -163,10 +147,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(
-                  data?.remarks[0]?.updatedDate ?? '',
-                  'date-time'
-                )
+                getFormattedDate(data?.remarks[0]?.updatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -183,7 +164,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.APPROVED_ON.replace(
                 'X',
-                getFormattedDate(data?.validatedDate ?? '', 'date-time')
+                getFormattedDate(data?.validatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -200,10 +181,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(
-                  data?.remarks[0]?.updatedDate ?? '',
-                  'date-time'
-                )
+                getFormattedDate(data?.remarks[0]?.updatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -222,7 +200,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.GENERATED_ON.replace(
                 'X',
-                getFormattedDate(data?.creditNoteDate ?? '', 'date-time')
+                getFormattedDate(data?.creditNoteDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -251,7 +229,7 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
             data?.claimMonth
-          ).replace('Y', getFormattedDate(data?.claimLockTime ?? '', 'short')),
+          ).replace('Y', getFormattedDate(data?.claimLockTime, 'short')),
         };
       case ClaimStatus.SUBMITTED:
         return {
@@ -290,7 +268,7 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.venetianRed.color,
           message: Strings.ABI_REJECTED_MSG.replace(
             'X',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
+            getFormattedDate(data?.remarks[0]?.updatedDate, 'long')
           ).replace('Y', data?.remarks[0]?.remark ?? ' '),
         };
       case ClaimStatus.FT_APPROVED:
@@ -303,7 +281,7 @@ export const LatestSummaryClaimsCard: React.FC<
             `${data?.claimMonth} ${data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
+            getFormattedDate(data?.remarks[0]?.updatedDate, 'long')
           ),
         };
       case ClaimStatus.FT_REJECTED:
@@ -313,7 +291,7 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.venetianRed.color,
           message: Strings.FT_REJECTED_MSG.replace(
             'X',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
+            getFormattedDate(data?.remarks[0]?.updatedDate, 'long')
           ).replace('Y', data?.remarks[0]?.remark ?? ''),
         };
       case ClaimStatus.CREDIT_NOTE_GEN:
@@ -323,7 +301,7 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.maximumBlue.color,
           message: Strings.CREDIT_NOTE_MSG.replace(
             'X',
-            getFormattedAmount(data?.creditNoteAmount ?? 0)
+            getFormattedAmount(data?.creditNoteAmount)
           ).replace('Y', getFormattedDate(data?.creditNoteDate, 'long')),
         };
       default:
@@ -334,13 +312,13 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
             data?.claimMonth
-          ).replace('Y', getFormattedDate(data?.claimLockTime ?? '', 'short')),
+          ).replace('Y', getFormattedDate(data?.claimLockTime, 'short')),
         };
     }
   };
 
-  const claimData = getClaimData('CNI');
-  const bottomCardData = getBottomCardData('CNI');
+  const claimData = getClaimData(data?.status ?? '');
+  const bottomCardData = getBottomCardData(data?.status ?? '');
 
   return (
     <View style={styles.container}>
@@ -348,10 +326,10 @@ export const LatestSummaryClaimsCard: React.FC<
         <Text style={styles.claimsNo}>
           {Strings.CLAIM_NUMBER_X.replace('X', data?.claimCode)}
         </Text>
-        {getStatusTag('CNI')}
+        {getStatusTag(data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
-      {getTopCard('CNI')}
+      {getTopCard(data?.status ?? '')}
       <View style={styles.row}>
         <HeaderSubheader
           header={claimData[0].header}

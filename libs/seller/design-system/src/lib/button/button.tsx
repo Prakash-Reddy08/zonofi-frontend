@@ -73,13 +73,11 @@ export const Button: React.FC<ButtonProps> = ({
           <View style={style ? style : styles.plainContainer}>
             {isLoading ? (
               <ActivityIndicator size={'small'} color={colors.white.color} />
-            ) : Icon ? (
+            ) : (
               <View style={styles.alignmentStyle}>
-                {Icon}
+                {Icon && Icon}
                 <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
               </View>
-            ) : (
-              <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
             )}
           </View>
         </TouchableOpacity>

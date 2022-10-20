@@ -3,18 +3,22 @@ import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
-import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { ShimmerText } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/seller-utilities';
+import {
+  getCurrentFinancialYearDates,
+  getFormattedAmount,
+  Strings,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import {
   DaybookSummaryResponse,
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
+import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
 
 interface CustomerActivityFinanceSummaryCardProps {}
 export const CustomerActivityFinanceSummaryCard: React.FC<
@@ -27,14 +31,18 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
     if (workSpaceId) {
       fetch({
         workspaceId: workSpaceId,
-        params: { startDate: '', endDate: '' },
+        params: {
+          startDate: getCurrentFinancialYearDates().fiscalStart,
+          endDate: getCurrentFinancialYearDates().fiscalEnd,
+        },
       });
     }
+    console.warn(response);
   }, [workSpaceId]);
 
   React.useEffect(() => {
     if (response.isSuccess) {
-      setData(response.data);
+      setData(data);
     }
   }, [response]);
 
@@ -57,13 +65,6 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
   };
 
   const percentage = calculatePercentage(data?.unpaid, data?.total);
-
-  const getFormattedAmount = (amt?: number) => {
-    if (!_.isUndefined(amt)) {
-      return Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString());
-    }
-    return Strings.AMOUNT_RUPPES.replace('X', '0');
-  };
 
   return (
     <View style={styles.container}>
