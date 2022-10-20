@@ -5,6 +5,7 @@ import moment from 'moment';
 import React from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { value } from 'react-native-extended-stylesheet';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
@@ -44,12 +45,18 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     : '-';
   const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
 
+  const collectionDetails = [
+    { heading: Strings.TOTAL_AMT, value: formattedAmount },
+    { heading: Strings.DUE_DATE, value: formattedDate },
+    { heading: Strings.NO_OF_INVOICES, value: formattedNumber },
+  ];
+
   return (
     <View style={styles.container}>
       <View style={styles.upperSection}>
         <View>
           <Text style={styles.regularText}>{customerCode}</Text>
-          <View style={{ flexDirection: 'row' }}>
+          <View style={styles.row}>
             <Text style={styles.boldText}>{formattedName}</Text>
             {showOverdue && overdue && (
               <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
@@ -70,18 +77,11 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
       </View>
       <Divider style={styles.divider} />
       <View style={styles.lowerSection}>
-        <CollectionItemDetails
-          heading={Strings.TOTAL_AMT}
-          value={formattedAmount}
-        />
-        <CollectionItemDetails
-          heading={Strings.DUE_DATE}
-          value={formattedDate}
-        />
-        <CollectionItemDetails
-          heading={Strings.NO_OF_INVOICES}
-          value={formattedNumber}
-        />
+        {collectionDetails.map((item) => {
+          return (
+            <CollectionItemDetails heading={item.heading} value={item.value} />
+          );
+        })}
       </View>
     </View>
   );
@@ -137,6 +137,7 @@ const styles = StyleSheet.create({
     paddingLeft: wp(1),
     paddingRight: wp(5),
   },
+  row: { flexDirection: 'row' },
 });
 
 export default CollectionItem;

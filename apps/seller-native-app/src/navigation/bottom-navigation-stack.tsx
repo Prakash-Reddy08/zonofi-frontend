@@ -7,7 +7,7 @@ import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
-import { colors } from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ICONS } from '@zonofi/zono-money-design-system';
 import Icon from 'react-native-easy-icon';
 
@@ -55,7 +55,7 @@ export const BottomNavigationStack: React.FC<
               name="group"
               type="font-awesome"
               size={25}
-              color={focused ? '#64e6ba' : '#a1a3b4'}
+              color={focusedStateWiseColors(focused)}
             />
           ),
         }}
@@ -107,6 +107,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     width: 65,
     marginBottom: 10,
-    fontFamily: 'FiraSans-Regular',
+    ...fontConfig.default.regular,
   },
 });
