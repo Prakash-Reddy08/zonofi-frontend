@@ -8,7 +8,8 @@ export const colors = {
   },
   darkGunmetal: {
     primary: '#21222B',
-    secondary: '#202129'
+    secondary: '#202129',
+    tertiary: '#24252F'
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
@@ -74,5 +75,14 @@ export const colors = {
     primaryShadeDark: '#BC5B50',
     secondaryShadeDark: '#A84F44',
     tertiaryShadeDark: '#9A473D'
+  },
+  quartz: {
+    color: '#4A4C58'
+  },
+  eerieBlack: {
+    color: '#1A1B23'
+  },
+  chineseBlack: {
+    color: '#0F0F12'
   }
 };
