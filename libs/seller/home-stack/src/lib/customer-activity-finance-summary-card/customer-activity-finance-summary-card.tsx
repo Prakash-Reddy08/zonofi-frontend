@@ -48,14 +48,21 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
     }
   }, [response.isLoading]);
 
-  const calculatePercentage = (partialValue: number, totalValue: number) => {
-    return 100 - _.round((100 * partialValue) / totalValue, 0);
+  const calculatePercentage = (partialValue?: number, totalValue?: number) => {
+    let percentage = 0;
+    if (!_.isUndefined(partialValue) && !_.isUndefined(totalValue)) {
+      percentage = 100 - _.round((100 * partialValue) / totalValue, 0);
+    }
+    return { asDecimal: percentage / 100, asString: `${percentage}%` };
   };
 
-  const percent = calculatePercentage(data?.unpaid ?? 0, data?.total ?? 1);
+  const percentage = calculatePercentage(data?.unpaid, data?.total);
 
-  const getFormattedAmount = (amt: number) => {
-    return Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString());
+  const getFormattedAmount = (amt?: number) => {
+    if (!_.isUndefined(amt)) {
+      return Strings.AMOUNT_RUPPES.replace('X', amt.toLocaleString());
+    }
+    return Strings.AMOUNT_RUPPES.replace('X', '0');
   };
 
   return (
@@ -63,27 +70,27 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryHeader={Strings.TOTAL_AMT}
-        primaryContent={getFormattedAmount(data?.total ?? 0)}
+        primaryContent={getFormattedAmount(data?.total)}
         secondaryHeader={Strings.TOTAL_INVOICES}
         secondaryContent={data?.invoiceCount.toString() ?? '0'}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryHeader={Strings.PAID}
-        primaryContent={getFormattedAmount(data?.paid ?? 0)}
+        primaryContent={getFormattedAmount(data?.paid)}
         secondaryHeader={Strings.UNPAID_INVOICES}
         secondaryContent={data?.unpaidInvoiceCount.toString() ?? '0'}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryHeader={Strings.UNPAID}
-        primaryContent={getFormattedAmount(data?.unpaid ?? 0)}
+        primaryContent={getFormattedAmount(data?.unpaid)}
         secondaryHeader={Strings.DUE_CUSTOMERS}
         secondaryContent={data?.customerCount.toString() ?? '0'}
       />
 
       <ProgressBar
-        progress={percent / 100}
+        progress={percentage.asDecimal}
         indeterminate={response.isLoading}
         color={colors.emerald.color}
         style={styles.progressBar}
@@ -92,7 +99,7 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
       <ShimmerText
         ref={contentRef}
         width={wvp(105)}
-        text={`${percent}% ${Strings.COMPLETED}`}
+        text={`${percentage.asString} ${Strings.COMPLETED}`}
         textStyle={styles.progressCompletionText}
         shimmerStyle={{ alignItems: 'center' }}
       />
