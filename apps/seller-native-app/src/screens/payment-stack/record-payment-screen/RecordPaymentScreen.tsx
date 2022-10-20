@@ -1,21 +1,32 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  Button,
+  colors,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 import {
   CustomerInfoCard,
   InvoiceSettlementList,
   OutstandingCard,
-  RecordPaymentButton,
 } from '@zonofi/seller-payment-stack';
 import { StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings } from '@zonofi/zono-money-helpers';
 import { InputKeyboardType, onlyDigits } from '@zonofi/zono-money-helpers';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import { RecordPaymentBottomModalSheet } from '@zonofi/seller-payment-stack';
 
 export const RecordPaymentScreen: React.FC<
   PaymentStackNavProps<'RecordPaymentScreen'>
-> = ({ navigation }) => {
+> = () => {
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
   return (
     <GradientView>
       <CustomerInfoCard />
@@ -23,14 +34,21 @@ export const RecordPaymentScreen: React.FC<
       <View style={styles.container}>
         <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
         <FloatingLabelInput
-          label={Strings.ENTER_AMOUNT}
+          label={''}
           initialValue={''}
           validationRules={[onlyDigits]}
           keyboardType={InputKeyboardType.NUMBER}
         />
       </View>
       <InvoiceSettlementList />
-      <RecordPaymentButton amount={1} navigate={() => {}} />
+      <View style={styles.buttonContainer}>
+        <Button
+          variant={'gradient'}
+          text={Strings.NEXT}
+          onPress={presentModal}
+        />
+      </View>
+      <RecordPaymentBottomModalSheet ref={bottomSheetModalRef} />
     </GradientView>
   );
 };
