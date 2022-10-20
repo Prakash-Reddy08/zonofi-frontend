@@ -1,0 +1,28 @@
+.scrollhost::-webkit-scrollbar {
+  background-color: transparent;
+  width: 5px;
+}
+.scrollhost::-webkit-scrollbar-thumb {
+  border-radius: 7px;
+  background-color: transparent;
+}
+.scrollhost:hover::-webkit-scrollbar {
+  background-color: transparent;
+  width: 5px;
+}
+.scrollhost:hover::-webkit-scrollbar-thumb {
+  border-radius: 7px;
+  background-color: rgb(55, 58, 70);
+}
+
+.scrollhost-container {
+  position: relative;
+  width: 100%;
+}
+.scrollhost {
+  overflow: auto;
+  height: 100%;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  position: relative;
+}

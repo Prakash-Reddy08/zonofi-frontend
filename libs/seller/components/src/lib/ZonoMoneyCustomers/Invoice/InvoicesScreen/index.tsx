@@ -3,11 +3,16 @@ import { View } from 'react-native';
 import { Columns } from '../InvoiceTableData';
 import ReactTable from '../../../ReactTable';
 import { STRINGS } from '../../../Invoices/strings';
-import ShareModal from '../../../Invoices/ShareModal';
 import { AlertMessage } from '../../../AlertMessage';
 import { useNavigation } from '@react-navigation/native';
 import { SVGS } from '../../../Assets';
 import { EmptyStateView } from '../../EmptyStateView';
+import {
+  ProvideContactModal,
+  ShareModal,
+  CustomerData,
+} from '../../../Invoices';
+import _ from 'lodash';
 
 const InvoicesScreen = (props) => {
   const {
@@ -22,9 +27,12 @@ const InvoicesScreen = (props) => {
     setSortInvoiceAmountTableHeader,
     sortCreatedDateTableHeader,
     setSortCreatedDateTableHeader,
+    getInviteLink,
+    updatePhone,
+    getCustomerDetails,
   } = props;
   const [showModal, setShowModal] = useState(false);
-  const [customerDetails, setCustomerDetails] = useState({});
+  const [customerDetails, setCustomerDetails] = useState<CustomerData>();
   const [isShare, setIsShare] = useState(true);
   const [communicationType, setCommunicationType] = useState('EMAIL');
   const [communicationEvent, setCommunicationEvent] = useState('');
@@ -34,6 +42,10 @@ const InvoicesScreen = (props) => {
   const [emailList, setEmailList] = useState([]);
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [editedSubject, setEditedSubject] = useState('');
+  const [editedBody, setEditedBody] = useState('');
+  const [showAddNumberModal, setShowAddNumberModal] = useState(false);
+
   const navigation = useNavigation();
 
   const navigateDetailPage = (id) => {
@@ -63,6 +75,7 @@ const InvoicesScreen = (props) => {
     setCustomerDetails({
       name: customerData.customerName,
       inviteId: customerData.inviteId,
+      workspaceId: customerData.workspaceId,
     });
     setShowModal(true);
   };
@@ -85,24 +98,27 @@ const InvoicesScreen = (props) => {
     }
   };
 
-  const handleShareClick = async (editedSubject, editedBody) => {
-    const payloadObj = {
-      inviteId: inviteId,
-      communicationType: communicationType,
-      communicationEvent: communicationEvent,
-      providedPhone: phone,
-      providedEmail: emailList,
-      providedSubject: editedSubject,
-      providedContent: editedBody,
-      docNumber: [docNumber],
-    };
-
-    const response = await triggerShareEvent(payloadObj);
-    if (response?.status === 200) {
-      setShowModal(false);
-      setCommunicationType('EMAIL');
-      AlertMessage('Success', 'Message sent successfully', true);
+  const handleShareClick = async (editedSubject, editedBody, phoneNumber, canSend = true) => {
+    if(canSend){
+      const payloadObj = {
+        inviteId: inviteId,
+        communicationType: communicationType,
+        communicationEvent: communicationEvent,
+        providedPhone: _.isEmpty(phone) ? phoneNumber : phone,
+        providedEmail: emailList,
+        providedSubject: editedSubject,
+        providedContent: editedBody,
+        docNumber: [docNumber],
+      };
+  
+      const response = await triggerShareEvent(payloadObj);
+      if (response?.status === 200) {
+        setShowModal(false);
+        setCommunicationType('EMAIL');
+        AlertMessage('Success', 'Message sent successfully', true);
+      }
     }
+    
   };
 
   return (
@@ -150,6 +166,25 @@ const InvoicesScreen = (props) => {
           setBodyText={setBodyText}
           isLoading={isLoading}
           setIsLoading={setIsLoading}
+          getInviteLink={getInviteLink}
+          editedSubject={editedSubject}
+          setEditedSubject={setEditedSubject}
+          editedBody={editedBody}
+          setEditedBody={setEditedBody}
+          setShowAddNumberModal={setShowAddNumberModal}
+          getCustomerDetails={getCustomerDetails}
+        />
+      )}
+      {showAddNumberModal && (
+        <ProvideContactModal
+          showModal={showAddNumberModal}
+          setShowModal={setShowAddNumberModal}
+          handleShareClick={handleShareClick}
+          customerData={customerDetails}
+          updatePhone={updatePhone}
+          editedSubject={editedSubject}
+          editedBody={editedBody}
+          setCustomerData={setCustomerDetails}
         />
       )}
     </View>

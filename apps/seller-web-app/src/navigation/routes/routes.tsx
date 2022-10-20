@@ -221,7 +221,7 @@ const getValidPath = (path: string) => {
   const isTeamInviteScreenVisible = user?.teamInviteId;
   const sessionData = sessionOperations.getAllSessionData();
   const authenticationToken = authenticationTokenOperations.getAllTokens();
-  const isLoginScreenVisible = !authenticationToken?.token || !user?.mobile;
+  const isLoginScreenVisible = !user?.mobile;
   const isSuccess = sessionData?.isSuccess ?? false;
   const isWorkspaceCreationFlowInApp =
     sessionData?.isWorkspaceCreationFlowInApp ?? false;
@@ -295,6 +295,23 @@ const linking = {
           details: {
             path: 'channels/chat/details',
           },
+          principal: {
+            path: 'principal',
+            screens: {
+              order: {
+                path: 'order',
+              },
+              claims: {
+                path: 'claims',
+              },
+              checkBook: {
+                path: 'checkBook',
+              },
+              ledgerDetails: {
+                path: 'ledgerDetails',
+              },
+            },
+          },
           app: {
             path: 'channels/chat/app',
           },
@@ -305,7 +322,6 @@ const linking = {
             path: 'channels/claimApp',
           },
           reports: 'reports',
-          settings: 'settings',
           help: 'help',
           invoices: 'invoices',
           ledger: 'ledger',
@@ -313,9 +329,18 @@ const linking = {
             path: 'threads/chat',
             // exact: true,
           },
+          // ledgerDetails: {
+          //   path: 'principal/ledgerDetails',
+          //   screens: {
+          //     order: {
+          //       path: 'principal/order',
+          //     },
+          //   },
+          // },
           threadDetails: {
             path: 'threads/chat/details',
           },
+
           chequeBookPartyList: {
             path: 'chequebook/chequebookpartylist',
           },
@@ -409,6 +434,7 @@ const linking = {
                   },
                 },
               },
+
               customers: {
                 path: 'customers',
                 screens: {
@@ -506,6 +532,14 @@ const linking = {
               },
               list: {
                 path: 'list',
+              },
+            },
+          },
+          settings: {
+            path: 'settings',
+            screens: {
+              payment: {
+                path: 'payment',
               },
             },
           },

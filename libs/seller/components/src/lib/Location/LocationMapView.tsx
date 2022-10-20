@@ -70,13 +70,13 @@ const LocationMapView = React.memo(
           }}
           scrollEnabled={true}
         >
-          <Marker
+          {/* <Marker
             coordinate={{
               latitude: userLatitude,
               longitude: userLongitude,
             }}
             image={{ uri: PNGS.MarkerImage }}
-          />
+          /> */}
         </MapView>
       </View>
     );

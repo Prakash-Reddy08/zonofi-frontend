@@ -162,7 +162,7 @@ export const Orders: React.FC<OrdersProps> = ({
         heading: 'ORDER DATE',
         value:
           !_.isUndefined(order?.documentDate) &&
-          moment(order?.documentDate).format('DD MMMM, YYYY'),
+          moment(order?.documentDate).format('DD MMM, YYYY'),
       },
       type === OrderVariants.CONFIRMED || type === OrderVariants.WAITING
         ? { heading: 'CONFIRMED ORDER NO', value: order?.erpOrderNumber }
@@ -177,8 +177,7 @@ export const Orders: React.FC<OrdersProps> = ({
             heading: 'OFFER ITEMS',
             value:
               order?.lineCountBySkuType
-                .find((x) => x.skuType === 'OF')
-                .totalLines.toString() ?? '0',
+                .find((x) => x.skuType === 'OF')?.totalLines?.toString() ?? '0',
           },
       type === OrderVariants.CANCEL || type === OrderVariants.MODIFIED
         ? {
@@ -353,7 +352,7 @@ export const Orders: React.FC<OrdersProps> = ({
       isEmpty={getEmptyState()}
       navigateToDetails={() =>
         linkTo(
-          `/admin/channels/app?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
+          `/admin/principal/order?id=${channelID}&orderId=${order.id}&appId=ORDAPP01&mode=new`
         )
       }
     />

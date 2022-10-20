@@ -15,7 +15,7 @@ import {
   store,
   useGetPatyBookAccountMutation,
   updatePayableAmount,
-  Customer,
+  CustomersEntity
 } from '@zonofi/zono-money-store';
 import React, {
   useCallback,
@@ -46,15 +46,15 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   const [getPartyAccountData, partyAccountData] =
     useGetPatyBookAccountMutation();
   const dispatch = useDispatch();
-  const [customer, setCustomer] = useState<Customer>();
+  const [customer, setCustomer] = useState<CustomersEntity>();
 
   useEffect(() => {
     if (
-      custInviteData.buyer?.workspaceId &&
+      custInviteData.inviteId &&
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
       });
     }
@@ -63,7 +63,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       const customerData = partyAccountData?.data.customers?.find(
-        (x) => x.buyerWorkspaceId === custInviteData?.buyer?.workspaceId
+        (x) => x.inviteId === custInviteData?.inviteId
       );
       setCustomer(customerData);
       setCanViewVendorData(true);

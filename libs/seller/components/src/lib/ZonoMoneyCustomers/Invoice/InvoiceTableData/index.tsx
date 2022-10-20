@@ -100,7 +100,7 @@ export const Columns = (
               fontFamily: 'Fira Sans',
             }}
           >
-            {moment(data.invoiceDate).format('Do MMMM, YYYY')}
+            {moment(data.invoiceDate).format('Do MMM, YYYY')}
           </div>
         );
       },
@@ -114,7 +114,7 @@ export const Columns = (
             style={{
               textAlign: 'left',
               width: 100,
-              marginLeft: 10,
+              marginLeft: 1,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
             }}
@@ -192,7 +192,7 @@ export const Columns = (
               fontFamily: 'Fira Sans',
             }}
           >
-            {data.dueDate ? moment(data.dueDate).format('Do MMMM, YYYY') : ''}
+            {data.dueDate ? moment(data.dueDate).format('Do MMM, YYYY') : ''}
           </div>
         );
       },
@@ -263,7 +263,6 @@ export const Columns = (
           <div
             style={{
               textAlign: 'left',
-              marginLeft: 10,
               width: 80,
               color: Colors.zonoDarkGrey,
               font: 'normal normal normal 12px/15px Fira Sans',
@@ -297,10 +296,10 @@ export const Columns = (
                     <div
                       style={{
                         alignItems: 'center',
-                        width: '100%',
+                        width: '60%',
                         display: 'flex',
                         flexDirection: 'row',
-                        marginLeft: 10,
+                        marginLeft: 19,
                         fontSize: 14,
                         fontFamily: 'Fira Sans',
                         textDecorationLine: 'underline',
@@ -320,7 +319,7 @@ export const Columns = (
                   width: '100%',
                   display: 'flex',
                   flexDirection: 'row',
-                  marginLeft: 10,
+                  marginLeft: 19,
                   fontSize: 14,
                   fontFamily: 'Fira Sans',
                 }}

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
-// import { BlurView } from 'expo-blur';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import {
@@ -14,10 +13,11 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { SVGS } from '../../Assets';
-import { envConfig } from '@zonofi/seller-helpers';
 import { ShareOptions } from '../helpers';
 import { STRINGS } from '../strings';
-const PAYMENT_URL = envConfig.getConfigValue('PAYMENT_URL');
+import { BlurView } from '../../BlurView';
+import ProvideContactModal from '../ProvideContactModal';
+import _ from 'lodash';
 
 const ShareModal = ({
   showShareModal,
@@ -34,15 +34,36 @@ const ShareModal = ({
   setBodyText,
   isLoading,
   setIsLoading,
+  getInviteLink,
+  editedSubject,
+  setEditedSubject,
+  editedBody,
+  setEditedBody,
+  setShowAddNumberModal,
+  getCustomerDetails,
 }) => {
   const [link, setLink] = useState('');
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
-  const [editedSubject, setEditedSubject] = useState('');
-  const [editedBody, setEditedBody] = useState('');
-
+  const [mobileNumber, setMobileNumber] = useState('');
+  
   useEffect(() => {
-    setLink(`${PAYMENT_URL}${customerDetails.inviteId}`);
+    const getLink = async () => {
+      const response = await getInviteLink({
+        workspaceId: customerDetails.workspaceId,
+        inviteId: customerDetails.inviteId,
+      });
+      setLink(response);
+    };
+    const getCustomer = async () => {
+      const response = await getCustomerDetails(
+        customerDetails.inviteId,
+        customerDetails.workspaceId
+      );
+      response?.records && setMobileNumber(response?.records[0]?.phone);
+    };
+    getLink();
+    getCustomer();
   }, []);
 
   useEffect(() => {
@@ -64,17 +85,22 @@ const ShareModal = ({
   const handleTabChange = (tab, type) => {
     setActiveTab(tab);
     if (!(tab === STRINGS.OTHER) && communicationType !== type) {
-      setIsLoading((loaders) => ({
-        ...loaders,
-        message: true,
-      }));
-
+      //setIsLoading(true);
       setCommunicationType(type);
     }
   };
 
   const handleWhatsappShare = () => {
     window.open(whatsappLink, '_blank');
+  };
+
+  const handleSmsShare = () => {
+    if (!_.isNull(mobileNumber)) {
+      handleShareClick(editedSubject, editedBody);
+    } else {
+      setShowShareModal(false);
+      setShowAddNumberModal(true);
+    }
   };
 
   const tabs = (tab, lable, icon, type) => {
@@ -111,6 +137,8 @@ const ShareModal = ({
           onPress={() => {
             activeTab === STRINGS.WHATSAPP
               ? handleWhatsappShare()
+              : activeTab === STRINGS.SMS
+              ? handleSmsShare()
               : handleShareClick(editedSubject, editedBody);
           }}
           style={styles.button}
@@ -141,129 +169,130 @@ const ShareModal = ({
         setShowShareModal(false);
       }}
     >
-      {/* <BlurView intensity={100} style={styles.modalBackground}> */}
-      <View style={styles.modalShareLink}>
-        <View style={styles.modalTitle}>
-          <Text style={styles.modalTitleText}>
-            {isShare ? STRINGS.SHARE_HEADER : STRINGS.REMINDER_HEADER}
-          </Text>
-          <Pressable
-            style={styles.clearIcon}
-            onPress={() => {
-              setCommunicationType('EMAIL');
-              setShowShareModal(false);
-            }}
-          >
-            <img src={SVGS.CloseIconSVG} />
-          </Pressable>
-        </View>
-        <Text style={styles.modalSubTitleText}>
-          {isShare ? STRINGS.SHARE_SUB_HEADER : STRINGS.REMINDER_SUB_HEADER}{' '}
-          {customerDetails.name} Company
-        </Text>
-        <View style={styles.textAreaContainer}>
-          <View style={styles.tabsContainer}>
-            {ShareOptions.map((option) =>
-              tabs(option.tab, option.lable, option.icon, option.type)
-            )}
-          </View>
-          {isLoading ? (
-            <View style={styles.loadingStatus}>
-              <ActivityIndicator
-                color={Colors.zonoDarkGrey}
-                size={'small'}
-                style={styles.activityIndicator}
-              />
-            </View>
-          ) : !(activeTab === STRINGS.OTHER) ? (
-            <ScrollView
-              showsHorizontalScrollIndicator={false}
-              keyboardShouldPersistTaps="always"
-              nestedScrollEnabled={true}
-              style={styles.messageContainer}
+      <BlurView />
+      <View style={styles.modalBackground}>
+        <View style={styles.modalShareLink}>
+          <View style={styles.modalTitle}>
+            <Text style={styles.modalTitleText}>
+              {isShare ? STRINGS.SHARE_HEADER : STRINGS.REMINDER_HEADER}
+            </Text>
+            <Pressable
+              style={styles.clearIcon}
+              onPress={() => {
+                setCommunicationType('EMAIL');
+                setShowShareModal(false);
+              }}
             >
-              <Text style={styles.message}>Message</Text>
-              {!(activeTab === STRINGS.SMS) ? (
-                activeTab === STRINGS.MAIL ? (
-                  <>
-                    <div
-                      id="editedSubject"
-                      dangerouslySetInnerHTML={{ __html: subjectText }}
-                      contentEditable
-                      onInput={handleEditSubject}
-                      style={{
-                        color: '#FFFFFF',
-                        font: 'normal normal normal 12px/18px Fira Sans',
-                        outlineStyle: 'none',
-                      }}
-                    />
-                    <div
-                      id="editedText"
-                      dangerouslySetInnerHTML={{ __html: bodyText }}
-                      contentEditable
-                      onInput={handleEditBody}
-                      style={{
-                        color: '#FFFFFF',
-                        font: 'normal normal normal 12px/18px Fira Sans',
-                        outlineStyle: 'none',
-                      }}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <TextInput
-                      value={subjectText}
-                      style={styles.subject}
-                      onChangeText={(e) => {
-                        setSubjectText(e);
-                        setEditedSubject(e);
-                      }}
-                    />
-                    <TextInput
-                      multiline={true}
-                      value={bodyText}
-                      style={styles.whatsappContent}
-                      onChangeText={(e) => {
-                        setBodyText(e);
-                        setEditedBody(e);
-                      }}
-                    />
-                  </>
-                )
-              ) : (
-                <>
-                  <Text style={styles.subject}>{subjectText}</Text>
-                  <Text style={styles.body}>{bodyText}</Text>
-                </>
+              <img src={SVGS.CloseIconSVG} />
+            </Pressable>
+          </View>
+          <Text style={styles.modalSubTitleText}>
+            {isShare ? STRINGS.SHARE_SUB_HEADER : STRINGS.REMINDER_SUB_HEADER}{' '}
+            {customerDetails.name} Company
+          </Text>
+          <View style={styles.textAreaContainer}>
+            <View style={styles.tabsContainer}>
+              {ShareOptions.map((option) =>
+                tabs(option.tab, option.lable, option.icon, option.type)
               )}
-            </ScrollView>
-          ) : (
-            <View style={styles.searchInputContainer}>
-              <View style={styles.searchInput}>
-                <TextInput
-                  editable={false}
-                  value={link}
-                  style={styles.linkStyle}
+            </View>
+            {isLoading ? (
+              <View style={styles.loadingStatus}>
+                <ActivityIndicator
+                  color={Colors.zonoDarkGrey}
+                  size={'small'}
+                  style={styles.activityIndicator}
                 />
               </View>
-              <View style={styles.copyLinkView}>
-                <TouchableOpacity
-                  onPress={() => navigator.clipboard.writeText(link)}
-                >
-                  <img src={SVGS.CopyLink} />
-                </TouchableOpacity>
-                <Text style={styles.copyText}>Copy Link</Text>
+            ) : !(activeTab === STRINGS.OTHER) ? (
+              <ScrollView
+                showsHorizontalScrollIndicator={false}
+                keyboardShouldPersistTaps="always"
+                nestedScrollEnabled={true}
+                style={styles.messageContainer}
+              >
+                <Text style={styles.message}>Message</Text>
+                {!(activeTab === STRINGS.SMS) ? (
+                  activeTab === STRINGS.MAIL ? (
+                    <>
+                      <div
+                        id="editedSubject"
+                        dangerouslySetInnerHTML={{ __html: subjectText }}
+                        contentEditable
+                        onInput={handleEditSubject}
+                        style={{
+                          color: '#FFFFFF',
+                          font: 'normal normal normal 12px/18px Fira Sans',
+                          outlineStyle: 'none',
+                        }}
+                      />
+                      <div
+                        id="editedText"
+                        dangerouslySetInnerHTML={{ __html: bodyText }}
+                        contentEditable
+                        onInput={handleEditBody}
+                        style={{
+                          color: '#FFFFFF',
+                          font: 'normal normal normal 12px/18px Fira Sans',
+                          outlineStyle: 'none',
+                        }}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <TextInput
+                        value={subjectText}
+                        style={styles.subject}
+                        onChangeText={(e) => {
+                          setSubjectText(e);
+                          setEditedSubject(e);
+                        }}
+                      />
+                      <TextInput
+                        multiline={true}
+                        value={bodyText}
+                        style={styles.whatsappContent}
+                        onChangeText={(e) => {
+                          setBodyText(e);
+                          setEditedBody(e);
+                        }}
+                      />
+                    </>
+                  )
+                ) : (
+                  <>
+                    <Text style={styles.subject}>{subjectText}</Text>
+                    <Text style={styles.body}>{bodyText}</Text>
+                  </>
+                )}
+              </ScrollView>
+            ) : (
+              <View style={styles.searchInputContainer}>
+                <View style={styles.searchInput}>
+                  <TextInput
+                    editable={false}
+                    value={link}
+                    style={styles.linkStyle}
+                  />
+                </View>
+                <View style={styles.copyLinkView}>
+                  <TouchableOpacity
+                    onPress={() => navigator.clipboard.writeText(link)}
+                  >
+                    <img src={SVGS.CopyLink} />
+                  </TouchableOpacity>
+                  <Text style={styles.copyText}>Copy Link</Text>
+                </View>
               </View>
+            )}
+          </View>
+          {!(activeTab === STRINGS.OTHER) && (
+            <View style={styles.modalButtonsContainer}>
+              {renderShareButton()}
             </View>
           )}
         </View>
-        {!(activeTab === STRINGS.OTHER) && (
-          <View style={styles.modalButtonsContainer}>
-            {renderShareButton()}
-          </View>
-        )}
       </View>
-      {/* </BlurView> */}
     </Modal>
   );
 };
@@ -311,7 +340,7 @@ const styles = EStyleSheet.create({
   },
   searchInput: {
     height: '65rem',
-    width: '520rem',
+    width: '250rem',
     backgroundColor: '#21222B',
     display: 'flex',
     justifyContent: 'center',
@@ -323,7 +352,7 @@ const styles = EStyleSheet.create({
     fontSize: '16rem',
     color: '#4BC4FA',
     lineHeight: '25rem',
-    marginLeft: '10rem',
+    textAlign: 'center',
   },
   whatsappContent: {
     fontSize: '13rem',
@@ -395,6 +424,7 @@ const styles = EStyleSheet.create({
     alignSelf: 'center',
   },
   modalBackground: {
+    backgroundColor: 'rgba(0,0,0,0.5)',
     width: '100%',
     height: '100%',
     display: 'flex',

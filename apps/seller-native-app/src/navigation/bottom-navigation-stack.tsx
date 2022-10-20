@@ -4,8 +4,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
-import { PrincipalStack } from './principal-stack';
-import { ZonoMoneyStack } from './zono-money-stack';
 import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
 import { colors } from '@zonofi/seller-design-system';
@@ -18,6 +16,11 @@ type BottomNavigationStackProps = {};
 export const BottomNavigationStack: React.FC<
   BottomNavigationStackProps
 > = () => {
+  const focusedStateWiseColors = (focused: boolean) => {
+    return focused
+      ? colors.mediumAquamarine.color
+      : colors.metallicSilver.color;
+  };
   return (
     <Tab.Navigator
       screenOptions={{
@@ -35,7 +38,7 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.HOME,
           headerShown: false,
           tabBarIcon: ({ focused }) => (
-            <ICONS.Home color={focused ? '#64e6ba' : '#a1a3b4'} />
+            <ICONS.Home color={focusedStateWiseColors(focused)} />
           ),
         }}
       />
@@ -47,39 +50,11 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.CHANNELS,
           headerShown: false,
           tabBarIcon: ({ focused }) => (
-            <ICONS.Channels color={focused ? '#64e6ba' : '#a1a3b4'} />
+            <ICONS.Channels color={focusedStateWiseColors(focused)} />
           ),
         }}
       />
-      <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PRINCIPALSTACK}
-        component={PrincipalStack}
-        options={{
-          unmountOnBlur: true,
-          tabBarLabel: Strings.PRINCIPAL,
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Icon
-              name="projector-screen"
-              type="material-community"
-              size={25}
-              color={focused ? '#64e6ba' : '#a1a3b4'}
-            />
-          ),
-        }}
-      />
-      <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ZONOMONEYSTACK}
-        component={ZonoMoneyStack}
-        options={{
-          unmountOnBlur: true,
-          tabBarLabel: Strings.MONEY,
-          headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <ICONS.ZonoMoney color={focused ? '#64e6ba' : '#a1a3b4'} />
-          ),
-        }}
-      />
+
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.MORESTACK}
         component={MoreStack}
@@ -92,7 +67,7 @@ export const BottomNavigationStack: React.FC<
               name="th-large"
               type="font-awesome"
               size={25}
-              color={focused ? '#64e6ba' : '#a1a3b4'}
+              color={focusedStateWiseColors(focused)}
             />
           ),
         }}
@@ -104,7 +79,7 @@ export const BottomNavigationStack: React.FC<
 const styles = StyleSheet.create({
   tabStyle: {
     borderTopWidth: 0,
-    backgroundColor: colors.darkGunmetal.color,
+    backgroundColor: colors.darkGunmetal.secondary,
     height: 70,
     paddingTop: 10,
     alignItems: 'center',

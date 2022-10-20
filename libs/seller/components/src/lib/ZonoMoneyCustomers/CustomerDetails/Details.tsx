@@ -23,7 +23,9 @@ const Details = (props) => {
   const editProfile = () => {
     linkTo(`/admin/invites/addcustomers?id=${selectedId}`);
   };
-  const address = JSON.parse(customer?.physicalAddress);
+  const address = customer?.physicalAddress
+    ? JSON.parse(customer?.physicalAddress)
+    : {};
 
   const details = (title, value) => {
     return (

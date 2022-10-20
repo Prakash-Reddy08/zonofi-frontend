@@ -51,7 +51,7 @@ export const ToastComponent: React.FC<ToastComponentProps> = () => {
   return (
     <Snackbar
       borderRadius={10}
-      colors={variantToColors(toast.type)}
+      colors={variantToColors('DANGER')}
       delay={10000}
       trigger={toast.canDisplay}
       dismiss={() => {

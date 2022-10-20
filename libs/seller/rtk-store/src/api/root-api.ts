@@ -20,7 +20,9 @@ const baseQuery = fetchBaseQuery({
   // baseUrl: getConfigValue('REQUEST_BASE_URL'),
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    const accessToken = getToken(sellerStore.getState());
+    // const accessToken = getToken(sellerStore.getState());
+    const accessToken =
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NjAxMTM3MywiZXhwIjoxNjY2MDk3NzczfQ.CvuvVqcFE35qogvCzfLXvhIp7YFxrnX0Mg8bMPk8ndg';
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
@@ -67,5 +69,5 @@ export const sellerApi = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),
-  tagTypes: ['User']
+  tagTypes: ['User', 'Payment']
 });

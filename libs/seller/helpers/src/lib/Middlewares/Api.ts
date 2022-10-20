@@ -122,7 +122,7 @@ Api.interceptors.response.use(
                 }
                 isTokenRefreshing = false;
                 return Api(originalRequest);
-              } else if (res.status === 401) {
+              } else if (res?.status === 401) {
                 dispatch(userOperations.logout());
                 //@ts-ignore
                 if (res?.message?.includes('Error verifying refreshToken')) {

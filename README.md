@@ -65,6 +65,8 @@ npx nx g component component-name --project=stack-name
 Run  this command `npx nx g lib folder-name --directory lib-name --simple-module-name --unit-test-runner jest -d`
 This will create an empty folder with simple test files.
 
+Example `npx nx g lib home-stack --directory seller --simple-module-name`
+
 ## Creating a redux slice
 Run  this command `npx nx generate @nrwl/react:redux example-slice-name --project=store --directory=zonofi`
 

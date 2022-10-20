@@ -20,6 +20,7 @@ export interface VerifyOTPResponse {
   integrationToken: string;
   alertMessage?: string;
   attemptsLeft?: number;
+  workspace: Workspace;
 }
 
 export interface SendOTPRequest {
@@ -42,4 +43,30 @@ export interface SendOTPResponse {
 export interface UserTokens {
   token: string;
   refreshToken: string;
+}
+
+export interface Workspace {
+  id: string;
+  spaceName: string;
+  location?: number[] | null;
+  address: Address;
+  userId: string;
+  createdDate: string;
+  updatedDate: string;
+  updatedBy?: null;
+  profilePic?: null;
+  timeZone: string;
+  defaultCurrencyCode: string;
+  isoLanguageCode?: null;
+  isoCountryCode: string;
+}
+export interface Address {
+  neighborhood: string;
+  suburb: string;
+  city: string;
+  state_district: string;
+  state: string;
+  country: string;
+  postcode: string;
+  formatted: string;
 }

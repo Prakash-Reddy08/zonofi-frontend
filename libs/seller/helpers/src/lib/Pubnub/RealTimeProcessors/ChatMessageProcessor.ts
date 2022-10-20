@@ -1,9 +1,9 @@
-// @ts-nocheck
+//@ts-nocheck
 import NavigationService from '../../NavigationService';
 import SpecialMessageProcessor from './SpecialMessageProcessor';
 import { showNotification } from '../PubnubService';
 import { dispatch } from '@zonofi/seller-store';
-import { messagesOperations, threadOperations } from '@zonofi/zono-money-store';
+import { messagesOperations, threadOperations } from '@zonofi/seller-store';
 import { ThreadTypesEnum } from '../../enum-types';
 export default class ChatMessageProcessor {
   constructor(msg, userId, notifyPath, notifyParams) {

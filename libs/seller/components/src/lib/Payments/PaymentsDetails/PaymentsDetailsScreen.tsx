@@ -33,8 +33,8 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import { PendingPayment, PaymentFailed } from '../../Icons';
 import { AlertMessage } from '../../AlertMessage';
 import LinearGradient from 'react-native-linear-gradient';
-// import { BlurView } from 'expo-blur';
 import { Strings } from '../constants';
+import { BlurView } from '../../BlurView';
 
 interface Props extends PropsFromRedux {}
 
@@ -147,13 +147,13 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         customerName: data.customerName ?? '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
-        date: moment(data.createdDate).format('Do, MMMM YYYY'),
+        date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentMode: data.paymentMode,
         paymentType: data.paymentType,
         amountPaid: data.amountPaid,
         instrumentNumber: data.instrumentNumber ?? '-',
         instrumentDate: data.instrumentDate
-          ? moment(data.instrumentDate).format('Do, MMMM YYYY')
+          ? moment(data.instrumentDate).format('Do, MMM YYYY')
           : '-',
         paymentRefCode: data.paymentRefCode ?? '-',
         bankName: data.bankName ?? '-',
@@ -174,7 +174,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
         errorDetails: data.errorDetails,
         paymentSettleMent: data.paymentSettleMent,
         bankReference: data.bankReference ?? '-',
-        paymentDate: moment(data.paymentDate).format('Do, MMMM YYYY, hh:mm A'),
+        paymentDate: moment(data.paymentDate).format('Do, MMM YYYY, hh:mm A'),
       });
 
       setIsLoading(false);
@@ -341,7 +341,7 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
           setShowCancellationConfrimationModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalBackground}>
           <View style={styles.modalRecordConfirmation}>
             <View style={styles.recordModalTitle}>
@@ -383,7 +383,6 @@ const PaymentsDetailsScreen: React.FC<Props> = ({
             </View>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };

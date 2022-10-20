@@ -7,6 +7,7 @@ import { Divider } from 'react-native-paper';
 import { EntityType } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import { PaymentTimelineItem } from './PaymentTimelineItem';
+import OnHoverScrollContainer from '../../CustomScrollDiv';
 
 export interface TimeLineProps {
   getEvents: any;
@@ -75,12 +76,17 @@ export const TimeLine: React.FC<TimeLineProps> = ({
     <View style={styles.container}>
       <Text style={styles.headingText}>{headerText}</Text>
       <Divider style={styles.divider} />
-      <FlatList
-        data={data}
-        renderItem={({ item }) => <PaymentTimelineItem item={item} />}
-        onEndReached={onFetchNewData}
-        extraData={data}
-      />
+      <OnHoverScrollContainer
+        className={undefined}
+        style={{ rightPosition: '-6px', height: '97%' }}
+      >
+        <FlatList
+          data={data}
+          renderItem={({ item }) => <PaymentTimelineItem item={item} />}
+          onEndReached={onFetchNewData}
+          extraData={data}
+        />
+      </OnHoverScrollContainer>
     </View>
   );
 };

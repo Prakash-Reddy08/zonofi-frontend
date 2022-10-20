@@ -10,4 +10,13 @@ export {
   getChannelsLastRefreshedDateTime,
   getThreadsLastRefreshedDateTime,
   getSelectedPrincipal,
+  updateSelectedPreferences,
+  getToastState,
+  updateBankDetails,
+  getBankAccountDetails,
 } from './userPreferencesSlice';
+export {
+  getPaymentPreferences,
+  updatePaymentPreferences,
+  getBankDetails,
+} from './UserPreferencesThunk';

@@ -10,6 +10,10 @@ export interface SelectedPrincipal {
   id: string;
 }
 
+export interface SelectedPreferences {
+  activeTab: string;
+}
+
 export enum SelectedDateFilterType {
   INVOICE = 'invoiceFilters',
   PAYMENT = 'paymentFilters',
@@ -38,4 +42,61 @@ export interface SelectedPrincipal {
   inviteId: string;
   principalWorkspaceId: string;
   spaceName: string;
+}
+
+export interface PaymentPreferences {
+  sellerWorkspaceId?: string;
+  expiry?: number;
+  upi: boolean;
+  netBanking: boolean;
+  wallet: boolean;
+  creditCard: boolean;
+  debitCard: boolean;
+}
+export interface PaymentPreferencesResponse {
+  linkSetting: PaymentPreferences;
+  statusCode: number;
+  responseStatus: string;
+  message?: string;
+}
+export interface Toast {
+  canDisplay: boolean;
+  title: string;
+  message: string;
+  colorCode: string;
+}
+
+export interface BankDetails {
+  bankAccounts: BankAccounts[];
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface BankAccounts {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  workspaceId: string;
+  accountNumber: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
+  bankCity: string;
+  bankStateCode: string;
+  bankCountryCode: string;
+  utr: string;
+  branch: string;
+  micr: string;
+  accessType: string;
+  upiId: string;
+  isUsedForSettlement: boolean;
+  isUsedForCashBack: boolean;
+  status: string;
+}
+
+export interface CustomerBankDetails {
+  accountNumber: string;
+  accountHolderName: string;
+  IFSCCode: string;
+  bankName: string;
 }

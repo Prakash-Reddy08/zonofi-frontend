@@ -15,6 +15,7 @@ import DayPickerModal from '../DateFilter/DayPickerModal/DayPickerModal';
 import DateRangePickerModal from '../DateFilter/DateRangePickerModal/DateRangePickerModal';
 import { updateDateFilters } from '../helpers/helpers';
 import ReactTable from '../../ReactTable';
+import { DashboardColors } from '../../Dashboard';
 
 const ViewAll = ({
   columns,
@@ -33,6 +34,7 @@ const ViewAll = ({
   const { getDateFilter } = useDaybookPage(date);
   const route = useRoute();
   const isTeamRoute = route?.name === 'teamCollection';
+  const isDueByRoute = route?.name === 'dueByRoute';
   // const showPagination = route?.name === 'dueByCustomerReport';
   const showCards = [
     'teamCollection',
@@ -101,6 +103,70 @@ const ViewAll = ({
           disableDownload={data?.length > 0}
         />
       </View>
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        {route?.name === 'teamMemberOutstandingSummary' && (
+          <View style={styles.summaryCard2}>
+            <Card
+              title={'Team Members'}
+              amount={0}
+              color={DashboardColors.zonoWhite}
+            />
+            <Card
+              title={'Customers'}
+              amount={0}
+              color={DashboardColors.ZonoNeoBlue}
+            />
+            <Card
+              title={'Invoices Due'}
+              amount={0}
+              color={DashboardColors.zonoMellowYellow}
+            />
+            <Card
+              title={'Amount Due'}
+              amount={0}
+              color={DashboardColors.zonoBrightRed}
+            />
+          </View>
+        )}
+      </View>
+      <View
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        {route?.name === 'outstandingByRoute' && (
+          <View style={styles.summaryCard2}>
+            <Card
+              title={'Route Name'}
+              amount={0}
+              color={DashboardColors.zonoWhite}
+            />
+            <Card
+              title={'Team Members'}
+              amount={0}
+              color={DashboardColors.ZonoNeoBlue}
+            />
+            <Card
+              title={'No of Invoices'}
+              amount={0}
+              color={DashboardColors.ZonoPrimeGreen}
+            />
+            <Card
+              title={'Due Amount'}
+              amount={0}
+              color={DashboardColors.zonoBrightRed}
+            />
+          </View>
+        )}
+      </View>
       {showCards &&
         (isTeamRoute ? (
           <View style={styles.summaryCard}>
@@ -120,6 +186,15 @@ const ViewAll = ({
             <props.SummaryCards />
           </View>
         ))}
+
+      {isDueByRoute && (
+        <View style={styles.summaryCard}>
+          <Card title={'No of Routes'} amount={0} color={Colors.zonoWhite} />
+          <Card title={'Customers'} amount={0} color={Colors.zonoBrightRed} />
+          <Card title={'Invoices'} amount={0} color={Colors.zonoMellowYellow} />
+          <Card title={'Due Amount'} amount={0} color={Colors.zonoBrightRed} />
+        </View>
+      )}
       <View
         style={[styles.detailsContainer, { height: showCards ? '72%' : '87%' }]}
       >
@@ -205,6 +280,13 @@ const styles = EStyleSheet.create({
   },
   summaryCard: {
     height: '15%',
+    padding: 20,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  summaryCard2: {
+    height: '100%',
+    width: '85%',
     padding: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',

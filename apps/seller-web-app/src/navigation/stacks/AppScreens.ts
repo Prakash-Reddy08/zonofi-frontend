@@ -11,7 +11,6 @@ import {
   ThreadsLayout,
   HomeLayout,
   ReportsLayout,
-  SettingsLayout,
   EInvoiceLayout,
   PartyLedgerDetails,
   LedgerPartyListLayout,
@@ -19,6 +18,7 @@ import {
   ChatsLayout,
 } from '../../screens';
 import { CustomerHierarchyNavigator } from './CustomerHierarchyNavigator';
+import { SettingsNavigator } from './SettingsNavigator';
 import PaymentsNavigator from './PaymentsNavigator';
 import {
   InvitesScreenNavigator,
@@ -57,14 +57,14 @@ export const screens = [
     // component: Ledger,
     layout: '/admin',
   },
-  {
-    path: 'ledgerDetails',
-    name: 'LedgerDetails',
-    icon: 'clipboard-pencil',
-    component: PartyLedgerDetails,
-    layout: '/admin',
-    hide: true,
-  },
+  // {
+  //   path: 'ledgerDetails',
+  //   name: 'LedgerDetails',
+  //   icon: 'clipboard-pencil',
+  //   component: PartyLedgerDetails,
+  //   layout: '/admin',
+  //   hide: true,
+  // },
   {
     path: 'invites',
     name: 'Invites',
@@ -160,7 +160,7 @@ export const screens = [
     path: 'settings',
     name: 'Settings',
     icon: 'icon-Settings',
-    component: SettingsLayout,
+    component: SettingsNavigator,
     layout: '/admin',
     hide: true,
   },

@@ -5,13 +5,13 @@ import {
   OptionsButton,
   SvgAsset,
   SVGS,
-} from '@zonofi/design-system';
+} from '@zonofi/zono-money-design-system';
 import React, { useEffect, useState } from 'react';
 import { View, StyleSheet, Text } from 'react-native';
 import BankForm from '../bank-form/bank-form';
 import UpiForm from '../upi-form/upi-form';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 /* eslint-disable-next-line */

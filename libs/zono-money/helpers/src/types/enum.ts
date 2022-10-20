@@ -69,8 +69,9 @@ export enum PaymentMode {
   BANK_TRANSFER = 'BNTR',
   ONLINE = 'ONLINE',
   CASH = 'CASH',
-  WALLET = 'WALLET',
-  CREDIT_CARD = 'CREDIT_CARD',
+  ONLINE_WALLET = 'APP',
+  CREDIT_CARD = 'CC',
+  DEBIT_CARD = 'DC',
   TRANSFER = 'TF',
   CREDIT_NOTE = 'CN',
 }
@@ -152,11 +153,6 @@ export enum DayBookSummaryCardType {
   COLLECTION = 'collection',
   CHECKINS = 'check-ins',
   PENDINGINVOICE = 'pending-invoice',
-}
-
-export enum SellerButtonVariants {
-  PLAIN = 'plain',
-  GRADIENT = 'gradient',
 }
 
 export enum AvatarSizeVariants {

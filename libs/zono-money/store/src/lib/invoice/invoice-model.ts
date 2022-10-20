@@ -88,7 +88,6 @@ export interface Address {
 }
 export interface InvoiceBysellerRequest {
   sellerWorkspaceId?: string;
-  buyerWorkspaceId?: string;
   inviteId?: string;
   pageNo?: number;
   pageSize?: number;
@@ -129,7 +128,7 @@ export interface ListInvoices {
 }
 
 export interface PartyAccountBookRequest {
-  buyerWorkspaceId?: string;
+  inviteId?: string;
   sellerWorkspaceId?: string;
 }
 export interface InvoiceResponse {
@@ -139,7 +138,7 @@ export interface InvoiceResponse {
   referenceInvoiceNumber: string;
   supTyp: string;
   invoiceDate: string;
-  dueDate: string;
+  dueDate?: string;
   invoiceAmount: number;
   paidAmount: number;
   irn: string;
@@ -169,7 +168,7 @@ export interface paymentHistoryDetails {
 }
 
 export interface SellerInvoiceRequest {
-  buyerWorkspaceId?: string;
+  inviteId?: string;
   pageNo?: number;
   pageSize?: number;
   sortBy?: string;
@@ -264,6 +263,7 @@ export interface CustomerGroupResponse {
 }
 export interface CustomersEntity {
   sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
   inviteId: string;
   companyName: string;
   address: string;

@@ -78,8 +78,10 @@ const SettlementTable = (props) => {
           return (
             <div
               style={{
+                borderBottomWidth: 0.1,
+                borderBottomColor: '#292933',
                 justifyContent: 'center',
-                color: 'white',
+                color: '#9295A5',
                 fontSize: 12,
                 width: 90,
                 height: 14,
@@ -167,7 +169,7 @@ const SettlementTable = (props) => {
                 justifyContent: 'center',
                 color: 'white',
                 fontSize: 12,
-                width: '5.7rem',
+                width: '60%',
                 height: 14,
 
                 font: 'normal normal normal 12px/15px Fira Sans',
@@ -189,7 +191,7 @@ const SettlementTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 fontSize: 14,
-                marginLeft: 2,
+                marginLeft: '4%',
                 fontFamily: 'Fira Sans',
                 color: 'white',
               }}
@@ -217,10 +219,11 @@ const SettlementTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 // justifyContent: 'flex-end',
-                marginLeft: 8,
+
                 width: 100,
                 color: 'white',
                 textAlign: 'start',
+
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -237,7 +240,7 @@ const SettlementTable = (props) => {
                 width: '130px',
                 display: 'flex',
                 // justifyContent: 'flex-end',
-                marginLeft: 10,
+                marginLeft: '8%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -262,6 +265,7 @@ const SettlementTable = (props) => {
                 marginLeft: 10,
                 width: 120,
                 color: 'white',
+
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -278,7 +282,7 @@ const SettlementTable = (props) => {
                 width: '120px',
                 display: 'flex',
                 justifyContent: 'flex-end',
-                marginLeft: 10,
+                marginLeft: '15%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -290,7 +294,7 @@ const SettlementTable = (props) => {
         },
       },
       {
-        id: 'settlementutr',
+        id: 'transferutr',
         Header: () => {
           return (
             <div
@@ -298,6 +302,7 @@ const SettlementTable = (props) => {
                 display: 'flex',
                 flexDirection: 'row',
                 // justifyContent: 'flex-end',
+
                 marginLeft: 8,
                 width: 100,
                 color: 'white',
@@ -305,22 +310,21 @@ const SettlementTable = (props) => {
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
-              Settlement UTR
+              Transfer UTR
             </div>
           );
         },
-        accessor: (data: { settlementUtr: any }) => {
-          let settlementUtr = data?.settlementUtr
-            ? `${data?.settlementUtr}`
-            : '-';
+        accessor: (data: { transferUtr: any }) => {
+          let settlementUtr = data?.transferUtr ? `${data?.transferUtr}` : '-';
           return (
             <div
               style={{
                 alignItems: 'center',
                 width: '130px',
+
                 display: 'flex',
                 // justifyContent: 'flex-end',
-                marginLeft: 10,
+                marginLeft: '17%',
                 flexDirection: 'row',
                 fontSize: 14,
                 fontFamily: 'Fira Sans',
@@ -345,6 +349,7 @@ const SettlementTable = (props) => {
                 marginLeft: 2,
                 width: 100,
                 color: 'white',
+
                 font: 'normal normal normal 12px/15px Fira Sans',
               }}
             >
@@ -362,13 +367,14 @@ const SettlementTable = (props) => {
             <div
               style={{
                 alignItems: 'center',
-                width: '140px',
+                width: '72%',
                 display: 'flex',
-
                 textAlign: 'right',
                 flexDirection: 'row',
                 fontSize: 14,
+
                 fontFamily: 'Fira Sans',
+                marginLeft: '17%',
               }}
             >
               {statusAsset}
@@ -378,6 +384,7 @@ const SettlementTable = (props) => {
                   fontSize: 14,
                   fontFamily: 'Fira Sans',
                   color: '#FFFFFF',
+                  textAlign: 'left',
                 }}
               >{`${status}`}</Text>
             </div>

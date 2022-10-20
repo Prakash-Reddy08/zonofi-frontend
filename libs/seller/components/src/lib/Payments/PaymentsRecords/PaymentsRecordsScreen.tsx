@@ -28,10 +28,10 @@ import { PaymentModeCode } from '../types/enums';
 import { Strings } from '../constants';
 import _ from 'lodash';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
-// import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
 import LinearGradient from 'react-native-linear-gradient';
 import { AlertMessage } from '../../AlertMessage';
+import { BlurView } from '../../BlurView';
 
 interface Props extends PropsFromRedux {}
 
@@ -98,9 +98,10 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     return list[0]?.name;
   };
 
-  const onSubmit = async () => {
+  const onSubmit = async (settleAutomatically = false) => {
     if (
       (selectedIds && selectedIds.length > 0) ||
+      settleAutomatically ||
       recordDetails.invoicesWithDetail?.some((i) => i.isSelected)
     ) {
       recordDetails.invoice = selectedIds.map((si) => {
@@ -207,7 +208,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
         customerName: data.customerName ?? '',
         sellerWorkspaceId: workspaceId,
         inviteId: route.params['inviteId'] ?? '',
-        date: moment(data.createdDate).format('Do, MMMM YYYY'),
+        date: moment(data.createdDate).format('Do, MMM YYYY'),
         paymentDate: data.paymentDate
           ? moment(data.paymentDate).format('YYYY-MM-DD HH:mm:ss')
           : '',
@@ -261,7 +262,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
           setShowRecordConfrimationModal(false);
         }}
       >
-        {/* <BlurView intensity={100} style={styles.modalBackground}> */}
+        <BlurView />
         <View style={styles.modalRecordConfirmation}>
           <View style={styles.recordModalTitle}>
             {/* <View style={styles.recordPaymentHeader}> */}
@@ -293,7 +294,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
             </TouchableOpacity>
             <TouchableOpacity
               style={styles.buttonWidthHeight}
-              onPress={onSubmit}
+              onPress={() => onSubmit(true)}
             >
               <LinearGradient
                 colors={['#49CCA0', '#00AA70']}
@@ -306,7 +307,6 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
             </TouchableOpacity>
           </View>
         </View>
-        {/* </BlurView> */}
       </Modal>
     );
   };
@@ -326,7 +326,7 @@ const PaymentsRecordsScreen: React.FC<Props> = ({
     <>
       <View style={styles.header}>
         <PaymentRecordsHeader
-          onSubmit={onSubmit}
+          onSubmit={() => onSubmit()}
           customerName={customerName}
           paymentId={recordDetails.paymentId}
           id={recordDetails.id}
@@ -410,6 +410,7 @@ const styles = EStyleSheet.create({
     height: '40%',
     borderRadius: 12,
     backgroundColor: '#21222B',
+    margin: 'auto',
   },
   closeIconView: { width: '33%', alignItems: 'flex-end' },
   recordModalTitle: {

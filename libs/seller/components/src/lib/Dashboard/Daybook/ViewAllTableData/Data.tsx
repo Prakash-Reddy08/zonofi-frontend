@@ -1,5 +1,5 @@
-import React from 'react';
-import { Text, View } from 'react-native';
+import React, { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
 import { DashboardColors } from '../../colors';
 import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
@@ -128,7 +128,40 @@ export const DueColumns = [
   {
     id: 'dueDate',
     Header: () => {
-      return <Text style={styles.thead}>Due Date</Text>;
+      const [show, setShow] = useState(false);
+
+      const getSvgComponent = (flip) => {
+        return flip ? (
+          <img
+            alt=""
+            src={SVGS.SortByIcon}
+            style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
+          />
+        ) : (
+          <img alt="" src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
+        );
+      };
+      return (
+        <>
+          <Text
+            style={[
+              styles.thead,
+              {
+                marginLeft: 5,
+              },
+            ]}
+          >
+            Due Date
+          </Text>
+          <Pressable
+            onPress={() => {
+              setShow(!show);
+            }}
+          >
+            {/* {getSvgComponent(show)} */}
+          </Pressable>
+        </>
+      );
     },
     accessor: (data) => {
       return (
@@ -151,22 +184,22 @@ export const DueColumns = [
     alignment: 'flex-start',
   },
   {
-    id: 'customerName',
-    Header: () => {
-      return <Text style={styles.thead}>Customer Name</Text>;
-    },
-    accessor: (data) => {
-      return <Text style={styles.textAccessor}>{data?.customerName}</Text>;
-    },
-    alignment: 'flex-start',
-  },
-  {
     id: 'invoiceNumber',
     Header: () => {
       return <Text style={styles.thead}>Invoice Number</Text>;
     },
     accessor: (data) => {
       return <Text style={styles.textAccessor}>{data?.docNumber ?? ''}</Text>;
+    },
+    alignment: 'flex-start',
+  },
+  {
+    id: 'customerName',
+    Header: () => {
+      return <Text style={styles.thead}>Customer Name</Text>;
+    },
+    accessor: (data) => {
+      return <Text style={styles.textAccessor}>{data?.customerName}</Text>;
     },
     alignment: 'flex-start',
   },
@@ -193,7 +226,14 @@ export const DueColumns = [
     },
     accessor: (data) => {
       return (
-        <Text style={[styles.textAccessor, { marginRight: 20 }]}>
+        <Text
+          style={[
+            styles.textAccessor,
+            {
+              marginRight: 20,
+            },
+          ]}
+        >
           ₹{data?.invoiceAmount ?? 0}
         </Text>
       );

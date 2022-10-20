@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, View } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import LoadingOverlay from '../LoadingOverlay';
@@ -12,6 +12,7 @@ import {
   USERPROFILE,
   GSTPROFILE,
   CUSTOMSETTINGS,
+  COMMUNICATION,
 } from './constants';
 import SidebarWeb from './sidebar.web';
 import { SettingHeaderWeb } from '.';
@@ -37,16 +38,26 @@ export default (props) => {
   } = props;
 
   const renderLogo = () => (
-    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoSimple }} />
+    <Image style={styles.logo} source={{ uri: PNGS.ZonoLogoV2 }} />
   );
 
+  const [customTab, setCustomTab] = useState(COMMUNICATION);
   return (
     <>
-      <SettingHeaderWeb
-        isSaveActive={isSaveActive}
-        onSaveClick={onSaveClick}
-        onCancelClick={onCancelClick}
-      />
+      {activeTab !== CUSTOMSETTINGS ? (
+        <SettingHeaderWeb
+          isSaveActive={isSaveActive}
+          onSaveClick={onSaveClick}
+          onCancelClick={onCancelClick}
+        />
+      ) : (
+        <SettingHeaderWeb
+          isSaveActive={isSaveActive}
+          onSaveClick={onSaveClick}
+          onCancelClick={onCancelClick}
+          show={true}
+        />
+      )}
       <View style={{ flexDirection: 'row', height: '100%' }}>
         <SidebarWeb
           activeTab={activeTab}
@@ -94,6 +105,8 @@ export default (props) => {
             updateWorkspaceDetails={updateWorkspaceDetails}
             throwError={throwError}
             hierarchyList={hierarchyList}
+            activeTab={customTab}
+            setActiveTab={setCustomTab}
           />
         )}
         {isLoading && <LoadingOverlay />}
