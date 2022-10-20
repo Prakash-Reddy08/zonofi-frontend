@@ -10,7 +10,7 @@ import {
 /* eslint-disable-next-line */
 export interface PaymentDetailsItemProps {
   heading: string;
-  value: string;
+  value: string | undefined;
 }
 
 export const PaymentDetailsItem: React.FC<PaymentDetailsItemProps> = ({

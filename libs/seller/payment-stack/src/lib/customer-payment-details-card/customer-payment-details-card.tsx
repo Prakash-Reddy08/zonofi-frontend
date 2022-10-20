@@ -81,12 +81,14 @@ export const CustomerPaymentDetailsCard: React.FC<
 
   return (
     <>
-      <AmountDetailsItem amount={totalAmount} dateTime={moment().toString()} />
+      <AmountDetailsItem
+        amount={totalAmount}
+        dateTime={moment(paymentBuyerDetails?.paymentDate).toString()}
+      />
       <View style={styles.outstandingContainer}>
         <PaymentDetailsItem
           heading={Strings.CUSTOMER_NAME}
           value={paymentBuyerDetails?.customerName}
-          // value={'Sri Karilali Amman Agency'}
         />
         <Divider style={styles.divider} />
         <PaymentDetailsItem

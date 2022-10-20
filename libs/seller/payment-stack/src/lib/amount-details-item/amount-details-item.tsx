@@ -10,7 +10,7 @@ import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface AmountDetailsItemProps {
-  amount: string;
+  amount: number;
   dateTime: string;
 }
 
