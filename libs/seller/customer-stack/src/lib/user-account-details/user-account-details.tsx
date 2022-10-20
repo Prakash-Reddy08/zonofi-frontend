@@ -11,7 +11,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
@@ -26,16 +26,20 @@ import {
   ShimmerView,
 } from '@zonofi/field-collection-design-system';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-
+import { EmptyCheckWrapper } from '@zonofi/shared';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface UserAccountDetailsProps {}
 
 export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
   const svgList = [
-    { svg: Z_SVGS.GooglePay, height: 23, width: 27 },
-    { svg: Z_SVGS.PhonePeLogo, height: 26, width: 26 },
-    { svg: Z_SVGS.PaytmLogo, height: 28, width: 51 },
-    { svg: Z_SVGS.BhimUpi, height: 30, width: 20 },
+    { svg: Z_SVGS.GooglePay, height: hvp(23), width: wvp(27) },
+    { svg: Z_SVGS.PhonePeLogo, height: hvp(26), width: wvp(26) },
+    { svg: Z_SVGS.PaytmLogo, height: hvp(28), width: wvp(51) },
+    { svg: Z_SVGS.BhimUpi, height: hvp(30), width: wvp(20) },
   ];
   const [request, response] = useGetAccountDetailsMutation();
   useEffect(() => {
@@ -62,71 +66,73 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
     <>
       {response.isLoading ? (
         <LoadingSpinner />
-      ) : !_.isEmpty(response?.data) ? (
-        <>
-          <View style={styles.center}>
-            <ShimmerView
-              ref={ref2}
-              width={wp(28)}
-              shimmerStyle={styles.shimmer}
-            >
-              <Image
-                source={{
-                  uri: response?.data?.qrCode,
-                  width: wp(28),
-                  height: hp(16),
-                }}
-                style={styles.qrCode}
-                resizeMode={'contain'}
-              />
-            </ShimmerView>
-            <View style={styles.padding}>
-              <View style={styles.accountHolder}>
-                <ShimmerText
-                  ref={ref1}
-                  textStyle={styles.text}
-                  width={wp(40)}
-                  text={response?.data?.virtualVpaId ?? '-'}
-                />
-                <View style={styles.iconBackground}>
-                  <Icon
-                    name="check"
-                    type="feather"
-                    size={11}
-                    color={colors.white.color}
+      ) : (
+        <EmptyCheckWrapper
+          check={_.isEmpty(response?.data)}
+          text={Strings.NO_CUSTOMERS}
+          Component={
+            <View>
+              <View style={styles.center}>
+                <ShimmerView
+                  ref={ref2}
+                  width={wp(28)}
+                  shimmerStyle={styles.shimmer}
+                >
+                  <Image
+                    source={{
+                      uri: response?.data?.qrCode,
+                      width: wp(28),
+                      height: hp(16),
+                    }}
+                    style={styles.qrCode}
+                    resizeMode={'contain'}
+                  />
+                </ShimmerView>
+                <View style={styles.padding}>
+                  <View style={styles.accountHolder}>
+                    <ShimmerText
+                      ref={ref1}
+                      textStyle={styles.text}
+                      width={wp(40)}
+                      text={response?.data?.virtualVpaId ?? '-'}
+                    />
+                    <View style={styles.iconBackground}>
+                      <Icon
+                        name="check"
+                        type="feather"
+                        size={11}
+                        color={colors.white.color}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.svgs}>
+                    {svgList.map((SVG, index) => (
+                      <View key={index}>
+                        <SVG.svg
+                          //@ts-ignore
+                          height={SVG.height}
+                          width={SVG.width}
+                        />
+                      </View>
+                    ))}
+                  </View>
+                  <Button
+                    variant={'plain'}
+                    text={Strings.SHARE_QR_CODE}
+                    style={styles.button}
+                    textStyle={styles.buttonText}
                   />
                 </View>
               </View>
-              <View style={styles.svgs}>
-                {svgList.map((SVG, index) => (
-                  <View key={index}>
-                    <SVG.svg
-                      //@ts-ignore
-                      height={SVG.height}
-                      width={SVG.width}
-                    />
-                  </View>
-                ))}
-              </View>
-              <Button
-                variant={'plain'}
-                text={Strings.SHARE_QR_CODE}
-                style={styles.button}
-                textStyle={styles.buttonText}
+              <Divider style={styles.divider} />
+              <BankDetails
+                accountName={response?.data?.vAccountId}
+                accountNumber={response?.data?.accountNumber}
+                ifsc={response?.data?.ifsc}
               />
             </View>
-          </View>
-          <Divider style={styles.divider} />
-          <BankDetails
-            accountName={response?.data?.vAccountId}
-            accountNumber={response?.data?.accountNumber}
-            ifsc={response?.data?.ifsc}
-          />
-        </>
-      ) : (
-        <View style={styles.emptyView}>
-          <Text style={styles.emptyText}>{Strings.UNABLE_FETCH_DATA}</Text>
-        </View>
+          }
+        />
       )}
     </>
   );

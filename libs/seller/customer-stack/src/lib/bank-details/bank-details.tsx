@@ -2,7 +2,7 @@ import { fontConfig, colors } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import { BankDetailsItem } from '../bank-details-item/bank-details-item';
 import { useGetAccountDetailsMutation } from '@zonofi/seller-rtk-store';
@@ -18,13 +18,13 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
   accountNumber,
   ifsc,
 }) => {
-  const [Request, Response] = useGetAccountDetailsMutation();
+  const [request, response] = useGetAccountDetailsMutation();
   useEffect(() => {
-    Request({
+    request({
       inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
     });
   }, []);
-
+  const EMPTY = '-';
   return (
     <View style={styles.container}>
       <Text style={styles.heading}>{Strings.BANK_DETAILS}</Text>
@@ -32,19 +32,19 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
         <View>
           <BankDetailsItem
             heading={Strings.ACCOUNT_NAME}
-            value={accountName ?? '-'}
+            value={accountName ?? EMPTY}
           />
           <BankDetailsItem
             heading={Strings.ACCOUNT_NUMBER}
-            value={accountNumber ?? '-'}
+            value={accountNumber ?? EMPTY}
             allowCopy={!_.isUndefined(accountNumber)}
           />
         </View>
         <View style={styles.columnRight}>
-          <BankDetailsItem heading={Strings.BANK_NAME} value={'-'} />
+          <BankDetailsItem heading={Strings.BANK_NAME} value={EMPTY} />
           <BankDetailsItem
             heading={Strings.IFSC_CODE}
-            value={ifsc ?? '-'}
+            value={ifsc ?? EMPTY}
             allowCopy={!_.isUndefined(ifsc)}
           />
         </View>

@@ -10,7 +10,10 @@ import _ from 'lodash';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import { ShimmerText } from '@zonofi/field-collection-design-system';
 import Clipboard from '@react-native-clipboard/clipboard';
-
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface BankDetailsItemProps {
   heading: string;
@@ -36,7 +39,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
   if (allowCopy) {
     return (
       <View>
-        <Text style={styles.Heading}>{heading}</Text>
+        <Text style={styles.heading}>{heading}</Text>
         <View style={styles.iconContainer}>
           <ShimmerText
             ref={ref1}
@@ -52,8 +55,8 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
           >
             <Z_SVGS.Copy
               //@ts-ignore
-              width={11}
-              height={14}
+              width={wvp(11)}
+              height={hvp(14)}
               style={styles.icon}
             />
           </TouchableOpacity>
@@ -63,7 +66,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
   } else {
     return (
       <View style={styles.details}>
-        <Text style={styles.Heading}>{heading}</Text>
+        <Text style={styles.heading}>{heading}</Text>
         <ShimmerText
           ref={ref1}
           textStyle={styles.shimmerText}
@@ -77,7 +80,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
 };
 
 const styles = StyleSheet.create({
-  Heading: {
+  heading: {
     ...fontConfig.default.regular,
     color: colors.manatee.color,
     fontSize: 12,

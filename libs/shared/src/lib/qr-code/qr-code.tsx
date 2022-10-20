@@ -9,6 +9,10 @@ import {
 } from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/seller-utilities';
 import _ from 'lodash';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface QrCodeProps {
@@ -17,10 +21,10 @@ export interface QrCodeProps {
 
 export const QrCode: React.FC<QrCodeProps> = ({ qrImage }) => {
   const svgList = [
-    { svg: Z_SVGS.GooglePay, height: 33, width: 37 },
-    { svg: Z_SVGS.PhonePeLogo, height: 36, width: 36 },
-    { svg: Z_SVGS.PaytmLogo, height: 38, width: 64 },
-    { svg: Z_SVGS.BhimUpi, height: 43, width: 32 },
+    { svg: Z_SVGS.GooglePay, height: hvp(33), width: wvp(37) },
+    { svg: Z_SVGS.PhonePeLogo, height: hvp(36), width: wvp(36) },
+    { svg: Z_SVGS.PaytmLogo, height: hvp(38), width: wvp(64) },
+    { svg: Z_SVGS.BhimUpi, height: hvp(43), width: wvp(32) },
   ];
 
   return (
