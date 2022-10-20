@@ -6,7 +6,9 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 
 const CompanyDetails = (props) => {
   const { customer } = props;
-  const address = JSON.parse(customer?.physicalAddress);
+  const address = customer?.physicalAddress
+    ? JSON.parse(customer?.physicalAddress)
+    : {};
   const displayDetails = (title, value) => {
     return (
       <View style={styles.dataContainer}>

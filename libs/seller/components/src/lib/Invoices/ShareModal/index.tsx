@@ -46,7 +46,7 @@ const ShareModal = ({
   const [whatsappLink, setWhatsappLink] = useState('');
   const [activeTab, setActiveTab] = useState(STRINGS.MAIL);
   const [mobileNumber, setMobileNumber] = useState('');
-
+  
   useEffect(() => {
     const getLink = async () => {
       const response = await getInviteLink({
@@ -85,11 +85,7 @@ const ShareModal = ({
   const handleTabChange = (tab, type) => {
     setActiveTab(tab);
     if (!(tab === STRINGS.OTHER) && communicationType !== type) {
-      setIsLoading((loaders) => ({
-        ...loaders,
-        message: true,
-      }));
-
+      //setIsLoading(true);
       setCommunicationType(type);
     }
   };

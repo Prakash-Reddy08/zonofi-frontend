@@ -97,11 +97,11 @@ const TableData = ({
             <tr
               {...row.getRowProps()}
               onClick={() => {
-                routeName === 'collection' &&
-                  navigateRecordDetailPage(
-                    row.original['id'],
-                    row.original['inviteId']
-                  );
+                // routeName === 'collection' &&
+                //   navigateRecordDetailPage(
+                //     row.original['id'],
+                //     row.original['inviteId']
+                //   );
               }}
               style={{
                 borderBottom: 'none',
@@ -227,7 +227,7 @@ const styles = EStyleSheet.create({
     width: '18px',
     display: 'flex',
     justifyContent: 'center',
-    marginRight: 10,
+    marginRight: 2,
   },
   flextNinetyStart: {
     width: '90%',

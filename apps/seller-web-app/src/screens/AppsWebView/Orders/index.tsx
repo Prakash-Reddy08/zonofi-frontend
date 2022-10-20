@@ -40,12 +40,13 @@ const OrdersAppWebView = (props) => {
   const [isDownload, setIsDownload] = useState(false);
   const webviewRef = useRef(null);
   const token = authenticationTokenOperations.getAllTokens().token;
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   let user = userOperations.getUser();
-  let linkedWorkspaceId = props?.id;
+  let linkedWorkspaceId = selectedPrincipal?.id;
   let orderId = props?.route ? props?.route?.params?.orderId : props?.orderId;
   let mode = props?.route?.params?.mode ?? 'new';
 
-  let channel = channelsOperations
+  let channel =  channelsOperations
     .getAllChannels()
     ?.find((x) => x.linkedWorkspaceId === linkedWorkspaceId && x.appId === 'ORDAPP01');
 
@@ -53,7 +54,6 @@ const OrdersAppWebView = (props) => {
   let linkedWorkspace = linkedWorkspacesOperations.getLinkedWorkspaceById(linkedWorkspaceId);
 
   const [show, setShow] = useState(true);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const [index, setIndex] = useState(1);
   const navigation = useNavigation();
   
@@ -106,7 +106,7 @@ const OrdersAppWebView = (props) => {
   };
 
   const webviewUrl = `${APPS_ENDPOINT}orders/index.html`;
-  // const webviewUrl = 'http://localhost:3001/apps/orders/index.html';
+  //const webviewUrl = 'http://localhost:3001/apps/orders/index.html';
 
   let payload = {};
   payload.sellerWorkspaceId =
@@ -168,7 +168,7 @@ const OrdersAppWebView = (props) => {
       const tokens = authenticationTokenOperations.getAllTokens();
       setIsLoading(true);
       Api.post('regenerate/token', tokens).then((res) => {
-        if (res.status === 200) {
+        if (res?.status === 200) {
           dispatch(
             authenticationTokenOperations.writeAuthenticationTokenData({
               param: 'token',
@@ -182,7 +182,7 @@ const OrdersAppWebView = (props) => {
             })
           );
           setTimeout(() => setIsLoading(false), 2300);
-        } else if (res.status === 401) {
+        } else if (res?.status === 401) {
           dispatch(userOperations.logout());
           AlertMessage(
             'ERROR',

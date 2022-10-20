@@ -12,11 +12,13 @@ import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getIsAuthenticated } from '@zonofi/seller-rtk-store';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  const isAuthenticated = true;
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
 
   return (
     <NavigationContainer

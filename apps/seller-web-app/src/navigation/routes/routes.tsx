@@ -304,6 +304,12 @@ const linking = {
               claims: {
                 path: 'claims',
               },
+              checkBook:{
+                path : 'checkBook'
+              },
+              ledgerDetails:{
+                path:'ledgerDetails'
+              }
             },
           },
           app: {
@@ -323,14 +329,14 @@ const linking = {
             path: 'threads/chat',
             // exact: true,
           },
-          ledgerDetails: {
-            path: 'principal/ledgerDetails',
-            screens: {
-              order: {
-                path: 'principal/order',
-              },
-            },
-          },
+          // ledgerDetails: {
+          //   path: 'principal/ledgerDetails',
+          //   screens: {
+          //     order: {
+          //       path: 'principal/order',
+          //     },
+          //   },
+          // },
           threadDetails: {
             path: 'threads/chat/details',
           },

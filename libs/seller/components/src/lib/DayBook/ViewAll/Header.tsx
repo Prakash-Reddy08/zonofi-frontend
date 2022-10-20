@@ -130,6 +130,15 @@ const Header = ({ title, ...props }) => {
           height: '100%',
         }}
       >
+        {/* {route.name === 'outstandingByTeamMember' && (
+          <TouchableOpacity
+            onPress={() => {}}
+            disabled={true}
+            style={styles.buttonDisabledStyle}
+          >
+            {<Text style={styles.buttonText}>Send SMS</Text>}
+          </TouchableOpacity>
+        )} */}
         <Popup
           trigger={
             <View
@@ -254,6 +263,25 @@ const Header = ({ title, ...props }) => {
 };
 
 const styles = EStyleSheet.create({
+  buttonDisabledStyle: {
+    width: '99rem',
+    height: '42rem',
+    borderRadius: '6px',
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#383941',
+    marginRight: '7rem',
+  },
+  buttonText: {
+    fontSize: 16,
+    fontFamily: 'Fira Sans',
+    fontWeight: '600',
+    letterSpacing: 0,
+    color: '#FFFFFF',
+    textTransform: 'capitalize',
+    opacity: 1,
+  },
   headerContainer: {
     flex: 1,
     flexDirection: 'row',

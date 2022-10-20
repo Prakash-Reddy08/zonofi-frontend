@@ -132,7 +132,7 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 7,
+                  paddingLeft: 17,
                 }}
               >
                 Team Member
@@ -148,7 +148,6 @@ const ViewAllCollection = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
-
                 paddingTop: 10,
                 paddingBottom: 10,
               }}
@@ -160,12 +159,17 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  paddingLeft: 7,
+                  paddingLeft: 17,
+                  paddingTop: 8,
+                  paddingBottom: 8,
                 }}
               >
                 <span
                   // onClick={() => navigateDetailPage(data?.id)}
-                  style={{ borderBottom: '1px solid white' }}
+                  style={{
+                    borderBottom: '1px solid white',
+                    textAlign: 'left',
+                  }}
                 >
                   {data?.teamMemberName ?? '-'}
                 </span>
@@ -210,7 +214,6 @@ const ViewAllCollection = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'right',
-
                 marginLeft: '8%',
               }}
             >
@@ -223,7 +226,23 @@ const ViewAllCollection = (props) => {
                   textAlign: 'left',
                 }}
               >
-                {currencyFormat.format(data?.amount) ?? '-'}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.amount
+                    ? (+data?.amount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -239,7 +258,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -264,7 +283,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '5.3%',
               }}
             >
               <div
@@ -292,7 +312,7 @@ const ViewAllCollection = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -317,7 +337,8 @@ const ViewAllCollection = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '7.9%',
               }}
             >
               <div
@@ -327,7 +348,6 @@ const ViewAllCollection = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.noOfInvoices ?? '-'}

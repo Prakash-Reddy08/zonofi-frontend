@@ -103,9 +103,9 @@ const Calendar = (props) => {
               paddingLeft: '12px',
             }}
           >
-            {`${moment(props.startDate).format('DD MMMM YYYY')} • ${moment(
+            {`${moment(props.startDate).format('DD MMM YYYY')} • ${moment(
               props.endDate
-            ).format('DD MMMM YYYY')}`}
+            ).format('DD MMM YYYY')}`}
           </div>
         </div>
         <Icon type="material" name="edit" size={24} color="#9295a5" />

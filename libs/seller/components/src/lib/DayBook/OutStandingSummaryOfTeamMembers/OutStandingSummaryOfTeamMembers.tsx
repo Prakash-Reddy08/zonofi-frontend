@@ -14,7 +14,10 @@ import {
   dayBookOperations,
   userOperations,
 } from '@zonofi/seller-store';
-import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import {
+  currencyFormat,
+  DocumentDownloader as DocumentDownloaderWeb,
+} from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
 
 const OutStandingSummaryOfTeamMembers = (props) => {
@@ -116,7 +119,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -127,6 +130,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
+                  paddingLeft: 17,
                 }}
               >
                 Team Member Name
@@ -141,7 +145,9 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                paddingTop: 13,
+                paddingBottom: 13,
               }}
             >
               <div
@@ -151,10 +157,12 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 17,
                 }}
               >
-                {data?.teamMemberName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.teamMemberName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -196,6 +204,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                marginLeft: '3%',
               }}
             >
               <div
@@ -215,114 +224,6 @@ const OutStandingSummaryOfTeamMembers = (props) => {
         },
       },
       {
-        id: 'outstanding',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Outstanding Amount
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {data?.dueAmount ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'pending-invoices',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Pending Invoices
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {data?.noOfDueInvoices ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
         id: 'pending-customers',
         Header: () => {
           return (
@@ -332,7 +233,7 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -357,7 +258,8 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'left',
+                marginLeft: '5%',
               }}
             >
               <div
@@ -367,10 +269,122 @@ const OutStandingSummaryOfTeamMembers = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 4,
                 }}
               >
                 {data?.noOfCustomers ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'pending-invoices',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'left',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Pending Invoices
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '7.4%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                  paddingLeft: 4,
+                }}
+              >
+                {data?.noOfDueInvoices ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'outstanding',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'right',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Outstanding Amount
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'right',
+                marginLeft: '9.3%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'center',
+                }}
+              >
+                <sup>₹</sup>
+                {data?.dueAmount
+                  ?.toString()
+                  .replace(/(\d+?)(?=(\d\d)+(\d)(?!\d))(\.\d+)?/g, '$1,')}
               </div>
             </div>
           );

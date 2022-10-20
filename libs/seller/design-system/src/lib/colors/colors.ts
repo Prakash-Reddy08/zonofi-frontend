@@ -4,10 +4,12 @@ export const colors = {
   },
   metallicSilver: {
     color: '#A1A3B4',
+    primaryShade: '#A1A3B3',
   },
   darkGunmetal: {
     primary: '#21222B',
     secondary: '#202129',
+    tertiary: '#24252F',
   },
   backgroundLinearGradient: {
     firstColor: '#21222b',
@@ -19,26 +21,33 @@ export const colors = {
   manatee: {
     color: '#9295A5',
     opacity20: '#9295A533',
+    opacity10: 'rgba(146, 149, 165, 0.1)',
   },
   mediumSeaGreen: {
     color: '#34AA54',
   },
-  chalestonGreen: { color: '#272D31' },
+  chalestonGreen: { primary: '#272D31', secondary: '#292933' },
   cadetGrey: { color: '#98A5AC' },
-  blueLinearGradient: {
+  blueGreenLinearGradient: {
     firstColor: '#50c9ff',
     secondColor: '#007ab2',
   },
   gray: {
     color: '#808080',
   },
-  arsenic: { primary: '#3E454A', secondary: '#373A46', tertiary: '#373A48' },
+  arsenic: {
+    primary: '#3E454A',
+    secondary: '#373A46',
+    teritiary: '#373A48',
+  },
   burntSienna: { color: '#EB7554' },
   venetianRed: { color: '#E85B49', opacity10: '#E85B491A' },
   crayolaGreen: { color: '#1EC17F' },
   munsellGreen: {
-    color: '#00C17F',
+    primary: '#00C17F',
     opacity10: '#00C17F1A',
+    secondary: '#00B174',
+    color: '#00C17F',
   },
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {
@@ -57,8 +66,10 @@ export const colors = {
   blue: { color: '#0d5cf1' },
   byzontine: { color: '#a72ea4' },
   uclaBlue: { color: '#5b6997' },
+  black: { color: '#000000' },
+  babyBlueEyes: { color: '#99CFF6', opacity20: '#99CFF633' },
   mayaBlue: { color: '#6ED2FF' },
-  japaneseIndigo: { color: '#2F4445' },
+  japaneseIndigo: { primary: '#2F4445', secondary: '#1E4253' },
   transparent: { color: 'transparent' },
   davysGrey: { color: '#52585D' },
   charlestonGrey: {
@@ -66,4 +77,37 @@ export const colors = {
   },
   outerSpace: { color: '#31323B' },
   richBlack: { color: '#020203' },
+  emerald: { color: '#5BBE84' },
+  fuzzyWuzzyRed: {
+    color: '#D1685D',
+    primaryShadeDark: '#BC5B50',
+    secondaryShadeDark: '#A84F44',
+    tertiaryShadeDark: '#9A473D',
+  },
+  indianYellow: {
+    color: '#E8A549',
+    opacity10: '#E8A5491A',
+  },
+  jade: { color: '#00A66D' },
+  greenLinearGradient: {
+    firstColor: '#00A66D',
+    secondColor: '#005337',
+  },
+  redLinearGradient: {
+    firstColor: '#D95043',
+    secondColor: '#6D2822',
+  },
+  blueLinearGradient: {
+    firstColor: '#4CA6D0',
+    secondColor: '#07567B',
+  },
+  quartz: {
+    color: '#4A4C58',
+  },
+  eerieBlack: {
+    color: '#1A1B23',
+  },
+  chineseBlack: {
+    color: '#0F0F12',
+  },
 };

@@ -27,7 +27,7 @@ export const OutstandingCard: React.FC<OutstandingCardProps> = () => {
 
 const styles = StyleSheet.create({
   outstandingContainer: {
-    backgroundColor: colors.japaneseIndigo.color,
+    backgroundColor: colors.japaneseIndigo.primary,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginVertical: hp(1),
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   boldText: {
     ...fontConfig.default.semiBold,
     fontSize: 14,
-    color: colors.munsellGreen.color,
+    color: colors.munsellGreen.primary,
   },
 });
 

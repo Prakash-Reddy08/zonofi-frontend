@@ -42,7 +42,7 @@ export const Columns = (handleCheckBoxSelection) => {
               </View>
             </div>
             <Text style={styles.textAccessor}>
-              {moment(data.invoiceDate).format('Do MMMM, YYYY')}
+              {moment(data.invoiceDate).format('Do MMM, YYYY')}
             </Text>
           </View>
         );
@@ -85,7 +85,7 @@ export const Columns = (handleCheckBoxSelection) => {
       accessor: (data: InvoicesEntity) => {
         return (
           <Text style={styles.textAccessor}>
-            {data.dueDate ? moment(data.dueDate).format('Do MMMM, YYYY') : ''}
+            {data.dueDate ? moment(data.dueDate).format('Do MMM, YYYY') : ''}
           </Text>
         );
       },
@@ -200,17 +200,15 @@ export const Columns = (handleCheckBoxSelection) => {
               )
             )}
             <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
-              {`${
-                data.invoiceStatus === 'PP' && isOverDue
-                  ? 'Partially Paid - '
-                  : ''
-              } ${getFitlerSelectionOptionQueryParamCode(
-                isOverDue
-                  ? PaymentInvoicesStatusParamCode.OverDue
-                  : data.invoiceStatus,
-                false
-              )}`}
-            </Text>{' '}
+              {data?.invoiceStatus === 'PP' && isOverDue
+                ? 'Partially Paid'
+                : getFitlerSelectionOptionQueryParamCode(
+                    isOverDue
+                      ? PaymentInvoicesStatusParamCode.OverDue
+                      : data?.invoiceStatus,
+                    false
+                  )}
+            </Text>
           </View>
         );
       },

@@ -32,6 +32,8 @@ export function configureStore(initialState) {
       'onBoardingData',
       'threadsData',
       'hierarchyData',
+      'customersData',
+      'UserPreferences',
     ],
     // whitelist: ['usersData', 'groupsData', 'contactsData'],
     blacklist: ['messagesData'],

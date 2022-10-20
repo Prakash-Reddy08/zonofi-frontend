@@ -1,0 +1,383 @@
+import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { Order, useGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
+import {
+  HeaderSubheader,
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
+import { Strings } from '@zonofi/zono-money-helpers';
+import moment from 'moment';
+import React, { useEffect, useState } from 'react';
+import { OrderStatus, StatusVariants } from '@zonofi/seller-utilities';
+import { View, Text, StyleSheet } from 'react-native';
+import Icon from 'react-native-easy-icon';
+import { Divider } from 'react-native-paper';
+import _ from 'lodash';
+import LinearGradient from 'react-native-linear-gradient';
+
+/* eslint-disable-next-line */
+export interface LatestSummaryOrderCardProps {}
+
+const DATE_FORMAT = 'DD MMMM,YYYY';
+export const LatestSummaryOrderCard: React.FC<
+  LatestSummaryOrderCardProps
+> = () => {
+  const { data, isLoading } = useGetLatestOrderQuery({
+    sellerWorkspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3',
+    customerId: '71aa0f31-00c2-4606-a29c-71f06524f6f1',
+    requestedTotalItems: 1,
+  });
+
+  const getFormattedAmount = (amount: number) => {
+    return Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString());
+  };
+
+  const getStatusTag = (type: string) => {
+    switch (type) {
+      case OrderStatus.CREATED:
+      case OrderStatus.ADDING_ITEMS:
+      case OrderStatus.ARRANGING_PAYMENT:
+      case OrderStatus.PAYMENT_AUTHORIZED:
+      case OrderStatus.MODIFYING:
+        return <Tag variant={StatusVariants.SUCCESS} text={Strings.ACTIVE} />;
+      case OrderStatus.WAITING_FOR_CONFIRMATION:
+        return (
+          <Tag variant={StatusVariants.WAITING} text={Strings.WAITING_FOR_CF} />
+        );
+      case OrderStatus.CANCELLED:
+        return <Tag variant={StatusVariants.ERROR} text={Strings.CANCEL} />;
+      case OrderStatus.CONFIRMED:
+        return (
+          <Tag variant={StatusVariants.SUCCESS} text={Strings.CONFIRMED} />
+        );
+      case OrderStatus.BILLED:
+        return <Tag variant={StatusVariants.SUCCESS} text={Strings.BILLED} />;
+      default:
+        return null;
+    }
+  };
+
+  const getOrderData = (type: string) => {
+    return [
+      {
+        header: Strings.ORDER_DATE,
+        subHeader: data?.documentDate
+          ? moment(data.documentDate).format(DATE_FORMAT)
+          : '-',
+      },
+      type === OrderStatus.CONFIRMED ||
+      type === OrderStatus.WAITING_FOR_CONFIRMATION
+        ? {
+            header: Strings.CONFIRMED_ORDER_NO,
+            subHeader: data?.erpOrderNumber ?? '-',
+          }
+        : type === OrderStatus.BILLED
+        ? {
+            header: Strings.BILL_NO,
+            subHeader: !_.isEmpty(data?.getBilledOrderLineCountByNumber)
+              ? data?.getBilledOrderLineCountByNumber[0].billingRefNumber
+              : '-',
+          }
+        : {
+            header: Strings.OFFER_ITEMS,
+            subHeader:
+              data?.lineCountBySkuType
+                .find((x) => x.skuType === 'OF')
+                ?.totalLines?.toString() ?? '0',
+          },
+      type === OrderStatus.CANCELLED || type === OrderStatus.MODIFYING
+        ? {
+            header: Strings.MODIFIED_ITEMS,
+            subHeader: (
+              <Text style={styles.regularText}>
+                {data?.lineCount.total.toString() ?? '0'}
+                <Icon
+                  type="antdesign"
+                  name="arrowright"
+                  color={'#FFFFFF'}
+                  size={14}
+                  style={styles.paddingH2}
+                />
+                {data?.lineCount.edited.toString() ?? '0'}
+              </Text>
+            ),
+          }
+        : {
+            header: Strings.SUGGESTED_ITEMS,
+            subHeader: data?.lineCount.total.toString() ?? '0',
+          },
+      type === OrderStatus.CANCELLED || type === OrderStatus.MODIFYING
+        ? {
+            header: Strings.ALLOCATION_ITEMS,
+            subHeader: !_.isUndefined(
+              data?.lineCountBySkuType.find((x) => x.skuType === 'XM')
+            )
+              ? Strings.BOUGHT_FREE.replace(
+                  'X',
+                  (data?.lineCount?.opted ?? 0) +
+                    (data?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
+                      ?.totalLines ?? 0)
+                )
+                  .replace('Y', data?.lineCount?.opted)
+                  .replace(
+                    'Z',
+                    data?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
+                      ?.totalLines ?? 0
+                  )
+              : data?.lineCount.opted.toString(),
+          }
+        : type === OrderStatus.CONFIRMED ||
+          type === OrderStatus.WAITING_FOR_CONFIRMATION
+        ? {
+            header: Strings.CONFIRMED_ITEMS,
+            subHeader: data?.lineCount.edited.toString() ?? '0',
+          }
+        : type === OrderStatus.BILLED
+        ? {
+            header: Strings.BILLED_ITEMS,
+            subHeader: !_.isEmpty(data?.getBilledOrderLineCountByNumber)
+              ? data?.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
+                '0'
+              : '-',
+          }
+        : {
+            header: Strings.ALLOCATION_ITEMS,
+            subHeader: data?.lineCount.opted.toString(),
+          },
+    ];
+  };
+
+  const getTopCard = (type: string) => {
+    switch (type) {
+      case OrderStatus.CREATED:
+      case OrderStatus.ADDING_ITEMS:
+      case OrderStatus.ARRANGING_PAYMENT:
+      case OrderStatus.PAYMENT_AUTHORIZED:
+      case OrderStatus.MODIFYING:
+        return !_.isEmpty(data?.orderConfirmationETA) ? (
+          <LinearGradient
+            colors={Object.values(colors.greenLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>
+              {Strings.TIME_LEFT.replace('X', data?.orderConfirmationETA)}
+            </Text>
+          </LinearGradient>
+        ) : null;
+      default:
+        return null;
+    }
+  };
+
+  const getBottomCard = (type: string) => {
+    switch (type) {
+      case OrderStatus.CREATED:
+      case OrderStatus.ADDING_ITEMS:
+      case OrderStatus.ARRANGING_PAYMENT:
+      case OrderStatus.PAYMENT_AUTHORIZED:
+        return (
+          <View style={styles.card}>
+            <HeaderSubheader
+              header={Strings.SUGGESTED_VALUE}
+              subHeader={getFormattedAmount(Number(data?.totalWithTax))}
+              containerStyle={styles.headerSubheaderContainer}
+              loading={isLoading}
+            />
+          </View>
+        );
+      case OrderStatus.CANCELLED:
+      case OrderStatus.MODIFYING:
+      case OrderStatus.CONFIRMED:
+      case OrderStatus.WAITING_FOR_CONFIRMATION:
+        return (
+          <View style={styles.card}>
+            <HeaderSubheader
+              header={Strings.SUGGESTED_VALUE}
+              subHeader={getFormattedAmount(
+                Number(
+                  data?.orderHistory.find(
+                    (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
+                  )?.totalWithTax ?? '0'
+                )
+              )}
+              containerStyle={styles.headerSubheaderContainer}
+              loading={isLoading}
+            />
+            <View style={styles.center}>
+              <Icon
+                name="arrowright"
+                type="antdesign"
+                color={colors.white.color}
+              />
+            </View>
+            <HeaderSubheader
+              header={
+                type === OrderStatus.MODIFYING
+                  ? Strings.CHANGED_ORDER_VALUE
+                  : Strings.CONFIRMED_ORDER_VALUE
+              }
+              subHeader={getFormattedAmount(Number(data?.totalWithTax))}
+              subHeaderColor={
+                type === OrderStatus.CANCELLED
+                  ? colors.venetianRed.color
+                  : colors.munsellGreen.color
+              }
+              containerStyle={styles.headerSubheaderContainer}
+              loading={isLoading}
+            />
+          </View>
+        );
+      case OrderStatus.BILLED:
+        return (
+          <View style={styles.card}>
+            <HeaderSubheader
+              header={Strings.SUGGESTED_VALUE}
+              subHeader={getFormattedAmount(
+                Number(
+                  data?.orderHistory.find(
+                    (x) => x.status === OrderStatus.PAYMENT_AUTHORIZED
+                  )?.totalWithTax ?? '0'
+                )
+              )}
+              containerStyle={styles.headerSubheaderContainer}
+              loading={isLoading}
+            />
+            <View style={styles.center}>
+              <Icon
+                name="arrowright"
+                type="antdesign"
+                color={colors.white.color}
+              />
+            </View>
+            <View>
+              <HeaderSubheader
+                header={Strings.CONFIRMED_ORDER_VALUE}
+                subHeader={getFormattedAmount(
+                  Number(data?.totalWithTax ?? '0')
+                )}
+                subHeaderColor={colors.munsellGreen.color}
+                containerStyle={styles.headerSubheaderContainer}
+                loading={isLoading}
+              />
+              {!_.isEmpty(data?.getBilledOrderLineCountByNumber) && (
+                <Tag
+                  variant={StatusVariants.SUCCESS}
+                  text={Strings.NET_VALUE.replace(
+                    'X',
+                    `\n${getFormattedAmount(
+                      Number(
+                        data?.getBilledOrderLineCountByNumber[0]
+                          ?.invoiceAmount ?? 0
+                      )
+                    )}`
+                  )}
+                />
+              )}
+            </View>
+          </View>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const orderData = getOrderData(data?.status ?? '');
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.headerRow}>
+        <Text style={styles.orderNo}>
+          {Strings.ORDER_NUMBER_X.replace('X', data?.erpOrderNumber)}
+        </Text>
+        {getStatusTag(data?.status ?? '')}
+      </View>
+      <Divider style={styles.divider} />
+      {getTopCard(data?.status ?? '')}
+      <View style={styles.row}>
+        <HeaderSubheader
+          header={orderData[0].header}
+          subHeader={orderData[0].subHeader}
+          loading={isLoading}
+        />
+        <HeaderSubheader
+          header={orderData[2].header}
+          subHeader={orderData[2].subHeader}
+          loading={isLoading}
+        />
+      </View>
+      <View style={styles.row}>
+        <HeaderSubheader
+          header={orderData[1].header}
+          subHeader={orderData[1].subHeader}
+          loading={isLoading}
+        />
+        <HeaderSubheader
+          header={orderData[3].header}
+          subHeader={orderData[3].subHeader}
+          loading={isLoading}
+        />
+      </View>
+      {getBottomCard(data?.status ?? '')}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    borderRadius: 6,
+    backgroundColor: colors.darkGunmetal.primary,
+    paddingVertical: 12,
+  },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    paddingHorizontal: wvp(10),
+    paddingBottom: hvp(20),
+  },
+  card: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    paddingVertical: hvp(12),
+    marginHorizontal: wvp(10),
+    backgroundColor: colors.manatee.opacity10,
+    borderRadius: 4,
+  },
+  orderNo: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.metallicSilver.primaryShade,
+    paddingHorizontal: wvp(10),
+  },
+  divider: {
+    backgroundColor: colors.manatee.color,
+    height: 1,
+    marginBottom: hvp(10),
+    marginTop: hvp(5),
+  },
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+  },
+  paddingH2: { paddingHorizontal: wvp(2) },
+  center: { alignSelf: 'center' },
+  headerSubheaderContainer: { flex: 1, alignItems: 'center' },
+  bannerStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: wvp(5),
+    paddingVertical: hvp(1),
+    marginTop: -hvp(10),
+    marginBottom: hvp(10),
+  },
+  bannerText: {
+    ...fontConfig.default.regular,
+    fontSize: 10,
+    color: colors.white.color,
+  },
+});

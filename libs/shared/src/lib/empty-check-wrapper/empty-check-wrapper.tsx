@@ -1,0 +1,36 @@
+import { colors, fontConfig } from '@zonofi/seller-design-system';
+import _ from 'lodash';
+import React from 'react';
+
+import { View, Text, StyleSheet } from 'react-native';
+import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
+
+/* eslint-disable-next-line */
+export interface EmptyCheckWrapperProps {
+  text: string;
+  Component: React.ReactNode;
+  check: boolean;
+}
+
+export const EmptyCheckWrapper: React.FC<EmptyCheckWrapperProps> = ({
+  text,
+  check,
+  Component,
+}) => {
+  return check ? (
+    <Text style={styles.empty}>{text}</Text>
+  ) : (
+    <React.Fragment>{Component}</React.Fragment>
+  );
+};
+
+const styles = StyleSheet.create({
+  empty: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.white.color,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: hvp(20),
+  },
+});

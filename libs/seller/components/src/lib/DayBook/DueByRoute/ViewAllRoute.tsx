@@ -149,7 +149,9 @@ const ViewAllRoute = (props) => {
                   padding: '16px',
                 }}
               >
-                {data?.routeName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.routeName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -191,6 +193,7 @@ const ViewAllRoute = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -204,60 +207,6 @@ const ViewAllRoute = (props) => {
                 }}
               >
                 {moment(data?.dueDate).format('YYYY-MM-DD') ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
-        id: 'invoices',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'center',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Number of Due Invoices
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {data?.noOfDueInvoices ?? '-'}
               </div>
             </div>
           );
@@ -298,7 +247,8 @@ const ViewAllRoute = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '4%',
               }}
             >
               <div
@@ -307,7 +257,7 @@ const ViewAllRoute = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  textAlign: 'right',
                   padding: '16px',
                 }}
               >
@@ -318,6 +268,62 @@ const ViewAllRoute = (props) => {
         },
       },
       {
+        id: 'invoices',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                width: '10rem',
+                justifyContent: 'right',
+                display: 'flex',
+                alignItems: 'center',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Number of Due Invoices
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                width: '10rem',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'right',
+                marginLeft: '7%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'right',
+                  padding: '16px',
+                }}
+              >
+                {data?.noOfDueInvoices ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+
+      {
         id: 'amount',
         Header: () => {
           return (
@@ -327,7 +333,7 @@ const ViewAllRoute = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -352,7 +358,8 @@ const ViewAllRoute = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
+                marginLeft: '9%',
               }}
             >
               <div
@@ -362,10 +369,25 @@ const ViewAllRoute = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
-                {currencyFormat.format(data?.dueAmount ?? '-')}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.dueAmount
+                    ? (+data?.dueAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
