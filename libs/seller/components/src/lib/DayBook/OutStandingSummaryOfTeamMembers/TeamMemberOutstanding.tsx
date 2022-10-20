@@ -23,7 +23,7 @@ import {
   invoiceInformation,
   paymentInformation,
 } from '@zonofi/seller-store';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
@@ -52,10 +52,16 @@ const TeamMemberOutstanding = ({
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
   const [pageNo, setPageNo] = useState(1);
-
-  useEffect(() => {
-    getData();
-  }, [date, workspace?.id, pageNo]);
+  const [show, setShow] = useState({
+    due: false,
+    invoice: false,
+    invAmount: false,
+    paidAmount: false,
+  });
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
 
   const getData = async () => {
     const payload = {
@@ -67,6 +73,8 @@ const TeamMemberOutstanding = ({
       teamMemberId: route.params['teamMemberId'],
       pageNo: pageNo,
       pageSize: 20,
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const res = await getOutstandingByTeamMember(payload);
     setStartRecord(res?.startRecord);
@@ -106,6 +114,32 @@ const TeamMemberOutstanding = ({
     }
   };
 
+  const setValue = (val) => {
+    setSort({
+      sortBy: val,
+      sortDirection: !sortBy.sortDirection,
+    });
+  };
+  const getSvgComponent = (flip) => {
+    console.log(flip);
+    return flip ? (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{
+          transform: 'rotate(180deg)',
+          marginLeft: '5px',
+          marginTop: '2px',
+        }}
+      />
+    ) : (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{ marginLeft: '5px', marginTop: '2px' }}
+      />
+    );
+  };
   const columns = useMemo(
     () => [
       {
@@ -132,6 +166,14 @@ const TeamMemberOutstanding = ({
               >
                 Invoice Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, invoice: !show.due });
+                  setValue('invoiceDate');
+                }}
+              >
+                {getSvgComponent(show.invoice)}
+              </Pressable>
             </div>
           );
         },
@@ -330,6 +372,14 @@ const TeamMemberOutstanding = ({
               >
                 Due Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('dueDate');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -366,7 +416,6 @@ const TeamMemberOutstanding = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-
                 justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
@@ -379,11 +428,19 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
+                  paddingRight: '3px',
                 }}
               >
                 Invoice Amount
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, paidAmount: !show.paidAmount });
+                  setValue('invoiceAmount');
+                }}
+              >
+                {getSvgComponent(show.paidAmount)}
+              </Pressable>
             </div>
           );
         },
@@ -394,7 +451,7 @@ const TeamMemberOutstanding = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '15%',
+                marginRight: '16%',
               }}
             >
               <div
@@ -404,7 +461,6 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 <div
@@ -456,6 +512,14 @@ const TeamMemberOutstanding = ({
               >
                 Paid Amount
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('paidAmount');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -466,7 +530,7 @@ const TeamMemberOutstanding = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '15%',
+                marginRight: '26%',
               }}
             >
               <div
@@ -476,7 +540,6 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 <div
@@ -587,7 +650,7 @@ const TeamMemberOutstanding = ({
         alignment: 'flex-start',
       },
     ],
-    []
+    [show, sortBy]
   );
 
   const SummaryCards = () => {
@@ -646,6 +709,10 @@ const TeamMemberOutstanding = ({
       </>
     );
   };
+
+  useEffect(() => {
+    getData();
+  }, [date, workspace?.id, pageNo, sortBy]);
 
   return (
     <ViewAll

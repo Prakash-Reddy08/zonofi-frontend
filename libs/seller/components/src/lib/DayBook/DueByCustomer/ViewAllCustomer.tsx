@@ -21,6 +21,8 @@ import {
 } from '@zonofi/seller-store';
 import Card from '../ViewAll/Card';
 import { useNavigation } from '@react-navigation/native';
+import { SVGS } from '../../Assets';
+import { Pressable } from 'react-native';
 
 const ViewAllCustomer = (props) => {
   const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
@@ -38,6 +40,16 @@ const ViewAllCustomer = (props) => {
   const lastPage = Math.ceil(totalCount / 10);
   const [pageNo, setPageNo] = useState(1);
   const [isDownload, setIsDownload] = useState(true);
+  const [show, setShow] = useState({
+    due: false,
+    invoice: false,
+    amount: false,
+  });
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
+
   useEffect(() => {
     async function getData() {
       const response = await dueByCustomerReport({
@@ -45,6 +57,8 @@ const ViewAllCustomer = (props) => {
         startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
+        sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+        sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
       });
       setStartRecord(response?.startRecord);
       setEndRecord(response?.endRecord);
@@ -53,7 +67,7 @@ const ViewAllCustomer = (props) => {
     if (workspaceId) {
       getData();
     }
-  }, [workspaceId, date, pageNo]);
+  }, [workspaceId, date, pageNo, sortBy]);
 
   useEffect(() => {
     const data = dayBookData?.dueByCustomerReport?.records?.map((object) => {
@@ -92,6 +106,33 @@ const ViewAllCustomer = (props) => {
     }
   };
 
+  const setValue = (val) => {
+    setSort({
+      sortBy: val,
+      sortDirection: !sortBy.sortDirection,
+    });
+  };
+  const getSvgComponent = (flip) => {
+    console.log(flip);
+    return flip ? (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{
+          transform: 'rotate(180deg)',
+          marginLeft: '5px',
+          marginTop: '2px',
+        }}
+      />
+    ) : (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{ marginLeft: '5px', marginTop: '2px' }}
+      />
+    );
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -120,6 +161,14 @@ const ViewAllCustomer = (props) => {
               >
                 Due Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('dueDate');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -349,6 +398,14 @@ const ViewAllCustomer = (props) => {
               >
                 Due Amount
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, amount: !show.amount });
+                  setValue('amount');
+                }}
+              >
+                {getSvgComponent(show.amount)}
+              </Pressable>
             </div>
           );
         },
@@ -397,7 +454,7 @@ const ViewAllCustomer = (props) => {
         alignment: 'flex-end',
       },
     ],
-    []
+    [show, sortBy]
   );
 
   const SummaryCards = () => {

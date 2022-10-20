@@ -21,13 +21,14 @@ import {
   invoiceInformation,
   paymentInformation,
 } from '@zonofi/seller-store';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
   getFitlerSelectionOptionQueryParamCode,
 } from '../../Invoices';
+import { SVGS } from '../../Assets';
 
 const OutStandingByRoute = ({
   getRoute,
@@ -48,10 +49,14 @@ const OutStandingByRoute = ({
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
   const [pageNo, setPageNo] = useState(1);
-
-  useEffect(() => {
-    getData();
-  }, [date, workspace?.id, pageNo]);
+  const [show, setShow] = useState({
+    due: false,
+    invoice: false,
+  });
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
 
   const getData = async () => {
     const payload = {
@@ -62,6 +67,8 @@ const OutStandingByRoute = ({
       )} 23:59:59`,
       customerGroupId: route.params['routeId'],
       pageNo: pageNo,
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const res = await getRoute(payload);
     setStartRecord(res?.startRecord);
@@ -101,11 +108,37 @@ const OutStandingByRoute = ({
     }
   };
 
+  const setValue = (val) => {
+    setSort({
+      sortBy: val,
+      sortDirection: !sortBy.sortDirection,
+    });
+  };
   const columns = useMemo(
     () => [
       {
         id: 'dueDate',
         Header: () => {
+          const getSvgComponent = (flip) => {
+            console.log(flip);
+            return flip ? (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{
+                  transform: 'rotate(180deg)',
+                  marginLeft: '5px',
+                  marginTop: '2px',
+                }}
+              />
+            ) : (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{ marginLeft: '5px', marginTop: '2px' }}
+              />
+            );
+          };
           return (
             <div
               style={{
@@ -128,6 +161,14 @@ const OutStandingByRoute = ({
               >
                 Due Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('dueDate');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -298,6 +339,25 @@ const OutStandingByRoute = ({
       {
         id: 'invoiceDate',
         Header: () => {
+          const getSvgComponent = (flip) => {
+            return flip ? (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{
+                  transform: 'rotate(180deg)',
+                  marginLeft: '5px',
+                  marginTop: '2px',
+                }}
+              />
+            ) : (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{ marginLeft: '5px', marginTop: '2px' }}
+              />
+            );
+          };
           return (
             <div
               style={{
@@ -320,6 +380,14 @@ const OutStandingByRoute = ({
               >
                 Invoice Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, invoice: !show.due });
+                  setValue('invoiceDate');
+                }}
+              >
+                {getSvgComponent(show.invoice)}
+              </Pressable>
             </div>
           );
         },
@@ -586,8 +654,12 @@ const OutStandingByRoute = ({
         alignment: 'flex-start',
       },
     ],
-    []
+    [show, sortBy]
   );
+
+  useEffect(() => {
+    getData();
+  }, [date, workspace?.id, pageNo, sortBy]);
 
   return (
     <ViewAll

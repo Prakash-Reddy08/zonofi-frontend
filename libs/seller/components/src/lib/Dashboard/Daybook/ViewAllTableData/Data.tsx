@@ -184,8 +184,12 @@ export const CollectionColumns = () => {
   ];
 };
 
-export const DueColumns = () => {
+export const DueColumns = (setSort, sortBy) => {
   const navigation = useNavigation();
+  const [show, setShow] = useState({
+    due: false,
+    invoice: false,
+  });
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({
       //@ts-ignore
@@ -200,23 +204,31 @@ export const DueColumns = () => {
       },
     });
   };
+
+  const getSvgComponent = (flip) => {
+    return flip ? (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{
+          transform: 'rotate(180deg)',
+          marginLeft: '5px',
+          marginTop: '2px',
+        }}
+      />
+    ) : (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{ marginLeft: '5px', marginTop: '2px' }}
+      />
+    );
+  };
+
   return [
     {
       id: 'dueDate',
       Header: () => {
-        const [show, setShow] = useState(false);
-
-        const getSvgComponent = (flip) => {
-          return flip ? (
-            <img
-              alt=""
-              src={SVGS.SortByIcon}
-              style={{ transform: 'rotate(180deg)', marginLeft: '5px' }}
-            />
-          ) : (
-            <img alt="" src={SVGS.SortByIcon} style={{ marginLeft: '5px' }} />
-          );
-        };
         return (
           <>
             <Text
@@ -231,10 +243,14 @@ export const DueColumns = () => {
             </Text>
             <Pressable
               onPress={() => {
-                setShow(!show);
+                setShow({ ...show, due: !show.due });
+                setSort({
+                  sortBy: 'dueDate',
+                  sortDirection: !sortBy.sortDirection,
+                });
               }}
             >
-              {/* {getSvgComponent(show)} */}
+              {getSvgComponent(show.due)}
             </Pressable>
           </>
         );
@@ -310,7 +326,22 @@ export const DueColumns = () => {
     {
       id: 'invoiceDate',
       Header: () => {
-        return <Text style={styles.thead}>Invoice Date</Text>;
+        return (
+          <>
+            <Text style={styles.thead}>Invoice Date</Text>;
+            <Pressable
+              onPress={() => {
+                setShow({ ...show, invoice: !show.invoice });
+                setSort({
+                  sortBy: 'invoiceDate',
+                  sortDirection: !sortBy.sortDirection,
+                });
+              }}
+            >
+              {getSvgComponent(show.invoice)}
+            </Pressable>
+          </>
+        );
       },
       accessor: (data) => {
         return (

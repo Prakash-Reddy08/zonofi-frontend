@@ -59,12 +59,16 @@ const ViewAllTableData = ({
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
   const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(false);
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
 
   const Columns =
     route.name === 'collection'
       ? CollectionColumns()
       : route.name === 'due'
-      ? DueColumns()
+      ? DueColumns(setSort, sortBy)
       : DepositedColumns();
   const [title, setTitle] = useState('');
   const [data, setData] = useState([]);
@@ -112,7 +116,7 @@ const ViewAllTableData = ({
       : route.name === 'due'
       ? getInvoicesData()
       : getChequeDepositedData();
-  }, [route, date, pageNo]);
+  }, [route, date, pageNo, sortBy]);
 
   const getPaymentsData = async () => {
     setIsLoading(true);
@@ -202,6 +206,8 @@ const ViewAllTableData = ({
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const response = await getInvoicesDaybookData(payloadObj);
     if (response?.status === 200) {
