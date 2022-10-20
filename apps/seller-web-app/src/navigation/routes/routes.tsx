@@ -316,7 +316,6 @@ const linking = {
           threadDetails: {
             path: 'threads/chat/details',
           },
-    
           chequeBookPartyList: {
             path: 'chequebook/chequebookpartylist',
           },
@@ -435,6 +434,15 @@ const linking = {
               },
               settlements: {
                 path: 'settlements',
+              },
+              receivingPayments: {
+                path: 'receivingPayments',
+              },
+              recordReceivingPayments: {
+                path: 'recordReceivingPayments',
+              },
+              receivingPaymentsDetails: {
+                path: 'receivingPaymentsDetails',
               },
             },
           },
