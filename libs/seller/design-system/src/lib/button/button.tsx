@@ -31,7 +31,7 @@ export interface ButtonProps {
 
 export const Button: React.FC<ButtonProps> = ({
   variant,
-  gradientColors = Object.values(colors.blueLinearGradient),
+  gradientColors = Object.values(colors.blueGreenLinearGradient),
   text,
   onPress,
   disabled = false,
@@ -71,20 +71,16 @@ export const Button: React.FC<ButtonProps> = ({
           style={outerStyle}
         >
           <View style={style ? style : styles.plainContainer}>
-            {
-              isLoading ? (
-                <ActivityIndicator size={'small'} color={colors.white.color} />
-              ) : Icon ? (
-                <View style={styles.alignmentStyle}>
-                  {Icon}
-                  <Text style={textStyle ? textStyle : styles.text}>
-                    {text}
-                  </Text>
-                </View>
-              )
-                : (
-                  <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
-                )}
+            {isLoading ? (
+              <ActivityIndicator size={'small'} color={colors.white.color} />
+            ) : Icon ? (
+              <View style={styles.alignmentStyle}>
+                {Icon}
+                <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+              </View>
+            ) : (
+              <Text style={textStyle ? textStyle : styles.text}>{text}</Text>
+            )}
           </View>
         </TouchableOpacity>
       );
