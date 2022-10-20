@@ -51,6 +51,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     let config: TransactionConfig = {
       paymentMode: PaymentMode.none,
     };
+    console.warn(paymentDetailsResponse, 'paymentDetailsResponse');
     if (
       !areNil([
         paymentDetailsResponse,

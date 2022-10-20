@@ -25,6 +25,7 @@ export const RootNavigator = () => {
       <Stack.Navigator>
         {isAuthenticated ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
+      {/* {AppNavigator()} */}
     </NavigationContainer>
   );
 };
@@ -42,7 +43,7 @@ const AuthNavigator = () => {
 const AppNavigator = () => {
   return (
     <>
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK}
         component={BottomNavigationStack}
         options={{ headerShown: false }}
@@ -56,7 +57,7 @@ const AppNavigator = () => {
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
         options={{ headerShown: false }}
-      />
+      /> */}
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
         component={PaymentStack}

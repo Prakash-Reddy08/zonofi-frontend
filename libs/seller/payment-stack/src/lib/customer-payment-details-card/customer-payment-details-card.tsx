@@ -1,4 +1,9 @@
-import { Strings, useGetTransactionDetails } from '@zonofi/seller-utilities';
+import {
+  PaymentMode,
+  Strings,
+  useGetTransactionDetails,
+  useSellerAppSelector,
+} from '@zonofi/seller-utilities';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
@@ -11,6 +16,7 @@ import AmountDetailsItem from '../amount-details-item/amount-details-item';
 import moment from 'moment';
 import PaymentDetailsItem from '../payment-details-item/payment-details-item';
 import {
+  getAmountPaid,
   getOfflinePaymentDetails,
   getSelectedCustomerInfo,
   sellerStore,
@@ -70,9 +76,12 @@ export const CustomerPaymentDetailsCard: React.FC<
   const offlinePaymentDetails = getOfflinePaymentDetails(
     sellerStore.getState()
   );
+  console.warn(paymentBuyerDetails, 'paymentBuyerDetails');
+  const totalAmount = useSellerAppSelector(getAmountPaid);
+
   return (
     <>
-      <AmountDetailsItem amount={'25,345'} dateTime={moment().toString()} />
+      <AmountDetailsItem amount={totalAmount} dateTime={moment().toString()} />
       <View style={styles.outstandingContainer}>
         <PaymentDetailsItem
           heading={Strings.CUSTOMER_NAME}
