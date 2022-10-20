@@ -11,9 +11,9 @@ const CardName = (props) => {
     <View style={styles.summaryCardContainer}>
       <Text style={styles.summaryTitle}>{title}</Text>
       <Text style={styles.summarySubTitle}>{subTitle}</Text>
-      <Text style={[styles.summaryAmount, { color: color }]}>
+      {/* <Text style={[styles.summaryAmount, { color: color }]}>
         {props.address}
-      </Text>
+      </Text> */}
     </View>
   );
 };

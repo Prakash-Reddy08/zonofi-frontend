@@ -423,17 +423,15 @@ export const DueColumns = () => {
               )
             )}
             <Text style={[styles.textAccessor, { marginLeft: 4 }]}>
-              {`${
-                data?.invoiceStatus === 'PP' && isOverDue
-                  ? 'Partially Paid - '
-                  : ''
-              } ${getFitlerSelectionOptionQueryParamCode(
-                isOverDue
-                  ? PaymentInvoicesStatusParamCode.OverDue
-                  : data?.invoiceStatus,
-                false
-              )}`}
-            </Text>{' '}
+              {data?.invoiceStatus === 'PP' && isOverDue
+                ? 'Partially Paid'
+                : getFitlerSelectionOptionQueryParamCode(
+                    isOverDue
+                      ? PaymentInvoicesStatusParamCode.OverDue
+                      : data?.invoiceStatus,
+                    false
+                  )}
+            </Text>
           </View>
         );
       },

@@ -405,12 +405,12 @@ const ViewAllCustomer = (props) => {
       <>
         <Card
           title={'Total Customers'}
-          count={dayBookData?.dueByCustomerReport?.totalCustomers ?? '-'}
+          amount={dayBookData?.dueByCustomerReport?.totalCustomers ?? 0}
           color={Colors.zonoNeonGreen}
         />
         <Card
           title={'Total Invoices'}
-          count={dayBookData?.dueByCustomerReport?.totalInvoices ?? '-'}
+          amount={dayBookData?.dueByCustomerReport?.totalInvoices ?? 0}
           color={Colors.zonoMellowYellow}
         />
         <Card

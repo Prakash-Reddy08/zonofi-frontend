@@ -72,6 +72,8 @@ const ViewAllTableData = ({
     totalInvoicesAmount: 0,
     totalPaidInvoiceAmount: 0,
     totalUnpaidInvoiceAmount: 0,
+    totalInvoices: 0,
+    customerCount: 0,
   });
   const { getSelectedDate } = useDaybookPage(date);
   const [recordRanges, setRecordRanges] = useState({
@@ -543,12 +545,12 @@ const ViewAllTableData = ({
           <View style={styles.summaryCard}>
             <Card
               title={'Customers'}
-              amount={0}
+              amount={summary.customerCount ?? 0}
               color={DashboardColors.ZonoNeoBlue}
             />
             <Card
               title={'Invoices Due'}
-              amount={0}
+              amount={summary.totalInvoices ?? 0}
               color={DashboardColors.zonoBrightRed}
             />
             <Card

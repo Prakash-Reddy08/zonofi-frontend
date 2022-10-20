@@ -571,16 +571,14 @@ const TeamMemberOutstanding = ({
                     color: Colors.zonoWhite,
                   }}
                 >
-                  {`${
-                    data?.invoiceStatus === 'PP' && isOverDue
-                      ? 'Partially Paid - '
-                      : ''
-                  } ${getFitlerSelectionOptionQueryParamCode(
-                    isOverDue
-                      ? PaymentInvoicesStatusParamCode.OverDue
-                      : data?.invoiceStatus,
-                    false
-                  )}`}
+                  {data?.invoiceStatus === 'PP' && isOverDue
+                    ? 'Partially Paid'
+                    : getFitlerSelectionOptionQueryParamCode(
+                        isOverDue
+                          ? PaymentInvoicesStatusParamCode.OverDue
+                          : data?.invoiceStatus,
+                        false
+                      )}
                 </Text>
               </div>
             </div>
@@ -597,14 +595,27 @@ const TeamMemberOutstanding = ({
       <>
         <CardName
           title={'Name'}
-          subTitle={'Rahul 9963872400'}
+          subTitle={`${
+            dayBookData?.outstandingByTeamMember?.summary?.teamMemberName ?? '-'
+          } ${
+            dayBookData?.outstandingByTeamMember?.summary?.teamMemberMobile ??
+            '-'
+          }`}
           address={'Nagol'}
           color={Colors.maximumBlue}
         />
-        <Card title={'Customer'} amount={0} color={Colors.maximumBlue} />
         <Card
-          title={'Invoice Due'}
-          amount={0}
+          title={'Customers'}
+          amount={
+            dayBookData?.outstandingByTeamMember?.summary?.customerCount ?? 0
+          }
+          color={Colors.maximumBlue}
+        />
+        <Card
+          title={'Invoices Due'}
+          amount={
+            dayBookData?.outstandingByTeamMember?.summary?.totalInvoices ?? 0
+          }
           color={Colors.zonoMellowYellow}
         />
 
