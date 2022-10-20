@@ -21,7 +21,7 @@ import {
   useVerifyOTPMutation,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
-import { useSellerAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
@@ -40,10 +40,10 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
   const [isOTPInputEmpty, setIsOTPInputEmpty] = useState(true);
   const [isValid, setIsValid] = useState(true);
-  const [createUser, userData] = useVerifyOTPMutation();
+  const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
   const dispatch = useDispatch();
-  const otpFromStore = useSellerAppSelector(getOtp);
+  const otpFromStore = useAppSelector(getOtp);
 
   useEffect(() => {
     if (otpFromStore) {
@@ -67,17 +67,18 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    if (userData) {
-      if (userData.isSuccess) {
+    if (verifyUserResponse) {
+      if (verifyUserResponse.isSuccess) {
         if (
-          userData.data.alertMessage &&
-          userData.data.alertMessage === Strings.INVALID_OTP_MESSAGE &&
-          userData.data.attemptsLeft
+          verifyUserResponse.data.alertMessage &&
+          verifyUserResponse.data.alertMessage ===
+            Strings.INVALID_OTP_MESSAGE &&
+          verifyUserResponse.data.attemptsLeft
         ) {
           InitializeToast(
             variantToContent(ErrorVariants.WARNING).bodyText.replace(
               'x',
-              userData.data.attemptsLeft.toString()
+              verifyUserResponse.data.attemptsLeft.toString()
             ),
             ErrorVariants.WARNING,
             variantToContent(ErrorVariants.WARNING).headerText
@@ -86,25 +87,26 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           navigateToHomeScreen();
         }
       } else if (
-        userData.isError &&
+        verifyUserResponse.isError &&
         //@ts-ignore
-        userData.error.status === 422 &&
+        verifyUserResponse.error.status === 422 &&
         //@ts-ignore
-        userData.error.data &&
+        verifyUserResponse.error.data &&
         //@ts-ignore
-        userData.error.data.message.message === Strings.ACCOUNT_LOCKED_RESPONSE
+        verifyUserResponse.error.data.message.message ===
+          Strings.ACCOUNT_LOCKED_RESPONSE
       ) {
         setIsValid(false);
-      } else if (userData.isError) {
+      } else if (verifyUserResponse.isError) {
         InitializeToast(
           //@ts-ignore
-          userData.error.data.message.message,
+          verifyUserResponse.error.data.message.message,
           ErrorVariants.DANGER,
           'Error'
         );
       }
     }
-  }, [userData]);
+  }, [verifyUserResponse]);
 
   const ref = useBlurOnFulfill({ value: value, cellCount: CELL_COUNT });
   const [props, getCellOnLayoutHandler] = useClearByFocusCell({
@@ -228,6 +230,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           <TouchableOpacity
             onPress={() => {
               setResendCodeEnabled(false);
+              resendOTPInput();
             }}
             style={styles.resendCodeAlignment}
           >
@@ -265,7 +268,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
         onPress={() =>
-          createUser({
+          verifyUser({
             mobile: `091${mobileNumber}`,
             otp: value,
           })
