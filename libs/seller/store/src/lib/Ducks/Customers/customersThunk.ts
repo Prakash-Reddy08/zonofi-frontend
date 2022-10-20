@@ -213,6 +213,7 @@ export const updateMobileNumber = (payload: UpdateMobile) => async () => {
     //@ts-ignore
     AlertMessage('ERROR', response?.data?.message);
   }
+  return response;
 };
 
 export const getCustomerById =

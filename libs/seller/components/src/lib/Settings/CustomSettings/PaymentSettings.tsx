@@ -141,7 +141,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           }
         />
       </View>
-      <View style={styles.textView}>
+      {!_.isEmpty(userData?.customerBankDetails) && <View style={styles.textView}>
         <View>
           <View style={styles.flexRow}>
             <img src={SVGS.BankIcon} height={30} width={33} />
@@ -155,7 +155,7 @@ export const PaymentSettings: React.FC<PaymentSettingsProps> = ({
           </Text>
         </View>
         <AddBankButton />
-      </View>
+      </View>}
       <View style={styles.detailsView}>
         {userData?.customerBankDetails.map((item) => {
           return (

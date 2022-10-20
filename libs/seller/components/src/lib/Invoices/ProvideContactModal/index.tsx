@@ -58,7 +58,7 @@ export const ProvideContactModal: React.FC<ProvideContactModalProps> = ({
       phone: phoneNumber,
     });
 
-    handleShareClick(editedSubject, editedBody, phoneNumber, !!response);
+    handleShareClick(editedSubject, editedBody, phoneNumber, response?.status === 200);
 
    
     setShowModal(false);
