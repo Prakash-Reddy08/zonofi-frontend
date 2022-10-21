@@ -6,11 +6,15 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { StatusVariants, Strings } from '@zonofi/seller-utilities';
-import moment from 'moment';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  StatusVariants,
+} from '@zonofi/seller-utilities';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
+  Strings,
 } from '@zonofi/zono-money-helpers';
 import {
   ShimmerText,
@@ -50,11 +54,11 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
     }
   }, [isLoading]);
 
-  const formattedInvoiceNumber = `${Strings.INVOICE_NUM} • ${invoiceNumber}`;
-  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
+  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
     'X',
-    amount.toLocaleString()
+    invoiceNumber
   );
+
   return (
     <View style={styles.container}>
       <View style={styles.rowContainer}>
@@ -67,7 +71,7 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
           />
           <ShimmerText
             ref={ref2}
-            text={moment(date).format(Strings.DATE_FORMAT)}
+            text={getFormattedDate(date)}
             textStyle={styles.regularText}
             shimmerStyle={styles.shimmer20}
           />
@@ -78,7 +82,7 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
           </ShimmerView>
           <ShimmerText
             ref={ref3}
-            text={formattedAmount}
+            text={getFormattedAmount(amount)}
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer20}
           />
@@ -147,7 +151,7 @@ const styles = StyleSheet.create({
     width: wp(42),
   },
   buttonContainer: {
-    backgroundColor: colors.arsenic.tertiary,
+    backgroundColor: colors.arsenic.teritiary,
     paddingVertical: hp(1.5),
     borderRadius: 4,
   },

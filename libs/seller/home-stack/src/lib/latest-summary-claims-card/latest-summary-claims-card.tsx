@@ -1,16 +1,20 @@
 import { ShimmerText } from '@zonofi/field-collection-design-system';
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
-import { Claim, useGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
-import { ClaimStatus, StatusVariants } from '@zonofi/seller-utilities';
+import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
+import {
+  ClaimStatus,
+  getFormattedAmount,
+  getFormattedDate,
+  StatusVariants,
+} from '@zonofi/seller-utilities';
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
-import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
@@ -18,48 +22,40 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface LatestSummaryClaimsCardProps {}
+export interface LatestSummaryClaimsCardProps {
+  principalWorkspaceId: string;
+  principalInviteId: string;
+}
 
 export const LatestSummaryClaimsCard: React.FC<
   LatestSummaryClaimsCardProps
-> = () => {
-  const { data, isLoading } = useGetLatestClaimQuery({
-    sellerWorkspaceId: '7d31d883-2c7d-4b36-9101-0d74293aa5e3',
-    customerId: '71aa0f31-00c2-4606-a29c-71f06524f6f1',
-    requestedTotalItems: 1,
-  });
+> = ({principalWorkspaceId,principalInviteId }) => {
+  const [fetch, response] = useLazyGetLatestClaimQuery();
+
+ 
+  React.useEffect(() => {
+    if(!areNil([principalWorkspaceId, principalInviteId])){
+      fetch({
+        sellerWorkspaceId: principalWorkspaceId,
+        customerId: principalInviteId,
+        requestedTotalItems: 1,
+      })
+    }
+  
+  }, [principalWorkspaceId, principalInviteId])
+  
 
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
-  const getFormattedAmount = (amount: number) => {
-    return Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString());
-  };
-
-  const getFormattedDate = (
-    date: string,
-    type?: 'short' | 'long' | 'date-time'
-  ) => {
-    switch (type) {
-      case 'short':
-        return moment(date).format('Do MMMM');
-      case 'long':
-        return moment(date).format('Do MMMM, YYYY');
-      case 'date-time':
-        return moment(date).format('DD MMM YYYY | hh:mm a');
-      default:
-        return moment(date).format('DD MMMM, YYYY');
-    }
-  };
-
   React.useEffect(() => {
     setTimeout(() => {
-      if (!isLoading) {
+      if (!response?.isLoading) {
         contentRef.current?.show();
       } else {
         contentRef.current?.hide();
       }
     }, 800);
-  }, [isLoading]);
+  }, [response?.isLoading]);
 
   const getStatusTag = (type: string) => {
     switch (type) {
@@ -82,12 +78,12 @@ export const LatestSummaryClaimsCard: React.FC<
     return [
       {
         header: Strings.CLAIM_FOR,
-        subHeader: `${data?.claimMonth}, ${data?.claimYear}`,
+        subHeader: `${response?.data?.claimMonth}, ${response?.data?.claimYear}`,
       },
       type === ClaimStatus.INITIATED
         ? {
             header: Strings.CREATED_DATE,
-            subHeader: getFormattedDate(data?.createdDate ?? ''),
+            subHeader: getFormattedDate(response?.data?.createdDate),
           }
         : type === ClaimStatus.DRAFT ||
           type === ClaimStatus.SUBMITTED ||
@@ -95,39 +91,39 @@ export const LatestSummaryClaimsCard: React.FC<
         ? {
             header: Strings.TOTAL_CLAIMED_AMOUNT,
             subHeader: getFormattedAmount(
-              (data?.claimedAmount ?? 0) + (data?.taxAmount ?? 0)
+              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
             ),
           }
         : {
             header: Strings.APPROVED_AMOUNT,
             subHeader: getFormattedAmount(
-              (data?.claimedAmount ?? 0) + (data?.taxAmount ?? 0)
+              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
             ),
           },
       type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
         ? {
             header: Strings.TOTAL_ACTIVITIES,
-            subHeader: data?.activitiesCount.totalActivities ?? 0,
+            subHeader: response?.data?.activitiesCount.totalActivities ?? 0,
           }
         : type === ClaimStatus.CREDIT_NOTE_GEN
-        ? { header: Strings.CREDIT_NOTE_NO, subHeader: data?.creditNoteNumber }
+        ? { header: Strings.CREDIT_NOTE_NO, subHeader: response?.data?.creditNoteNumber }
         : {
             header: Strings.TOTAL_CLAIMED_ACTIVITIES,
-            subHeader: data?.activitiesCount.claimedActivities,
+            subHeader: response?.data?.activitiesCount.claimedActivities,
           },
       type === ClaimStatus.INITIATED
         ? {
             header: Strings.TEAM_ACTIVITIES,
-            subHeader: data?.activitiesCount.teamActivities,
+            subHeader: response?.data?.activitiesCount.teamActivities,
           }
         : type === ClaimStatus.DRAFT
         ? {
             header: Strings.CLAIMED_ACTIVITIES,
-            subHeader: data?.activitiesCount.claimedActivities,
+            subHeader: response?.data?.activitiesCount.claimedActivities,
           }
         : {
             header: Strings.GST_INVOICE_NO,
-            subHeader: data?.invoiceRefNumber ?? '-',
+            subHeader: response?.data?.invoiceRefNumber ?? '-',
           },
     ];
   };
@@ -146,7 +142,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.APPROVED_ON.replace(
                 'X',
-                getFormattedDate(data?.ABIApprovalDate ?? '', 'date-time')
+                getFormattedDate(response?.data?.ABIApprovalDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -163,10 +159,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(
-                  data?.remarks[0]?.updatedDate ?? '',
-                  'date-time'
-                )
+                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -183,7 +176,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.APPROVED_ON.replace(
                 'X',
-                getFormattedDate(data?.validatedDate ?? '', 'date-time')
+                getFormattedDate(response?.data?.validatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -200,10 +193,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(
-                  data?.remarks[0]?.updatedDate ?? '',
-                  'date-time'
-                )
+                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -222,7 +212,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.GENERATED_ON.replace(
                 'X',
-                getFormattedDate(data?.creditNoteDate ?? '', 'date-time')
+                getFormattedDate(response?.data?.creditNoteDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -250,8 +240,8 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.white.color,
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
-            data?.claimMonth
-          ).replace('Y', getFormattedDate(data?.claimLockTime ?? '', 'short')),
+            response?.data?.claimMonth
+          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
         };
       case ClaimStatus.SUBMITTED:
         return {
@@ -260,10 +250,10 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.indianYellow.color,
           message: Strings.CLAIM_SUBMITTED.replace(
             'X',
-            `${data?.claimMonth} ${data?.claimYear}`
+            `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate ?? '', 'long')
           ),
         };
       case ClaimStatus.ABI_APPROVED:
@@ -271,7 +261,7 @@ export const LatestSummaryClaimsCard: React.FC<
           iconName: 'check-circle',
           iconType: 'feather',
           iconColor: colors.jade.color,
-          message: _.isNull(data?.irn) ? (
+          message: _.isNull(response?.data?.irn) ? (
             <Text style={styles.submissionDateDisclaimer} numberOfLines={2}>
               {`${Strings.ABI_APPROVED_MSG}\n`}
               <Tag
@@ -280,7 +270,7 @@ export const LatestSummaryClaimsCard: React.FC<
               />
             </Text>
           ) : (
-            Strings.EINVOICE_GENERATED.replace('X', data?.irn)
+            Strings.EINVOICE_GENERATED.replace('X', response?.data?.irn)
           ),
         };
       case ClaimStatus.ABI_REJECTED:
@@ -290,8 +280,8 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.venetianRed.color,
           message: Strings.ABI_REJECTED_MSG.replace(
             'X',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
-          ).replace('Y', data?.remarks[0]?.remark ?? ' '),
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+          ).replace('Y', response?.data?.remarks[0]?.remark ?? ' '),
         };
       case ClaimStatus.FT_APPROVED:
         return {
@@ -300,10 +290,10 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.jade.color,
           message: Strings.FT_APPROVED_MSG.replace(
             'X',
-            `${data?.claimMonth} ${data?.claimYear}`
+            `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
           ),
         };
       case ClaimStatus.FT_REJECTED:
@@ -313,8 +303,8 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.venetianRed.color,
           message: Strings.FT_REJECTED_MSG.replace(
             'X',
-            getFormattedDate(data?.remarks[0]?.updatedDate ?? '', 'long')
-          ).replace('Y', data?.remarks[0]?.remark ?? ''),
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+          ).replace('Y', response?.data?.remarks[0]?.remark ?? ''),
         };
       case ClaimStatus.CREDIT_NOTE_GEN:
         return {
@@ -323,8 +313,8 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.maximumBlue.color,
           message: Strings.CREDIT_NOTE_MSG.replace(
             'X',
-            getFormattedAmount(data?.creditNoteAmount ?? 0)
-          ).replace('Y', getFormattedDate(data?.creditNoteDate, 'long')),
+            getFormattedAmount(response?.data?.creditNoteAmount)
+          ).replace('Y', getFormattedDate(response?.data?.creditNoteDate, 'long')),
         };
       default:
         return {
@@ -333,47 +323,47 @@ export const LatestSummaryClaimsCard: React.FC<
           iconColor: colors.white.color,
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
-            data?.claimMonth
-          ).replace('Y', getFormattedDate(data?.claimLockTime ?? '', 'short')),
+            response?.data?.claimMonth
+          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
         };
     }
   };
 
-  const claimData = getClaimData('CNI');
-  const bottomCardData = getBottomCardData('CNI');
+  const claimData = getClaimData(response?.data?.status ?? '');
+  const bottomCardData = getBottomCardData(response?.data?.status ?? '');
 
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.claimsNo}>
-          {Strings.CLAIM_NUMBER_X.replace('X', data?.claimCode)}
+          {Strings.CLAIM_NUMBER_X.replace('X', response?.data?.claimCode)}
         </Text>
-        {getStatusTag('CNI')}
+        {getStatusTag(response?.data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
-      {getTopCard('CNI')}
+      {getTopCard(response?.data?.status ?? '')}
       <View style={styles.row}>
         <HeaderSubheader
           header={claimData[0].header}
           subHeader={claimData[0].subHeader}
-          loading={isLoading}
+          loading={response?.isLoading}
         />
         <HeaderSubheader
           header={claimData[2].header}
           subHeader={claimData[2].subHeader}
-          loading={isLoading}
+          loading={response?.isLoading}
         />
       </View>
       <View style={styles.row}>
         <HeaderSubheader
           header={claimData[1].header}
           subHeader={claimData[1].subHeader}
-          loading={isLoading}
+          loading={response?.isLoading}
         />
         <HeaderSubheader
           header={claimData[3].header}
           subHeader={claimData[3].subHeader}
-          loading={isLoading}
+          loading={response?.isLoading}
         />
       </View>
       <View style={styles.card}>

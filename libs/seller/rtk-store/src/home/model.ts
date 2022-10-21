@@ -60,7 +60,7 @@ export interface OrderRequest {
 
 export interface Order {
   id: number;
-  documentDate: Date;
+  documentDate: string;
   customerId: string;
   status: string;
   orderConfirmationETA: string;
@@ -71,11 +71,11 @@ export interface Order {
   suggestedOrderNumber: string;
   refOrderNumber: string;
   erpOrderNumber: string;
-  erpOrderDate: Date;
+  erpOrderDate: string;
   generationType: string;
   isEditEventTriggered: boolean;
   editedByUserId: string;
-  eventTimestamp: Date;
+  eventTimestamp: string;
   orderHistory: OrderHistory[];
   lineCount: LineCount;
   lineCountBySkuType: LineCountBySkuType[];
@@ -99,7 +99,7 @@ export interface OrderHistory {
   id: string;
   orderId: number;
   status: string;
-  createdDate: Date;
+  createdDate: string;
   subTotal: string;
   subTotalWithTax: string;
   total: string;
@@ -110,5 +110,5 @@ export interface GetBilledOrderLineCountByNumber {
   billingRefNumber: string;
   totalLines: number;
   invoiceAmount: number;
-  invoiceDate: Date;
+  invoiceDate: string;
 }

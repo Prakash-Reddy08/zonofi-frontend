@@ -1,7 +1,7 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 import { CreatePaymentRequest, CreatePaymentResponse } from './model';
 
-export const paymentApi = sellerApi.injectEndpoints({
+export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponse,

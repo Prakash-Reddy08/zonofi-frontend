@@ -17,6 +17,12 @@ export enum DueCustomerSegments {
   BETWEEN1AND7 = '1-7',
 }
 
+export enum ErrorVariants {
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+}
+
 export enum ClaimStatus {
   INITIATED = 'INIT',
   DRAFT = 'DFT',
@@ -44,4 +50,10 @@ export enum OrderStatus {
   CONFIRMED = 'Confirmed',
   BILLED = 'Billed',
   WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
+export enum CollectionListVariants {
+  OUTSTANDING = 'outstanding',
+  OVERDUE = 'overdue',
+  ALL = 'all',
 }

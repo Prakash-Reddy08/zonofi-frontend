@@ -1,3 +1,4 @@
+export * from './lib/qr-code/qr-code';
 export * from './lib/check-indicator-button/check-indicator-button';
 export * from './lib/empty-check-wrapper/empty-check-wrapper';
 export * from './lib/header-subheader/header-subheader';

@@ -6,3 +6,4 @@ export * from './invoice';
 export * from './payment';
 export * from './daybook';
 export * from './home';
+export * from './workspace';

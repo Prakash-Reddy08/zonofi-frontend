@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SellerRootState } from '../root';
+import { RootState } from '../root';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
@@ -30,9 +30,8 @@ export const paymentReducer = paymentSlice.reducer;
 
 export const { addQRImage, updatePaymentRequestId } = paymentSlice.actions;
 
-export const getPaymentSliceState = (
-  rootState: SellerRootState
-): PaymentState => rootState[PAYMENT_FEATURE_KEY];
+export const getPaymentSliceState = (rootState: RootState): PaymentState =>
+  rootState[PAYMENT_FEATURE_KEY];
 
 export const getQRCodeBase64 = createSelector(
   getPaymentSliceState,

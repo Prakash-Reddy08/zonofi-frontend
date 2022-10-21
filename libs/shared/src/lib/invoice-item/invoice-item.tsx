@@ -26,6 +26,7 @@ import {
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import { Font } from '../helpers';
+import { getFormattedAmount } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface InvoiceItemProps {
@@ -71,10 +72,7 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
     'X',
     invoiceNumber
   );
-  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
-    'X',
-    amount.toLocaleString()
-  );
+
   return (
     <TouchableOpacity key={id} onPress={onPress} style={[styles.container]}>
       <View style={styles.rowCenterAlign}>
@@ -103,7 +101,7 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
             ref={ref1}
             shimmerStyle={styles.shimmer30}
             textStyle={[styles.amount, !_.isUndefined(font) && font.fontBold]}
-            text={formattedAmount}
+            text={getFormattedAmount(amount)}
           />
 
           <ShimmerText

@@ -1,27 +1,31 @@
+import _ from 'lodash';
 import moment from 'moment';
 
-export const getCurrentFinancialYearDates = () => {
-  let thisFiscalStart: string, thisFiscalEnd: string;
+export const getCurrentFinancialYearDates = (format = '') => {
+  let fiscalStart: string, fiscalEnd: string;
   if (moment().quarter() >= 2) {
-    thisFiscalStart = moment()
+    fiscalStart = moment()
       .month('April')
       .startOf('month')
-      .format('DD/MM/YYYY');
-    thisFiscalEnd = moment()
+      .format(!_.isEmpty(format) ? format : 'DD/MM/YYYY');
+    fiscalEnd = moment()
       .add(1, 'year')
       .month('March')
       .endOf('month')
-      .format('DD/MM/YYYY');
+      .format(!_.isEmpty(format) ? format : 'DD/MM/YYYY');
   } else {
-    thisFiscalStart = moment()
+    fiscalStart = moment()
       .subtract(1, 'year')
       .month('April')
       .startOf('month')
-      .format('DD/MM/YYYY');
-    thisFiscalEnd = moment().month('March').endOf('month').format('DD/MM/YYYY');
+      .format(!_.isEmpty(format) ? format : 'DD/MM/YYYY');
+    fiscalEnd = moment()
+      .month('March')
+      .endOf('month')
+      .format(!_.isEmpty(format) ? format : 'DD/MM/YYYY');
   }
   return {
-    thisFiscalStart,
-    thisFiscalEnd,
+    fiscalStart,
+    fiscalEnd,
   };
 };

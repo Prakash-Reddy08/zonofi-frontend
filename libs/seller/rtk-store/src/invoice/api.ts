@@ -1,7 +1,12 @@
-import { sellerApi } from '../api';
-import { InvoiceBysellerRequest, ListInvoices } from './model';
+import { Api } from '../api';
+import {
+  AccountDetailsRequest,
+  AccountDetailsResponse,
+  InvoiceBysellerRequest,
+  ListInvoices,
+} from './model';
 
-export const invoiceApi = sellerApi.injectEndpoints({
+export const invoiceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getInvoiceDetailsBySeller: builder.mutation<
       ListInvoices,
@@ -15,7 +20,22 @@ export const invoiceApi = sellerApi.injectEndpoints({
         };
       },
     }),
+    getAccountDetails: builder.mutation<
+      AccountDetailsResponse,
+      AccountDetailsRequest
+    >({
+      query(AccountDetailsRequest: AccountDetailsRequest) {
+        return {
+          url: `invoiceservice/party/vaccount`,
+          method: 'GET',
+          params: AccountDetailsRequest,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetInvoiceDetailsBySellerMutation } = invoiceApi;
+export const {
+  useGetInvoiceDetailsBySellerMutation,
+  useGetAccountDetailsMutation,
+} = invoiceApi;

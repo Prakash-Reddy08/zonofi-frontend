@@ -19,6 +19,7 @@
     "react-native-blob-util": "*",
     "react-native-share": "*",
     "react-native-config": "*",
+    "@react-native-clipboard/clipboard": "*",
     "localforage": "*",
     "@react-native-async-storage/async-storage": "*",
     "@react-navigation/native": "*",
