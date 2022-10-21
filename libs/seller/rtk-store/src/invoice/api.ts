@@ -2,6 +2,8 @@ import { Api } from '../api';
 import {
   AccountDetailsRequest,
   AccountDetailsResponse,
+  CustomerInvoicesRequest,
+  CustomerInvoicesResponse,
   InvoiceBysellerRequest,
   ListInvoices,
 } from './model';
@@ -32,10 +34,23 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
+    getCustomerInvoices: builder.query<
+      CustomerInvoicesResponse,
+      CustomerInvoicesRequest
+    >({
+      query(CustomerInvoicesRequest: CustomerInvoicesRequest) {
+        return {
+          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          method: 'GET',
+          params: CustomerInvoicesRequest,
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useGetInvoiceDetailsBySellerMutation,
   useGetAccountDetailsMutation,
+  useLazyGetCustomerInvoicesQuery,
 } = invoiceApi;
