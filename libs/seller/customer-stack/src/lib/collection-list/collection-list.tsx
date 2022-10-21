@@ -18,7 +18,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({ variant }) => {
   const workspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
-    console.error(variant, 'variant')
 
     if(!_.isNull(workspaceId)){
       fetch({
@@ -30,52 +29,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({ variant }) => {
       });
     }
   }, [variant]);
-
-
-
-  const MOCK_DATA = [
-    {
-      customerCode: '#6667888',
-      customerName: 'Laxmi Balaji Traders',
-      amount: 37567,
-      date: moment().toString(),
-      numberOfInvoices: 12,
-      overdue: true,
-    },
-    {
-      customerCode: '#6667887',
-      customerName: 'Mahesh Traders',
-      amount: 34567,
-      date: moment().toString(),
-      numberOfInvoices: 25,
-      overdue: false,
-    },
-    {
-      customerCode: '#6667886',
-      customerName: 'Sri Laxmi Balaji Company',
-      amount: 34567,
-      date: moment().toString(),
-      numberOfInvoices: 25,
-      overdue: true,
-    },
-    {
-      customerCode: '#6667885',
-      customerName: 'Sri Laxmi Balaji Company',
-    },
-  ];
-
-  const getData = (type: string) => {
-    switch (type) {
-      case CollectionListVariants.OUTSTANDING:
-        return MOCK_DATA.filter((x) => !_.isUndefined(x.amount));
-      case CollectionListVariants.OVERDUE:
-        return MOCK_DATA.filter((x) => x.overdue);
-      default:
-        return MOCK_DATA;
-    }
-  };
-
-  const data = getData(variant);
 
   return (
     <FlatList
