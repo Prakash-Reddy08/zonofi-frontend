@@ -1,6 +1,8 @@
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ErrorVariants, RootState } from '@zonofi/zono-money-helpers';
+import { RootState } from '../root';
 import { Toast } from './model';
+import { ErrorVariants } from '@zonofi/seller-utilities';
 
 export const TOAST_FEATURE_KEY = 'toast';
 
@@ -8,7 +10,7 @@ export const initialToastState: Toast = {
   canDisplay: false,
   message: '',
   responseStatus: '',
-  type: ErrorVariants.SUCCESS
+  type: ErrorVariants.SUCCESS,
 };
 
 export const toastSlice = createSlice({
@@ -23,8 +25,8 @@ export const toastSlice = createSlice({
     },
     hideToast(state) {
       state.canDisplay = false;
-    }
-  }
+    },
+  },
 });
 
 export const toastReducer = toastSlice.reducer;
