@@ -21,7 +21,6 @@ const Stack = createNativeStackNavigator();
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceId = useAppSelector(getWorkspaceId);
-console.log(workspaceId, 'workspaceIdworkspaceIdworkspaceId')
   return (
     <NavigationContainer
       ref={navigationRef}
