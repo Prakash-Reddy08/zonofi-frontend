@@ -7,6 +7,10 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import moment from 'moment';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface AmountDetailsItemProps {
@@ -27,8 +31,8 @@ export const AmountDetailsItem: React.FC<AmountDetailsItemProps> = ({
     <View style={styles.container}>
       <Z_SVGS.ReceivedIcon
         //@ts-ignore
-        width={193}
-        height={198}
+        width={wvp(193)}
+        height={hvp(198)}
         style={styles.icon}
       />
       <Text style={styles.amount}>{formattedAmount}</Text>

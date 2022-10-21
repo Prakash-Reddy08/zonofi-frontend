@@ -1,6 +1,5 @@
 import {
   PaymentMode,
-  Strings,
   useGetTransactionDetails,
   useSellerAppSelector,
 } from '@zonofi/seller-utilities';
@@ -21,7 +20,7 @@ import {
   getSelectedCustomerInfo,
   sellerStore,
 } from '@zonofi/seller-rtk-store';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentDetailsCardProps {
@@ -93,11 +92,11 @@ export const CustomerPaymentDetailsCard: React.FC<
         <Divider style={styles.divider} />
         <PaymentDetailsItem
           heading={Strings.MODE_OF_PAYMENT}
-          value={'Online • UPI'}
+          value={paymentBuyerDetails?.paymentMode}
         />
         <Divider style={styles.divider} />
         <PaymentDetailsItem
-          heading={Strings.TRANSACTION_ID}
+          heading={Strings.CUSTOMER_TRANSACTION_ID}
           value={paymentBuyerDetails?.transactionId}
         />
       </View>

@@ -20,9 +20,7 @@ const baseQuery = fetchBaseQuery({
   // baseUrl: getConfigValue('REQUEST_BASE_URL'),
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    // const accessToken = getToken(sellerStore.getState());
-    const accessToken =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjoiMmRiZTRjZjEtN2JhZS00ODE0LWIxMDQtZjcxZTMyNzAyM2M2In0sImlhdCI6MTY2NjI2MTUzNCwiZXhwIjoxNjY2MzQ3OTM0fQ.0GYex87sRxDefXuP-qNtT80_GptCFYO5zpOnPUaDNFg';
+    const accessToken = getToken(sellerStore.getState());
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }

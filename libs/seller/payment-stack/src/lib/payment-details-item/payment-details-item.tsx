@@ -1,4 +1,3 @@
-import { Strings } from '@zonofi/seller-utilities';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
@@ -6,7 +5,11 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
+import { Strings } from '@zonofi/zono-money-helpers';
 /* eslint-disable-next-line */
 export interface PaymentDetailsItemProps {
   heading: string;
@@ -23,8 +26,8 @@ export const PaymentDetailsItem: React.FC<PaymentDetailsItemProps> = ({
         return (
           <Z_SVGS.Avatar
             //@ts-ignore
-            width={26}
-            height={29}
+            width={wvp(26)}
+            height={hvp(29)}
             style={styles.icon}
           />
         );
@@ -32,17 +35,17 @@ export const PaymentDetailsItem: React.FC<PaymentDetailsItemProps> = ({
         return (
           <Z_SVGS.RupeeSymbol
             //@ts-ignore
-            width={30}
-            height={30}
+            width={wvp(30)}
+            height={hvp(30)}
             style={styles.icon}
           />
         );
-      case Strings.TRANSACTION_ID:
+      case Strings.CUSTOMER_TRANSACTION_ID:
         return (
           <Z_SVGS.GooglePayIcon
             //@ts-ignore
-            width={31}
-            height={28}
+            width={wvp(31)}
+            height={hvp(28)}
             style={styles.icon}
           />
         );
