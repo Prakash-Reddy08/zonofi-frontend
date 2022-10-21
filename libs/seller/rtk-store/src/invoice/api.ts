@@ -1,4 +1,4 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 import {
   AccountDetailsRequest,
   AccountDetailsResponse,
@@ -8,7 +8,7 @@ import {
   ListInvoices,
 } from './model';
 
-export const invoiceApi = sellerApi.injectEndpoints({
+export const invoiceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getInvoiceDetailsBySeller: builder.mutation<
       ListInvoices,

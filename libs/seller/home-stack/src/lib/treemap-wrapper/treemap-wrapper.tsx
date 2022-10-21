@@ -42,7 +42,7 @@ export const TreemapWrapper: React.FC<TreemapWrapperProps> = ({
   font_light,
   font_light_17,
 }) => {
-  const workspaceId = useAppSelector((state) => getWorkspaceId(state));
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
   const [data, setData] = React.useState<RecordsEntity[]>([]);
 

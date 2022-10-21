@@ -1,4 +1,4 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 import {
   DaybookDueByRouteRecordsRequest,
   DaybookDueByRouteRecordsResponse,
@@ -8,7 +8,7 @@ import {
   DueTodayByCustomersResponse,
 } from './model';
 
-export const daybookApi = sellerApi.injectEndpoints({
+export const daybookApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getDueSellersByRoutes: builder.query<
       DaybookDueByRouteRecordsResponse,
@@ -36,13 +36,14 @@ export const daybookApi = sellerApi.injectEndpoints({
     }),
     getDaybookSummary: builder.query<
       DaybookSummaryResponse,
-      { workspaceId: string; params: DaybookSummaryRequest }
+      { workspaceId: string; daybookSummaryRequest: DaybookSummaryRequest }
     >({
-      query(arg) {
+      query(args) {
+        const { workspaceId, daybookSummaryRequest } = args;
         return {
-          url: `invoiceservice/invoices/aggregated/${arg.workspaceId}`,
+          url: `invoiceservice/invoices/aggregated/${workspaceId}`,
           method: 'GET',
-          params: arg.params,
+          params: daybookSummaryRequest,
         };
       },
     }),

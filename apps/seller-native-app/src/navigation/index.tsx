@@ -13,20 +13,21 @@ import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getIsAuthenticated } from '@zonofi/seller-rtk-store';
+import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
       <Stack.Navigator>
-        {isAuthenticated ? AppNavigator() : AuthNavigator()}
+        {isAuthenticated && !_.isEmpty(workspaceId) ? AppNavigator() : AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );
