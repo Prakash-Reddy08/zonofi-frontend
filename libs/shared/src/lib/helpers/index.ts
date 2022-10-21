@@ -1,2 +1,3 @@
 export * from './responsive-dimensions-viewport';
 export * from './types';
+export * from './file-share-service';

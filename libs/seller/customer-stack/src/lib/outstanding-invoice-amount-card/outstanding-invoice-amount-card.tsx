@@ -8,10 +8,18 @@ import {
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
 import { Strings } from '@zonofi/zono-money-helpers';
-import { getFormattedAmount, getFormattedDate } from '@zonofi/seller-utilities';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  getFormattedString,
+} from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
-import moment from 'moment';
-import { useGetCustomerDetailsMutation } from '@zonofi/seller-rtk-store';
+import {
+  useGetCustomerDetailsMutation,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
+import { shareMessage } from '@zonofi/shared';
+
 /* eslint-disable-next-line */
 export interface OutstandingInvoiceAmountCardProps {}
 
@@ -19,26 +27,40 @@ export const OutstandingInvoiceAmountCard: React.FC<
   OutstandingInvoiceAmountCardProps
 > = ({}) => {
   const [request, response] = useGetCustomerDetailsMutation();
+  const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   useEffect(() => {
     request({
       sellerWorkspaceId: '22e26c32-f77a-4f33-b3f9-d3732dc91c2e',
       inviteId: '61fa2e63-aa05-47c8-992f-4e31b13719c4',
       includeDueInvoice: true,
       includeInvoiceDetails: true,
+      includeLastPayment: true,
     });
   }, []);
   const customerDetails = response?.data?.customers[0];
   const formattedInvoiceAmountDate = `${getFormattedAmount(
-    customerDetails?.dueInvoice?.paidAmount
+    customerDetails?.lastPayment?.amountPaid
   )} on ${getFormattedDate(
-    customerDetails?.dueInvoice?.invoiceDate.toString(),
+    customerDetails?.lastPayment?.paymentDate.toString(),
     'short-simple'
+  )}`;
+  useEffect(() => {
+    paymentRequest({
+      workspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
+      inviteId: '1e699fe3-5d09-4aad-b462-f8f6552d3f14',
+    });
+  }, []);
+
+  const EMPTY = '-';
+  const message = `${Strings.MESSAGE.replace(
+    'X',
+    paymentResponse?.data?.linkURL ?? EMPTY
   )}`;
   return (
     <View style={styles.detailsContainer}>
       <View style={styles.row}>
         <Text style={styles.regularText18}>
-          {customerDetails?.dueInvoice?.customerName}
+          {getFormattedString(customerDetails?.dueInvoice?.customerName)}
         </Text>
       </View>
       <Divider style={styles.divider} />
@@ -58,7 +80,13 @@ export const OutstandingInvoiceAmountCard: React.FC<
           <Text style={styles.boldText18}>{formattedInvoiceAmountDate}</Text>
         </View>
       </View>
-      <Button variant={'gradient'} text={Strings.SHARE_PAYMENT} />
+      <Button
+        variant={'gradient'}
+        text={Strings.SHARE_PAYMENT}
+        onPress={() => {
+          shareMessage(message);
+        }}
+      />
     </View>
   );
 };

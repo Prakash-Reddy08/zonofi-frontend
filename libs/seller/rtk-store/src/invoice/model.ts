@@ -68,6 +68,7 @@ export interface CustomerDetailsRequest {
   includeInvoiceDetails?: boolean;
   status?: string;
   inviteId: string;
+  includeLastPayment: boolean;
 }
 export interface CustomerDetailsResponse {
   customers: Customer[];
@@ -90,13 +91,49 @@ export interface Customer {
   overdueAmount: number;
   totalDebit: number;
   totalCredit: number;
-  lastPayment: any;
+  lastPayment?: LastPayment;
   dueInvoice?: DueInvoice;
   openingBalance: any;
   closingBalance: number;
   lastPaidInvoice: any;
   invoiceAmount: number;
   totalInvoices: number;
+}
+
+export interface LastPayment {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId?: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: any;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: string;
+  proofOfPayment: any;
+  approvedBy: any;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  channel: any;
+  cardNumber: any;
+  cardNetwork: any;
+  cardType: any;
+  bankCode: any;
+  upiId?: string;
+  narration?: string;
+  source: string;
+  teamMemberId?: string;
 }
 
 export interface DueInvoice {
