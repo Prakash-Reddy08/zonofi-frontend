@@ -19,7 +19,7 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
 
   return (
     <GradientView>
-      <ZonoLogo align="sellerApp" />
+      <ZonoLogo align="latest" />
       <OtpForm
         mobileNumber={route?.params?.mobileNumber}
         navigateToHomeScreen={navigateToHomeScreen}
