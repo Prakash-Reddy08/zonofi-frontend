@@ -332,7 +332,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   editButtonStyle: {
-    backgroundColor: colors.chalestonGreen.color,
+    backgroundColor: colors.chalestonGreen.primary,
     paddingHorizontal: wp(1),
     marginHorizontal: wp(1),
     borderRadius: 4,

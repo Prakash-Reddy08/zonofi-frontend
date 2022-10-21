@@ -1,3 +1,4 @@
+export * from './lib/toast-component/toast-component';
 export * from './lib/tag/Tag';
 export * from './lib/avatar/avatar';
 export * from './lib/button/button';
