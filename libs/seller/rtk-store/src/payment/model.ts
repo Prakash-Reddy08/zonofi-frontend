@@ -22,3 +22,12 @@ export interface CreatePaymentRequest {
   paymentDate?: string;
   teamMemberId?: string;
 }
+
+export interface PaymentLinkResponse {
+  id: string;
+  inviteId: string;
+  sellerWorkspaceId: string;
+  linkURL: string;
+  statusCode: number;
+  responseStatus: string;
+}

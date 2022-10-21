@@ -1,3 +1,4 @@
+export * from './lib/outstanding-invoice-amount-card/outstanding-invoice-amount-card';
 export * from './lib/collection-item-details/collection-item-details';
 export * from './lib/collection-item/collection-item';
 export * from './lib/collection-list/collection-list';
@@ -7,3 +8,4 @@ export * from './lib/bank-details/bank-details';
 export * from './lib/ledger-item/LedgerItem';
 export * from './lib/ledger-list/LedgerList';
 export * from './lib/seller-customer-stack';
+export * from './lib/outstanding-invoice-amount-card/outstanding-invoice-amount-card';

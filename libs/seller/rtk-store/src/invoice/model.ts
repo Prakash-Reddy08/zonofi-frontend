@@ -61,3 +61,100 @@ export interface AccountDetails {
   ifsc: '';
   qrCode: '';
 }
+
+export interface CustomerDetailsRequest {
+  sellerWorkspaceId: string;
+  includeDueInvoice?: boolean;
+  includeInvoiceDetails?: boolean;
+  status?: string;
+  inviteId: string;
+  includeLastPayment: boolean;
+}
+export interface CustomerDetailsResponse {
+  customers: Customer[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Customer {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  companyName: string;
+  address: string;
+  city: string;
+  phone: string;
+  email: string;
+  outStandingBalance: number;
+  overdueAmount: number;
+  totalDebit: number;
+  totalCredit: number;
+  lastPayment?: LastPayment;
+  dueInvoice?: DueInvoice;
+  openingBalance: any;
+  closingBalance: number;
+  lastPaidInvoice: any;
+  invoiceAmount: number;
+  totalInvoices: number;
+}
+
+export interface LastPayment {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId?: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: any;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: string;
+  proofOfPayment: any;
+  approvedBy: any;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  channel: any;
+  cardNumber: any;
+  cardNetwork: any;
+  cardType: any;
+  bankCode: any;
+  upiId?: string;
+  narration?: string;
+  source: string;
+  teamMemberId?: string;
+}
+
+export interface DueInvoice {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: any;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: any;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}

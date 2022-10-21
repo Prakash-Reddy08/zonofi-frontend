@@ -12,6 +12,8 @@ export const getFormattedAmount = (amt?: number) => {
 export const getFormattedDate = (date?: string, format?: string) => {
   if (!_.isUndefined(date)) {
     switch (format) {
+      case 'short-simple':
+        return moment(date).format('Do MMM');
       case 'short':
         return moment(date).format('Do MMMM');
       case 'long':
@@ -25,4 +27,17 @@ export const getFormattedDate = (date?: string, format?: string) => {
     }
   }
   return '-';
+};
+
+export const getFormattedString = (value: string | undefined) => {
+  if (!_.isUndefined(value)) {
+    const result = value.split(' ');
+    const finalString = result
+      .map((item) => {
+        return item[0].toLocaleUpperCase() + item.slice(1).toLocaleLowerCase();
+      })
+      .join(' ');
+    return finalString;
+  }
+  return value;
 };
