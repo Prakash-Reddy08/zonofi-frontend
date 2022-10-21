@@ -58,14 +58,12 @@ export const OutstandingInvoiceAmountCard: React.FC<
   )}`;
   return (
     <View style={styles.detailsContainer}>
-      <View style={styles.row}>
-        <Text style={styles.regularText18}>
-          {getFormattedString(customerDetails?.dueInvoice?.customerName)}
-        </Text>
-      </View>
+      <Text style={styles.regularText18}>
+        {getFormattedString(customerDetails?.dueInvoice?.customerName)}
+      </Text>
       <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>
-        <View>
+        <View style={{ paddingLeft: 20, paddingRight: 50 }}>
           <Text style={styles.mediumText10}>
             {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
           </Text>
@@ -86,6 +84,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
         onPress={() => {
           shareMessage(message);
         }}
+        outerStyle={{ paddingHorizontal: 25, paddingBottom: 15 }}
       />
     </View>
   );
@@ -94,14 +93,17 @@ export const OutstandingInvoiceAmountCard: React.FC<
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    paddingHorizontal: wp(5),
-    marginHorizontal: wp(-3),
-    paddingVertical: hp(2.5),
+    marginBottom: 15,
+    // paddingHorizontal: wp(5),
+    // marginHorizontal: wp(-3),
+    // paddingVertical: hp(2.5),
   },
   regularText18: {
     ...fontConfig.default.regular,
     fontSize: 18,
     color: colors.white.color,
+    paddingLeft: 20,
+    paddingVertical: 20,
   },
   mediumText10: {
     ...fontConfig.default.medium,
@@ -111,13 +113,13 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 1,
-    marginVertical: hp(3),
+    marginHorizontal: 12,
   },
   invoiceInfoContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: wp(80),
-    marginBottom: hp(5),
+    justifyContent: 'flex-start',
+    paddingBottom: 30,
+    paddingTop: 15,
   },
   boldText18: {
     ...fontConfig.default.bold,

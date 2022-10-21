@@ -54,7 +54,7 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
           sideBarLabelStyle: styles.labelStyle,
         }}
       />
-      <Stack.Screen
+      {/* <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
         component={FeedsScreen}
         options={{
@@ -63,7 +63,7 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
             focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
           sideBarLabelStyle: styles.labelStyle,
         }}
-      />
+      /> */}
     </Stack.Navigator>
   );
 };

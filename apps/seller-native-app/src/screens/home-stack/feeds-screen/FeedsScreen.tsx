@@ -21,7 +21,11 @@ import {
 } from 'react-native-responsive-screen';
 import { widthPercentageToDPBoundsViewPort } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  LedgerList,
+  OutstandingInvoiceAmountCard,
+} from '@zonofi/seller-customer-stack';
 
 export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
   navigation,
@@ -37,9 +41,9 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
   ]);
 
   const Invoices = () => (
-    <View
-      style={{ height: heightPercentageToDP(50), backgroundColor: '#ff4081' }}
-    />
+    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
+      <LedgerList />
+    </View>
   );
 
   const Ledgers = () => (
@@ -57,10 +61,8 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
   });
 
   return (
-    <View style={{ flex: 1, backgroundColor: 'green' }}>
-      <TouchableOpacity>
-        <Text>Feeds Screen</Text>
-      </TouchableOpacity>
+    <GradientView style={{ paddingHorizontal: 0, paddingVertical: 0 }}>
+      <OutstandingInvoiceAmountCard />
       <TabView
         navigationState={{ index, routes }}
         renderScene={renderScene}
@@ -115,7 +117,7 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
           />
         )}
       />
-    </View>
+    </GradientView>
   );
 };
 
