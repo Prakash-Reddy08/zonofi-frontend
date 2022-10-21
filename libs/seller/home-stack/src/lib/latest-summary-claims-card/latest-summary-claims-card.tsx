@@ -5,7 +5,6 @@ import {
   ClaimStatus,
   getFormattedAmount,
   getFormattedDate,
-  nullOrUndefined,
   StatusVariants,
 } from '@zonofi/seller-utilities';
 import {
@@ -13,7 +12,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -35,7 +34,7 @@ export const LatestSummaryClaimsCard: React.FC<
 
  
   React.useEffect(() => {
-    if(!nullOrUndefined([principalWorkspaceId, principalInviteId])){
+    if(!areNil([principalWorkspaceId, principalInviteId])){
       fetch({
         sellerWorkspaceId: principalWorkspaceId,
         customerId: principalInviteId,

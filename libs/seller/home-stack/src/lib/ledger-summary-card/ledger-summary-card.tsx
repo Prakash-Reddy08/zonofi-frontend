@@ -4,10 +4,9 @@ import { useLazyGetPrincipalLedgerBalanceQuery } from '@zonofi/seller-rtk-store'
 import {
   getCurrentFinancialYearDates,
   getFormattedAmount,
-  nullOrUndefined,
 } from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { areNil, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
@@ -24,7 +23,7 @@ LedgerSummaryCardProps
   const [fetch, response] = useLazyGetPrincipalLedgerBalanceQuery();
 
   React.useEffect(() => {
-   if(!nullOrUndefined([principalId, workspaceId])){
+   if(!areNil([principalId, workspaceId])){
     fetch({
       workspaceId : workspaceId, 
       params:{

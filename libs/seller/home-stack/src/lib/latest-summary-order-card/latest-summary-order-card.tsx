@@ -5,12 +5,11 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { areNil, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
   getFormattedAmount,
   getFormattedDate,
-  nullOrUndefined,
   OrderStatus,
   StatusVariants,
 } from '@zonofi/seller-utilities';
@@ -34,7 +33,7 @@ export const LatestSummaryOrderCard: React.FC<
   const[fetch, response] = useLazyGetLatestOrderQuery();
 
   React.useEffect(() => {
-    if(!nullOrUndefined([principalWorkspaceId, principalInviteId])){
+    if(!areNil([principalWorkspaceId, principalInviteId])){
       fetch({
         sellerWorkspaceId: principalWorkspaceId,
         customerId: principalInviteId,
