@@ -125,7 +125,7 @@ export const DaybookSummary: React.FC<DaybookSummaryProps> = ({
           {display('Unpaid', dayBookData?.daybookSummary?.unpaid ?? 0, true)}
           {display(
             'Due Customers',
-            dayBookData?.daybookSummary?.customerCount ?? 0
+            dayBookData?.daybookSummary?.unpaidCustomerCount ?? 0
           )}
         </View>
       </View>
