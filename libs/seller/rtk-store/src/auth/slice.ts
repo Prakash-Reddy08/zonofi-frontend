@@ -25,7 +25,6 @@ export const userSlice = createSlice({
   initialState: initialUserAuthState,
   reducers: {
     onAuthSuccess(state, action: PayloadAction<VerifyOTPResponse>) {
-      state.isAuthenticated = _.isUndefined(action.payload.alertMessage);
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
@@ -34,7 +33,7 @@ export const userSlice = createSlice({
       state.refreshToken = action.payload.refreshToken;
       state.token = action.payload.token;
     },
-    logOut(state, action: PayloadAction<void>) {
+    logOut(state) {
       state.isAuthenticated = initialUserAuthState.isAuthenticated;
       state.otp = initialUserAuthState.otp;
       state.refreshToken = initialUserAuthState.refreshToken;
@@ -42,6 +41,9 @@ export const userSlice = createSlice({
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
+    },
+    authenticate(state) {
+      state.isAuthenticated = true;
     },
   },
   extraReducers: (builder) => {
@@ -62,7 +64,8 @@ export const userSlice = createSlice({
 
 export const userAuthReducer = userSlice.reducer;
 
-export const { onAuthSuccess, onRefreshToken, logOut } = userSlice.actions;
+export const { onAuthSuccess, onRefreshToken, logOut, authenticate } =
+  userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
   rootState[USERAUTH_FEATURE_KEY];

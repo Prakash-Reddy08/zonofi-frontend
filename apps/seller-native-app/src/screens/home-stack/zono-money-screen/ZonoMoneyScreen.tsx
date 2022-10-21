@@ -25,6 +25,8 @@ import {
 } from '@zonofi/seller-home-stack';
 import { COLORS, VARIATION_COLORS } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import { getWorkspaceId } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 export const data = {
   name: 'Records',
@@ -126,6 +128,8 @@ export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
   const [scrollEnabled, setscrollEnabled] = React.useState(true);
+  const workspaceId = useAppSelector(getWorkspaceId)
+
 
   const enableScroll = () => {
     setscrollEnabled(true);
@@ -150,7 +154,7 @@ export const ZonoMoneyScreen: React.FC<
   return (
     <GradientView style={{ flex: 1 }}>
       <ScrollView scrollEnabled={scrollEnabled}>
-        <CustomerActivityFinanceSummaryCard />
+        <CustomerActivityFinanceSummaryCard workspaceId={workspaceId} />
         <SliceDiceMap />
         <View style={styles.treemapWrapperContainer}>
           <View style={styles.treemapHeader}>
@@ -158,13 +162,13 @@ export const ZonoMoneyScreen: React.FC<
               {Strings.DUE_BY_ROUTE}
             </Text>
           </View>
-          <TreemapWrapper
+          {/* <TreemapWrapper
             disableScroll={disableScroll}
             enableScroll={enableScroll}
             font={font}
             font_light={font_light}
             font_light_17={font_light_17}
-          />
+          /> */}
         </View>
       </ScrollView>
     </GradientView>

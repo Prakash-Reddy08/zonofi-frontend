@@ -1,12 +1,14 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Workspace } from './model';
+import { Workspace, Principal } from './model';
 import { workspaceApi } from './api';
+import _ from 'lodash';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
 interface workspaceState {
   workspace: Workspace;
+  selectedPrincipal?: Principal;
 }
 export const initialWorkspaceState: workspaceState = {
   workspace: {
@@ -35,8 +37,13 @@ export const workspaceSlice = createSlice({
   initialState: initialWorkspaceState,
   reducers: {
     addWorkspace(state, action: PayloadAction<Workspace>) {
-      console.error(action.payload?.id, 'aaaaaa');
       state.workspace = action.payload;
+      state.selectedPrincipal = action.payload.principal.find(
+        (x) => x.clientWorkspaceId === action.payload.id
+      );
+    },
+    selectedPrincipal(state, action: PayloadAction<Principal>) {
+      state.selectedPrincipal = action?.payload;
     },
   },
   extraReducers: (builder) => {
@@ -44,12 +51,6 @@ export const workspaceSlice = createSlice({
       workspaceApi.endpoints.getWorkspace.matchFulfilled,
       (state, action) => {
         workspaceSlice.caseReducers.addWorkspace(state, action);
-      }
-    );
-    builder.addMatcher(
-      workspaceApi.endpoints.getWorkspace.matchRejected,
-      (state, action) => {
-        console.error(action.payload, 'errrrrrrr');
       }
     );
   },
@@ -67,8 +68,13 @@ export const getWorkspaceId = createSelector(
   (state) => state.workspace.id
 );
 
+export const getSelectedPrincipal = createSelector(
+  getWorkspaceState,
+  (state) => state.selectedPrincipal
+);
+
 export const getLinkedWorkspaces = createSelector(getWorkspaceState, (state) =>
-  state.workspace.principal.find(
+  state.workspace.principal.filter(
     (x) => x.clientWorkspaceId === state.workspace.id
   )
 );

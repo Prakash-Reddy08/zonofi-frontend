@@ -20,6 +20,7 @@ import {
   useSendOTPMutation,
   useVerifyOTPMutation,
   useLazyGetWorkspaceQuery,
+  authenticate,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -69,8 +70,8 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
-    console.error(fetchWorkspaceResponse, 'fetchWorkspaceResponse')
     if (fetchWorkspaceResponse?.isSuccess) {
+      dispatch(authenticate());
       navigateToHomeScreen();
     }
   }, [fetchWorkspaceResponse]);

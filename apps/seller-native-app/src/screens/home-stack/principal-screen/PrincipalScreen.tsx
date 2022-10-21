@@ -10,7 +10,7 @@ import {
 import {
   LatestSummaryClaimsCard,
   LatestSummaryOrderCard,
-  TransactionSummaryCard,
+  LedgerSummaryCard,
 } from '@zonofi/seller-home-stack';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
@@ -20,17 +20,18 @@ import {
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
+import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const workspaceId  = useAppSelector(getWorkspaceId)
 
-  const selec = useAppSelector(getWorkspace);
   return (
     <ScrollView style={styles.container}>
       <GradientView>
-        <TransactionSummaryCard />
+        <LedgerSummaryCard workspaceId ={workspaceId} principalId={selectedPrincipal?.id} />
         <View style={styles.iconRow}>
           <IconCard
             iconColor={colors.white.color}
@@ -66,11 +67,17 @@ export const PrincipalScreen: React.FC<
         <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
           {Strings.LATEST_ORDERS}
         </Text>
-        <LatestSummaryOrderCard />
+        <LatestSummaryOrderCard
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+        />
         <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
           {Strings.LATEST_CLAIM}
         </Text>
-        <LatestSummaryClaimsCard />
+        <LatestSummaryClaimsCard
+         principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+         principalInviteId={selectedPrincipal?.inviteId}
+          />
       </GradientView>
     </ScrollView>
   );

@@ -50,7 +50,7 @@ export const homeApi = Api.injectEndpoints({
 });
 
 export const {
-  useGetPrincipalLedgerBalanceQuery,
-  useGetLatestClaimQuery,
-  useGetLatestOrderQuery,
+  useLazyGetPrincipalLedgerBalanceQuery,
+  useLazyGetLatestClaimQuery,
+  useLazyGetLatestOrderQuery,
 } = homeApi;
