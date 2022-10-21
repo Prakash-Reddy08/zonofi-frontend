@@ -12,6 +12,8 @@ export const getFormattedAmount = (amt?: number) => {
 export const getFormattedDate = (date?: string, format?: string) => {
   if (!_.isUndefined(date)) {
     switch (format) {
+      case 'short-simple':
+        return moment(date).format('Do MMM');
       case 'short':
         return moment(date).format('Do MMMM');
       case 'long':

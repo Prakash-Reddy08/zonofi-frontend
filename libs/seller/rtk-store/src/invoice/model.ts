@@ -61,3 +61,63 @@ export interface AccountDetails {
   ifsc: '';
   qrCode: '';
 }
+
+export interface CustomerDetailsRequest {
+  sellerWorkspaceId: string;
+  includeDueInvoice?: boolean;
+  includeInvoiceDetails?: boolean;
+  status?: string;
+  inviteId: string;
+}
+export interface CustomerDetailsResponse {
+  customers: Customer[];
+  totalRecords: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface Customer {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  companyName: string;
+  address: string;
+  city: string;
+  phone: string;
+  email: string;
+  outStandingBalance: number;
+  overdueAmount: number;
+  totalDebit: number;
+  totalCredit: number;
+  lastPayment: any;
+  dueInvoice?: DueInvoice;
+  openingBalance: any;
+  closingBalance: number;
+  lastPaidInvoice: any;
+  invoiceAmount: number;
+  totalInvoices: number;
+}
+
+export interface DueInvoice {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: any;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: any;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}
