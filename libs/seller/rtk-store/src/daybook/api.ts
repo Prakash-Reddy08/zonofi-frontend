@@ -1,4 +1,4 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 import {
   DaybookDueByRouteRecordsRequest,
   DaybookDueByRouteRecordsResponse,
@@ -8,7 +8,7 @@ import {
   DueTodayByCustomersResponse,
 } from './model';
 
-export const daybookApi = sellerApi.injectEndpoints({
+export const daybookApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getDueSellersByRoutes: builder.query<
       DaybookDueByRouteRecordsResponse,

@@ -1,8 +1,8 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
+import { RootState } from '../root';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, VerifyOTPResponse } from './model';
-import { SellerRootState } from '../root/types';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -17,7 +17,7 @@ export interface UserAuthState {
 
 export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
-  otp: ''
+  otp: '',
 };
 
 export const userSlice = createSlice({
@@ -42,7 +42,7 @@ export const userSlice = createSlice({
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
-    }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -57,14 +57,14 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-  }
+  },
 });
 
 export const userAuthReducer = userSlice.reducer;
 
 export const { onAuthSuccess, onRefreshToken, logOut } = userSlice.actions;
 
-export const getUserAuthState = (rootState: SellerRootState): UserAuthState =>
+export const getUserAuthState = (rootState: RootState): UserAuthState =>
   rootState[USERAUTH_FEATURE_KEY];
 
 export const getToken = createSelector(
@@ -87,9 +87,9 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-export const getWorkspaceId = createSelector(
-  getUserAuthState,
-  (state) => state.userData?.workspace?.id
-);
+// export const getWorkspaceId = createSelector(
+//   getUserAuthState,
+//   (state) => state.userData?.workspace?.id
+// );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

@@ -1,21 +1,21 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 import {
   SendOTPRequest,
   SendOTPResponse,
   VerifyOTPRequest,
-  VerifyOTPResponse
+  VerifyOTPResponse,
 } from './model';
 
-export const userApi = sellerApi.injectEndpoints({
+export const userApi = Api.injectEndpoints({
   endpoints: (build) => ({
     sendOTP: build.mutation<SendOTPResponse, SendOTPRequest>({
       query: (SendOTPRequest) => {
         return {
           url: 'sendotp',
           body: SendOTPRequest,
-          method: 'POST'
+          method: 'POST',
         };
-      }
+      },
     }),
 
     verifyOTP: build.mutation<VerifyOTPResponse, VerifyOTPRequest>({
@@ -23,12 +23,12 @@ export const userApi = sellerApi.injectEndpoints({
         return {
           url: 'verifyotp',
           body: VerifyOTPRequest,
-          method: 'POST'
+          method: 'POST',
         };
-      }
-    })
+      },
+    }),
   }),
-  overrideExisting: true
+  overrideExisting: true,
 });
 
 export const { useSendOTPMutation, useVerifyOTPMutation } = userApi;

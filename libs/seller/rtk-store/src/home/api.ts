@@ -1,4 +1,4 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 import {
   PrincipalLedgerResponse,
   PrincipalLedgerRequestParams,
@@ -8,7 +8,7 @@ import {
   OrderRequest,
 } from './model';
 
-export const homeApi = sellerApi.injectEndpoints({
+export const homeApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getPrincipalLedgerBalance: builder.query<
       PrincipalLedgerResponse,

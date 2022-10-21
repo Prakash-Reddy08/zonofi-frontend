@@ -19,10 +19,14 @@ import {
 } from '@zonofi/shared';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { Strings } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getWorkspace } from '@zonofi/seller-rtk-store';
 
 export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
+
+  const selec = useAppSelector(getWorkspace);
   return (
     <ScrollView style={styles.container}>
       <GradientView>
