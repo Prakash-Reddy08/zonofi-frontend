@@ -18,7 +18,8 @@ export interface ZonoLogoProps {
     | 'fieldCollectionRow'
     | 'fieldCollectionColumn'
     | 'fieldCollection'
-    | 'sellerApp';
+    | 'sellerApp'
+    | 'latest';
 }
 
 export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
@@ -87,11 +88,25 @@ export const ZonoLogo: React.FC<ZonoLogoProps> = ({ align }) => {
           )}
         </View>
       );
+    case 'latest':
+      return (
+        <View style={styles.logoContainer}>
+          {isWeb() ? (
+            <img src={SVGS.ZonoLogoLatest} />
+          ) : (
+            <SVGS.ZonoLogoLatest />
+          )}
+        </View>
+      );
     default:
       return (
         <View style={styles.logoContainer}>
           <View style={styles.rectangle}>
-            {isWeb() ? <img src={SVGS.ZonoFiLogo} /> : <SVGS.ZonoFiLogo />}
+            {isWeb() ? (
+              <img src={SVGS.ZonoLogoLatest} />
+            ) : (
+              <SVGS.ZonoLogoLatest />
+            )}
           </View>
           <Text style={styles.logoText}>
             {Strings.ZONOFI.toLocaleUpperCase()}
