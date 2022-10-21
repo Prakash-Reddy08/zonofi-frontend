@@ -404,5 +404,6 @@
   "CUSTOMERS": "Customers",
   "LAST_INVOICE_AMT_DATE": "LAST INVOICE AMOUNT & DATE",
   "DATE_FORMAT_SHORT": "Do MMM",
-  "MESSAGE": "Dear Abhi, \nAnnapurna Agencies has requested to pay online using X, Ignore if already paid.\nSimplify collection and Credit."
+  "MESSAGE": "Dear Abhi, \nAnnapurna Agencies has requested to pay online using X, Ignore if already paid.\nSimplify collection and Credit.",
+  "OVERDUE_BY": "Overdue by"
 }
