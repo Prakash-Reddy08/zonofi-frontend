@@ -33,6 +33,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
   calibrateFormValues,
 }) => {
   const [currIndex, setCurrIndex] = React.useState(0);
+  const [formValues, setFormValues] = React.useState<FormValue[]>([]);
   const scrollRef = React.useRef<Animated.ScrollView>();
   const fullWidth = wp(100);
   const fullHeight = hp(100);
@@ -128,7 +129,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
             <InputForm
               inputs={val.forms}
               onValuesChanged={(values) => {
-                calibrateFormValues(values);
+                setFormValues(values);
               }}
             />
             <RecordPaymentButton amount={1} navigate={() => {}} />

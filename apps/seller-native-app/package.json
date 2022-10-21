@@ -90,6 +90,8 @@
     "react-native-sidebar-navigator": "*",
     "csvtojson": "*",
     "@shopify/react-native-skia": "*",
-    "d3": "*"
+    "d3": "*",
+    "react-native-tab-view": "*",
+    "react-native-pager-view": "*"
   }
 }
