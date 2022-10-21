@@ -12,12 +12,16 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-import LedgerItem from '../ledger-item/LedgerItem';
+import CustomerInvoiceItem from '../customer-invoice-item/CustomerInvoiceItem';
 
 /* eslint-disable-next-line */
-export interface LedgerListProps {}
+export interface CustomerInvoiceListProps {
+  navigate: (id: string) => void;
+}
 
-export const LedgerList: React.FC<LedgerListProps> = () => {
+export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
+  navigate,
+}) => {
   const dispatch = useDispatch();
   const [getInvoiceDetailsRequest, getInvoiceDetailsResponse] =
     useGetInvoiceDetailsBySellerMutation();
@@ -99,11 +103,12 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       onEndReachedThreshold={0.001}
       onEndReached={onListEnd}
       renderItem={({ item }) => (
-        <LedgerItem
+        <CustomerInvoiceItem
           amount={item.invoiceAmount}
           date={item.dueDate}
           invoiceNumber={item.docNumber}
           isLoading={getInvoiceDetailsResponse.isLoading}
+          navigate={navigate}
         />
       )}
     />
@@ -118,4 +123,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LedgerList;
+export default CustomerInvoiceList;
