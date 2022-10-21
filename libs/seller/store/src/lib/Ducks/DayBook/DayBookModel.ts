@@ -30,6 +30,11 @@ export interface Summary {
   totalInvoicesAmount: number;
   totalPaidInvoiceAmount: number;
   totalUnpaidInvoiceAmount: number;
+  customerCount: number;
+  teamMemberMobile: number;
+  totalInvoices: number;
+  teamMemberName: string;
+  routeName: string;
 }
 export interface DueByRoute {
   totalRoutes: number;
@@ -141,6 +146,7 @@ export interface OutstandingSummaryOfTeamMember {
   totalDueAmount: number;
   totalDueInvoices: number;
   totalCustomers: number;
+  totalTeamMembers: number;
   records: TeamMemberRecord[];
 }
 

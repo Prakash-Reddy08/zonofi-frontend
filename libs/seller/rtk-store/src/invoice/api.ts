@@ -1,8 +1,10 @@
 import { sellerApi } from '../api';
 import {
+  workspaceDetails,
+  AccountDetailsRequest,
+  AccountDetailsResponse,
   InvoiceBysellerRequest,
   ListInvoices,
-  workspaceDetails,
 } from './model';
 
 export const invoiceApi = sellerApi.injectEndpoints({
@@ -23,10 +25,23 @@ export const invoiceApi = sellerApi.injectEndpoints({
       query: (workSpaceId) => `guest/workspace/${workSpaceId}`,
       providesTags: ['WorkSpaceDetails'],
     }),
+    getAccountDetails: builder.mutation<
+      AccountDetailsResponse,
+      AccountDetailsRequest
+    >({
+      query(AccountDetailsRequest: AccountDetailsRequest) {
+        return {
+          url: `invoiceservice/party/vaccount`,
+          method: 'GET',
+          params: AccountDetailsRequest,
+        };
+      },
+    }),
   }),
 });
 
 export const {
   useGetInvoiceDetailsBySellerMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
+  useGetAccountDetailsMutation,
 } = invoiceApi;

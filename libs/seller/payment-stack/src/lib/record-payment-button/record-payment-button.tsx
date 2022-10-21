@@ -6,6 +6,7 @@ import {
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings } from '@zonofi/seller-utilities';
+import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
   areNil,
   ErrorVariants,
@@ -87,7 +88,7 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  buttonContainer: { paddingTop: hp(1) },
+  buttonContainer: { paddingVertical: hvp(10) },
 });
 
 export default RecordPaymentButton;

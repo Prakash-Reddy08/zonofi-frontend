@@ -4,11 +4,13 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
+import { CustomerStack } from './customer-stack';
 import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
-import { colors } from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ICONS } from '@zonofi/zono-money-design-system';
 import Icon from 'react-native-easy-icon';
+import { PaymentStack } from './payment-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -43,6 +45,23 @@ export const BottomNavigationStack: React.FC<
         }}
       />
       <Tab.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
+        component={CustomerStack}
+        options={{
+          unmountOnBlur: true,
+          tabBarLabel: Strings.CUSTOMERS,
+          headerShown: false,
+          tabBarIcon: ({ focused }) => (
+            <Icon
+              name="group"
+              type="font-awesome"
+              size={25}
+              color={focusedStateWiseColors(focused)}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
         options={{
@@ -54,10 +73,9 @@ export const BottomNavigationStack: React.FC<
           ),
         }}
       />
-
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.MORESTACK}
-        component={MoreStack}
+        component={PaymentStack}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.MORE,
@@ -90,6 +108,6 @@ const styles = StyleSheet.create({
     fontSize: 12,
     width: 65,
     marginBottom: 10,
-    fontFamily: 'FiraSans-Regular',
+    ...fontConfig.default.regular,
   },
 });

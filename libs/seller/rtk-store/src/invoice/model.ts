@@ -139,7 +139,7 @@ export interface workspaceDetails {
   id: string;
   spaceName: string;
   location: number[];
-  address?: Address;
+  address?: Address1;
   userId: string;
   createdDate: string;
   updatedDate: string;
@@ -153,7 +153,7 @@ export interface workspaceDetails {
   isoCode: IsoCode;
 }
 
-export interface Address {
+export interface Address1 {
   neighborhood: string;
   suburb: string;
   apartment: string;
@@ -187,4 +187,25 @@ export interface IsoCode {
   endFY: string;
   createdDate?: any;
   updatedDate?: any;
+}
+export interface AccountDetailsResponse {
+  virtualVpaId: string;
+  vAccountId: string;
+  inviteId: string;
+  upi: string;
+  accountNumber: string;
+  ifsc: string;
+  qrCode: string;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface AccountDetailsRequest {
+  inviteId: string;
+}
+export interface AccountDetails {
+  virtualVpaId: '';
+  vAccountId: '';
+  accountNumber: '';
+  ifsc: '';
+  qrCode: '';
 }

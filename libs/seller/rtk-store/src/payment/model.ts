@@ -50,7 +50,7 @@ export interface GetPaymentResponse {
   statusCode: number;
   responseStatus: string;
 }
-export interface Order {
+export interface Order1 {
   order_id: string;
   order_tags?: any;
   order_amount: number;
@@ -104,7 +104,7 @@ export interface CustomerDetails3 {
   customer_phone: string;
 }
 export interface Data {
-  order: Order;
+  order: Order1;
   payment: Payment;
   customer_details: CustomerDetails3;
 }

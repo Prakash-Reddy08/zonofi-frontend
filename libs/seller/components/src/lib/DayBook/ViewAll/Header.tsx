@@ -130,7 +130,7 @@ const Header = ({ title, ...props }) => {
           height: '100%',
         }}
       >
-        {route.name === 'outstandingByTeamMember' && (
+        {/* {route.name === 'outstandingByTeamMember' && (
           <TouchableOpacity
             onPress={() => {}}
             disabled={true}
@@ -138,7 +138,7 @@ const Header = ({ title, ...props }) => {
           >
             {<Text style={styles.buttonText}>Send SMS</Text>}
           </TouchableOpacity>
-        )}
+        )} */}
         <Popup
           trigger={
             <View

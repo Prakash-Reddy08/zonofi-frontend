@@ -7,6 +7,7 @@ export enum StatusVariants {
   ERROR = 'error',
   SUCCESS = 'success',
   WARNING = 'warning',
+  WAITING = 'waiting',
 }
 
 export enum DueCustomerSegments {
@@ -22,4 +23,38 @@ export enum PaymentMode {
   upi = 'upi',
   wallet = 'wallet',
   none = 'none',
+}
+export enum ClaimStatus {
+  INITIATED = 'INIT',
+  DRAFT = 'DFT',
+  SUBMITTED = 'FNZ',
+  ABI_APPROVED = 'AA',
+  ABI_REJECTED = 'AR',
+  FT_REJECTED = 'VTR',
+  FT_APPROVED = 'VTA',
+  CREDIT_NOTE_GEN = 'CNI',
+  RE_FINAILIZED = 'RFNZ',
+}
+
+export enum OrderStatus {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
+export enum CollectionListVariants {
+  OUTSTANDING = 'outstanding',
+  OVERDUE = 'overdue',
+  ALL = 'all',
 }

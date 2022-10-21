@@ -2,6 +2,8 @@ import { ChannelsStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import { SafeAreaView, Text, TouchableOpacity } from 'react-native';
 import { Treemap } from '@zonofi/seller-home-stack';
+import { useDispatch } from 'react-redux';
+import { logOut } from '@zonofi/seller-rtk-store';
 
 export const MyChannelScreen: React.FC<
   ChannelsStackNavProps<'MyChannelScreen'>
@@ -33,10 +35,11 @@ export const MyChannelScreen: React.FC<
   ];
   // const graphHeight = heightPercentageToDP(68);
   // const graphWidth = widthPercentageToDP(78);
+  const dispatch = useDispatch();
   return (
-    // <TouchableOpacity>
-    //   <Text>My Channel Screen</Text>
-    // </TouchableOpacity>
-    <SafeAreaView style={{ flex: 1 }}></SafeAreaView>
+    <TouchableOpacity onPress={() => dispatch(logOut())}>
+      <Text>LOGOUT</Text>
+    </TouchableOpacity>
+    // <SafeAreaView style={{ flex: 1 }}></SafeAreaView>
   );
 };
