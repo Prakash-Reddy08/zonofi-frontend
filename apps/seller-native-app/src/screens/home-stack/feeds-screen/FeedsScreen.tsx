@@ -1,12 +1,19 @@
 import { HomeStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { Dimensions, Text, TouchableOpacity, View } from 'react-native';
+import {
+  Dimensions,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   TabView,
   SceneMap,
   SceneRendererProps,
   TabBar,
   TabBarIndicator,
+  TabBarItem,
 } from 'react-native-tab-view';
 import {
   heightPercentageToDP,
@@ -36,15 +43,11 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
   );
 
   const Ledgers = () => (
-    <View
-      style={{ height: heightPercentageToDP(50), backgroundColor: '#673ab7' }}
-    />
+    <View style={{ flex: 1, backgroundColor: '#673ab7' }} />
   );
 
   const ProfileAccountDetails = () => (
-    <View
-      style={{ height: heightPercentageToDP(50), backgroundColor: '#ff4081' }}
-    />
+    <View style={{ flex: 1, backgroundColor: '#ff4081' }} />
   );
 
   const renderScene = SceneMap({
@@ -78,18 +81,36 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
               const width = props.getTabWidth(navigationState.index) - 24;
               return <TabBarIndicator {...props} width={width} />;
             }}
+            renderTabBarItem={(props) => (
+              <TabBarItem
+                {...props}
+                renderLabel={({ color, focused, route }) => (
+                  <Text
+                    style={{
+                      fontFamily: fontConfig.default.regular.fontFamily,
+
+                      fontWeight: focused
+                        ? fontConfig.default.semiBold.fontWeight
+                        : fontConfig.default.regular.fontWeight,
+                      color: focused
+                        ? colors.white.color
+                        : colors.philippineGrey.color,
+                      fontSize: 14,
+                    }}
+                    key={route.title}
+                  >
+                    {route.title}
+                  </Text>
+                )}
+              />
+            )}
             scrollEnabled={true}
             style={{
-              backgroundColor: 'black',
+              backgroundColor: colors.darkGunmetal.primary,
             }}
             gap={30}
             tabStyle={{
               width: 'auto',
-            }}
-            labelStyle={{
-              ...fontConfig.default.semiBold,
-              color: colors.white.color,
-              fontSize: 14,
             }}
           />
         )}
@@ -97,3 +118,16 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  focused: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 14,
+  },
+  unfocused: {
+    ...fontConfig.default.regular,
+    color: colors.philippineGrey.color,
+    fontSize: 14,
+  },
+});
