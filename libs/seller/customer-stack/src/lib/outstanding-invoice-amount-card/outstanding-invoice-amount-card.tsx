@@ -15,7 +15,7 @@ import {
 } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
 import {
-  useGetCustomerDetailsMutation,
+  useLazyGetCustomerInvoicesQuery,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
@@ -26,7 +26,7 @@ export interface OutstandingInvoiceAmountCardProps {}
 export const OutstandingInvoiceAmountCard: React.FC<
   OutstandingInvoiceAmountCardProps
 > = ({}) => {
-  const [request, response] = useGetCustomerDetailsMutation();
+  const [request, response] = useLazyGetCustomerInvoicesQuery();
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   useEffect(() => {
     request({

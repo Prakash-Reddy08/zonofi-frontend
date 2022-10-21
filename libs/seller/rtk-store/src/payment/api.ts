@@ -1,4 +1,3 @@
-
 import {
   CreatePaymentRequest,
   CreatePaymentResponse,
@@ -7,8 +6,6 @@ import {
 } from './model';
 
 import { Api } from '../api';
-import { CreatePaymentRequest, CreatePaymentResponse } from './model';
-
 
 export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({

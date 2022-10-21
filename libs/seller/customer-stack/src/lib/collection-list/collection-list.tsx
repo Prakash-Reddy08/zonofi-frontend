@@ -1,5 +1,6 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { CollectionListVariants, Strings } from '@zonofi/seller-utilities';
+import { getWorkspaceId, useLazyGetCustomerInvoicesQuery } from '@zonofi/seller-rtk-store';
+import { CollectionListVariants, Strings, useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useState } from 'react';
@@ -12,6 +13,26 @@ export interface CollectionListProps {
 }
 
 export const CollectionList: React.FC<CollectionListProps> = ({ variant }) => {
+
+  const [fetch, response] = useLazyGetCustomerInvoicesQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  React.useEffect(() => {
+    console.error(variant, 'variant')
+
+    if(!_.isNull(workspaceId)){
+      fetch({
+        sellerWorkspaceId: workspaceId,
+        includeDueInvoice: true,
+        includeInvoiceDetails: true,
+        includeLastPayment: true,
+        status: variant
+      });
+    }
+  }, [variant]);
+
+
+
   const MOCK_DATA = [
     {
       customerCode: '#6667888',
@@ -58,20 +79,21 @@ export const CollectionList: React.FC<CollectionListProps> = ({ variant }) => {
 
   return (
     <FlatList
-      data={data}
-      keyExtractor={(item) => item.customerCode}
+      data={response?.data?.customers ?? []}
+      keyExtractor={(item) => item.inviteId}
       ListEmptyComponent={() => (
         <Text style={styles.regularText}>{Strings.NO_OUTSTANDING_DATA}</Text>
       )}
       renderItem={({ item }) => (
         <CollectionItem
-          amount={item.amount}
-          date={item.date}
-          numberOfInvoices={item.numberOfInvoices}
-          customerCode={item.customerCode}
-          customerName={item.customerName}
-          overdue={item.overdue}
+          amount={item.invoiceAmount}
+          date={item?.dueInvoice?.dueDate}
+          numberOfInvoices={item.totalInvoices}
+          customerCode={variant}
+          customerName={item.companyName}
+          overdue={item.overdueAmount > 0}
           showOverdue={variant !== CollectionListVariants.OVERDUE}
+          inviteId={item?.inviteId}
         />
       )}
     />

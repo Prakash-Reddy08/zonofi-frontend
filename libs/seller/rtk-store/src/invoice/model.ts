@@ -62,15 +62,15 @@ export interface AccountDetails {
   qrCode: '';
 }
 
-export interface CustomerDetailsRequest {
+export interface CustomerInvoicesRequest {
   sellerWorkspaceId: string;
   includeDueInvoice?: boolean;
   includeInvoiceDetails?: boolean;
   status?: string;
-  inviteId: string;
+  inviteId?: string;
   includeLastPayment: boolean;
 }
-export interface CustomerDetailsResponse {
+export interface CustomerInvoicesResponse {
   customers: Customer[];
   totalRecords: number;
   startRecord: number;
