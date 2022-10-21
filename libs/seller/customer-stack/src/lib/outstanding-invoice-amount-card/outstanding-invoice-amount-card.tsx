@@ -66,7 +66,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    paddingHorizontal: wp(3),
+    paddingHorizontal: wp(5),
     marginHorizontal: wp(-3),
     paddingVertical: hp(2.5),
   },
