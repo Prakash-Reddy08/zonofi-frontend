@@ -82,6 +82,7 @@ export default (props) => {
                 userName={workspaceData?.spaceName}
                 source={workspaceData?.profilePic}
                 title={imageTitle(workspaceData?.spaceName)}
+                skipDownload={true}
               />
               <View style={styles.addImageStyle}>
                 <Icon
