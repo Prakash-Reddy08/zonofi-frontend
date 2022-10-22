@@ -1,17 +1,21 @@
-import { CustomerStackNavProps } from '../../../navigation';
+import { CustomerSideStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { CollectionListVariants, Strings } from '@zonofi/seller-utilities';
 import { CollectionList } from '@zonofi/seller-customer-stack';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const AllCustomersScreen: React.FC<
-  CustomerStackNavProps<'AllCustomersScreen'>
+  CustomerSideStackNavProps<'AllCustomersScreen'>
 > = ({ navigation }) => {
+  const navigate = () => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN);
+  };
   return (
     <GradientView>
       <Text style={styles.regularText}>{Strings.ALL_CUSTOMERS}</Text>
-      <CollectionList variant={CollectionListVariants.ALL} />
+      <CollectionList variant={CollectionListVariants.ALL} onPress={navigate} />
     </GradientView>
   );
 };

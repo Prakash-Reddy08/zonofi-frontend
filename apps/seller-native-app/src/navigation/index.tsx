@@ -15,6 +15,7 @@ import { PaymentStack } from './payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
+import { CustomerProfileScreen } from '../screens';
 
 const Stack = createNativeStackNavigator();
 

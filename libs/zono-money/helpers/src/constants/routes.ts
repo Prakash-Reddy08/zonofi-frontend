@@ -85,6 +85,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   HOMESTACK: 'HomeStack',
   CHANNELSSTACK: 'ChannelsStack',
   CUSTOMERSTACK: 'CustomerStack',
+  CUSTOMERSIDESTACK: 'CustomerSideStack',
   MORESTACK: 'MoreStack',
   PAYMENTSTACK: 'PaymentStack',
   LOGIN_SCREEN: 'LoginScreen',
@@ -103,5 +104,6 @@ export const SELLER_NATIVE_APP_ROUTES = {
   OUTSTANDING_SCREEN: 'OutstandingScreen',
   OVERDUE_SCREEN: 'OverdueScreen',
   ALL_CUSTOMERS_SCREEN: 'AllCustomersScreen',
-  QRCODE_SCREEN: 'QrCodeScreen'
+  QRCODE_SCREEN: 'QrCodeScreen',
+  CUSTOMER_PROFILE_SCREEN: 'CustomerProfileScreen'
 };

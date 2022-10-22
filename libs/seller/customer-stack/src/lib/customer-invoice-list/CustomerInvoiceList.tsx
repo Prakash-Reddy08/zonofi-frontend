@@ -1,10 +1,11 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
+  getCustomerInvoiceItemData,
   Invoice,
   showToast,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { ErrorVariants, usePagination } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
@@ -23,22 +24,26 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   navigate,
 }) => {
   const dispatch = useDispatch();
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const [getInvoiceDetailsRequest, getInvoiceDetailsResponse] =
     useGetInvoiceDetailsBySellerMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<Invoice[]>([]);
 
-  const payload = {
-    inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
-    sellerWorkspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
-    invoiceStatus: 'UD',
-    pageNo: pageNo,
-    pageSize: 3,
-  };
-
   useEffect(() => {
-    getInvoiceDetailsRequest(payload);
+    if (customerItem) {
+      if (customerItem.inviteId && customerItem.sellerWorkspaceId) {
+        const payload = {
+          inviteId: customerItem.inviteId,
+          sellerWorkspaceId: customerItem.sellerWorkspaceId,
+          invoiceStatus: 'UD',
+          pageNo: pageNo,
+          pageSize: 3,
+        };
+        getInvoiceDetailsRequest(payload);
+      }
+    }
   }, [pageNo]);
 
   const parseData = () => {

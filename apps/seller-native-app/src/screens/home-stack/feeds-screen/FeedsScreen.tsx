@@ -23,8 +23,9 @@ import { widthPercentageToDPBoundsViewPort } from '@zonofi/shared';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import {
-  LedgerList,
+  CustomerInvoiceList,
   OutstandingInvoiceAmountCard,
+  UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
 
 export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
@@ -41,17 +42,17 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
   ]);
 
   const Invoices = () => (
-    <View style={{ flex: 1, backgroundColor: 'transparent' }}>
-      <LedgerList />
+    <View style={styles.tabBarView}>
+      <CustomerInvoiceList navigate={() => {}} />
     </View>
   );
 
-  const Ledgers = () => (
-    <View style={{ flex: 1, backgroundColor: '#673ab7' }} />
-  );
+  const Ledgers = () => <View style={styles.tabBarView}></View>;
 
   const ProfileAccountDetails = () => (
-    <View style={{ flex: 1, backgroundColor: '#ff4081' }} />
+    <View style={styles.tabBarView}>
+      <UserAccountDetails />
+    </View>
   );
 
   const renderScene = SceneMap({
@@ -61,7 +62,7 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
   });
 
   return (
-    <GradientView style={{ paddingHorizontal: 0, paddingVertical: 0 }}>
+    <GradientView style={styles.container}>
       <OutstandingInvoiceAmountCard />
       <TabView
         navigationState={{ index, routes }}
@@ -73,12 +74,7 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
             layout={layout}
             navigationState={navigationState}
             position={position}
-            indicatorStyle={{
-              backgroundColor: colors.venetianRed.color,
-              height: 3,
-              left: 12,
-              borderRadius: 6,
-            }}
+            indicatorStyle={styles.indicatorStyle}
             renderIndicator={(props) => {
               const width = props.getTabWidth(navigationState.index) - 24;
               return <TabBarIndicator {...props} width={width} />;
@@ -88,17 +84,17 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
                 {...props}
                 renderLabel={({ color, focused, route }) => (
                   <Text
-                    style={{
-                      fontFamily: fontConfig.default.regular.fontFamily,
-
-                      fontWeight: focused
-                        ? fontConfig.default.semiBold.fontWeight
-                        : fontConfig.default.regular.fontWeight,
-                      color: focused
-                        ? colors.white.color
-                        : colors.philippineGrey.color,
-                      fontSize: 14,
-                    }}
+                    style={[
+                      styles.label,
+                      {
+                        fontWeight: focused
+                          ? fontConfig.default.semiBold.fontWeight
+                          : fontConfig.default.regular.fontWeight,
+                        color: focused
+                          ? colors.white.color
+                          : colors.philippineGrey.color,
+                      },
+                    ]}
                     key={route.title}
                   >
                     {route.title}
@@ -107,13 +103,9 @@ export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
               />
             )}
             scrollEnabled={true}
-            style={{
-              backgroundColor: colors.darkGunmetal.primary,
-            }}
+            style={styles.tabBarStyle}
             gap={30}
-            tabStyle={{
-              width: 'auto',
-            }}
+            tabStyle={styles.tabStyle}
           />
         )}
       />
@@ -132,4 +124,22 @@ const styles = StyleSheet.create({
     color: colors.philippineGrey.color,
     fontSize: 14,
   },
+  indicatorStyle: {
+    backgroundColor: colors.venetianRed.color,
+    height: 3,
+    left: 12,
+    borderRadius: 6,
+  },
+  tabStyle: {
+    width: 'auto',
+  },
+  tabBarStyle: {
+    backgroundColor: colors.darkGunmetal.primary,
+  },
+  label: {
+    fontFamily: fontConfig.default.regular.fontFamily,
+    fontSize: 14,
+  },
+  tabBarView: { flex: 1, backgroundColor: 'transparent' },
+  container: { paddingHorizontal: 0, paddingVertical: 0 },
 });
