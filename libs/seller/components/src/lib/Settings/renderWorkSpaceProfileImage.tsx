@@ -8,7 +8,7 @@ import CustomAvatar from '../CustomAvatar';
 import _isEmpty from 'lodash/isEmpty';
 
 export default (props) => {
-  const { workspaceData } =  props;
+  const { workspaceData, updateWorkspaceDetails } =  props;
   const theme = useTheme();
   const { fonts } = theme;
   const [images, setImages] = useState([]);
@@ -26,7 +26,13 @@ export default (props) => {
       localPath: media[0]?.path,
       destination: 'workspacesProfile',
     };
-    const isUploaded =  await mediaService.uploadMediaWeb(mediaItem)
+    const isUploaded =  await mediaService.uploadMediaWeb(mediaItem);
+    if(isUploaded){
+      await updateWorkspaceDetails({
+        workspaceId: workspaceData?.id,
+        profilePic: 'profile.png'
+      })
+    }
   };
   return (
     <View>

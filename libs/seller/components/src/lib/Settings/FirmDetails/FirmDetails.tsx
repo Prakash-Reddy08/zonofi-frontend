@@ -61,6 +61,7 @@ export default (props) => {
     routesHierarchyName,
     setRoutesHieararchyName,
     workspaceData,
+    updateWorkspaceDetails
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -122,6 +123,7 @@ export default (props) => {
         <View style={styles.imageStyle}>
           <WorkSpaceProfileImage
             workspaceData={workspaceData}
+            updateWorkspaceDetails={updateWorkspaceDetails}
           />
         </View>
         <View style={styles.labelView}>

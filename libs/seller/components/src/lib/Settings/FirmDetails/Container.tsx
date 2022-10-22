@@ -176,6 +176,7 @@ const Container = (props) => {
       firmEmail={firmEmail}
       setFirmEmail={setFirmEmail}
       workspaceData={workspaceData}
+      updateWorkspaceDetails={props.updateWorkspaceDetails}
     />
   );
 };
