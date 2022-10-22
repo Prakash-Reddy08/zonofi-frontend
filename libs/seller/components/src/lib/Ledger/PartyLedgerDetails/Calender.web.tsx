@@ -14,6 +14,7 @@ import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
 import { AnalyticsService } from '@zonofi/seller-helpers';
+import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
 
 const Calendar = (props) => {
   const theme = useTheme();
@@ -37,6 +38,7 @@ const Calendar = (props) => {
   });
 
   useEffect(() => {}, [selectedStartDate]);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const onConfirm = () => {
     AnalyticsService.logEvent({
@@ -64,6 +66,7 @@ const Calendar = (props) => {
         'days'
       );
       if (
+        selectedPrincipal?.id === 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa' &&
         moment(date?.selection?.startDate)?.year() === 2022 &&
         moment(date?.selection?.startDate, 'MM-DD-YYYY')?.diff(
           moment('11-01-2022', 'MM-DD-YYYY')
