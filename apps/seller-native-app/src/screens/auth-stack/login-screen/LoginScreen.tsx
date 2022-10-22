@@ -19,7 +19,7 @@ export const LoginScreen: React.FC<AuthStackNavProps<'LoginScreen'>> = ({
   return (
     <GradientView>
       <View style={styles.logoContainer}>
-        <ZonoLogo align={'sellerApp'} />
+        <ZonoLogo align={'latest'} />
         <Text style={styles.logoText}>{Strings.ZONO}</Text>
       </View>
       <LoginForm

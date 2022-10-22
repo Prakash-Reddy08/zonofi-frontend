@@ -1,6 +1,7 @@
 import { AlertMessage } from '../../AlertMessage';
 import {
   isValidEmail,
+  isValidGST,
   isValidName,
   isValidPostcode,
   isValidState,
@@ -27,6 +28,7 @@ const Container = (props) => {
   const [isSaveActive, setIsSaveActive] = useState(false);
   const [hierarchyData, setHierarchyData] = useState();
   const [firmEmail, setFirmEmail] = useState('');
+  const [gst, setGst] = useState('');
 
   const {
     workspaceData,
@@ -57,6 +59,7 @@ const Container = (props) => {
     setRoutesHierarchyId(workspaceData?.businessDetails?.ro ?? '');
     setSpaceName(workspaceData?.spaceName ?? '');
     setFirmEmail(workspaceData?.businessDetails?.companyEmail ?? '');
+    setGst(workspaceData?.businessDetails?.gstin ?? '');
   };
 
   useEffect(() => {
@@ -119,6 +122,8 @@ const Container = (props) => {
       AlertMessage('INVALID STATE', 'Please enter a valid state name');
     } else if (!isValidPostcode(postcode)) {
       AlertMessage('INVALID PINCODE', 'Please enter a valid pincode');
+    // } else if (!isValidGST(gst)) {
+    //   AlertMessage('INVALID GST', 'Please enter a valid GST Number');
     } else {
       const response = await props.updateWorkspaceDetails({
         physicalAddress,
@@ -130,6 +135,7 @@ const Container = (props) => {
         spaceName: spaceName,
         companyEmail: firmEmail,
         routeHierarchy: getHierarchyIdByName('routes'),
+        gstin: gst,
       });
 
       if (response?.status === 200) {
@@ -144,7 +150,7 @@ const Container = (props) => {
 
   return (
     <FirmDetails
-      gst={workspaceData?.businessDetails?.gstin ?? ''}
+      gst={gst ?? ''}
       name={name}
       spaceName={spaceName}
       apartment={apartment}
@@ -177,6 +183,7 @@ const Container = (props) => {
       setFirmEmail={setFirmEmail}
       workspaceData={workspaceData}
       updateWorkspaceDetails={props.updateWorkspaceDetails}
+      setGst={setGst}
     />
   );
 };

@@ -1,0 +1,114 @@
+export interface PrincipalLedgerRequestParams {
+  partyWorkspaceId: string;
+  fromDate: string;
+  toDate: string;
+}
+
+export interface PrincipalLedgerResponse {
+  openingBalance: number;
+  openingBalanceType: string;
+  closingBalance: number;
+  closingBalanceType: string;
+  creditAmount: number;
+  debitAmount: number;
+}
+
+export interface ClaimRequestParams {
+  sellerWorkspaceId: string;
+  customerId: string;
+  requestedTotalItems: number;
+}
+
+export interface Claim {
+  id: string;
+  documentDate: any;
+  customerId: string;
+  status: string;
+  createdDate: string;
+  claimMonth: string;
+  claimYear: string;
+  claimCode: string;
+  claimSubmissionDate: any;
+  claimLockTime: string;
+  claimedAmount: number;
+  approvedAmount: any;
+  taxAmount: number;
+  invoiceRefNumber: any;
+  invoiceDate: any;
+  creditNoteNumber: any;
+  creditNoteDate: any;
+  creditNoteAmount: any;
+  ABIApprovalDate: any;
+  validatedDate: any;
+  irn: any;
+  activitiesCount: ActivitiesCount;
+  remarks: any[];
+}
+
+export interface ActivitiesCount {
+  totalActivities: number;
+  teamActivities: number;
+  claimedActivities: number;
+}
+
+export interface OrderRequest {
+  sellerWorkspaceId: string;
+  customerId: string;
+  requestedTotalItems?: number;
+  orderIds?: number;
+}
+
+export interface Order {
+  id: number;
+  documentDate: string;
+  customerId: string;
+  status: string;
+  orderConfirmationETA: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  total: string;
+  totalWithTax: string;
+  suggestedOrderNumber: string;
+  refOrderNumber: string;
+  erpOrderNumber: string;
+  erpOrderDate: string;
+  generationType: string;
+  isEditEventTriggered: boolean;
+  editedByUserId: string;
+  eventTimestamp: string;
+  orderHistory: OrderHistory[];
+  lineCount: LineCount;
+  lineCountBySkuType: LineCountBySkuType[];
+  getBilledOrderLineCountByNumber: GetBilledOrderLineCountByNumber[];
+}
+
+export interface LineCount {
+  edited: number;
+  opted: number;
+  total: number;
+}
+
+export interface LineCountBySkuType {
+  skuType: string;
+  skuTypeLabel: string;
+  totalLines: number;
+  linesOpted: number;
+}
+
+export interface OrderHistory {
+  id: string;
+  orderId: number;
+  status: string;
+  createdDate: string;
+  subTotal: string;
+  subTotalWithTax: string;
+  total: string;
+  totalWithTax: string;
+}
+
+export interface GetBilledOrderLineCountByNumber {
+  billingRefNumber: string;
+  totalLines: number;
+  invoiceAmount: number;
+  invoiceDate: string;
+}

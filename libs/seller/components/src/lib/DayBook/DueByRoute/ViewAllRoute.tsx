@@ -149,7 +149,9 @@ const ViewAllRoute = (props) => {
                   padding: '16px',
                 }}
               >
-                {data?.routeName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.routeName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -245,7 +247,7 @@ const ViewAllRoute = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 marginLeft: '4%',
               }}
             >
@@ -255,7 +257,7 @@ const ViewAllRoute = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  textAlign: 'right',
                   padding: '16px',
                 }}
               >
@@ -275,7 +277,7 @@ const ViewAllRoute = (props) => {
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
                 width: '10rem',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -300,7 +302,7 @@ const ViewAllRoute = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
+                justifyContent: 'right',
                 marginLeft: '7%',
               }}
             >
@@ -310,7 +312,7 @@ const ViewAllRoute = (props) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  textAlign: 'right',
                   padding: '16px',
                 }}
               >
@@ -369,7 +371,23 @@ const ViewAllRoute = (props) => {
                   textAlign: 'center',
                 }}
               >
-                {currencyFormat.format(data?.dueAmount ?? '-')}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.dueAmount
+                    ? (+data?.dueAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );

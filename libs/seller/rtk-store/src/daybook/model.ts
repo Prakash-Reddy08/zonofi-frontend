@@ -35,3 +35,20 @@ export interface DueTodayByCustomersResponse {
   segment: string;
   color?: string;
 }
+
+export interface DaybookSummaryRequest {
+  startDate: string;
+  endDate: string;
+}
+export interface DaybookSummaryResponse {
+  paid: number;
+  unpaid: number;
+  overdue: number;
+  total: number;
+  invoiceCount: number;
+  customerCount: number;
+  unpaidCustomerCount: number;
+  unpaidInvoiceCount: number;
+  statusCode: number;
+  responseStatus: string;
+}

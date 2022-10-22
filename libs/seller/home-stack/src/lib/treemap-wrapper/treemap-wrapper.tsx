@@ -6,7 +6,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   COLORS,
-  useSellerAppSelector,
+  useAppSelector,
   VARIATION_COLORS,
 } from '@zonofi/seller-utilities';
 import {
@@ -42,7 +42,7 @@ export const TreemapWrapper: React.FC<TreemapWrapperProps> = ({
   font_light,
   font_light_17,
 }) => {
-  const workspaceId = useSellerAppSelector((state) => getWorkspaceId(state));
+  const workspaceId = useAppSelector(getWorkspaceId);
   const [fetch, response] = useLazyGetDueSellersByRoutesQuery();
   const [data, setData] = React.useState<RecordsEntity[]>([]);
 

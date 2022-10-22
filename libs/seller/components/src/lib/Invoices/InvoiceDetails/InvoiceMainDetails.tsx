@@ -104,15 +104,14 @@ const InvoiceMainDetails: React.FC<InvoiceMainDetailsProps> = ({
               <Text style={{ lineHeight: 12, textAlignVertical: 'center' }}>
                 {getInvoicePaymentStatusAsset(data?.invoiceStatus)}
               </Text>
-              {` ${
-                data?.invoiceStatus === 'PP' && isOverDue
-                  ? 'Partially Paid - '
-                  : ''
-              } ${getFitlerSelectionOptionQueryParamCode(
-                isOverDue
-                  ? PaymentInvoicesStatusParamCode.OverDue
-                  : data?.invoiceStatus
-              )}`}
+              {data?.invoiceStatus === 'PP' && isOverDue
+                ? 'Partially Paid'
+                : getFitlerSelectionOptionQueryParamCode(
+                    isOverDue
+                      ? PaymentInvoicesStatusParamCode.OverDue
+                      : data?.invoiceStatus,
+                    false
+                  )}
             </Text>
           </View>
         </View>

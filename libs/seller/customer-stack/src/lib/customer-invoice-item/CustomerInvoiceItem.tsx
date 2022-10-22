@@ -6,30 +6,39 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { StatusVariants, Strings } from '@zonofi/seller-utilities';
-import moment from 'moment';
 import {
+  getFormattedAmount,
+  getFormattedDate,
+  StatusVariants,
+} from '@zonofi/seller-utilities';
+import {
+  getOverDueDays,
   ShimmerRefObject,
   ShimmerTextRefObject,
+  Strings,
 } from '@zonofi/zono-money-helpers';
 import {
   ShimmerText,
   ShimmerView,
 } from '@zonofi/field-collection-design-system';
+import Icon from 'react-native-easy-icon';
+import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 
 /* eslint-disable-next-line */
-export interface LedgerItemProps {
+export interface CustomerInvoiceItemProps {
   amount: number;
   date: string;
   invoiceNumber: string;
   isLoading: boolean;
+  navigate: (id: string) => void;
 }
 
-export const LedgerItem: React.FC<LedgerItemProps> = ({
+export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   amount,
   date,
   invoiceNumber,
   isLoading = false,
+  navigate,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
@@ -50,11 +59,13 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
     }
   }, [isLoading]);
 
-  const formattedInvoiceNumber = `${Strings.INVOICE_NUM} • ${invoiceNumber}`;
-  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
+  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
     'X',
-    amount.toLocaleString()
+    invoiceNumber
   );
+
+  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
+
   return (
     <View style={styles.container}>
       <View style={styles.rowContainer}>
@@ -67,36 +78,37 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
           />
           <ShimmerText
             ref={ref2}
-            text={moment(date).format(Strings.DATE_FORMAT)}
+            text={getFormattedDate(date)}
             textStyle={styles.regularText}
             shimmerStyle={styles.shimmer20}
           />
         </View>
         <View style={styles.center}>
-          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.ERROR} text={Strings.UNPAID} />
-          </ShimmerView>
           <ShimmerText
             ref={ref3}
-            text={formattedAmount}
+            text={getFormattedAmount(amount)}
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer20}
           />
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag variant={StatusVariants.ERROR} text={overdueDays} />
+          </ShimmerView>
         </View>
       </View>
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
+        <GenerateQrButton amount={amount} navigate={navigate} />
         <Button
           variant="plain"
-          text={Strings.RECORD_MANUALLY}
-          outerStyle={styles.width42}
-          style={styles.buttonContainer}
-          textStyle={styles.buttonText}
-          onPress={() => {}}
-        />
-        <Button
-          variant="plain"
-          text={Strings.GENERATE_QR}
+          text={''}
+          Icon={
+            <Icon
+              name="forward"
+              type="entypo"
+              color={colors.mayaBlue.color}
+              size={18}
+            />
+          }
           outerStyle={styles.width42}
           style={styles.buttonContainer}
           textStyle={styles.buttonText}
@@ -136,6 +148,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.bold,
     fontSize: 18,
     color: colors.white.color,
+    textAlign: 'right',
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -147,7 +160,7 @@ const styles = StyleSheet.create({
     width: wp(42),
   },
   buttonContainer: {
-    backgroundColor: colors.arsenic.tertiary,
+    backgroundColor: colors.arsenic.teritiary,
     paddingVertical: hp(1.5),
     borderRadius: 4,
   },
@@ -168,4 +181,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LedgerItem;
+export default CustomerInvoiceItem;
