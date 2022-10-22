@@ -59,6 +59,7 @@ export default (props) => {
     setFirmEmail,
     routesHierarchyName,
     setRoutesHieararchyName,
+    setGst,
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -68,6 +69,7 @@ export default (props) => {
   const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
   const [showState, setShowState] = useState(false);
   const onChangeText = (v, callBack) => {
+    console.log(v, '#####')
     setIsSaveActive(true);
     callBack(v);
     setShowCurrency(false);
@@ -119,6 +121,7 @@ export default (props) => {
           <Text style={[styles.number, fonts.semiBold]}>1</Text>
           <Text style={[fonts.reglar, styles.label]}>{GST_NAME}</Text>
         </View>
+        
         <FloatingTextInput
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
@@ -134,8 +137,7 @@ export default (props) => {
           ]}
           title="GST number of your firm"
           value={gst}
-          disabled={true}
-          onChangeText={(v) => v}
+          onChangeText={(v) => onChangeText(v, setGst)}
         />
         <FloatingTextInput
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
