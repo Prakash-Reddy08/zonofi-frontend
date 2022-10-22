@@ -19,6 +19,7 @@ import {
   CURRENCY_TIME,
   HIERARCHY,
 } from '../constants';
+import WorkSpaceProfileImage  from '../renderWorkSpaceProfileImage';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWebPlatform ? 20 : 16;
@@ -59,6 +60,8 @@ export default (props) => {
     setFirmEmail,
     routesHierarchyName,
     setRoutesHieararchyName,
+    workspaceData,
+    updateWorkspaceDetails,
     setGst,
   } = props;
 
@@ -110,6 +113,8 @@ export default (props) => {
     );
   };
 
+
+
   return (
     <ScrollView
       showsHorizontalScrollIndicator={false}
@@ -117,6 +122,12 @@ export default (props) => {
       contentContainerStyle={[styles.container, props.containerStyle]}
     >
       <View>
+        <View style={styles.imageStyle}>
+          <WorkSpaceProfileImage
+            workspaceData={workspaceData}
+            updateWorkspaceDetails={updateWorkspaceDetails}
+          />
+        </View>
         <View style={styles.labelView}>
           <Text style={[styles.number, fonts.semiBold]}>1</Text>
           <Text style={[fonts.reglar, styles.label]}>{GST_NAME}</Text>
@@ -462,5 +473,8 @@ const styles = EStyleSheet.create({
   },
   placeholderTextstyle: {
     marginTop: isWebPlatform ? undefined : -4,
+  },
+  imageStyle: {
+    marginTop: '25rem',
   },
 });

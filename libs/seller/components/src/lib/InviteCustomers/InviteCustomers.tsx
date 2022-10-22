@@ -11,6 +11,7 @@ import AddressDetails from './AddressDetails';
 import ContactPerson from './ContactPerson';
 import FirmDetails from './FirmDetails';
 import { AlertMessage } from '../AlertMessage';
+
 import {
   isWeb,
   isValidPhone,
@@ -23,6 +24,7 @@ import {
   useAppSelector,
   getCustomerState,
 } from '@zonofi/seller-store';
+import { ProfileImage } from '@zonofi/seller-components';
 
 const Container = (props) => {
   const totalSteps = 3;
@@ -68,6 +70,7 @@ const Container = (props) => {
   const [pincode, setPincode] = useState(customerDetails?.postalCode ?? '');
   const [statesData, setStatesData] = useState([]);
   const [countriesData, setCountriesData] = useState([]);
+
   let validName = isValidName(firmName);
   let validMobileNo = isValidPhone(customerMobile);
 
@@ -331,7 +334,7 @@ const Container = (props) => {
         <AddCustomer {...addCustomersProps} />
         <ContactPerson
           {...contactPersonProps}
-          isEditable={!props.route?.params?.id ? true : false}
+          isEditable={props.route?.params?.id}
         />
         <FirmDetails {...firmDetailsProps} onSelectCluster={onSelectCluster} />
         <AddressDetails {...addressDetailsProps} />
@@ -401,6 +404,7 @@ const Container = (props) => {
 const styles = EStyleSheet.create({
   container: {
     paddingHorizontal: '25rem',
+    paddingTop: '20rem',
   },
   loginButton: {
     // marginTop: 84,

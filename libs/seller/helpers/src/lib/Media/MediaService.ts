@@ -1,14 +1,12 @@
-//@ts-nocheck
+import { userOperations } from '@zonofi/seller-store';
 import UploadToS3Web from '../UploadToS3New';
 import UploadToS3 from '../UploadToS3';
 import InteractionManager from '../InteractionManager';
 import DocumentPickerWeb from '../Documents/DocumentPicker.web';
 import { ResizeImages } from '../ResizeImages/ResizeImages';
 import Api from '../Middlewares/Api';
-import { userOperations } from '@zonofi/seller-store';
-
 class MediaService {
-  uploadMedia = async (mediaItem) => {
+  uploadMedia = async (mediaItem: any) => {
     console.log('upload media entered', mediaItem);
 
     // Getting signed url
@@ -76,23 +74,18 @@ class MediaService {
       return false;
       // throw error;
     }
+    return null;
   };
 
-  uploadMediaWeb = async (mediaItem) => {
+  uploadMediaWeb = async (mediaItem: any) => {
     console.log('upload media entered', mediaItem);
-    // //
     const lastIndex = mediaItem?.contentUrl.lastIndexOf('.');
-    const fileExt = mediaItem?.contentUrl.substr(lastIndex + 1);
-
-    // Getting signed url
-
     let filename = '';
     let contentType = '';
 
     const user = userOperations.getUser();
 
     filename = `/${mediaItem?.contentUrl}`;
-    // contentType = `${msg.mimeType}; charset=utf-8`;
     contentType = `${mediaItem?.mimeType}`;
     const userId = user.id;
     const channelId = mediaItem?.channelID;
@@ -104,20 +97,30 @@ class MediaService {
     };
 
     try {
-      const getSignedUrlResponse = await Api.post('sign/url', {
-        fileName: filename,
-        type: contentType === 'application/pdf' ? 'image' : 'pdf',
-        userId,
-        contenttype: contentType,
-        destination: mediaItem?.destination
-          ? mediaItem.destination
-          : 'channels',
-        method: 'put',
-        channelId,
-        messageId: mediaItem?.messageID,
-      });
-
-      console.log('got presigned Url', getSignedUrlResponse.data.presignedUrl);
+      let getSignedUrlResponse = undefined;
+      if (mediaItem?.workspaceId) {
+        getSignedUrlResponse = await Api.post('sign/url', {
+          fileName: filename,
+          type: contentType === 'application/pdf' ? 'image' : 'pdf',
+          workspaceId: mediaItem?.workspaceId,
+          contenttype: contentType,
+          destination: mediaItem?.destination,
+          method: 'put',
+        });
+      } else {
+        getSignedUrlResponse = await Api.post('sign/url', {
+          fileName: filename,
+          type: contentType === 'application/pdf' ? 'image' : 'pdf',
+          userId,
+          contenttype: contentType,
+          destination: mediaItem?.destination
+            ? mediaItem.destination
+            : 'channels',
+          method: 'put',
+          channelId,
+          messageId: mediaItem?.messageID,
+        });
+      }
 
       if (getSignedUrlResponse.data.presignedUrl) {
         console.log(' uploading to S3', {
@@ -148,6 +151,7 @@ class MediaService {
       return false;
       // throw error;
     }
+    return false;
   };
 
   downloadMediaWeb = async (mediaItem, onSuccess, onError) => {
@@ -158,7 +162,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    const user = userOperations.getUser();
+    let user = userOperations.getUser();
 
     filename = `/${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -186,7 +190,6 @@ class MediaService {
       });
 
       console.log('got presigned Url', getSignedUrlResponse.data.presignedUrl);
-      console.log(getSignedUrlResponse, 'ssssssss');
 
       if (getSignedUrlResponse.data.presignedUrl) {
         onSuccess(getSignedUrlResponse.data.presignedUrl);
@@ -199,6 +202,7 @@ class MediaService {
       return false;
       // throw error;
     }
+    return false;
   };
 
   getDocumentUrl = async (mediaItem, onSuccess, onError) => {
@@ -209,7 +213,7 @@ class MediaService {
     let filename = '';
     let contentType = '';
 
-    const user = userOperations.getUser();
+    let user = userOperations.getUser();
 
     filename = `${mediaItem?.contentUrl}`;
     contentType = `${mediaItem?.mimeType}`;
@@ -243,6 +247,7 @@ class MediaService {
       return false;
       // throw error;
     }
+    return false;
   };
 
   getDownloadUrlAndHeaders = async (mediaItem, onSuccess, onError) => {
@@ -291,7 +296,7 @@ class MediaService {
 
   pickImagesWeb = async () => {
     console.log('in pick image', 1);
-    const result = await DocumentPickerWeb.getDocumentAsync({
+    let result = await DocumentPickerWeb.getDocumentAsync({
       type: 'image/pdf',
       multiple: true,
     });
@@ -300,14 +305,14 @@ class MediaService {
       const { output } = result;
       // setIsModalImage(true);
       console.log('pick image result 1', output);
-      const media = [];
+      let media = [];
 
       for (let index = 0; index < output.length; index++) {
         // output.forEach(async (file) => {
         const file = output[index];
         console.log('pick image result 2', file);
         const resizedPics = await ResizeImages([file]);
-        const data = {
+        let data = {
           path:
             file.file.type === 'application/pdf'
               ? file.uri
@@ -322,6 +327,7 @@ class MediaService {
       console.log('pick data 1', media);
       return media;
     }
+    return null;
   };
 
   convertIntTo2DigitStr = (num) => {
