@@ -1,7 +1,9 @@
 import {
   CreatePaymentRequest,
   CreatePaymentResponse,
-  PaymentLinkResponse
+  PaymentLinkResponse,
+  PaymentsRequest,
+  PaymentsResponse
 } from './model';
 
 import { Api } from '../api';
@@ -36,11 +38,21 @@ export const paymentApi = Api.injectEndpoints({
           params: { inviteId }
         };
       }
+    }),
+    getCustomerPayments: builder.query<PaymentsResponse, PaymentsRequest>({
+      query(PaymentsRequest: PaymentsRequest) {
+        return {
+          url: `invoiceservice/payments`,
+          method: 'GET',
+          params: PaymentsRequest
+        };
+      }
     })
   })
 });
 
 export const {
   useCreatePaymentWithOutTokenMutation,
-  useLazyGetPaymentLinkQuery
+  useLazyGetPaymentLinkQuery,
+  useLazyGetCustomerPaymentsQuery
 } = paymentApi;

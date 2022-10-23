@@ -1,0 +1,128 @@
+import { colors } from '@zonofi/seller-design-system';
+import {
+  Payment,
+  showToast,
+  useLazyGetCustomerPaymentsQuery,
+} from '@zonofi/seller-rtk-store';
+import { Strings } from '@zonofi/seller-utilities';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import { ErrorVariants, usePagination } from '@zonofi/zono-money-helpers';
+import _ from 'lodash';
+import React, { useEffect, useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { useDispatch } from 'react-redux';
+import CustomerPaymentItem from '../customer-payment-item/customer-payment-item';
+
+/* eslint-disable-next-line */
+export interface CustomerPaymentListProps {
+  navigate: (id: string) => void;
+}
+
+export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
+  navigate,
+}) => {
+  const dispatch = useDispatch();
+  const [getPaymentDetailsRequest, getPaymentDetailsResponse] =
+    useLazyGetCustomerPaymentsQuery();
+  const { config, paginate, pageNo, nextPage, stopPagination } =
+    usePagination();
+  const [list, setList] = useState<Payment[]>([]);
+
+  const payload = {
+    sellerWorkspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
+    status: 'P',
+    pageNo: pageNo,
+    pageSize: 3,
+    includeSettlement: true,
+  };
+
+  useEffect(() => {
+    getPaymentDetailsRequest(payload);
+  }, [pageNo]);
+
+  const parseData = () => {
+    if (getPaymentDetailsResponse?.data?.payments) {
+      setList([...list, ...getPaymentDetailsResponse?.data?.payments]);
+    }
+  };
+
+  useEffect(() => {
+    if (
+      getPaymentDetailsResponse?.isSuccess &&
+      getPaymentDetailsResponse?.data
+    ) {
+      paginate(
+        getPaymentDetailsResponse,
+        getPaymentDetailsResponse?.data?.payments,
+        parseData
+      );
+    } else if (
+      getPaymentDetailsResponse?.isError &&
+      //@ts-ignore
+      getPaymentDetailsResponse?.error?.data?.message
+    ) {
+      dispatch(
+        showToast({
+          canDisplay: true,
+          //@ts-ignore
+          message: getPaymentDetailsResponse?.error?.data?.message,
+          responseStatus: 'Error',
+          type: ErrorVariants.WARNING,
+        })
+      );
+    }
+  }, [getPaymentDetailsResponse]);
+
+  const onListEnd = () => {
+    if (!config.noMoreData) {
+      nextPage();
+    } else {
+      stopPagination();
+    }
+  };
+
+  const onEmptyList = () => {
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={{ color: colors.white.color }}>{Strings.NO_PAYMENTS}</Text>
+      </View>
+    );
+  };
+
+  return config.loading && pageNo === 1 ? (
+    <LoadingSpinner size={'large'} />
+  ) : (
+    <FlatList
+      data={list}
+      extraData={list}
+      removeClippedSubviews={true}
+      initialNumToRender={5}
+      keyExtractor={(item) => item.id}
+      ListEmptyComponent={onEmptyList}
+      onEndReachedThreshold={0.001}
+      onEndReached={onListEnd}
+      renderItem={({ item }) => (
+        <CustomerPaymentItem
+          amount={item?.amountPaid ?? Strings.EMPTY}
+          date={item?.paymentDate ?? Strings.EMPTY}
+          isLoading={getPaymentDetailsResponse.isLoading}
+          navigate={navigate}
+          paymentId={item?.paymentRefCode ?? Strings.EMPTY}
+          invoiceCount={item?.invoices.length ?? Strings.EMPTY}
+          paymentType={item?.paymentType ?? Strings.EMPTY}
+        />
+      )}
+    />
+  );
+};
+
+const styles = StyleSheet.create({
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: hp(100),
+  },
+});
+
+export default CustomerPaymentList;
