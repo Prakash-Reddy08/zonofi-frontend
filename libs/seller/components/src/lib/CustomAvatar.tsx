@@ -7,11 +7,14 @@ import Icon from 'react-native-easy-icon';
 
 const CustomAvatar = (props) => {
   const theme = useTheme();
-  const { userName, style, source, title, titleStyle, channelThreadCheck } =
+  const { userName, style, source, title, titleStyle, channelThreadCheck, skipDownload = false} =
     props;
   useEffect(() => {
-    if (!_isEmpty(source)) {
+    if (!_isEmpty(source) && !skipDownload) {
       downloadMedia();
+    }
+    if(skipDownload){
+      setUri(source);
     }
   }, [source]);
   const [uri, setUri] = useState('');
