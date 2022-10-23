@@ -411,5 +411,7 @@
   "OFFLINE": "Offline",
   "INVOICES": "Invoices",
   "NO_PAYMENTS": "No Payments",
-  "EMPTY": "-"
+  "EMPTY": "-",
+  "TRANSACTION_DETAILS": "Transaction details",
+  "DOC_NO": "Doc No. X"
 }
