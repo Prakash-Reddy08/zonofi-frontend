@@ -58,11 +58,10 @@ export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
           );
         }}
       />
-
       <RecordPaymentButton
         formKey={formKey}
         navigate={navigate}
-        isValid={isFormValid}
+        isValid={false}
         formValues={formValues}
       />
     </View>

@@ -255,7 +255,7 @@ export interface DueInvoice {
   linkedWorkspacesId: string;
 }
 
-export interface UnpaidInvoiceItem {
+export interface SelectedInvoices {
   docNumber: string;
   invoiceAmount: number;
 }

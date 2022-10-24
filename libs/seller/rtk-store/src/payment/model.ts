@@ -23,11 +23,6 @@ export interface CreatePaymentRequest {
   teamMemberId?: string;
 }
 
-export interface OfflinePaymentDetails {
-  paymentDate: string;
-  paymentId: string;
-}
-
 export interface GetPaymentResponse {
   id: string;
   createdDate: Date;
@@ -121,7 +116,7 @@ export interface PaymentTransaction {
   sellerWorkspaceId: string;
   buyerWorkspaceId: string;
   inviteId: string;
-  paymentDate: Date;
+  paymentDate: string;
   amountPaid: number;
   allocatedAmount: number;
   currencyCode: string;
@@ -215,6 +210,79 @@ export interface Payment {
   invoices: Invoices[];
 }
 
+export interface OfflinePaymentDetails {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: any;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  subStatus: any;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: any;
+  proofOfPayment: any;
+  approvedBy: any;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: any;
+  bankName: string;
+  bankAccountNumber: any;
+  bankReference: any;
+  channel: any;
+  cardNumber: any;
+  cardNetwork: any;
+  cardType: any;
+  bankCode: any;
+  upiId: any;
+  narration: string;
+  source: string;
+  teamMemberId: string;
+  paymentInvoiceMap: PaymentInvoiceMap[];
+  paymentSettleMent: any;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentInvoiceMap {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  amountCleared: number;
+  invoiceId: string;
+  paymentTransactionId: string;
+  invoice: Invoice;
+}
+
+export interface Invoice {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  referenceInvoiceNumber: string;
+  supTyp: string;
+  invoiceDate: string;
+  dueDate: string;
+  invoiceAmount: number;
+  paidAmount: number;
+  irn: string;
+  customerName: string;
+  docType: string;
+  gstin: any;
+  docNumber: string;
+  status: string;
+  invoiceStatus: string;
+  narration: any;
+  workspaceId: string;
+  inviteId: string;
+  linkedWorkspacesId: string;
+}
+
 export interface Invoices {
   id: string;
   createdDate: string;
@@ -294,4 +362,9 @@ export interface RecordPaymentResponse {
   invoices: Invoice[];
   statusCode: number;
   responseStatus: string;
+}
+
+export enum PaymentMode {
+  OFFLINE = 'offline',
+  ONLINE = 'online',
 }

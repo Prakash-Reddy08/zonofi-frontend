@@ -4,7 +4,7 @@ import {
   Invoice,
   showToast,
   updateAmountToPay,
-  updateUnpaidInvoiceItems,
+  updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings, useAppSelector } from '@zonofi/seller-utilities';
@@ -94,7 +94,7 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   const onPress = (item: Invoice) => {
     if (!_.isUndefined(onCustomerInvoiceItemPress)) {
       onCustomerInvoiceItemPress();
-      dispatch(updateUnpaidInvoiceItems([item]));
+      dispatch(updateSelectedInvoiceItems([item]));
       dispatch(updateAmountToPay(item.invoiceAmount));
     }
   };

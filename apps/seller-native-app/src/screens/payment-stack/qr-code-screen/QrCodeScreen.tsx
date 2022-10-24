@@ -4,10 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors, GradientView, Button } from '@zonofi/seller-design-system';
 import { CustomerInfoCard } from '@zonofi/seller-payment-stack';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { QrCode } from '@zonofi/shared';
 import { Share } from 'react-native';
-import { getQRCodeBase64, store } from '@zonofi/seller-rtk-store';
+import { getPaymentRequestId, getQRCodeBase64 } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import {PaymentRequestStatusEnum, usePaymentVerificationStatus} from '@zonofi/shared';
 
 export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
   navigation,
@@ -21,7 +23,38 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
       alert(error);
     }
   };
-  const qrCode = getQRCodeBase64(store.getState());
+  const qrCode = useAppSelector(getQRCodeBase64);
+  const paymentRequestId = useAppSelector(getPaymentRequestId)
+
+  const navigate = (status: string) => {
+    switch (status) {
+      case PaymentRequestStatusEnum.SUCCESS:
+        //@ts-ignore
+        navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN, {
+          paymentID: paymentRequestId,
+        });
+      default:
+        break;
+    }
+  };
+  const { paymentResponse, getPaymentRequest } = usePaymentVerificationStatus(
+    navigate,
+    paymentRequestId
+  );
+  const FIVE_SECONDS = 5000;
+
+  React.useEffect(() => {
+    const timer = setInterval(() => {
+      if (paymentResponse?.data?.status !== PaymentRequestStatusEnum.SUCCESS) {
+        getPaymentRequest();
+      }
+      if (paymentResponse?.data?.status === PaymentRequestStatusEnum.SUCCESS) {
+        navigate(PaymentRequestStatusEnum.SUCCESS);
+      }
+    }, FIVE_SECONDS);
+
+    return () => clearInterval(timer);
+  }, [paymentResponse]);
   return (
     <GradientView>
       <CustomerInfoCard />

@@ -33,10 +33,10 @@ export const getFormattedDate = (date?: string, format?: string) => {
 
 export const getFormattedString = (value: string | undefined) => {
   if (!_.isUndefined(value)) {
-    const result = value.split(' ');
+    const result = value.trim().split(/\s+/);
     const finalString = result
-      .map((item) => {
-        return item[0].toLocaleUpperCase() + item.slice(1).toLocaleLowerCase();
+      ?.map((item) => {
+        return item[0]?.toLocaleUpperCase() + item.slice(1).toLocaleLowerCase();
       })
       .join(' ');
     return finalString;

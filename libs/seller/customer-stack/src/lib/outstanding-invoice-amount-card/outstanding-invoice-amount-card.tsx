@@ -17,6 +17,7 @@ import {
 import { Divider } from 'react-native-paper';
 import {
   getCustomerInvoiceItemData,
+  getWorkspace,
   getWorkspaceId,
   updateAmountToPay,
   useLazyGetCustomerInvoicesQuery,
@@ -36,7 +37,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
   const [request, response] = useLazyGetCustomerInvoicesQuery();
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
   const dispatch = useDispatch();
   useEffect(() => {
     if (!areNil([customerItem.sellerWorkspaceId, customerItem.inviteId])) {
@@ -48,7 +49,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
         includeLastPayment: true,
       });
       paymentRequest({
-        workspaceId: workspaceId,
+        workspaceId: workspaceDetails?.id,
         inviteId: customerItem.inviteId,
       });
     }
@@ -62,14 +63,11 @@ export const OutstandingInvoiceAmountCard: React.FC<
   )}`;
 
   const EMPTY = '-';
-  const message = `${Strings.MESSAGE.replace(
-    'X',
-    paymentResponse?.data?.linkURL ?? EMPTY
-  )}`;
+  const message = `Dear ${customerItem?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${paymentResponse?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
   return (
     <View style={styles.detailsContainer}>
       <Text style={styles.regularText18}>
-        {getFormattedString(customerDetails?.dueInvoice?.customerName)}
+        {getFormattedString(customerDetails?.companyName ?? '')}
       </Text>
       <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>

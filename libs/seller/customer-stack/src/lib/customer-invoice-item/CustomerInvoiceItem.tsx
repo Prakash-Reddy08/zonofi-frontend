@@ -1,5 +1,5 @@
 import { Button, colors, fontConfig, Tag } from '@zonofi/seller-design-system';
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
@@ -10,6 +10,7 @@ import {
   getFormattedAmount,
   getFormattedDate,
   StatusVariants,
+  useAppSelector,
 } from '@zonofi/seller-utilities';
 import {
   getOverDueDays,
@@ -24,6 +25,8 @@ import {
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 import _ from 'lodash';
+import { getCustomerInvoiceItemData, getWorkspace, getWorkspaceId, useLazyGetPaymentLinkQuery } from '@zonofi/seller-rtk-store';
+import { shareMessage } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CustomerInvoiceItemProps {
@@ -47,6 +50,8 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
+  const [fetch, response] = useLazyGetPaymentLinkQuery();
+
 
   React.useEffect(() => {
     setTimeout(() => {
@@ -63,12 +68,32 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   );
 
   const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
+  const [message, setMessage] = useState('')
 
   const onPressCheck = () => {
     if (!_.isUndefined(onPress)) {
       onPress();
     }
   };
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceDetails?.id,
+      inviteId: customer.inviteId,
+    });
+  }, [])
+  
+
+
+  
+  const sharePaymentLink = () => {
+    fetch({
+      workspaceId: workspaceDetails?.id,
+      inviteId: customer.inviteId,
+    });
+  }
 
   return (
     <TouchableOpacity onPress={onPressCheck} style={styles.container}>
@@ -101,7 +126,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       </View>
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
-        <GenerateQrButton amount={amount} navigate={navigate} />
+        <GenerateQrButton amount={amount} docNumber={invoiceNumber} navigate={navigate} />
         <Button
           variant="plain"
           text={''}
@@ -116,7 +141,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
           outerStyle={styles.width42}
           style={styles.buttonContainer}
           textStyle={styles.buttonText}
-          onPress={() => {}}
+          onPress={ () => shareMessage(`Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`)}
         />
       </View>
     </TouchableOpacity>

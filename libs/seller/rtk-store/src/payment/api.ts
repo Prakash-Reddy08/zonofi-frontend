@@ -6,7 +6,8 @@ import {
   PaymentsResponse,
   RecordPaymentRequest,
   RecordPaymentResponse,
-  GetPaymentResponse
+  GetPaymentResponse,
+  OfflinePaymentDetails,
 } from './model';
 
 import { Api } from '../api';
@@ -23,17 +24,24 @@ export const paymentApi = Api.injectEndpoints({
           url: 'invoiceservice/payments/paymentrequest',
           body: CreatePaymentRequest,
           params: { env },
-          method: 'POST'
+          method: 'POST',
         };
       },
-      invalidatesTags: ['Payment']
+      invalidatesTags: ['Payment'],
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
-        url: `invoiceservice/guest/payments/paymentrequest`,
+        url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
-        params: { paymentRequestId: id }
-      })
+        params: { paymentRequestId: id },
+      }),
+    }),
+    getOfflinePaymentDetails: builder.query<OfflinePaymentDetails, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/find`,
+        method: 'GET',
+        params: { paymentId: id },
+      }),
     }),
     getPaymentLink: builder.query<
       PaymentLinkResponse,
@@ -45,18 +53,18 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/party/shortlink/${workspaceId}`,
           method: 'GET',
-          params: { inviteId }
+          params: { inviteId },
         };
-      }
+      },
     }),
     getCustomerPayments: builder.query<PaymentsResponse, PaymentsRequest>({
       query(PaymentsRequest: PaymentsRequest) {
         return {
           url: `invoiceservice/payments`,
           method: 'GET',
-          params: PaymentsRequest
+          params: PaymentsRequest,
         };
-      }
+      },
     }),
     recordPayment: builder.mutation<
       RecordPaymentResponse,
@@ -66,11 +74,11 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: 'invoiceservice/payments',
           body: RecordPaymentRequest,
-          method: 'POST'
+          method: 'POST',
         };
-      }
-    })
-  })
+      },
+    }),
+  }),
 });
 
 export const {
@@ -78,5 +86,6 @@ export const {
   useLazyGetPaymentLinkQuery,
   useLazyGetCustomerPaymentsQuery,
   useRecordPaymentMutation,
-  useLazyGetPaymentQuery
+  useLazyGetPaymentQuery,
+  useLazyGetOfflinePaymentDetailsQuery,
 } = paymentApi;
