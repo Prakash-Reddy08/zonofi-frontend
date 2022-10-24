@@ -97,6 +97,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   CUSTOMER_SCREEN: 'CustomerScreen',
   THREAD_SCREEN: 'ThreadsScreen',
   RECORD_PAYMENT_SCREEN: 'RecordPaymentScreen',
+  PAYMENT_RECEIPT_SCREEN: 'PaymentReceiptScreen',
   OUTSTANDING_SCREEN: 'OutstandingScreen',
   OVERDUE_SCREEN: 'OverdueScreen',
   ALL_CUSTOMERS_SCREEN: 'AllCustomersScreen',

@@ -1,7 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { QrCodeScreen, RecordPaymentScreen } from '../screens';
+import {
+  QrCodeScreen,
+  PaymentReceiptScreen,
+  RecordPaymentScreen,
+} from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
 import { Strings } from '@zonofi/zono-money-helpers';
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
