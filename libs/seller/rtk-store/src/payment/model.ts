@@ -23,6 +23,142 @@ export interface CreatePaymentRequest {
   teamMemberId?: string;
 }
 
+export interface OfflinePaymentDetails {
+  paymentDate: string;
+  paymentId: string;
+}
+
+export interface GetPaymentResponse {
+  id: string;
+  createdDate: Date;
+  updatedDate: string;
+  transactionDate?: any;
+  amountPaid: number;
+  status: string;
+  currencyCode: string;
+  paymentProvider: string;
+  paymentMode: string;
+  paymentLink?: any;
+  gatewayCode: string;
+  gatewayRefCode: string;
+  requestPayload: RequestPayload;
+  responsePayload: ResponsePayload;
+  paymentResponse: PaymentResponse;
+  responseCode: string;
+  paymentResponseMsg: string;
+  paymentTransaction: PaymentTransaction;
+  statusCode: number;
+  responseStatus: string;
+}
+export interface Order1 {
+  order_id: string;
+  order_tags?: any;
+  order_amount: number;
+  order_currency: string;
+}
+export interface Netbanking {
+  channel?: any;
+  netbanking_bank_code: string;
+  netbanking_bank_name: string;
+}
+
+export interface PaymentMethod {
+  netbanking: Netbanking;
+  card: Card;
+  upi: Upi;
+  wallet: wallet;
+}
+export interface wallet {
+  wallet_name: string;
+}
+export interface Upi {
+  upi_id: string;
+  channel?: any;
+}
+export interface Card {
+  channel?: any;
+  card_type: string;
+  card_number: string;
+  card_country: string;
+  card_network: string;
+  card_bank_name: string;
+}
+
+export interface Payment {
+  auth_id?: any;
+  payment_time: Date;
+  cf_payment_id: number;
+  payment_group: string;
+  bank_reference: string;
+  payment_amount: number;
+  payment_method: PaymentMethod;
+  payment_status: string;
+  payment_message: string;
+  payment_currency: string;
+}
+
+export interface CustomerDetails3 {
+  customer_id: string;
+  customer_name?: any;
+  customer_email: string;
+  customer_phone: string;
+}
+export interface Data {
+  order: Order1;
+  payment: Payment;
+  customer_details: CustomerDetails3;
+}
+export interface PaymentResponse {
+  data: Data;
+  type: string;
+  event_time: Date;
+  remitterVpa?: string;
+}
+export interface PaymentTransaction {
+  id: string;
+  createdDate: Date;
+  updatedDate: Date;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: Date;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider?: any;
+  proofOfPayment?: any;
+  approvedBy?: any;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber?: any;
+  instrumentDate?: any;
+  bankName: string;
+  bankAccountNumber?: any;
+  bankReference: string;
+  channel?: any;
+  cardNumber?: any;
+  cardNetwork?: any;
+  cardType?: any;
+  bankCode: string;
+  upiId?: any;
+  narration?: any;
+  source: string;
+  teamMemberId?: any;
+}
+export interface RequestPayload {
+  orderId: string;
+  orderAmount: number;
+  orderCurrency: string;
+}
+
+export interface ResponsePayload {
+  status: string;
+  cftoken: string;
+  message: string;
+}
 export interface PaymentLinkResponse {
   id: string;
   inviteId: string;
@@ -76,10 +212,10 @@ export interface Payment {
   teamMemberId?: string;
   teamMemberName: string;
   source: string;
-  invoices: Invoice[];
+  invoices: Invoices[];
 }
 
-export interface Invoice {
+export interface Invoices {
   id: string;
   createdDate: string;
   updatedDate: string;

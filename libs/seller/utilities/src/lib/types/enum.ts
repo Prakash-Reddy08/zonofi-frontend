@@ -10,7 +10,8 @@ export enum StatusVariants {
   WAITING = 'waiting',
   SUCCESSFUL = 'successful',
   CANCELLED = 'Cancelled',
-  FAILED = 'Failed'
+  FAILED = 'Failed',
+  NEUTRAL = 'neutral'
 }
 
 export enum DueCustomerSegments {
@@ -20,6 +21,13 @@ export enum DueCustomerSegments {
   BETWEEN1AND7 = '1-7'
 }
 
+export enum PaymentMode {
+  credit_card = 'credit_card',
+  net_banking = 'net_banking',
+  upi = 'upi',
+  wallet = 'wallet',
+  none = 'none'
+}
 export enum ErrorVariants {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',

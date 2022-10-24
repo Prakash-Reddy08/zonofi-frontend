@@ -102,6 +102,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   LEDGER_LIST: 'LedgerList',
   PAYMENT_LIST: 'PaymentList',
   PROFILE_ACCOUNT_DETAILS: 'ProfileAccountDetails',
+  PAYMENT_RECEIPT_SCREEN: 'PaymentReceiptScreen',
   OUTSTANDING_SCREEN: 'OutstandingScreen',
   OVERDUE_SCREEN: 'OverdueScreen',
   ALL_CUSTOMERS_SCREEN: 'AllCustomersScreen',

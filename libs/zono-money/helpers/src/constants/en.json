@@ -327,7 +327,7 @@
   "CLAIM_NUMBER_X": "Claims No • X",
   "TOTAL_ACT_AMT": "TOTAL ACTIVITY AMT",
   "TOTAL_CLM_AMT": "TOTAL CLAIM AMT",
-  "LAST_SUBMISSION_DATE": "For The Month Of X - Last Date Of Submission is Y",
+  "LAST_SUBMISSION_DATE": "For The Month Of X - Last Date Of Submission Is Y",
   "LEDGER": "Ledger",
   "ORDERS": "Orders",
   "CLAIMS": "Claims",
@@ -382,6 +382,10 @@
   "GENERATED_ON": "GENERATED ON X",
   "WALLET_DESC": "Paytm, Phonepe, GPay",
   "WALLET": "WALLETS",
+  "CUSTOMER_NAME": "Customer Name",
+  "MODE_OF_PAYMENT": "Mode Of Payment",
+  "CUSTOMER_TRANSACTION_ID": "Transaction Id",
+  "DATE_TIME_FORMAT": "MMMM DD, YYYY [At] h:mm A",
   "SHARE_PAYMENT": "Share Payment Link",
   "QRCODE": "QR code",
   "SHARE_QR_CODE": "Share QR code",
@@ -411,5 +415,7 @@
   "OFFLINE": "Offline",
   "INVOICES": "Invoices",
   "NO_PAYMENTS": "No Payments",
-  "EMPTY": "-"
+  "EMPTY": "-",
+  "TRANSACTION_DETAILS": "Transaction details",
+  "DOC_NO": "Doc No. X"
 }

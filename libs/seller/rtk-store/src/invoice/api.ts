@@ -1,5 +1,6 @@
 import { Api } from '../api';
 import {
+  workspaceDetails,
   AccountDetailsRequest,
   AccountDetailsResponse,
   CustomerInvoicesRequest,
@@ -21,6 +22,9 @@ export const invoiceApi = Api.injectEndpoints({
           params: InvoiceBysellerRequest,
         };
       },
+    }),
+    getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
+      query: (workSpaceId) => `guest/workspace/${workSpaceId}`,
     }),
     getAccountDetails: builder.mutation<
       AccountDetailsResponse,
@@ -51,6 +55,7 @@ export const invoiceApi = Api.injectEndpoints({
 
 export const {
   useGetInvoiceDetailsBySellerMutation,
+  useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
   useLazyGetCustomerInvoicesQuery,
 } = invoiceApi;

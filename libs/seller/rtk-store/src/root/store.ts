@@ -3,12 +3,13 @@ import { localAppStorage } from '@zonofi/zono-money-helpers';
 import { persistReducer, persistStore } from 'redux-persist';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
+import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
 
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['sellerApi', userSlice.name],
+  whitelist: ['Api', userSlice.name, workspaceSlice.name],
 };
 
 const rootReducer = (state: any, action: any) => {

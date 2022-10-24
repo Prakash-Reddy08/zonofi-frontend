@@ -103,7 +103,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.SUCCESSFUL} text={'Successful'} />
+            <Tag variant={StatusVariants.SUCCESS} text={'Successful'} />
           </ShimmerView>
         </View>
       </View>

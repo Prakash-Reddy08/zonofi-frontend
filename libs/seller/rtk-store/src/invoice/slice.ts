@@ -25,7 +25,7 @@ export const initialState: InitialState = {
     totalCredit: 0,
     lastPayment: undefined,
     dueInvoice: undefined,
-    openingBalance: undefined,
+    openingBalance: null,
     closingBalance: 0,
     lastPaidInvoice: undefined,
     invoiceAmount: 0,
