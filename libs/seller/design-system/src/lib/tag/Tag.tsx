@@ -22,27 +22,12 @@ interface TagColors {
 export const Tag: React.FC<TagProps> = ({ variant, text }) => {
   const getColors = (type: string): TagColors => {
     switch (type) {
-      case StatusVariants.CANCELLED:
-        return {
-          tagBackground: colors.venetianRed.opacity10,
-          textColor: colors.venetianRed.color,
-        };
-      case StatusVariants.FAILED:
-        return {
-          tagBackground: colors.venetianRed.opacity10,
-          textColor: colors.venetianRed.color,
-        };
       case StatusVariants.ERROR:
         return {
           tagBackground: colors.venetianRed.opacity10,
           textColor: colors.venetianRed.color,
         };
       case StatusVariants.SUCCESS:
-        return {
-          tagBackground: colors.japaneseIndigo.primary,
-          textColor: colors.munsellGreen.color,
-        };
-      case StatusVariants.SUCCESSFUL:
         return {
           tagBackground: colors.japaneseIndigo.primary,
           textColor: colors.munsellGreen.color,
@@ -56,6 +41,11 @@ export const Tag: React.FC<TagProps> = ({ variant, text }) => {
         return {
           tagBackground: colors.japaneseIndigo.secondary,
           textColor: colors.mayaBlue.color,
+        };
+      case StatusVariants.NEUTRAL:
+        return {
+          tagBackground: colors.manatee.opacity10,
+          textColor: colors.manatee.color,
         };
       default:
         return {

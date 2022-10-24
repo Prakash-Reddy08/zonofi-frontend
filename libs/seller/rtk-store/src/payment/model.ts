@@ -76,10 +76,10 @@ export interface Payment {
   teamMemberId?: string;
   teamMemberName: string;
   source: string;
-  invoices: Invoice[];
+  invoices: Invoices[];
 }
 
-export interface Invoice {
+export interface Invoices {
   id: string;
   createdDate: string;
   updatedDate: string;

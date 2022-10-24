@@ -68,7 +68,11 @@ export interface CustomerInvoicesRequest {
   includeInvoiceDetails?: boolean;
   status?: string;
   inviteId?: string;
-  includeLastPayment: boolean;
+  includeLastPayment?: boolean;
+  startDate?: string;
+  endDate?: string;
+  pageNo?: number;
+  pageSize?: number;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -93,7 +97,7 @@ export interface Customer {
   totalCredit: number;
   lastPayment?: LastPayment;
   dueInvoice?: DueInvoice;
-  openingBalance: any;
+  openingBalance: number | null;
   closingBalance: number;
   lastPaidInvoice: any;
   invoiceAmount: number;
