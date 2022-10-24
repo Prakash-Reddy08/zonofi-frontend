@@ -102,3 +102,60 @@ export interface Invoice {
   linkedWorkspacesId: string;
   amountCleared: number;
 }
+
+export interface RecordPaymentRequest {
+  sellerWorkspaceId: string;
+  inviteId: string;
+  amountPaid: number;
+  currencyCode: string;
+  automatedInvoiceClearance: boolean;
+  invoice: Invoice[];
+  paymentMode: string;
+  paymentRefCode?: string;
+  paymentDate: string;
+  instrumentNumber?: string;
+  instrumentDate?: string;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankReference?: string;
+  narration?: string;
+  source?: string;
+  teamMemberId: string;
+}
+export interface RecordPaymentResponse {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  sellerWorkspaceId: string;
+  buyerWorkspaceId: string;
+  inviteId: string;
+  paymentDate: string;
+  amountPaid: number;
+  allocatedAmount: number;
+  currencyCode: string;
+  status: string;
+  paymentType: string;
+  paymentMode: string;
+  paymentProvider: string;
+  proofOfPayment: string;
+  approvedBy: string;
+  createdBy: string;
+  paymentRefCode: string;
+  instrumentNumber: string;
+  instrumentDate: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankReference: string;
+  channel: string;
+  cardNumber: string;
+  cardNetwork: string;
+  cardType: string;
+  bankCode: string;
+  upiId: string;
+  narration: string;
+  source: string;
+  teamMemberId: string;
+  invoices: Invoice[];
+  statusCode: number;
+  responseStatus: string;
+}

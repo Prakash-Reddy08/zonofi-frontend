@@ -1,6 +1,6 @@
 import { Button, colors, fontConfig, Tag } from '@zonofi/seller-design-system';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
@@ -23,14 +23,16 @@ import {
 } from '@zonofi/field-collection-design-system';
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CustomerInvoiceItemProps {
   amount: number;
   date: string;
   invoiceNumber: string;
-  isLoading: boolean;
+  isLoading?: boolean;
   navigate: (id: string) => void;
+  onPress?: () => void;
 }
 
 export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
@@ -39,6 +41,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   invoiceNumber,
   isLoading = false,
   navigate,
+  onPress,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
@@ -46,17 +49,12 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const viewRef = React.useRef<ShimmerRefObject>(null);
 
   React.useEffect(() => {
-    if (!isLoading) {
+    setTimeout(() => {
       ref1.current?.show();
       ref2.current?.show();
       ref3.current?.show();
       viewRef.current?.show();
-    } else {
-      ref1.current?.hide();
-      ref2.current?.hide();
-      ref3.current?.hide();
-      viewRef.current?.hide();
-    }
+    }, 1200);
   }, [isLoading]);
 
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
@@ -66,8 +64,14 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
 
   const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
 
+  const onPressCheck = () => {
+    if (!_.isUndefined(onPress)) {
+      onPress();
+    }
+  };
+
   return (
-    <View style={styles.container}>
+    <TouchableOpacity onPress={onPressCheck} style={styles.container}>
       <View style={styles.rowContainer}>
         <View style={styles.center}>
           <ShimmerText
@@ -115,7 +119,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
           onPress={() => {}}
         />
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

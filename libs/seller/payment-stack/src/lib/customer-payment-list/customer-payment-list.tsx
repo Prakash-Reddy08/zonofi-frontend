@@ -1,12 +1,17 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
+  getCustomerInvoiceItemData,
   Payment,
   showToast,
   useLazyGetCustomerPaymentsQuery,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-import { ErrorVariants, usePagination } from '@zonofi/zono-money-helpers';
+import {
+  areNil,
+  ErrorVariants,
+  usePagination,
+} from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
@@ -28,17 +33,19 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<Payment[]>([]);
-
-  const payload = {
-    sellerWorkspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
-    status: 'P',
-    pageNo: pageNo,
-    pageSize: 3,
-    includeSettlement: true,
-  };
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
 
   useEffect(() => {
-    getPaymentDetailsRequest(payload);
+    if (!areNil([customerItem, customerItem.sellerWorkspaceId])) {
+      const payload = {
+        sellerWorkspaceId: customerItem?.sellerWorkspaceId,
+        status: 'P',
+        pageNo: pageNo,
+        pageSize: 3,
+        includeSettlement: true,
+      };
+      getPaymentDetailsRequest(payload);
+    }
   }, [pageNo]);
 
   const parseData = () => {

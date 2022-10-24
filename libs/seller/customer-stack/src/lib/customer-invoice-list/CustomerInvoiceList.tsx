@@ -3,6 +3,8 @@ import {
   getCustomerInvoiceItemData,
   Invoice,
   showToast,
+  updateAmountToPay,
+  updateUnpaidInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings, useAppSelector } from '@zonofi/seller-utilities';
@@ -18,10 +20,12 @@ import CustomerInvoiceItem from '../customer-invoice-item/CustomerInvoiceItem';
 /* eslint-disable-next-line */
 export interface CustomerInvoiceListProps {
   navigate: (id: string) => void;
+  onCustomerInvoiceItemPress?: () => void;
 }
 
 export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   navigate,
+  onCustomerInvoiceItemPress,
 }) => {
   const dispatch = useDispatch();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
@@ -79,20 +83,20 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
     }
   }, [getInvoiceDetailsResponse]);
 
-  const onListEnd = () => {
-    if (!config.noMoreData) {
-      nextPage();
-    } else {
-      stopPagination();
-    }
-  };
-
   const onEmptyList = () => {
     return (
       <View style={styles.emptyContainer}>
         <Text style={{ color: colors.white.color }}>{Strings.NO_LEDGERS}</Text>
       </View>
     );
+  };
+
+  const onPress = (item: Invoice) => {
+    if (!_.isUndefined(onCustomerInvoiceItemPress)) {
+      onCustomerInvoiceItemPress();
+      dispatch(updateUnpaidInvoiceItems([item]));
+      dispatch(updateAmountToPay(item.invoiceAmount));
+    }
   };
 
   return config.loading && pageNo === 1 ? (
@@ -103,17 +107,28 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
       extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}
+      ListFooterComponent={() =>
+        config.paginatedLoading ? <LoadingSpinner size={'small'} /> : null
+      }
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}
-      onEndReached={onListEnd}
+      onEndReached={() => {
+        if (!config.noMoreData) {
+          nextPage();
+        } else {
+          stopPagination();
+        }
+      }}
       renderItem={({ item }) => (
         <CustomerInvoiceItem
           amount={item.invoiceAmount}
           date={item.dueDate}
           invoiceNumber={item.docNumber}
-          isLoading={getInvoiceDetailsResponse.isLoading}
           navigate={navigate}
+          onPress={() => {
+            onPress(item);
+          }}
         />
       )}
     />

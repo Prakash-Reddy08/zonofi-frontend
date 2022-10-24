@@ -3,7 +3,9 @@ import {
   CreatePaymentResponse,
   PaymentLinkResponse,
   PaymentsRequest,
-  PaymentsResponse
+  PaymentsResponse,
+  RecordPaymentRequest,
+  RecordPaymentResponse
 } from './model';
 
 import { Api } from '../api';
@@ -47,6 +49,18 @@ export const paymentApi = Api.injectEndpoints({
           params: PaymentsRequest
         };
       }
+    }),
+    recordPayment: builder.mutation<
+      RecordPaymentResponse,
+      RecordPaymentRequest
+    >({
+      query: (RecordPaymentRequest) => {
+        return {
+          url: 'invoiceservice/payments',
+          body: RecordPaymentRequest,
+          method: 'POST'
+        };
+      }
     })
   })
 });
@@ -54,5 +68,6 @@ export const paymentApi = Api.injectEndpoints({
 export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentLinkQuery,
-  useLazyGetCustomerPaymentsQuery
+  useLazyGetCustomerPaymentsQuery,
+  useRecordPaymentMutation
 } = paymentApi;

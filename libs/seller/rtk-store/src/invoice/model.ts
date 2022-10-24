@@ -158,3 +158,8 @@ export interface DueInvoice {
   inviteId: string;
   linkedWorkspacesId: string;
 }
+
+export interface UnpaidInvoiceItem {
+  docNumber: string;
+  invoiceAmount: number;
+}
