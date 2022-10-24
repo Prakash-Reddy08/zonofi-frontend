@@ -10,6 +10,7 @@ import {
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
+  titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
@@ -336,7 +337,7 @@ export const LatestSummaryClaimsCard: React.FC<
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.claimsNo}>
-          {Strings.CLAIM_NUMBER_X.replace('X', response?.data?.claimCode)}
+          {Strings.CLAIM_NUMBER_X.replace('X', titleTruncate(response?.data?.claimCode ?? '' , 15) )}
         </Text>
         {getStatusTag(response?.data?.status ?? '')}
       </View>

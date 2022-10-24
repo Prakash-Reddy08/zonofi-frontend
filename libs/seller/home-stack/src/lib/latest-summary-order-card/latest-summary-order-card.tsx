@@ -3,6 +3,7 @@ import { useLazyGetLatestOrderQuery } from '@zonofi/seller-rtk-store';
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
+  titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { areNil, Strings } from '@zonofi/zono-money-helpers';
@@ -298,7 +299,7 @@ export const LatestSummaryOrderCard: React.FC<
     <View style={styles.container}>
       <View style={styles.headerRow}>
         <Text style={styles.orderNo}>
-          {Strings.ORDER_NUMBER_X.replace('X', response?.data?.erpOrderNumber)}
+          {Strings.ORDER_NUMBER_X.replace('X', titleTruncate(response?.data?.erpOrderNumber ?? '', 15))}
         </Text>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
