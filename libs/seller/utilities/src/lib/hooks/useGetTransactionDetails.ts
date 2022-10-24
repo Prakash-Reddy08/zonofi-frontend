@@ -1,11 +1,11 @@
 import {
   CustomersEntity,
   getSelectedCustomerInfo,
-  sellerStore,
   useLazyGetBankAccountsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '../hooks';
 
 import { areNil } from '../assists/functions';
 import { PaymentMode } from '../types/enum';
@@ -25,7 +25,7 @@ interface TransactionConfig {
 }
 
 export const useGetTransactionDetails = (navigate: (param: string) => void) => {
-  const customerInfo = getSelectedCustomerInfo(sellerStore.getState());
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetPaymentQuery();
   const [fetchSellerData, sellerDataResponse] =

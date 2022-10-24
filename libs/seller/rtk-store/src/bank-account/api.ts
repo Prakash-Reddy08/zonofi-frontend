@@ -1,8 +1,8 @@
-import { sellerApi } from '../api';
+import { Api } from '../api';
 
 import { GetBankAccountResponse } from './model';
 
-export const bankAccountApi = sellerApi.injectEndpoints({
+export const bankAccountApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getBankAccounts: builder.query<
       GetBankAccountResponse,
@@ -12,7 +12,6 @@ export const bankAccountApi = sellerApi.injectEndpoints({
         url: `invoiceservice/bankaccount/${arg.id}?isUsedForCashBack=${arg.isUsedForCashBack}`,
         method: 'GET',
       }),
-      providesTags: ['BankAccount'],
     }),
   }),
   overrideExisting: true,

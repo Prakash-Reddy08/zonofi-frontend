@@ -114,27 +114,7 @@ export interface LastPaidInvoice {
   inviteId: string;
   linkedWorkspacesId: string;
 }
-export interface DueInvoice {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  referenceInvoiceNumber: string;
-  supTyp: string;
-  invoiceDate: string;
-  dueDate: string;
-  invoiceAmount: number;
-  paidAmount: number;
-  irn: string;
-  customerName: string;
-  docType: string;
-  gstin?: null;
-  docNumber: string;
-  status: string;
-  invoiceStatus: string;
-  workspaceId: string;
-  inviteId: string;
-  linkedWorkspacesId: string;
-}
+
 export interface workspaceDetails {
   id: string;
   spaceName: string;
@@ -250,42 +230,6 @@ export interface Customer {
   lastPaidInvoice: any;
   invoiceAmount: number;
   totalInvoices: number;
-}
-
-export interface LastPayment {
-  id: string;
-  createdDate: string;
-  updatedDate: string;
-  sellerWorkspaceId: string;
-  buyerWorkspaceId?: string;
-  inviteId: string;
-  paymentDate: string;
-  amountPaid: number;
-  allocatedAmount: number;
-  currencyCode: string;
-  status: string;
-  subStatus: any;
-  paymentType: string;
-  paymentMode: string;
-  paymentProvider?: string;
-  proofOfPayment: any;
-  approvedBy: any;
-  createdBy: string;
-  paymentRefCode: string;
-  instrumentNumber?: string;
-  instrumentDate?: string;
-  bankName?: string;
-  bankAccountNumber?: string;
-  bankReference?: string;
-  channel: any;
-  cardNumber: any;
-  cardNetwork: any;
-  cardType: any;
-  bankCode: any;
-  upiId?: string;
-  narration?: string;
-  source: string;
-  teamMemberId?: string;
 }
 
 export interface DueInvoice {

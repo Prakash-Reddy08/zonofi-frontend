@@ -1,10 +1,10 @@
-
 import {
   CreatePaymentRequest,
   CreatePaymentResponse,
   PaymentLinkResponse,
   PaymentsRequest,
   PaymentsResponse,
+  GetPaymentResponse,
 } from './model';
 
 import { Api } from '../api';
@@ -32,8 +32,7 @@ export const paymentApi = Api.injectEndpoints({
         method: 'GET',
         params: { paymentRequestId: id },
       }),
-      providesTags: ['Payment'],
-
+    }),
     getPaymentLink: builder.query<
       PaymentLinkResponse,
       { inviteId: string; workspaceId: string }
@@ -59,7 +58,6 @@ export const paymentApi = Api.injectEndpoints({
     }),
   }),
 });
-
 
 export const {
   useCreatePaymentWithOutTokenMutation,

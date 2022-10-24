@@ -1,7 +1,7 @@
 import {
   PaymentMode,
+  useAppSelector,
   useGetTransactionDetails,
-  useSellerAppSelector,
 } from '@zonofi/seller-utilities';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -18,7 +18,6 @@ import {
   getAmountPaid,
   getOfflinePaymentDetails,
   getSelectedCustomerInfo,
-  sellerStore,
 } from '@zonofi/seller-rtk-store';
 import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 
@@ -30,7 +29,7 @@ export interface CustomerPaymentDetailsCardProps {
 export const CustomerPaymentDetailsCard: React.FC<
   CustomerPaymentDetailsCardProps
 > = ({ paymentRequestId }) => {
-  const customerInfo = getSelectedCustomerInfo(sellerStore.getState());
+  const customerInfo = useAppSelector(getSelectedCustomerInfo)
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const {
@@ -72,11 +71,8 @@ export const CustomerPaymentDetailsCard: React.FC<
 
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
-  const offlinePaymentDetails = getOfflinePaymentDetails(
-    sellerStore.getState()
-  );
-  console.warn(paymentBuyerDetails, 'paymentBuyerDetails');
-  const totalAmount = useSellerAppSelector(getAmountPaid);
+  const offlinePaymentDetails = useAppSelector(getOfflinePaymentDetails);
+  const totalAmount = useAppSelector(getAmountPaid);
 
   return (
     <>

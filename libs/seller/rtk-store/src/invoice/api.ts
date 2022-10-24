@@ -25,7 +25,6 @@ export const invoiceApi = Api.injectEndpoints({
     }),
     getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
       query: (workSpaceId) => `guest/workspace/${workSpaceId}`,
-      providesTags: ['WorkSpaceDetails'],
     }),
     getAccountDetails: builder.mutation<
       AccountDetailsResponse,

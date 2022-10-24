@@ -1,7 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
 import { CustomersEntity } from './model';
-import { SellerRootState } from '../root';
+import { RootState } from '../root';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';
 
@@ -27,7 +27,7 @@ export const invoiceReducer = invoiceSlice.reducer;
 
 export const { selectCustomerInfo } = invoiceSlice.actions;
 
-export const getPaymentState = (rootState: SellerRootState): InvoiceState =>
+export const getPaymentState = (rootState: RootState): InvoiceState =>
   rootState[INVOICE_FEATURE_KEY];
 
 export const getSelectedCustomerInfo = createSelector(

@@ -1,5 +1,5 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import { invoiceSlice } from '@zonofi/zono-money-store';
+import { invoiceSlice } from '../invoice';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { paymentSlice } from '../payment';
