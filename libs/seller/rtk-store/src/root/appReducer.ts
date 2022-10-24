@@ -1,5 +1,4 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import { invoiceSlice } from '../invoice';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { invoiceSlice } from '../invoice';
