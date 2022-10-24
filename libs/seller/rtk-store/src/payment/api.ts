@@ -1,11 +1,15 @@
-import { sellerApi } from '../api';
+
 import {
   CreatePaymentRequest,
   CreatePaymentResponse,
-  GetPaymentResponse,
+  PaymentLinkResponse,
+  PaymentsRequest,
+  PaymentsResponse,
 } from './model';
 
-export const paymentApi = sellerApi.injectEndpoints({
+import { Api } from '../api';
+
+export const paymentApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     createPaymentWithOutToken: builder.mutation<
       CreatePaymentResponse,
@@ -29,9 +33,37 @@ export const paymentApi = sellerApi.injectEndpoints({
         params: { paymentRequestId: id },
       }),
       providesTags: ['Payment'],
+
+    getPaymentLink: builder.query<
+      PaymentLinkResponse,
+      { inviteId: string; workspaceId: string }
+    >({
+      query(args) {
+        const { inviteId, workspaceId } = args;
+
+        return {
+          url: `invoiceservice/party/shortlink/${workspaceId}`,
+          method: 'GET',
+          params: { inviteId },
+        };
+      },
+    }),
+    getCustomerPayments: builder.query<PaymentsResponse, PaymentsRequest>({
+      query(PaymentsRequest: PaymentsRequest) {
+        return {
+          url: `invoiceservice/payments`,
+          method: 'GET',
+          params: PaymentsRequest,
+        };
+      },
     }),
   }),
 });
 
-export const { useCreatePaymentWithOutTokenMutation, useLazyGetPaymentQuery } =
-  paymentApi;
+
+export const {
+  useCreatePaymentWithOutTokenMutation,
+  useLazyGetPaymentLinkQuery,
+  useLazyGetCustomerPaymentsQuery,
+  useLazyGetPaymentQuery,
+} = paymentApi;

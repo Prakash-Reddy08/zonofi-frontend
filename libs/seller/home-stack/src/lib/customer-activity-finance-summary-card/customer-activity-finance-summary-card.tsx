@@ -1,5 +1,5 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
@@ -18,32 +18,30 @@ import {
   useLazyGetDaybookSummaryQuery,
 } from '@zonofi/seller-rtk-store';
 import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
+import moment from 'moment';
 
-interface CustomerActivityFinanceSummaryCardProps {}
+interface CustomerActivityFinanceSummaryCardProps {
+  workspaceId: string
+}
 export const CustomerActivityFinanceSummaryCard: React.FC<
   CustomerActivityFinanceSummaryCardProps
-> = () => {
+> = ({workspaceId}) => {
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
-  const [data, setData] = useState<DaybookSummaryResponse>();
-  const workSpaceId = '70fd720e-d151-4cd2-ae4d-021dad4c55bc';
-  React.useEffect(() => {
-    if (workSpaceId) {
-      fetch({
-        workspaceId: workSpaceId,
-        params: {
-          startDate: getCurrentFinancialYearDates().fiscalStart,
-          endDate: getCurrentFinancialYearDates().fiscalEnd,
-        },
-      });
-    }
-    console.warn(response);
-  }, [workSpaceId]);
 
   React.useEffect(() => {
-    if (response.isSuccess) {
-      setData(data);
+    if (!areNil([workspaceId])) {
+      fetch({
+        workspaceId: workspaceId,
+       daybookSummaryRequest: {
+        startDate : `${getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart} 00:00:00`,
+        endDate :`${moment().format('YYYY-MM-DD')} 23:59:59`
+
+       }
+      });
     }
-  }, [response]);
+  }, [workspaceId]);
+
+
 
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
@@ -63,30 +61,30 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
     return { asDecimal: percentage / 100, asString: `${percentage}%` };
   };
 
-  const percentage = calculatePercentage(data?.unpaid, data?.total);
+  const percentage = calculatePercentage(response?.data?.unpaid, response?.data?.total);
 
   return (
     <View style={styles.container}>
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryHeader={Strings.TOTAL_AMT}
-        primaryContent={getFormattedAmount(data?.total)}
+        primaryContent={getFormattedAmount(response?.data?.total)}
         secondaryHeader={Strings.TOTAL_INVOICES}
-        secondaryContent={data?.invoiceCount.toString() ?? '0'}
+        secondaryContent={response?.data?.invoiceCount.toString() ?? '0'}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryHeader={Strings.PAID}
-        primaryContent={getFormattedAmount(data?.paid)}
+        primaryContent={getFormattedAmount(response?.data?.paid)}
         secondaryHeader={Strings.UNPAID_INVOICES}
-        secondaryContent={data?.unpaidInvoiceCount.toString() ?? '0'}
+        secondaryContent={response?.data?.unpaidInvoiceCount.toString() ?? '0'}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryHeader={Strings.UNPAID}
-        primaryContent={getFormattedAmount(data?.unpaid)}
+        primaryContent={getFormattedAmount(response?.data?.unpaid)}
         secondaryHeader={Strings.DUE_CUSTOMERS}
-        secondaryContent={data?.customerCount.toString() ?? '0'}
+        secondaryContent={response?.data?.customerCount.toString() ?? '0'}
       />
 
       <ProgressBar

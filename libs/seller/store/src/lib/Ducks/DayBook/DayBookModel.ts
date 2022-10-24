@@ -101,6 +101,7 @@ export interface DaybookSummary {
   customerCount: number;
   invoiceCount: number;
   unpaidInvoiceCount: number;
+  unpaidCustomerCount: number;
 }
 
 export interface DueByCustomerReport {

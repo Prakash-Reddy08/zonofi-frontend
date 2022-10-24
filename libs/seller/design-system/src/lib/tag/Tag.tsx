@@ -42,6 +42,11 @@ export const Tag: React.FC<TagProps> = ({ variant, text }) => {
           tagBackground: colors.japaneseIndigo.secondary,
           textColor: colors.mayaBlue.color,
         };
+      case StatusVariants.NEUTRAL:
+        return {
+          tagBackground: colors.manatee.opacity10,
+          textColor: colors.manatee.color,
+        };
       default:
         return {
           tagBackground: colors.transparent.color,

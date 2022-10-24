@@ -2,8 +2,8 @@ import _ from 'lodash';
 import moment from 'moment';
 import Strings from '../constants/strings';
 
-export const getFormattedAmount = (amt?: number) => {
-  if (!_.isUndefined(amt)) {
+export const getFormattedAmount = (amt?: number | null) => {
+  if (!_.isUndefined(amt) && !_.isNull(amt)) {
     return Strings.AMOUNT_RUPPES.replace('X', Math.abs(amt).toLocaleString());
   }
   return Strings.AMOUNT_RUPPES.replace('X', '0');
@@ -12,6 +12,8 @@ export const getFormattedAmount = (amt?: number) => {
 export const getFormattedDate = (date?: string, format?: string) => {
   if (!_.isUndefined(date)) {
     switch (format) {
+      case 'short-simple':
+        return moment(date).format('Do MMM');
       case 'short':
         return moment(date).format('Do MMMM');
       case 'long':
@@ -20,9 +22,24 @@ export const getFormattedDate = (date?: string, format?: string) => {
         return moment(date).format('DD MMMM, YYYY');
       case 'date-time':
         return moment(date).format('DD MMM YYYY | hh:mm a');
+      case 'date-time-query':
+        return moment(date).format('YYYY-MM-DD hh:mm:ss');
       default:
         return moment(date).format('Do MMM, YYYY');
     }
   }
   return '-';
+};
+
+export const getFormattedString = (value: string | undefined) => {
+  if (!_.isUndefined(value)) {
+    const result = value.split(' ');
+    const finalString = result
+      .map((item) => {
+        return item[0].toLocaleUpperCase() + item.slice(1).toLocaleLowerCase();
+      })
+      .join(' ');
+    return finalString;
+  }
+  return value;
 };

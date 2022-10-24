@@ -1,0 +1,85 @@
+import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
+import { RootState } from '../root';
+import { Workspace, Principal } from './model';
+import { workspaceApi } from './api';
+import _ from 'lodash';
+
+const WORKSPACE_FEATURE_KEY = 'workspace';
+
+interface workspaceState {
+  workspace: Workspace;
+  selectedPrincipal?: Principal;
+}
+export const initialWorkspaceState: workspaceState = {
+  workspace: {
+    id: '',
+    spaceName: '',
+    location: [],
+    userId: '',
+    createdDate: '',
+    updatedDate: '',
+    updatedBy: '',
+    profilePic: '',
+    timeZone: '',
+    defaultCurrencyCode: '',
+    isoLanguageCode: '',
+    isoCountryCode: '',
+    workspaceMembers: [],
+    channels: [],
+    client: [],
+    principal: [],
+    role: '',
+  },
+};
+
+export const workspaceSlice = createSlice({
+  name: WORKSPACE_FEATURE_KEY,
+  initialState: initialWorkspaceState,
+  reducers: {
+    addWorkspace(state, action: PayloadAction<Workspace>) {
+      state.workspace = action.payload;
+      state.selectedPrincipal = action.payload.principal.find(
+        (x) => x.clientWorkspaceId === action.payload.id
+      );
+    },
+    selectedPrincipal(state, action: PayloadAction<Principal>) {
+      state.selectedPrincipal = action?.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    builder.addMatcher(
+      workspaceApi.endpoints.getWorkspace.matchFulfilled,
+      (state, action) => {
+        workspaceSlice.caseReducers.addWorkspace(state, action);
+      }
+    );
+  },
+});
+
+export const workspaceReducer = workspaceSlice.reducer;
+
+export const { addWorkspace } = workspaceSlice.actions;
+
+const getWorkspaceState = (rootState: RootState): workspaceState =>
+  rootState[WORKSPACE_FEATURE_KEY];
+
+export const getWorkspaceId = createSelector(
+  getWorkspaceState,
+  (state) => state.workspace.id
+);
+
+export const getSelectedPrincipal = createSelector(
+  getWorkspaceState,
+  (state) => state.selectedPrincipal
+);
+
+export const getLinkedWorkspaces = createSelector(getWorkspaceState, (state) =>
+  state.workspace.principal.filter(
+    (x) => x.clientWorkspaceId === state.workspace.id
+  )
+);
+
+export const getWorkspace = createSelector(
+  getWorkspaceState,
+  (state) => state.workspace
+);

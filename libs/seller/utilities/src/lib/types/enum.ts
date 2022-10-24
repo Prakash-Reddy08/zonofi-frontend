@@ -8,6 +8,7 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
   WAITING = 'waiting',
+  NEUTRAL = 'neutral',
 }
 
 export enum DueCustomerSegments {
@@ -24,6 +25,12 @@ export enum PaymentMode {
   wallet = 'wallet',
   none = 'none',
 }
+export enum ErrorVariants {
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+}
+
 export enum ClaimStatus {
   INITIATED = 'INIT',
   DRAFT = 'DFT',
@@ -54,7 +61,7 @@ export enum OrderStatus {
 }
 
 export enum CollectionListVariants {
-  OUTSTANDING = 'outstanding',
-  OVERDUE = 'overdue',
+  OUTSTANDING = 'OD',
+  OVERDUE = 'D',
   ALL = 'all',
 }

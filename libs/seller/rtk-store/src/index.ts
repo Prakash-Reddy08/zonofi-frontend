@@ -7,3 +7,5 @@ export * from './daybook';
 export * from './bank-account';
 export * from './invoice';
 export * from './home';
+export * from './workspace';
+export * from './ledger';

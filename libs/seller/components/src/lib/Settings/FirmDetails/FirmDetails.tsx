@@ -19,6 +19,7 @@ import {
   CURRENCY_TIME,
   HIERARCHY,
 } from '../constants';
+import WorkSpaceProfileImage  from '../renderWorkSpaceProfileImage';
 
 const isWebPlatform = isWeb();
 const LABEL_FONT_SIZE = isWebPlatform ? 20 : 16;
@@ -59,6 +60,9 @@ export default (props) => {
     setFirmEmail,
     routesHierarchyName,
     setRoutesHieararchyName,
+    workspaceData,
+    updateWorkspaceDetails,
+    setGst,
   } = props;
 
   const hiearachyData = hierarchyData?.length > 0;
@@ -68,6 +72,7 @@ export default (props) => {
   const [showRoutesHierarchy, setShowRoutesHierarchy] = useState(false);
   const [showState, setShowState] = useState(false);
   const onChangeText = (v, callBack) => {
+    console.log(v, '#####')
     setIsSaveActive(true);
     callBack(v);
     setShowCurrency(false);
@@ -108,6 +113,8 @@ export default (props) => {
     );
   };
 
+
+
   return (
     <ScrollView
       showsHorizontalScrollIndicator={false}
@@ -115,10 +122,17 @@ export default (props) => {
       contentContainerStyle={[styles.container, props.containerStyle]}
     >
       <View>
+        <View style={styles.imageStyle}>
+          <WorkSpaceProfileImage
+            workspaceData={workspaceData}
+            updateWorkspaceDetails={updateWorkspaceDetails}
+          />
+        </View>
         <View style={styles.labelView}>
           <Text style={[styles.number, fonts.semiBold]}>1</Text>
           <Text style={[fonts.reglar, styles.label]}>{GST_NAME}</Text>
         </View>
+        
         <FloatingTextInput
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
           placeholderTextstyle={[
@@ -134,8 +148,7 @@ export default (props) => {
           ]}
           title="GST number of your firm"
           value={gst}
-          disabled={true}
-          onChangeText={(v) => v}
+          onChangeText={(v) => onChangeText(v, setGst)}
         />
         <FloatingTextInput
           containerStyle={[styles.inputContainerStyle, theme.fonts.regular]}
@@ -460,5 +473,8 @@ const styles = EStyleSheet.create({
   },
   placeholderTextstyle: {
     marginTop: isWebPlatform ? undefined : -4,
+  },
+  imageStyle: {
+    marginTop: '25rem',
   },
 });

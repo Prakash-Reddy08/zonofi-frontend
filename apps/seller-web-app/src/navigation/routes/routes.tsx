@@ -86,6 +86,7 @@ const WorkspaceListVertical = (props) => {
               }}
               userName={workspace.spaceName}
               source={workspace?.profilePic ?? ''}
+              skipDownload={true}
               title={imageTitle(workspace.spaceName, 1)}
               titleStyle={{
                 fontSize: 28,
