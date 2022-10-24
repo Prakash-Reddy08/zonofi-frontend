@@ -30,7 +30,7 @@ export const ROUTES = {
   UPI_OPTIONS_SCREEN: 'UpiOptionsScreen',
   DOWNLOAD_RECEIPT_SCREEN: 'DownloadReceiptScreen',
   UPI_QR_CODE_SCREEN: 'UpiQRCodeScreen',
-  UPI_VERIFICATION_TIMER_SCREEN: 'UpiPaymentVerificationTimerScreen',
+  UPI_VERIFICATION_TIMER_SCREEN: 'UpiPaymentVerificationTimerScreen'
 };
 
 export const FIELD_COLLECTION_ROUTES = {
@@ -54,7 +54,7 @@ export const FIELD_COLLECTION_ROUTES = {
   PAYMENT_SUCCESS_SCREEN: 'PaymentSuccessScreen',
   MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
   CHECKIN_SUCCESS_SCREEN: 'CheckInSuccessScreen',
-  INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen',
+  INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen'
 };
 
 export const WEBROUTES = {
@@ -76,7 +76,7 @@ export const WEBROUTES = {
   DOWNLOAD_RECEIPT: '/download-receipt',
   UPI_VERIFICATION_TIMER_SCREEN: '/upi-payment-verify',
   UPI_PAYMENT_OPTIONS_SCREEN: '/payment-options',
-  UPI_QR_CODE_SCREEN: '/scan-qr',
+  UPI_QR_CODE_SCREEN: '/scan-qr'
 };
 
 export const SELLER_NATIVE_APP_ROUTES = {
@@ -85,6 +85,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   HOMESTACK: 'HomeStack',
   CHANNELSSTACK: 'ChannelsStack',
   CUSTOMERSTACK: 'CustomerStack',
+  CUSTOMERSIDESTACK: 'CustomerSideStack',
   MORESTACK: 'MoreStack',
   PAYMENTSTACK: 'PaymentStack',
   LOGIN_SCREEN: 'LoginScreen',
@@ -97,9 +98,14 @@ export const SELLER_NATIVE_APP_ROUTES = {
   CUSTOMER_SCREEN: 'CustomerScreen',
   THREAD_SCREEN: 'ThreadsScreen',
   RECORD_PAYMENT_SCREEN: 'RecordPaymentScreen',
+  INVOICE_LIST: 'InvoiceList',
+  LEDGER_LIST: 'LedgerList',
+  PAYMENT_LIST: 'PaymentList',
+  PROFILE_ACCOUNT_DETAILS: 'ProfileAccountDetails',
   PAYMENT_RECEIPT_SCREEN: 'PaymentReceiptScreen',
   OUTSTANDING_SCREEN: 'OutstandingScreen',
   OVERDUE_SCREEN: 'OverdueScreen',
   ALL_CUSTOMERS_SCREEN: 'AllCustomersScreen',
   QRCODE_SCREEN: 'QrCodeScreen',
+  CUSTOMER_PROFILE_SCREEN: 'CustomerProfileScreen'
 };

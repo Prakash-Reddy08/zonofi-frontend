@@ -1,3 +1,4 @@
+export * from './lib/record-payment-form/record-payment-form';
 export * from './lib/payment-details-item/payment-details-item';
 export * from './lib/amount-details-item/amount-details-item';
 export * from './lib/customer-payment-details-card/customer-payment-details-card';

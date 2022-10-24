@@ -4,7 +4,9 @@ import {
   PaymentLinkResponse,
   PaymentsRequest,
   PaymentsResponse,
-  GetPaymentResponse,
+  RecordPaymentRequest,
+  RecordPaymentResponse,
+  GetPaymentResponse
 } from './model';
 
 import { Api } from '../api';
@@ -21,17 +23,17 @@ export const paymentApi = Api.injectEndpoints({
           url: 'invoiceservice/payments/paymentrequest',
           body: CreatePaymentRequest,
           params: { env },
-          method: 'POST',
+          method: 'POST'
         };
       },
-      invalidatesTags: ['Payment'],
+      invalidatesTags: ['Payment']
     }),
     getPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
         url: `invoiceservice/guest/payments/paymentrequest`,
         method: 'GET',
-        params: { paymentRequestId: id },
-      }),
+        params: { paymentRequestId: id }
+      })
     }),
     getPaymentLink: builder.query<
       PaymentLinkResponse,
@@ -43,25 +45,38 @@ export const paymentApi = Api.injectEndpoints({
         return {
           url: `invoiceservice/party/shortlink/${workspaceId}`,
           method: 'GET',
-          params: { inviteId },
+          params: { inviteId }
         };
-      },
+      }
     }),
     getCustomerPayments: builder.query<PaymentsResponse, PaymentsRequest>({
       query(PaymentsRequest: PaymentsRequest) {
         return {
           url: `invoiceservice/payments`,
           method: 'GET',
-          params: PaymentsRequest,
+          params: PaymentsRequest
         };
-      },
+      }
     }),
-  }),
+    recordPayment: builder.mutation<
+      RecordPaymentResponse,
+      RecordPaymentRequest
+    >({
+      query: (RecordPaymentRequest) => {
+        return {
+          url: 'invoiceservice/payments',
+          body: RecordPaymentRequest,
+          method: 'POST'
+        };
+      }
+    })
+  })
 });
 
 export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentLinkQuery,
   useLazyGetCustomerPaymentsQuery,
-  useLazyGetPaymentQuery,
+  useRecordPaymentMutation,
+  useLazyGetPaymentQuery
 } = paymentApi;

@@ -7,36 +7,52 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { areNil, Strings } from '@zonofi/zono-money-helpers';
 import {
   getFormattedAmount,
   getFormattedDate,
   getFormattedString,
+  useAppSelector,
 } from '@zonofi/seller-utilities';
 import { Divider } from 'react-native-paper';
 import {
+  getCustomerInvoiceItemData,
+  getWorkspaceId,
+  updateAmountToPay,
   useLazyGetCustomerInvoicesQuery,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
-export interface OutstandingInvoiceAmountCardProps {}
+export interface OutstandingInvoiceAmountCardProps {
+  onPress: () => void;
+}
 
 export const OutstandingInvoiceAmountCard: React.FC<
   OutstandingInvoiceAmountCardProps
-> = ({}) => {
+> = ({ onPress }) => {
   const [request, response] = useLazyGetCustomerInvoicesQuery();
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const dispatch = useDispatch();
   useEffect(() => {
-    request({
-      sellerWorkspaceId: '22e26c32-f77a-4f33-b3f9-d3732dc91c2e',
-      inviteId: '61fa2e63-aa05-47c8-992f-4e31b13719c4',
-      includeDueInvoice: true,
-      includeInvoiceDetails: true,
-      includeLastPayment: true,
-    });
-  }, []);
+    if (!areNil([customerItem.sellerWorkspaceId, customerItem.inviteId])) {
+      request({
+        sellerWorkspaceId: customerItem.sellerWorkspaceId,
+        inviteId: customerItem.inviteId,
+        includeDueInvoice: true,
+        includeInvoiceDetails: true,
+        includeLastPayment: true,
+      });
+      paymentRequest({
+        workspaceId: workspaceId,
+        inviteId: customerItem.inviteId,
+      });
+    }
+  }, [customerItem]);
   const customerDetails = response?.data?.customers[0];
   const formattedInvoiceAmountDate = `${getFormattedAmount(
     customerDetails?.lastPayment?.amountPaid
@@ -44,12 +60,6 @@ export const OutstandingInvoiceAmountCard: React.FC<
     customerDetails?.lastPayment?.paymentDate.toString(),
     'short-simple'
   )}`;
-  useEffect(() => {
-    paymentRequest({
-      workspaceId: 'dd1c8978-919a-4faf-8780-a7f1a80d52c7',
-      inviteId: '1e699fe3-5d09-4aad-b462-f8f6552d3f14',
-    });
-  }, []);
 
   const EMPTY = '-';
   const message = `${Strings.MESSAGE.replace(
@@ -58,14 +68,12 @@ export const OutstandingInvoiceAmountCard: React.FC<
   )}`;
   return (
     <View style={styles.detailsContainer}>
-      <View style={styles.row}>
-        <Text style={styles.regularText18}>
-          {getFormattedString(customerDetails?.dueInvoice?.customerName)}
-        </Text>
-      </View>
+      <Text style={styles.regularText18}>
+        {getFormattedString(customerDetails?.dueInvoice?.customerName)}
+      </Text>
       <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>
-        <View>
+        <View style={{ paddingLeft: 20, paddingRight: 50 }}>
           <Text style={styles.mediumText10}>
             {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
           </Text>
@@ -80,13 +88,41 @@ export const OutstandingInvoiceAmountCard: React.FC<
           <Text style={styles.boldText18}>{formattedInvoiceAmountDate}</Text>
         </View>
       </View>
-      <Button
-        variant={'gradient'}
-        text={Strings.SHARE_PAYMENT}
-        onPress={() => {
-          shareMessage(message);
-        }}
-      />
+      <View style={{ flexDirection: 'row' }}>
+        <Button
+          variant={'gradient'}
+          text={_.startCase(Strings.PAY_NOW)}
+          onPress={() => {
+            if (customerDetails) {
+              if (customerDetails.outStandingBalance) {
+                dispatch(
+                  updateAmountToPay(customerDetails?.outStandingBalance)
+                );
+                onPress();
+              }
+            }
+          }}
+          style={{
+            paddingHorizontal: 15,
+            paddingVertical: 18,
+            borderRadius: 6,
+          }}
+          outerStyle={{ paddingLeft: 20, paddingRight: 30, paddingBottom: 15 }}
+        />
+        <Button
+          variant={'gradient'}
+          text={Strings.SHARE_PAYMENT}
+          onPress={() => {
+            shareMessage(message);
+          }}
+          style={{
+            paddingHorizontal: 15,
+            paddingVertical: 18,
+            borderRadius: 6,
+          }}
+          outerStyle={{ paddingHorizontal: 10, paddingBottom: 15 }}
+        />
+      </View>
     </View>
   );
 };
@@ -94,14 +130,14 @@ export const OutstandingInvoiceAmountCard: React.FC<
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    paddingHorizontal: wp(5),
-    marginHorizontal: wp(-3),
-    paddingVertical: hp(2.5),
+    marginBottom: 15,
   },
   regularText18: {
     ...fontConfig.default.regular,
     fontSize: 18,
     color: colors.white.color,
+    paddingLeft: 20,
+    paddingVertical: 20,
   },
   mediumText10: {
     ...fontConfig.default.medium,
@@ -111,13 +147,13 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 1,
-    marginVertical: hp(3),
+    marginHorizontal: 12,
   },
   invoiceInfoContainer: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: wp(80),
-    marginBottom: hp(5),
+    justifyContent: 'flex-start',
+    paddingBottom: 30,
+    paddingTop: 15,
   },
   boldText18: {
     ...fontConfig.default.bold,

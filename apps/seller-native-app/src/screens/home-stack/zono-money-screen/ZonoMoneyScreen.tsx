@@ -128,8 +128,7 @@ export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
   const [scrollEnabled, setscrollEnabled] = React.useState(true);
-  const workspaceId = useAppSelector(getWorkspaceId)
-
+  const workspaceId = useAppSelector(getWorkspaceId);
 
   const enableScroll = () => {
     setscrollEnabled(true);
@@ -162,13 +161,13 @@ export const ZonoMoneyScreen: React.FC<
               {Strings.DUE_BY_ROUTE}
             </Text>
           </View>
-          {/* <TreemapWrapper
+          <TreemapWrapper
             disableScroll={disableScroll}
             enableScroll={enableScroll}
             font={font}
             font_light={font_light}
             font_light_17={font_light_17}
-          /> */}
+          />
         </View>
       </ScrollView>
     </GradientView>

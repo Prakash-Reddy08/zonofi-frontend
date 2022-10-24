@@ -1,6 +1,6 @@
 import React from 'react';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
-import { PrincipalScreen, ZonoMoneyScreen } from '../screens';
+import { FeedsScreen, PrincipalScreen, ZonoMoneyScreen } from '../screens';
 import { HomeStackParamList } from './stack-param-list';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
 import Icon from 'react-native-easy-icon';
@@ -54,6 +54,16 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
           sideBarLabelStyle: styles.labelStyle,
         }}
       />
+      {/* <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
+        component={FeedsScreen}
+        options={{
+          title: _.startCase(_.camelCase(Strings.ZONOMONEY)),
+          sideBarIcon: ({ focused }) =>
+            focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
+          sideBarLabelStyle: styles.labelStyle,
+        }}
+      /> */}
     </Stack.Navigator>
   );
 };

@@ -1,0 +1,160 @@
+import { CustomerStackNavProps } from '../../../navigation';
+import React from 'react';
+import { Text, StyleSheet, View } from 'react-native';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  CustomerInvoiceList,
+  OutstandingInvoiceAmountCard,
+  UserAccountDetails,
+} from '@zonofi/seller-customer-stack';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import {
+  SceneMap,
+  TabBar,
+  TabBarIndicator,
+  TabBarItem,
+  TabView,
+} from 'react-native-tab-view';
+import {
+  CustomerPaymentList,
+  RecordPaymentBottomModalSheet,
+} from '@zonofi/seller-payment-stack';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
+export const CustomerProfileScreen: React.FC<
+  CustomerStackNavProps<'CustomerProfileScreen'>
+> = ({ navigation }) => {
+  const [index, setIndex] = React.useState(0);
+  const [routes] = React.useState([
+    { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
+    { key: SELLER_NATIVE_APP_ROUTES.PAYMENT_LIST, title: 'Payments' },
+    {
+      key: SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS,
+      title: 'Profile And Account Details',
+    },
+  ]);
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
+
+  const navigate = () => {};
+
+  const Invoices = () => (
+    <View>
+      <CustomerInvoiceList
+        navigate={navigate}
+        onCustomerInvoiceItemPress={presentModal}
+      />
+    </View>
+  );
+
+  const Payments = () => (
+    <View style={styles.tabBarView}>
+      <CustomerPaymentList navigate={() => {}} />
+    </View>
+  );
+
+  const ProfileAccountDetails = () => (
+    <View style={styles.tabBarView}>
+      <UserAccountDetails />
+    </View>
+  );
+
+  const renderScene = SceneMap({
+    InvoiceList: Invoices,
+    PaymentList: Payments,
+    ProfileAccountDetails: ProfileAccountDetails,
+  });
+  return (
+    <GradientView style={styles.container}>
+      <OutstandingInvoiceAmountCard
+        onPress={() => {
+          navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+            screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+          });
+        }}
+      />
+      <TabView
+        navigationState={{ index, routes }}
+        renderScene={renderScene}
+        onIndexChange={setIndex}
+        renderTabBar={({ jumpTo, layout, navigationState, position }) => (
+          <TabBar
+            jumpTo={jumpTo}
+            layout={layout}
+            navigationState={navigationState}
+            position={position}
+            indicatorStyle={styles.indicatorStyle}
+            renderIndicator={(props) => {
+              const width = props.getTabWidth(navigationState.index) - 24;
+              return <TabBarIndicator {...props} width={width} />;
+            }}
+            renderTabBarItem={(props) => (
+              <TabBarItem
+                {...props}
+                renderLabel={({ focused, route }) => (
+                  <Text
+                    style={[
+                      styles.label,
+                      {
+                        fontWeight: focused
+                          ? fontConfig.default.semiBold.fontWeight
+                          : fontConfig.default.regular.fontWeight,
+                        color: focused
+                          ? colors.white.color
+                          : colors.philippineGrey.color,
+                      },
+                    ]}
+                    key={route.title}
+                  >
+                    {route.title}
+                  </Text>
+                )}
+              />
+            )}
+            scrollEnabled={true}
+            style={styles.tabBarStyle}
+            gap={30}
+            tabStyle={styles.tabStyle}
+          />
+        )}
+      />
+      <RecordPaymentBottomModalSheet
+        ref={bottomSheetModalRef}
+        navigate={navigate}
+      />
+    </GradientView>
+  );
+};
+
+const styles = StyleSheet.create({
+  focused: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 14,
+  },
+  unfocused: {
+    ...fontConfig.default.regular,
+    color: colors.philippineGrey.color,
+    fontSize: 14,
+  },
+  indicatorStyle: {
+    backgroundColor: colors.venetianRed.color,
+    height: 3,
+    left: 12,
+    borderRadius: 6,
+  },
+  tabStyle: {
+    width: 'auto',
+  },
+  tabBarStyle: {
+    backgroundColor: colors.darkGunmetal.primary,
+  },
+  label: {
+    fontFamily: fontConfig.default.regular.fontFamily,
+    fontSize: 14,
+  },
+  tabBarView: { flex: 1, backgroundColor: 'transparent' },
+  container: { paddingHorizontal: 0, paddingVertical: 0 },
+});

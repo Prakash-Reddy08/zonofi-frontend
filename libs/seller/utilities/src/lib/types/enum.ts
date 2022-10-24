@@ -1,6 +1,6 @@
 export enum SellerButtonVariants {
   PLAIN = 'plain',
-  GRADIENT = 'gradient',
+  GRADIENT = 'gradient'
 }
 
 export enum StatusVariants {
@@ -8,14 +8,17 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
   WAITING = 'waiting',
-  NEUTRAL = 'neutral',
+  SUCCESSFUL = 'successful',
+  CANCELLED = 'Cancelled',
+  FAILED = 'Failed',
+  NEUTRAL = 'neutral'
 }
 
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',
   BETWEEN8AND15 = '8-14',
-  BETWEEN1AND7 = '1-7',
+  BETWEEN1AND7 = '1-7'
 }
 
 export enum PaymentMode {
@@ -23,12 +26,12 @@ export enum PaymentMode {
   net_banking = 'net_banking',
   upi = 'upi',
   wallet = 'wallet',
-  none = 'none',
+  none = 'none'
 }
 export enum ErrorVariants {
   DANGER = 'DANGER',
   SUCCESS = 'SUCCESS',
-  WARNING = 'WARNING',
+  WARNING = 'WARNING'
 }
 
 export enum ClaimStatus {
@@ -40,7 +43,7 @@ export enum ClaimStatus {
   FT_REJECTED = 'VTR',
   FT_APPROVED = 'VTA',
   CREDIT_NOTE_GEN = 'CNI',
-  RE_FINAILIZED = 'RFNZ',
+  RE_FINAILIZED = 'RFNZ'
 }
 
 export enum OrderStatus {
@@ -57,11 +60,16 @@ export enum OrderStatus {
   CANCELLED = 'Cancelled',
   CONFIRMED = 'Confirmed',
   BILLED = 'Billed',
-  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF'
 }
 
 export enum CollectionListVariants {
   OUTSTANDING = 'OD',
   OVERDUE = 'D',
-  ALL = 'all',
+  ALL = 'all'
+}
+
+export enum FormKeys {
+  CashForm = 'CashForm',
+  ChequeForm = 'ChequeForm'
 }

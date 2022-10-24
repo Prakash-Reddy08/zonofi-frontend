@@ -40,11 +40,22 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
 };
 
 export type CustomerStackParamList = {
+  CustomerSideStack: undefined;
+  CustomerProfileScreen: undefined;
+};
+export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
+  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
+  route: RouteProp<CustomerStackParamList, T>;
+};
+
+export type CustomerSideStackParamList = {
   OutstandingScreen: undefined;
   OverdueScreen: undefined;
   AllCustomersScreen: undefined;
 };
-export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
+export type CustomerSideStackNavProps<
+  T extends keyof CustomerSideStackParamList
+> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
   route: RouteProp<CustomerStackParamList, T>;
 };

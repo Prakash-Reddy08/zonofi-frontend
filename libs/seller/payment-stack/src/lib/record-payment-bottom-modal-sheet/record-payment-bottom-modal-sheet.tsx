@@ -13,10 +13,10 @@ import { RecordPaymentForms } from '../record-payment-forms/record-payment-forms
 
 interface RecordPaymentBottomModalSheetProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
+  navigate: () => void;
 }
 export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalSheetProps> =
-  forwardRef(({}, ref) => {
-    const [formValues, setFormValues] = React.useState<FormValue[]>([]);
+  forwardRef(({ navigate }, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
@@ -26,10 +26,6 @@ export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalShe
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
-
-    const calibrateFormValues = (formValues: FormValue[]) => {
-      setFormValues(formValues);
-    };
 
     return (
       <BottomSheetModal
@@ -48,7 +44,7 @@ export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalShe
           onLayout={handleContentLayout}
         >
           <Text style={styles.header}>{Strings.MODE_OF_PAYMNT}</Text>
-          <RecordPaymentForms calibrateFormValues={calibrateFormValues} />
+          <RecordPaymentForms navigate={navigate} />
         </BottomSheetView>
       </BottomSheetModal>
     );

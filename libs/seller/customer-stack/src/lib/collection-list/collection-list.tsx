@@ -1,31 +1,43 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { getWorkspaceId, useLazyGetCustomerInvoicesQuery } from '@zonofi/seller-rtk-store';
-import { CollectionListVariants, Strings, useAppSelector } from '@zonofi/seller-utilities';
+import {
+  getWorkspaceId,
+  updateCustomerInvoiceItemData,
+  useLazyGetCustomerInvoicesQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  CollectionListVariants,
+  Strings,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import React, { useState } from 'react';
 import { FlatList, Text, StyleSheet } from 'react-native';
+import { useDispatch } from 'react-redux';
 import CollectionItem from '../collection-item/collection-item';
 
 /* eslint-disable-next-line */
 export interface CollectionListProps {
   variant: CollectionListVariants;
+  onPress: () => void;
 }
 
-export const CollectionList: React.FC<CollectionListProps> = ({ variant }) => {
-
+export const CollectionList: React.FC<CollectionListProps> = ({
+  variant,
+  onPress,
+}) => {
+  const dispatch = useDispatch();
   const [fetch, response] = useLazyGetCustomerInvoicesQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
 
   React.useEffect(() => {
-
-    if(!_.isNull(workspaceId)){
+    if (!_.isNull(workspaceId)) {
       fetch({
         sellerWorkspaceId: workspaceId,
         includeDueInvoice: true,
         includeInvoiceDetails: true,
         includeLastPayment: true,
-        status: variant
+        status: variant,
       });
     }
   }, [variant]);
@@ -47,6 +59,10 @@ export const CollectionList: React.FC<CollectionListProps> = ({ variant }) => {
           overdue={item.overdueAmount > 0}
           showOverdue={variant !== CollectionListVariants.OVERDUE}
           inviteId={item?.inviteId}
+          onPress={() => {
+            dispatch(updateCustomerInvoiceItemData(item));
+            onPress();
+          }}
         />
       )}
     />

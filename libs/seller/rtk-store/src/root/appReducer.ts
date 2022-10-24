@@ -1,7 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
-import { invoiceSlice } from '../invoice';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
+import { invoiceSlice } from '../invoice';
 import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
 import { workspaceSlice } from '../workspace';
@@ -13,6 +13,7 @@ const appReducer = combineReducers({
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,
   [workspaceSlice.name]: workspaceSlice.reducer,
+  [invoiceSlice.name]: invoiceSlice.reducer
 });
 
 export default appReducer;

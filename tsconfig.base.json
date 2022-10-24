@@ -40,7 +40,6 @@
       "@zonofi/field-collection-settings-stack": [
         "libs/field-collection/settings-stack/src/index.ts"
       ],
-      "@zonofi/rtk-store/api": ["libs/rtk-store/api/src/index.ts"],
       "@zonofi/seller": ["libs/seller/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],

@@ -18,14 +18,22 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import { InputKeyboardType, onlyDigits } from '@zonofi/zono-money-helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RecordPaymentBottomModalSheet } from '@zonofi/seller-payment-stack';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getAmountToPay } from '@zonofi/seller-rtk-store';
 
 export const RecordPaymentScreen: React.FC<
   PaymentStackNavProps<'RecordPaymentScreen'>
 > = () => {
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const amountToPay = useAppSelector(getAmountToPay);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const [amount, setAmount] = React.useState(0);
+
+  React.useEffect(() => {
+    setAmount(amount);
+  }, [amountToPay]);
 
   return (
     <GradientView>
@@ -35,12 +43,12 @@ export const RecordPaymentScreen: React.FC<
         <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
         <FloatingLabelInput
           label={''}
-          initialValue={''}
+          initialValue={amountToPay.toString()}
           validationRules={[onlyDigits]}
           keyboardType={InputKeyboardType.NUMBER}
         />
       </View>
-      <InvoiceSettlementList />
+      <InvoiceSettlementList amountToPay={amount} />
       <View style={styles.buttonContainer}>
         <Button
           variant={'gradient'}
@@ -48,7 +56,10 @@ export const RecordPaymentScreen: React.FC<
           onPress={presentModal}
         />
       </View>
-      <RecordPaymentBottomModalSheet ref={bottomSheetModalRef} />
+      <RecordPaymentBottomModalSheet
+        ref={bottomSheetModalRef}
+        navigate={() => {}}
+      />
     </GradientView>
   );
 };
