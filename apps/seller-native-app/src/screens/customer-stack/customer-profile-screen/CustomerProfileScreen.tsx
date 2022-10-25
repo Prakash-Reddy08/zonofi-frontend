@@ -4,6 +4,7 @@ import { Text, StyleSheet, View } from 'react-native';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import {
   CustomerInvoiceList,
+  LedgerList,
   OutstandingInvoiceAmountCard,
   UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
@@ -28,6 +29,7 @@ export const CustomerProfileScreen: React.FC<
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
     { key: SELLER_NATIVE_APP_ROUTES.PAYMENT_LIST, title: 'Payments' },
+    { key: SELLER_NATIVE_APP_ROUTES.LEDGER_LIST, title: 'Ledgers' },
     {
       key: SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS,
       title: 'Profile And Account Details',
@@ -38,7 +40,12 @@ export const CustomerProfileScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
 
-  const navigate = () => {};
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN,
+    });
+  };
 
   const Invoices = () => (
     <View>
@@ -55,6 +62,12 @@ export const CustomerProfileScreen: React.FC<
     </View>
   );
 
+  const Ledgers = () => (
+    <View style={styles.tabBarView}>
+      <LedgerList />
+    </View>
+  );
+
   const ProfileAccountDetails = () => (
     <View style={styles.tabBarView}>
       <UserAccountDetails />
@@ -64,6 +77,7 @@ export const CustomerProfileScreen: React.FC<
   const renderScene = SceneMap({
     InvoiceList: Invoices,
     PaymentList: Payments,
+    LedgerList: Ledgers,
     ProfileAccountDetails: ProfileAccountDetails,
   });
   return (

@@ -60,7 +60,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
     event: NativeSyntheticEvent<NativeScrollEvent>
   ) => {
     if (event.nativeEvent) {
-      let index = Math.round(event.nativeEvent.contentOffset.x / fullWidth);
+      const index = Math.round(event.nativeEvent.contentOffset.x / fullWidth);
       if (currIndex !== index) {
         setCurrIndex(index);
       }

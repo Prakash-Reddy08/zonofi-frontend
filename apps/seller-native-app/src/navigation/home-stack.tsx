@@ -11,11 +11,14 @@ import {
 import { StyleSheet } from 'react-native';
 import { colors, Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
 const Stack = createSideBarNavigator<HomeStackParamList>();
 type HomeStackProps = {};
 
 export const HomeStack: React.FC<HomeStackProps> = () => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const focusedStateWiseColors = (focused: boolean) => {
     return focused ? colors.mediumAquamarine.color : colors.white.color;
   };
@@ -28,7 +31,7 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
       sideBarActiveBackgroundColor={colors.richBlack.color}
       sideBarInactiveTintColor={colors.white.color}
     >
-      <Stack.Screen
+      {!_.isUndefined(selectedPrincipal) && <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
         component={PrincipalScreen}
         options={{
@@ -43,7 +46,7 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
             />
           ),
         }}
-      />
+      />}
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
         component={ZonoMoneyScreen}

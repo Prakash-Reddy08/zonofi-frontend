@@ -1,9 +1,12 @@
 import {
-  CustomersEntity,
-  getSelectedCustomerInfo,
+  getCustomerInvoiceItemData,
+  getPaymentMode,
   useLazyGetBankAccountsQuery,
+  useLazyGetOfflinePaymentDetailsQuery,
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
+  PaymentMode as Mode,
+  Customer,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '../hooks';
 
@@ -21,19 +24,21 @@ interface TransactionConfig {
   upi?: string;
   walletName?: string;
   customerName?: string;
-  paymentDate?: Date;
+  paymentDate?: string;
 }
 
 export const useGetTransactionDetails = (navigate: (param: string) => void) => {
-  const customerInfo = useAppSelector(getSelectedCustomerInfo);
+  const customerInfo = useAppSelector(getCustomerInvoiceItemData);
   const [fetchPaymentDetails, paymentDetailsResponse] =
     useLazyGetPaymentQuery();
   const [fetchSellerData, sellerDataResponse] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [fetchSellerBankAccount, sellerBankAccountResponse] =
     useLazyGetBankAccountsQuery();
-
-  const getSellerDataAPI = (customerInfo: CustomersEntity) => {
+  const [fetchOfflinePaymentDetails, offlinePaymentDetailsResponse] =
+    useLazyGetOfflinePaymentDetailsQuery();
+  const paymentMode = useAppSelector(getPaymentMode);
+  const getSellerDataAPI = (customerInfo: Customer) => {
     if (!areNil([customerInfo, customerInfo?.sellerWorkspaceId])) {
       fetchSellerData(customerInfo?.sellerWorkspaceId);
       fetchSellerBankAccount({
@@ -44,94 +49,142 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
   };
 
   const getTransactionDetailsAPI = (id: string) => {
-    fetchPaymentDetails(id);
+    if (paymentMode === Mode.ONLINE) {
+      fetchPaymentDetails(id);
+    } else {
+      fetchOfflinePaymentDetails(id);
+    }
   };
 
   const getPaymentDetails = () => {
     let config: TransactionConfig = {
       paymentMode: PaymentMode.none,
+      customerName: customerInfo?.companyName ?? '',
     };
-    console.warn(paymentDetailsResponse, 'paymentDetailsResponse');
-    if (
-      !areNil([
-        paymentDetailsResponse,
-        paymentDetailsResponse.data,
-        paymentDetailsResponse.data?.paymentMode,
-      ])
-    ) {
-      const paymentMode = paymentDetailsResponse?.data?.paymentMode
-        ? paymentDetailsResponse?.data?.paymentMode
-        : PaymentMode.none;
-      const transactionID =
-        paymentDetailsResponse?.data?.paymentTransaction?.bankReference;
-      const paymentID =
-        paymentDetailsResponse?.data?.paymentTransaction?.paymentRefCode;
-      const paymentDate =
-        paymentDetailsResponse?.data?.paymentTransaction?.paymentDate;
+    if (paymentMode === Mode.ONLINE) {
+      if (
+        !areNil([
+          paymentDetailsResponse,
+          paymentDetailsResponse.data,
+          paymentDetailsResponse.data?.paymentMode,
+        ])
+      ) {
+        const paymentMode = paymentDetailsResponse?.data?.paymentMode
+          ? paymentDetailsResponse?.data?.paymentMode
+          : PaymentMode.none;
+        const transactionID =
+          paymentDetailsResponse?.data?.paymentTransaction?.bankReference;
+        const paymentID =
+          paymentDetailsResponse?.data?.paymentTransaction?.paymentRefCode;
+        const paymentDate =
+          paymentDetailsResponse?.data?.paymentTransaction?.paymentDate;
 
-      switch (paymentMode?.toLocaleLowerCase()) {
-        case PaymentMode.credit_card: {
-          const cardDetails =
-            paymentDetailsResponse?.data?.paymentResponse?.data?.payment
-              ?.payment_method.card;
-          config = {
-            cardNetwork: cardDetails?.card_network,
-            cardNumber: cardDetails?.card_number,
-            paymentMode: PaymentMode.credit_card,
-            paymentId: paymentID,
-            transactionId: transactionID,
-            paymentDate: paymentDate,
-          };
-          return config;
+        switch (paymentMode?.toLocaleLowerCase()) {
+          case PaymentMode.credit_card: {
+            const cardDetails =
+              paymentDetailsResponse?.data?.paymentResponse?.data?.payment
+                ?.payment_method.card;
+            config = {
+              cardNetwork: cardDetails?.card_network,
+              cardNumber: cardDetails?.card_number,
+              paymentMode: PaymentMode.credit_card,
+              paymentId: paymentID,
+              transactionId: transactionID,
+              paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
+            };
+            return config;
+          }
+
+          case PaymentMode.net_banking: {
+            const netbankDetails =
+              paymentDetailsResponse?.data?.paymentResponse?.data?.payment
+                ?.payment_method.netbanking;
+            config = {
+              paymentMode: PaymentMode.net_banking,
+              netbankCode: netbankDetails?.netbanking_bank_code,
+              netbankName: netbankDetails?.netbanking_bank_name,
+              paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
+            };
+            return config;
+          }
+
+          case PaymentMode.upi: {
+            const upiDetails =
+              paymentDetailsResponse?.data?.paymentResponse.data?.payment
+                ?.payment_method.upi;
+            config = {
+              upi:
+                upiDetails?.upi_id ||
+                paymentDetailsResponse?.data?.paymentResponse?.remitterVpa,
+              paymentMode: PaymentMode.upi,
+              transactionId: transactionID,
+              paymentId: paymentID,
+              paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
+            };
+            return config;
+          }
+
+          case PaymentMode.wallet:
+            config = {
+              walletName: 'walletDetails?.wallet_name',
+              paymentMode: PaymentMode.wallet,
+            };
+            return config;
+          default:
+            config = {
+              customerName: customerInfo?.companyName ?? '',
+              paymentMode: PaymentMode.none,
+              paymentId: paymentID,
+              transactionId: transactionID,
+            };
+            return config;
         }
-
-        case PaymentMode.net_banking: {
-          const netbankDetails =
-            paymentDetailsResponse?.data?.paymentResponse?.data?.payment
-              ?.payment_method.netbanking;
-          config = {
-            paymentMode: PaymentMode.net_banking,
-            netbankCode: netbankDetails?.netbanking_bank_code,
-            netbankName: netbankDetails?.netbanking_bank_name,
-            paymentDate: paymentDate,
-          };
-          return config;
-        }
-
-        case PaymentMode.upi: {
-          const upiDetails =
-            paymentDetailsResponse?.data?.paymentResponse.data?.payment
-              ?.payment_method.upi;
-          config = {
-            upi:
-              upiDetails?.upi_id ||
-              paymentDetailsResponse?.data?.paymentResponse?.remitterVpa,
-            paymentMode: PaymentMode.upi,
-            transactionId: transactionID,
-            paymentId: paymentID,
-            paymentDate: paymentDate,
-          };
-          return config;
-        }
-
-        case PaymentMode.wallet:
-          config = {
-            walletName: 'walletDetails?.wallet_name',
-            paymentMode: PaymentMode.wallet,
-          };
-          return config;
-        default:
-          config = {
-            customerName: customerInfo?.companyName ?? '',
-            paymentMode: PaymentMode.none,
-            paymentId: paymentID,
-            transactionId: transactionID,
-          };
-          return config;
+      } else {
+        return config;
       }
     } else {
-      return config;
+      if (
+        !areNil([
+          offlinePaymentDetailsResponse,
+          offlinePaymentDetailsResponse.data,
+          offlinePaymentDetailsResponse.data?.paymentMode,
+        ])
+      ) {
+        const paymentMode = offlinePaymentDetailsResponse?.data?.paymentMode
+          ? offlinePaymentDetailsResponse?.data?.paymentMode
+          : PaymentMode.none;
+        const paymentID = offlinePaymentDetailsResponse?.data?.paymentRefCode;
+        const paymentDate = offlinePaymentDetailsResponse?.data?.paymentDate;
+
+        switch (paymentMode?.toLocaleLowerCase()) {
+          case PaymentMode.cash: {
+            config = {
+              paymentMode: PaymentMode.cash,
+              paymentId: paymentID,
+              transactionId: '',
+              paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
+            };
+            return config;
+          }
+
+          case PaymentMode.cheque: {
+            config = {
+              paymentMode: PaymentMode.cheque,
+              paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
+            };
+            return config;
+          }
+        }
+      } else {
+        return config;
+      }
     }
+    return config;
   };
 
   const getSellerBankAccount = () => {

@@ -1,9 +1,14 @@
 import { Button, colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   addQRImage,
+  getCustomerInvoiceItemData,
   showToast,
+  updateAmountPaid,
+  updatePaymentMode,
   updatePaymentRequestId,
+  updateSelectedInvoiceItems,
   useCreatePaymentWithOutTokenMutation,
+  PaymentMode,
 } from '@zonofi/seller-rtk-store';
 import {
   areNil,
@@ -18,27 +23,36 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface GenerateQrButtonProps {
   amount: number;
+  docNumber: string;
   navigate: (id: string) => void;
 }
 
 export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
   amount,
   navigate,
+  docNumber,
 }) => {
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
   const dispatch = useDispatch();
+  const customerDetails = useAppSelector(getCustomerInvoiceItemData);
 
   const onCollectPayment = () => {
+    dispatch(updateAmountPaid(amount));
+    dispatch(updateSelectedInvoiceItems([{
+      invoiceAmount : amount,
+      docNumber: docNumber
+    }]))
     createPaymentWithoutToken({
       CreatePaymentRequest: {
-        inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
-        sellerWorkspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
-        amountPaid: amount,
+        inviteId: customerDetails?.inviteId,
+        sellerWorkspaceId: customerDetails?.sellerWorkspaceId,
+        amountPaid: 1,
         currencyCode: 'INR',
         generateQr: true,
         paymentProvider: PaymentProvider.CFAUTOCOLLECT,
@@ -62,6 +76,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
             createPaymentWithoutTokenResponse.data.paymentRequestId
           )
         );
+        dispatch(updatePaymentMode(PaymentMode.ONLINE));
         navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
       }
     } else if (createPaymentWithoutTokenResponse.isError) {
@@ -75,7 +90,6 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
         })
       );
     }
-    console.warn(createPaymentWithoutTokenResponse);
   }, [createPaymentWithoutTokenResponse]);
 
   return (

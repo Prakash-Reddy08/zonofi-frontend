@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import { FlatList, Text, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
 import CollectionItem from '../collection-item/collection-item';
+import { LoadingSpinner } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CollectionListProps {
@@ -42,7 +43,8 @@ export const CollectionList: React.FC<CollectionListProps> = ({
     }
   }, [variant]);
 
-  return (
+
+  return !response?.isFetching ? (
     <FlatList
       data={response?.data?.customers ?? []}
       keyExtractor={(item) => item.inviteId}
@@ -66,6 +68,8 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         />
       )}
     />
+  ) : (
+    <LoadingSpinner size={'large'} />
   );
 };
 
