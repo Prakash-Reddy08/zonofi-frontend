@@ -21,6 +21,7 @@ import {
   titleTruncate,
 } from '@zonofi/shared';
 import {
+  getWorkspace,
   getWorkspaceId,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
@@ -62,18 +63,19 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   isLoading = false,
 }) => {
   const [fetch, response] = useLazyGetPaymentLinkQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   const sharePaymentLink = () => {
     fetch({
-      workspaceId: workspaceId,
+      workspaceId: workspaceDetails?.id,
       inviteId: inviteId,
     });
   };
 
   React.useEffect(() => {
     if (response?.isSuccess) {
-      shareMessage(response?.data?.linkURL);
+      const message = `Dear ${customerName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+      shareMessage(message);
     }
   }, [response]);
 
@@ -136,12 +138,8 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
         </View>
         {!_.isUndefined(amount) && (
           <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
-            <TouchableOpacity
-              style={styles.button}
-              onPress={sharePaymentLink}
-              disabled={!response.isLoading}
-            >
-              {response.isLoading ? (
+            <TouchableOpacity style={styles.button} onPress={sharePaymentLink}>
+              {response.isFetching ? (
                 <LoadingSpinner size={'small'} />
               ) : (
                 <>
