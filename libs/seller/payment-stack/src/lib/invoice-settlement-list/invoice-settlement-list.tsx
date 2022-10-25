@@ -1,56 +1,123 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings, UnpaidInvoiceItem } from '@zonofi/seller-utilities';
+import {
+  Strings,
+  UnpaidInvoiceItem,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import React, { useEffect, useState } from 'react';
 import { Text, View, FlatList, StyleSheet } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { InvoiceItem } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import {
+  getAmountToPay,
+  getCustomerInvoiceItemData,
   showToast,
+  updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
+  SelectedInvoices,
 } from '@zonofi/seller-rtk-store';
 import {
+  areNil,
   ErrorVariants,
   formatDueDay,
+  UnpaidItemInvoice,
   usePagination,
 } from '@zonofi/zono-money-helpers';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
-export interface InvoiceSettlementListProps { }
+export interface InvoiceSettlementListProps {
+  amountToPay: number;
+}
 
-export const InvoiceSettlementList: React.FC<
-  InvoiceSettlementListProps
-> = () => {
+export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
+  amountToPay,
+}) => {
   const dispatch = useDispatch();
   const [getInvoiceDetailsRequest, getInvoiceDetailsResponse] =
     useGetInvoiceDetailsBySellerMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<UnpaidInvoiceItem[]>([]);
-
+  const customerItemData = useAppSelector(getCustomerInvoiceItemData);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   useEffect(() => {
-    getInvoiceDetailsRequest({
-      inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
-      sellerWorkspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
-      invoiceStatus: 'UD',
-      pageNo: pageNo,
-    });
+    if (
+      !areNil([
+        customerItemData,
+        customerItemData.inviteId,
+        customerItemData.sellerWorkspaceId,
+      ])
+    ) {
+      getInvoiceDetailsRequest({
+        inviteId: customerItemData.inviteId,
+        sellerWorkspaceId: customerItemData.sellerWorkspaceId,
+        invoiceStatus: 'UD',
+        pageNo: pageNo,
+      });
+    }
   }, [pageNo]);
+
+  React.useEffect(() => {
+    const selectedItems = list.filter((value) => {
+      return selectedIds.includes(value.id);
+    });
+    let sum = 0;
+    const selectedInvoices: SelectedInvoices[] = selectedItems.map((val) => {
+      sum = sum + val.amount;
+      return {
+        docNumber: val.invoiceNumber,
+        invoiceAmount:
+          amountToPay > sum ? val.amount : amountToPay - (sum - val.amount),
+      };
+    });
+    dispatch(updateSelectedInvoiceItems(selectedInvoices));
+  }, [selectedIds]);
+
+  const selectInvoices = (list: UnpaidItemInvoice[]) => {
+    let sum = 0;
+    const selectedIds: string[] = [];
+    list.every((value) => {
+      if (sum + value.amount === amountToPay) {
+        sum = sum + value.amount;
+        selectedIds.push(value.id);
+        return false;
+      } else if (sum + value.amount < amountToPay) {
+        sum = sum + value.amount;
+        selectedIds.push(value.id);
+      } else if (sum + value.amount > amountToPay) {
+        sum = sum + value.amount;
+        selectedIds.push(value.id);
+        return false;
+      } else if (sum === amountToPay) {
+        return false;
+      }
+
+      return true;
+    });
+    return selectedIds;
+  };
 
   const parseData = () => {
     if (getInvoiceDetailsResponse?.data?.invoices) {
-      const moreItems: UnpaidInvoiceItem[] =
-        getInvoiceDetailsResponse?.data?.invoices?.map((value) => {
-          return {
-            amount: value.invoiceAmount - value.paidAmount,
-            date: value.invoiceDate,
-            days: formatDueDay(value.dueDate),
-            id: value.id,
-            invoiceNumber: value.referenceInvoiceNumber,
-          };
-        });
+      const moreItems: UnpaidInvoiceItem[] = _.orderBy(
+        getInvoiceDetailsResponse?.data?.invoices,
+        'dueDate',
+        'asc'
+      ).map((value) => {
+        return {
+          amount: value.invoiceAmount - value.paidAmount,
+          date: value.invoiceDate,
+          days: formatDueDay(value.dueDate),
+          id: value.id,
+          invoiceNumber: value.referenceInvoiceNumber,
+        };
+      });
       setList([...list, ...moreItems]);
+      const ids = selectInvoices(moreItems);
+      setSelectedIds(ids);
     }
   };
 
@@ -81,8 +148,6 @@ export const InvoiceSettlementList: React.FC<
     }
   }, [getInvoiceDetailsResponse]);
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
   const onItemPress = (id: string) => {
     if (selectedIds.includes(id)) {
       const temp = selectedIds;
@@ -90,10 +155,12 @@ export const InvoiceSettlementList: React.FC<
       setSelectedIds(filtered);
     } else {
       const updated = [...selectedIds, id];
-      setSelectedIds(updated);
+      const selectedItems = list.filter((value) => {
+        return updated.includes(value.id);
+      });
+      setSelectedIds(selectInvoices(selectedItems));
     }
   };
-
 
   const onListEnd = () => {
     if (!config.noMoreData) {
@@ -107,22 +174,23 @@ export const InvoiceSettlementList: React.FC<
     if (getInvoiceDetailsResponse?.isLoading)
       return (
         <View style={styles.emptyContainer}>
-          <Text style={{ color: colors.white.color }}>{Strings.NO_LEDGERS}</Text>
+          <Text style={{ color: colors.white.color }}>
+            {Strings.NO_LEDGERS}
+          </Text>
         </View>
       );
     else {
-      return null
+      return null;
     }
   };
 
-const onPageLoading = () => {
-  if (config.paginatedLoading) {
-    return (<LoadingSpinner size={'small'} />)
-  }
-  else {
-    return null
-  }
-}
+  const onPageLoading = () => {
+    if (config.paginatedLoading) {
+      return <LoadingSpinner size={'small'} />;
+    } else {
+      return null;
+    }
+  };
 
   return (
     <View style={styles.flex1}>
@@ -138,10 +206,8 @@ const onPageLoading = () => {
           removeClippedSubviews={true}
           initialNumToRender={5}
           keyExtractor={(item) => item.id}
-          ListEmptyComponent={onEmptyList
-          }
-          ListFooterComponent={onPageLoading
-          }
+          ListEmptyComponent={onEmptyList}
+          ListFooterComponent={onPageLoading}
           onEndReachedThreshold={0.001}
           onEndReached={onListEnd}
           renderItem={({ item }) => (

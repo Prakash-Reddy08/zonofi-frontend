@@ -16,7 +16,10 @@ import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import { BankDetails } from '../bank-details/bank-details';
-import { useGetAccountDetailsMutation } from '@zonofi/seller-rtk-store';
+import {
+  getCustomerInvoiceItemData,
+  useGetAccountDetailsMutation,
+} from '@zonofi/seller-rtk-store';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
@@ -31,6 +34,8 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
+import { useSelector } from 'react-redux';
+import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface UserAccountDetailsProps {}
 
@@ -42,11 +47,14 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
     { svg: Z_SVGS.BhimUpi, height: hvp(30), width: wvp(20) },
   ];
   const [request, response] = useGetAccountDetailsMutation();
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
   useEffect(() => {
-    request({
-      inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
-    });
-  }, []);
+    if (customerItem.inviteId) {
+      request({
+        inviteId: customerItem.inviteId,
+      });
+    }
+  }, [customerItem]);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerRefObject>(null);
 

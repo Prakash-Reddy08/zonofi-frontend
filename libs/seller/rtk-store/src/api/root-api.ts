@@ -6,7 +6,7 @@ import {
   FetchBaseQueryError,
   FetchBaseQueryMeta,
 } from '@reduxjs/toolkit/query/react';
-import { sellerStore } from '../root/store';
+import { store } from '../root/store';
 import { getRefreshToken, getToken, logOut, onRefreshToken } from '../auth';
 
 interface RefreshTokenResponse {
@@ -20,7 +20,7 @@ const baseQuery = fetchBaseQuery({
   // baseUrl: getConfigValue('REQUEST_BASE_URL'),
   baseUrl: 'https://stage.zonocloud.zonoapp.com/',
   prepareHeaders: (headers) => {
-    const accessToken = getToken(sellerStore.getState());
+    const accessToken = getToken(store.getState());
     if (accessToken) {
       headers.set('authorization', `Bearer ${accessToken}`);
     }
@@ -36,8 +36,10 @@ export const baseQueryWithReauth: BaseQueryFn<
   FetchBaseQueryMeta
 > = async (args, api, extraOptions) => {
   let result = await baseQuery(args, api, extraOptions);
-  const refreshToken = getRefreshToken(sellerStore.getState());
-  const accessToken = getToken(sellerStore.getState());
+  const refreshToken = getRefreshToken(store.getState());
+  const accessToken = getToken(store.getState());
+
+  console.log(accessToken, 'accessToken');
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
       {
@@ -63,7 +65,7 @@ export const baseQueryWithReauth: BaseQueryFn<
   return result;
 };
 
-export const sellerApi = createApi({
+export const Api = createApi({
   reducerPath: REDUCER_PATH_ZONO_SELLER_API,
   baseQuery: baseQueryWithReauth,
   endpoints: () => ({}),

@@ -1,10 +1,9 @@
-import { FormValue, Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
   NativeScrollEvent,
   NativeSyntheticEvent,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -12,27 +11,26 @@ import { CheckIndicatorButton } from '@zonofi/shared';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
-  widthPercentageToDP,
 } from 'react-native-responsive-screen';
-import { InputForm } from '@zonofi/zono-money-design-system';
 import {
+  FormKeys,
   InputFormValuesCheque,
   InputFormValuesNote,
-  InputFormValuesUPI,
 } from '@zonofi/seller-utilities';
-import { RecordPaymentButton } from '@zonofi/seller-payment-stack';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
+import { RecordPaymentForm } from '../record-payment-form/record-payment-form';
 
 interface RecordPaymentFormsProps {
-  calibrateFormValues: (formValues: FormValue[]) => void;
+  navigate: () => void;
 }
 export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
-  calibrateFormValues,
+  navigate,
 }) => {
   const [currIndex, setCurrIndex] = React.useState(0);
+
   const scrollRef = React.useRef<Animated.ScrollView>();
   const fullWidth = wp(100);
   const fullHeight = hp(100);
@@ -40,23 +38,9 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
     {
       text: Strings.CASH,
     },
-    {
-      text: Strings.UPI,
-    },
+
     {
       text: Strings.CHEQUE,
-    },
-  ];
-
-  const formValueElementsArray = [
-    {
-      forms: InputFormValuesNote,
-    },
-    {
-      forms: InputFormValuesUPI,
-    },
-    {
-      forms: InputFormValuesCheque,
     },
   ];
 
@@ -76,7 +60,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
     event: NativeSyntheticEvent<NativeScrollEvent>
   ) => {
     if (event.nativeEvent) {
-      let index = Math.round(event.nativeEvent.contentOffset.x / fullWidth);
+      const index = Math.round(event.nativeEvent.contentOffset.x / fullWidth);
       if (currIndex !== index) {
         setCurrIndex(index);
       }
@@ -115,25 +99,17 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
           marginTop: hvp(20),
         }}
       >
-        {formValueElementsArray.map((val, index) => (
-          <View
-            key={index}
-            style={[
-              styles.form,
-              {
-                width: fullWidth,
-              },
-            ]}
-          >
-            <InputForm
-              inputs={val.forms}
-              onValuesChanged={(values) => {
-                calibrateFormValues(values);
-              }}
-            />
-            <RecordPaymentButton amount={1} navigate={() => {}} />
-          </View>
-        ))}
+        <RecordPaymentForm
+          inputs={InputFormValuesNote}
+          formKey={FormKeys.CashForm}
+          navigate={navigate}
+        />
+
+        <RecordPaymentForm
+          inputs={InputFormValuesCheque}
+          formKey={FormKeys.ChequeForm}
+          navigate={navigate}
+        />
       </Animated.ScrollView>
     </React.Fragment>
   );

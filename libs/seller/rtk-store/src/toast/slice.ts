@@ -1,7 +1,9 @@
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { ErrorVariants } from '@zonofi/zono-money-helpers';
-import { SellerRootState } from '../root';
+import { RootState } from '../root';
 import { Toast } from './model';
+import { ErrorVariants } from '@zonofi/seller-utilities';
 
 export const TOAST_FEATURE_KEY = 'toast';
 

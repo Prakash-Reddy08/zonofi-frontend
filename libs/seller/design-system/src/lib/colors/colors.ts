@@ -26,6 +26,9 @@ export const colors = {
   mediumSeaGreen: {
     color: '#34AA54',
   },
+  lightGrey: {
+    color: '#9295A5',
+  },
   chalestonGreen: { primary: '#272D31', secondary: '#292933' },
   cadetGrey: { color: '#98A5AC' },
   blueGreenLinearGradient: {
@@ -109,5 +112,8 @@ export const colors = {
   },
   chineseBlack: {
     color: '#0F0F12',
+  },
+  philippineGrey: {
+    color: '#909195',
   },
 };

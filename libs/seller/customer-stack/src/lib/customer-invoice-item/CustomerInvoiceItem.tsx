@@ -1,0 +1,203 @@
+import { Button, colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import React, { useState } from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Divider } from 'react-native-paper';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  StatusVariants,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
+import {
+  getOverDueDays,
+  ShimmerRefObject,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/zono-money-helpers';
+import {
+  ShimmerText,
+  ShimmerView,
+} from '@zonofi/field-collection-design-system';
+import Icon from 'react-native-easy-icon';
+import GenerateQrButton from '../generate-qr-button/generate-qr-button';
+import _ from 'lodash';
+import { getCustomerInvoiceItemData, getWorkspace, getWorkspaceId, useLazyGetPaymentLinkQuery } from '@zonofi/seller-rtk-store';
+import { shareMessage } from '@zonofi/shared';
+
+/* eslint-disable-next-line */
+export interface CustomerInvoiceItemProps {
+  amount: number;
+  date: string;
+  invoiceNumber: string;
+  isLoading?: boolean;
+  navigate: (id: string) => void;
+  onPress?: () => void;
+}
+
+export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
+  amount,
+  date,
+  invoiceNumber,
+  isLoading = false,
+  navigate,
+  onPress,
+}) => {
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const ref3 = React.useRef<ShimmerTextRefObject>(null);
+  const viewRef = React.useRef<ShimmerRefObject>(null);
+  const [fetch, response] = useLazyGetPaymentLinkQuery();
+
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      ref1.current?.show();
+      ref2.current?.show();
+      ref3.current?.show();
+      viewRef.current?.show();
+    }, 1200);
+  }, [isLoading]);
+
+  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
+    'X',
+    invoiceNumber
+  );
+
+  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
+  const [message, setMessage] = useState('')
+
+  const onPressCheck = () => {
+    if (!_.isUndefined(onPress)) {
+      onPress();
+    }
+  };
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceDetails?.id,
+      inviteId: customer.inviteId,
+    });
+  }, [])
+  
+  return (
+    <TouchableOpacity onPress={onPressCheck} style={styles.container}>
+      <View style={styles.rowContainer}>
+        <View style={styles.center}>
+          <ShimmerText
+            ref={ref1}
+            text={formattedInvoiceNumber}
+            textStyle={styles.mediumText}
+            shimmerStyle={styles.shimmer40}
+          />
+          <ShimmerText
+            ref={ref2}
+            text={getFormattedDate(date)}
+            textStyle={styles.regularText}
+            shimmerStyle={styles.shimmer20}
+          />
+        </View>
+        <View style={styles.center}>
+          <ShimmerText
+            ref={ref3}
+            text={getFormattedAmount(amount)}
+            textStyle={styles.boldText}
+            shimmerStyle={styles.shimmer20}
+          />
+          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
+            <Tag variant={StatusVariants.ERROR} text={overdueDays} />
+          </ShimmerView>
+        </View>
+      </View>
+      <Divider style={styles.divider} />
+      <View style={styles.rowContainer}>
+        <GenerateQrButton amount={amount} docNumber={invoiceNumber} navigate={navigate} />
+        <Button
+          variant="plain"
+          text={''}
+          Icon={
+            <Icon
+              name="forward"
+              type="entypo"
+              color={colors.mayaBlue.color}
+              size={18}
+            />
+          }
+          outerStyle={styles.width42}
+          style={styles.buttonContainer}
+          textStyle={styles.buttonText}
+          onPress={ () => shareMessage(`Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`)}
+        />
+      </View>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.darkGunmetal.primary,
+    marginVertical: hp(0.5),
+    paddingBottom: hp(1),
+    paddingTop: hp(2),
+    borderRadius: 6,
+  },
+  rowContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: wp(4),
+  },
+  mediumText: {
+    ...fontConfig.default.medium,
+    fontSize: 16,
+    color: colors.white.color,
+    lineHeight: hp(2.25),
+  },
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+    lineHeight: hp(2.25),
+  },
+  boldText: {
+    ...fontConfig.default.bold,
+    fontSize: 18,
+    color: colors.white.color,
+    textAlign: 'right',
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 1,
+    marginBottom: hp(1),
+    marginTop: hp(2),
+  },
+  width42: {
+    width: wp(42),
+  },
+  buttonContainer: {
+    backgroundColor: colors.arsenic.teritiary,
+    paddingVertical: hp(1.5),
+    borderRadius: 4,
+  },
+  buttonText: {
+    ...fontConfig.default.medium,
+    color: colors.mayaBlue.color,
+    fontSize: 12,
+    textAlign: 'center',
+  },
+  center: { justifyContent: 'center' },
+  shimmer40: {
+    width: wp(40),
+    marginVertical: hp(0.5),
+  },
+  shimmer20: {
+    width: wp(20),
+    marginVertical: hp(0.5),
+  },
+});
+
+export default CustomerInvoiceItem;

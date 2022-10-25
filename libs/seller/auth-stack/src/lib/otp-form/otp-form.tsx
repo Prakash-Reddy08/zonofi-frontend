@@ -19,6 +19,8 @@ import {
   showToast,
   useSendOTPMutation,
   useVerifyOTPMutation,
+  useLazyGetWorkspaceQuery,
+  authenticate,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -42,6 +44,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   const [isValid, setIsValid] = useState(true);
   const [verifyUser, verifyUserResponse] = useVerifyOTPMutation();
   const [sendOtp, sendOTPResponse] = useSendOTPMutation();
+  const [fetchWorkspace, fetchWorkspaceResponse] = useLazyGetWorkspaceQuery();
   const dispatch = useDispatch();
   const otpFromStore = useAppSelector(getOtp);
 
@@ -67,6 +70,13 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   }, [sendOTPResponse]);
 
   useEffect(() => {
+    if (fetchWorkspaceResponse?.isSuccess) {
+      dispatch(authenticate());
+      navigateToHomeScreen();
+    }
+  }, [fetchWorkspaceResponse]);
+
+  useEffect(() => {
     if (verifyUserResponse) {
       if (verifyUserResponse.isSuccess) {
         if (
@@ -84,7 +94,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             variantToContent(ErrorVariants.WARNING).headerText
           );
         } else {
-          navigateToHomeScreen();
+          fetchWorkspace();
         }
       } else if (
         verifyUserResponse.isError &&
@@ -272,6 +282,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             mobile: `091${mobileNumber}`,
             otp: value,
           })
+          //fetchWorkspace()
         }
       />
     </View>

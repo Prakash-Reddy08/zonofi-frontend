@@ -1,16 +1,20 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SellerRootState } from '../root';
+import { PaymentMode } from './model';
+import { RootState } from '../root';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
 export interface PaymentState {
   qrImage: string;
   paymentRequestId: string;
+  paymentMode?: PaymentMode;
+  amountPaid: number;
 }
 
 export const initialPaymentState: PaymentState = {
   qrImage: '',
   paymentRequestId: '',
+  amountPaid: 0,
 };
 
 export const paymentSlice = createSlice({
@@ -23,16 +27,26 @@ export const paymentSlice = createSlice({
     updatePaymentRequestId(state, action: PayloadAction<string>) {
       state.paymentRequestId = action.payload;
     },
+    updatePaymentMode(state, action: PayloadAction<PaymentMode>) {
+      state.paymentMode = action.payload;
+    },
+    updateAmountPaid(state, action: PayloadAction<number>) {
+      state.amountPaid = action.payload;
+    },
   },
 });
 
 export const paymentReducer = paymentSlice.reducer;
 
-export const { addQRImage, updatePaymentRequestId } = paymentSlice.actions;
+export const {
+  addQRImage,
+  updatePaymentRequestId,
+  updateAmountPaid,
+  updatePaymentMode,
+} = paymentSlice.actions;
 
-export const getPaymentSliceState = (
-  rootState: SellerRootState
-): PaymentState => rootState[PAYMENT_FEATURE_KEY];
+export const getPaymentSliceState = (rootState: RootState): PaymentState =>
+  rootState[PAYMENT_FEATURE_KEY];
 
 export const getQRCodeBase64 = createSelector(
   getPaymentSliceState,
@@ -42,4 +56,14 @@ export const getQRCodeBase64 = createSelector(
 export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.paymentRequestId
+);
+
+export const getPaymentMode = createSelector(
+  getPaymentSliceState,
+  (state) => state.paymentMode
+);
+
+export const getAmountPaid = createSelector(
+  getPaymentSliceState,
+  (state) => state.amountPaid
 );

@@ -1,5 +1,9 @@
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
-import { StatusVariants, Strings } from '@zonofi/seller-utilities';
+import {
+  StatusVariants,
+  Strings,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import React from 'react';
@@ -12,6 +16,11 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import CollectionItemDetails from '../collection-item-details/collection-item-details';
+import { shareMessage, titleTruncate } from '@zonofi/shared';
+import {
+  getWorkspaceId,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface CollectionItemProps {
@@ -22,6 +31,8 @@ export interface CollectionItemProps {
   numberOfInvoices?: number;
   overdue?: boolean;
   showOverdue?: boolean;
+  inviteId: string;
+  onPress: () => void;
 }
 
 export const CollectionItem: React.FC<CollectionItemProps> = ({
@@ -32,11 +43,27 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   numberOfInvoices,
   overdue = false,
   showOverdue = true,
+  inviteId,
+  onPress,
 }) => {
+  const [fetch, response] = useLazyGetPaymentLinkQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+
+  const sharePaymentLink = () => {
+    fetch({
+      workspaceId: workspaceId,
+      inviteId: inviteId,
+    });
+  };
+
+  React.useEffect(() => {
+    if (response?.isSuccess) {
+      shareMessage(response?.data?.linkURL);
+    }
+  }, [response]);
+
   const formattedName =
-    showOverdue && overdue && customerName.length > 20
-      ? `${customerName.slice(0, 19)}..`
-      : customerName;
+    showOverdue && overdue && titleTruncate(customerName, 15);
   const formattedAmount = amount
     ? Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())
     : '-';
@@ -52,7 +79,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   ];
 
   return (
-    <View style={styles.container}>
+    <TouchableOpacity onPress={onPress} style={styles.container}>
       <View style={styles.upperSection}>
         <View>
           <Text style={styles.regularText}>{customerCode}</Text>
@@ -64,7 +91,8 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
           </View>
         </View>
         {!_.isUndefined(amount) && (
-          <TouchableOpacity style={styles.button}>
+          //need To add loader for share Button after click
+          <TouchableOpacity style={styles.button} onPress={sharePaymentLink}>
             <Icon
               name="forward"
               type="entypo"
@@ -83,7 +111,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
           );
         })}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 

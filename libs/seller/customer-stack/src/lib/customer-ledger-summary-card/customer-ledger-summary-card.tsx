@@ -1,0 +1,72 @@
+import { colors } from '@zonofi/seller-design-system';
+import { DividerSplitDataItem } from '@zonofi/seller-home-stack';
+import {
+  getCurrentFinancialYearDates,
+  getFormattedAmount,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
+import { areNil, Strings } from '@zonofi/zono-money-helpers';
+import { View, StyleSheet } from 'react-native';
+import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import {
+  getWorkspaceId,
+  useLazyGetCustomerInvoicesQuery,
+} from '@zonofi/seller-rtk-store';
+import React from 'react';
+
+/* eslint-disable-next-line */
+export interface CustomerLedgerSummaryCardProps {}
+
+export const CustomerLedgerSummaryCard: React.FC<
+  CustomerLedgerSummaryCardProps
+> = () => {
+  const [fetch, response] = useLazyGetCustomerInvoicesQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const inviteId = '01774a51-27ac-4f0a-b23c-8183166e4d96';
+  React.useEffect(() => {
+    if (!areNil([workspaceId, inviteId])) {
+      fetch({
+        sellerWorkspaceId: workspaceId,
+        inviteId: inviteId,
+      });
+    }
+  }, [workspaceId, inviteId]);
+
+  const customerDetails = response.data?.customers[0];
+  const PAY_OR_RECIEVE =
+    (customerDetails?.closingBalance ?? 0) >= 0
+      ? Strings.TO_RECEIVE
+      : Strings.TO_PAY;
+
+  return (
+    <View style={styles.container}>
+      <DividerSplitDataItem
+        dividerColor={colors.metallicSilver.color}
+        primaryContent={getFormattedAmount(customerDetails?.openingBalance)}
+        primaryHeader={Strings.OPENG_BALANCE}
+        primaryContentLoading={response?.isLoading}
+        secondaryHeader={PAY_OR_RECIEVE}
+        secondaryContent={getFormattedAmount(customerDetails?.closingBalance)}
+      />
+      <DividerSplitDataItem
+        dividerColor={colors.metallicSilver.color}
+        primaryContent={getFormattedAmount(customerDetails?.totalCredit)}
+        primaryHeader={Strings.CREDITED}
+        primaryContentColor={colors.crayolaGreen.color}
+        secondaryHeader={Strings.DEBITED}
+        secondaryContent={getFormattedAmount(customerDetails?.totalDebit)}
+        secondaryContentColor={colors.venetianRed.color}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.darkGunmetal.primary,
+    marginVertical: hvp(10),
+    borderRadius: 6,
+  },
+});
+
+export default CustomerLedgerSummaryCard;

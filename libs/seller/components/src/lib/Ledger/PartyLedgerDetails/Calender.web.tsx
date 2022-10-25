@@ -14,6 +14,7 @@ import 'react-date-range/dist/theme/default.css'; // theme css file
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
 import { AnalyticsService } from '@zonofi/seller-helpers';
+import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
 
 const Calendar = (props) => {
   const theme = useTheme();
@@ -37,6 +38,7 @@ const Calendar = (props) => {
   });
 
   useEffect(() => {}, [selectedStartDate]);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const onConfirm = () => {
     AnalyticsService.logEvent({
@@ -50,30 +52,46 @@ const Calendar = (props) => {
   };
 
   const handleSelect = (date) => {
-    let obj = {
+    const obj = {
       startDate: date?.selection?.startDate,
       endDate: date?.selection?.endDate,
       key: 'selection',
     };
     setSelectedStartDate(date?.selection?.startDate);
     if (date?.selection?.startDate) {
-      if (moment(date?.selection?.startDate).month() < 3) {
-        setFiscalYearEnd(
-          moment(date?.selection?.startDate)
-            .month(3)
-            .startOf('month')
-            .subtract(1, 'days')
-            .toDate()
-        );
+      // For JNJ accounting Year 2022, we should restrict the end date max by oct 31st
+      // If the selected start date is below Nov 1st 2022
+      const diff = moment(date?.selection?.startDate, 'MM-DD-YYYY').diff(
+        moment('11-01-2022', 'MM-DD-YYYY'),
+        'days'
+      );
+      if (
+        selectedPrincipal?.id === 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa' &&
+        moment(date?.selection?.startDate)?.year() === 2022 &&
+        moment(date?.selection?.startDate, 'MM-DD-YYYY')?.diff(
+          moment('11-01-2022', 'MM-DD-YYYY')
+        ) < 0
+      ) {
+        setFiscalYearEnd(moment('10-31-2022', 'MM-DD-YYYY').toDate());
       } else {
-        setFiscalYearEnd(
-          moment(date?.selection?.startDate)
-            .month(3)
-            .startOf('month')
-            .add(1, 'year')
-            .subtract(1, 'days')
-            .toDate()
-        );
+        if (moment(date?.selection?.startDate).month() < 3) {
+          setFiscalYearEnd(
+            moment(date?.selection?.startDate)
+              .month(3)
+              .startOf('month')
+              .subtract(1, 'days')
+              .toDate()
+          );
+        } else {
+          setFiscalYearEnd(
+            moment(date?.selection?.startDate)
+              .month(3)
+              .startOf('month')
+              .add(1, 'year')
+              .subtract(1, 'days')
+              .toDate()
+          );
+        }
       }
     }
     setSelectionRange(obj);

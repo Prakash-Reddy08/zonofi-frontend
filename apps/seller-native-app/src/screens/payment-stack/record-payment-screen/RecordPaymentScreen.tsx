@@ -14,41 +14,66 @@ import {
 import { StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { InputKeyboardType, onlyDigits } from '@zonofi/zono-money-helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RecordPaymentBottomModalSheet } from '@zonofi/seller-payment-stack';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getAmountToPay, updateAmountPaid } from '@zonofi/seller-rtk-store';
+import { useDispatch } from 'react-redux';
 
 export const RecordPaymentScreen: React.FC<
   PaymentStackNavProps<'RecordPaymentScreen'>
-> = () => {
+> = ({navigation}) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const amountToPay = useAppSelector(getAmountToPay);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
   }, []);
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
+    });
+  };
+  const dispatch = useDispatch();
+  const [amount, setAmount] = React.useState(0);
+  
 
   return (
     <GradientView>
-      <CustomerInfoCard />
+      <CustomerInfoCard displayInvoices={false} />
       <OutstandingCard />
       <View style={styles.container}>
         <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
         <FloatingLabelInput
           label={''}
-          initialValue={''}
+          initialValue={amountToPay.toString()}
           validationRules={[onlyDigits]}
           keyboardType={InputKeyboardType.NUMBER}
+          onChangeText={(value) => {
+            const parsedAmount = parseFloat(value);
+            if (!isNaN(parsedAmount)) 
+            setAmount(parsedAmount);
+            }
+          }
         />
       </View>
-      <InvoiceSettlementList />
+      <InvoiceSettlementList amountToPay={amount} />
       <View style={styles.buttonContainer}>
         <Button
           variant={'gradient'}
           text={Strings.NEXT}
-          onPress={presentModal}
+          onPress={()=> {
+            dispatch(updateAmountPaid(amount));
+            presentModal();
+          }}
         />
       </View>
-      <RecordPaymentBottomModalSheet ref={bottomSheetModalRef} />
+      <RecordPaymentBottomModalSheet
+        ref={bottomSheetModalRef}
+        navigate={navigate}
+      />
     </GradientView>
   );
 };

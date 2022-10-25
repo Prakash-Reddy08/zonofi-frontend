@@ -1,0 +1,166 @@
+import { Button, fontConfig } from '@zonofi/seller-design-system';
+import { colors } from '@zonofi/seller-design-system';
+import React, { useEffect } from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import _ from 'lodash';
+import { areNil, Strings } from '@zonofi/zono-money-helpers';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  getFormattedString,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
+import { Divider } from 'react-native-paper';
+import {
+  getCustomerInvoiceItemData,
+  getWorkspace,
+  getWorkspaceId,
+  updateAmountToPay,
+  useLazyGetCustomerInvoicesQuery,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
+import { shareMessage } from '@zonofi/shared';
+import { useDispatch } from 'react-redux';
+
+/* eslint-disable-next-line */
+export interface OutstandingInvoiceAmountCardProps {
+  onPress: () => void;
+}
+
+export const OutstandingInvoiceAmountCard: React.FC<
+  OutstandingInvoiceAmountCardProps
+> = ({ onPress }) => {
+  const [request, response] = useLazyGetCustomerInvoicesQuery();
+  const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (!areNil([customerItem.sellerWorkspaceId, customerItem.inviteId])) {
+      request({
+        sellerWorkspaceId: customerItem.sellerWorkspaceId,
+        inviteId: customerItem.inviteId,
+        includeDueInvoice: true,
+        includeInvoiceDetails: true,
+        includeLastPayment: true,
+      });
+      paymentRequest({
+        workspaceId: workspaceDetails?.id,
+        inviteId: customerItem.inviteId,
+      });
+    }
+  }, [customerItem]);
+  const customerDetails = response?.data?.customers[0];
+  const formattedInvoiceAmountDate = `${getFormattedAmount(
+    customerDetails?.lastPayment?.amountPaid
+  )} on ${getFormattedDate(
+    customerDetails?.lastPayment?.paymentDate.toString(),
+    'short-simple'
+  )}`;
+
+  const EMPTY = '-';
+  const message = `Dear ${customerItem?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${paymentResponse?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+  return (
+    <View style={styles.detailsContainer}>
+      <Text style={styles.regularText18}>
+        {_.startCase(customerDetails?.companyName?.toLocaleLowerCase())}
+      </Text>
+      <Divider style={styles.divider} />
+      <View style={styles.invoiceInfoContainer}>
+        <View style={{ paddingLeft: 20, paddingRight: 50 }}>
+          <Text style={styles.mediumText10}>
+            {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
+          </Text>
+          <Text style={styles.boldText18}>
+            {getFormattedAmount(customerDetails?.outStandingBalance)}
+          </Text>
+        </View>
+        <View>
+          <Text style={styles.mediumText10}>
+            {Strings.LAST_INVOICE_AMT_DATE.toLocaleUpperCase()}
+          </Text>
+          <Text style={styles.boldText18}>{formattedInvoiceAmountDate}</Text>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <Button
+          variant={'gradient'}
+          text={_.startCase(Strings.PAY_NOW)}
+          onPress={() => {
+            if (customerDetails) {
+              if (customerDetails.outStandingBalance) {
+                dispatch(
+                  updateAmountToPay(customerDetails?.outStandingBalance)
+                );
+                onPress();
+              }
+            }
+          }}
+          style={{
+            paddingHorizontal: 15,
+            paddingVertical: 18,
+            borderRadius: 6,
+          }}
+          outerStyle={{ paddingLeft: 20, paddingRight: 30, paddingBottom: 15 }}
+        />
+        <Button
+          variant={'gradient'}
+          text={Strings.SHARE_PAYMENT}
+          onPress={() => {
+            shareMessage(message);
+          }}
+          style={{
+            paddingHorizontal: 15,
+            paddingVertical: 18,
+            borderRadius: 6,
+          }}
+          outerStyle={{ paddingHorizontal: 10, paddingBottom: 15 }}
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  detailsContainer: {
+    backgroundColor: colors.darkGunmetal.primary,
+    marginBottom: 15,
+  },
+  regularText18: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.white.color,
+    paddingLeft: 20,
+    paddingVertical: 20,
+  },
+  mediumText10: {
+    ...fontConfig.default.medium,
+    fontSize: 10,
+    color: colors.metallicSilver.primaryShade,
+  },
+  divider: {
+    backgroundColor: colors.manatee.opacity20,
+    height: 1,
+    marginHorizontal: 12,
+  },
+  invoiceInfoContainer: {
+    flexDirection: 'row',
+    justifyContent: 'flex-start',
+    paddingBottom: 30,
+    paddingTop: 15,
+  },
+  boldText18: {
+    ...fontConfig.default.bold,
+    fontSize: 18,
+    color: colors.white.color,
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+});

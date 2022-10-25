@@ -1,10 +1,13 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
+  getCustomerInvoiceItemData,
   Invoice,
   showToast,
+  updateAmountToPay,
+  updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/seller-rtk-store';
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { ErrorVariants, usePagination } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
@@ -12,29 +15,39 @@ import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
-import LedgerItem from '../ledger-item/LedgerItem';
+import CustomerInvoiceItem from '../customer-invoice-item/CustomerInvoiceItem';
 
 /* eslint-disable-next-line */
-export interface LedgerListProps {}
+export interface CustomerInvoiceListProps {
+  navigate: (id: string) => void;
+  onCustomerInvoiceItemPress?: () => void;
+}
 
-export const LedgerList: React.FC<LedgerListProps> = () => {
+export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
+  navigate,
+  onCustomerInvoiceItemPress,
+}) => {
   const dispatch = useDispatch();
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const [getInvoiceDetailsRequest, getInvoiceDetailsResponse] =
     useGetInvoiceDetailsBySellerMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<Invoice[]>([]);
 
-  const payload = {
-    inviteId: '01774a51-27ac-4f0a-b23c-8183166e4d96',
-    sellerWorkspaceId: '70fd720e-d151-4cd2-ae4d-021dad4c55bc',
-    invoiceStatus: 'UD',
-    pageNo: pageNo,
-    pageSize: 3,
-  };
-
   useEffect(() => {
-    getInvoiceDetailsRequest(payload);
+    if (customerItem) {
+      if (customerItem.inviteId && customerItem.sellerWorkspaceId) {
+        const payload = {
+          inviteId: customerItem.inviteId,
+          sellerWorkspaceId: customerItem.sellerWorkspaceId,
+          invoiceStatus: 'UD',
+          pageNo: pageNo,
+          pageSize: 3,
+        };
+        getInvoiceDetailsRequest(payload);
+      }
+    }
   }, [pageNo]);
 
   const parseData = () => {
@@ -70,20 +83,20 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     }
   }, [getInvoiceDetailsResponse]);
 
-  const onListEnd = () => {
-    if (!config.noMoreData) {
-      nextPage();
-    } else {
-      stopPagination();
-    }
-  };
-
   const onEmptyList = () => {
     return (
       <View style={styles.emptyContainer}>
         <Text style={{ color: colors.white.color }}>{Strings.NO_LEDGERS}</Text>
       </View>
     );
+  };
+
+  const onPress = (item: Invoice) => {
+    if (!_.isUndefined(onCustomerInvoiceItemPress)) {
+      onCustomerInvoiceItemPress();
+      dispatch(updateSelectedInvoiceItems([item]));
+      dispatch(updateAmountToPay(item.invoiceAmount));
+    }
   };
 
   return config.loading && pageNo === 1 ? (
@@ -94,16 +107,28 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}
+      ListFooterComponent={() =>
+        config.paginatedLoading ? <LoadingSpinner size={'small'} /> : null
+      }
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}
-      onEndReached={onListEnd}
+      onEndReached={() => {
+        if (!config.noMoreData) {
+          nextPage();
+        } else {
+          stopPagination();
+        }
+      }}
       renderItem={({ item }) => (
-        <LedgerItem
+        <CustomerInvoiceItem
           amount={item.invoiceAmount}
           date={item.dueDate}
           invoiceNumber={item.docNumber}
-          isLoading={getInvoiceDetailsResponse.isLoading}
+          navigate={navigate}
+          onPress={() => {
+            onPress(item);
+          }}
         />
       )}
     />
@@ -118,4 +143,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LedgerList;
+export default CustomerInvoiceList;

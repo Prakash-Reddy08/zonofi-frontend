@@ -8,6 +8,10 @@ export enum StatusVariants {
   SUCCESS = 'success',
   WARNING = 'warning',
   WAITING = 'waiting',
+  SUCCESSFUL = 'successful',
+  CANCELLED = 'Cancelled',
+  FAILED = 'Failed',
+  NEUTRAL = 'neutral',
 }
 
 export enum DueCustomerSegments {
@@ -15,6 +19,21 @@ export enum DueCustomerSegments {
   BETWEEN15AND21 = '15-21',
   BETWEEN8AND15 = '8-14',
   BETWEEN1AND7 = '1-7',
+}
+
+export enum PaymentMode {
+  credit_card = 'credit_card',
+  net_banking = 'net_banking',
+  upi = 'upi',
+  wallet = 'wallet',
+  none = 'none',
+  cash = 'cash',
+  cheque = 'cheque',
+}
+export enum ErrorVariants {
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
 }
 
 export enum ClaimStatus {
@@ -47,7 +66,12 @@ export enum OrderStatus {
 }
 
 export enum CollectionListVariants {
-  OUTSTANDING = 'outstanding',
-  OVERDUE = 'overdue',
+  OUTSTANDING = 'OD',
+  OVERDUE = 'D',
   ALL = 'all',
+}
+
+export enum FormKeys {
+  CashForm = 'CashForm',
+  ChequeForm = 'ChequeForm',
 }

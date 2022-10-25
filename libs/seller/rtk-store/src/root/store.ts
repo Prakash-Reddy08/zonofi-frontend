@@ -1,17 +1,21 @@
 import { configureStore } from '@reduxjs/toolkit';
 import { localAppStorage } from '@zonofi/zono-money-helpers';
 import { persistReducer, persistStore } from 'redux-persist';
-import { sellerApi } from '../api/root-api';
+import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
+import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
 
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['sellerApi', userSlice.name]
+  whitelist: ['Api', userSlice.name, workspaceSlice.name],
 };
 
 const rootReducer = (state: any, action: any) => {
+  if (action.type === 'userAuth/logOut') {
+    return appReducer(undefined, action);
+  }
   return appReducer(state, action);
 };
 
@@ -22,9 +26,9 @@ const reduxStore = configureStore({
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       immutableCheck: false,
-      serializableCheck: false
-    }).concat(sellerApi.middleware)
+      serializableCheck: false,
+    }).concat(Api.middleware),
 });
 
-export const sellerPersistor = persistStore(reduxStore);
-export const sellerStore = reduxStore;
+export const persistor = persistStore(reduxStore);
+export const store = reduxStore;

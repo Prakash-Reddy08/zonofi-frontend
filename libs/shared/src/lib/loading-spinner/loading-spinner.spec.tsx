@@ -1,11 +1,11 @@
 import React from 'react';
 import { render } from '@testing-library/react-native';
 
-import TransactionSummaryCard from './transaction-summary-card';
+import LoadingSpinner from './loading-spinner';
 
-describe('TransactionSummaryCard', () => {
+describe('LoadingSpinner', () => {
   it('should render successfully', () => {
-    const { container } = render(<TransactionSummaryCard />);
+    const { container } = render(<LoadingSpinner />);
     expect(container).toBeTruthy();
   });
 });
