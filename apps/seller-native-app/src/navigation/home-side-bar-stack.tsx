@@ -1,28 +1,24 @@
-import { colors } from '@zonofi/seller-design-system';
 import React from 'react';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import { FeedsScreen, PrincipalScreen, ZonoMoneyScreen } from '../screens';
+import { HomeSideBarStackParamList } from './stack-param-list';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
-import {
-  CustomerSideStackParamList,
-  CustomerStackParamList,
-} from './stack-param-list';
+import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { StyleSheet } from 'react-native';
-import {
-  AllCustomersScreen,
-  OutstandingScreen,
-  OverdueScreen,
-} from '../screens';
-import Icon from 'react-native-easy-icon';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import { Strings } from '@zonofi/seller-utilities';
+import { colors, Z_SVGS } from '@zonofi/seller-design-system';
+import _ from 'lodash';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
-const Stack = createSideBarNavigator<CustomerSideStackParamList>();
-type CustomerSideStackProps = {};
+const Stack = createSideBarNavigator<HomeSideBarStackParamList>();
+type HomeSideBarStackProps = {};
 
-export const CustomerSideStack: React.FC<CustomerSideStackProps> = () => {
+export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const focusedStateWiseColors = (focused: boolean) => {
     return focused ? colors.mediumAquamarine.color : colors.white.color;
   };
@@ -35,52 +31,32 @@ export const CustomerSideStack: React.FC<CustomerSideStackProps> = () => {
       sideBarActiveBackgroundColor={colors.richBlack.color}
       sideBarInactiveTintColor={colors.white.color}
     >
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.OUTSTANDING_SCREEN}
-        component={OutstandingScreen}
+      {!_.isUndefined(selectedPrincipal) && <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
+        component={PrincipalScreen}
         options={{
-          title: Strings.OUTSTANDING,
+          title: Strings.PRINCIPAL,
           sideBarLabelStyle: styles.labelStyle,
           sideBarIcon: ({ focused }) => (
             <Icon
-              name="bar-graph"
-              type="entypo"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
-        }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.OVERDUE_SCREEN}
-        component={OverdueScreen}
-        options={{
-          title: Strings.OVERDUE,
-          sideBarLabelStyle: styles.labelStyle,
-          sideBarIcon: ({ focused }) => (
-            <Icon
-              name="clockcircle"
+              name="piechart"
               type="antdesign"
               size={25}
               color={focusedStateWiseColors(focused)}
             />
           ),
         }}
-      />
+      />}
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ALL_CUSTOMERS_SCREEN}
-        component={AllCustomersScreen}
+        name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
+        component={ZonoMoneyScreen}
         options={{
-          title: Strings.ALL,
+          tabBarStyle: { display: 'none' },
+          tabBarVisible: false,
+          title: _.startCase(_.camelCase(Strings.ZONOMONEY)),
+          sideBarIcon: ({ focused }) =>
+            focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
           sideBarLabelStyle: styles.labelStyle,
-          sideBarIcon: ({ focused }) => (
-            <Icon
-              name="group"
-              type="font-awesome"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
         }}
       />
     </Stack.Navigator>
