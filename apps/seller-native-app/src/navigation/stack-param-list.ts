@@ -18,14 +18,14 @@ export type BottomNavigationStackNavProps<
   route: RouteProp<BottomNavigationStackParamList, T>;
 };
 
-export type HomeSideStackParamList = {
+export type HomeSideBarStackParamList = {
   PrincipalScreen: undefined;
   FeedsScreen: undefined;
   ZonoMoneyScreen: undefined;
 };
-export type HomeSideStackNavProps<T extends keyof HomeSideStackParamList> = {
-  navigation: NativeStackNavigationProp<HomeSideStackParamList, T>;
-  route: RouteProp<HomeSideStackParamList, T>;
+export type HomeSideStackNavProps<T extends keyof HomeSideBarStackParamList> = {
+  navigation: NativeStackNavigationProp<HomeSideBarStackParamList, T>;
+  route: RouteProp<HomeSideBarStackParamList, T>;
 };
 
 export type HomeStackParamList = {
@@ -57,13 +57,13 @@ export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   route: RouteProp<CustomerStackParamList, T>;
 };
 
-export type CustomerSideStackParamList = {
+export type CustomerSideBarStackParamList = {
   OutstandingScreen: undefined;
   OverdueScreen: undefined;
   AllCustomersScreen: undefined;
 };
-export type CustomerSideStackNavProps<
-  T extends keyof CustomerSideStackParamList
+export type CustomerSideBarStackNavProps<
+  T extends keyof CustomerSideBarStackParamList
 > = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
   route: RouteProp<CustomerStackParamList, T>;

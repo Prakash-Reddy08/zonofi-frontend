@@ -1,7 +1,7 @@
 import React from 'react';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { FeedsScreen, PrincipalScreen, ZonoMoneyScreen } from '../screens';
-import { HomeSideStackParamList } from './stack-param-list';
+import { HomeSideBarStackParamList } from './stack-param-list';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
 import Icon from 'react-native-easy-icon';
 import {
@@ -14,10 +14,10 @@ import _ from 'lodash';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 
-const Stack = createSideBarNavigator<HomeSideStackParamList>();
-type HomeSideStackProps = {};
+const Stack = createSideBarNavigator<HomeSideBarStackParamList>();
+type HomeSideBarStackProps = {};
 
-export const HomeSideStack: React.FC<HomeSideStackProps> = () => {
+export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const focusedStateWiseColors = (focused: boolean) => {
     return focused ? colors.mediumAquamarine.color : colors.white.color;
@@ -59,16 +59,6 @@ export const HomeSideStack: React.FC<HomeSideStackProps> = () => {
           sideBarLabelStyle: styles.labelStyle,
         }}
       />
-      {/* <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
-        component={FeedsScreen}
-        options={{
-          title: _.startCase(_.camelCase(Strings.ZONOMONEY)),
-          sideBarIcon: ({ focused }) =>
-            focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
-          sideBarLabelStyle: styles.labelStyle,
-        }}
-      /> */}
     </Stack.Navigator>
   );
 };

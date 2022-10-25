@@ -2,8 +2,7 @@ import { colors } from '@zonofi/seller-design-system';
 import React from 'react';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
 import {
-  CustomerSideStackParamList,
-  CustomerStackParamList,
+  CustomerSideBarStackParamList,
 } from './stack-param-list';
 import {
   heightPercentageToDP as hp,
@@ -19,10 +18,10 @@ import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { Strings } from '@zonofi/seller-utilities';
 
-const Stack = createSideBarNavigator<CustomerSideStackParamList>();
-type CustomerSideStackProps = {};
+const Stack = createSideBarNavigator<CustomerSideBarStackParamList>();
+type CustomerSideBarStackProps = {};
 
-export const CustomerSideStack: React.FC<CustomerSideStackProps> = () => {
+export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
   const focusedStateWiseColors = (focused: boolean) => {
     return focused ? colors.mediumAquamarine.color : colors.white.color;
   };
