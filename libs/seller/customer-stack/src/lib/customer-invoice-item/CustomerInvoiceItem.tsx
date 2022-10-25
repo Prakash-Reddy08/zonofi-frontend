@@ -85,16 +85,6 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
     });
   }, [])
   
-
-
-  
-  const sharePaymentLink = () => {
-    fetch({
-      workspaceId: workspaceDetails?.id,
-      inviteId: customer.inviteId,
-    });
-  }
-
   return (
     <TouchableOpacity onPress={onPressCheck} style={styles.container}>
       <View style={styles.rowContainer}>

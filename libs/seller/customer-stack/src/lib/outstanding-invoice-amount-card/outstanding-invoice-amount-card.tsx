@@ -67,7 +67,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
   return (
     <View style={styles.detailsContainer}>
       <Text style={styles.regularText18}>
-        {getFormattedString(customerDetails?.companyName ?? '')}
+        {_.startCase(customerDetails?.companyName?.toLocaleLowerCase())}
       </Text>
       <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>
