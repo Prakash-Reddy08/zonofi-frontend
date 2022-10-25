@@ -24,12 +24,13 @@ import LinearGradient from 'react-native-linear-gradient';
 export interface LatestSummaryOrderCardProps {
   principalWorkspaceId: string,
   principalInviteId: string,
+  navigate: (orderId? : string) => void
 }
 
 const DATE_FORMAT = 'DD MMMM,YYYY';
 export const LatestSummaryOrderCard: React.FC<
   LatestSummaryOrderCardProps
-> = ({principalWorkspaceId, principalInviteId}) => {
+> = ({principalWorkspaceId, principalInviteId, navigate}) => {
 
   const[fetch, response] = useLazyGetLatestOrderQuery();
 
@@ -298,7 +299,7 @@ export const LatestSummaryOrderCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.orderNo}>
+        <Text style={styles.orderNo} onPress={() =>  navigate(response?.data?.id?.toString())}>
           {Strings.ORDER_NUMBER_X.replace('X', titleTruncate(response?.data?.erpOrderNumber ?? '', 15))}
         </Text>
         {getStatusTag(response?.data?.status ?? '')}

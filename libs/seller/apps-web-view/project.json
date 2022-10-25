@@ -1,0 +1,23 @@
+{
+  "root": "libs/seller/apps-web-view",
+  "sourceRoot": "libs/seller/apps-web-view/src",
+  "projectType": "library",
+  "tags": [],
+  "targets": {
+    "lint": {
+      "executor": "@nrwl/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["libs/seller/apps-web-view/**/*.{ts,tsx,js,jsx}"]
+      }
+    },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["coverage/libs/seller/apps-web-view"],
+      "options": {
+        "jestConfig": "libs/seller/apps-web-view/jest.config.js",
+        "passWithNoTests": true
+      }
+    }
+  }
+}
