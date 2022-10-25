@@ -51,24 +51,25 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   const viewRef = React.useRef<ShimmerRefObject>(null);
 
   React.useEffect(() => {
-    if (!isLoading) {
-      ref1.current?.show();
-      ref2.current?.show();
-      ref3.current?.show();
-      ref4.current?.show();
-      ref5.current?.show();
-
-      viewRef.current?.show();
-    } else {
-      ref1.current?.hide();
-      ref2.current?.hide();
-      ref3.current?.hide();
-      ref4.current?.hide();
-      ref5.current?.hide();
-
-      viewRef.current?.hide();
-    }
+    setTimeout(() => {
+      if (!isLoading) {
+        ref1.current?.show();
+        ref2.current?.show();
+        ref3.current?.show();
+        ref4.current?.show();
+        ref5.current?.show();
+        viewRef.current?.show();
+      } else {
+        ref1.current?.hide();
+        ref2.current?.hide();
+        ref3.current?.hide();
+        ref4.current?.hide();
+        ref5.current?.hide();
+        viewRef.current?.hide();
+      }
+    }, 1200);
   }, [isLoading]);
+
   const count = `${invoiceCount} ${Strings.INVOICES}`;
   const paymentDetails = [
     { heading: Strings.DATE, value: getFormattedDate(date) },

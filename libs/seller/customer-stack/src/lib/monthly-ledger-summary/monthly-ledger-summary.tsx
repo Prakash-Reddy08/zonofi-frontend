@@ -60,12 +60,14 @@ export const MonthlyLedgerSummary: React.FC<
         subHeader={getFormattedAmount(customerDetails?.totalCredit)}
         headerColor={colors.metallicSilver.color}
         subHeaderColor={colors.munsellGreen.color}
+        loading={response.isLoading}
       />
       <HeaderSubheader
         header={Strings.DEBITED}
         subHeader={getFormattedAmount(customerDetails?.totalDebit)}
         headerColor={colors.metallicSilver.color}
         subHeaderColor={colors.venetianRed.color}
+        loading={response.isLoading}
       />
     </View>
   );

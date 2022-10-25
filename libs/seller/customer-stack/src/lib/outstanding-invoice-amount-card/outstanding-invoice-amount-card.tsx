@@ -7,7 +7,11 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import { areNil, Strings } from '@zonofi/zono-money-helpers';
+import {
+  areNil,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/zono-money-helpers';
 import {
   getFormattedAmount,
   getFormattedDate,
@@ -18,13 +22,13 @@ import { Divider } from 'react-native-paper';
 import {
   getCustomerInvoiceItemData,
   getWorkspace,
-  getWorkspaceId,
   updateAmountToPay,
   useLazyGetCustomerInvoicesQuery,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
+import { ShimmerText } from '@zonofi/field-collection-design-system';
 
 /* eslint-disable-next-line */
 export interface OutstandingInvoiceAmountCardProps {
@@ -62,28 +66,57 @@ export const OutstandingInvoiceAmountCard: React.FC<
     'short-simple'
   )}`;
 
-  const EMPTY = '-';
   const message = `Dear ${customerItem?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${paymentResponse?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const ref3 = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      if (!response.isLoading) {
+        ref1.current?.show();
+        ref2.current?.show();
+        ref3.current?.show();
+      } else {
+        ref1.current?.hide();
+        ref2.current?.hide();
+        ref3.current?.hide();
+      }
+    }, 800);
+  }, [response.isLoading]);
+
   return (
     <View style={styles.detailsContainer}>
-      <Text style={styles.regularText18}>
-        {getFormattedString(customerDetails?.companyName ?? '')}
-      </Text>
+      <ShimmerText
+        ref={ref1}
+        text={getFormattedString(customerDetails?.companyName ?? '')}
+        textStyle={styles.regularText18}
+        shimmerStyle={styles.shimmer15}
+      />
       <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>
         <View style={{ paddingLeft: 20, paddingRight: 50 }}>
           <Text style={styles.mediumText10}>
             {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
           </Text>
-          <Text style={styles.boldText18}>
-            {getFormattedAmount(customerDetails?.outStandingBalance)}
-          </Text>
+          <ShimmerText
+            ref={ref2}
+            text={getFormattedAmount(customerDetails?.outStandingBalance)}
+            textStyle={styles.boldText18}
+            shimmerStyle={styles.shimmer30}
+          />
         </View>
         <View>
           <Text style={styles.mediumText10}>
             {Strings.LAST_INVOICE_AMT_DATE.toLocaleUpperCase()}
           </Text>
-          <Text style={styles.boldText18}>{formattedInvoiceAmountDate}</Text>
+          <ShimmerText
+            ref={ref3}
+            text={formattedInvoiceAmountDate}
+            textStyle={styles.boldText18}
+            shimmerStyle={styles.shimmer30}
+          />
         </View>
       </View>
       <View style={{ flexDirection: 'row' }}>
@@ -162,5 +195,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+  },
+  shimmer15: {
+    width: wp(15),
+    marginVertical: hp(0.5),
+  },
+  shimmer30: {
+    width: wp(30),
+    marginVertical: hp(0.5),
   },
 });

@@ -86,7 +86,13 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   const onEmptyList = () => {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={{ color: colors.white.color }}>{Strings.NO_LEDGERS}</Text>
+        {getInvoiceDetailsResponse.isLoading ? (
+          <LoadingSpinner size={'large'} />
+        ) : (
+          <Text style={{ color: colors.white.color }}>
+            {Strings.NO_INVOICES}
+          </Text>
+        )}
       </View>
     );
   };
@@ -139,7 +145,7 @@ const styles = StyleSheet.create({
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: hp(100),
+    paddingTop: hp(10),
   },
 });
 
