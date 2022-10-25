@@ -1,6 +1,5 @@
 /* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ErrorVariants } from '@zonofi/zono-money-helpers';
 import { RootState } from '../root';
 import { Toast } from './model';
 import { ErrorVariants } from '@zonofi/seller-utilities';
@@ -34,7 +33,7 @@ export const toastReducer = toastSlice.reducer;
 
 export const { showToast, hideToast } = toastSlice.actions;
 
-export const getToastState = (rootState: SellerRootState): Toast =>
+export const getToastState = (rootState: RootState): Toast =>
   rootState[TOAST_FEATURE_KEY];
 
 export const getToastVisibility = createSelector(
