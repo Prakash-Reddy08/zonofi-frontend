@@ -230,6 +230,7 @@ export interface Customer {
   lastPaidInvoice: any;
   invoiceAmount: number;
   totalInvoices: number;
+  customerCode: string;
 }
 
 export interface DueInvoice {
