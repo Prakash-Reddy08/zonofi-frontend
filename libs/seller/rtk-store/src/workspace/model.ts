@@ -12,7 +12,7 @@ export interface Workspace {
   defaultCurrencyCode: string;
   isoLanguageCode: string;
   isoCountryCode: string;
-  businessDetails?: BusinessDetails;
+  businessDetails?: WorkSpaceBusinessDetails;
   workspaceMembers: WorkspaceMember[];
   channels: Channel[];
   client: Client[];
@@ -31,7 +31,7 @@ export interface Address {
   formatted: string;
 }
 
-export interface BusinessDetails {
+export interface WorkSpaceBusinessDetails {
   id: string;
   companyName: string;
   companyEmail: string;

@@ -16,7 +16,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import CollectionItemDetails from '../collection-item-details/collection-item-details';
-import { shareMessage } from '@zonofi/shared';
+import { shareMessage, titleTruncate } from '@zonofi/shared';
 import {
   getWorkspaceId,
   useLazyGetPaymentLinkQuery,
@@ -63,9 +63,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   }, [response]);
 
   const formattedName =
-    showOverdue && overdue && customerName.length > 20
-      ? `${customerName.slice(0, 19)}..`
-      : customerName;
+    showOverdue && overdue && titleTruncate(customerName, 15);
   const formattedAmount = amount
     ? Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())
     : '-';

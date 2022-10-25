@@ -207,7 +207,7 @@ export interface Payment {
   teamMemberId?: string;
   teamMemberName: string;
   source: string;
-  invoices: Invoices[];
+  invoices: PaymentInvoices[];
 }
 
 export interface OfflinePaymentDetails {
@@ -257,10 +257,10 @@ export interface PaymentInvoiceMap {
   amountCleared: number;
   invoiceId: string;
   paymentTransactionId: string;
-  invoice: Invoice;
+  invoice: InvoiceMap;
 }
 
-export interface Invoice {
+export interface InvoiceMap {
   id: string;
   createdDate: string;
   updatedDate: string;
@@ -283,7 +283,7 @@ export interface Invoice {
   linkedWorkspacesId: string;
 }
 
-export interface Invoices {
+export interface PaymentInvoices {
   id: string;
   createdDate: string;
   updatedDate: string;

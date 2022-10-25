@@ -1,5 +1,4 @@
 import {
-  CustomersEntity,
   getCustomerInvoiceItemData,
   getPaymentMode,
   useLazyGetBankAccountsQuery,
@@ -7,6 +6,7 @@ import {
   useLazyGetPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
   PaymentMode as Mode,
+  Customer,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '../hooks';
 
@@ -38,7 +38,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
   const [fetchOfflinePaymentDetails, offlinePaymentDetailsResponse] =
     useLazyGetOfflinePaymentDetailsQuery();
   const paymentMode = useAppSelector(getPaymentMode);
-  const getSellerDataAPI = (customerInfo: CustomersEntity) => {
+  const getSellerDataAPI = (customerInfo: Customer) => {
     if (!areNil([customerInfo, customerInfo?.sellerWorkspaceId])) {
       fetchSellerData(customerInfo?.sellerWorkspaceId);
       fetchSellerBankAccount({
@@ -47,10 +47,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
       });
     }
   };
-  console.error(
-    offlinePaymentDetailsResponse,
-    'offlinePaymentDetailsResponseofflinePaymentDetailsResponse'
-  );
+
   const getTransactionDetailsAPI = (id: string) => {
     if (paymentMode === Mode.ONLINE) {
       fetchPaymentDetails(id);
@@ -94,6 +91,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
               paymentId: paymentID,
               transactionId: transactionID,
               paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
             };
             return config;
           }
@@ -107,6 +105,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
               netbankCode: netbankDetails?.netbanking_bank_code,
               netbankName: netbankDetails?.netbanking_bank_name,
               paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
             };
             return config;
           }
@@ -123,6 +122,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
               transactionId: transactionID,
               paymentId: paymentID,
               paymentDate: paymentDate,
+              customerName: customerInfo?.companyName ?? '',
             };
             return config;
           }

@@ -24,7 +24,8 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
     }
   };
   const qrCode = useAppSelector(getQRCodeBase64);
-  const paymentRequestId = useAppSelector(getPaymentRequestId)
+  const paymentRequestId = useAppSelector(getPaymentRequestId);
+  
 
   const navigate = (status: string) => {
     switch (status) {

@@ -1,11 +1,10 @@
 import {
-  PaymentMode,
   useAppSelector,
   useGetTransactionDetails,
 } from '@zonofi/seller-utilities';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
+import { StyleSheet, View } from 'react-native';
+import { colors } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -34,7 +33,6 @@ export const CustomerPaymentDetailsCard: React.FC<
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const {
     isPaymentLoading,
-    isSellerLoading,
     getSellerDataAPI,
     getPaymentDetails,
     getSellerBankAccount,
@@ -48,7 +46,6 @@ export const CustomerPaymentDetailsCard: React.FC<
   }, [customerInfo]);
 
   const paymentRequestId = useAppSelector(getPaymentRequestId);
-  console.log(paymentRequestId, 'paymentRequestId')
 
   React.useEffect(() => {
     if (paymentRequestId) {
@@ -69,8 +66,6 @@ export const CustomerPaymentDetailsCard: React.FC<
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
   const totalAmount = useAppSelector(getAmountPaid);
-
-  console.log(paymentBuyerDetails, 'paymentBuyerDetails')
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { showToast, useLazyGetPaymentQuery } from '@zonofi/zono-money-store';
+import { showToast, useLazyGetPaymentQuery } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { ErrorVariants, PaymentRequestStatusEnum } from '../types/enum';
 import { Strings } from '@zonofi/zono-money-helpers';
