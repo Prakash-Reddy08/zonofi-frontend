@@ -1,5 +1,9 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import {
+  areNil,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/zono-money-helpers';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
@@ -21,27 +25,26 @@ import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-d
 import moment from 'moment';
 
 interface CustomerActivityFinanceSummaryCardProps {
-  workspaceId: string
+  workspaceId: string;
 }
 export const CustomerActivityFinanceSummaryCard: React.FC<
   CustomerActivityFinanceSummaryCardProps
-> = ({workspaceId}) => {
+> = ({ workspaceId }) => {
   const [fetch, response] = useLazyGetDaybookSummaryQuery();
 
   React.useEffect(() => {
     if (!areNil([workspaceId])) {
       fetch({
         workspaceId: workspaceId,
-       daybookSummaryRequest: {
-        startDate : `${getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart} 00:00:00`,
-        endDate :`${moment().format('YYYY-MM-DD')} 23:59:59`
-
-       }
+        daybookSummaryRequest: {
+          startDate: `${
+            getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart
+          } 00:00:00`,
+          endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
+        },
       });
     }
   }, [workspaceId]);
-
-
 
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
@@ -53,15 +56,16 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
     }
   }, [response.isLoading]);
 
-  const calculatePercentage = (partialValue?: number, totalValue?: number) => {
-    let percentage = 0;
-    if (!_.isUndefined(partialValue) && !_.isUndefined(totalValue)) {
-      percentage = 100 - _.round((100 * partialValue) / totalValue, 0);
-    }
+  const calculatePercentage = (partialValue: number, totalValue: number) => {
+    let percentage = 100 - _.round((100 * partialValue) / totalValue, 0);
+    percentage = isNaN(percentage) ? 0 : percentage;
     return { asDecimal: percentage / 100, asString: `${percentage}%` };
   };
 
-  const percentage = calculatePercentage(response?.data?.unpaid, response?.data?.total);
+  const percentage = calculatePercentage(
+    response?.data?.unpaid || 0,
+    response?.data?.total || 0
+  );
 
   return (
     <View style={styles.container}>
@@ -84,7 +88,7 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
         primaryHeader={Strings.UNPAID}
         primaryContent={getFormattedAmount(response?.data?.unpaid)}
         secondaryHeader={Strings.DUE_CUSTOMERS}
-        secondaryContent={response?.data?.customerCount.toString() ?? '0'}
+        secondaryContent={response?.data?.unpaidCustomerCount.toString() ?? '0'}
       />
 
       <ProgressBar

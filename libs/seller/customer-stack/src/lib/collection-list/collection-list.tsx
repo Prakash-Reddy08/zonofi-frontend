@@ -55,7 +55,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           amount={item.invoiceAmount}
           date={item?.dueInvoice?.dueDate}
           numberOfInvoices={item.totalInvoices}
-          customerCode={variant}
+          customerCode={`#${item.customerCode}`}
           customerName={item.companyName}
           overdue={item.overdueAmount > 0}
           showOverdue={variant !== CollectionListVariants.OVERDUE}

@@ -90,9 +90,9 @@ export const OutstandingInvoiceAmountCard: React.FC<
     <View style={styles.detailsContainer}>
       <ShimmerText
         ref={ref1}
-        text={getFormattedString(customerDetails?.companyName ?? '')}
+        text={_.startCase(customerDetails?.companyName?.toLocaleLowerCase())}
         textStyle={styles.regularText18}
-        shimmerStyle={styles.shimmer15}
+        shimmerStyle={styles.shimmer30}
       />
       <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>
@@ -104,7 +104,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
             ref={ref2}
             text={getFormattedAmount(customerDetails?.outStandingBalance)}
             textStyle={styles.boldText18}
-            shimmerStyle={styles.shimmer30}
+            shimmerStyle={styles.shimmer15}
           />
         </View>
         <View>
@@ -199,9 +199,11 @@ const styles = StyleSheet.create({
   shimmer15: {
     width: wp(15),
     marginVertical: hp(0.5),
+    marginHorizontal: wp(1),
   },
   shimmer30: {
     width: wp(30),
     marginVertical: hp(0.5),
+    marginHorizontal: wp(1),
   },
 });
