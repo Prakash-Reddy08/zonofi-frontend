@@ -11,7 +11,10 @@ export const PaymentReceiptScreen: React.FC<
     <GradientView>
       <CustomerPaymentDetailsCard/>
       <Button variant={'gradient'} text={Strings.DONE} onPress={() => {
-        navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK)
+        //@ts-ignore
+        navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+          screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+        });
       }} />
     </GradientView>
   );

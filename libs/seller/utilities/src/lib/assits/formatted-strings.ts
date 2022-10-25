@@ -9,7 +9,16 @@ export const getFormattedAmount = (amt?: number | null) => {
   return Strings.AMOUNT_RUPPES.replace('X', '0');
 };
 
-export const getFormattedDate = (date?: string, format?: string) => {
+export const getFormattedDate = (
+  date?: string,
+  format?:
+    | 'short-simple'
+    | 'short'
+    | 'long'
+    | 'long-simple'
+    | 'date-time'
+    | 'date-time-query'
+) => {
   if (!_.isUndefined(date)) {
     switch (format) {
       case 'short-simple':
@@ -41,5 +50,5 @@ export const getFormattedString = (value: string | undefined) => {
       .join(' ');
     return finalString;
   }
-  return value;
+  return '';
 };

@@ -44,8 +44,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
 
   const parseData = () => {
     if (response?.data?.partyAccountBook) {
-      console.warn('data');
-
       setList([...list, ...response?.data?.partyAccountBook]);
     }
   };
@@ -65,43 +63,40 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
   };
 
   const onEmptyList = () => {
-    if (response.isLoading || (config.loading && pageNo == 1)) {
-      return <LoadingSpinner size={'large'} />;
-    } else {
-      return (
-        <View style={styles.emptyContainer}>
-          <Text style={{ color: colors.white.color }}>
-            {Strings.NO_LEDGERS}
-          </Text>
-        </View>
-      );
-    }
+    return (
+      <View style={styles.emptyContainer}>
+        <Text style={{ color: colors.white.color }}>{Strings.NO_LEDGERS}</Text>
+      </View>
+    );
   };
-
-  console.warn('data', response.data?.partyAccountBook);
-  console.warn('list', list);
 
   return (
     <View>
       <CustomerLedgerSummaryCard />
       <MonthlyLedgerSummary />
       <Divider style={styles.divider} />
-      <FlatList
-        data={list}
-        keyExtractor={(item) => item.id}
-        ListEmptyComponent={onEmptyList}
-        onEndReached={onListEnd}
-        renderItem={({ item }) => (
-          <LedgerItem
-            date={item.createdDate}
-            transactionType={item.transactionType}
-            docNo={item.docNumber}
-            credit={item.creditAmount}
-            debit={item.debitAmount}
-            isLoading={response.isLoading}
-          />
-        )}
-      />
+      {response.isFetching ? (
+        <View style={styles.emptyContainer}>
+          <LoadingSpinner size={'large'} />
+        </View>
+      ) : (
+        <FlatList
+          data={list}
+          keyExtractor={(item) => item.id}
+          ListEmptyComponent={onEmptyList}
+          onEndReached={onListEnd}
+          renderItem={({ item }) => (
+            <LedgerItem
+              date={item.createdDate}
+              transactionType={item.transactionType}
+              docNo={item.docNumber}
+              credit={item.creditAmount}
+              debit={item.debitAmount}
+              isLoading={response.isLoading}
+            />
+          )}
+        />
+      )}
     </View>
   );
 };
@@ -110,6 +105,7 @@ const styles = StyleSheet.create({
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',
+    paddingTop: hp(10),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,

@@ -1,5 +1,5 @@
 import { Button, colors, fontConfig, Tag } from '@zonofi/seller-design-system';
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
@@ -25,7 +25,11 @@ import {
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 import _ from 'lodash';
-import { getCustomerInvoiceItemData, getWorkspace, getWorkspaceId, useLazyGetPaymentLinkQuery } from '@zonofi/seller-rtk-store';
+import {
+  getCustomerInvoiceItemData,
+  getWorkspace,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
@@ -50,15 +54,28 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
-  const [fetch, response] = useLazyGetPaymentLinkQuery();
+  const viewRef1 = React.useRef<ShimmerRefObject>(null);
+  const viewRef2 = React.useRef<ShimmerRefObject>(null);
 
+  const [fetch, response] = useLazyGetPaymentLinkQuery();
 
   React.useEffect(() => {
     setTimeout(() => {
-      ref1.current?.show();
-      ref2.current?.show();
-      ref3.current?.show();
-      viewRef.current?.show();
+      if (!isLoading) {
+        ref1.current?.show();
+        ref2.current?.show();
+        ref3.current?.show();
+        viewRef.current?.show();
+        viewRef1.current?.show();
+        viewRef2.current?.show();
+      } else {
+        ref1.current?.hide();
+        ref2.current?.hide();
+        ref3.current?.hide();
+        viewRef.current?.hide();
+        viewRef1.current?.hide();
+        viewRef2.current?.hide();
+      }
     }, 1200);
   }, [isLoading]);
 
@@ -68,7 +85,6 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   );
 
   const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
-  const [message, setMessage] = useState('')
 
   const onPressCheck = () => {
     if (!_.isUndefined(onPress)) {
@@ -83,8 +99,8 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       workspaceId: workspaceDetails?.id,
       inviteId: customer.inviteId,
     });
-  }, [])
-  
+  }, []);
+
   return (
     <TouchableOpacity onPress={onPressCheck} style={styles.container}>
       <View style={styles.rowContainer}>
@@ -116,23 +132,35 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       </View>
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
-        <GenerateQrButton amount={amount} docNumber={invoiceNumber} navigate={navigate} />
-        <Button
-          variant="plain"
-          text={''}
-          Icon={
-            <Icon
-              name="forward"
-              type="entypo"
-              color={colors.mayaBlue.color}
-              size={18}
-            />
-          }
-          outerStyle={styles.width42}
-          style={styles.buttonContainer}
-          textStyle={styles.buttonText}
-          onPress={ () => shareMessage(`Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`)}
-        />
+        <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}>
+          <GenerateQrButton
+            amount={amount}
+            docNumber={invoiceNumber}
+            navigate={navigate}
+          />
+        </ShimmerView>
+        <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
+          <Button
+            variant="plain"
+            text={''}
+            Icon={
+              <Icon
+                name="forward"
+                type="entypo"
+                color={colors.mayaBlue.color}
+                size={18}
+              />
+            }
+            outerStyle={styles.width42}
+            style={styles.buttonContainer}
+            textStyle={styles.buttonText}
+            onPress={() =>
+              shareMessage(
+                `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
+              )
+            }
+          />
+        </ShimmerView>
       </View>
     </TouchableOpacity>
   );
@@ -196,6 +224,11 @@ const styles = StyleSheet.create({
   },
   shimmer20: {
     width: wp(20),
+    marginVertical: hp(0.5),
+  },
+  shimmerButton: {
+    width: wp(40),
+    height: hp(4),
     marginVertical: hp(0.5),
   },
 });

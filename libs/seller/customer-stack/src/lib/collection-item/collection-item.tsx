@@ -1,26 +1,40 @@
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
 import {
+  getFormattedAmount,
+  getFormattedDate,
   StatusVariants,
-  Strings,
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import moment from 'moment';
 import React from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { value } from 'react-native-extended-stylesheet';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import CollectionItemDetails from '../collection-item-details/collection-item-details';
-import { shareMessage, titleTruncate } from '@zonofi/shared';
 import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  shareMessage,
+  titleTruncate,
+} from '@zonofi/shared';
+import {
+  getWorkspace,
   getWorkspaceId,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
+import {
+  ShimmerRefObject,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/zono-money-helpers';
+import {
+  ShimmerText,
+  ShimmerView,
+} from '@zonofi/field-collection-design-system';
+import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 
 /* eslint-disable-next-line */
 export interface CollectionItemProps {
@@ -33,6 +47,7 @@ export interface CollectionItemProps {
   showOverdue?: boolean;
   inviteId: string;
   onPress: () => void;
+  isLoading?: boolean;
 }
 
 export const CollectionItem: React.FC<CollectionItemProps> = ({
@@ -45,31 +60,29 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   showOverdue = true,
   inviteId,
   onPress,
+  isLoading = false,
 }) => {
   const [fetch, response] = useLazyGetPaymentLinkQuery();
-  const workspaceId = useAppSelector(getWorkspaceId);
+  const workspaceDetails = useAppSelector(getWorkspace);
 
   const sharePaymentLink = () => {
     fetch({
-      workspaceId: workspaceId,
+      workspaceId: workspaceDetails?.id,
       inviteId: inviteId,
     });
   };
 
   React.useEffect(() => {
     if (response?.isSuccess) {
-      shareMessage(response?.data?.linkURL);
+      const message = `Dear ${customerName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+      shareMessage(message);
     }
   }, [response]);
 
   const formattedName =
-    showOverdue && overdue && titleTruncate(customerName, 15);
-  const formattedAmount = amount
-    ? Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())
-    : '-';
-  const formattedDate = date
-    ? moment(date).format(Strings.DATE_FORMAT_SHORT)
-    : '-';
+    showOverdue && overdue ? titleTruncate(customerName, 10) : titleTruncate(customerName, 15);
+  const formattedAmount = getFormattedAmount(amount);
+  const formattedDate = getFormattedDate(date, 'short-simple');
   const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
 
   const collectionDetails = [
@@ -78,36 +91,80 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     { heading: Strings.NO_OF_INVOICES, value: formattedNumber },
   ];
 
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
+  const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const viewRef1 = React.useRef<ShimmerRefObject>(null);
+  const viewRef2 = React.useRef<ShimmerRefObject>(null);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      if (!isLoading) {
+        ref1.current?.show();
+        ref2.current?.show();
+        viewRef1.current?.show();
+        viewRef2.current?.show();
+      } else {
+        ref1.current?.hide();
+        ref2.current?.hide();
+        viewRef1.current?.hide();
+        viewRef2.current?.hide();
+      }
+    }, 800);
+  }, [isLoading]);
+
   return (
     <TouchableOpacity onPress={onPress} style={styles.container}>
       <View style={styles.upperSection}>
         <View>
-          <Text style={styles.regularText}>{customerCode}</Text>
+          <ShimmerText
+            ref={ref1}
+            text={customerCode}
+            textStyle={styles.regularText}
+            shimmerStyle={styles.shimmer15}
+          />
           <View style={styles.row}>
-            <Text style={styles.boldText}>{formattedName}</Text>
+            <ShimmerText
+              ref={ref2}
+              text={formattedName}
+              textStyle={styles.boldText}
+              shimmerStyle={styles.shimmer30}
+            />
             {showOverdue && overdue && (
-              <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
+              <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmer15}>
+                <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
+              </ShimmerView>
             )}
           </View>
         </View>
         {!_.isUndefined(amount) && (
-          //need To add loader for share Button after click
-          <TouchableOpacity style={styles.button} onPress={sharePaymentLink}>
-            <Icon
-              name="forward"
-              type="entypo"
-              color={colors.mayaBlue.color}
-              size={22}
-            />
-            <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
-          </TouchableOpacity>
+          <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
+            <TouchableOpacity style={styles.button} onPress={sharePaymentLink}>
+              {response.isFetching ? (
+                <LoadingSpinner size={'small'} />
+              ) : (
+                <>
+                  <Icon
+                    name="forward"
+                    type="entypo"
+                    color={colors.mayaBlue.color}
+                    size={22}
+                  />
+                  <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          </ShimmerView>
         )}
       </View>
       <Divider style={styles.divider} />
       <View style={styles.lowerSection}>
         {collectionDetails.map((item) => {
           return (
-            <CollectionItemDetails heading={item.heading} value={item.value} />
+            <CollectionItemDetails
+              heading={item.heading}
+              value={item.value}
+              isLoading={isLoading}
+            />
           );
         })}
       </View>
@@ -153,6 +210,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.medium,
     fontSize: 12,
     color: colors.mayaBlue.color,
+    marginTop: -hvp(5),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -166,6 +224,19 @@ const styles = StyleSheet.create({
     paddingRight: wp(5),
   },
   row: { flexDirection: 'row' },
+  shimmer15: {
+    width: wp(15),
+    marginVertical: hp(0.5),
+  },
+  shimmer30: {
+    width: wp(30),
+    marginVertical: hp(0.5),
+  },
+  shimmerButton: {
+    width: wp(18),
+    height: hp(3),
+    marginVertical: hp(0.5),
+  },
 });
 
 export default CollectionItem;

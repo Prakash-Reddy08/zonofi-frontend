@@ -43,7 +43,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({
     }
   }, [variant]);
 
-
   return !response?.isFetching ? (
     <FlatList
       data={response?.data?.customers ?? []}
@@ -65,6 +64,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
             dispatch(updateCustomerInvoiceItemData(item));
             onPress();
           }}
+          isLoading={response.isLoading}
         />
       )}
     />

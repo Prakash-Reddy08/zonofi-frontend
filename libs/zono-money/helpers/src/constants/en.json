@@ -416,5 +416,6 @@
   "NO_PAYMENTS": "No Payments",
   "EMPTY": "-",
   "TRANSACTION_DETAILS": "Transaction details",
-  "DOC_NO": "Doc No. X"
+  "DOC_NO": "Doc No. X",
+  "PAYMENT_LINK": "Payment Link"
 }
