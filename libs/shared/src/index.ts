@@ -1,3 +1,5 @@
+export * from './lib/avatar/avatar';
+export * from './lib/header/header';
 export * from './lib/input-form/input-form';
 export * from './lib/qr-code/qr-code';
 export * from './lib/check-indicator-button/check-indicator-button';

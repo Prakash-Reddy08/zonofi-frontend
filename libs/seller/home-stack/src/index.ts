@@ -1,3 +1,4 @@
+export * from './lib/header/header';
 export * from './lib/treemap-wrapper/treemap-wrapper';
 export * from './lib/latest-summary-claims-card/latest-summary-claims-card';
 export * from './lib/latest-summary-order-card/latest-summary-order-card';

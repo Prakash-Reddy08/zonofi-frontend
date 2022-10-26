@@ -28,7 +28,6 @@ import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { getWorkspaceId } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 
-
 export const ZonoMoneyScreen: React.FC<
 HomeSideBarStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
