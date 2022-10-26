@@ -60,20 +60,16 @@ export const TreemapWrapper: React.FC<TreemapWrapperProps> = ({
   const graphWidth = widthPercentageToDP(76);
 
   React.useEffect(() => {
-    if (response.isSuccess) {
-      if (response.data) {
-        if (!_.isEmpty(response.data.records) && response.data.records) {
-          const sortedRecordsBydueAmount = response.data.records.sort(
-            (a, b) => b.dueAmount - a.dueAmount
-          );
-          if (response.data.records?.length > 8) {
-            const slicedData = sortedRecordsBydueAmount.slice(0, 8);
-            setData(slicedData);
-          } else {
-            setData(sortedRecordsBydueAmount);
-          }
-        }
-      }
+    if (
+      response.isSuccess &&
+      response.data &&
+      !_.isEmpty(response.data.records)
+    ) {
+      const orderedByDueAmount = _.orderBy(
+        response.data.records,
+        'dueAmount'
+      ).slice(0, 8);
+      setData(orderedByDueAmount);
     }
   }, [response]);
 
