@@ -19,7 +19,7 @@ import { InputKeyboardType, onlyDigits } from '@zonofi/zono-money-helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RecordPaymentBottomModalSheet } from '@zonofi/seller-payment-stack';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getAmountToPay, updateAmountPaid } from '@zonofi/seller-rtk-store';
+import { getAmountToPay, updateAmountToPay } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 
 export const RecordPaymentScreen: React.FC<
@@ -37,8 +37,6 @@ export const RecordPaymentScreen: React.FC<
     });
   };
   const dispatch = useDispatch();
-  const [amount, setAmount] = React.useState(0);
-  
 
   return (
     <GradientView>
@@ -53,19 +51,20 @@ export const RecordPaymentScreen: React.FC<
           keyboardType={InputKeyboardType.NUMBER}
           onChangeText={(value) => {
             const parsedAmount = parseFloat(value);
-            if (!isNaN(parsedAmount)) 
-            setAmount(parsedAmount);
+            if (!isNaN(parsedAmount)){
+              dispatch(updateAmountToPay(parsedAmount))
+            } 
+            
             }
           }
         />
       </View>
-      <InvoiceSettlementList amountToPay={amount} />
+      <InvoiceSettlementList amountToPay={amountToPay} />
       <View style={styles.buttonContainer}>
         <Button
           variant={'gradient'}
           text={Strings.NEXT}
           onPress={()=> {
-            dispatch(updateAmountPaid(amount));
             presentModal();
           }}
         />
