@@ -7,7 +7,6 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-
 /* eslint-disable-next-line */
 export interface TagProps {
   variant: StatusVariants;
