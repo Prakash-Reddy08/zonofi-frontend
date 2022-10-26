@@ -7,10 +7,10 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-import {
-  heightPercentageToDPBoundsViewPort as hvp,
-  widthPercentageToDPBoundsViewPort as wvp,
-} from '@zonofi/shared';
+// import {
+//   heightPercentageToDPBoundsViewPort as hvp,
+//   widthPercentageToDPBoundsViewPort as wvp,
+// } from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface TagProps {
   variant: StatusVariants;
@@ -89,8 +89,8 @@ const styles = StyleSheet.create({
   container: {
     // paddingVertical: hvp(1),
     paddingVertical: hp(0.3),
-    paddingHorizontal: wvp(7),
-    marginHorizontal: wvp(10),
+    paddingHorizontal: wp(7),
+    marginHorizontal: wp(10),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,
