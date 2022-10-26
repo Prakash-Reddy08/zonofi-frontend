@@ -13,6 +13,7 @@ import {
 /* eslint-disable-next-line */
 interface FontX extends Font {
   fontSize: number;
+  letterSpacing?:number;
 }
 export interface HeaderSubheaderProps {
   header: string;
