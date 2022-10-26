@@ -4,12 +4,13 @@ import {
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import React, { useState } from 'react';
-import { getConfigValue } from '@zonofi/shared';
+import React, { useRef, useState } from 'react';
+import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
+import { StyleSheet, View } from 'react-native';
 
 /* eslint-disable-next-line */
 interface OrdersProps {
@@ -33,16 +34,18 @@ interface OrderDetailsPayload {
 }
 
 export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
-
   const token = useAppSelector(getToken);
-  const appsEndPoint =
-    getConfigValue('NX_APPS_ENDPOINT') || 'https://stage.app.zonoapp.com/apps/';
+  const appsEndPoint = getConfigValue('APPS_ENDPOINT');
+  const apiEndPoint = getConfigValue('API_ENDPOINT');
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
+  const [sellerWorkspaceId, setSellerWorkspaceId] = useState('');
   const channels = useAppSelector(getChannels);
   const orderAppId = 'ORDAPP01';
   const navigation = useNavigation();
+
+  const [loading, setLoading] = useState(false);
 
   React.useEffect(() => {
     if (selectedPrincipal && token) {
@@ -58,6 +61,8 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
         channelType === 'P'
           ? selectedPrincipal?.principalWorkspaceId
           : workspaceId;
+
+      setSellerWorkspaceId(sellerWorkspaceId);
 
       if (!_.isUndefined(orderId)) {
         const payload: OrderDetailsPayload = {
@@ -90,18 +95,47 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
   };
 
   const onReceiveMessage = (data: any) => {
+
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
       navigation?.goBack();
+    } else if (nativeData?.isDownload) {
+      setLoading(true);
+      console.log(data, nativeData);
+      shareFile(
+        data?.orderId,
+        `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
+        token!!,
+        setLoading,
+      );
     }
   };
 
   return (
-    <WebView
-      source={{
-        uri: `${appsEndPoint}orders/index.html?${queryParams}`,
-      }}
-      onMessage={onReceiveMessage}
-    />
+    <View style={{ flex: 1 }}>
+      <WebView
+        style={styles.webview}
+        source={{ uri: `${appsEndPoint}orders/index.html?${queryParams}` }}
+        onMessage={onReceiveMessage}
+        startInLoadingState={true}
+        renderLoading={() => (
+          <LoadingSpinner
+            size={'small'}
+            containerStyle={[styles.container, StyleSheet.absoluteFill]}
+          />
+        )}
+      />
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  webview: {
+    backgroundColor: '#0e0f0f',
+  },
+  container: {
+    alignContent: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.1)',
+  },
+});
