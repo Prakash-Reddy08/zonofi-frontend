@@ -21,9 +21,17 @@ export interface FabGroupProps {
     onPress: () => void;
     testID?: string;
   }>;
+  style: StyleProp<ViewStyle>;
+  visible?: boolean;
+  fabStyle?: StyleProp<ViewStyle>;
 }
 
-export const FabGroup: React.FC<FabGroupProps> = ({ actions }) => {
+export const FabGroup: React.FC<FabGroupProps> = ({
+  actions,
+  style,
+  visible = false,
+  fabStyle,
+}) => {
   const [state, setState] = useState(false);
 
   const onStateChange = () => {
@@ -44,6 +52,10 @@ export const FabGroup: React.FC<FabGroupProps> = ({ actions }) => {
           }
         }}
         color={colors.charlestonGrey.color}
+        style={style}
+        backdropColor={colors.mayaBlue.color}
+        visible={visible}
+        fabStyle={fabStyle}
       />
     </Portal>
   );

@@ -1,5 +1,5 @@
 import { CustomerStackNavProps } from '../../../navigation';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 import {
   colors,
@@ -35,6 +35,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { useDispatch } from 'react-redux';
+import { heightPercentageToDP } from 'react-native-responsive-screen';
 
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
@@ -43,6 +44,7 @@ export const CustomerProfileScreen: React.FC<
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceDetails = useAppSelector(getWorkspace);
+  const [visible, setVisible] = useState(true);
   const dispatch = useDispatch();
   useEffect(() => {
     if (!areNil([customerItem.sellerWorkspaceId, customerItem.inviteId])) {
@@ -188,11 +190,14 @@ export const CustomerProfileScreen: React.FC<
 
                     navigateToRecordPaymentScreen();
                   }
+                  setVisible(false);
                 }
               }
             },
           },
         ]}
+        style={{ paddingBottom: heightPercentageToDP(10) }}
+        visible={visible}
       />
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}

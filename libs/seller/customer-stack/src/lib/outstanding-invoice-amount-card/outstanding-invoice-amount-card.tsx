@@ -122,36 +122,20 @@ export const OutstandingInvoiceAmountCard: React.FC<
       <View style={{ flexDirection: 'row' }}>
         <Button
           variant={'gradient'}
-          text={_.startCase(Strings.PAY_NOW)}
-          onPress={() => {
-            if (customerDetails) {
-              if (customerDetails.outStandingBalance) {
-                dispatch(
-                  updateAmountToPay(customerDetails?.outStandingBalance)
-                );
-                onPress();
-              }
-            }
-          }}
-          style={{
-            paddingHorizontal: 15,
-            paddingVertical: 18,
-            borderRadius: 6,
-          }}
-          outerStyle={{ paddingLeft: 20, paddingRight: 30, paddingBottom: 15 }}
-        />
-        <Button
-          variant={'gradient'}
           text={Strings.SHARE_PAYMENT}
           onPress={() => {
             shareMessage(message);
           }}
           style={{
-            paddingHorizontal: 15,
+            paddingHorizontal: wp(27),
             paddingVertical: 18,
             borderRadius: 6,
           }}
-          outerStyle={{ paddingHorizontal: 10, paddingBottom: 15 }}
+          outerStyle={{
+            marginLeft: wp(1),
+            paddingHorizontal: wp(5),
+            paddingBottom: 15,
+          }}
         />
       </View>
     </View>
