@@ -22,28 +22,28 @@ import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
 export interface LatestSummaryOrderCardProps {
-  principalWorkspaceId: string,
-  principalInviteId: string,
-  navigate: (orderId? : string) => void
+  principalWorkspaceId: string;
+  principalInviteId: string;
+  navigate: (orderId?: string) => void;
 }
 
 const DATE_FORMAT = 'DD MMMM,YYYY';
-export const LatestSummaryOrderCard: React.FC<
-  LatestSummaryOrderCardProps
-> = ({principalWorkspaceId, principalInviteId, navigate}) => {
-
-  const[fetch, response] = useLazyGetLatestOrderQuery();
+export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
+  principalWorkspaceId,
+  principalInviteId,
+  navigate,
+}) => {
+  const [fetch, response] = useLazyGetLatestOrderQuery();
 
   React.useEffect(() => {
-    if(!areNil([principalWorkspaceId, principalInviteId])){
+    if (!areNil([principalWorkspaceId, principalInviteId])) {
       fetch({
         sellerWorkspaceId: principalWorkspaceId,
         customerId: principalInviteId,
         requestedTotalItems: 1,
-      })
+      });
     }
-  }, [principalWorkspaceId, principalInviteId])
-  
+  }, [principalWorkspaceId, principalInviteId]);
 
   const getStatusTag = (type: string) => {
     switch (type) {
@@ -85,8 +85,11 @@ export const LatestSummaryOrderCard: React.FC<
         : type === OrderStatus.BILLED
         ? {
             header: Strings.BILL_NO,
-            subHeader: !_.isEmpty(response?.data?.getBilledOrderLineCountByNumber)
-              ? response?.data?.getBilledOrderLineCountByNumber[0].billingRefNumber
+            subHeader: !_.isEmpty(
+              response?.data?.getBilledOrderLineCountByNumber
+            )
+              ? response?.data?.getBilledOrderLineCountByNumber[0]
+                  .billingRefNumber
               : '-',
           }
         : {
@@ -126,14 +129,16 @@ export const LatestSummaryOrderCard: React.FC<
               ? Strings.BOUGHT_FREE.replace(
                   'X',
                   (response?.data?.lineCount?.opted ?? 0) +
-                    (response?.data?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
-                      ?.totalLines ?? 0)
+                    (response?.data?.lineCountBySkuType?.find(
+                      (x) => x?.skuType === 'XM'
+                    )?.totalLines ?? 0)
                 )
                   .replace('Y', response?.data?.lineCount?.opted)
                   .replace(
                     'Z',
-                    response?.data?.lineCountBySkuType?.find((x) => x?.skuType === 'XM')
-                      ?.totalLines ?? 0
+                    response?.data?.lineCountBySkuType?.find(
+                      (x) => x?.skuType === 'XM'
+                    )?.totalLines ?? 0
                   )
               : response?.data?.lineCount.opted.toString(),
           }
@@ -146,7 +151,9 @@ export const LatestSummaryOrderCard: React.FC<
         : type === OrderStatus.BILLED
         ? {
             header: Strings.BILLED_ITEMS,
-            subHeader: !_.isEmpty(response?.data?.getBilledOrderLineCountByNumber)
+            subHeader: !_.isEmpty(
+              response?.data?.getBilledOrderLineCountByNumber
+            )
               ? response?.data?.getBilledOrderLineCountByNumber[0].totalLines.toString() ??
                 '0'
               : '-',
@@ -173,7 +180,10 @@ export const LatestSummaryOrderCard: React.FC<
             style={styles.bannerStyle}
           >
             <Text style={styles.bannerText}>
-              {Strings.TIME_LEFT.replace('X', response?.data?.orderConfirmationETA)}
+              {Strings.TIME_LEFT.replace(
+                'X',
+                response?.data?.orderConfirmationETA
+              )}
             </Text>
           </LinearGradient>
         ) : null;
@@ -192,7 +202,9 @@ export const LatestSummaryOrderCard: React.FC<
           <View style={styles.card}>
             <HeaderSubheader
               header={Strings.SUGGESTED_VALUE}
-              subHeader={getFormattedAmount(Number(response?.data?.totalWithTax ?? '0'))}
+              subHeader={getFormattedAmount(
+                Number(response?.data?.totalWithTax ?? '0')
+              )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
             />
@@ -229,7 +241,9 @@ export const LatestSummaryOrderCard: React.FC<
                   ? Strings.CHANGED_ORDER_VALUE
                   : Strings.CONFIRMED_ORDER_VALUE
               }
-              subHeader={getFormattedAmount(Number(response?.data?.totalWithTax ?? '0'))}
+              subHeader={getFormattedAmount(
+                Number(response?.data?.totalWithTax ?? '0')
+              )}
               subHeaderColor={
                 type === OrderStatus.CANCELLED
                   ? colors.venetianRed.color
@@ -299,8 +313,14 @@ export const LatestSummaryOrderCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.orderNo} onPress={() =>  navigate(response?.data?.id?.toString())}>
-          {Strings.ORDER_NUMBER_X.replace('X', titleTruncate(response?.data?.erpOrderNumber ?? '', 15))}
+        <Text
+          style={styles.orderNo}
+          onPress={() => navigate(response?.data?.id?.toString())}
+        >
+          {Strings.ORDER_NUMBER_X.replace(
+            'X',
+            titleTruncate(response?.data?.erpOrderNumber ?? '', 15)
+          )}
         </Text>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
@@ -311,11 +331,21 @@ export const LatestSummaryOrderCard: React.FC<
           header={orderData[0].header}
           subHeader={orderData[0].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={{
+            ...fontConfig.default.medium,
+            fontSize: 10,
+            letterSpacing: 1,
+          }}
         />
         <HeaderSubheader
           header={orderData[2].header}
           subHeader={orderData[2].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={{
+            ...fontConfig.default.medium,
+            fontSize: 10,
+            letterSpacing: 1,
+          }}
         />
       </View>
       <View style={styles.row}>
@@ -323,11 +353,21 @@ export const LatestSummaryOrderCard: React.FC<
           header={orderData[1].header}
           subHeader={orderData[1].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={{
+            ...fontConfig.default.medium,
+            fontSize: 10,
+            letterSpacing: 1,
+          }}
         />
         <HeaderSubheader
           header={orderData[3].header}
           subHeader={orderData[3].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={{
+            ...fontConfig.default.medium,
+            fontSize: 10,
+            letterSpacing: 1,
+          }}
         />
       </View>
       {getBottomCard(response?.data?.status ?? '')}
@@ -346,13 +386,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     paddingHorizontal: wvp(10),
-    paddingBottom: hvp(20),
+    paddingBottom: hvp(15),
   },
   card: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    paddingVertical: hvp(12),
+    paddingVertical: hvp(10),
     marginHorizontal: wvp(10),
     backgroundColor: colors.manatee.opacity10,
     borderRadius: 4,
@@ -364,7 +404,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: wvp(10),
   },
   divider: {
-    backgroundColor: colors.manatee.color,
+    backgroundColor: colors.manatee.opacity20,
     height: 1,
     marginBottom: hvp(10),
     marginTop: hvp(5),
