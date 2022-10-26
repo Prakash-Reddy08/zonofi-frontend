@@ -217,7 +217,10 @@ const ViewAllTableData = ({
         totalRecords: response?.data?.totalInvoices,
       });
       updateSelectedState(response?.data?.invoices);
-      setSummary(response?.data?.summary);
+      setSummary({
+        ...response?.data?.summary,
+        totalInvoices: response?.data?.totalInvoices,
+      });
 
       setIsLoading(false);
     } else {
