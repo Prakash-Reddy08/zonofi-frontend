@@ -1,5 +1,5 @@
 import { Api } from '../api';
-import { CustomerLedgerRequest, CustomerLedgerResponse } from './model';
+import { CustomerLedgerRequest, CustomerLedgerResponse, Ledger } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
@@ -15,7 +15,17 @@ export const ledgerApi = Api.injectEndpoints({
         };
       },
     }),
+    getPartyLedger: builder.query<Ledger, { workspaceId: string }>({
+      query(args) {
+        return {
+          url: `ledgers/party/${args.workspaceId}`,
+          method: 'GET',
+        };
+      },
+    }),
   }),
+  overrideExisting: true,
 });
 
-export const { useLazyGetCustomerLedgerQuery } = ledgerApi;
+export const { useLazyGetCustomerLedgerQuery, useLazyGetPartyLedgerQuery } =
+  ledgerApi;

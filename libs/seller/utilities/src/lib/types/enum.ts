@@ -75,3 +75,8 @@ export enum FormKeys {
   CashForm = 'CashForm',
   ChequeForm = 'ChequeForm',
 }
+
+export enum AvatarSizeVariants {
+  SMALL = 'small',
+  LARGE = 'large',
+}

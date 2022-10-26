@@ -116,4 +116,5 @@ export const colors = {
   philippineGrey: {
     color: '#909195',
   },
+  onyx: { color: '33383B' },
 };

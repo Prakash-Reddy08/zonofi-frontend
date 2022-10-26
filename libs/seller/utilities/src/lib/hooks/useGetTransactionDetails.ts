@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '../hooks';
 
-import { areNil } from '../assists/functions';
+import { areNil } from '../assits';
 import { PaymentMode } from '../types/enum';
 
 interface TransactionConfig {

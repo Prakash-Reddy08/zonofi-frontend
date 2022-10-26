@@ -154,8 +154,3 @@ export enum DayBookSummaryCardType {
   CHECKINS = 'check-ins',
   PENDINGINVOICE = 'pending-invoice',
 }
-
-export enum AvatarSizeVariants {
-  SMALL = 'small',
-  LARGE = 'large',
-}

@@ -110,4 +110,6 @@ export const SELLER_NATIVE_APP_ROUTES = {
   QRCODE_SCREEN: 'QrCodeScreen',
   CUSTOMER_PROFILE_SCREEN: 'CustomerProfileScreen',
   ORDERS_SCREEN: 'OrdersScreen',
+  LEDGER_SCREEN: 'LedgerScreen',
+  LEDGER_DETAILS_SCREEN: 'LedgerDetailsScreen',
 };

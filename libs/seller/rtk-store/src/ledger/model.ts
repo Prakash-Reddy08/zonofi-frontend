@@ -54,3 +54,15 @@ export interface PartyAccountBook {
   balance: number;
   transactionType: string;
 }
+
+export interface Ledger {
+  clients: LedgerSection[];
+  principals: LedgerSection[];
+}
+
+export interface LedgerSection {
+  id: string;
+  invitedWorkspaceId: string;
+  customerName: string;
+  workspaceId: string;
+}

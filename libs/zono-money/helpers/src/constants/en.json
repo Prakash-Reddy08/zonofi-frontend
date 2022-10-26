@@ -417,5 +417,13 @@
   "EMPTY": "-",
   "TRANSACTION_DETAILS": "Transaction details",
   "DOC_NO": "Doc No. X",
-  "PAYMENT_LINK": "Payment Link"
+  "PAYMENT_LINK": "Payment Link",
+  "NO_LEDGERS_MSG": "There are no ledgers available at the moment",
+  "SELECT_PARTY": "Select a party",
+  "VIEW_INDIVIDUAL_FIRM_DETAILS": "View transaction details for individual firms",
+  "PRINCIPALS": "PRINCIPALS",
+  "CLIENTS": "CLIENTS",
+  "DETAILS": "Details",
+  "SUMMARY": "Summary",
+  "PRINCIPAL_LEDGER": "Principal Ledger"
 }

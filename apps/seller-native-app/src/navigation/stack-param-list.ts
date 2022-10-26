@@ -35,6 +35,8 @@ export type HomeStackParamList = {
   OrdersScreen: {
     orderId: string | undefined;
   };
+  LedgerScreen: undefined;
+  LedgerDetailsScreen: { id: string };
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
@@ -69,8 +71,8 @@ export type CustomerSideBarStackParamList = {
 export type CustomerSideBarStackNavProps<
   T extends keyof CustomerSideBarStackParamList
 > = {
-  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
-  route: RouteProp<CustomerStackParamList, T>;
+  navigation: NativeStackNavigationProp<CustomerSideBarStackParamList, T>;
+  route: RouteProp<CustomerSideBarStackParamList, T>;
 };
 
 export type MoreStackParamList = {};

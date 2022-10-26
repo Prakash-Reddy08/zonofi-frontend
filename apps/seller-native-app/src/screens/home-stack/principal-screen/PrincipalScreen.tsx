@@ -37,6 +37,13 @@ export const PrincipalScreen: React.FC<
     });
   };
 
+  const navigateToLedgerScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN,
+    });
+  };
+
   return (
     <ScrollView style={styles.container}>
       <GradientView>
@@ -51,6 +58,7 @@ export const PrincipalScreen: React.FC<
             iconType="ionicon"
             text={Strings.LEDGER}
             containerStyle={styles.iconContainer}
+            onPress={navigateToLedgerScreen}
           />
           <IconCard
             iconColor={colors.white.color}

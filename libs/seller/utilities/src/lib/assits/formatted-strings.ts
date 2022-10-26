@@ -18,11 +18,15 @@ export const getFormattedDate = (
     | 'long-simple'
     | 'date-time'
     | 'date-time-query'
+    | 'slashed'
+    | 'short-reverse'
 ) => {
   if (!_.isUndefined(date)) {
     switch (format) {
       case 'short-simple':
         return moment(date).format('Do MMM');
+      case 'short-reverse':
+        return moment(date).format('MMM DD');
       case 'short':
         return moment(date).format('Do MMMM');
       case 'long':
@@ -33,6 +37,8 @@ export const getFormattedDate = (
         return moment(date).format('DD MMM YYYY | hh:mm a');
       case 'date-time-query':
         return moment(date).format('YYYY-MM-DD hh:mm:ss');
+      case 'slashed':
+        return moment(date).format('DD/MM/YYYY');
       default:
         return moment(date).format('Do MMM, YYYY');
     }

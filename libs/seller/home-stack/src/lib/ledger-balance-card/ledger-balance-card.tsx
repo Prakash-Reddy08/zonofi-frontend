@@ -1,0 +1,125 @@
+import { colors } from '@zonofi/seller-design-system';
+import {
+  getWorkspace,
+  useLazyGetPrincipalLedgerBalanceQuery,
+} from '@zonofi/seller-rtk-store';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
+import { HeaderSubheader } from '@zonofi/shared';
+import { Strings } from '@zonofi/zono-money-helpers';
+import _ from 'lodash';
+import React from 'react';
+import { View, StyleSheet } from 'react-native';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
+
+/* eslint-disable-next-line */
+export interface LedgerBalanceCardProps {
+  partyWorkspaceId: string;
+  range: { startDate: string; endDate: string };
+}
+
+export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
+  partyWorkspaceId,
+  range,
+}) => {
+  const [fetch, response] = useLazyGetPrincipalLedgerBalanceQuery();
+  const workspaceId = useAppSelector(getWorkspace).id;
+
+  React.useEffect(() => {
+    if (workspaceId && partyWorkspaceId) {
+      fetch({
+        workspaceId: workspaceId,
+        params: {
+          partyWorkspaceId: partyWorkspaceId,
+          fromDate: getFormattedDate(range.startDate, 'slashed'),
+          toDate: getFormattedDate(range.startDate, 'slashed'),
+        },
+      });
+    }
+  }, [workspaceId, partyWorkspaceId, range]);
+
+  const PAY_OR_RECIEVE =
+    (response?.data?.closingBalance ?? 0) >= 0
+      ? Strings.TO_RECEIVE
+      : Strings.TO_PAY;
+
+  const getContentColor = (value?: number) => {
+    if (!_.isUndefined(value)) {
+      if (value > 0) return colors.munsellGreen.color;
+      else return colors.venetianRed.color;
+    } else return '';
+  };
+
+  const primaryContent = `${getFormattedAmount(
+    response?.data?.openingBalance
+  )} ${response.data?.openingBalanceType.slice(0, 2)}`;
+
+  const secondaryContent = `${getFormattedAmount(
+    response?.data?.closingBalance
+  )} ${response.data?.closingBalanceType.slice(0, 2)}`;
+
+  const dateRange = `${getFormattedDate(
+    range.startDate,
+    'short-reverse'
+  )} - ${getFormattedDate(range.endDate, 'short-reverse')}`;
+
+  return (
+    <View style={styles.container}>
+      <DividerSplitDataItem
+        dividerColor={colors.metallicSilver.color}
+        primaryContent={primaryContent}
+        primaryHeader={Strings.OPENG_BALANCE}
+        primaryContentLoading={response?.isLoading}
+        primaryContentColor={getContentColor(response.data?.openingBalance)}
+        secondaryHeader={PAY_OR_RECIEVE}
+        secondaryContent={secondaryContent}
+        secondaryContentLoading={response?.isLoading}
+        secondaryContentColor={getContentColor(response.data?.closingBalance)}
+      />
+      <View style={styles.row}>
+        <View style={styles.paddingR}>
+          <HeaderSubheader
+            header={dateRange}
+            subHeader={Strings.DETAILS}
+            headerColor={colors.metallicSilver.color}
+            subHeaderColor={colors.white.color}
+          />
+        </View>
+        <HeaderSubheader
+          header={Strings.CREDITED}
+          subHeader={getFormattedAmount(response.data?.creditAmount)}
+          headerColor={colors.metallicSilver.color}
+          subHeaderColor={colors.munsellGreen.color}
+          loading={response.isLoading}
+        />
+        <HeaderSubheader
+          header={Strings.DEBITED}
+          subHeader={getFormattedAmount(response.data?.debitAmount)}
+          headerColor={colors.metallicSilver.color}
+          subHeaderColor={colors.venetianRed.color}
+          loading={response.isLoading}
+        />
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.darkGunmetal.primary,
+    borderRadius: 4,
+    marginVertical: hp(2),
+    marginHorizontal: wp(3),
+  },
+  row: { flexDirection: 'row' },
+  paddingR: { paddingRight: wp(20) },
+});
+
+export default LedgerBalanceCard;
