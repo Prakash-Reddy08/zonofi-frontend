@@ -15,6 +15,7 @@ import React, { useState } from 'react';
 import { FlatList, Text, StyleSheet } from 'react-native';
 import { useDispatch } from 'react-redux';
 import CollectionItem from '../collection-item/collection-item';
+import { LoadingSpinner } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CollectionListProps {
@@ -42,7 +43,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
     }
   }, [variant]);
 
-  return (
+  return !response?.isFetching ? (
     <FlatList
       data={response?.data?.customers ?? []}
       keyExtractor={(item) => item.inviteId}
@@ -54,7 +55,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           amount={item.invoiceAmount}
           date={item?.dueInvoice?.dueDate}
           numberOfInvoices={item.totalInvoices}
-          customerCode={variant}
+          customerCode={`#${item.customerCode}`}
           customerName={item.companyName}
           overdue={item.overdueAmount > 0}
           showOverdue={variant !== CollectionListVariants.OVERDUE}
@@ -63,9 +64,12 @@ export const CollectionList: React.FC<CollectionListProps> = ({
             dispatch(updateCustomerInvoiceItemData(item));
             onPress();
           }}
+          isLoading={response.isLoading}
         />
       )}
     />
+  ) : (
+    <LoadingSpinner size={'large'} />
   );
 };
 

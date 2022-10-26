@@ -3,11 +3,12 @@ import {
   addQRImage,
   getAmountToPay,
   getCustomerInvoiceItemData,
-  getUnpaidInvoicesItems,
+  getSelectedInvoicesItems,
   showToast,
+  updatePaymentMode,
   updatePaymentRequestId,
-  useCreatePaymentWithOutTokenMutation,
   useRecordPaymentMutation,
+  PaymentMode as Mode
 } from '@zonofi/seller-rtk-store';
 import { FormKeys, Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
@@ -18,7 +19,6 @@ import {
   getDefaultOnNull,
   getValueFromKey,
   PaymentMode,
-  PaymentProvider,
   RecordPaymentInputFormKeys,
 } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
@@ -46,7 +46,8 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const dispatch = useDispatch();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const amountToPay = useAppSelector(getAmountToPay);
-  const clearedInvoices = useAppSelector(getUnpaidInvoicesItems);
+  const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
+  console.error(amountToPay, 'amountToPay')
 
   const onCollectPayment = () => {
     if (customerItem.sellerWorkspaceId && customerItem.inviteId) {
@@ -57,7 +58,7 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
         paymentMode: !(formKey === FormKeys.ChequeForm)
           ? PaymentMode.CASH
           : PaymentMode.CHEQUE,
-        amountPaid: amountToPay,
+        amountPaid: 1,
         currencyCode: 'INR',
         instrumentNumber:
           formKey === FormKeys.ChequeForm && !_.isEmpty(formValues)
@@ -89,24 +90,10 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
 
   useEffect(() => {
     console.log(response, 'RESPO123');
-    if (
-      response.isSuccess &&
-      !_.isNil(
-        response.data
-
-        // response.data?.qrImage,
-        // response.data.paymentRequestId,
-      )
-    ) {
-      // if (response.data.qrImage) {
-      //   dispatch(addQRImage(response.data.qrImage));
-      //   dispatch(
-      //     updatePaymentRequestId(
-      //       response.data.paymentRequestId
-      //     )
-      //   );
+    if (response.isSuccess && !_.isNil(response.data)) {
+      dispatch(updatePaymentMode(Mode.OFFLINE));
+      dispatch(updatePaymentRequestId(response?.data?.id))
       navigate();
-      // }
     } else if (response.isError) {
       dispatch(
         showToast({
@@ -127,7 +114,7 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
         text={Strings.RECORD_PAYMENT}
         onPress={onCollectPayment}
         isLoading={response?.isLoading}
-        disabled={!isValid}
+        disabled={false}
       />
     </View>
   );

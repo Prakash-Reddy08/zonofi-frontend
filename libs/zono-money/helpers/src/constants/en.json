@@ -408,7 +408,6 @@
   "CUSTOMERS": "Customers",
   "LAST_INVOICE_AMT_DATE": "LAST INVOICE AMOUNT & DATE",
   "DATE_FORMAT_SHORT": "Do MMM",
-  "MESSAGE": "Dear Abhi, \nAnnapurna Agencies has requested to pay online using X, Ignore if already paid.\nSimplify collection and Credit.",
   "OVERDUE_BY": "Overdue by",
   "NO_OF_INVOICES": "No. of Invoices",
   "PAYMENT_TYPE": "Payment Type",
@@ -417,5 +416,6 @@
   "NO_PAYMENTS": "No Payments",
   "EMPTY": "-",
   "TRANSACTION_DETAILS": "Transaction details",
-  "DOC_NO": "Doc No. X"
+  "DOC_NO": "Doc No. X",
+  "PAYMENT_LINK": "Payment Link"
 }

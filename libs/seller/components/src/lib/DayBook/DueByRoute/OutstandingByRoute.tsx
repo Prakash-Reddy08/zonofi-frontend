@@ -198,73 +198,6 @@ const OutStandingByRoute = ({
         },
       },
       {
-        id: 'customerName',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                width: '80%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Customer Name
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                width: '80%',
-                marginLeft: '2%',
-                justifyContent: 'left',
-              }}
-            >
-              <div
-                onClick={() => {
-                  dispatch(updateInviteId(data.inviteId));
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
-                  //@ts-ignore
-                  navigation.navigate('customers', {
-                    screen: 'profile',
-                  });
-                }}
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'left',
-                }}
-              >
-                <span style={{ borderBottom: '1px solid white' }}>
-                  {data?.customerName ?? '-'}
-                </span>
-              </div>
-            </div>
-          );
-        },
-        alignment: 'flex-start',
-      },
-      {
         id: 'invoiceNumber',
         Header: () => {
           return (
@@ -300,12 +233,11 @@ const OutStandingByRoute = ({
                 alignItems: 'center',
                 width: '80%',
                 justifyContent: 'left',
-                marginLeft: '6%',
+                marginLeft: '3.5%',
               }}
             >
               <div
                 onClick={() => {
-                  console.log(data, '0090');
                   navigation.reset({
                     //@ts-ignore
                     routes: [{ name: 'payments' }],
@@ -335,6 +267,73 @@ const OutStandingByRoute = ({
             </div>
           );
         },
+      },
+      {
+        id: 'customerName',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+                width: '80%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Customer Name
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '80%',
+                marginLeft: '5.4%',
+                justifyContent: 'left',
+              }}
+            >
+              <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'left',
+                }}
+              >
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
+              </div>
+            </div>
+          );
+        },
+        alignment: 'flex-start',
       },
       {
         id: 'invoiceDate',

@@ -9,3 +9,6 @@ export * from './lib/icon-card/icon-card';
 export { default as InvoiceItem } from './lib/invoice-item/invoice-item';
 export * from './lib/shared';
 export * from './lib/helpers';
+export * from './lib/loading-spinner/loading-spinner';
+export * from './lib/types/enum';
+export * from './lib/hooks';

@@ -230,6 +230,7 @@ export interface Customer {
   lastPaidInvoice: any;
   invoiceAmount: number;
   totalInvoices: number;
+  customerCode: string;
 }
 
 export interface DueInvoice {
@@ -255,7 +256,7 @@ export interface DueInvoice {
   linkedWorkspacesId: string;
 }
 
-export interface UnpaidInvoiceItem {
+export interface SelectedInvoices {
   docNumber: string;
   invoiceAmount: number;
 }

@@ -6,7 +6,7 @@ import {
   CustomerSideStackHeader,
   CustomerStackHeader,
 } from '@zonofi/seller-customer-stack';
-import { CustomerSideStack } from './customer-side-stack';
+import { CustomerSideBarStack } from './customer-side-bar-stack';
 import { CustomerStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
@@ -16,8 +16,8 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSIDESTACK}
-        component={CustomerSideStack}
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSIDEBARSTACK}
+        component={CustomerSideBarStack}
         options={{
           header: () => {
             return <CustomerSideStackHeader />;

@@ -47,15 +47,18 @@ export const CustomerLedgerSummaryCard: React.FC<
         primaryContentLoading={response?.isLoading}
         secondaryHeader={PAY_OR_RECIEVE}
         secondaryContent={getFormattedAmount(customerDetails?.closingBalance)}
+        secondaryContentLoading={response.isLoading}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
         primaryContent={getFormattedAmount(customerDetails?.totalCredit)}
         primaryHeader={Strings.CREDITED}
         primaryContentColor={colors.crayolaGreen.color}
+        primaryContentLoading={response?.isLoading}
         secondaryHeader={Strings.DEBITED}
         secondaryContent={getFormattedAmount(customerDetails?.totalDebit)}
         secondaryContentColor={colors.venetianRed.color}
+        secondaryContentLoading={response.isLoading}
       />
     </View>
   );

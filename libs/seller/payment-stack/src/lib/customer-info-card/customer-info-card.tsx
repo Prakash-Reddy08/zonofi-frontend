@@ -1,8 +1,13 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
+  getCustomerInvoiceItemData,
+  getSelectedInvoicesItems,
+} from '@zonofi/seller-rtk-store';
+import {
   getFormattedAmount,
   getFormattedDate,
   Strings,
+  useAppSelector,
 } from '@zonofi/seller-utilities';
 import moment from 'moment';
 import React from 'react';
@@ -14,36 +19,39 @@ import {
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface CustomerInfoCardProps {}
+export interface CustomerInfoCardProps {
+  displayInvoices?: boolean
+}
 
-export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
-  const MOCK_DATA = {
-    name: 'Sri Karilali Amman Agency',
-    invoiceNumber: '123678222',
-    date: moment(),
-    amount: 25345,
-  };
+const getInvoiceDetails = (docNumber: string, amount: number) => {
+  return (
+    <View style={styles.invoiceInfoContainer}>
+      <View>
+        <Text
+          style={styles.boldText16}
+        >{`${Strings.INVOICE_NUMBER} • ${docNumber}`}</Text>
+        {/* <Text style={styles.regularText14}>
+      {getFormattedDate(moment().toString())}
+    </Text> */}
+      </View>
+      <View style={styles.paddingV}>
+        <Text style={styles.boldText18}>{getFormattedAmount(amount)}</Text>
+      </View>
+    </View>
+  );
+};
 
-  const formattedInvoiceNumber = `${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`;
-
+export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({displayInvoices = true}) => {
+  const selectedInvoices = useAppSelector(getSelectedInvoicesItems);
+  const customer = useAppSelector(getCustomerInvoiceItemData);
   return (
     <View>
       <View style={styles.detailsContainer}>
-        <Text style={styles.regularText18}>{MOCK_DATA.name}</Text>
+        <Text style={styles.regularText18}>{customer.companyName}</Text>
         <Divider style={styles.divider} />
-        <View style={styles.invoiceInfoContainer}>
-          <View>
-            <Text style={styles.boldText16}>{formattedInvoiceNumber}</Text>
-            <Text style={styles.regularText14}>
-              {getFormattedDate(MOCK_DATA.date.toString())}
-            </Text>
-          </View>
-          <View style={styles.paddingV}>
-            <Text style={styles.boldText18}>
-              {getFormattedAmount(MOCK_DATA.amount)}
-            </Text>
-          </View>
-        </View>
+        {displayInvoices && selectedInvoices?.map((invoice) => {
+          return getInvoiceDetails(invoice?.docNumber, invoice?.invoiceAmount);
+        })}
       </View>
     </View>
   );

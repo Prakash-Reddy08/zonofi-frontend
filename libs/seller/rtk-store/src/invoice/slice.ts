@@ -1,12 +1,12 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { Customer, UnpaidInvoiceItem } from './model';
+import { Customer, SelectedInvoices } from './model';
 
 export const INVOICE_FEATURE_KEY = 'invoiceData';
 
 export interface InitialState {
   customerInvoiceItem: Customer;
-  unpaidInvoiceItems: UnpaidInvoiceItem[];
+  selectedInvoiceItems: SelectedInvoices[];
   amountToPay: number;
 }
 
@@ -29,10 +29,10 @@ export const initialState: InitialState = {
     closingBalance: 0,
     lastPaidInvoice: undefined,
     invoiceAmount: 0,
-    totalInvoices: 0
+    totalInvoices: 0,
   },
-  unpaidInvoiceItems: [],
-  amountToPay: 0
+  selectedInvoiceItems: [],
+  amountToPay: 0,
 };
 
 export const invoiceSlice = createSlice({
@@ -42,16 +42,16 @@ export const invoiceSlice = createSlice({
     updateCustomerInvoiceItemData(state, action: PayloadAction<Customer>) {
       state.customerInvoiceItem = action.payload;
     },
-    updateUnpaidInvoiceItems(
+    updateSelectedInvoiceItems(
       state,
-      action: PayloadAction<UnpaidInvoiceItem[]>
+      action: PayloadAction<SelectedInvoices[]>
     ) {
-      state.unpaidInvoiceItems = action.payload;
+      state.selectedInvoiceItems = action.payload;
     },
     updateAmountToPay(state, action: PayloadAction<number>) {
       state.amountToPay = action.payload;
-    }
-  }
+    },
+  },
 });
 
 export const invoiceReducer = invoiceSlice.reducer;
@@ -59,7 +59,7 @@ export const invoiceReducer = invoiceSlice.reducer;
 export const {
   updateCustomerInvoiceItemData,
   updateAmountToPay,
-  updateUnpaidInvoiceItems
+  updateSelectedInvoiceItems,
 } = invoiceSlice.actions;
 
 export const getInvoiceSliceState = (rootState: RootState): InitialState =>
@@ -70,9 +70,9 @@ export const getCustomerInvoiceItemData = createSelector(
   (state) => state.customerInvoiceItem
 );
 
-export const getUnpaidInvoicesItems = createSelector(
+export const getSelectedInvoicesItems = createSelector(
   getInvoiceSliceState,
-  (state) => state.unpaidInvoiceItems
+  (state) => state.selectedInvoiceItems
 );
 
 export const getAmountToPay = createSelector(

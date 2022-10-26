@@ -1,11 +1,10 @@
 import {
-  PaymentMode,
   useAppSelector,
   useGetTransactionDetails,
 } from '@zonofi/seller-utilities';
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
+import { StyleSheet, View } from 'react-native';
+import { colors } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -16,25 +15,24 @@ import moment from 'moment';
 import PaymentDetailsItem from '../payment-details-item/payment-details-item';
 import {
   getAmountPaid,
-  getOfflinePaymentDetails,
-  getSelectedCustomerInfo,
+  getCustomerInvoiceItemData,
+  getPaymentRequestId,
 } from '@zonofi/seller-rtk-store';
 import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentDetailsCardProps {
-  paymentRequestId: string;
+ 
 }
 
 export const CustomerPaymentDetailsCard: React.FC<
   CustomerPaymentDetailsCardProps
-> = ({ paymentRequestId }) => {
-  const customerInfo = useAppSelector(getSelectedCustomerInfo)
+> = () => {
+  const customerInfo = useAppSelector(getCustomerInvoiceItemData)
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const {
     isPaymentLoading,
-    isSellerLoading,
     getSellerDataAPI,
     getPaymentDetails,
     getSellerBankAccount,
@@ -47,17 +45,13 @@ export const CustomerPaymentDetailsCard: React.FC<
     }
   }, [customerInfo]);
 
-  // React.useEffect(() => {
-  //   if (paymentRequestId) {
-  //     getTransactionDetailsAPI(paymentRequestId);
-  //   }
-  // }, [paymentRequestId]);
+  const paymentRequestId = useAppSelector(getPaymentRequestId);
 
   React.useEffect(() => {
-    if ('fdf21c32-4fc6-40f5-ac04-96760a404d13') {
-      getTransactionDetailsAPI('fdf21c32-4fc6-40f5-ac04-96760a404d13');
+    if (paymentRequestId) {
+      getTransactionDetailsAPI(paymentRequestId);
     }
-  }, ['fdf21c32-4fc6-40f5-ac04-96760a404d13']);
+  }, [paymentRequestId]);
 
   React.useEffect(() => {
     if (isPaymentLoading) {
@@ -71,7 +65,6 @@ export const CustomerPaymentDetailsCard: React.FC<
 
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
-  const offlinePaymentDetails = useAppSelector(getOfflinePaymentDetails);
   const totalAmount = useAppSelector(getAmountPaid);
 
   return (
@@ -93,7 +86,7 @@ export const CustomerPaymentDetailsCard: React.FC<
         <Divider style={styles.divider} />
         <PaymentDetailsItem
           heading={Strings.CUSTOMER_TRANSACTION_ID}
-          value={paymentBuyerDetails?.transactionId}
+          value={paymentBuyerDetails?.paymentId}
         />
       </View>
     </>

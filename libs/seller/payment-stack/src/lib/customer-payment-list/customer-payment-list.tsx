@@ -92,12 +92,18 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   const onEmptyList = () => {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={{ color: colors.white.color }}>{Strings.NO_PAYMENTS}</Text>
+        {getPaymentDetailsResponse.isLoading ? (
+          <LoadingSpinner size={'large'} />
+        ) : (
+          <Text style={{ color: colors.white.color }}>
+            {Strings.NO_PAYMENTS}
+          </Text>
+        )}
       </View>
     );
   };
 
-  return config.loading && pageNo === 1 ? (
+  return getPaymentDetailsResponse.isFetching ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList

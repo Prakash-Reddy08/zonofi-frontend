@@ -13,9 +13,9 @@ import {
   getAmountToPay,
   getCustomerInvoiceItemData,
   showToast,
-  updateUnpaidInvoiceItems,
+  updateSelectedInvoiceItems,
   useGetInvoiceDetailsBySellerMutation,
-  UnpaidInvoiceItem as UnpaidInvoiceItemType,
+  SelectedInvoices,
 } from '@zonofi/seller-rtk-store';
 import {
   areNil,
@@ -43,7 +43,6 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
   const [list, setList] = useState<UnpaidInvoiceItem[]>([]);
   const customerItemData = useAppSelector(getCustomerInvoiceItemData);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
-
   useEffect(() => {
     if (
       !areNil([
@@ -66,7 +65,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
       return selectedIds.includes(value.id);
     });
     let sum = 0;
-    const unpaidInvoices: UnpaidInvoiceItemType[] = selectedItems.map((val) => {
+    const selectedInvoices: SelectedInvoices[] = selectedItems.map((val) => {
       sum = sum + val.amount;
       return {
         docNumber: val.invoiceNumber,
@@ -74,7 +73,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
           amountToPay > sum ? val.amount : amountToPay - (sum - val.amount),
       };
     });
-    dispatch(updateUnpaidInvoiceItems(unpaidInvoices));
+    dispatch(updateSelectedInvoiceItems(selectedInvoices));
   }, [selectedIds]);
 
   const selectInvoices = (list: UnpaidItemInvoice[]) => {

@@ -10,6 +10,7 @@ import {
   getFormattedAmount,
   getFormattedDate,
   StatusVariants,
+  useAppSelector,
 } from '@zonofi/seller-utilities';
 import {
   getOverDueDays,
@@ -24,6 +25,12 @@ import {
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 import _ from 'lodash';
+import {
+  getCustomerInvoiceItemData,
+  getWorkspace,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
+import { shareMessage } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface CustomerInvoiceItemProps {
@@ -47,13 +54,28 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
+  const viewRef1 = React.useRef<ShimmerRefObject>(null);
+  const viewRef2 = React.useRef<ShimmerRefObject>(null);
+
+  const [fetch, response] = useLazyGetPaymentLinkQuery();
 
   React.useEffect(() => {
     setTimeout(() => {
-      ref1.current?.show();
-      ref2.current?.show();
-      ref3.current?.show();
-      viewRef.current?.show();
+      if (!isLoading) {
+        ref1.current?.show();
+        ref2.current?.show();
+        ref3.current?.show();
+        viewRef.current?.show();
+        viewRef1.current?.show();
+        viewRef2.current?.show();
+      } else {
+        ref1.current?.hide();
+        ref2.current?.hide();
+        ref3.current?.hide();
+        viewRef.current?.hide();
+        viewRef1.current?.hide();
+        viewRef2.current?.hide();
+      }
     }, 1200);
   }, [isLoading]);
 
@@ -69,6 +91,15 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       onPress();
     }
   };
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceDetails?.id,
+      inviteId: customer.inviteId,
+    });
+  }, []);
 
   return (
     <TouchableOpacity onPress={onPressCheck} style={styles.container}>
@@ -101,23 +132,35 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       </View>
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
-        <GenerateQrButton amount={amount} navigate={navigate} />
-        <Button
-          variant="plain"
-          text={''}
-          Icon={
-            <Icon
-              name="forward"
-              type="entypo"
-              color={colors.mayaBlue.color}
-              size={18}
-            />
-          }
-          outerStyle={styles.width42}
-          style={styles.buttonContainer}
-          textStyle={styles.buttonText}
-          onPress={() => {}}
-        />
+        <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}>
+          <GenerateQrButton
+            amount={amount}
+            docNumber={invoiceNumber}
+            navigate={navigate}
+          />
+        </ShimmerView>
+        <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
+          <Button
+            variant="plain"
+            text={''}
+            Icon={
+              <Icon
+                name="forward"
+                type="entypo"
+                color={colors.mayaBlue.color}
+                size={18}
+              />
+            }
+            outerStyle={styles.width42}
+            style={styles.buttonContainer}
+            textStyle={styles.buttonText}
+            onPress={() =>
+              shareMessage(
+                `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
+              )
+            }
+          />
+        </ShimmerView>
       </View>
     </TouchableOpacity>
   );
@@ -181,6 +224,11 @@ const styles = StyleSheet.create({
   },
   shimmer20: {
     width: wp(20),
+    marginVertical: hp(0.5),
+  },
+  shimmerButton: {
+    width: wp(40),
+    height: hp(4),
     marginVertical: hp(0.5),
   },
 });
