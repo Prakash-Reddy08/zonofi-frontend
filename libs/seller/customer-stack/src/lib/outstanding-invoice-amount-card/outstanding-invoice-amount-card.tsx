@@ -120,7 +120,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
         </View>
       </View>
       <View style={{ flexDirection: 'row' }}>
-        <Button
+        {/* <Button
           variant={'gradient'}
           text={_.startCase(Strings.PAY_NOW)}
           onPress={() => {
@@ -143,7 +143,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
             paddingRight: wp(4),
             paddingBottom: wp(5),
           }}
-        />
+        /> */}
         <Button
           variant={'gradient'}
           text={Strings.SHARE_PAYMENT}
@@ -151,11 +151,15 @@ export const OutstandingInvoiceAmountCard: React.FC<
             shareMessage(message);
           }}
           style={{
-            paddingHorizontal: wp(3.4),
+            paddingHorizontal: wp(27),
             paddingVertical: hp(2.2),
             borderRadius: 6,
           }}
-          outerStyle={{ paddingHorizontal: wp(2), paddingBottom: wp(5) }}
+          outerStyle={{
+            marginLeft: wp(0.5),
+            paddingHorizontal: wp(5),
+            paddingBottom: wp(5),
+          }}
         />
       </View>
     </View>

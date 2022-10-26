@@ -171,8 +171,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkGunmetal.primary,
     marginVertical: hp(0.5),
     paddingBottom: hp(1),
-    paddingTop: hp(2),
+    paddingTop: hp(1),
     borderRadius: 6,
+    marginHorizontal: wp(2),
   },
   rowContainer: {
     flexDirection: 'row',

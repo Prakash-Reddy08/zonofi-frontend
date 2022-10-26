@@ -280,32 +280,30 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 color={colors.white.color}
               />
             </View>
-            <View>
-              <HeaderSubheader
-                header={Strings.CONFIRMED_ORDER_VALUE}
-                subHeader={getFormattedAmount(
-                  Number(response?.data?.totalWithTax ?? '0')
-                )}
-                subHeaderColor={colors.munsellGreen.color}
-                containerStyle={styles.headerSubheaderContainer}
-                loading={response?.isLoading}
-                headerFontConfig={styles.headerText}
-              />
-              {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
-                <Tag
-                  variant={StatusVariants.SUCCESS}
-                  text={Strings.NET_VALUE.replace(
-                    'X',
-                    `\n${getFormattedAmount(
-                      Number(
-                        response?.data?.getBilledOrderLineCountByNumber[0]
-                          ?.invoiceAmount ?? 0
-                      )
-                    )}`
-                  )}
-                />
+            <HeaderSubheader
+              header={Strings.CONFIRMED_VALUE}
+              subHeader={getFormattedAmount(
+                Number(response?.data?.totalWithTax ?? '0')
               )}
-            </View>
+              subHeaderColor={colors.munsellGreen.color}
+              containerStyle={styles.headerSubheaderContainer}
+              loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
+            />
+            {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
+              <Tag
+                variant={StatusVariants.SUCCESS}
+                text={Strings.NET_VALUE.replace(
+                  'X',
+                  `\n${getFormattedAmount(
+                    Number(
+                      response?.data?.getBilledOrderLineCountByNumber[0]
+                        ?.invoiceAmount ?? 0
+                    )
+                  )}`
+                )}
+              />
+            )}
           </View>
         );
       default:

@@ -10,6 +10,10 @@ import {
 } from '@zonofi/seller-customer-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import {
   SceneMap,
   TabBar,
   TabBarIndicator,
@@ -164,6 +168,7 @@ const styles = StyleSheet.create({
   },
   tabBarStyle: {
     backgroundColor: colors.darkGunmetal.primary,
+    marginBottom: hp(1),
   },
   label: {
     fontFamily: fontConfig.default.regular.fontFamily,
