@@ -3,6 +3,7 @@ import { RootState } from '../root';
 import { Workspace, Principal } from './model';
 import { workspaceApi } from './api';
 import _ from 'lodash';
+import { store } from '@zonofi/zono-money-store';
 
 const WORKSPACE_FEATURE_KEY = 'workspace';
 
@@ -64,6 +65,11 @@ const getWorkspaceState = (rootState: RootState): workspaceState =>
   rootState[WORKSPACE_FEATURE_KEY];
 
 export const getWorkspaceId = createSelector(
+  getWorkspaceState,
+  (state) => state.workspace.id
+);
+
+export const getWorkspaceById = createSelector(
   getWorkspaceState,
   (state) => state.workspace.id
 );

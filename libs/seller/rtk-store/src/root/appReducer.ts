@@ -5,6 +5,7 @@ import { invoiceSlice } from '../invoice';
 import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
 import { workspaceSlice } from '../workspace';
+import { channelSlice } from '../channel';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -13,7 +14,8 @@ const appReducer = combineReducers({
   [paymentSlice.name]: paymentSlice.reducer,
   [invoiceSlice.name]: invoiceSlice.reducer,
   [workspaceSlice.name]: workspaceSlice.reducer,
-  [invoiceSlice.name]: invoiceSlice.reducer
+  [invoiceSlice.name]: invoiceSlice.reducer,
+  [channelSlice.name]: channelSlice.reducer,
 });
 
 export default appReducer;
