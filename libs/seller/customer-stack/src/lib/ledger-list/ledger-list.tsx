@@ -39,6 +39,8 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
         startDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalStart,
         endDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalEnd,
         pageNo: pageNo,
+        pageSize: 3
+
       });
     }
   }, [workspaceId, customer?.inviteId, pageNo]);
@@ -76,7 +78,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       <CustomerLedgerSummaryCard />
       <MonthlyLedgerSummary />
       <Divider style={styles.divider} />
-      {response.isFetching ? (
+      {response.isFetching && pageNo === 1 ? (
         <View style={styles.emptyContainer}>
           <LoadingSpinner size={'large'} />
         </View>
