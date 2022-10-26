@@ -102,6 +102,7 @@ export const PrincipalScreen: React.FC<
         <LatestSummaryClaimsCard
           principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
           principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToClaimScreen}
         />
       </GradientView>
     </ScrollView>
