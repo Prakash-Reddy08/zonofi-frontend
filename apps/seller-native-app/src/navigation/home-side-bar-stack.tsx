@@ -9,7 +9,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { StyleSheet } from 'react-native';
-import { colors, Z_SVGS } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
@@ -31,12 +31,31 @@ export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
       sideBarActiveBackgroundColor={colors.richBlack.color}
       sideBarInactiveTintColor={colors.white.color}
     >
-      {!_.isUndefined(selectedPrincipal) && <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
-        component={PrincipalScreen}
+      {!_.isUndefined(selectedPrincipal) && (
+        <Stack.Screen
+          name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
+          component={PrincipalScreen}
+          options={{
+            title: Strings.PRINCIPAL,
+            sideBarLabelStyle: styles.labelStyle,
+            sideBarIcon: ({ focused }) => (
+              <Icon
+                name="bookmark"
+                type="font-awesome"
+                size={25}
+                color={focusedStateWiseColors(focused)}
+              />
+            ),
+          }}
+        />
+      )}
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
+        component={ZonoMoneyScreen}
         options={{
-          title: Strings.PRINCIPAL,
-          sideBarLabelStyle: styles.labelStyle,
+          tabBarStyle: { display: 'none' },
+          tabBarVisible: false,
+          title: _.startCase(_.camelCase(Strings.DASHBOARD)),
           sideBarIcon: ({ focused }) => (
             <Icon
               name="piechart"
@@ -45,17 +64,6 @@ export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
               color={focusedStateWiseColors(focused)}
             />
           ),
-        }}
-      />}
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
-        component={ZonoMoneyScreen}
-        options={{
-          tabBarStyle: { display: 'none' },
-          tabBarVisible: false,
-          title: _.startCase(_.camelCase(Strings.ZONOMONEY)),
-          sideBarIcon: ({ focused }) =>
-            focused ? <Z_SVGS.ZonoMoneyIconActive /> : <Z_SVGS.ZonoMoneyIcon />,
           sideBarLabelStyle: styles.labelStyle,
         }}
       />
@@ -70,7 +78,7 @@ const styles = StyleSheet.create({
     marginVertical: hp(0.7),
     marginHorizontal: wp(1.2),
     paddingVertical: hp(1.2),
-    paddingHorizontal: wp(1),
+    paddingHorizontal: wp(0.3),
     borderRadius: 10,
   },
   barStyle: {
@@ -80,6 +88,6 @@ const styles = StyleSheet.create({
   labelStyle: {
     textAlign: 'center',
     fontSize: 12,
-    fontFamily: 'FiraSans-Regular',
+    ...fontConfig.default.regular,
   },
 });

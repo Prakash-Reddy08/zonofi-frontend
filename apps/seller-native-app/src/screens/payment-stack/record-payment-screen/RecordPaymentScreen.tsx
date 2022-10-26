@@ -24,7 +24,7 @@ import { useDispatch } from 'react-redux';
 
 export const RecordPaymentScreen: React.FC<
   PaymentStackNavProps<'RecordPaymentScreen'>
-> = ({navigation}) => {
+> = ({ navigation }) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const amountToPay = useAppSelector(getAmountToPay);
   const presentModal = React.useCallback(() => {
@@ -38,12 +38,11 @@ export const RecordPaymentScreen: React.FC<
   };
   const dispatch = useDispatch();
   const [amount, setAmount] = React.useState(0);
-  
 
   return (
     <GradientView>
-      <CustomerInfoCard displayInvoices={false} />
-      <OutstandingCard />
+      <CustomerInfoCard displayInvoices={false} displayoutStanding={true} />
+      {/* <OutstandingCard /> */}
       <View style={styles.container}>
         <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
         <FloatingLabelInput
@@ -53,10 +52,8 @@ export const RecordPaymentScreen: React.FC<
           keyboardType={InputKeyboardType.NUMBER}
           onChangeText={(value) => {
             const parsedAmount = parseFloat(value);
-            if (!isNaN(parsedAmount)) 
-            setAmount(parsedAmount);
-            }
-          }
+            if (!isNaN(parsedAmount)) setAmount(parsedAmount);
+          }}
         />
       </View>
       <InvoiceSettlementList amountToPay={amount} />
@@ -64,7 +61,7 @@ export const RecordPaymentScreen: React.FC<
         <Button
           variant={'gradient'}
           text={Strings.NEXT}
-          onPress={()=> {
+          onPress={() => {
             dispatch(updateAmountPaid(amount));
             presentModal();
           }}

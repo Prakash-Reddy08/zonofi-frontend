@@ -134,11 +134,15 @@ export const OutstandingInvoiceAmountCard: React.FC<
             }
           }}
           style={{
-            paddingHorizontal: 15,
-            paddingVertical: 18,
+            paddingHorizontal: wp(13.5),
+            paddingVertical: hp(2.2),
             borderRadius: 6,
           }}
-          outerStyle={{ paddingLeft: 20, paddingRight: 30, paddingBottom: 15 }}
+          outerStyle={{
+            paddingLeft: wp(5),
+            paddingRight: wp(4),
+            paddingBottom: wp(5),
+          }}
         />
         <Button
           variant={'gradient'}
@@ -147,11 +151,11 @@ export const OutstandingInvoiceAmountCard: React.FC<
             shareMessage(message);
           }}
           style={{
-            paddingHorizontal: 15,
-            paddingVertical: 18,
+            paddingHorizontal: wp(3.4),
+            paddingVertical: hp(2.2),
             borderRadius: 6,
           }}
-          outerStyle={{ paddingHorizontal: 10, paddingBottom: 15 }}
+          outerStyle={{ paddingHorizontal: wp(2), paddingBottom: wp(5) }}
         />
       </View>
     </View>
@@ -198,12 +202,12 @@ const styles = StyleSheet.create({
   },
   shimmer15: {
     width: wp(15),
-    marginVertical: hp(0.5),
-    marginHorizontal: wp(1),
+    marginVertical: hp(3),
+    marginHorizontal: wp(2),
   },
   shimmer30: {
     width: wp(30),
-    marginVertical: hp(0.5),
-    marginHorizontal: wp(1),
+    marginVertical: hp(3),
+    marginHorizontal: wp(2),
   },
 });

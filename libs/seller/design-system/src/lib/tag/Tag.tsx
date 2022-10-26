@@ -7,7 +7,10 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 /* eslint-disable-next-line */
 export interface TagProps {
   variant: StatusVariants;
@@ -84,9 +87,9 @@ export const Tag: React.FC<TagProps> = ({ variant, text }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: hp(0.25),
-    paddingHorizontal: wp(1.5),
-    marginHorizontal: wp(1),
+    paddingVertical: hvp(4),
+    paddingHorizontal: wvp(7),
+    marginHorizontal: wvp(10),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,

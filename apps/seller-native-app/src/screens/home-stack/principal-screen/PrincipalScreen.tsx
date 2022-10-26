@@ -40,6 +40,9 @@ export const PrincipalScreen: React.FC<
   return (
     <ScrollView style={styles.container}>
       <GradientView>
+        <Text style={[styles.medium12, styles.paddingT20]}>
+          {Strings.PRINCIPAL_LEDGER}
+        </Text>
         <LedgerSummaryCard
           workspaceId={workspaceId}
           principalId={selectedPrincipal?.id}

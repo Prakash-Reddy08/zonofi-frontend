@@ -128,8 +128,8 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkGunmetal.primary,
     marginVertical: hp(0.5),
-    paddingBottom: hp(2.5),
-    paddingTop: hp(2),
+    paddingBottom: hp(2),
+    paddingTop: hp(1),
     borderRadius: 6,
   },
   rowContainer: {

@@ -207,6 +207,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
           </View>
         );
@@ -227,6 +228,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
               <Icon
@@ -251,6 +253,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               }
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
           </View>
         );
@@ -268,6 +271,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
               <Icon
@@ -285,6 +289,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 subHeaderColor={colors.munsellGreen.color}
                 containerStyle={styles.headerSubheaderContainer}
                 loading={response?.isLoading}
+                headerFontConfig={styles.headerText}
               />
               {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
                 <Tag
@@ -331,21 +336,13 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
           header={orderData[0].header}
           subHeader={orderData[0].subHeader}
           loading={response?.isLoading}
-          headerFontConfig={{
-            ...fontConfig.default.medium,
-            fontSize: 10,
-            letterSpacing: 1,
-          }}
+          headerFontConfig={styles.headerText}
         />
         <HeaderSubheader
           header={orderData[2].header}
           subHeader={orderData[2].subHeader}
           loading={response?.isLoading}
-          headerFontConfig={{
-            ...fontConfig.default.medium,
-            fontSize: 10,
-            letterSpacing: 1,
-          }}
+          headerFontConfig={styles.headerText}
         />
       </View>
       <View style={styles.row}>
@@ -353,21 +350,13 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
           header={orderData[1].header}
           subHeader={orderData[1].subHeader}
           loading={response?.isLoading}
-          headerFontConfig={{
-            ...fontConfig.default.medium,
-            fontSize: 10,
-            letterSpacing: 1,
-          }}
+          headerFontConfig={styles.headerText}
         />
         <HeaderSubheader
           header={orderData[3].header}
           subHeader={orderData[3].subHeader}
           loading={response?.isLoading}
-          headerFontConfig={{
-            ...fontConfig.default.medium,
-            fontSize: 10,
-            letterSpacing: 1,
-          }}
+          headerFontConfig={styles.headerText}
         />
       </View>
       {getBottomCard(response?.data?.status ?? '')}
@@ -386,13 +375,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     paddingHorizontal: wvp(10),
-    paddingBottom: hvp(15),
+    paddingBottom: hvp(13),
   },
   card: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    paddingVertical: hvp(10),
+    paddingVertical: hvp(9),
     marginHorizontal: wvp(10),
     backgroundColor: colors.manatee.opacity10,
     borderRadius: 4,
@@ -406,7 +395,7 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 1,
-    marginBottom: hvp(10),
+    marginBottom: hvp(5),
     marginTop: hvp(5),
   },
   regularText: {
@@ -430,5 +419,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.white.color,
+  },
+  headerText: {
+    ...fontConfig.default.medium,
+    fontSize: 10,
+    letterSpacing: 1,
   },
 });

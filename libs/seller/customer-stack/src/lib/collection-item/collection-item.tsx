@@ -2,6 +2,7 @@ import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
 import {
   getFormattedAmount,
   getFormattedDate,
+  getFormattedString,
   StatusVariants,
   useAppSelector,
 } from '@zonofi/seller-utilities';
@@ -79,8 +80,11 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     }
   }, [response]);
 
-  const formattedName =
-    showOverdue && overdue ? titleTruncate(customerName, 10) : titleTruncate(customerName, 15);
+  const formattedName = getFormattedString(
+    showOverdue && overdue
+      ? titleTruncate(customerName, 10)
+      : titleTruncate(customerName, 15)
+  );
   const formattedAmount = getFormattedAmount(amount);
   const formattedDate = getFormattedDate(date, 'short-simple');
   const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
@@ -147,7 +151,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
                     name="forward"
                     type="entypo"
                     color={colors.mayaBlue.color}
-                    size={22}
+                    size={18}
                   />
                   <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
                 </>
@@ -201,13 +205,13 @@ const styles = StyleSheet.create({
   button: {
     backgroundColor: colors.arsenic.teritiary,
     paddingVertical: hp(0.25),
-    paddingHorizontal: wp(2),
+    paddingHorizontal: wp(1),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,
   },
   buttonText: {
-    ...fontConfig.default.medium,
+    ...fontConfig.default.regular,
     fontSize: 12,
     color: colors.mayaBlue.color,
     marginTop: -hvp(5),

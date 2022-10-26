@@ -402,7 +402,7 @@
   "NO_LEDGERS": "No Ledgers",
   "MODE_OF_PAYMNT": "Mode Of Payment",
   "NEXT": "Next",
-  "TOTAL_AMT": "Total Amount",
+  "TOTAL_AMT": "Total Amt",
   "TOTAL_INVOICES": "Total Invoices",
   "DUE_CUSTOMERS": "Due Customers",
   "CUSTOMERS": "Customers",
@@ -417,5 +417,7 @@
   "EMPTY": "-",
   "TRANSACTION_DETAILS": "Transaction details",
   "DOC_NO": "Doc No. X",
-  "PAYMENT_LINK": "Payment Link"
+  "PAYMENT_LINK": "Payment Link",
+  "DASHBOARD": "Dashboard",
+  "PRINCIPAL_LEDGER": "Principal Ledger"
 }
