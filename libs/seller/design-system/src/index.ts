@@ -1,3 +1,4 @@
+export * from './lib/fab-group/fab-group';
 export * from './lib/toast-component/toast-component';
 export * from './lib/tag/Tag';
 export * from './lib/avatar/avatar';

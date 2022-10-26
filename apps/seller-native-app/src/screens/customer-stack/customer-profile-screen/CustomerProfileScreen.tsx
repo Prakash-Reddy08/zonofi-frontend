@@ -1,14 +1,19 @@
 import { CustomerStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  colors,
+  FabGroup,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 import {
   CustomerInvoiceList,
   LedgerList,
   OutstandingInvoiceAmountCard,
   UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { areNil, SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
   SceneMap,
   TabBar,
@@ -21,10 +26,40 @@ import {
   RecordPaymentBottomModalSheet,
 } from '@zonofi/seller-payment-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  getCustomerInvoiceItemData,
+  getWorkspace,
+  updateAmountToPay,
+  useGetCustomerInvoicesMutation,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
 
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
+  const [request, response] = useGetCustomerInvoicesMutation();
+  const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const workspaceDetails = useAppSelector(getWorkspace);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (!areNil([customerItem.sellerWorkspaceId, customerItem.inviteId])) {
+      request({
+        sellerWorkspaceId: customerItem.sellerWorkspaceId,
+        inviteId: customerItem.inviteId,
+        includeDueInvoice: true,
+        includeInvoiceDetails: true,
+        includeLastPayment: true,
+      });
+      paymentRequest({
+        workspaceId: workspaceDetails?.id,
+        inviteId: customerItem.inviteId,
+      });
+    }
+  }, [customerItem]);
+  const customerDetails = response?.data?.customers[0];
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
@@ -46,7 +81,11 @@ export const CustomerProfileScreen: React.FC<
       screen: SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN,
     });
   };
-
+  const navigateToRecordPaymentScreen = () => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+    });
+  };
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
@@ -133,6 +172,27 @@ export const CustomerProfileScreen: React.FC<
             tabStyle={styles.tabStyle}
           />
         )}
+      />
+      <FabGroup
+        actions={[
+          {
+            icon: 'plus',
+            label: 'pay now',
+            onPress: () => {
+              {
+                if (customerDetails) {
+                  if (customerDetails.outStandingBalance) {
+                    dispatch(
+                      updateAmountToPay(customerDetails?.outStandingBalance)
+                    );
+
+                    navigateToRecordPaymentScreen();
+                  }
+                }
+              }
+            },
+          },
+        ]}
       />
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
