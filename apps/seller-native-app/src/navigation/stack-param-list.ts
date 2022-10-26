@@ -31,6 +31,7 @@ export type HomeSideStackNavProps<T extends keyof HomeSideBarStackParamList> = {
 export type HomeStackParamList = {
   HomeSideStack: undefined;
   OrdersScreen: undefined;
+  ChequeBookScreen: undefined;
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
