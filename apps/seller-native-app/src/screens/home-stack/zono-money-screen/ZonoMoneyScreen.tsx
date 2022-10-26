@@ -1,4 +1,4 @@
-import { HomeStackNavProps } from '../../../navigation/stack-param-list';
+import { HomeSideBarStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import {
   Text,
@@ -30,7 +30,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 
 
 export const ZonoMoneyScreen: React.FC<
-  HomeStackNavProps<'ZonoMoneyScreen'>
+HomeSideBarStackNavProps<'ZonoMoneyScreen'>
 > = ({ navigation }) => {
   const [scrollEnabled, setscrollEnabled] = React.useState(true);
   const workspaceId = useAppSelector(getWorkspaceId);

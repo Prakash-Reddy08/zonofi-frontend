@@ -1,3 +1,4 @@
+import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 import { Button } from '@zonofi/seller-design-system';
 import {
   addQRImage,
@@ -47,6 +48,8 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const amountToPay = useAppSelector(getAmountToPay);
   const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
+  const { dismiss, dismissAll } = useBottomSheetModal();
+
   console.error(amountToPay, 'amountToPay')
 
   const onCollectPayment = () => {
@@ -89,10 +92,10 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   };
 
   useEffect(() => {
-    console.log(response, 'RESPO123');
     if (response.isSuccess && !_.isNil(response.data)) {
       dispatch(updatePaymentMode(Mode.OFFLINE));
-      dispatch(updatePaymentRequestId(response?.data?.id))
+      dispatch(updatePaymentRequestId(response?.data?.id));
+      dismiss();
       navigate();
     } else if (response.isError) {
       dispatch(

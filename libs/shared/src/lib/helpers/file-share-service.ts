@@ -1,10 +1,7 @@
-import { getFCToken, store } from '@zonofi/zono-money-store';
 import { PermissionsAndroid, Platform } from 'react-native';
 import ReactNativeBlobUtil from 'react-native-blob-util';
 import { Share as RNShare } from 'react-native';
 import Share from 'react-native-share';
-
-import { getConfigValue } from '@zonofi/zono-money-helpers';
 
 const requestPermission = async () => {
   if (Platform.OS === 'android') {
@@ -19,13 +16,13 @@ const requestPermission = async () => {
 
 export const shareFile = (
   fileName: string,
-  link: string,
+  url: string,
+  accessToken: string,
   setLoading: (state: boolean) => void
 ) => {
   const dirs = ReactNativeBlobUtil.fs.dirs;
-  const accessToken = getFCToken(store.getState());
-  const baseUrl = getConfigValue('REQUEST_BASE_URL');
   requestPermission();
+
   ReactNativeBlobUtil.config({
     fileCache: true,
     appendExt: 'pdf',
@@ -37,7 +34,7 @@ export const shareFile = (
       path: `${dirs.DownloadDir}/Download/zono/${fileName}`,
     },
   })
-    .fetch('GET', `${baseUrl}${link}`, {
+    .fetch('GET', url, {
       Accept: 'application/pdf',
       'Content-Type': 'application/pdf',
       Authorization: `Bearer ${accessToken}`,

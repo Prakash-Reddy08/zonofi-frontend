@@ -23,14 +23,18 @@ export type HomeSideBarStackParamList = {
   FeedsScreen: undefined;
   ZonoMoneyScreen: undefined;
 };
-export type HomeSideStackNavProps<T extends keyof HomeSideBarStackParamList> = {
+export type HomeSideBarStackNavProps<
+  T extends keyof HomeSideBarStackParamList
+> = {
   navigation: NativeStackNavigationProp<HomeSideBarStackParamList, T>;
   route: RouteProp<HomeSideBarStackParamList, T>;
 };
 
 export type HomeStackParamList = {
-  HomeSideStack: undefined;
-  OrdersScreen: undefined;
+  HomeSideBarStack: undefined;
+  OrdersScreen: {
+    orderId: string | undefined;
+  };
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
@@ -49,7 +53,7 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
 };
 
 export type CustomerStackParamList = {
-  CustomerSideStack: undefined;
+  CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
 };
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {

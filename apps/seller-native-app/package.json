@@ -93,6 +93,7 @@
     "@shopify/react-native-skia": "*",
     "d3": "*",
     "react-native-tab-view": "*",
-    "react-native-pager-view": "*"
+    "react-native-pager-view": "*",
+    "react-native-webview": "*"
   }
 }

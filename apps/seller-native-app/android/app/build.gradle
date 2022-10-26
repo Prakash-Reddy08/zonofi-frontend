@@ -1,5 +1,14 @@
 apply plugin: "com.android.application"
 
+ project.ext.envConfigFiles = [
+  productiondebug: "../../.env.seller.production",
+  productionrelease: "../../.env.seller.production",
+  qarelease: "../../.env.seller.qa",
+  qadebug: "../../.env.seller.qa",
+]
+
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
 import com.android.build.OutputFile
 
 /**
@@ -186,6 +195,12 @@ android {
             proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
         }
     }
+     flavorDimensions "default"
+     productFlavors {
+        production {}
+        qa {}
+    }
+
 
     // applicationVariants are e.g. debug, release
     applicationVariants.all { variant ->

@@ -1,4 +1,4 @@
-import { CustomerSideStackNavProps } from '../../../navigation';
+import { CustomerSideBarStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet } from 'react-native';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
@@ -7,7 +7,7 @@ import { CollectionList } from '@zonofi/seller-customer-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const AllCustomersScreen: React.FC<
-  CustomerSideStackNavProps<'AllCustomersScreen'>
+CustomerSideBarStackNavProps<'AllCustomersScreen'>
 > = ({ navigation }) => {
   const navigate = () => {
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN);

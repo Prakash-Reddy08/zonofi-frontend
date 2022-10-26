@@ -1,4 +1,4 @@
-import { HomeStackNavProps } from '../../../navigation/stack-param-list';
+import { HomeSideBarStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import {
   ScrollView,
@@ -18,20 +18,32 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 export const PrincipalScreen: React.FC<
-  HomeStackNavProps<'PrincipalScreen'>
+  HomeSideBarStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const workspaceId  = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const navigateToOrderScreen = (orderId?: string) => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN,
+      params: {
+        orderId: orderId,
+      },
+    });
+  };
 
   return (
     <ScrollView style={styles.container}>
       <GradientView>
-        <LedgerSummaryCard workspaceId ={workspaceId} principalId={selectedPrincipal?.id} />
+        <LedgerSummaryCard
+          workspaceId={workspaceId}
+          principalId={selectedPrincipal?.id}
+        />
         <View style={styles.iconRow}>
           <IconCard
             iconColor={colors.white.color}
@@ -46,6 +58,7 @@ export const PrincipalScreen: React.FC<
             iconType="font-awesome5"
             text={Strings.ORDERS}
             containerStyle={styles.iconContainer}
+            onPress={() => navigateToOrderScreen()}
           />
           <IconCard
             iconColor={colors.white.color}
@@ -70,14 +83,15 @@ export const PrincipalScreen: React.FC<
         <LatestSummaryOrderCard
           principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
           principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToOrderScreen}
         />
         <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
           {Strings.LATEST_CLAIM}
         </Text>
         <LatestSummaryClaimsCard
-         principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-         principalInviteId={selectedPrincipal?.inviteId}
-          />
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+        />
       </GradientView>
     </ScrollView>
   );

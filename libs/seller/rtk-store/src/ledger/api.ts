@@ -1,11 +1,5 @@
 import { Api } from '../api';
-import { Customer } from '../invoice';
-import {
-  CustomerLedgerSummaryRequest,
-  CustomerLedgerSummaryResponse,
-  CustomerLedgerRequest,
-  CustomerLedgerResponse,
-} from './model';
+import { CustomerLedgerRequest, CustomerLedgerResponse } from './model';
 
 export const ledgerApi = Api.injectEndpoints({
   endpoints: (builder) => ({
