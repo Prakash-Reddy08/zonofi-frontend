@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: hp(0.7),
-    marginHorizontal: wp(1.2),
+    marginHorizontal: wp(1),
     paddingVertical: hp(1.2),
     paddingHorizontal: wp(0.3),
     borderRadius: 10,
