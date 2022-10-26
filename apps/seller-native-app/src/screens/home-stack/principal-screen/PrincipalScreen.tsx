@@ -37,6 +37,16 @@ export const PrincipalScreen: React.FC<
     });
   };
 
+  const navigateToClaimScreen = (claimId?: string) => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+      params: {
+        claimId: claimId,
+      },
+    });
+  };
+
   return (
     <ScrollView style={styles.container}>
       <GradientView>
@@ -66,6 +76,7 @@ export const PrincipalScreen: React.FC<
             iconType="entypo"
             text={Strings.CLAIMS}
             containerStyle={styles.iconContainer}
+            onPress={() => navigateToClaimScreen()}
           />
           <IconCard
             iconColor={colors.darkGunmetal.primary}
