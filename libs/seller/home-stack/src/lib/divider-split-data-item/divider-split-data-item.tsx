@@ -105,5 +105,6 @@ const styles = StyleSheet.create({
   verticalDivider: {
     width: 0.4,
     height: hvp(30),
+    color: colors.manatee.opacity20,
   },
 });

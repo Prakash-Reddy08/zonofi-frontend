@@ -103,12 +103,11 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     );
   };
 
-  return getPaymentDetailsResponse.isFetching ? (
+  return getPaymentDetailsResponse.isLoading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
       data={list}
-      extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}
       keyExtractor={(item) => item.id}
@@ -117,6 +116,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       onEndReached={onListEnd}
       renderItem={({ item }) => (
         <CustomerPaymentItem
+          key={item.id}
           amount={item?.amountPaid ?? Strings.EMPTY}
           date={item?.paymentDate ?? Strings.EMPTY}
           isLoading={getPaymentDetailsResponse.isLoading}

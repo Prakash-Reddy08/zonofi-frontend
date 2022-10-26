@@ -3,7 +3,7 @@ import {
   addQRImage,
   getCustomerInvoiceItemData,
   showToast,
-  updateAmountPaid,
+  updateAmountToPay,
   updatePaymentMode,
   updatePaymentRequestId,
   updateSelectedInvoiceItems,
@@ -43,7 +43,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
   const customerDetails = useAppSelector(getCustomerInvoiceItemData);
 
   const onCollectPayment = () => {
-    dispatch(updateAmountPaid(amount));
+    dispatch(updateAmountToPay(amount));
     dispatch(updateSelectedInvoiceItems([{
       invoiceAmount : amount,
       docNumber: docNumber
@@ -52,7 +52,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
       CreatePaymentRequest: {
         inviteId: customerDetails?.inviteId,
         sellerWorkspaceId: customerDetails?.sellerWorkspaceId,
-        amountPaid: 1,
+        amountPaid: amount,
         currencyCode: 'INR',
         generateQr: true,
         paymentProvider: PaymentProvider.CFAUTOCOLLECT,

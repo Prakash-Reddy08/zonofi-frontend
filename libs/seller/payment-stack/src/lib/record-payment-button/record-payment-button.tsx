@@ -61,7 +61,7 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
         paymentMode: !(formKey === FormKeys.ChequeForm)
           ? PaymentMode.CASH
           : PaymentMode.CHEQUE,
-        amountPaid: 1,
+        amountPaid: amountToPay,
         currencyCode: 'INR',
         instrumentNumber:
           formKey === FormKeys.ChequeForm && !_.isEmpty(formValues)

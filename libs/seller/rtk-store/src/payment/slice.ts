@@ -30,20 +30,13 @@ export const paymentSlice = createSlice({
     updatePaymentMode(state, action: PayloadAction<PaymentMode>) {
       state.paymentMode = action.payload;
     },
-    updateAmountPaid(state, action: PayloadAction<number>) {
-      state.amountPaid = action.payload;
-    },
   },
 });
 
 export const paymentReducer = paymentSlice.reducer;
 
-export const {
-  addQRImage,
-  updatePaymentRequestId,
-  updateAmountPaid,
-  updatePaymentMode,
-} = paymentSlice.actions;
+export const { addQRImage, updatePaymentRequestId, updatePaymentMode } =
+  paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
   rootState[PAYMENT_FEATURE_KEY];
@@ -61,9 +54,4 @@ export const getPaymentRequestId = createSelector(
 export const getPaymentMode = createSelector(
   getPaymentSliceState,
   (state) => state.paymentMode
-);
-
-export const getAmountPaid = createSelector(
-  getPaymentSliceState,
-  (state) => state.amountPaid
 );
