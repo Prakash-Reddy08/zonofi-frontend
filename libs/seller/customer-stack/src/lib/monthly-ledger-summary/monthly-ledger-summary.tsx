@@ -7,7 +7,7 @@ import {
 import moment from 'moment';
 import {
   getWorkspaceId,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   getFormattedAmount,
@@ -23,7 +23,7 @@ export const MonthlyLedgerSummary: React.FC<
   MonthlyLedgerSummaryProps
 > = ({}) => {
   const month = moment().format('MMMM');
-  const [fetch, response] = useLazyGetCustomerInvoicesQuery();
+  const [fetch, response] = useGetCustomerInvoicesMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = '01774a51-27ac-4f0a-b23c-8183166e4d96';
 

@@ -10,7 +10,7 @@ import { View, StyleSheet } from 'react-native';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
   getWorkspaceId,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 
@@ -20,7 +20,7 @@ export interface CustomerLedgerSummaryCardProps {}
 export const CustomerLedgerSummaryCard: React.FC<
   CustomerLedgerSummaryCardProps
 > = () => {
-  const [fetch, response] = useLazyGetCustomerInvoicesQuery();
+  const [fetch, response] = useGetCustomerInvoicesMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const inviteId = '01774a51-27ac-4f0a-b23c-8183166e4d96';
   React.useEffect(() => {

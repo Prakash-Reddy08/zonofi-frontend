@@ -23,7 +23,7 @@ import {
   getCustomerInvoiceItemData,
   getWorkspace,
   updateAmountToPay,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
@@ -38,7 +38,7 @@ export interface OutstandingInvoiceAmountCardProps {
 export const OutstandingInvoiceAmountCard: React.FC<
   OutstandingInvoiceAmountCardProps
 > = ({ onPress }) => {
-  const [request, response] = useLazyGetCustomerInvoicesQuery();
+  const [request, response] = useGetCustomerInvoicesMutation();
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceDetails = useAppSelector(getWorkspace);

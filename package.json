@@ -17,6 +17,7 @@
     "start-seller-web-app:prod": "npx env-cmd -f .env.seller.prod nx serve seller-web-app",
     "seller:android": "nx run-android seller-native-app",
     "start-seller-android:qa": "nx run-android seller-native-app --variant=qadebug",
+    "build-seller-android:qa": "nx run-android seller-native-app --variant=qarelease",
     "android:staging": "nx run-android native-app --variant=stagingdebug",
     "android:staging-release": "nx run-android native-app --variant=stagingrelease",
     "android:dev": "nx run-android native-app --variant=developmentdebug",

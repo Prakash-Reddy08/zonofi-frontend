@@ -38,7 +38,7 @@ export const invoiceApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerInvoices: builder.query<
+    getCustomerInvoices: builder.mutation<
       CustomerInvoicesResponse,
       CustomerInvoicesRequest
     >({
@@ -57,5 +57,5 @@ export const {
   useGetInvoiceDetailsBySellerMutation,
   useLazyGetWorkSpaceDetailsByIdQuery,
   useGetAccountDetailsMutation,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
 } = invoiceApi;

@@ -4,7 +4,7 @@ import {
   getWorkspaceId,
   showToast,
   updateCustomerInvoiceItemData,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import {
   CollectionListVariants,
@@ -30,7 +30,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   onPress,
 }) => {
   const dispatch = useDispatch();
-  const [fetch, response] = useLazyGetCustomerInvoicesQuery();
+  const [fetch, response] = useGetCustomerInvoicesMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
@@ -45,10 +45,10 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         includeLastPayment: true,
         status: variant,
         pageNo: pageNo,
-        pageSize: 5,
+        pageSize: 7,
       });
     }
-  }, [variant]);
+  }, [variant, pageNo]);
 
   const parseData = () => {
     if (response?.data?.customers) {
@@ -92,7 +92,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
     }
   };
 
-  return config.loading && pageNo === 1 ? (
+  return response?.isLoading ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
@@ -102,7 +102,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
       ListEmptyComponent={() => (
         <Text style={styles.regularText}>{Strings.NO_OUTSTANDING_DATA}</Text>
       )}
-      onEndReachedThreshold={0.005}
+      onEndReachedThreshold={0.001}
       onEndReached={onListEnd}
       ListFooterComponent={onPageLoading}
       renderItem={({ item }) => (
@@ -119,7 +119,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({
             dispatch(updateCustomerInvoiceItemData(item));
             onPress();
           }}
-          isLoading={response.isLoading}
         />
       )}
     />
