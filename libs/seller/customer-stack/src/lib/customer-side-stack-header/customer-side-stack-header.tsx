@@ -4,7 +4,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Avatar, Header } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getWorkspace } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
@@ -34,19 +34,8 @@ export const CustomerSideStackHeader: React.FC<
       }
       rightContainer={
         <View style={styles.rowContainer}>
-          <Icon
-            name="search"
-            type="fontisto"
-            color={colors.white.color}
-            size={20}
-          />
-          <Icon
-            name="sliders-h"
-            type="font-awesome5"
-            color={colors.white.color}
-            size={20}
-            style={styles.icon}
-          />
+          <Z_SVGS.Search />
+          <Z_SVGS.Filter />
         </View>
       }
     />

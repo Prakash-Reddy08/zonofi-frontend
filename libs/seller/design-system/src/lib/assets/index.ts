@@ -14,6 +14,8 @@ import Delivery from './svgs/delivery.svg';
 import Money from './svgs/money.svg';
 import Paper from './svgs/paper.svg';
 import BarChart from './svgs/bar_chart.svg';
+import Search from './svgs/seachIcon.svg';
+import Filter from './svgs/filter.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -32,4 +34,6 @@ export const Z_SVGS = {
   Money: Money,
   Paper: Paper,
   BarChart: BarChart,
+  Search: Search,
+  Filter: Filter,
 };
