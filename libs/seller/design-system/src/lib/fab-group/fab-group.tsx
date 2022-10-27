@@ -29,7 +29,7 @@ export interface FabGroupProps {
 export const FabGroup: React.FC<FabGroupProps> = ({
   actions,
   style,
-  visible = false,
+  visible = true,
   fabStyle,
   backdropColor,
 }) => {
@@ -40,23 +40,21 @@ export const FabGroup: React.FC<FabGroupProps> = ({
   };
 
   return (
-    <Portal>
-      <FAB.Group
-        open={state}
-        icon={state ? 'close' : 'plus'}
-        actions={actions}
-        onStateChange={onStateChange}
-        color={colors.white.color}
-        style={style}
-        // backdropColor={colors.mayaBlue.color}
-        visible={visible}
-        fabStyle={{
-          backgroundColor: state
-            ? colors.charlestonGrey.color
-            : colors.venetianRed.color,
-        }}
-      />
-    </Portal>
+    <FAB.Group
+      open={state}
+      icon={state ? 'close' : 'plus'}
+      actions={actions}
+      onStateChange={onStateChange}
+      color={colors.white.color}
+      style={style}
+      // backdropColor={colors.mayaBlue.color}
+      visible={visible}
+      fabStyle={{
+        backgroundColor: state
+          ? colors.charlestonGrey.color
+          : colors.venetianRed.color,
+      }}
+    />
   );
 };
 
