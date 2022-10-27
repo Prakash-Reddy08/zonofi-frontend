@@ -13,6 +13,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
+  getCustomerInvoiceItemData,
   getWorkspaceId,
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -35,6 +36,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
 }) => {
   const [request, response] = useLazyGetPaymentDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
 
   useEffect(() => {
     request({
@@ -42,6 +44,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
       pageSize: 20,
       sellerWorkspaceId: workspaceId,
       includeSettlement: true,
+      inviteIds: customerItem?.inviteId,
     });
   }, [request]);
   console.warn(response, 'response');

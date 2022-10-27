@@ -92,7 +92,7 @@ export const CustomerProfileScreen: React.FC<
 
   const Payments = () => (
     <View style={styles.tabBarView}>
-      <CustomerPaymentList navigate={() => {}} />
+      <CustomerPaymentList navigate={() => {}} includeInviteId={true} />
     </View>
   );
 

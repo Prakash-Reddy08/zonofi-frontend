@@ -171,6 +171,7 @@ export interface PaymentsRequest {
   pageSize?: number;
   sellerWorkspaceId: string;
   includeSettlement?: boolean;
+  inviteIds?: string;
 }
 export interface PaymentsResponse {
   payments: Payment[];
@@ -383,4 +384,5 @@ export interface PaymentDetailsRequest {
   pageSize?: number;
   sellerWorkspaceId: string;
   includeSettlement: boolean;
+  inviteIds?: string;
 }
