@@ -48,14 +48,12 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.HomeFocus /> : <Svgs.Home />,
-          header: ({ navigation, route }) => {
-            console.log(route?.params?.screen, 'route?.params?.screen')
+          header: ({ route }) => {
             if (
-              
               //@ts-ignore
               route?.params?.screen !==
                 SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN &&
-                //@ts-ignore
+              //@ts-ignore
               route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN
             ) {
               return <Header />;
@@ -77,10 +75,23 @@ export const BottomNavigationStack: React.FC<
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
         component={PaymentStack}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            if (
+              //@ts-ignore
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN
+            ) {
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+                screen: SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN,
+              });
+            }
+          },
+        })}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.PAYMENT,
           headerShown: false,
+
           tabBarIcon: ({ focused }) =>
             focused ? (
               <Svgs.RupeeGreen />
