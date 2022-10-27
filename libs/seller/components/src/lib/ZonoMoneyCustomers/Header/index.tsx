@@ -100,6 +100,7 @@ const Header = (props) => {
               workspaceID={workspaceId}
               appliedFilters={appliedFilters}
               filters={[FilterType.routes]}
+              screenForFilters={'customers'}
             />
           </View>
           {!isSearchOpen && (

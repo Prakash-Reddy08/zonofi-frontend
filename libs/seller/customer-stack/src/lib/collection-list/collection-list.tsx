@@ -35,7 +35,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<Customer[]>([]);
-
   React.useEffect(() => {
     if (!_.isNull(workspaceId)) {
       fetch({
@@ -92,12 +91,11 @@ export const CollectionList: React.FC<CollectionListProps> = ({
     }
   };
 
-  return response?.isLoading ? (
+  return response?.isLoading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
       data={list}
-      extraData={list}
       keyExtractor={(item) => item.inviteId}
       ListEmptyComponent={() => (
         <Text style={styles.regularText}>{Strings.NO_OUTSTANDING_DATA}</Text>
@@ -107,6 +105,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
       ListFooterComponent={onPageLoading}
       renderItem={({ item }) => (
         <CollectionItem
+          key={item.inviteId}
           amount={item.invoiceAmount}
           date={item?.dueInvoice?.dueDate}
           numberOfInvoices={item.totalInvoices}

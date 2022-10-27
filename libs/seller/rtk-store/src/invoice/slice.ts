@@ -30,6 +30,7 @@ export const initialState: InitialState = {
     lastPaidInvoice: undefined,
     invoiceAmount: 0,
     totalInvoices: 0,
+    customerCode: '',
   },
   selectedInvoiceItems: [],
   amountToPay: 0,
