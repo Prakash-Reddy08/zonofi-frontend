@@ -1,5 +1,5 @@
 import { CustomerStackNavProps } from '../../../navigation';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Text, StyleSheet, View } from 'react-native';
 import {
   colors,
@@ -46,7 +46,7 @@ export const CustomerProfileScreen: React.FC<
     { key: SELLER_NATIVE_APP_ROUTES.LEDGER_LIST, title: 'Ledgers' },
     {
       key: SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS,
-      title: 'Profile And Account Details',
+      title: 'Account Details',
     },
   ]);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -174,7 +174,7 @@ export const CustomerProfileScreen: React.FC<
           actions={[
             {
               icon: 'clock-outline',
-              label: 'Pay Now',
+              label: 'Record Payment',
               onPress: () => {
                 dispatch(updateAmountToPay(customerItem?.outStandingBalance));
                 navigateToRecordPaymentScreen();
