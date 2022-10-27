@@ -1,12 +1,11 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { CustomerProfileScreen } from '../screens';
+import { CustomerProfileScreen, CustomersScreen } from '../screens';
 import {
   CustomerSideStackHeader,
   CustomerStackHeader,
 } from '@zonofi/seller-customer-stack';
-import { CustomerSideBarStack } from './customer-side-bar-stack';
 import { CustomerStackParamList } from './stack-param-list';
 
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
@@ -16,8 +15,8 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
   return (
     <Stack.Navigator>
       <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSIDEBARSTACK}
-        component={CustomerSideBarStack}
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN}
+        component={CustomersScreen}
         options={{
           header: () => {
             return <CustomerSideStackHeader />;

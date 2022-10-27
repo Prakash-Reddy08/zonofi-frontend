@@ -11,7 +11,7 @@ import {
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
@@ -49,36 +49,26 @@ export const PrincipalScreen: React.FC<
       />
       <View style={styles.iconRow}>
         <IconCard
-          iconColor={colors.white.color}
-          iconName="document-text"
-          iconType="ionicon"
+          img={<Z_SVGS.Paper />}
           text={Strings.LEDGER}
           containerStyle={styles.iconContainer}
         />
         <IconCard
-          iconColor={colors.white.color}
-          iconName="shopping-cart"
-          iconType="font-awesome5"
+          img={<Z_SVGS.Delivery />}
           text={Strings.ORDERS}
           containerStyle={styles.iconContainer}
           onPress={() => navigateToOrderScreen()}
         />
         <IconCard
-          iconColor={colors.white.color}
-          iconName="bar-graph"
-          iconType="entypo"
+          img={<Z_SVGS.BarChart />}
           text={Strings.CLAIMS}
           containerStyle={styles.iconContainer}
           onPress={() => navigateToClaimScreen()}
         />
         <IconCard
-          iconColor={colors.darkGunmetal.primary}
-          iconName="rupee"
-          iconType="font-awesome"
-          iconSize={20}
+          img={<Z_SVGS.Money />}
           text={Strings.CHEQUES}
           containerStyle={styles.iconContainer}
-          iconStyle={styles.iconStyle}
         />
       </View>
       <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
