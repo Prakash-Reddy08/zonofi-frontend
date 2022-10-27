@@ -38,6 +38,9 @@ export type HomeStackParamList = {
   ClaimsScreen: {
     claimId: string | undefined;
   };
+  HomeScreen: undefined;
+  PrincipalScreen: undefined;
+  ZonoMoneyScreen: undefined;
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
@@ -58,6 +61,7 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
 export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
+  CustomerScreen: undefined;
 };
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
@@ -72,8 +76,8 @@ export type CustomerSideBarStackParamList = {
 export type CustomerSideBarStackNavProps<
   T extends keyof CustomerSideBarStackParamList
 > = {
-  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
-  route: RouteProp<CustomerStackParamList, T>;
+  navigation: NativeStackNavigationProp<CustomerSideBarStackParamList, T>;
+  route: RouteProp<CustomerSideBarStackParamList, T>;
 };
 
 export type MoreStackParamList = {};
@@ -86,6 +90,8 @@ export type PaymentStackParamList = {
   QrCodeScreen: undefined;
   RecordPaymentScreen: undefined;
   PaymentReceiptScreen: undefined;
+  ManualPaymentScreen: undefined;
+  PaymentsScreen: undefined;
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

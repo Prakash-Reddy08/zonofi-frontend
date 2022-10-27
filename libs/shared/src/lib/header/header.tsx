@@ -31,11 +31,10 @@ export const Header: React.FC<HeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.richBlack.color,
-    height: hvp(86),
+    height: hvp(52),
     flexDirection: 'row',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
     paddingHorizontal: wp(3),
-    paddingBottom: hvp(10),
   },
 });

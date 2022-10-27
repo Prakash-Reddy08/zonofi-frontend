@@ -1,6 +1,7 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
+  getWorkspaceId,
   Payment,
   showToast,
   useLazyGetCustomerPaymentsQuery,
@@ -22,10 +23,12 @@ import CustomerPaymentItem from '../customer-payment-item/customer-payment-item'
 /* eslint-disable-next-line */
 export interface CustomerPaymentListProps {
   navigate: (id: string) => void;
+  includeInviteId?: boolean;
 }
 
 export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   navigate,
+  includeInviteId = false,
 }) => {
   const dispatch = useDispatch();
   const [getPaymentDetailsRequest, getPaymentDetailsResponse] =
@@ -34,17 +37,29 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     usePagination();
   const [list, setList] = useState<Payment[]>([]);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (!areNil([customerItem, customerItem.sellerWorkspaceId])) {
-      const payload = {
-        sellerWorkspaceId: customerItem?.sellerWorkspaceId,
-        status: 'P',
-        pageNo: pageNo,
-        pageSize: 3,
-        includeSettlement: true,
-      };
-      getPaymentDetailsRequest(payload);
+      if (includeInviteId) {
+        const payload = {
+          sellerWorkspaceId: workspaceId,
+          status: 'P',
+          pageNo: pageNo,
+          pageSize: 3,
+          includeSettlement: true,
+          inviteIds: customerItem?.inviteId,
+        };
+        getPaymentDetailsRequest(payload);
+      } else {
+        const payload = {
+          sellerWorkspaceId: workspaceId,
+          status: 'P',
+          pageNo: pageNo,
+          pageSize: 3,
+          includeSettlement: true,
+        };
+        getPaymentDetailsRequest(payload);
+      }
     }
   }, [pageNo]);
 

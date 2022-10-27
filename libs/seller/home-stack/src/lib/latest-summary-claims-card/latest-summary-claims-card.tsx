@@ -361,15 +361,15 @@ export const LatestSummaryClaimsCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text
-          style={styles.claimsNo}
-          onPress={() => navigate(response?.data?.id?.toString())}
-        >
-          {Strings.CLAIM_NUMBER_X.replace(
-            'X',
-            titleTruncate(response?.data?.claimCode ?? '', 15)
-          )}
-        </Text>
+        <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
+          <Text style={styles.claimsNo}>{Strings.CLAIM_NUMBER_X}</Text>
+          <Text
+            style={[styles.claimsNo, styles.underline]}
+            onPress={() => navigate(response?.data?.id?.toString())}
+          >
+            {titleTruncate(response?.data?.claimCode ?? '', 15)}
+          </Text>
+        </View>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
@@ -379,11 +379,13 @@ export const LatestSummaryClaimsCard: React.FC<
           header={claimData[0].header}
           subHeader={claimData[0].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={styles.headerText}
         />
         <HeaderSubheader
           header={claimData[2].header}
           subHeader={claimData[2].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={styles.headerText}
         />
       </View>
       <View style={styles.row}>
@@ -391,11 +393,13 @@ export const LatestSummaryClaimsCard: React.FC<
           header={claimData[1].header}
           subHeader={claimData[1].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={styles.headerText}
         />
         <HeaderSubheader
           header={claimData[3].header}
           subHeader={claimData[3].subHeader}
           loading={response?.isLoading}
+          headerFontConfig={styles.headerText}
         />
       </View>
       <View style={styles.card}>
@@ -427,14 +431,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: wvp(10),
-    paddingBottom: hvp(20),
+    paddingBottom: hvp(13),
   },
   card: {
     flexDirection: 'row',
     flex: 1,
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    paddingVertical: hvp(16),
+    paddingVertical: hvp(9),
     paddingHorizontal: wvp(10),
     backgroundColor: colors.manatee.opacity10,
     borderRadius: 4,
@@ -444,14 +448,13 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
-    marginLeft: wvp(11),
-    borderBottomColor: 'white',
-    borderBottomWidth: 1,
   },
+  underline: { borderBottomColor: 'white', borderBottomWidth: 1 },
+
   divider: {
-    backgroundColor: colors.manatee.color,
+    backgroundColor: colors.manatee.opacity20,
     height: 1,
-    marginBottom: hvp(10),
+    marginBottom: hvp(5),
     marginTop: hvp(5),
   },
   submissionDateDisclaimer: {
@@ -473,5 +476,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.white.color,
+  },
+  headerText: {
+    ...fontConfig.default.medium,
+    fontSize: 10,
+    letterSpacing: 1,
   },
 });
