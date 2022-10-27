@@ -1,0 +1,66 @@
+import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import React from 'react';
+import { View, Text, StyleSheet } from 'react-native';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+
+/* eslint-disable-next-line */
+export interface CollectionItemDetailsProps {
+  heading: string;
+  value: string;
+  isLoading?: boolean;
+}
+
+export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
+  heading,
+  value,
+  isLoading = false,
+}) => {
+  const ref = React.useRef<ShimmerTextRefObject>(null);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      if (!isLoading) {
+        ref.current?.show();
+      } else {
+        ref.current?.hide();
+      }
+    }, 800);
+  }, [isLoading]);
+  return (
+    <View style={styles.container}>
+      <Text style={styles.regularText}>{heading}</Text>
+      <ShimmerText
+        ref={ref}
+        text={value}
+        textStyle={styles.regular14Text}
+        shimmerStyle={styles.shimmer10}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { paddingHorizontal: wp(3) },
+  regularText: {
+    ...fontConfig.default.medium,
+    fontSize: 10,
+    color: colors.metallicSilver.color,
+    letterSpacing: 1,
+  },
+  regular14Text: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
+    color: colors.white.color,
+  },
+  shimmer10: {
+    width: wp(10),
+    marginVertical: hp(0.5),
+  },
+});
+
+export default CollectionItemDetails;

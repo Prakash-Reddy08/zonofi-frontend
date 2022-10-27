@@ -1,3 +1,3 @@
-import { sellerStore } from './store';
+import { store } from './store';
 
-export type SellerRootState = ReturnType<typeof sellerStore.getState>;
+export type RootState = ReturnType<typeof store.getState>;

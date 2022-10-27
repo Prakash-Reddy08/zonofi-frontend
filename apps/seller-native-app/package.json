@@ -19,6 +19,7 @@
     "react-native-blob-util": "*",
     "react-native-share": "*",
     "react-native-config": "*",
+    "@react-native-clipboard/clipboard": "*",
     "localforage": "*",
     "@react-native-async-storage/async-storage": "*",
     "@react-navigation/native": "*",
@@ -90,6 +91,9 @@
     "react-native-sidebar-navigator": "*",
     "csvtojson": "*",
     "@shopify/react-native-skia": "*",
-    "d3": "*"
+    "d3": "*",
+    "react-native-tab-view": "*",
+    "react-native-pager-view": "*",
+    "react-native-webview": "*"
   }
 }

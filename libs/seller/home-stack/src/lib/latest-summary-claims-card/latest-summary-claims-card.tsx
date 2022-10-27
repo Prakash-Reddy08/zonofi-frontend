@@ -1,75 +1,383 @@
 import { ShimmerText } from '@zonofi/field-collection-design-system';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { useLazyGetLatestClaimQuery } from '@zonofi/seller-rtk-store';
+import {
+  ClaimStatus,
+  getFormattedAmount,
+  getFormattedDate,
+  StatusVariants,
+} from '@zonofi/seller-utilities';
 import {
   HeaderSubheader,
   heightPercentageToDPBoundsViewPort as hvp,
+  titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
-import moment from 'moment';
+import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import _ from 'lodash';
 import React from 'react';
-
 import { View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
+import { IconType } from 'react-native-easy-icon/src/Icon';
+import LinearGradient from 'react-native-linear-gradient';
 import { Divider } from 'react-native-paper';
 
 /* eslint-disable-next-line */
-export interface LatestSummaryClaimsCardProps {}
+export interface LatestSummaryClaimsCardProps {
+  principalWorkspaceId: string;
+  principalInviteId: string;
+}
 
 export const LatestSummaryClaimsCard: React.FC<
   LatestSummaryClaimsCardProps
-> = () => {
-  const MOCK_DATA = {
-    amount: 870458,
-    loading: false,
-    amount1: 340458,
-    claimsNo: '20180-248U23',
-    lastSubmissionDate: moment(),
-    lastMonth: 'August',
-  };
-  const contentRef = React.useRef<ShimmerTextRefObject>(null);
+> = ({principalWorkspaceId,principalInviteId }) => {
+  const [fetch, response] = useLazyGetLatestClaimQuery();
 
-  const getFormattedAmount = (amount: number) => {
-    return Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString());
-  };
+ 
+  React.useEffect(() => {
+    if(!areNil([principalWorkspaceId, principalInviteId])){
+      fetch({
+        sellerWorkspaceId: principalWorkspaceId,
+        customerId: principalInviteId,
+        requestedTotalItems: 1,
+      })
+    }
+  
+  }, [principalWorkspaceId, principalInviteId])
+  
+
+  const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
     setTimeout(() => {
-      if (!MOCK_DATA.loading) {
+      if (!response?.isLoading) {
         contentRef.current?.show();
       } else {
         contentRef.current?.hide();
       }
     }, 800);
-  }, []);
+  }, [response?.isLoading]);
 
-  const FORMATTED_SUBMISSION_DATE = Strings.LAST_SUBMISSION_DATE.replace(
-    'X',
-    MOCK_DATA.lastMonth
-  ).replace('Y', moment(MOCK_DATA.lastSubmissionDate).format('Do MMMM'));
+  const getStatusTag = (type: string) => {
+    switch (type) {
+      case ClaimStatus.INITIATED:
+        return (
+          <Tag variant={StatusVariants.SUCCESS} text={Strings.INITIATED} />
+        );
+      case ClaimStatus.DRAFT:
+        return <Tag variant={StatusVariants.SUCCESS} text={Strings.DRAFT} />;
+      case ClaimStatus.SUBMITTED:
+        return (
+          <Tag variant={StatusVariants.WARNING} text={Strings.SUBMITTED} />
+        );
+      default:
+        return null;
+    }
+  };
+
+  const getClaimData = (type: string) => {
+    return [
+      {
+        header: Strings.CLAIM_FOR,
+        subHeader: `${response?.data?.claimMonth}, ${response?.data?.claimYear}`,
+      },
+      type === ClaimStatus.INITIATED
+        ? {
+            header: Strings.CREATED_DATE,
+            subHeader: getFormattedDate(response?.data?.createdDate),
+          }
+        : type === ClaimStatus.DRAFT ||
+          type === ClaimStatus.SUBMITTED ||
+          type === ClaimStatus.CREDIT_NOTE_GEN
+        ? {
+            header: Strings.TOTAL_CLAIMED_AMOUNT,
+            subHeader: getFormattedAmount(
+              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
+            ),
+          }
+        : {
+            header: Strings.APPROVED_AMOUNT,
+            subHeader: getFormattedAmount(
+              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
+            ),
+          },
+      type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
+        ? {
+            header: Strings.TOTAL_ACTIVITIES,
+            subHeader: response?.data?.activitiesCount.totalActivities ?? 0,
+          }
+        : type === ClaimStatus.CREDIT_NOTE_GEN
+        ? { header: Strings.CREDIT_NOTE_NO, subHeader: response?.data?.creditNoteNumber }
+        : {
+            header: Strings.TOTAL_CLAIMED_ACTIVITIES,
+            subHeader: response?.data?.activitiesCount.claimedActivities,
+          },
+      type === ClaimStatus.INITIATED
+        ? {
+            header: Strings.TEAM_ACTIVITIES,
+            subHeader: response?.data?.activitiesCount.teamActivities,
+          }
+        : type === ClaimStatus.DRAFT
+        ? {
+            header: Strings.CLAIMED_ACTIVITIES,
+            subHeader: response?.data?.activitiesCount.claimedActivities,
+          }
+        : {
+            header: Strings.GST_INVOICE_NO,
+            subHeader: response?.data?.invoiceRefNumber ?? '-',
+          },
+    ];
+  };
+
+  const getTopCard = (type: string) => {
+    switch (type) {
+      case ClaimStatus.ABI_APPROVED:
+        return (
+          <LinearGradient
+            colors={Object.values(colors.greenLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>{Strings.ABI_APPROVED}</Text>
+            <Text style={styles.bannerText}>
+              {Strings.APPROVED_ON.replace(
+                'X',
+                getFormattedDate(response?.data?.ABIApprovalDate, 'date-time')
+              )}
+            </Text>
+          </LinearGradient>
+        );
+      case ClaimStatus.ABI_REJECTED:
+        return (
+          <LinearGradient
+            colors={Object.values(colors.redLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>{Strings.ABI_REJECTED}</Text>
+            <Text style={styles.bannerText}>
+              {Strings.REJECTED_ON.replace(
+                'X',
+                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
+              )}
+            </Text>
+          </LinearGradient>
+        );
+      case ClaimStatus.FT_APPROVED:
+        return (
+          <LinearGradient
+            colors={Object.values(colors.greenLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>{Strings.FT_APPROVED}</Text>
+            <Text style={styles.bannerText}>
+              {Strings.APPROVED_ON.replace(
+                'X',
+                getFormattedDate(response?.data?.validatedDate, 'date-time')
+              )}
+            </Text>
+          </LinearGradient>
+        );
+      case ClaimStatus.FT_REJECTED:
+        return (
+          <LinearGradient
+            colors={Object.values(colors.redLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>{Strings.FT_REJECTED}</Text>
+            <Text style={styles.bannerText}>
+              {Strings.REJECTED_ON.replace(
+                'X',
+                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
+              )}
+            </Text>
+          </LinearGradient>
+        );
+      case ClaimStatus.CREDIT_NOTE_GEN:
+        return (
+          <LinearGradient
+            colors={Object.values(colors.blueLinearGradient)}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 1 }}
+            style={styles.bannerStyle}
+          >
+            <Text style={styles.bannerText}>
+              {Strings.CREDIT_NOTE_GENERATED}
+            </Text>
+            <Text style={styles.bannerText}>
+              {Strings.GENERATED_ON.replace(
+                'X',
+                getFormattedDate(response?.data?.creditNoteDate, 'date-time')
+              )}
+            </Text>
+          </LinearGradient>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const getBottomCardData = (
+    type: string
+  ): {
+    iconType: IconType;
+    iconName: string;
+    iconColor: string;
+    message: string;
+  } => {
+    switch (type) {
+      case ClaimStatus.INITIATED:
+      case ClaimStatus.DRAFT:
+        return {
+          iconName: 'infocirlceo',
+          iconType: 'antdesign',
+          iconColor: colors.white.color,
+          message: Strings.LAST_SUBMISSION_DATE.replace(
+            'X',
+            response?.data?.claimMonth
+          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
+        };
+      case ClaimStatus.SUBMITTED:
+        return {
+          iconName: 'check-circle',
+          iconType: 'feather',
+          iconColor: colors.indianYellow.color,
+          message: Strings.CLAIM_SUBMITTED.replace(
+            'X',
+            `${response?.data?.claimMonth} ${response?.data?.claimYear}`
+          ).replace(
+            'Y',
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate ?? '', 'long')
+          ),
+        };
+      case ClaimStatus.ABI_APPROVED:
+        return {
+          iconName: 'check-circle',
+          iconType: 'feather',
+          iconColor: colors.jade.color,
+          message: _.isNull(response?.data?.irn) ? (
+            <Text style={styles.submissionDateDisclaimer} numberOfLines={2}>
+              {`${Strings.ABI_APPROVED_MSG}\n`}
+              <Tag
+                variant={StatusVariants.SUCCESS}
+                text={Strings.GEN_EINVOICE}
+              />
+            </Text>
+          ) : (
+            Strings.EINVOICE_GENERATED.replace('X', response?.data?.irn)
+          ),
+        };
+      case ClaimStatus.ABI_REJECTED:
+        return {
+          iconName: 'closecircleo',
+          iconType: 'antdesign',
+          iconColor: colors.venetianRed.color,
+          message: Strings.ABI_REJECTED_MSG.replace(
+            'X',
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+          ).replace('Y', response?.data?.remarks[0]?.remark ?? ' '),
+        };
+      case ClaimStatus.FT_APPROVED:
+        return {
+          iconName: 'check-circle',
+          iconType: 'feather',
+          iconColor: colors.jade.color,
+          message: Strings.FT_APPROVED_MSG.replace(
+            'X',
+            `${response?.data?.claimMonth} ${response?.data?.claimYear}`
+          ).replace(
+            'Y',
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+          ),
+        };
+      case ClaimStatus.FT_REJECTED:
+        return {
+          iconName: 'closecircleo',
+          iconType: 'antdesign',
+          iconColor: colors.venetianRed.color,
+          message: Strings.FT_REJECTED_MSG.replace(
+            'X',
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
+          ).replace('Y', response?.data?.remarks[0]?.remark ?? ''),
+        };
+      case ClaimStatus.CREDIT_NOTE_GEN:
+        return {
+          iconName: 'check-circle',
+          iconType: 'feather',
+          iconColor: colors.maximumBlue.color,
+          message: Strings.CREDIT_NOTE_MSG.replace(
+            'X',
+            getFormattedAmount(response?.data?.creditNoteAmount)
+          ).replace('Y', getFormattedDate(response?.data?.creditNoteDate, 'long')),
+        };
+      default:
+        return {
+          iconName: 'infocirlceo',
+          iconType: 'antdesign',
+          iconColor: colors.white.color,
+          message: Strings.LAST_SUBMISSION_DATE.replace(
+            'X',
+            response?.data?.claimMonth
+          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
+        };
+    }
+  };
+
+  const claimData = getClaimData(response?.data?.status ?? '');
+  const bottomCardData = getBottomCardData(response?.data?.status ?? '');
+
   return (
     <View style={styles.container}>
-      <Text style={styles.claimsNo}>
-        {Strings.CLAIM_NUMBER_X.replace('X', MOCK_DATA.claimsNo)}
-      </Text>
+      <View style={styles.headerRow}>
+        <Text style={styles.claimsNo}>
+          {Strings.CLAIM_NUMBER_X.replace('X', titleTruncate(response?.data?.claimCode ?? '' , 15) )}
+        </Text>
+        {getStatusTag(response?.data?.status ?? '')}
+      </View>
       <Divider style={styles.divider} />
+      {getTopCard(response?.data?.status ?? '')}
       <View style={styles.row}>
         <HeaderSubheader
-          header={Strings.TOTAL_ACT_AMT}
-          subHeader={getFormattedAmount(MOCK_DATA.amount)}
+          header={claimData[0].header}
+          subHeader={claimData[0].subHeader}
+          loading={response?.isLoading}
         />
         <HeaderSubheader
-          header={Strings.TOTAL_CLM_AMT}
-          subHeader={getFormattedAmount(MOCK_DATA.amount1)}
+          header={claimData[2].header}
+          subHeader={claimData[2].subHeader}
+          loading={response?.isLoading}
         />
       </View>
-
+      <View style={styles.row}>
+        <HeaderSubheader
+          header={claimData[1].header}
+          subHeader={claimData[1].subHeader}
+          loading={response?.isLoading}
+        />
+        <HeaderSubheader
+          header={claimData[3].header}
+          subHeader={claimData[3].subHeader}
+          loading={response?.isLoading}
+        />
+      </View>
       <View style={styles.card}>
-        <Icon name="info" type="feather" color={colors.white.color} size={22} />
+        <Icon
+          name={bottomCardData.iconName}
+          type={bottomCardData.iconType}
+          color={bottomCardData.iconColor}
+          size={22}
+        />
         <ShimmerText
           ref={contentRef}
           width={wvp(144)}
-          text={FORMATTED_SUBMISSION_DATE}
+          text={bottomCardData.message}
           textStyle={styles.submissionDateDisclaimer}
         />
       </View>
@@ -83,6 +391,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkGunmetal.primary,
     paddingVertical: 12,
   },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between' },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -109,12 +418,27 @@ const styles = StyleSheet.create({
   divider: {
     backgroundColor: colors.manatee.color,
     height: 1,
-    marginVertical: hvp(10),
+    marginBottom: hvp(10),
+    marginTop: hvp(5),
   },
   submissionDateDisclaimer: {
     ...fontConfig.default.regular,
     fontSize: 12,
     color: colors.white.color,
     paddingLeft: wvp(13),
+  },
+  bannerStyle: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: wvp(5),
+    paddingVertical: hvp(1),
+    marginTop: -hvp(10),
+    marginBottom: hvp(10),
+  },
+  bannerText: {
+    ...fontConfig.default.regular,
+    fontSize: 10,
+    color: colors.white.color,
   },
 });

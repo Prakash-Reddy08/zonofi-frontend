@@ -5,7 +5,7 @@ import _ from 'lodash';
 import { ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   useAppSelector,
@@ -15,14 +15,20 @@ import {
   userOperations,
   workspacesOperations,
   dayBookOperations,
+  dispatch,
+  updateInviteId,
+  ledgerInformation,
+  invoiceInformation,
+  paymentInformation,
 } from '@zonofi/seller-store';
-import { Text } from 'react-native';
+import { Pressable, Text } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
   getFitlerSelectionOptionQueryParamCode,
 } from '../../Invoices';
+import { SVGS } from '../../Assets';
 
 const OutStandingByRoute = ({
   getRoute,
@@ -30,6 +36,8 @@ const OutStandingByRoute = ({
   downloadOutstandingSummary,
 }) => {
   const route = useRoute();
+  const navigation = useNavigation();
+
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -41,10 +49,14 @@ const OutStandingByRoute = ({
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
   const [pageNo, setPageNo] = useState(1);
-
-  useEffect(() => {
-    getData();
-  }, [date, workspace?.id, pageNo]);
+  const [show, setShow] = useState({
+    due: false,
+    invoice: false,
+  });
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
 
   const getData = async () => {
     const payload = {
@@ -55,6 +67,8 @@ const OutStandingByRoute = ({
       )} 23:59:59`,
       customerGroupId: route.params['routeId'],
       pageNo: pageNo,
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const res = await getRoute(payload);
     setStartRecord(res?.startRecord);
@@ -94,11 +108,37 @@ const OutStandingByRoute = ({
     }
   };
 
+  const setValue = (val) => {
+    setSort({
+      sortBy: val,
+      sortDirection: !sortBy.sortDirection,
+    });
+  };
   const columns = useMemo(
     () => [
       {
         id: 'dueDate',
         Header: () => {
+          const getSvgComponent = (flip) => {
+            console.log(flip);
+            return flip ? (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{
+                  transform: 'rotate(180deg)',
+                  marginLeft: '5px',
+                  marginTop: '2px',
+                }}
+              />
+            ) : (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{ marginLeft: '5px', marginTop: '2px' }}
+              />
+            );
+          };
           return (
             <div
               style={{
@@ -121,6 +161,14 @@ const OutStandingByRoute = ({
               >
                 Due Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('dueDate');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -144,6 +192,77 @@ const OutStandingByRoute = ({
                 }}
               >
                 {moment(data?.dueDate).format('Do MMM, YYYY') ?? '-'}
+              </div>
+            </div>
+          );
+        },
+      },
+      {
+        id: 'invoiceNumber',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                width: '80%',
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'left',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Invoice Number
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '80%',
+                justifyContent: 'left',
+                marginLeft: '3.5%',
+              }}
+            >
+              <div
+                onClick={() => {
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('invoices', {
+                    screen: 'details',
+                    params: {
+                      id: data.id,
+                      inviteId: data.inviteId,
+                    },
+                  });
+                }}
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'left',
+                  width: '80%',
+                }}
+              >
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.docNumber ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -183,11 +302,22 @@ const OutStandingByRoute = ({
                 display: 'flex',
                 alignItems: 'center',
                 width: '80%',
-                marginLeft: '2%',
+                marginLeft: '5.4%',
                 justifyContent: 'left',
               }}
             >
               <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
@@ -196,7 +326,9 @@ const OutStandingByRoute = ({
                   textAlign: 'left',
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -204,63 +336,27 @@ const OutStandingByRoute = ({
         alignment: 'flex-start',
       },
       {
-        id: 'invoiceNumber',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                width: '80%',
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Invoice Number
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                width: '80%',
-                justifyContent: 'left',
-                marginLeft: '6%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'left',
-                  width: '80%',
-                }}
-              >
-                {data?.docNumber ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
         id: 'invoiceDate',
         Header: () => {
+          const getSvgComponent = (flip) => {
+            return flip ? (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{
+                  transform: 'rotate(180deg)',
+                  marginLeft: '5px',
+                  marginTop: '2px',
+                }}
+              />
+            ) : (
+              <img
+                alt=""
+                src={SVGS.SortByIcon}
+                style={{ marginLeft: '5px', marginTop: '2px' }}
+              />
+            );
+          };
           return (
             <div
               style={{
@@ -283,6 +379,14 @@ const OutStandingByRoute = ({
               >
                 Invoice Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, invoice: !show.due });
+                  setValue('invoiceDate');
+                }}
+              >
+                {getSvgComponent(show.invoice)}
+              </Pressable>
             </div>
           );
         },
@@ -363,7 +467,23 @@ const OutStandingByRoute = ({
                   textAlign: 'right',
                 }}
               >
-                ₹{data?.invoiceAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.invoiceAmount
+                    ? (+data?.invoiceAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -417,7 +537,23 @@ const OutStandingByRoute = ({
                   textAlign: 'center',
                 }}
               >
-                ₹{data?.paidAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.paidAmount
+                    ? (+data?.paidAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -501,16 +637,14 @@ const OutStandingByRoute = ({
                     textAlign: 'left',
                   }}
                 >
-                  {`${
-                    data?.invoiceStatus === 'PP' && isOverDue
-                      ? 'Partially Paid - '
-                      : ''
-                  } ${getFitlerSelectionOptionQueryParamCode(
-                    isOverDue
-                      ? PaymentInvoicesStatusParamCode.OverDue
-                      : data?.invoiceStatus,
-                    false
-                  )}`}
+                  {data?.invoiceStatus === 'PP' && isOverDue
+                    ? 'Partially Paid'
+                    : getFitlerSelectionOptionQueryParamCode(
+                        isOverDue
+                          ? PaymentInvoicesStatusParamCode.OverDue
+                          : data?.invoiceStatus,
+                        false
+                      )}
                 </Text>
               </div>
             </div>
@@ -519,8 +653,12 @@ const OutStandingByRoute = ({
         alignment: 'flex-start',
       },
     ],
-    []
+    [show, sortBy]
   );
+
+  useEffect(() => {
+    getData();
+  }, [date, workspace?.id, pageNo, sortBy]);
 
   return (
     <ViewAll

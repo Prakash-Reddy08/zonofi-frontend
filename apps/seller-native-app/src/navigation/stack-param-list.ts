@@ -18,10 +18,23 @@ export type BottomNavigationStackNavProps<
   route: RouteProp<BottomNavigationStackParamList, T>;
 };
 
-export type HomeStackParamList = {
+export type HomeSideBarStackParamList = {
   PrincipalScreen: undefined;
   FeedsScreen: undefined;
   ZonoMoneyScreen: undefined;
+};
+export type HomeSideBarStackNavProps<
+  T extends keyof HomeSideBarStackParamList
+> = {
+  navigation: NativeStackNavigationProp<HomeSideBarStackParamList, T>;
+  route: RouteProp<HomeSideBarStackParamList, T>;
+};
+
+export type HomeStackParamList = {
+  HomeSideBarStack: undefined;
+  OrdersScreen: {
+    orderId: string | undefined;
+  };
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
@@ -39,16 +52,25 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   route: RouteProp<ChannelsStackParamList, T>;
 };
 
-export type PrincipalStackParamList = {};
-export type PrincipalStackNavProps<T extends keyof PrincipalStackParamList> = {
-  navigation: NativeStackNavigationProp<PrincipalStackParamList, T>;
-  route: RouteProp<PrincipalStackParamList, T>;
+export type CustomerStackParamList = {
+  CustomerSideBarStack: undefined;
+  CustomerProfileScreen: undefined;
+};
+export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
+  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
+  route: RouteProp<CustomerStackParamList, T>;
 };
 
-export type ZonoMoneyStackParamList = {};
-export type ZonoMoneyStackNavProps<T extends keyof ZonoMoneyStackParamList> = {
-  navigation: NativeStackNavigationProp<ZonoMoneyStackParamList, T>;
-  route: RouteProp<ZonoMoneyStackParamList, T>;
+export type CustomerSideBarStackParamList = {
+  OutstandingScreen: undefined;
+  OverdueScreen: undefined;
+  AllCustomersScreen: undefined;
+};
+export type CustomerSideBarStackNavProps<
+  T extends keyof CustomerSideBarStackParamList
+> = {
+  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
+  route: RouteProp<CustomerStackParamList, T>;
 };
 
 export type MoreStackParamList = {};
@@ -58,7 +80,9 @@ export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
 };
 
 export type PaymentStackParamList = {
+  QrCodeScreen: undefined;
   RecordPaymentScreen: undefined;
+  PaymentReceiptScreen: undefined;
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

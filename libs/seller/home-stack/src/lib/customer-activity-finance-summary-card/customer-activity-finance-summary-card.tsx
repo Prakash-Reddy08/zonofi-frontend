@@ -1,65 +1,99 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import {
+  areNil,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/zono-money-helpers';
+import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { ProgressBar } from 'react-native-paper';
-import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { ShimmerText } from '@zonofi/field-collection-design-system';
+import {
+  getCurrentFinancialYearDates,
+  getFormattedAmount,
+} from '@zonofi/seller-utilities';
+import _ from 'lodash';
+import {
+  DaybookSummaryResponse,
+  useLazyGetDaybookSummaryQuery,
+} from '@zonofi/seller-rtk-store';
+import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-data-item';
+import moment from 'moment';
 
-interface CustomerActivityFinanceSummaryCardProps {}
+interface CustomerActivityFinanceSummaryCardProps {
+  workspaceId: string;
+}
 export const CustomerActivityFinanceSummaryCard: React.FC<
   CustomerActivityFinanceSummaryCardProps
-> = () => {
-  //This is just to explain the loading process, please use the loading
-  //provided by rtk query.
-  const [loading, setLoading] = React.useState(true);
+> = ({ workspaceId }) => {
+  const [fetch, response] = useLazyGetDaybookSummaryQuery();
+
+  React.useEffect(() => {
+    if (!areNil([workspaceId])) {
+      fetch({
+        workspaceId: workspaceId,
+        daybookSummaryRequest: {
+          startDate: `${
+            getCurrentFinancialYearDates('YYYY-MM-DD').fiscalStart
+          } 00:00:00`,
+          endDate: `${moment().format('YYYY-MM-DD')} 23:59:59`,
+        },
+      });
+    }
+  }, [workspaceId]);
+
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
   React.useEffect(() => {
-    setTimeout(() => {
-      setLoading(false);
-    }, 800);
-  }, []);
-
-  React.useEffect(() => {
-    if (!loading) {
+    if (!response.isLoading) {
       contentRef.current?.show();
     } else {
       contentRef.current?.hide();
     }
-  }, [loading]);
+  }, [response.isLoading]);
+
+  const calculatePercentage = (partialValue: number, totalValue: number) => {
+    let percentage = 100 - _.round((100 * partialValue) / totalValue, 0);
+    percentage = isNaN(percentage) ? 0 : percentage;
+    return { asDecimal: percentage / 100, asString: `${percentage}%` };
+  };
+
+  const percentage = calculatePercentage(
+    response?.data?.unpaid || 0,
+    response?.data?.total || 0
+  );
 
   return (
     <View style={styles.container}>
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
-        primaryContent={'₹2,874.45'}
-        primaryHeader={Strings.COLLECTED_AMNT}
-        secondaryHeader={Strings.DUE_AMNT}
-        secondaryContent={'₹2,874.45'}
+        primaryHeader={Strings.TOTAL_AMT}
+        primaryContent={getFormattedAmount(response?.data?.total)}
+        secondaryHeader={Strings.TOTAL_INVOICES}
+        secondaryContent={response?.data?.invoiceCount.toString() ?? '0'}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
-        primaryContent={'₹8274.45'}
-        primaryHeader={Strings.COLLECTED_AMNT}
-        secondaryHeader={Strings.DUE_AMNT}
-        secondaryContent={'22.45'}
+        primaryHeader={Strings.PAID}
+        primaryContent={getFormattedAmount(response?.data?.paid)}
+        secondaryHeader={Strings.UNPAID_INVOICES}
+        secondaryContent={response?.data?.unpaidInvoiceCount.toString() ?? '0'}
       />
       <DividerSplitDataItem
         dividerColor={colors.metallicSilver.color}
-        primaryContent={'₹2,874.45'}
-        primaryHeader={Strings.COLLECTED_AMNT}
-        secondaryHeader={Strings.DUE_AMNT}
-        secondaryContent={'₹2,874.45'}
+        primaryHeader={Strings.UNPAID}
+        primaryContent={getFormattedAmount(response?.data?.unpaid)}
+        secondaryHeader={Strings.DUE_CUSTOMERS}
+        secondaryContent={response?.data?.unpaidCustomerCount.toString() ?? '0'}
       />
 
       <ProgressBar
-        progress={0.75}
-        indeterminate={loading}
+        progress={percentage.asDecimal}
+        indeterminate={response.isLoading}
         color={colors.emerald.color}
         style={styles.progressBar}
       />
@@ -67,7 +101,7 @@ export const CustomerActivityFinanceSummaryCard: React.FC<
       <ShimmerText
         ref={contentRef}
         width={wvp(105)}
-        text={`75% ${Strings.COMPLETED}`}
+        text={`${percentage.asString} ${Strings.COMPLETED}`}
         textStyle={styles.progressCompletionText}
         shimmerStyle={{ alignItems: 'center' }}
       />

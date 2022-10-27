@@ -40,7 +40,6 @@
       "@zonofi/field-collection-settings-stack": [
         "libs/field-collection/settings-stack/src/index.ts"
       ],
-      "@zonofi/rtk-store/api": ["libs/rtk-store/api/src/index.ts"],
       "@zonofi/seller": ["libs/seller/src/index.ts"],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
@@ -59,6 +58,9 @@
       "@zonofi/seller-store": ["libs/seller/store/src/index.ts"],
       "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
+      "@zonofi/seller-apps-web-view": [
+        "libs/seller/apps-web-view/src/index.ts"
+      ],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [

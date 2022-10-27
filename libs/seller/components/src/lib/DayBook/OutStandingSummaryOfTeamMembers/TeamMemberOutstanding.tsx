@@ -5,7 +5,7 @@ import _ from 'lodash';
 import { CardName, ViewAll } from '../ViewAll';
 import moment from 'moment';
 import { getFiscalDates } from '../helpers/helpers';
-import { useRoute } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { connect } from 'react-redux';
 import {
   useAppSelector,
@@ -15,8 +15,15 @@ import {
   dayBookOperations,
   userOperations,
   workspacesOperations,
+  dispatch,
+  updateInviteId,
+  getCustomerState,
+  getCustomerPartyAccount,
+  ledgerInformation,
+  invoiceInformation,
+  paymentInformation,
 } from '@zonofi/seller-store';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import {
   getInvoicePaymentStatusAsset,
@@ -32,6 +39,8 @@ const TeamMemberOutstanding = ({
   downloadOutstandingSummary,
 }) => {
   const route = useRoute();
+  const navigation = useNavigation();
+  const customerState = useAppSelector(getCustomerState);
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -43,10 +52,16 @@ const TeamMemberOutstanding = ({
   const [totalCount, setTotalCount] = useState(0);
   const lastPage = Math.ceil(totalCount / 20);
   const [pageNo, setPageNo] = useState(1);
-
-  useEffect(() => {
-    getData();
-  }, [date, workspace?.id, pageNo]);
+  const [show, setShow] = useState({
+    due: false,
+    invoice: false,
+    invAmount: false,
+    paidAmount: false,
+  });
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
 
   const getData = async () => {
     const payload = {
@@ -58,6 +73,8 @@ const TeamMemberOutstanding = ({
       teamMemberId: route.params['teamMemberId'],
       pageNo: pageNo,
       pageSize: 20,
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const res = await getOutstandingByTeamMember(payload);
     setStartRecord(res?.startRecord);
@@ -97,6 +114,32 @@ const TeamMemberOutstanding = ({
     }
   };
 
+  const setValue = (val) => {
+    setSort({
+      sortBy: val,
+      sortDirection: !sortBy.sortDirection,
+    });
+  };
+  const getSvgComponent = (flip) => {
+    console.log(flip);
+    return flip ? (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{
+          transform: 'rotate(180deg)',
+          marginLeft: '5px',
+          marginTop: '2px',
+        }}
+      />
+    ) : (
+      <img
+        alt=""
+        src={SVGS.SortByIcon}
+        style={{ marginLeft: '5px', marginTop: '2px' }}
+      />
+    );
+  };
   const columns = useMemo(
     () => [
       {
@@ -123,6 +166,14 @@ const TeamMemberOutstanding = ({
               >
                 Invoice Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, invoice: !show.due });
+                  setValue('invoiceDate');
+                }}
+              >
+                {getSvgComponent(show.invoice)}
+              </Pressable>
             </div>
           );
         },
@@ -135,7 +186,7 @@ const TeamMemberOutstanding = ({
                 flexDirection: 'row',
               }}
             >
-              <View
+              {/* <View
                 style={{
                   width: '18px',
                   display: 'flex',
@@ -148,7 +199,7 @@ const TeamMemberOutstanding = ({
                 ) : (
                   <img src={SVGS.CheckBox} />
                 )}
-              </View>
+              </View> */}
               <div
                 style={{
                   fontFamily: 'Fira Sans',
@@ -156,7 +207,7 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  paddingLeft: 9,
+                  paddingLeft: 16,
                 }}
               >
                 {moment(data?.invoiceDate).format('Do MMM, YYYY') ?? '-'}
@@ -201,6 +252,20 @@ const TeamMemberOutstanding = ({
               }}
             >
               <div
+                onClick={() => {
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('invoices', {
+                    screen: 'details',
+                    params: {
+                      id: data.id,
+                      inviteId: data.inviteId,
+                    },
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
@@ -210,7 +275,9 @@ const TeamMemberOutstanding = ({
                   padding: '16px',
                 }}
               >
-                {data?.docNumber ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.docNumber ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -252,6 +319,17 @@ const TeamMemberOutstanding = ({
               }}
             >
               <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
@@ -261,7 +339,9 @@ const TeamMemberOutstanding = ({
                   padding: '16px',
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );
@@ -292,6 +372,14 @@ const TeamMemberOutstanding = ({
               >
                 Due Date
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('dueDate');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -328,7 +416,6 @@ const TeamMemberOutstanding = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-
                 justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
@@ -341,11 +428,19 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
+                  paddingRight: '3px',
                 }}
               >
                 Invoice Amount
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, paidAmount: !show.paidAmount });
+                  setValue('invoiceAmount');
+                }}
+              >
+                {getSvgComponent(show.paidAmount)}
+              </Pressable>
             </div>
           );
         },
@@ -356,7 +451,7 @@ const TeamMemberOutstanding = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '15%',
+                marginRight: '16%',
               }}
             >
               <div
@@ -366,10 +461,25 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
-                ₹{data?.invoiceAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.invoiceAmount
+                    ? (+data?.invoiceAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -402,6 +512,14 @@ const TeamMemberOutstanding = ({
               >
                 Paid Amount
               </div>
+              <Pressable
+                onPress={() => {
+                  setShow({ ...show, due: !show.due });
+                  setValue('paidAmount');
+                }}
+              >
+                {getSvgComponent(show.due)}
+              </Pressable>
             </div>
           );
         },
@@ -412,7 +530,7 @@ const TeamMemberOutstanding = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '15%',
+                marginRight: '26%',
               }}
             >
               <div
@@ -422,10 +540,25 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
-                ₹{data?.paidAmount ?? 0}
+                <div
+                  style={{
+                    fontFamily: 'Fira Sans',
+                    fontSize: 14,
+                    fontWeight: 500,
+                    color: Colors.zonoWhite,
+                    textAlign: 'center',
+                  }}
+                >
+                  <sup>₹</sup>
+                  {data?.paidAmount
+                    ? (+data?.paidAmount)
+                        .toFixed(2)
+                        .toString()
+                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
+                    : '0.00'}
+                </div>
               </div>
             </div>
           );
@@ -501,16 +634,14 @@ const TeamMemberOutstanding = ({
                     color: Colors.zonoWhite,
                   }}
                 >
-                  {`${
-                    data?.invoiceStatus === 'PP' && isOverDue
-                      ? 'Partially Paid - '
-                      : ''
-                  } ${getFitlerSelectionOptionQueryParamCode(
-                    isOverDue
-                      ? PaymentInvoicesStatusParamCode.OverDue
-                      : data?.invoiceStatus,
-                    false
-                  )}`}
+                  {data?.invoiceStatus === 'PP' && isOverDue
+                    ? 'Partially Paid'
+                    : getFitlerSelectionOptionQueryParamCode(
+                        isOverDue
+                          ? PaymentInvoicesStatusParamCode.OverDue
+                          : data?.invoiceStatus,
+                        false
+                      )}
                 </Text>
               </div>
             </div>
@@ -519,7 +650,7 @@ const TeamMemberOutstanding = ({
         alignment: 'flex-start',
       },
     ],
-    []
+    [show, sortBy]
   );
 
   const SummaryCards = () => {
@@ -527,14 +658,25 @@ const TeamMemberOutstanding = ({
       <>
         <CardName
           title={'Name'}
-          subTitle={'Rahul 9963872400'}
+          subTitle={`${
+            dayBookData?.outstandingByTeamMember?.summary?.teamMemberName ?? '-'
+          } ${
+            dayBookData?.outstandingByTeamMember?.summary?.teamMemberMobile ??
+            '-'
+          }`}
           address={'Nagol'}
           color={Colors.maximumBlue}
         />
-        <Card title={'Customer'} amount={0} color={Colors.maximumBlue} />
         <Card
-          title={'Invoice Due'}
-          amount={0}
+          title={'Customers'}
+          amount={
+            dayBookData?.outstandingByTeamMember?.summary?.customerCount ?? 0
+          }
+          color={Colors.maximumBlue}
+        />
+        <Card
+          title={'Invoices Due'}
+          amount={dayBookData?.outstandingByTeamMember?.totalInvoices ?? 0}
           color={Colors.zonoMellowYellow}
         />
 
@@ -565,6 +707,10 @@ const TeamMemberOutstanding = ({
       </>
     );
   };
+
+  useEffect(() => {
+    getData();
+  }, [date, workspace?.id, pageNo, sortBy]);
 
   return (
     <ViewAll

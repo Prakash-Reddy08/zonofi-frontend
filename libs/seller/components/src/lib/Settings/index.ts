@@ -2,6 +2,7 @@ export { default as Container } from './Container';
 export { default as SettingsHeader } from './header';
 export { default as SettingHeaderWeb } from './header.web';
 export { default as ProfileImage } from './renderProfileImage';
+export { default as WorkSpaceProfileImage } from './renderWorkSpaceProfileImage';
 export { default as SettingsSelectDropDown } from './selectDropDown';
 export { default as Settings } from './Settings';
 export { default as SettingsWeb } from './Settings.web';

@@ -1,3 +1,4 @@
 export * from './principal-screen/PrincipalScreen';
 export * from './feeds-screen/FeedsScreen';
 export * from './zono-money-screen/ZonoMoneyScreen';
+export * from './orders-screen/OrdersScreen';
