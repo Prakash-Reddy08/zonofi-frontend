@@ -90,6 +90,7 @@ const Header = ({
                 setSelectedFilters={setSelectedFilters}
                 workspaceID={workspaceId}
                 appliedFilters={appliedFilters}
+                screenForFilters={'invoices'}
               />
             </View>
           </>
