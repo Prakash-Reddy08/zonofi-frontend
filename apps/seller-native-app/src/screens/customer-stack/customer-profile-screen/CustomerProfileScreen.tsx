@@ -37,13 +37,8 @@ export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
-  const [visible, setVisible] = useState(true);
   const dispatch = useDispatch();
 
-  useEffect(() => {
-    setVisible(true);
-    console.warn(visible, 'visible');
-  }, []);
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
@@ -173,7 +168,6 @@ export const CustomerProfileScreen: React.FC<
 
                     navigateToRecordPaymentScreen();
                   }
-                  setVisible(false);
                 }
               }
             },
@@ -183,8 +177,6 @@ export const CustomerProfileScreen: React.FC<
             labelStyle: { backgroundColor: colors.charlestonGrey.color },
           },
         ]}
-        style={{ paddingBottom: hp(10) }}
-        visible={visible}
       />
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
