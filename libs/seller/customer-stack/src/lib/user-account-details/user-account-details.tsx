@@ -41,7 +41,7 @@ export interface UserAccountDetailsProps {}
 
 export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
   const svgList = [
-    { svg: Z_SVGS.GooglePay, height: hvp(23), width: wvp(27) },
+    { svg: Z_SVGS.GooglePay, height: hvp(25), width: wvp(27) },
     { svg: Z_SVGS.PhonePeLogo, height: hvp(26), width: wvp(26) },
     { svg: Z_SVGS.PaytmLogo, height: hvp(28), width: wvp(51) },
     { svg: Z_SVGS.BhimUpi, height: hvp(30), width: wvp(20) },
@@ -79,7 +79,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
           check={_.isEmpty(response?.data)}
           text={Strings.NO_CUSTOMERS}
           Component={
-            <View>
+            <View style={{ marginHorizontal: wp(3) }}>
               <View style={styles.center}>
                 <ShimmerView
                   ref={ref2}

@@ -316,10 +316,10 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <View style={{ flexDirection: 'row' }}>
+        <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
           <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
           <Text
-            style={styles.orderNo}
+            style={[styles.orderNo, styles.underline]}
             onPress={() => navigate(response?.data?.id?.toString())}
           >
             {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
@@ -389,10 +389,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
     alignSelf: 'center',
-    marginLeft: wvp(9),
-    borderBottomColor: 'white',
-    borderBottomWidth: 1,
   },
+  underline: { borderBottomColor: 'white', borderBottomWidth: 1 },
   divider: {
     backgroundColor: colors.manatee.opacity20,
     height: 1,

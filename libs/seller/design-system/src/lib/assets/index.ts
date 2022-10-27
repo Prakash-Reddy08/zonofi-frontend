@@ -14,7 +14,7 @@ import Delivery from './svgs/delivery.svg';
 import Money from './svgs/money.svg';
 import Paper from './svgs/paper.svg';
 import BarChart from './svgs/bar_chart.svg';
-import Search from './svgs/seachIcon.svg';
+import Search from './svgs/searchIcon.svg';
 import Filter from './svgs/filter.svg';
 
 export const Z_SVGS = {

@@ -33,9 +33,21 @@ export const CustomerSideStackHeader: React.FC<
         </View>
       }
       rightContainer={
-        <View style={styles.rowContainer}>
-          <Z_SVGS.Search />
-          <Z_SVGS.Filter />
+        <View style={[styles.rowContainer, styles.margin]}>
+          <View style={styles.padding}>
+            <Z_SVGS.Search
+              //@ts-ignore
+              height={20}
+              width={20}
+            />
+          </View>
+          <View style={styles.padding}>
+            <Z_SVGS.Filter
+              //@ts-ignore
+              height={20}
+              width={20}
+            />
+          </View>
         </View>
       }
     />
@@ -43,12 +55,16 @@ export const CustomerSideStackHeader: React.FC<
 };
 
 const styles = StyleSheet.create({
-  rowContainer: { flexDirection: 'row', alignItems: 'center' },
+  rowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   spaceName: {
     ...fontConfig.default.light,
     fontSize: 24,
     color: colors.white.color,
     paddingLeft: wvp(10),
   },
-  icon: { paddingLeft: wvp(18) },
+  padding: { paddingHorizontal: wvp(5) },
+  margin: { marginBottom: hvp(5) },
 });
