@@ -42,6 +42,16 @@ export const PrincipalScreen: React.FC<
     });
   };
 
+  const navigateToClaimScreen = (claimId?: string) => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN,
+      params: {
+        claimId: claimId,
+      },
+    });
+  };
+
   return (
     <ScrollView style={styles.container}>
       <GradientView>
@@ -68,6 +78,7 @@ export const PrincipalScreen: React.FC<
             img={<Z_SVGS.BarChart />}
             text={Strings.CLAIMS}
             containerStyle={styles.iconContainer}
+            onPress={() => navigateToClaimScreen()}
           />
           <IconCard
             img={<Z_SVGS.Money />}
@@ -89,6 +100,7 @@ export const PrincipalScreen: React.FC<
         <LatestSummaryClaimsCard
           principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
           principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToClaimScreen}
         />
       </GradientView>
     </ScrollView>

@@ -28,6 +28,7 @@ export enum SelectedDateFilterType {
   OUTSTANDING_TEAM_MEMBER_SUMMARY = 'outstandingTeamMemberSummaryFilters',
   OUTSTANDING_ROUTE_SUMMARY = 'outstandingRouteSummaryFilters',
   TEAM_MEMBER_OUTSTANDING = 'teamMemberOutstandingFilters',
+  RECEIVE_PAYMENTS = 'receivePaymentsFilters',
 }
 
 export interface SettlementInputs {

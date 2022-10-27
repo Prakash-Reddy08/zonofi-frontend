@@ -1,10 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { OrdersScreen } from '../screens';
+import { ClaimsScreen, OrdersScreen } from '../screens';
 import { HomeSideBarStack } from './home-side-bar-stack';
 import { HomeStackParamList } from './stack-param-list';
-
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 type HomeStackProps = {};
@@ -20,6 +19,11 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN}
         component={OrdersScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN}
+        component={ClaimsScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
