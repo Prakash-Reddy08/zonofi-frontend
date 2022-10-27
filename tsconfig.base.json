@@ -41,6 +41,9 @@
         "libs/field-collection/settings-stack/src/index.ts"
       ],
       "@zonofi/seller": ["libs/seller/src/index.ts"],
+      "@zonofi/seller-apps-web-view": [
+        "libs/seller/apps-web-view/src/index.ts"
+      ],
       "@zonofi/seller-auth-stack": ["libs/seller/auth-stack/src/index.ts"],
       "@zonofi/seller-components": ["libs/seller/components/src/index.ts"],
       "@zonofi/seller-customer-stack": [

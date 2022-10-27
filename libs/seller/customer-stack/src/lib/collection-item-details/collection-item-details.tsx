@@ -33,11 +33,11 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
   }, [isLoading]);
   return (
     <View style={styles.container}>
-      <Text style={styles.regularText}>{heading}</Text>
+      <Text style={styles.regularText}>{heading.toLocaleUpperCase()}</Text>
       <ShimmerText
         ref={ref}
         text={value}
-        textStyle={styles.boldText}
+        textStyle={styles.regular14Text}
         shimmerStyle={styles.shimmer10}
       />
     </View>
@@ -52,9 +52,9 @@ const styles = StyleSheet.create({
     color: colors.metallicSilver.color,
     letterSpacing: 1,
   },
-  boldText: {
-    ...fontConfig.default.bold,
-    fontSize: 18,
+  regular14Text: {
+    ...fontConfig.default.regular,
+    fontSize: 14,
     color: colors.white.color,
   },
   shimmer10: {

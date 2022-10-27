@@ -1,4 +1,4 @@
-import { HomeStackNavProps } from '../../../navigation/stack-param-list';
+import { HomeSideBarStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
 import {
   Dimensions,
@@ -28,7 +28,7 @@ import {
   UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
 
-export const FeedsScreen: React.FC<HomeStackNavProps<'FeedsScreen'>> = ({
+export const FeedsScreen: React.FC<HomeSideBarStackNavProps<'FeedsScreen'>> = ({
   navigation,
 }) => {
   const [index, setIndex] = React.useState(0);

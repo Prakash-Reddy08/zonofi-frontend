@@ -37,7 +37,12 @@ export interface InvoiceItemProps {
   invoiceNumber: string;
   selectedIds: string[];
   onPress: () => void;
-  font?: { fontLight: Font; fontRegular: Font; fontBold: Font };
+  font?: {
+    fontLight: Font;
+    fontRegular: Font;
+    fontBold: Font;
+    fontMedium: Font;
+  };
 }
 
 const InvoiceItem: React.FC<InvoiceItemProps> = ({
@@ -100,7 +105,7 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
           <ShimmerText
             ref={ref1}
             shimmerStyle={styles.shimmer30}
-            textStyle={[styles.amount, !_.isUndefined(font) && font.fontBold]}
+            textStyle={[styles.amount, !_.isUndefined(font) && font.fontMedium]}
             text={getFormattedAmount(amount)}
           />
 
@@ -142,7 +147,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     backgroundColor: colors.charlestonGrey.color,
     marginBottom: hp(2),
-    padding: hp(2.6),
+    paddingHorizontal: wp(2.6),
+    paddingTop: hp(1),
+    paddingBottom: hp(1.8),
     borderRadius: 10,
   },
   rowCenterAlign: { flexDirection: 'row', alignItems: 'center' },

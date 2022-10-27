@@ -14,7 +14,7 @@ import AmountDetailsItem from '../amount-details-item/amount-details-item';
 import moment from 'moment';
 import PaymentDetailsItem from '../payment-details-item/payment-details-item';
 import {
-  getAmountPaid,
+  getAmountToPay,
   getCustomerInvoiceItemData,
   getPaymentRequestId,
 } from '@zonofi/seller-rtk-store';
@@ -65,7 +65,7 @@ export const CustomerPaymentDetailsCard: React.FC<
 
   const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
-  const totalAmount = useAppSelector(getAmountPaid);
+  const totalAmount = useAppSelector(getAmountToPay);
 
   return (
     <>

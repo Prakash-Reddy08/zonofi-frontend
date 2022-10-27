@@ -7,7 +7,6 @@ import {
 } from 'react-native-responsive-screen';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-
 /* eslint-disable-next-line */
 export interface TagProps {
   variant: StatusVariants;
@@ -84,8 +83,8 @@ export const Tag: React.FC<TagProps> = ({ variant, text }) => {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: hp(0.25),
-    paddingHorizontal: wp(1.5),
+    paddingVertical: hp(0.3),
+    paddingHorizontal: wp(1),
     marginHorizontal: wp(1),
     alignItems: 'center',
     justifyContent: 'center',

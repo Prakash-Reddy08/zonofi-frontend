@@ -23,7 +23,7 @@ import {
   getCustomerInvoiceItemData,
   getWorkspace,
   updateAmountToPay,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
@@ -38,7 +38,7 @@ export interface OutstandingInvoiceAmountCardProps {
 export const OutstandingInvoiceAmountCard: React.FC<
   OutstandingInvoiceAmountCardProps
 > = ({ onPress }) => {
-  const [request, response] = useLazyGetCustomerInvoicesQuery();
+  const [request, response] = useGetCustomerInvoicesMutation();
   const [paymentRequest, paymentResponse] = useLazyGetPaymentLinkQuery();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceDetails = useAppSelector(getWorkspace);
@@ -94,7 +94,6 @@ export const OutstandingInvoiceAmountCard: React.FC<
         textStyle={styles.regularText18}
         shimmerStyle={styles.shimmer30}
       />
-      <Divider style={styles.divider} />
       <View style={styles.invoiceInfoContainer}>
         <View style={{ paddingLeft: 20, paddingRight: 50 }}>
           <Text style={styles.mediumText10}>
@@ -119,41 +118,6 @@ export const OutstandingInvoiceAmountCard: React.FC<
           />
         </View>
       </View>
-      <View style={{ flexDirection: 'row' }}>
-        <Button
-          variant={'gradient'}
-          text={_.startCase(Strings.PAY_NOW)}
-          onPress={() => {
-            if (customerDetails) {
-              if (customerDetails.outStandingBalance) {
-                dispatch(
-                  updateAmountToPay(customerDetails?.outStandingBalance)
-                );
-                onPress();
-              }
-            }
-          }}
-          style={{
-            paddingHorizontal: 15,
-            paddingVertical: 18,
-            borderRadius: 6,
-          }}
-          outerStyle={{ paddingLeft: 20, paddingRight: 30, paddingBottom: 15 }}
-        />
-        <Button
-          variant={'gradient'}
-          text={Strings.SHARE_PAYMENT}
-          onPress={() => {
-            shareMessage(message);
-          }}
-          style={{
-            paddingHorizontal: 15,
-            paddingVertical: 18,
-            borderRadius: 6,
-          }}
-          outerStyle={{ paddingHorizontal: 10, paddingBottom: 15 }}
-        />
-      </View>
     </View>
   );
 };
@@ -161,19 +125,22 @@ export const OutstandingInvoiceAmountCard: React.FC<
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    marginBottom: 15,
+    marginBottom: 10,
+    paddingHorizontal: wp(2),
   },
   regularText18: {
-    ...fontConfig.default.regular,
+    ...fontConfig.default.medium,
     fontSize: 18,
     color: colors.white.color,
     paddingLeft: 20,
-    paddingVertical: 20,
+    paddingBottom: 10,
+    paddingTop: 5,
   },
   mediumText10: {
     ...fontConfig.default.medium,
     fontSize: 10,
     color: colors.metallicSilver.primaryShade,
+    letterSpacing: 1,
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -183,8 +150,7 @@ const styles = StyleSheet.create({
   invoiceInfoContainer: {
     flexDirection: 'row',
     justifyContent: 'flex-start',
-    paddingBottom: 30,
-    paddingTop: 15,
+    paddingBottom: 12,
   },
   boldText18: {
     ...fontConfig.default.bold,
@@ -198,12 +164,12 @@ const styles = StyleSheet.create({
   },
   shimmer15: {
     width: wp(15),
-    marginVertical: hp(0.5),
-    marginHorizontal: wp(1),
+    marginVertical: hp(3),
+    marginHorizontal: wp(2),
   },
   shimmer30: {
     width: wp(30),
-    marginVertical: hp(0.5),
-    marginHorizontal: wp(1),
+    marginVertical: hp(3),
+    marginHorizontal: wp(3.5),
   },
 });

@@ -676,9 +676,7 @@ const TeamMemberOutstanding = ({
         />
         <Card
           title={'Invoices Due'}
-          amount={
-            dayBookData?.outstandingByTeamMember?.summary?.totalInvoices ?? 0
-          }
+          amount={dayBookData?.outstandingByTeamMember?.totalInvoices ?? 0}
           color={Colors.zonoMellowYellow}
         />
 

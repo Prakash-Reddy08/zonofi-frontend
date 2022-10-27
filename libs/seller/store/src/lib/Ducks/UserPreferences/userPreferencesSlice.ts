@@ -114,6 +114,11 @@ const initialState: UserPreferencesState = {
       startDate: moment().format('DD/MM/YYYY'),
       type: 'Today',
     },
+    [SelectedDateFilterType.RECEIVE_PAYMENTS]: {
+      endDate: moment().endOf('month').format('DD/MM/YYYY'),
+      startDate: moment().startOf('month').format('DD/MM/YYYY'),
+      type: 'This Month',
+    },
   },
   dayBookLastRefreshedDateTime: null,
   homePageLastRefreshedDateTime: null,

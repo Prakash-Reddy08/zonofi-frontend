@@ -42,6 +42,8 @@ export const ShimmerPlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
       shimmerColors={shimmerColors}
       shimmerStyle={shimmerStyle}
       contentStyle={contentStyle}
+      location={[0, 1]}
+      
     >
       {children}
     </ShimmerPlaceholder>

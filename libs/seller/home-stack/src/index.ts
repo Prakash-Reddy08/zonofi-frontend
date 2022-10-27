@@ -4,6 +4,8 @@ export * from './lib/chequebook-list-item/chequebook-list-item';
 export * from './lib/cheque-book-header/cheque-book-header';
 export * from './lib/cheque-book-search-view/cheque-book-search-view';
 export * from './lib/cheque-book-list-view/cheque-book-list-view';
+export * from './lib/linked-workspace-bottom-modal-sheet/linked-workspace-bottom-modal-sheet';
+export * from './lib/header/header';
 export * from './lib/treemap-wrapper/treemap-wrapper';
 export * from './lib/latest-summary-claims-card/latest-summary-claims-card';
 export * from './lib/latest-summary-order-card/latest-summary-order-card';

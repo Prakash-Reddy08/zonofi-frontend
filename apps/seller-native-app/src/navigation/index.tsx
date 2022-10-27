@@ -51,12 +51,17 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK}
         component={BottomNavigationStack}
-        options={{ headerShown: false }}
+        options={{
+          headerShown: false,
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
         component={HomeStack}
-        options={{ headerShown: false }}
+        options={{
+          headerShown: false,
+          statusBarTranslucent: true,
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
@@ -66,7 +71,9 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
-        options={{ headerShown: false }}
+        options={{
+          headerShown: false,
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
