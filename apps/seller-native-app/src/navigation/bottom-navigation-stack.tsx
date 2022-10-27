@@ -5,14 +5,11 @@ import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
-import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { ICONS } from '@zonofi/zono-money-design-system';
-import Icon from 'react-native-easy-icon';
-import { PaymentStack } from './payment-stack';
 import { FeedsScreen } from '../screens';
 import { Header } from '@zonofi/seller-home-stack';
+import { Svgs } from '../assets/svgs';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -20,11 +17,6 @@ type BottomNavigationStackProps = {};
 export const BottomNavigationStack: React.FC<
   BottomNavigationStackProps
 > = () => {
-  const focusedStateWiseColors = (focused: boolean) => {
-    return focused
-      ? colors.mediumAquamarine.color
-      : colors.metallicSilver.color;
-  };
   return (
     <Tab.Navigator
       screenOptions={{
@@ -40,9 +32,8 @@ export const BottomNavigationStack: React.FC<
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.HOME,
-          tabBarIcon: ({ focused }) => (
-            <ICONS.Home color={focusedStateWiseColors(focused)} />
-          ),
+          tabBarIcon: ({ focused }) =>
+            focused ? <Svgs.HomeFocus /> : <Svgs.Home />,
           header: () => {
             return <Header />;
           },
@@ -55,14 +46,8 @@ export const BottomNavigationStack: React.FC<
           unmountOnBlur: true,
           tabBarLabel: Strings.CUSTOMERS,
           headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Icon
-              name="group"
-              type="font-awesome"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
+          tabBarIcon: ({ focused }) =>
+            focused ? <Svgs.GroupFocus /> : <Svgs.GroupGrey />,
         }}
       />
       <Tab.Screen
@@ -72,9 +57,8 @@ export const BottomNavigationStack: React.FC<
           unmountOnBlur: true,
           tabBarLabel: Strings.CHANNELS,
           headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <ICONS.Channels color={focusedStateWiseColors(focused)} />
-          ),
+          tabBarIcon: ({ focused }) =>
+            focused ? <Svgs.ConnectivityFocus /> : <Svgs.Connectivity />,
         }}
       />
       <Tab.Screen
@@ -84,14 +68,8 @@ export const BottomNavigationStack: React.FC<
           unmountOnBlur: true,
           tabBarLabel: Strings.MORE,
           headerShown: false,
-          tabBarIcon: ({ focused }) => (
-            <Icon
-              name="th-large"
-              type="font-awesome"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
+          tabBarIcon: ({ focused }) =>
+            focused ? <Svgs.BoxesFocus /> : <Svgs.Boxes />,
         }}
       />
     </Tab.Navigator>

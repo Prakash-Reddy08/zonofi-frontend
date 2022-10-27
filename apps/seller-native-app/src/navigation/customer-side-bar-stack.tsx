@@ -1,9 +1,7 @@
 import { colors } from '@zonofi/seller-design-system';
 import React from 'react';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
-import {
-  CustomerSideBarStackParamList,
-} from './stack-param-list';
+import { CustomerSideBarStackParamList } from './stack-param-list';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -14,17 +12,14 @@ import {
   OutstandingScreen,
   OverdueScreen,
 } from '../screens';
-import Icon from 'react-native-easy-icon';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import { Strings } from '@zonofi/seller-utilities';
+import { Svgs } from '../assets/svgs';
 
 const Stack = createSideBarNavigator<CustomerSideBarStackParamList>();
 type CustomerSideBarStackProps = {};
 
 export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
-  const focusedStateWiseColors = (focused: boolean) => {
-    return focused ? colors.mediumAquamarine.color : colors.white.color;
-  };
   return (
     <Stack.Navigator
       sideBarItemStyle={styles.itemStyle}
@@ -40,14 +35,8 @@ export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
         options={{
           title: Strings.OUTSTANDING,
           sideBarLabelStyle: styles.labelStyle,
-          sideBarIcon: ({ focused }) => (
-            <Icon
-              name="bar-graph"
-              type="entypo"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
+          sideBarIcon: ({ focused }) =>
+            focused ? <Svgs.BarChartFocus /> : <Svgs.BarChart />,
         }}
       />
       <Stack.Screen
@@ -56,14 +45,8 @@ export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
         options={{
           title: Strings.OVERDUE,
           sideBarLabelStyle: styles.labelStyle,
-          sideBarIcon: ({ focused }) => (
-            <Icon
-              name="clockcircle"
-              type="antdesign"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
+          sideBarIcon: ({ focused }) =>
+            focused ? <Svgs.ClockFocus /> : <Svgs.Clock />,
         }}
       />
       <Stack.Screen
@@ -72,14 +55,8 @@ export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
         options={{
           title: Strings.ALL,
           sideBarLabelStyle: styles.labelStyle,
-          sideBarIcon: ({ focused }) => (
-            <Icon
-              name="group"
-              type="font-awesome"
-              size={25}
-              color={focusedStateWiseColors(focused)}
-            />
-          ),
+          sideBarIcon: ({ focused }) =>
+            focused ? <Svgs.GroupFocus /> : <Svgs.Group />,
         }}
       />
     </Stack.Navigator>

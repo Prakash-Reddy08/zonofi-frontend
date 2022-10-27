@@ -10,6 +10,10 @@ import RouteIcon from './svgs/route_icon.svg';
 import Avatar from './svgs/avatar.svg';
 import ReceivedIcon from './svgs/received_icon.svg';
 import RupeeSymbol from './svgs/rupee_symbol.svg';
+import Delivery from './svgs/delivery.svg';
+import Money from './svgs/money.svg';
+import Paper from './svgs/paper.svg';
+import BarChart from './svgs/bar_chart.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -24,4 +28,8 @@ export const Z_SVGS = {
   GooglePay: GooglePay,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
+  Delivery: Delivery,
+  Money: Money,
+  Paper: Paper,
+  BarChart: BarChart,
 };
