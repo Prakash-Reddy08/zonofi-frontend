@@ -17,8 +17,10 @@ import { colors } from '@zonofi/seller-design-system';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import LedgerItem from '../ledger-item/ledger-item';
 import { Divider } from 'react-native-paper';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 /* eslint-disable-next-line */
 export interface LedgerListProps {}
 
@@ -39,8 +41,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
         startDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalStart,
         endDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalEnd,
         pageNo: pageNo,
-        pageSize: 3
-
+        pageSize: 3,
       });
     }
   }, [workspaceId, customer?.inviteId, pageNo]);
@@ -74,7 +75,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
   };
 
   return (
-    <View>
+    <View style={styles.container}>
       <CustomerLedgerSummaryCard />
       <MonthlyLedgerSummary />
       <Divider style={styles.divider} />
@@ -105,6 +106,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
 };
 
 const styles = StyleSheet.create({
+  container: {
+    paddingHorizontal: wp(2),
+  },
   emptyContainer: {
     alignItems: 'center',
     justifyContent: 'center',

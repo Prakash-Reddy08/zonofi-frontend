@@ -113,4 +113,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
   CLAIMS_SCREEN: 'ClaimsScreen',
   HOME_SCREEN: 'HomeScreen'
+  PAYMENTS_SCREEN: 'PaymentsScreen',
 };

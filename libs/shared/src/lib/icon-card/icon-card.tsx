@@ -20,11 +20,14 @@ import {
 /* eslint-disable-next-line */
 export interface IconCardProps {
   text: string;
-  iconType: IconType;
-  iconName: string;
-  iconColor: string;
-  iconSize?: number;
-  iconStyle?: StyleProp<TextStyle>;
+  icon?: {
+    iconType: IconType;
+    iconName: string;
+    iconColor: string;
+    iconSize?: number;
+    iconStyle?: StyleProp<TextStyle>;
+  };
+  img?: React.ReactChild;
   badgeCounter?: number;
   containerStyle?: StyleProp<ViewStyle>;
   onPress?: () => void;
@@ -32,11 +35,8 @@ export interface IconCardProps {
 
 export const IconCard: React.FC<IconCardProps> = ({
   text,
-  iconName,
-  iconType,
-  iconStyle,
-  iconColor,
-  iconSize = 25,
+  icon,
+  img,
   badgeCounter,
   containerStyle,
   onPress,
@@ -49,13 +49,17 @@ export const IconCard: React.FC<IconCardProps> = ({
       <View style={[styles.badge, { opacity: badgeCounter ? 1 : 0 }]}>
         <Text style={styles.badgeCounter}>{badgeCounter}</Text>
       </View>
-      <Icon
-        name={iconName}
-        type={iconType}
-        style={iconStyle}
-        size={iconSize}
-        color={iconColor}
-      />
+      {icon ? (
+        <Icon
+          name={icon.iconName}
+          type={icon.iconType}
+          style={icon.iconStyle}
+          size={icon.iconSize ?? 25}
+          color={icon.iconColor}
+        />
+      ) : (
+        img
+      )}
       <Text style={styles.text}>{text}</Text>
     </TouchableOpacity>
   );

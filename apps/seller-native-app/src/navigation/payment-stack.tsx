@@ -6,16 +6,29 @@ import {
   PaymentReceiptScreen,
   QrCodeScreen,
   RecordPaymentScreen,
+  PaymentsScreen,
 } from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
 import { Strings } from '@zonofi/zono-money-helpers';
-import { PaymentStackHeader } from '@zonofi/seller-payment-stack';
+import {
+  CustomerPaymentStackPaymentsHeader,
+  PaymentStackHeader,
+} from '@zonofi/seller-payment-stack';
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
 
 export const PaymentStack: React.FC<PaymentStackProps> = () => {
   return (
     <Stack.Navigator>
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN}
+        component={PaymentsScreen}
+        options={{
+          header: ({ navigation }) => {
+            return <CustomerPaymentStackPaymentsHeader />;
+          },
+        }}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN}
         component={RecordPaymentScreen}
