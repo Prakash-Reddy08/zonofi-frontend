@@ -6,9 +6,14 @@ import {
   Header,
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
+  shareMessage,
 } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
+import {
+  getCustomerInvoiceItemData,
+  getWorkspace,
+  useLazyGetPaymentLinkQuery,
+} from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
@@ -35,6 +40,28 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
       onBackPress();
     }
   };
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+  const [fetch, response] = useLazyGetPaymentLinkQuery();
+  const workspaceDetails = useAppSelector(getWorkspace);
+
+  const sharePaymentLink = () => {
+    fetch({
+      workspaceId: workspaceDetails?.id,
+      inviteId: customer?.inviteId,
+    });
+  };
+
+  React.useEffect(() => {
+    if (
+      !response?.isFetching &&
+      response?.isSuccess &&
+      response?.data?.linkURL
+    ) {
+      const message = `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
+      shareMessage(message);
+    }
+  }, [response, customer?.inviteId]);
+
   return (
     <Header
       leftContainer={
@@ -54,7 +81,7 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
         </View>
       }
       rightContainer={
-        <TouchableOpacity style={styles.rightButton}>
+        <TouchableOpacity onPress={sharePaymentLink} style={styles.rightButton}>
           <Icon
             type={'evilicon'}
             name={'share-google'}
