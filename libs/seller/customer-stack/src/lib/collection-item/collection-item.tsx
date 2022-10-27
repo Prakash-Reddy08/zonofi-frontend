@@ -82,8 +82,8 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
 
   const formattedName = getFormattedString(
     showOverdue && overdue
-      ? titleTruncate(customerName, 10)
-      : titleTruncate(customerName, 15)
+      ? titleTruncate(customerName, 15)
+      : titleTruncate(customerName, 20)
   );
   const formattedAmount = getFormattedAmount(amount);
   const formattedDate = getFormattedDate(date, 'short-simple');
