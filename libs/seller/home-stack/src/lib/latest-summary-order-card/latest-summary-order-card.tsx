@@ -330,32 +330,41 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
       <Divider style={styles.divider} />
       {getTopCard(response?.data?.status ?? '')}
       <View style={styles.row}>
-        <HeaderSubheader
-          header={orderData[0].header}
-          subHeader={orderData[0].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
-        <HeaderSubheader
-          header={orderData[2].header}
-          subHeader={orderData[2].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={orderData[0].header}
+            subHeader={orderData[0].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={orderData[2].header}
+            subHeader={orderData[2].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       <View style={styles.row}>
-        <HeaderSubheader
-          header={orderData[1].header}
-          subHeader={orderData[1].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
-        <HeaderSubheader
-          header={orderData[3].header}
-          subHeader={orderData[3].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={orderData[1].header}
+            subHeader={orderData[1].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={orderData[3].header}
+            subHeader={orderData[3].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       {getBottomCard(response?.data?.status ?? '')}
     </View>
@@ -363,12 +372,24 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
 };
 
 const styles = StyleSheet.create({
+  HeaderSubheaderOne: {
+    width: '50%',
+  },
+  HeaderSubheaderTwo: {
+    width: '50%',
+    alignItems: 'flex-start',
+    paddingLeft: '8%',
+  },
   container: {
     borderRadius: 6,
     backgroundColor: colors.darkGunmetal.primary,
     paddingVertical: 12,
   },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  headerRow: {
+    flexDirection: 'row',
+    marginRight: wvp(8),
+    justifyContent: 'space-between',
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',

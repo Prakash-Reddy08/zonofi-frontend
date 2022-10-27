@@ -115,8 +115,8 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    paddingHorizontal: wvp(10),
+    justifyContent: 'space-between',
+    // paddingHorizontal: wvp(0.5),
     marginTop: hvp(15),
   },
   form: { flexDirection: 'column', paddingHorizontal: wvp(10) },

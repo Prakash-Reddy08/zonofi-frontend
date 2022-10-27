@@ -28,15 +28,9 @@ import {
 } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import {
-  getSelectedPrincipal,
-  getWorkspaceId,
-} from '@zonofi/seller-rtk-store';
+import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
-import {
-  BottomSheetModal,
-} from '@gorhom/bottom-sheet';
-
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
@@ -140,7 +134,6 @@ export const PrincipalScreen: React.FC<
 };
 
 const styles = StyleSheet.create({
-  // container: { flex: 1 },
   workspaceContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -157,17 +150,15 @@ const styles = StyleSheet.create({
     ...fontConfig.default.semiBold,
     color: colors.pearlAqua.color,
     fontSize: 14,
-    paddingLeft: 10,
   },
   container: {
     flex: 1,
     backgroundColor: colors.richBlack.color,
-    paddingHorizontal: 20,
     paddingBottom: 5,
   },
   iconRow: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
+    justifyContent: 'space-between',
   },
   iconContainer: {
     height: hvp(70),

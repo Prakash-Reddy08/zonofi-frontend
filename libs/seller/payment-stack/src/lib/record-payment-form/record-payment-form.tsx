@@ -73,6 +73,7 @@ export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
 const styles = StyleSheet.create({
   form: {
     flexDirection: 'column',
-    paddingHorizontal: widthPercentageToDPBoundsViewPort(10),
+    // width: '99%',
+    paddingHorizontal: widthPercentageToDPBoundsViewPort(0.2),
   },
 });

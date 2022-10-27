@@ -7,6 +7,7 @@ import {
   CustomerStackHeader,
 } from '@zonofi/seller-customer-stack';
 import { CustomerStackParamList } from './stack-param-list';
+import { View } from 'react-native';
 
 const Stack = createNativeStackNavigator<CustomerStackParamList>();
 type CustomerStackProps = {};
@@ -29,10 +30,12 @@ export const CustomerStack: React.FC<CustomerStackProps> = () => {
         options={{
           header: ({ navigation }) => {
             return (
-              <CustomerStackHeader
-                title="Customer Profile"
-                navigation={navigation}
-              />
+              <View style={{ flex: 0 }}>
+                <CustomerStackHeader
+                  title="Customer Profile"
+                  navigation={navigation}
+                />
+              </View>
             );
           },
         }}
