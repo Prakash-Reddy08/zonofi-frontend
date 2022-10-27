@@ -61,6 +61,17 @@ export const PrincipalScreen: React.FC<
     });
   };
 
+  const navigateToChequeBookScreen = (claimId?: string) => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CHEQUEBOOK_SCREEN,
+      params: {
+        claimId: claimId,
+      },
+    });
+  };
+
+
   return (
     <ScrollView style={styles.container}>
       <GradientView>
@@ -108,6 +119,7 @@ export const PrincipalScreen: React.FC<
             img={<Z_SVGS.Money />}
             text={Strings.CHEQUES}
             containerStyle={styles.iconContainer}
+            onPress={navigateToChequeBookScreen}
           />
         </View>
 
