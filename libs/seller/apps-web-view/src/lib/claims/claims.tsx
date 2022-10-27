@@ -109,33 +109,13 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
     if (nativeData?.goBack) {
       navigation?.goBack();
     }
-
-    if (nativeData?.isUnauthorized) {
-    }
-    if (nativeData?.modeType) {
-      buildLocalStorage(nativeData?.modeType);
-    }
-
-    if (nativeData?.isDownload) {
-      // setLoading(true);
-    }
   };
 
-  const buildLocalStorage = async (type) => {
-    // await AsyncStorage.setItem('modeType', type);
-  };
-
-  const attributes = {
-    width: '100%',
-    height: '100%',
-    frameBorder: 0,
-  };
   return (
     <View style={{ flex: 1 }}>
       {isFocused && (
         <WebView
           style={styles.webview}
-          attrinutes={attributes}
           onMessage={onReceiveMessage}
           source={{
             uri: `${appsEndPoint}/claims/index.html?${queryParams}`,
