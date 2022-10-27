@@ -92,8 +92,8 @@ const styles = StyleSheet.create({
   tabStyle: {
     borderTopWidth: 0,
     backgroundColor: colors.darkGunmetal.secondary,
-    height: 70,
-    paddingTop: 10,
+    height: 60,
+    paddingTop: 5,
     alignItems: 'center',
     elevation: 10,
     paddingHorizontal: 20,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   tabLabelStyle: {
     fontSize: 12,
     width: 65,
-    marginBottom: 10,
+    marginBottom: 5,
     ...fontConfig.default.regular,
   },
 });
