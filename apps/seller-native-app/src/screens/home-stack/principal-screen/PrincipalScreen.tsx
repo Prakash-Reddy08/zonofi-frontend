@@ -11,8 +11,11 @@ import {
   LatestSummaryClaimsCard,
   LatestSummaryOrderCard,
   LedgerSummaryCard,
+  LinkedWorkspaceBottomModalSheet,
 } from '@zonofi/seller-home-stack';
 import {
+  AnimatedIcon,
+  Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,
@@ -20,12 +23,29 @@ import {
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getWorkspaceId,
+  selectPrincipal,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import {
+  BottomSheetFlatList,
+  BottomSheetModal,
+  useBottomSheetModal,
+} from '@gorhom/bottom-sheet';
+import Icon from 'react-native-easy-icon';
+import { useDispatch } from 'react-redux';
 
 export const PrincipalScreen: React.FC<
   HomeSideBarStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateToOrderScreen = (orderId?: string) => {
     //@ts-ignore
@@ -50,6 +70,25 @@ export const PrincipalScreen: React.FC<
   return (
     <ScrollView style={styles.container}>
       <GradientView>
+        <View style={styles.workspaceContainer}>
+          <View style={styles.flexRowCenter}>
+            <Avatar
+              title={
+                selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
+              }
+              profileUrl={selectedPrincipal.profilePic}
+            />
+
+            <Text style={styles.spaceName}>
+              {_.startCase(_.camelCase(selectedPrincipal.spaceName))}
+            </Text>
+          </View>
+
+          <TouchableOpacity onPress={presentModal}>
+            <Text style={styles.change}>{Strings.CHANGE}</Text>
+          </TouchableOpacity>
+        </View>
+
         <LedgerSummaryCard
           workspaceId={workspaceId}
           principalId={selectedPrincipal?.id}
@@ -105,12 +144,31 @@ export const PrincipalScreen: React.FC<
           navigate={navigateToClaimScreen}
         />
       </GradientView>
+      <LinkedWorkspaceBottomModalSheet ref={bottomSheetModalRef} />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  workspaceContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  flexRowCenter: { flexDirection: 'row', alignItems: 'center' },
+  spaceName: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 18,
+    paddingLeft: 10,
+  },
+  change: {
+    ...fontConfig.default.semiBold,
+    color: colors.pearlAqua.color,
+    fontSize: 14,
+    paddingLeft: 10,
+  },
   iconRow: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',

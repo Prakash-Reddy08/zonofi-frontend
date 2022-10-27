@@ -1,3 +1,4 @@
+export * from './lib/linked-workspace-bottom-modal-sheet/linked-workspace-bottom-modal-sheet';
 export * from './lib/header/header';
 export * from './lib/treemap-wrapper/treemap-wrapper';
 export * from './lib/latest-summary-claims-card/latest-summary-claims-card';

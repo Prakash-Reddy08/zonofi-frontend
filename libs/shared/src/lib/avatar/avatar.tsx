@@ -4,6 +4,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
+let randomColor = require('randomcolor');
 
 /* eslint-disable-next-line */
 export interface AvatarProps {
@@ -12,6 +13,8 @@ export interface AvatarProps {
 }
 
 export const Avatar: React.FC<AvatarProps> = ({ profileUrl, title }) => {
+  // import the script
+  let color = randomColor();
   return profileUrl ? (
     <RNPAvatar.Image
       source={{
@@ -28,7 +31,7 @@ export const Avatar: React.FC<AvatarProps> = ({ profileUrl, title }) => {
         fontSize: 26,
         color: colors.white.color,
       }}
-      style={{ backgroundColor: '#FD6159' }}
+      style={{ backgroundColor: color }}
     />
   );
 };
