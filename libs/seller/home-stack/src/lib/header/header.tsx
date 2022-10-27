@@ -22,8 +22,8 @@ export const Header: React.FC<HeaderProps> = ({}) => {
           />
           <Text
             style={{
-              ...fontConfig.default.light,
-              fontSize: 24,
+              ...fontConfig.default.regular,
+              fontSize: 20,
               color: colors.white.color,
               paddingLeft: 10,
             }}

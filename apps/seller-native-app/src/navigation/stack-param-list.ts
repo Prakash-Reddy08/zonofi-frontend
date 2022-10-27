@@ -38,6 +38,9 @@ export type HomeStackParamList = {
   ClaimsScreen: {
     claimId: string | undefined;
   };
+  HomeScreen: undefined;
+  PrincipalScreen: undefined;
+  ZonoMoneyScreen: undefined;
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;

@@ -1,12 +1,6 @@
-import { HomeSideBarStackNavProps } from '../../../navigation/stack-param-list';
+import { HomeStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import {
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import {
   LatestSummaryClaimsCard,
   LatestSummaryOrderCard,
@@ -17,18 +11,13 @@ import {
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import {
-  colors,
-  fontConfig,
-  GradientView,
-  Z_SVGS,
-} from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 export const PrincipalScreen: React.FC<
-  HomeSideBarStackNavProps<'PrincipalScreen'>
+  HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -54,61 +43,71 @@ export const PrincipalScreen: React.FC<
 
   return (
     <ScrollView style={styles.container}>
-      <GradientView>
-        <Text style={[styles.medium12, styles.paddingT20]}>
-          {Strings.PRINCIPAL_LEDGER}
-        </Text>
-        <LedgerSummaryCard
-          workspaceId={workspaceId}
-          principalId={selectedPrincipal?.id}
+      <LedgerSummaryCard
+        workspaceId={workspaceId}
+        principalId={selectedPrincipal?.id}
+      />
+      <View style={styles.iconRow}>
+        <IconCard
+          iconColor={colors.white.color}
+          iconName="document-text"
+          iconType="ionicon"
+          text={Strings.LEDGER}
+          containerStyle={styles.iconContainer}
         />
-        <View style={styles.iconRow}>
-          <IconCard
-            img={<Z_SVGS.Paper />}
-            text={Strings.LEDGER}
-            containerStyle={styles.iconContainer}
-          />
-          <IconCard
-            img={<Z_SVGS.Delivery />}
-            text={Strings.ORDERS}
-            containerStyle={styles.iconContainer}
-            onPress={() => navigateToOrderScreen()}
-          />
-          <IconCard
-            img={<Z_SVGS.BarChart />}
-            text={Strings.CLAIMS}
-            containerStyle={styles.iconContainer}
-            onPress={() => navigateToClaimScreen()}
-          />
-          <IconCard
-            img={<Z_SVGS.Money />}
-            text={Strings.CHEQUES}
-            containerStyle={styles.iconContainer}
-          />
-        </View>
-        <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
-          {Strings.LATEST_ORDERS}
-        </Text>
-        <LatestSummaryOrderCard
-          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-          principalInviteId={selectedPrincipal?.inviteId}
-          navigate={navigateToOrderScreen}
+        <IconCard
+          iconColor={colors.white.color}
+          iconName="shopping-cart"
+          iconType="font-awesome5"
+          text={Strings.ORDERS}
+          containerStyle={styles.iconContainer}
+          onPress={() => navigateToOrderScreen()}
         />
-        <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
-          {Strings.LATEST_CLAIM}
-        </Text>
-        <LatestSummaryClaimsCard
-          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-          principalInviteId={selectedPrincipal?.inviteId}
-          navigate={navigateToClaimScreen}
+        <IconCard
+          iconColor={colors.white.color}
+          iconName="bar-graph"
+          iconType="entypo"
+          text={Strings.CLAIMS}
+          containerStyle={styles.iconContainer}
+          onPress={() => navigateToClaimScreen()}
         />
-      </GradientView>
+        <IconCard
+          iconColor={colors.darkGunmetal.primary}
+          iconName="rupee"
+          iconType="font-awesome"
+          iconSize={20}
+          text={Strings.CHEQUES}
+          containerStyle={styles.iconContainer}
+          iconStyle={styles.iconStyle}
+        />
+      </View>
+      <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
+        {Strings.LATEST_ORDERS}
+      </Text>
+      <LatestSummaryOrderCard
+        principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+        principalInviteId={selectedPrincipal?.inviteId}
+        navigate={navigateToOrderScreen}
+      />
+      <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
+        {Strings.LATEST_CLAIM}
+      </Text>
+      <LatestSummaryClaimsCard
+        principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+        principalInviteId={selectedPrincipal?.inviteId}
+        navigate={navigateToClaimScreen}
+      />
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: {
+    flex: 1,
+    backgroundColor: colors.richBlack.color,
+    paddingHorizontal: 20,
+    paddingBottom: 5,
+  },
   iconRow: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
