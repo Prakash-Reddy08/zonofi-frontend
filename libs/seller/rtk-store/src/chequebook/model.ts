@@ -88,6 +88,8 @@ export interface ChequeBookRequest {
   toDate?: string;
   workspaceId: string;
   filter?: any;
+  searchKey?: string;
+  chequeNo?: any;
 }
 export interface ChequeBookResponse {
   records: Record[];
@@ -120,12 +122,15 @@ export interface Record {
 }
 
 export interface SearchChequeBookRequest {
-  partyWorkspaceId: string;
-  searchKey: string;
-  pageNo?: string;
-  pageSize?: string;
+  partyWorkspaceId?: string;
+  searchKey?: string;
+  pageNo?: number;
+  pageSize?: number;
   fromDate?: Date;
   toDate?: Date;
+  partyType?: string;
+  chequeNo?: any;
+  workspaceId?: string;
 }
 export interface DownloadChequeBookResponse {
   id: string;

@@ -23,13 +23,13 @@ export const chequebookApi = Api.injectEndpoints({
     }),
     searchChequeBookReports: builder.query<
       ChequeBookResponse,
-      SearchChequeBookRequest
+      { workspaceId: string; params: SearchChequeBookRequest }
     >({
-      query(params: SearchChequeBookRequest) {
+      query(arg) {
         return {
-          url: `paymentinstruments/search`,
+          url: `paymentinstruments/search/${arg.workspaceId}`,
           method: 'GET',
-          params: params,
+          params: arg.params,
         };
       },
     }),

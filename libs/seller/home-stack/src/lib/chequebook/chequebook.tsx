@@ -15,7 +15,9 @@ import {
   ChequeBookRequest,
   getSelectedPrincipal,
   Record,
+  SearchChequeBookRequest,
   useLazyGetChequeBookReportsQuery,
+  useLazySearchChequeBookReportsQuery,
 } from '@zonofi/seller-rtk-store';
 import { ChequeBookListItem } from '../chequebook-list-item/chequebook-list-item';
 import moment from 'moment';
@@ -23,8 +25,7 @@ import ChequeBookHeader from '../cheque-book-header/cheque-book-header';
 import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-view';
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
-import {  useAppSelector } from '@zonofi/seller-utilities';
-import { isNil } from 'lodash';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -50,230 +51,8 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   getChequeBookReports,
   searchChequeBookReports,
 }) => {
-  let chequeItems = [
-    {
-      id: '5b477a81-4fc4-4302-ae9d-3ee8fce3517e',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1180',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '0dd6c348-b629-4d3f-8157-60b3892881f2',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1179',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: 'd6103043-e9a7-4026-b856-ea82faa8a152',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1178',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '47522882-623a-496c-ae8a-90aab4860dba',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1177',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: 'cc2bd0aa-bc93-42fb-849d-193ec9acc693',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1176',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '4a056e87-702e-4602-acbe-0e7962798edb',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1175',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '0817b297-3692-41df-a235-54785f5f91dd',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1174',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '18f3ad58-d9f2-405d-9372-44cff8a0c45e',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1173',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '3f2259f3-3c68-4879-8f44-174d89bb673e',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1172',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-    {
-      id: '56b2c3f8-53d6-42ce-b81d-a042823e06e6',
-      paymentMode: 'CHQ',
-      paymentInstrumentNumber: '1171',
-      bankName: null,
-      payeeAccountNumber: null,
-      paymentStatus: 'A',
-      paymentType: 'R',
-      amount: 0,
-      currency: null,
-      entryDate: '2022-08-12T00:00:00.000Z',
-      drawnAt: null,
-      instrumentDate: null,
-      clearingDate: null,
-      createdDate: null,
-      updatedDate: null,
-      updatedBy: null,
-      workspaceId: null,
-      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
-      inviteId: null,
-      voucherTransactionsId: null,
-    },
-  ];
   const [openDateRange, setOpenDateRange] = useState(false);
-  //const [range, setRange] = useState({ startDate, endDate });
+  const [range, setRange] = useState({ startDate, endDate });
   const [searchResultExist, setSearchResultExist] = useState(false);
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
 
@@ -300,16 +79,18 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const partyType = 'P';
   const [fetchCheque, fetchCheckResponse] = useLazyGetChequeBookReportsQuery();
-
+  const [fetchSearchCheque, fetchSearchCheckResponse] =
+    useLazySearchChequeBookReportsQuery();
   const filterArray = Array.from(selectedFilter.keys());
   const flatListRef = useRef(null);
+  const [listData, setListData] = useState([]);
 
   useEffect(() => {
     // console.log('useEffect 1', 12345);
     if (
-      (!isSearchOpen || filterArray?.length)
-       && selectedPrincipal?.clientWorkspaceId)
-     {
+      (!isSearchOpen || filterArray?.length) &&
+      selectedPrincipal?.clientWorkspaceId
+    ) {
       handleChequeTransactions();
     }
   }, [startDate, endDate, selectedFilter, isSearchOpen, selectedPrincipal]);
@@ -323,27 +104,29 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     if (searchText?.length > 2) onSearchCheque();
   }, [searchText]);
 
-
   const onSearchCheque = async () => {
     setPageNo(1);
-    const body = {
-      workspaceId: workspaceData.id,
-      // chequeNo: `${searchText}`,
-      searchKey: searchText,
-      // partyWorkspaceId: selectedPrincipal?.id,
-      // partyType,
-      pageNo: 1,
-      pageSize: 10,
-    };
-    // AnalyticsService.logEvent({
-    //   category: 'ChequeBook',
-    //   action: 'cheque_search_go_clicked',
-    // });
-    // console.log('onSearchCheque', body);
+
     try {
-      const response = await searchChequeBookReports(body);
-      setStopFetching(false);
-      setIsLoading(false);
+      if (selectedPrincipal && selectedPrincipal?.clientWorkspaceId) {
+        const body: SearchChequeBookRequest = {
+          workspaceId: selectedPrincipal?.clientWorkspaceId,
+          chequeNo: `${searchText}`,
+          searchKey: searchText,
+          partyWorkspaceId: selectedPrincipal?.id,
+          partyType,
+          pageNo: 1,
+          pageSize: 10,
+        };
+
+        fetchSearchCheque({
+          workspaceId: selectedPrincipal?.clientWorkspaceId,
+          params: body,
+        });
+
+        setStopFetching(false);
+        setIsLoading(false);
+      }
     } catch (error) {
       setIsLoading(false);
     }
@@ -368,9 +151,21 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   };
 
   React.useEffect(() => {
-    console.log(fetchCheckResponse, 'fetchCheckResponse')
-  }, [fetchCheckResponse])
-  
+    if (fetchCheckResponse?.data?.records) {
+      setListData(fetchCheckResponse?.data?.records);
+    }
+    console.log(fetchCheckResponse?.data?.records, 'fetchCheckResponse');
+  }, [fetchCheckResponse]);
+
+  React.useEffect(() => {
+    if (fetchSearchCheckResponse?.data?.records) {
+      setListData(fetchSearchCheckResponse?.data?.records);
+    }
+    console.log(
+      fetchSearchCheckResponse?.data?.records,
+      'fetchSearchCheckResponse'
+    );
+  }, [fetchSearchCheckResponse]);
 
   const handleDownload = () => {
     // downloadChequeBookReports({
@@ -398,7 +193,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     // console.log('oldSelectedFilter', oldSelectedFilter);
     setPageNo(1);
     setSelectedFilter(oldSelectedFilter);
-   
   };
 
   // Date Range Modal
@@ -421,7 +215,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
       // setRange({ startDate, endDate });
       setStartDate(startDate);
       setEndDate(endDate);
-   
     },
     // [setOpenDateRange, setRange]
     [setOpenDateRange]
@@ -429,35 +222,33 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
 
   const handleChequeTransactions = async () => {
     try {
-if(selectedPrincipal && selectedPrincipal?.clientWorkspaceId ){
-  let payloadObj : ChequeBookRequest = {
-    workspaceId: selectedPrincipal?.clientWorkspaceId,
-    pageNo : pageNo,
-    pageSize: 10,
-    partyWorkspaceId: selectedPrincipal?.id,
-    partyType,
-  };
+      if (selectedPrincipal && selectedPrincipal?.clientWorkspaceId) {
+        let payloadObj: ChequeBookRequest = {
+          workspaceId: selectedPrincipal?.clientWorkspaceId,
+          pageNo: pageNo,
+          pageSize: 10,
+          partyWorkspaceId: selectedPrincipal?.id,
+          partyType,
+        };
 
-  if (selectedFilter.size) {
-    payloadObj.filter = JSON.stringify({
-      PaymentStatus: Array.from(selectedFilter.keys()),
-    });
-  }
+        if (selectedFilter.size) {
+          payloadObj.filter = JSON.stringify({
+            PaymentStatus: Array.from(selectedFilter.keys()),
+          });
+        }
 
-  if (tabIndex === 0) {
-    payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
-    payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
-  } else {
-    payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
-    payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
-  }
-  fetchCheque({
-    workspaceId: selectedPrincipal?.clientWorkspaceId,
-    params : payloadObj
-  })
-}
-     
-     
+        if (tabIndex === 0) {
+          payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
+          payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
+        } else {
+          payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
+          payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
+        }
+        fetchCheque({
+          workspaceId: selectedPrincipal?.clientWorkspaceId,
+          params: payloadObj,
+        });
+      }
     } catch (error) {
       setIsLoading(false);
     }
@@ -615,23 +406,21 @@ if(selectedPrincipal && selectedPrincipal?.clientWorkspaceId ){
             <View style={[styles.dividerLine]} />
           </Animated.View>
         )}
-        {fetchCheckResponse?.isSuccess && !isNil(fetchCheckResponse.data.records) && (
+        {listData.length > 0 ? (
           <View style={{ flex: 1 }}>
             <ChequeBookListView
-              chequeItems={fetchCheckResponse.data.records}
+              chequeItems={listData ?? []}
               isLoading={false}
               onPagination={onPagination}
               flatListRef={flatListRef}
             />
           </View>
-        )}
-
-        {!chequeItems.length && (
+        ) : (
           <View
             style={{
               backgroundColor: '#1a1b23',
               flex: 1,
-              //textAlign: 'center',
+              textAlign: 'center',
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -640,7 +429,7 @@ if(selectedPrincipal && selectedPrincipal?.clientWorkspaceId ){
           </View>
         )}
 
-        {/* <DatePickerModal
+        <DatePickerModal
           mode="range"
           visible={openDateRange}
           onDismiss={onDismiss}
@@ -652,7 +441,7 @@ if(selectedPrincipal && selectedPrincipal?.clientWorkspaceId ){
           // startLabel="From" // optional
           // endLabel="To" // optional
           // animationType="slide" // optional, default is slide on ios/android and none on web
-        /> */}
+        />
       </View>
     </View>
   );
