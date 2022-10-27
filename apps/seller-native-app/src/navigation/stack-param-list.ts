@@ -32,6 +32,8 @@ export type HomeSideBarStackNavProps<
 
 export type HomeStackParamList = {
   HomeSideBarStack: undefined;
+  ChequeBookScreen: undefined;
+
   OrdersScreen: {
     orderId: string | undefined;
   };
