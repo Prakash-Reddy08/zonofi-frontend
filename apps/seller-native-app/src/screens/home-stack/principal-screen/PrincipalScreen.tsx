@@ -1,6 +1,12 @@
 import { HomeStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   LatestSummaryClaimsCard,
   LatestSummaryOrderCard,
@@ -14,23 +20,23 @@ import {
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  colors,
+  fontConfig,
+  GradientView,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import {
-  getLinkedWorkspaces,
   getSelectedPrincipal,
   getWorkspaceId,
-  selectPrincipal,
 } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import {
-  BottomSheetFlatList,
   BottomSheetModal,
-  useBottomSheetModal,
 } from '@gorhom/bottom-sheet';
-import Icon from 'react-native-easy-icon';
-import { useDispatch } from 'react-redux';
+
 
 export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
@@ -79,60 +85,62 @@ export const PrincipalScreen: React.FC<
           </View>
 
           <TouchableOpacity onPress={presentModal}>
-            <Text style={styles.change}>{Strings.CHANGE}</Text>
+            <Text style={styles.change}>{Strings.CHANGE.toUpperCase()}</Text>
           </TouchableOpacity>
         </View>
-      <LedgerSummaryCard
-        workspaceId={workspaceId}
-        principalId={selectedPrincipal?.id}
-      />
-      <View style={styles.iconRow}>
-        <IconCard
-          img={<Z_SVGS.Paper />}
-          text={Strings.LEDGER}
-          containerStyle={styles.iconContainer}
+        <LedgerSummaryCard
+          workspaceId={workspaceId}
+          principalId={selectedPrincipal?.id}
         />
-        <IconCard
-          img={<Z_SVGS.Delivery />}
-          text={Strings.ORDERS}
-          containerStyle={styles.iconContainer}
-          onPress={() => navigateToOrderScreen()}
-        />
-        <IconCard
-          img={<Z_SVGS.BarChart />}
-          text={Strings.CLAIMS}
-          containerStyle={styles.iconContainer}
-          onPress={() => navigateToClaimScreen()}
-        />
-        <IconCard
-          img={<Z_SVGS.Money />}
-          text={Strings.CHEQUES}
-          containerStyle={styles.iconContainer}
-        />
+        <View style={styles.iconRow}>
+          <IconCard
+            img={<Z_SVGS.Paper />}
+            text={Strings.LEDGER}
+            containerStyle={styles.iconContainer}
+          />
+          <IconCard
+            img={<Z_SVGS.Delivery />}
+            text={Strings.ORDERS}
+            containerStyle={styles.iconContainer}
+            onPress={() => navigateToOrderScreen()}
+          />
+          <IconCard
+            img={<Z_SVGS.BarChart />}
+            text={Strings.CLAIMS}
+            containerStyle={styles.iconContainer}
+            onPress={() => navigateToClaimScreen()}
+          />
+          <IconCard
+            img={<Z_SVGS.Money />}
+            text={Strings.CHEQUES}
+            containerStyle={styles.iconContainer}
+          />
+        </View>
 
-      <LinkedWorkspaceBottomModalSheet ref={bottomSheetModalRef} />
-      <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
-        {Strings.LATEST_ORDERS}
-      </Text>
-      <LatestSummaryOrderCard
-        principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-        principalInviteId={selectedPrincipal?.inviteId}
-        navigate={navigateToOrderScreen}
-      />
-      <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
-        {Strings.LATEST_CLAIM}
-      </Text>
-      <LatestSummaryClaimsCard
-        principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-        principalInviteId={selectedPrincipal?.inviteId}
-        navigate={navigateToClaimScreen}
-      />
+        <LinkedWorkspaceBottomModalSheet ref={bottomSheetModalRef} />
+        <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
+          {Strings.LATEST_ORDERS}
+        </Text>
+        <LatestSummaryOrderCard
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToOrderScreen}
+        />
+        <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
+          {Strings.LATEST_CLAIM}
+        </Text>
+        <LatestSummaryClaimsCard
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToClaimScreen}
+        />
+      </GradientView>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  // container: { flex: 1 },
   workspaceContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -150,6 +158,7 @@ const styles = StyleSheet.create({
     color: colors.pearlAqua.color,
     fontSize: 14,
     paddingLeft: 10,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.richBlack.color,
