@@ -40,6 +40,7 @@ export interface CustomerInvoiceItemProps {
   isLoading?: boolean;
   navigate: (id: string) => void;
   onPress?: () => void;
+  onRecordManually: () => void;
 }
 
 export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
@@ -49,6 +50,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   isLoading = false,
   navigate,
   onPress,
+  onRecordManually,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
@@ -56,6 +58,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   const viewRef = React.useRef<ShimmerRefObject>(null);
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
   const viewRef2 = React.useRef<ShimmerRefObject>(null);
+  const viewRef3 = React.useRef<ShimmerRefObject>(null);
 
   const [fetch, response] = useLazyGetPaymentLinkQuery();
 
@@ -68,6 +71,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
         viewRef.current?.show();
         viewRef1.current?.show();
         viewRef2.current?.show();
+        viewRef3.current?.show();
       } else {
         ref1.current?.hide();
         ref2.current?.hide();
@@ -75,6 +79,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
         viewRef.current?.hide();
         viewRef1.current?.hide();
         viewRef2.current?.hide();
+        viewRef3.current?.hide();
       }
     }, 1200);
   }, [isLoading]);
@@ -133,13 +138,24 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
         <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmerButton}>
+          <Button
+            variant="plain"
+            text={Strings.RECORD_MANUALLY}
+            outerStyle={styles.width35}
+            style={styles.buttonContainer}
+            textStyle={styles.buttonText}
+            onPress={onRecordManually}
+          />
+        </ShimmerView>
+        <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
           <GenerateQrButton
             amount={amount}
             docNumber={invoiceNumber}
             navigate={navigate}
+            invoiceDate={date}
           />
         </ShimmerView>
-        <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
+        <ShimmerView ref={viewRef3} shimmerStyle={styles.shimmerButtonSmall}>
           <Button
             variant="plain"
             text={''}
@@ -151,7 +167,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
                 size={18}
               />
             }
-            outerStyle={styles.width42}
+            outerStyle={styles.width10}
             style={styles.buttonContainer}
             textStyle={styles.buttonText}
             onPress={() =>
@@ -203,8 +219,11 @@ const styles = StyleSheet.create({
     marginBottom: hp(1),
     marginTop: hp(2),
   },
-  width42: {
-    width: wp(42),
+  width35: {
+    width: wp(35),
+  },
+  width10: {
+    width: wp(10),
   },
   buttonContainer: {
     backgroundColor: colors.arsenic.teritiary,
@@ -227,7 +246,12 @@ const styles = StyleSheet.create({
     marginVertical: hp(0.5),
   },
   shimmerButton: {
-    width: wp(40),
+    width: wp(35),
+    height: hp(4),
+    marginVertical: hp(0.5),
+  },
+  shimmerButtonSmall: {
+    width: wp(10),
     height: hp(4),
     marginVertical: hp(0.5),
   },

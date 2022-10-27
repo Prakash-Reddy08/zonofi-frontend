@@ -69,8 +69,8 @@ export type CustomerSideBarStackParamList = {
 export type CustomerSideBarStackNavProps<
   T extends keyof CustomerSideBarStackParamList
 > = {
-  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
-  route: RouteProp<CustomerStackParamList, T>;
+  navigation: NativeStackNavigationProp<CustomerSideBarStackParamList, T>;
+  route: RouteProp<CustomerSideBarStackParamList, T>;
 };
 
 export type MoreStackParamList = {};
@@ -83,6 +83,7 @@ export type PaymentStackParamList = {
   QrCodeScreen: undefined;
   RecordPaymentScreen: undefined;
   PaymentReceiptScreen: undefined;
+  ManualPaymentScreen: undefined;
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

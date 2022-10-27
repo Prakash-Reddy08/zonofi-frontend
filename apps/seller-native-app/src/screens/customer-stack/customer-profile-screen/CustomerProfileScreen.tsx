@@ -47,11 +47,19 @@ export const CustomerProfileScreen: React.FC<
     });
   };
 
+  const navigateToRecordManually = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN,
+    });
+  };
+
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
         navigate={navigate}
         onCustomerInvoiceItemPress={presentModal}
+        navigateToRecordManually={navigateToRecordManually}
       />
     </View>
   );

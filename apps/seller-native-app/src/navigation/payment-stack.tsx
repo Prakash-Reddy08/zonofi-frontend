@@ -2,6 +2,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
+  ManualPaymentScreen,
   PaymentReceiptScreen,
   QrCodeScreen,
   RecordPaymentScreen,
@@ -45,6 +46,20 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN}
         component={PaymentReceiptScreen}
         options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN}
+        component={ManualPaymentScreen}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <PaymentStackHeader
+                navigation={navigation}
+                title="Record Payment"
+              />
+            );
+          },
+        }}
       />
     </Stack.Navigator>
   );
