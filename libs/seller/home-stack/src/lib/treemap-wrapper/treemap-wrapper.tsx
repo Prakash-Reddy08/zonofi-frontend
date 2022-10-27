@@ -69,7 +69,6 @@ export const TreemapWrapper: React.FC<TreemapWrapperProps> = ({
         response.data.records,
         'dueAmount'
       ).slice(0, 8);
-
       setData(orderedByDueAmount);
     }
   }, [response]);

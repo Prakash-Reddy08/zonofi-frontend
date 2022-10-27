@@ -175,10 +175,7 @@ const ViewAll = ({
             /> */}
             <Card
               title={'No of Invoices'}
-              amount={
-                dayBookData?.outstandingRouteSummary?.summary?.totalInvoices ??
-                0
-              }
+              amount={dayBookData?.outstandingRouteSummary?.totalInvoices ?? 0}
               color={DashboardColors.ZonoPrimeGreen}
             />
             <Card

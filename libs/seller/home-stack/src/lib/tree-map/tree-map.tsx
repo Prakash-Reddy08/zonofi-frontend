@@ -75,8 +75,6 @@ export const Treemap: React.FC<TreemapProps> = ({
     .tile(d3.treemapResquarify)
     .padding(3)(root);
 
-  console.log(treemapRoot.leaves(), 'TREEMAPR');
-
   const nodeCoordsAndData = treemapRoot.leaves().map((leave: any) => {
     return {
       x0: leave.x0,

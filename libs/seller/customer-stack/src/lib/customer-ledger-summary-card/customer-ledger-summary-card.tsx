@@ -9,8 +9,9 @@ import { areNil, Strings } from '@zonofi/zono-money-helpers';
 import { View, StyleSheet } from 'react-native';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
+  getCustomerInvoiceItemData,
   getWorkspaceId,
-  useLazyGetCustomerInvoicesQuery,
+  useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
 import React from 'react';
 
@@ -20,17 +21,18 @@ export interface CustomerLedgerSummaryCardProps {}
 export const CustomerLedgerSummaryCard: React.FC<
   CustomerLedgerSummaryCardProps
 > = () => {
-  const [fetch, response] = useLazyGetCustomerInvoicesQuery();
+  const [fetch, response] = useGetCustomerInvoicesMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const inviteId = '01774a51-27ac-4f0a-b23c-8183166e4d96';
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+
   React.useEffect(() => {
-    if (!areNil([workspaceId, inviteId])) {
+    if (!areNil([workspaceId, customer?.inviteId])) {
       fetch({
         sellerWorkspaceId: workspaceId,
-        inviteId: inviteId,
+        inviteId: customer?.inviteId,
       });
     }
-  }, [workspaceId, inviteId]);
+  }, [workspaceId, customer?.inviteId]);
 
   const customerDetails = response.data?.customers[0];
   const PAY_OR_RECIEVE =

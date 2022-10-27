@@ -115,6 +115,7 @@ const InvoiceHeader: React.FC<InvoiceHeaderProps> = ({
               setSelectedFilters={setSelectedFilters}
               workspaceID={workspaceId}
               appliedFilters={appliedFilters}
+              screenForFilters={'invoices'}
             />
           </View>
           <Popup

@@ -12,6 +12,7 @@ import { ICONS } from '@zonofi/zono-money-design-system';
 import Icon from 'react-native-easy-icon';
 import { PaymentStack } from './payment-stack';
 import { FeedsScreen } from '../screens';
+import { Header } from '@zonofi/seller-home-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -39,10 +40,12 @@ export const BottomNavigationStack: React.FC<
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.HOME,
-          headerShown: false,
           tabBarIcon: ({ focused }) => (
             <ICONS.Home color={focusedStateWiseColors(focused)} />
           ),
+          header: () => {
+            return <Header />;
+          },
         }}
       />
       <Tab.Screen

@@ -85,6 +85,11 @@ export const getLinkedWorkspaces = createSelector(getWorkspaceState, (state) =>
   )
 );
 
+export const getChannels = createSelector(
+  getWorkspaceState,
+  (state) => state.workspace.channels
+);
+
 export const getWorkspace = createSelector(
   getWorkspaceState,
   (state) => state.workspace
