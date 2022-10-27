@@ -34,14 +34,12 @@ export const ManualPaymentInfoCard: React.FC<
   );
 
   const [dateSelection, setDateSelection] = useState({
-    startDate: moment().subtract(29, 'days').toDate(),
-    endDate: new Date(),
+    date: new Date(),
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);
   const [range, setRange] = useState({
-    startDate: dateSelection.startDate,
-    endDate: dateSelection.endDate,
+    date: dateSelection.date,
   });
   // Date Range Modal
   const onDismiss = React.useCallback(() => {
@@ -49,12 +47,11 @@ export const ManualPaymentInfoCard: React.FC<
   }, [openDateRange]);
 
   const onConfirm = React.useCallback(
-    ({ startDate, endDate }) => {
+    ({ date }) => {
       setOpenDateRange(false);
-      setRange({ startDate, endDate });
+      setRange({ date });
       setDateSelection({
-        startDate: startDate,
-        endDate: endDate,
+        date: date,
       });
     },
     [setOpenDateRange, setRange]
@@ -81,9 +78,7 @@ export const ManualPaymentInfoCard: React.FC<
         style={styles.dateContainer}
       >
         <Text style={styles.boldText14}>
-          {`${moment(dateSelection.startDate).format('DD MMM YYYY')} • ${moment(
-            dateSelection.endDate
-          ).format('DD MMM YYYY')}`}
+          {getFormattedDate(dateSelection?.date, 'short-with-year')}
         </Text>
         <Icon
           name="calendar"
@@ -95,11 +90,10 @@ export const ManualPaymentInfoCard: React.FC<
 
       <DatePickerModal
         locale="en"
-        mode="range"
+        mode="single"
         visible={openDateRange}
         onDismiss={onDismiss}
-        startDate={range.startDate}
-        endDate={range.endDate}
+        date={range.date}
         onConfirm={onConfirm}
       />
     </View>
