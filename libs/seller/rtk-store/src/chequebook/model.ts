@@ -145,10 +145,10 @@ export interface DownloadChequeBookResponse {
 }
 
 export interface QueryParams {
-  downloadContentType: string;
-  partyWorkspaceId: string;
-  partyType: string;
-  fromDate: string;
-  toDate: string;
+  downloadContentType?: string;
+  partyWorkspaceId?: string;
+  partyType?: string;
+  fromDate?: string;
+  toDate?: string;
   workspaceId?: string;
 }

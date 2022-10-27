@@ -35,12 +35,12 @@ export const chequebookApi = Api.injectEndpoints({
     }),
     downloadChequeBookReports: builder.mutation<
       DownloadChequeBookResponse,
-      QueryParams
+      { workspaceId: string; params: QueryParams }
     >({
-      query: (QueryParams) => {
+      query: (arg) => {
         return {
-          url: 'paymentinstruments/download',
-          body: QueryParams,
+          url: `paymentinstruments/download/${arg.workspaceId}`,
+          body: arg.params,
           method: 'POST',
         };
       },

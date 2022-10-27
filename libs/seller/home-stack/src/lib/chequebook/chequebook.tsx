@@ -14,8 +14,10 @@ import { DatePickerModal } from 'react-native-paper-dates';
 import {
   ChequeBookRequest,
   getSelectedPrincipal,
+  QueryParams,
   Record,
   SearchChequeBookRequest,
+  useDownloadChequeBookReportsMutation,
   useLazyGetChequeBookReportsQuery,
   useLazySearchChequeBookReportsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -44,12 +46,7 @@ export interface ChequeBookProps {
   searchChequeBookReports: any;
 }
 export const ChequeBook: React.FC<ChequeBookProps> = ({
-  workspaceData,
   linkedWorkSpaceData,
-  downloadChequeBookReports,
-  pendingLedgerDownloadTasks,
-  getChequeBookReports,
-  searchChequeBookReports,
 }) => {
   const [openDateRange, setOpenDateRange] = useState(false);
   const [range, setRange] = useState({ startDate, endDate });
@@ -84,6 +81,8 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   const filterArray = Array.from(selectedFilter.keys());
   const flatListRef = useRef(null);
   const [listData, setListData] = useState([]);
+  const [downloadChequeBook, fetchDownloadChequeBook] =
+    useDownloadChequeBookReportsMutation();
 
   useEffect(() => {
     // console.log('useEffect 1', 12345);
@@ -161,21 +160,23 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     if (fetchSearchCheckResponse?.data?.records) {
       setListData(fetchSearchCheckResponse?.data?.records);
     }
-    console.log(
-      fetchSearchCheckResponse?.data?.records,
-      'fetchSearchCheckResponse'
-    );
   }, [fetchSearchCheckResponse]);
 
   const handleDownload = () => {
-    // downloadChequeBookReports({
-    //   workspaceId: workspaceData.id,
-    //   downloadContentType: 'csv',
-    //   // partyWorkspaceId: selectedPrincipal?.id,
-    //   // partyType,
-    //   fromDate: moment(startDate).format('DD/MM/YYYY'),
-    //   toDate: moment(endDate).format('DD/MM/YYYY'),
-    // });
+    if (selectedPrincipal && selectedPrincipal.clientWorkspaceId) {
+      let payload: QueryParams = {
+        workspaceId: selectedPrincipal?.clientWorkspaceId,
+        downloadContentType: 'csv',
+        partyWorkspaceId: selectedPrincipal?.id,
+        partyType,
+        fromDate: moment(startDate).format('DD/MM/YYYY'),
+        toDate: moment(endDate).format('DD/MM/YYYY'),
+      };
+      downloadChequeBook({
+        workspaceId: selectedPrincipal?.clientWorkspaceId,
+        params: payload,
+      });
+    }
   };
 
   const onChangeText = (text: React.SetStateAction<string>) => {
@@ -294,7 +295,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
           showExpandView={showExpandView}
           onCloseExpandView={() => setShowExpandView(false)}
           onDownload={handleDownload}
-          isDownloadInProgress={0}
+          isDownloadInProgress={fetchDownloadChequeBook?.isLoading}
         />
       ) : (
         <ChequeBookSearchView
