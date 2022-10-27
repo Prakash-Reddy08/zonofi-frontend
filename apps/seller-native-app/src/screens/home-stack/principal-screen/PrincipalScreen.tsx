@@ -1,25 +1,51 @@
 import { HomeStackNavProps } from '../../../navigation/stack-param-list';
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {
   LatestSummaryClaimsCard,
   LatestSummaryOrderCard,
   LedgerSummaryCard,
+  LinkedWorkspaceBottomModalSheet,
 } from '@zonofi/seller-home-stack';
 import {
+  AnimatedIcon,
+  Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
+import {
+  colors,
+  fontConfig,
+  GradientView,
+  Z_SVGS,
+} from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getSelectedPrincipal,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
+import {
+  BottomSheetModal,
+} from '@gorhom/bottom-sheet';
+
 
 export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
   const navigateToOrderScreen = (orderId?: string) => {
     //@ts-ignore
@@ -43,58 +69,96 @@ export const PrincipalScreen: React.FC<
 
   return (
     <ScrollView style={styles.container}>
-       <Text style={[styles.medium12, styles.paddingT20]}>
-          {Strings.PRINCIPAL_LEDGER}
+      <GradientView>
+        <View style={styles.workspaceContainer}>
+          <View style={styles.flexRowCenter}>
+            <Avatar
+              title={
+                selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
+              }
+              profileUrl={selectedPrincipal.profilePic}
+            />
+
+            <Text style={styles.spaceName}>
+              {_.startCase(_.camelCase(selectedPrincipal.spaceName))}
+            </Text>
+          </View>
+
+          <TouchableOpacity onPress={presentModal}>
+            <Text style={styles.change}>{Strings.CHANGE.toUpperCase()}</Text>
+          </TouchableOpacity>
+        </View>
+        <LedgerSummaryCard
+          workspaceId={workspaceId}
+          principalId={selectedPrincipal?.id}
+        />
+        <View style={styles.iconRow}>
+          <IconCard
+            img={<Z_SVGS.Paper />}
+            text={Strings.LEDGER}
+            containerStyle={styles.iconContainer}
+          />
+          <IconCard
+            img={<Z_SVGS.Delivery />}
+            text={Strings.ORDERS}
+            containerStyle={styles.iconContainer}
+            onPress={() => navigateToOrderScreen()}
+          />
+          <IconCard
+            img={<Z_SVGS.BarChart />}
+            text={Strings.CLAIMS}
+            containerStyle={styles.iconContainer}
+            onPress={() => navigateToClaimScreen()}
+          />
+          <IconCard
+            img={<Z_SVGS.Money />}
+            text={Strings.CHEQUES}
+            containerStyle={styles.iconContainer}
+          />
+        </View>
+
+        <LinkedWorkspaceBottomModalSheet ref={bottomSheetModalRef} />
+        <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
+          {Strings.LATEST_ORDERS}
         </Text>
-      <LedgerSummaryCard
-        workspaceId={workspaceId}
-        principalId={selectedPrincipal?.id}
-      />
-      <View style={styles.iconRow}>
-        <IconCard
-          img={<Z_SVGS.Paper />}
-          text={Strings.LEDGER}
-          containerStyle={styles.iconContainer}
+        <LatestSummaryOrderCard
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToOrderScreen}
         />
-        <IconCard
-          img={<Z_SVGS.Delivery />}
-          text={Strings.ORDERS}
-          containerStyle={styles.iconContainer}
-          onPress={() => navigateToOrderScreen()}
+        <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
+          {Strings.LATEST_CLAIM}
+        </Text>
+        <LatestSummaryClaimsCard
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+          navigate={navigateToClaimScreen}
         />
-        <IconCard
-          img={<Z_SVGS.BarChart />}
-          text={Strings.CLAIMS}
-          containerStyle={styles.iconContainer}
-          onPress={() => navigateToClaimScreen()}
-        />
-        <IconCard
-          img={<Z_SVGS.Money />}
-          text={Strings.CHEQUES}
-          containerStyle={styles.iconContainer}
-        />
-      </View>
-      <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
-        {Strings.LATEST_ORDERS}
-      </Text>
-      <LatestSummaryOrderCard
-        principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-        principalInviteId={selectedPrincipal?.inviteId}
-        navigate={navigateToOrderScreen}
-      />
-      <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
-        {Strings.LATEST_CLAIM}
-      </Text>
-      <LatestSummaryClaimsCard
-        principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-        principalInviteId={selectedPrincipal?.inviteId}
-        navigate={navigateToClaimScreen}
-      />
+      </GradientView>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
+  // container: { flex: 1 },
+  workspaceContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  flexRowCenter: { flexDirection: 'row', alignItems: 'center' },
+  spaceName: {
+    ...fontConfig.default.semiBold,
+    color: colors.white.color,
+    fontSize: 18,
+    paddingLeft: 10,
+  },
+  change: {
+    ...fontConfig.default.semiBold,
+    color: colors.pearlAqua.color,
+    fontSize: 14,
+    paddingLeft: 10,
+  },
   container: {
     flex: 1,
     backgroundColor: colors.richBlack.color,

@@ -79,6 +79,7 @@
     "prop-types": "^15.8.1",
     "pubnub": "^5.0.1",
     "pubnub-react": "^2.1.1",
+    "randomcolor": "^0.6.2",
     "rc-datepicker": "^5.0.16",
     "react": "17.0.2",
     "react-bootstrap": "^2.5.0",

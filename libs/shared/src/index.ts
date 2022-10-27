@@ -1,3 +1,4 @@
+export * from './lib/animated-icon/animated-icon';
 export * from './lib/avatar/avatar';
 export * from './lib/header/header';
 export * from './lib/input-form/input-form';
