@@ -36,8 +36,8 @@ interface ClaimsDetailsPayload {
   token: string;
   inviteId: string;
   userWorkspaceId: string;
-  view: string;
   isWeb: string;
+  view: string;
 }
 
 export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
@@ -77,7 +77,10 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
           token: token,
           claimId: claimId,
           inviteId: selectedPrincipal.inviteId,
-          userWorkspaceId: workspaceId,
+          isWeb: 'false',
+          view: 'activities',
+          workspaceId: selectedPrincipal.principalWorkspaceId,
+          userWorkspaceId: selectedPrincipal.clientWorkspaceId,
         };
         setQueryParams(getQueryParams(payload));
       } else {
