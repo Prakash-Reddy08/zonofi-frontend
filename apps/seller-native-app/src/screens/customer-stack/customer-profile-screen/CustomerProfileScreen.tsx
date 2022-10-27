@@ -60,6 +60,12 @@ export const CustomerProfileScreen: React.FC<
       screen: SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN,
     });
   };
+  const navigateToPaymentReceiptScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
+    });
+  };
 
   const navigateToRecordPaymentScreen = () => {
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
@@ -153,23 +159,16 @@ export const CustomerProfileScreen: React.FC<
           />
         )}
       />
-      <FabGroup
+      {customerItem?.outStandingBalance > 0 && <FabGroup
         actions={[
           {
             icon: 'clock-outline',
             label: 'Pay Now',
             onPress: () => {
-              {
-                if (customerItem) {
-                  if (customerItem?.outStandingBalance) {
-                    dispatch(
-                      updateAmountToPay(customerItem?.outStandingBalance)
-                    );
-
-                    navigateToRecordPaymentScreen();
-                  }
-                }
-              }
+              dispatch(
+                updateAmountToPay(customerItem?.outStandingBalance)
+              );
+              navigateToRecordPaymentScreen();
             },
             style: { backgroundColor: colors.cadetGrey.color },
             color: colors.white.color,
@@ -177,10 +176,10 @@ export const CustomerProfileScreen: React.FC<
             labelStyle: { backgroundColor: colors.charlestonGrey.color },
           },
         ]}
-      />
+      />}
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
-        navigate={navigate}
+        navigate={navigateToPaymentReceiptScreen}
       />
     </GradientView>
   );

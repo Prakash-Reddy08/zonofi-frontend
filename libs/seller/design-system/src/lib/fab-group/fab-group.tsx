@@ -20,7 +20,7 @@ export interface FabGroupProps {
     onPress: () => void;
     testID?: string;
   }>;
-  style: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
   visible?: boolean;
   fabStyle?: StyleProp<ViewStyle>;
   backdropColor?: string;

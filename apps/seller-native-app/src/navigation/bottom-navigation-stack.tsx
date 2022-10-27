@@ -33,7 +33,7 @@ export const BottomNavigationStack: React.FC<
           tabPress: () => {
             if (
               //@ts-ignore
-              route.params.screen !== SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN
             ) {
               navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
                 screen: SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN,
