@@ -19,19 +19,7 @@ import FilterInputTextField from '../FilterInputTextField';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
-interface ReceivingPaymentsDetailsTableProps {}
-
-const ReceivingPaymentsDetailsTable: React.FC<
-  ReceivingPaymentsDetailsTableProps
-> = ({}) => {
-  const [data, setData] = useState([]);
-  const [recordRanges, setRecordRanges] = useState({
-    startRecord: 0,
-    endRecord: 0,
-    totalRecords: 0,
-  });
-  const [pageNo, setPageNo] = useState(1);
-  const [pageLimit, setPageLimit] = useState(20);
+const ReceivingPaymentsDetailsTable = ({ data }) => {
   const [searchText, setSearchText] = useState('');
   const route = useRoute();
 
@@ -82,7 +70,7 @@ const ReceivingPaymentsDetailsTable: React.FC<
                   padding: '16px',
                 }}
               >
-                {data?.paymentId ?? '-'}
+                {data?.paymentRefCode ?? '-'}
               </div>
             </div>
           );
@@ -443,7 +431,7 @@ const ReceivingPaymentsDetailsTable: React.FC<
                   padding: '16px',
                 }}
               >
-                {data?.comment ?? '-'}
+                {data?.narration ?? '-'}
               </div>
             </div>
           );
@@ -464,15 +452,15 @@ const ReceivingPaymentsDetailsTable: React.FC<
         </View>
         {!false && (
           <View style={styles.mainHeaderRightContent}>
-            <FilterInputTextField
+            {/* <FilterInputTextField
               type={'docText'}
               placeholder={'Enter Invoice No'}
               getFilterInput={() => {}}
               onSearchPress={(text) => {}}
               showClose={true}
               removeCloseIcon={() => {}}
-            />
-            <View style={styles.mainHeaderPaginationView}>
+            /> */}
+            {/* <View style={styles.mainHeaderPaginationView}>
               <Text style={styles.mainHeaderPaginationText}>
                 {recordRanges.startRecord} - {recordRanges.endRecord} of{' '}
                 {recordRanges.totalRecords}
@@ -486,15 +474,15 @@ const ReceivingPaymentsDetailsTable: React.FC<
               >
                 <img src={SVGS.RightArrowCircleIcon} />
               </TouchableOpacity>
-            </View>
+            </View> */}
           </View>
         )}
       </View>
       <View style={styles.breakLine} />
-      <View>
+      <View style={{ height: '78%' }}>
         <ReactTable
           columns={columns}
-          data={[]}
+          data={data ?? []}
           isCustomer={false}
           navigation={() => {}}
           padding={3}

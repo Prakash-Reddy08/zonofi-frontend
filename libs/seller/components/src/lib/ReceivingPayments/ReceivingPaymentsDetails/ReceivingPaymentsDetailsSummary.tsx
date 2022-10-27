@@ -2,12 +2,14 @@ import React from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
+import { currencyFormat } from '@zonofi/seller-helpers';
+import moment from 'moment-timezone';
 
-interface ReceivingPaymentsDetailsSummaryProps {}
-
-const ReceivingPaymentsDetailsSummary: React.FC<
-  ReceivingPaymentsDetailsSummaryProps
-> = () => {
+const ReceivingPaymentsDetailsSummary = ({
+  summaryData,
+  receivedDate,
+  cashierName,
+}) => {
   const details = (title, value) => {
     return (
       <View style={styles.detailsView}>
@@ -20,18 +22,35 @@ const ReceivingPaymentsDetailsSummary: React.FC<
     <View style={styles.container}>
       <View style={styles.leftView}>
         <View style={styles.textView}>
-          {details('Receiving Date', '11th September 2022')}
-          {details('RECEIVING AMOUNT', '₹ 65,000')}
-          {details('CASHIER', 'Kanha Kumar')}
+          {details(
+            'Receiving Date',
+            moment(receivedDate).format('Do MMMM YYYY') ?? '-'
+          )}
+          {details(
+            'RECEIVING AMOUNT',
+            currencyFormat.format(summaryData?.totalAmountReceived ?? 0)
+          )}
+          {details('CASHIER', cashierName ?? '-')}
         </View>
         <View style={styles.textView}>
-          {details('RECEIVING BY CASH', '₹ 14,000')}
-          {details('RECEIVING BY CHEQUE', '₹ 12,000')}
-          {details('RECEIVING BY UPI', '₹ 39,000')}
+          {details(
+            'RECEIVING BY CASH',
+            currencyFormat.format(summaryData?.totalAmountByCash ?? 0)
+          )}
+          {details(
+            'RECEIVING BY CHEQUE',
+            currencyFormat.format(summaryData?.totalAmountByCheque ?? 0)
+          )}
+          {details(
+            'RECEIVING BY UPI',
+            currencyFormat.format(summaryData?.totalAmountByUPI ?? 0)
+          )}
         </View>
       </View>
       <View style={styles.rightView}>
-        <Text style={styles.rightViewTitle}>₹ 65,000</Text>
+        <Text style={styles.rightViewTitle}>
+          {currencyFormat.format(summaryData?.totalAmountReceived ?? 0)}
+        </Text>
         <View style={styles.rightViewValueContainer}>
           <Text style={styles.rightViewValue}>TOTAL RECEIVING AMOUNTS</Text>
         </View>

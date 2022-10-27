@@ -2,10 +2,8 @@ import React from 'react';
 import { connect, ConnectedProps } from 'react-redux';
 import {
   userOperations,
-  paymentsOperations,
+  receivePaymentsOperations,
   invitesOperations,
-  importOperations,
-  paymentInvoiceOperations,
 } from '@zonofi/seller-store';
 import { ReceivingPaymentsScreen } from './ReceivingPayments';
 
@@ -13,44 +11,34 @@ interface Props extends PropsFromRedux {}
 
 const ReduxContainerReceivingPaymentsScreen = (props: Props) => {
   const {
-    getPaymentsTransactionsDataRecords: getPaymentsDataRecords,
     workspaceId,
-    paymentTransactionsRecords,
-    getCustomersList,
-    getPaymentsTransactionsAggregatedData,
-    uploadPayments,
-    getUploadPaymentHistory,
-    getBatchLogs,
-    downloadPaymentCSV,
+    getReceivePaymentsList,
+    teamInvitesList,
+    getTeamInvite,
   } = props;
-  return <ReceivingPaymentsScreen />;
+  return (
+    <ReceivingPaymentsScreen
+      workspaceId={workspaceId}
+      getReceivePaymentsList={getReceivePaymentsList}
+      teamInvitesList={teamInvitesList}
+      getTeamInvite={getTeamInvite}
+    />
+  );
 };
 
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
-  const paymentTransactionsRecords =
-    paymentsOperations.getPaymentsTransactionsRecords();
-
-  const userName = user?.name ?? '';
-
+  const teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
   return {
     workspaceId: workspaceId,
-    userName: userName,
-    paymentTransactionsRecords: paymentTransactionsRecords,
+    teamInvitesList,
   };
 };
 
 const mapDispatchToProps = {
-  getPaymentsTransactionsDataRecords:
-    paymentsOperations.getPaymentsTransactionsDataRecords,
-  getCustomersList: invitesOperations.getCustomersList,
-  getPaymentsTransactionsAggregatedData:
-    paymentsOperations.getPaymentsTransactionsAggregatedData,
-  uploadPayments: paymentInvoiceOperations.uploadCSVFile,
-  getUploadPaymentHistory: paymentInvoiceOperations.getUploadHistoryFromServer,
-  getBatchLogs: importOperations.getBatchLogs,
-  downloadPaymentCSV: paymentsOperations.downloadPaymentCSV,
+  getReceivePaymentsList: receivePaymentsOperations.getReceivePaymentsList,
+  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
 };
 
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);

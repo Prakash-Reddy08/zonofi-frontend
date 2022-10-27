@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { View, Text, Pressable, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  Pressable,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { RFPercentage } from 'react-native-responsive-fontsize';
@@ -7,24 +13,16 @@ import { useNavigation } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
+import { FileDownload } from '../../Icons';
 
-interface ReceivingPaymentsDetailsHEaderProps {}
+interface ReceivingPaymentsDetailsHEaderProps {
+  title: string;
+  onEdit: () => void;
+}
 
 const ReceivingPaymentsDetailsHEader: React.FC<
   ReceivingPaymentsDetailsHEaderProps
-> = (
-  {
-    // customerName,
-    // paymentId,
-    // id,
-    // inviteId,
-    // onSubmit,
-    // canSubmit,
-    // downloadPdf,
-    // isSelectedIds,
-    // setShowRecordConfrimationModal,
-  }
-) => {
+> = ({ title, onEdit }) => {
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
 
@@ -33,16 +31,6 @@ const ReceivingPaymentsDetailsHEader: React.FC<
       //@ts-ignore
       routes: [{ name: 'payments' }],
     });
-    // if (id) {
-    //   //@ts-ignore
-    //   navigation.navigate('payments', {
-    //     screen: 'details',
-    //     params: {
-    //       id: id,
-    //       inviteId: inviteId,
-    //     },
-    //   });
-    // } else {
     //@ts-ignore
     navigation.navigate('payments', { screen: 'receivingPayments' });
   };
@@ -72,49 +60,42 @@ const ReceivingPaymentsDetailsHEader: React.FC<
             />
           </Pressable>
         </TouchableOpacity>
-        <Text style={styles.headerText}>{`Receive Payment From Manish`}</Text>
+        <Text style={styles.headerText}>
+          Received Payment {title?.length > 0 && `From ${title}`}
+        </Text>
       </View>
-      {/* {!id ? ( */}
-      <View style={styles.buttonGroup}>
-        <Pressable onPress={goBack}>
-          <LinearGradient
-            colors={['#49CCA0', '#00AA70']}
-            start={{ x: 0, y: 1 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.button}
-          >
-            <Button onPress={goBack} style={[styles.buttonStyle]}>
-              <Text style={styles.cancelButtonText}>CANCEL</Text>
-            </Button>
-          </LinearGradient>
-        </Pressable>
-        <Pressable onPress={() => {}} disabled={true}>
-          <LinearGradient
-            colors={['#50C9FF', '#007AB2']}
-            start={{ x: 0, y: 1 }}
-            end={{ x: 1, y: 0 }}
-            style={[styles.button, styles.marginLeftTen]}
-          >
-            <Button
-              onPress={() => {}}
-              disabled={true}
-              style={[styles.buttonStyle]}
-            >
-              <Text style={false ? styles.whiteText : styles.fadeText}>
-                SAVE
-              </Text>
-            </Button>
-          </LinearGradient>
-        </Pressable>
-      </View>
-      {/* ) : (
+      <View
+        style={{
+          flexDirection: 'row',
+        }}
+      >
         <TouchableOpacity
-          onPress={() => downloadPdf(id)}
+          onPress={onEdit}
           disabled={false}
-          style={styles.downloadButtonStyle}>
-          <FileDownload color={'#FFFFFF'} />
+          style={styles.downloadButtonStyle}
+        >
+          <Text style={styles.cancelButtonText}>Edit</Text>
         </TouchableOpacity>
-      )} */}
+        {/* <TouchableOpacity
+          onPress={() => {}}
+          disabled={false}
+          style={styles.downloadButtonStyle}
+        >
+          {false ? (
+            <ActivityIndicator
+              color={Colors.zonoDarkGrey}
+              size={'small'}
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+            />
+          ) : (
+            <FileDownload color={'#FFFFFF'} height="23" width="23" />
+          )}
+        </TouchableOpacity> */}
+      </View>
     </View>
   );
 };

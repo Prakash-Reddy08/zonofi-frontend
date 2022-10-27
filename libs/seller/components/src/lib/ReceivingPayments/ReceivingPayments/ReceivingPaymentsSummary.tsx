@@ -4,32 +4,50 @@ import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { currencyFormat } from '@zonofi/seller-helpers';
 
-interface ReceivingPaymentsSummaryProps {}
+interface ReceivingPaymentsSummaryProps {
+  summaryData: any;
+}
 
-const ReceivingPaymentsSummary: React.FC<
-  ReceivingPaymentsSummaryProps
-> = ({}) => {
-  const SummaryCard = (label, amount) => {
+const ReceivingPaymentsSummary: React.FC<ReceivingPaymentsSummaryProps> = ({
+  summaryData,
+}) => {
+  const SummaryCard = (label, value, isAmount = true) => {
     return (
       <View style={styles.summaryCardView}>
         <Text style={styles.labelStyles}>{label}</Text>
-        <Text style={styles.amountStyles}>{currencyFormat.format(amount)}</Text>
+        <Text style={styles.amountStyles}>
+          {isAmount ? currencyFormat.format(value) : value}
+        </Text>
       </View>
     );
   };
   return (
     <View style={styles.summarView}>
-      {SummaryCard('Total Amount Received', 2000)}
+      {SummaryCard(
+        'Total Amount Received',
+        summaryData?.totalAmountReceived ?? 0
+      )}
       <View style={styles.summaryCardLine} />
-      {SummaryCard('Total No Of Payments', 5)}
+      {SummaryCard(
+        'Total No Of Payments',
+        summaryData?.totalNoOfPayments ?? 0,
+        false
+      )}
       <View style={styles.summaryCardLine} />
-      {SummaryCard('Amount Received In Cash', 2000)}
+      {SummaryCard(
+        'Amount Received By Cash',
+        summaryData?.totalAmountByCash ?? 0
+      )}
       <View style={styles.summaryCardLine} />
-      {SummaryCard('Amount Received In Cheque', 2000)}
+      {SummaryCard(
+        'Amount Received BY Cheque',
+        summaryData?.totalAmountByCheque ?? 0
+      )}
       <View style={styles.summaryCardLine} />
-      {SummaryCard('Amount Received In Cheque', 2000)}
-      <View style={styles.summaryCardLine} />
-      {SummaryCard('Amount Received In Cheque', 2000)}
+      {SummaryCard(
+        'Amount Received By UPI',
+        summaryData?.totalAmountByUPI ?? 0
+      )}
     </View>
   );
 };

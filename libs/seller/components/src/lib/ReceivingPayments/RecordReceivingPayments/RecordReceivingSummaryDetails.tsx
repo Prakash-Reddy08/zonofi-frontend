@@ -2,17 +2,36 @@ import React from 'react';
 import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { Colors } from '../colors';
 import EStyleSheet from 'react-native-extended-stylesheet';
-
-interface RecordReceivingSummaryDetailsProps {}
+import { SVGS } from '../../Assets';
+import moment from 'moment-timezone';
+import { ReceivedSummary } from '@zonofi/seller-store';
+interface RecordReceivingSummaryDetailsProps {
+  summaryData: ReceivedSummary;
+  receivedDate: string;
+  cashierName: string;
+}
 
 const RecordReceivingSummaryDetails: React.FC<
   RecordReceivingSummaryDetailsProps
-> = () => {
-  const details = (title, value) => {
+> = ({ summaryData, receivedDate, cashierName }) => {
+  const details = (title, value, showCopyIcon = false) => {
     return (
       <View style={styles.detailsView}>
         <Text style={styles.titleStyle}>{title}</Text>
-        <Text style={styles.valueStyle}>{value}</Text>
+        {!showCopyIcon ? (
+          <Text style={styles.valueStyle}>{value}</Text>
+        ) : (
+          <View style={styles.copyIconContainer}>
+            <Text style={styles.valueStyle}>{value}</Text>
+            <img
+              onClick={() => {}}
+              src={SVGS.CopyLink}
+              height={15}
+              width={13}
+              style={{ marginLeft: 5, cursor: 'pointer' }}
+            />
+          </View>
+        )}
       </View>
     );
   };
@@ -20,18 +39,38 @@ const RecordReceivingSummaryDetails: React.FC<
     <View style={styles.container}>
       <View style={styles.leftView}>
         <View style={styles.textView}>
-          {details('Receiving Date', '11th September 2022')}
-          {details('RECEIVING AMOUNT', '₹ 65,000')}
-          {details('CASHIER', 'Kanha Kumar')}
+          {details(
+            'Receiving Date',
+            moment(receivedDate, 'YYYY-MM-DD').format('Do MMMM YYYY')
+          )}
+          {details(
+            'RECEIVING AMOUNT',
+            `₹${summaryData?.totalAmountReceived ?? 0}`
+          )}
+          {details('CASHIER', cashierName ?? '-')}
         </View>
         <View style={styles.textView}>
-          {details('RECEIVING BY CASH', '₹ 14,000')}
-          {details('RECEIVING BY CHEQUE', '₹ 12,000')}
-          {details('RECEIVING BY UPI', '₹ 39,000')}
+          {details(
+            'RECEIVING BY CASH',
+            `₹${summaryData?.totalAmountByCash ?? 0}`,
+            true
+          )}
+          {details(
+            'RECEIVING BY CHEQUE',
+            `₹${summaryData?.totalAmountByCheque ?? 0}`,
+            true
+          )}
+          {details(
+            'RECEIVING BY UPI',
+            `₹${summaryData?.totalAmountByUPI ?? 0}`,
+            true
+          )}
         </View>
       </View>
       <View style={styles.rightView}>
-        <Text style={styles.rightViewTitle}>₹ 65,000</Text>
+        <Text style={styles.rightViewTitle}>
+          ₹{summaryData?.totalAmountReceived ?? 0}
+        </Text>
         <View style={styles.rightViewValueContainer}>
           <Text style={styles.rightViewValue}>TOTAL RECEIVING AMOUNTS</Text>
         </View>
@@ -111,6 +150,11 @@ const styles = EStyleSheet.create({
     fontWeight: 'bold',
     fontFamily: 'Fira Sans',
     letterSpacing: 1.2,
+  },
+  copyIconContainer: {
+    display: 'flex',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
 });
 

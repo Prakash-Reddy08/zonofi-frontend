@@ -13,8 +13,8 @@ const ReceivingPaymentsFloatingNav = (props) => {
   const actions = [
     {
       icon: <img src={SVGS.UploadInvoiceHistory} />,
-      name: 'recordPayment',
-      text: 'Record Payment',
+      name: 'receivePayment',
+      text: 'Receive Payment',
       position: 1,
       color: '#9295a5',
       buttonSize: 40,
@@ -26,7 +26,7 @@ const ReceivingPaymentsFloatingNav = (props) => {
   const onPressItem = (type) => {
     setFloatingIcon(!floatingIcon);
     switch (type) {
-      case 'recordPayment':
+      case 'receivePayment':
         AnalyticsService.logEvent({
           category: 'Payment',
           action: 'receive_payment_tab_clicked',

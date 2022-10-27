@@ -11,103 +11,261 @@ import {
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect, ConnectedProps } from 'react-redux';
 import {
-  PaymentsInvoicesEntity,
-  PaymentsTransactionDetailPayloadProps,
-  RecordDetails,
-  invitesOperations,
-  paymentInvoiceOperations,
+  receivePaymentsOperations,
   userOperations,
-  paymentsOperations,
+  useAppSelector,
+  getReceivePaymentsState,
+  getReceivedPaymentsDetails,
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
 import _ from 'lodash';
+import _isUndefined from 'lodash/isUndefined';
+import { SVGS } from '../../Assets';
 // import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import LinearGradient from 'react-native-linear-gradient';
-import { AlertMessage } from '../../AlertMessage';
 import RecordReceivingSummaryDetails from './RecordReceivingSummaryDetails';
-import { useTheme } from 'react-native-paper';
 import RecordReceivingTable from './RecordReceivingTable';
+import { useRoute, useNavigation } from '@react-navigation/native';
 
 interface Props extends PropsFromRedux {}
+interface SelectState {
+  value: string;
+  selected: boolean;
+}
 
 const RecordReceivingPaymentsScreen: React.FC<Props> = ({
-  getPaymentInvoices,
-  recordPayment,
   workspaceId,
-  getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById,
-  getCustomersList,
-  teamInvitesList,
-  getTeamInvite,
-  downloadPaymentDetailsPdf,
-  updatePayment,
+  submitReceivedPayments,
+  getPaymentsList,
+  getPaymentsListSummary,
 }) => {
-  const theme = useTheme() as any;
-  // const route = useRoute();
-  // const [recordDetails, setRecordDetails] = useState<RecordDetails>({
-  //   id: route.params['id'] ?? '',
-  //   customerName: '',
-  //   sellerWorkspaceId: workspaceId,
-  //   inviteId: route.params['inviteId'] ?? '',
-  //   date: moment().format('YYYY-MM-DD HH:mm:ss'),
-  //   paymentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
-  //   paymentMode: getMapOfPaymentsMode('Cash'),
-  //   amountPaid: 0,
-  //   currencyCode: 'INR',
-  //   narration: '',
-  //   invoice: [],
-  // });
-
-  // const navigation = useNavigation();
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [selectedInvoices, setSelectedInvoices] = useState<
-    PaymentsInvoicesEntity[]
-  >([]);
+  const navigation = useNavigation();
+  const route = useRoute();
+  const paymentReceivedId = route?.params?.['receivedId'] ?? null;
   const [canSubmit, setCanSubmit] = useState(false);
-  const [isChequeMode, setIsChequeMode] = useState(false);
-  const [teamMembers, setTeamMembers] = useState([]);
-  const [teamMember, setTeamMember] = useState('');
-  const [customerName, setCustomerName] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [showRecordConfrimationModal, setShowRecordConfrimationModal] =
-    useState(false);
+  const receivePaymentsData = useAppSelector(getReceivePaymentsState);
+  const data = receivePaymentsData?.receivedPaymentsDetails?.payments;
+  const userData =
+    receivePaymentsData?.receivePaymentsDetails
+      ?.selectedTeamMemberForReceivePayments;
+  const summaryData = receivePaymentsData?.receivedPaymentsDetails?.summary;
+  const [amountReceived, setAmountReceived] = useState(0);
+  const [paymentNarration, setPaymentNarration] = useState([]);
+  const [editDetails, setEditDetails] = useState({
+    amountByCash: 0,
+    amountByCheque: 0,
+    amountByUPI: 0,
+    comment: '',
+    isCashEdit: false,
+    isChequeEdit: false,
+    isUPIEdit: false,
+  });
 
-  const getTeamList = () => {
-    const teamList = teamInvitesList.filter(
-      (member) => member?.inviteStatus === 'A'
-    );
-    const list = teamList?.map((member) => member.name ?? 'Unknown');
-    return list;
+  useEffect(() => {
+    setAmountReceived(summaryData?.totalAmountReceived);
+    setEditDetails({
+      amountByCash: summaryData?.totalAmountByCash,
+      amountByCheque: summaryData?.totalAmountByCheque,
+      amountByUPI: summaryData?.totalAmountByUPI,
+      comment: summaryData?.narration,
+      isCashEdit: false,
+      isChequeEdit: false,
+      isUPIEdit: false,
+    });
+  }, [summaryData]);
+  const [selectState, setSelectState] = useState<SelectState[]>([]);
+  const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(true);
+  const [allSelected, setAllSelected] = useState(true);
+
+  const navigateToReceivedPayments = () => {
+    //@ts-ignore
+    navigation.navigate('payments', {
+      screen: 'receivingPayments',
+    });
   };
 
-  const getTeamMemberName = (id: string) => {
-    const list = teamInvitesList.filter((member) => member.id === id);
-    return list[0]?.name;
+  useEffect(() => {
+    async function getData() {
+      const payloadObj = {
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: userData?.teamMemberId,
+        subStatus: 'P',
+        startDate: `${userData?.selectedReceiveDate} 00:00:00`,
+        endRecord: `${userData?.selectedReceiveDate} 23:59:59`,
+      };
+      const response = await getPaymentsList(payloadObj);
+    }
+    async function getSummary() {
+      const payloadObj = {
+        sellerWorkspaceId: workspaceId,
+        teamMemberId: userData?.teamMemberId,
+        paymentType: 'OFLN',
+        paymentProvider: 'CFAUTOCOLLECT',
+        startDate: `${userData?.selectedReceiveDate} 00:00:00`,
+        endRecord: `${userData?.selectedReceiveDate} 23:59:59`,
+      };
+      const response = await getPaymentsListSummary(payloadObj);
+    }
+    if (workspaceId && paymentReceivedId === null) {
+      getData();
+      getSummary();
+    }
+  }, [workspaceId, userData]);
+
+  useEffect(() => {
+    async function getData() {
+      const payloadObj = {
+        paymentReceivedId: paymentReceivedId,
+      };
+      const response = await getReceivedPaymentsDetails(payloadObj);
+    }
+    if (paymentReceivedId !== null) {
+      getData();
+    }
+  }, []);
+
+  const onSubmit = async () => {
+    let payloadObj = {
+      sellerWorkspaceId: workspaceId,
+      paymentTransactionsNarrations: paymentNarration,
+      totalAmountReceived: amountReceived,
+      totalAmountByCash: editDetails?.amountByCash,
+      totalAmountByCheque: editDetails?.amountByCheque,
+      totalAmountByUPI: editDetails?.amountByUPI,
+      cashierTeamMemberId: userData?.cashierId,
+      collectionAgentTeamMemberId: userData?.teamMemberId,
+      narration: editDetails?.comment,
+    };
+    if (paymentReceivedId !== null) {
+      payloadObj['paymentReceivedid'] = paymentReceivedId;
+    }
+    const response = await submitReceivedPayments(payloadObj);
+    if (response?.status === 200) {
+      navigateToReceivedPayments();
+    }
   };
 
-  const inputContainer = (title, value, isComment = false) => {
+  useEffect(() => {
+    getAllIds(true);
+  }, []);
+
+  const getAllIds = (selected) => {
+    if (data?.length > 0) {
+      setSelectState(
+        data?.map((item) => ({
+          value: item?.id,
+          selected: selected,
+        }))
+      );
+    }
+  };
+
+  const handleCheckBoxSelection = (selectedId) => {
+    setSelectState((state) => {
+      return state?.map((item) => {
+        return item.value === selectedId
+          ? { ...item, selected: !item.selected }
+          : item;
+      });
+    });
+  };
+
+  const updatePaymentsNarration = (paymentId, narration) => {
+    const data = paymentNarration;
+    data.push({ paymentTransactionId: paymentId, narration: narration });
+    setPaymentNarration(data);
+  };
+
+  const updateEditedValue = (key, value) => {
+    setCanSubmit(true);
+    switch (key) {
+      case 'cash':
+        setAmountReceived(
+          editDetails.amountByCheque + editDetails.amountByUPI + parseInt(value)
+        );
+        setEditDetails({
+          ...editDetails,
+          amountByCash:
+            summaryData?.totalAmountByCash >= parseInt(value)
+              ? parseInt(value)
+              : editDetails.amountByCash,
+          isCashEdit: true,
+        });
+        break;
+      case 'cheque':
+        setAmountReceived(
+          editDetails.amountByCash + editDetails.amountByUPI + parseInt(value)
+        );
+        setEditDetails({
+          ...editDetails,
+          amountByCheque:
+            summaryData?.totalAmountByCheque >= parseInt(value)
+              ? parseInt(value)
+              : editDetails.amountByCheque,
+          isChequeEdit: true,
+        });
+        break;
+      case 'upi':
+        setAmountReceived(
+          editDetails.amountByCash +
+            editDetails.amountByCheque +
+            parseInt(value)
+        );
+        setEditDetails({
+          ...editDetails,
+          amountByUPI:
+            summaryData?.totalAmountByUPI >= parseInt(value)
+              ? parseInt(value)
+              : editDetails.amountByUPI,
+          isUPIEdit: true,
+        });
+        break;
+      case 'comment':
+        setEditDetails({
+          ...editDetails,
+          comment: value,
+        });
+        break;
+      default:
+        break;
+    }
+  };
+
+  const inputContainer = (
+    title,
+    value,
+    pendingValue,
+    inputBox,
+    isEditStarted = false,
+    isEditable = true,
+    isComment = false
+  ) => {
     return (
       <View style={styles.inputContainerStyle}>
         <Text style={styles.inputTitle}>{title}</Text>
         <View style={styles.editableView}>
           <TextInput
-            disabled={false}
-            //@ts-ignore
-            value={0}
+            value={value}
             style={[
               styles.inputValueStyle,
               { width: isComment ? '100%' : '70%' },
             ]}
             underlineColorAndroid="transparent"
-            onChangeText={() => {}}
-            //@ts-ignore
-            editable={true}
+            onChangeText={(val) => {
+              updateEditedValue(inputBox, val);
+            }}
+            editable={isEditable}
           />
-          {!isComment && (
-            <Text style={styles.inputRightValueStyle}>{value}</Text>
-          )}
+          {!isComment &&
+            (isEditStarted ? (
+              <Text style={styles.inputRightValueStyle}>
+                ₹{pendingValue ?? 0}
+              </Text>
+            ) : (
+              <img src={SVGS.CheckBoxGreenSVG} />
+            ))}
         </View>
       </View>
     );
@@ -127,20 +285,72 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   ) : (
     <>
       <View style={styles.header}>
-        <RecordReceivingPaymentsHeader />
+        <RecordReceivingPaymentsHeader
+          title={userData?.teamMemberName ?? ''}
+          onSubmit={onSubmit}
+          canSubmit={canSubmit}
+        />
       </View>
       <View style={styles.summaryDetails}>
-        <RecordReceivingSummaryDetails />
+        <RecordReceivingSummaryDetails
+          summaryData={summaryData}
+          receivedDate={userData?.selectedReceiveDate}
+          cashierName={userData?.cashierName}
+        />
       </View>
       <View style={styles.summaryInputContainer}>
-        {inputContainer('Total Receiving Amounts', '₹ 12,000')}
-        {inputContainer('Amount by Cash', '₹ 12,000')}
-        {inputContainer('Amount by Cheque', '₹ 12,000')}
-        {inputContainer('Amount by UPI', '₹ 12,000')}
-        {inputContainer('Comment', '', true)}
+        {inputContainer(
+          'Total Receiving Amounts',
+          amountReceived,
+          '',
+          'amount',
+          false,
+          false
+        )}
+        {inputContainer(
+          'Amount by Cash',
+          editDetails.amountByCash,
+          summaryData?.totalAmountByCash - editDetails.amountByCash,
+          'cash',
+          editDetails.isCashEdit,
+          true
+        )}
+        {inputContainer(
+          'Amount by Cheque',
+          editDetails.amountByCheque,
+          summaryData?.totalAmountByCheque - editDetails.amountByCheque,
+          'cheque',
+          editDetails.isChequeEdit,
+          true
+        )}
+        {inputContainer(
+          'Amount by UPI',
+          editDetails.amountByUPI,
+          summaryData?.totalAmountByUPI - editDetails.amountByUPI,
+          'upi',
+          editDetails.isUPIEdit,
+          true
+        )}
+        {inputContainer(
+          'Comment',
+          editDetails.comment,
+          '',
+          'comment',
+          false,
+          true,
+          true
+        )}
       </View>
       <View style={styles.tableHeaderStyle}>
-        <RecordReceivingTable />
+        <RecordReceivingTable
+          data={data ?? []}
+          selectAllCheckBoxState={selectAllCheckBoxState}
+          getAllIds={getAllIds}
+          selected={allSelected}
+          setSelected={setAllSelected}
+          handleCheckBoxSelection={handleCheckBoxSelection}
+          updatePaymentsNarration={updatePaymentsNarration}
+        />
       </View>
     </>
   );
@@ -179,6 +389,7 @@ const styles = EStyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
+    justifyContent: 'space-between',
   },
   inputTitle: {
     fontSize: '12rem',
@@ -288,27 +499,15 @@ const styles = EStyleSheet.create({
 const mapStateToProps = () => {
   const user = userOperations.getUser();
   const workspaceId = user?.workspaceId ?? '';
-  const customerList = invitesOperations.getCustomersList;
-  const teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
   return {
-    workspaceId: workspaceId,
-    customerList: customerList,
-    teamInvitesList: teamInvitesList,
+    workspaceId,
   };
 };
 
 const mapDispatchToProps = {
-  getPaymentInvoices: paymentInvoiceOperations.getPaymentInvoiceRecords,
-  recordPayment: paymentsOperations.recordPaymentOffline,
-  getPaymentsTransactionsDataRecords:
-    paymentsOperations.getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById:
-    paymentsOperations.getPaymentsTransactionsDataRecordById,
-  getCustomersList: invitesOperations.searchCustomerReports,
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-  downloadPaymentDetailsPdf: paymentsOperations.downloadPaymentDetailsPdf,
-  updatePayment: paymentsOperations.updatePayment,
-  cancelPayment: paymentsOperations.cancelPayment,
+  submitReceivedPayments: receivePaymentsOperations.submitReceivedPayments,
+  getPaymentsList: receivePaymentsOperations.getPaymentsList,
+  getPaymentsListSummary: receivePaymentsOperations.getPaymentsListSummary,
 };
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
 

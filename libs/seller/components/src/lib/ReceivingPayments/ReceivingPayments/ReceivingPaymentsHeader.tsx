@@ -4,12 +4,27 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import { Colors } from '../colors';
 import { InvoiceFilter } from '../../InvoiceFilter';
 import Popup from 'reactjs-popup';
+import DateFilterPickerModal from '../../Payments/PaymentTransactionsList/DateFilter/DateFilterPickerModal';
+import { PaymentsDateFilterOption } from '../../Payments/types/enums';
+import { DateRangePicker } from '../../Invoices';
 
-interface ReceivingPaymentsHeaderProps {}
+interface ReceivingPaymentsHeaderProps {
+  getDateSelectedId: (dateSelectedId: string) => void;
+  selectedId: string;
+  dateRange: string;
+  workspaceId: string;
+  setSelectedFilters: any;
+  appliedFilters: any;
+}
 
-const ReceivingPaymentsHeader: React.FC<
-  ReceivingPaymentsHeaderProps
-> = ({}) => {
+const ReceivingPaymentsHeader: React.FC<ReceivingPaymentsHeaderProps> = ({
+  getDateSelectedId,
+  selectedId,
+  dateRange,
+  workspaceId,
+  setSelectedFilters,
+  appliedFilters,
+}) => {
   return (
     <View style={styles.mainView}>
       <View
@@ -28,10 +43,11 @@ const ReceivingPaymentsHeader: React.FC<
           }}
         >
           <InvoiceFilter
-            setSelectedFilters={() => {}}
-            workspaceID={''}
-            //appliedFilters={}
-            includePayments={true}
+            setSelectedFilters={setSelectedFilters}
+            workspaceID={workspaceId}
+            appliedFilters={appliedFilters}
+            screenForFilters={'receivedPayments'}
+            isReceivePayments={true}
           />
         </View>
         <Popup
@@ -39,11 +55,14 @@ const ReceivingPaymentsHeader: React.FC<
             <View
               style={{
                 height: '56%',
-                width: false ? '38%' : '25%',
+                width:
+                  selectedId === PaymentsDateFilterOption.Date_Range
+                    ? '38%'
+                    : '25%',
                 marginRight: '1%',
               }}
             >
-              {/* {false ? (
+              {selectedId === PaymentsDateFilterOption.Date_Range ? (
                 <DateRangePicker
                   placeholder={dateRange}
                   selectedId={PaymentsDateFilterOption.Date_Range}
@@ -53,16 +72,16 @@ const ReceivingPaymentsHeader: React.FC<
                   placeholder={selectedId}
                   selectedId={selectedId}
                 />
-              )} */}
+              )}
             </View>
           }
         >
-          {/* <DateFilterPickerModal
+          <DateFilterPickerModal
             getDateSelectedId={(dateSelectedId) => {
               getDateSelectedId(dateSelectedId);
             }}
             selectedId={selectedId}
-          /> */}
+          />
         </Popup>
       </View>
     </View>

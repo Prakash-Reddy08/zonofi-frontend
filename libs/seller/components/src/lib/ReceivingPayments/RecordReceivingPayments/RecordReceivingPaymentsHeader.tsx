@@ -8,23 +8,15 @@ import LinearGradient from 'react-native-linear-gradient';
 import { Button } from 'react-native-paper';
 import { SVGS } from '../../Assets';
 
-interface RecordReceivingPaymentsHeaderProps {}
+interface RecordReceivingPaymentsHeaderProps {
+  title: string;
+  onSubmit: () => void;
+  canSubmit: boolean;
+}
 
 const RecordReceivingPaymentsHeader: React.FC<
   RecordReceivingPaymentsHeaderProps
-> = (
-  {
-    // customerName,
-    // paymentId,
-    // id,
-    // inviteId,
-    // onSubmit,
-    // canSubmit,
-    // downloadPdf,
-    // isSelectedIds,
-    // setShowRecordConfrimationModal,
-  }
-) => {
+> = ({ title, onSubmit, canSubmit }) => {
   const navigation = useNavigation();
   const [hovered, setHovered] = useState(false);
 
@@ -72,9 +64,10 @@ const RecordReceivingPaymentsHeader: React.FC<
             />
           </Pressable>
         </TouchableOpacity>
-        <Text style={styles.headerText}>{`Receive Payment From Manish`}</Text>
+        <Text style={styles.headerText}>
+          Receive Payment {title?.length > 0 && `From ${title}`}
+        </Text>
       </View>
-      {/* {!id ? ( */}
       <View style={styles.buttonGroup}>
         <Pressable onPress={goBack}>
           <LinearGradient
@@ -88,7 +81,7 @@ const RecordReceivingPaymentsHeader: React.FC<
             </Button>
           </LinearGradient>
         </Pressable>
-        <Pressable onPress={() => {}} disabled={true}>
+        <Pressable onPress={onSubmit} disabled={!canSubmit}>
           <LinearGradient
             colors={['#50C9FF', '#007AB2']}
             start={{ x: 0, y: 1 }}
@@ -96,25 +89,17 @@ const RecordReceivingPaymentsHeader: React.FC<
             style={[styles.button, styles.marginLeftTen]}
           >
             <Button
-              onPress={() => {}}
-              disabled={true}
+              onPress={onSubmit}
+              disabled={!canSubmit}
               style={[styles.buttonStyle]}
             >
-              <Text style={false ? styles.whiteText : styles.fadeText}>
+              <Text style={canSubmit ? styles.whiteText : styles.fadeText}>
                 SAVE
               </Text>
             </Button>
           </LinearGradient>
         </Pressable>
       </View>
-      {/* ) : (
-        <TouchableOpacity
-          onPress={() => downloadPdf(id)}
-          disabled={false}
-          style={styles.downloadButtonStyle}>
-          <FileDownload color={'#FFFFFF'} />
-        </TouchableOpacity>
-      )} */}
     </View>
   );
 };

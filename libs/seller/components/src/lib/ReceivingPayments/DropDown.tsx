@@ -24,8 +24,9 @@ const DropDown = (props) => {
     showDropdown,
     setShowDropdown,
     selectedValue,
+    selectedId,
     changeSelected,
-    onOpen,
+    setSelectedTeamMemberId,
   } = props;
   return (
     <View style={styles.container}>
@@ -33,7 +34,6 @@ const DropDown = (props) => {
         style={styles.dropDownContainer}
         onPress={() => {
           setShowDropdown(!showDropdown);
-          onOpen();
         }}
       >
         <View>
@@ -65,13 +65,15 @@ const DropDown = (props) => {
             nestedScrollEnabled={true}
             style={[styles.dropDown]}
           >
-            {data.map((label, index) => {
+            {data.map((item, index) => {
               return (
                 <TouchableOpacity
                   key={index}
                   style={[styles.dropDownListStyle]}
                   onPress={() => {
-                    changeSelected(label);
+                    changeSelected(item.name);
+                    setSelectedTeamMemberId(item.id);
+                    setShowDropdown(!showDropdown);
                   }}
                 >
                   <Text
@@ -81,9 +83,9 @@ const DropDown = (props) => {
                       { color: colors.white },
                     ]}
                   >
-                    {label}
+                    {item.name ?? 'Unknown'}
                   </Text>
-                  {selectedValue === label ? (
+                  {selectedId === item.id ? (
                     <View
                       style={{
                         backgroundColor: colors.zonoWhite,

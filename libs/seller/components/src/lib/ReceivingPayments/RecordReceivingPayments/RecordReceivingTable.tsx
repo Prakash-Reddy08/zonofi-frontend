@@ -1,53 +1,24 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
-import { View, Text, TouchableOpacity } from 'react-native';
-import {
-  PaymentsInvoicesEntity,
-  InvoicesEntity,
-  PaymentInvoices,
-  PaymentInvoicesPayloadProps,
-} from '@zonofi/seller-store';
+import { View, Text, TouchableOpacity, TextInput } from 'react-native';
+import { TeamMemberPaymentsTransactionsEntity } from '@zonofi/seller-store';
 import _ from 'lodash';
-//todo
-import { Container, Table } from 'react-bootstrap';
 import { SVGS } from '../../Assets';
-import { AxiosResponse } from 'axios';
 import { useRoute } from '@react-navigation/native';
-//todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from '../FilterInputTextField';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
-interface RecordReceivingTableProps {}
-
-const mockData = [
-  {
-    id: 1,
-    paymentId: '13143n4',
-    customerName: 'ramesh',
-    amount: '3423',
-    paymentMode: 'Online',
-    invoiceCount: 12,
-    docNumber: '12jh34',
-    paymentDate: '2022-10-13T13:48:58+05:30',
-    comment: 'djdfiu ekfnekjn fefne jfenkjf',
-  },
-  {
-    id: 2,
-    paymentId: '13143n4',
-    customerName: 'ramesh',
-    amount: '3423',
-    paymentMode: 'Online',
-    invoiceCount: 12,
-    docNumber: '12jh34',
-    paymentDate: '2022-10-13T13:48:58+05:30',
-    comment: 'djdfiu ekfnekjn fefne jfenkjf',
-  },
-];
-
-const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
-  const [data, setData] = useState([]);
+const RecordReceivingTable = ({
+  data,
+  selectAllCheckBoxState,
+  getAllIds,
+  selected,
+  setSelected,
+  handleCheckBoxSelection,
+  updatePaymentsNarration,
+}) => {
   const [recordRanges, setRecordRanges] = useState({
     startRecord: 0,
     endRecord: 0,
@@ -69,17 +40,35 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                width: '98%',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
             >
               <div
                 style={{
+                  textAlign: 'center',
+                  paddingLeft: 19,
+                }}
+                onClick={() => {
+                  getAllIds(!selected);
+                  setSelected(!selected);
+                }}
+              >
+                {selectAllCheckBoxState ? (
+                  <img src={SVGS.CheckBoxGreenSVG} />
+                ) : (
+                  <img src={SVGS.CheckBox} />
+                )}
+              </div>
+              <div
+                style={{
                   fontFamily: 'Fira Sans',
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 10,
                 }}
               >
                 Payment Id
@@ -87,19 +76,24 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
-                flexDirection: 'row',
+                justifyContent: 'left',
               }}
             >
               <div
                 style={{
-                  marginRight: 10,
-                  alignItems: 'center',
+                  textAlign: 'center',
+                  paddingLeft: 19,
+                }}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  handleCheckBoxSelection(data?.id);
                 }}
               >
                 {data?.isSelected ? (
@@ -115,10 +109,10 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 10,
                 }}
               >
-                {data?.paymentId ?? '-'}
+                {data?.paymentRefCode ?? '-'}
               </div>
             </div>
           );
@@ -133,6 +127,7 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -143,7 +138,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Customer Name
@@ -151,10 +145,11 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -166,7 +161,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -184,10 +178,9 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                width: '8rem',
               }}
             >
               <div
@@ -196,7 +189,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
                 }}
               >
                 Amount
@@ -204,14 +196,16 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'flex-end',
-                marginRight: '15%',
+                width: '8rem',
+                marginLeft: '8.3%',
+                paddingBottom: 17,
+                paddingTop: 17,
               }}
             >
               <div
@@ -220,8 +214,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 ₹{data?.amount ?? 0}
@@ -239,8 +231,10 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -249,7 +243,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Payment Mode
@@ -257,12 +250,16 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+
+                marginLeft: '2%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -272,7 +269,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.paymentMode ?? '-'}
@@ -292,6 +288,8 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                width: '8rem',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -300,7 +298,6 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 No of Invoices
@@ -308,12 +305,15 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                width: '8rem',
+                marginLeft: '7.4%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -323,10 +323,9 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
-                {data?.invoiceCount ?? '-'}
+                {data?.noOfInvoices ?? '-'}
               </div>
             </div>
           );
@@ -341,6 +340,8 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                width: '8rem',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -351,7 +352,7 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 19,
                 }}
               >
                 Invoice Number
@@ -359,12 +360,15 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -374,10 +378,10 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 17,
                 }}
               >
-                {data?.docNumber ?? '-'}
+                {data?.invoiceNumber ?? '-'}
               </div>
             </div>
           );
@@ -392,6 +396,8 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                width: '8rem',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -402,7 +408,7 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: '16px',
+                  paddingLeft: 19,
                 }}
               >
                 Payment Date
@@ -410,12 +416,15 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
+                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -425,7 +434,7 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 17,
                 }}
               >
                 {moment(data?.paymentDate).format('Do MMM, YYYY') ?? '-'}
@@ -443,6 +452,8 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                width: '18rem',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -453,7 +464,7 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: '16px',
+                  paddingLeft: 19,
                 }}
               >
                 Comments
@@ -461,26 +472,31 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
             </div>
           );
         },
-        accessor: (data) => {
+        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
           return (
             <div
               style={{
+                width: '18rem',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '2%',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
-                }}
-              >
-                {data?.comment ?? '-'}
-              </div>
+              {data?.narration?.length > 0 && (
+                <TextInput
+                  //@ts-ignore
+                  value={data?.narration ?? '-'}
+                  style={styles.inputValueStyle}
+                  underlineColorAndroid="transparent"
+                  onChangeText={(value) => {
+                    updatePaymentsNarration(data?.id, value);
+                  }}
+                  //@ts-ignore
+                  editable={true}
+                />
+              )}
+              <img src={SVGS.Edit} style={{ paddingLeft: 17 }} />
             </div>
           );
         },
@@ -500,7 +516,7 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
         </View>
         {!false && (
           <View style={styles.mainHeaderRightContent}>
-            <FilterInputTextField
+            {/* <FilterInputTextField
               type={'docText'}
               placeholder={'Enter Invoice No'}
               getFilterInput={() => {}}
@@ -522,15 +538,15 @@ const RecordReceivingTable: React.FC<RecordReceivingTableProps> = ({}) => {
               >
                 <img src={SVGS.RightArrowCircleIcon} />
               </TouchableOpacity>
-            </View>
+            </View> */}
           </View>
         )}
       </View>
       <View style={styles.breakLine} />
-      <View>
+      <View style={{ height: '100%' }}>
         <ReactTable
           columns={columns}
-          data={mockData}
+          data={data}
           isCustomer={false}
           navigation={() => {}}
           padding={3}
@@ -625,6 +641,15 @@ const styles = EStyleSheet.create({
   },
   placeholderTextstyle: {
     marginTop: -9,
+  },
+  inputValueStyle: {
+    fontFamily: 'Fira Sans',
+    fontSize: 14,
+    fontWeight: 500,
+    color: Colors.zonoWhite,
+    textAlign: 'center',
+    paddingLeft: 17,
+    marginRight: 10,
   },
 });
 

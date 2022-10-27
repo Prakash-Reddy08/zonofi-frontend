@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -13,28 +13,101 @@ import ReceivingPaymentsSummary from './ReceivingPaymentsSummary';
 import ReactTable from '../../ReactTable';
 import { SVGS } from '../../Assets';
 import EStyleSheet from 'react-native-extended-stylesheet';
-import { TextInput, Button } from 'react-native-paper';
+import { Button } from 'react-native-paper';
 import LinearGradient from 'react-native-linear-gradient';
 import moment from 'moment-timezone';
 import { Colors } from '../colors';
 import ZonoMoneyHeader from '../../ZonoMoney/ZonoMoneyHeader';
 import ReceivingPaymentsFloatingNav from './ReceivingPaymentsFloatingNav';
-import { Columns, Data } from './data';
+import { Columns } from './data';
 import DropDown from '../DropDown';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import '../style.css';
+import {
+  useAppSelector,
+  getReceivePaymentsState,
+  getUserPreferencesState,
+  updateFilterInfo,
+  dispatch,
+  SelectedDateFilterType,
+  updateSelectedTeamMemberForReceivePayments,
+} from '@zonofi/seller-store';
+import { DateRangePickerModal } from '../../Payments/PaymentTransactionsList/DateFilter';
+import useReceivePaymentsPage from '../custom-hooks/getReceivePaymentsScreen';
+import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
+import _ from 'lodash';
 
-const data = ['manish', 'rajesh', 'toni', 'manish', 'rajesh', 'toni'];
+interface ReceivingPaymentsScreenProps {
+  workspaceId: string;
+  getReceivePaymentsList: any;
+  teamInvitesList: any;
+  getTeamInvite: any;
+}
 
-interface ReceivingPaymentsScreenProps {}
-
-const ReceivingPaymentsScreen: React.FC<
-  ReceivingPaymentsScreenProps
-> = ({}) => {
+const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
+  workspaceId,
+  getReceivePaymentsList,
+  teamInvitesList,
+  getTeamInvite,
+}) => {
   const navigation = useNavigation();
+  const [openDateRangePickerModal, setOpenDateRangePickerModal] =
+    useState(false);
   const [showTeamMembersModal, setShowTeamMembersModal] = useState(false);
   const [showDropDown, setShowDropDown] = useState(false);
+  const [startRecord, setStartRecord] = useState(0);
+  const [endRecord, setEndRecord] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [pageNo, setPageNo] = useState(1);
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [selectedTeamMember, setSelectedTeamMember] = useState('');
+  const [selectedReceivingDate, setSelectedReceivingDate] = useState('');
+  const [selectedTeamMemberId, setSelectedTeamMemberId] = useState('');
+  const [cashierId, setCashierId] = useState('');
+  const [cashierName, setCashierName] = useState('');
+  const receivePaymentsData = useAppSelector(getReceivePaymentsState);
+  const data = receivePaymentsData?.data;
+  const [sortDirection, setSortDirection] = useState(true);
+  const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const date =
+    userPreferencesData?.selectedDateFilters[
+      SelectedDateFilterType.RECEIVE_PAYMENTS
+    ];
+
+  const [selectedFilters, setSelectedFilters] = useState<FilterInputs>();
+  const [appliedFilters, setAppliedFilters] = useState<FilterInputs>();
+  const [teamMemberIds, setTeamMemberIds] = useState([]);
+  const [receivedAmount, setReceivedAmount] = useState('');
+  const [receivedAmountOperation, setReceivedAmountOperation] = useState('');
+
+  const updateReceivePaymentsFilterInfo = (startDate, endDate, selectedId) => {
+    dispatch(
+      updateFilterInfo({
+        segment: SelectedDateFilterType.RECEIVE_PAYMENTS,
+        startDate: startDate,
+        endDate: endDate,
+        type: selectedId,
+      })
+    );
+  };
+
+  const updateSelectedTeamMember = () => {
+    dispatch(
+      updateSelectedTeamMemberForReceivePayments({
+        teamMemberId: selectedTeamMemberId,
+        teamMemberName: selectedTeamMember,
+        selectedReceiveDate: moment(
+          selectedReceivingDate,
+          'MMMM d, yyyy'
+        ).format('YYYY-MM-DD'),
+        cashierId: cashierId,
+        cashierName: cashierName,
+      })
+    );
+  };
+
+  const { getSelectedDate } = useReceivePaymentsPage();
 
   const navigateToRecordReceivePayments = () => {
     setShowTeamMembersModal(false);
@@ -43,12 +116,128 @@ const ReceivingPaymentsScreen: React.FC<
       screen: 'recordReceivingPayments',
     });
   };
-  const navigateToDetails = () => {
+  const navigateToDetails = (id) => {
     //@ts-ignore
     navigation.navigate('payments', {
       screen: 'receivingPaymentsDetails',
+      params: {
+        receivedId: id,
+      },
     });
   };
+
+  useEffect(() => {
+    setTeamMembers(getTeamList());
+  }, [teamInvitesList]);
+
+  useEffect(() => {
+    getTeamInvite({ workspaceId: workspaceId });
+  }, []);
+
+  const getTeamList = () => {
+    const teamList = teamInvitesList.filter(
+      (member) => member?.inviteStatus === 'A'
+    );
+    const cashierData = teamList.filter(
+      (member) => member?.inviteType === 'teamowner'
+    );
+    setCashierId(cashierData[0]?.id);
+    setCashierName(cashierData[0]?.name);
+    return teamList;
+  };
+
+  useEffect(() => {
+    async function getData() {
+      let payloadObj: any = {
+        sellerWorkspaceId: workspaceId,
+        pageNo: pageNo,
+        pageSize: 20,
+        startDate: moment(date?.startDate, 'DD/MM/YYYY').format('YYYY-MM-DD'),
+        endDate: moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD'),
+        sortBy: 'receivedDate',
+        sortDirection: sortDirection ? 'DESC' : 'ASC',
+      };
+      if (teamMemberIds?.length > 0) {
+        payloadObj = {
+          collectionAgentTeamMemberId: teamMemberIds,
+          ...payloadObj,
+        };
+      }
+      if (receivedAmount?.length > 0) {
+        payloadObj = { totalAmountReceived: receivedAmount, ...payloadObj };
+      }
+      if (receivedAmountOperation?.length > 0) {
+        payloadObj = {
+          totalAmountReceivedOperation: receivedAmountOperation,
+          ...payloadObj,
+        };
+      }
+      const response = await getReceivePaymentsList(payloadObj);
+      setStartRecord(response?.startRecord);
+      setEndRecord(response?.endRecord);
+      setTotalRecords(response?.total);
+    }
+    if (workspaceId) {
+      getData();
+    }
+  }, [
+    workspaceId,
+    pageNo,
+    date,
+    sortDirection,
+    teamMemberIds,
+    receivedAmount,
+    receivedAmountOperation,
+  ]);
+
+  const getDateRangeString = () => {
+    if (date) {
+      return `${date.startDate} - ${date.endDate}`;
+    } else {
+      return '';
+    }
+  };
+
+  const onNextPage = () => {
+    setPageNo(pageNo + 1);
+  };
+
+  const onPreviousPage = () => {
+    setPageNo(pageNo - 1);
+  };
+
+  const filterReceivedPayments = (filters: FilterInputs) => {
+    const teamMemberIds = filters.teamMembers.map((x) => {
+      return x.id;
+    });
+    const receivedAmount =
+      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+        ? ''
+        : filters.pendingAmount.value;
+    const receivedAmountOperation =
+      filters.pendingAmount.value === '0' && filters.pendingAmount.key === 'lt'
+        ? ''
+        : filters.pendingAmount.key;
+    setPageNo(1);
+    setTeamMemberIds(teamMemberIds);
+    setReceivedAmount(receivedAmount);
+    setReceivedAmountOperation(receivedAmountOperation);
+  };
+
+  const appliedFilterState = (filters: FilterInputs) => {
+    const state =
+      !_.isNil(filters) &&
+      (filters.teamMembers.length > 0 ||
+        parseFloat(filters.pendingAmount.value) > 0);
+    return state;
+  };
+
+  useEffect(() => {
+    if (appliedFilters) {
+      filterReceivedPayments(appliedFilters);
+    }
+  }, [appliedFilters]);
+
   const renderTeamMembersModal = () => {
     return (
       <Modal
@@ -61,7 +250,7 @@ const ReceivingPaymentsScreen: React.FC<
           <View style={styles.customerModalUploadHistory}>
             <View style={styles.customerModalTitle}>
               <View style={styles.recordPaymentHeader}>
-                <Text style={styles.modalTitleText}>Record Payment</Text>
+                <Text style={styles.modalTitleText}>Receive Payment</Text>
               </View>
               <View style={styles.closeIconView}>
                 <img
@@ -75,30 +264,24 @@ const ReceivingPaymentsScreen: React.FC<
             </View>
             <View style={{ alignItems: 'center', marginTop: 40, zIndex: 9999 }}>
               <DropDown
-                data={data}
+                data={teamMembers}
                 title="Select Team Member"
                 showDropdown={showDropDown}
                 setShowDropdown={setShowDropDown}
-                selectedValue={'Manish'}
-                changeSelected={() => {}}
-                onOpen={() => {}}
+                selectedValue={selectedTeamMember}
+                selectedId={selectedTeamMemberId}
+                changeSelected={setSelectedTeamMember}
+                setSelectedTeamMemberId={setSelectedTeamMemberId}
               />
             </View>
-            <View
-              style={{
-                alignItems: 'center',
-                marginTop: 30,
-                zIndex: 999,
-                width: '66%',
-                justifyContent: 'center',
-                backgroundColor: '#21222B',
-                alignSelf: 'center',
-              }}
-            >
+            <View style={styles.datePickerContainer}>
+              <Text style={styles.dropDownTextInputStyle}>
+                Select Receiving Date
+              </Text>
               <DatePicker
                 className="date-picker-input"
-                selected={''}
-                onChange={() => {}}
+                selected={selectedReceivingDate}
+                onChange={setSelectedReceivingDate}
                 dateFormat="MMMM d, yyyy"
               />
             </View>
@@ -106,6 +289,10 @@ const ReceivingPaymentsScreen: React.FC<
               onPress={() => {
                 navigateToRecordReceivePayments();
               }}
+              disabled={
+                selectedTeamMember?.length <= 0 ||
+                selectedReceivingDate?.length <= 0
+              }
             >
               <View style={styles.modalButtonContainer}>
                 <LinearGradient
@@ -116,14 +303,16 @@ const ReceivingPaymentsScreen: React.FC<
                 >
                   <Button
                     onPress={() => {
+                      updateSelectedTeamMember();
                       navigateToRecordReceivePayments();
                     }}
                     uppercase={false}
-                    disabled={false}
+                    disabled={
+                      selectedTeamMember?.length <= 0 ||
+                      selectedReceivingDate?.length <= 0
+                    }
                   >
-                    <Text style={styles.recordPaymentButtonLabel}>
-                      Record Payment
-                    </Text>
+                    <Text style={styles.recordPaymentButtonLabel}>Add</Text>
                   </Button>
                 </LinearGradient>
               </View>
@@ -144,29 +333,50 @@ const ReceivingPaymentsScreen: React.FC<
       <View style={styles.screenView}>
         <View style={styles.transactionHeader}>
           <ZonoMoneyHeader />
-          <ReceivingPaymentsHeader />
+          <ReceivingPaymentsHeader
+            getDateSelectedId={(dateSelectedId) => {
+              setPageNo(1);
+              getSelectedDate(
+                dateSelectedId,
+                setOpenDateRangePickerModal,
+                updateReceivePaymentsFilterInfo,
+                openDateRangePickerModal
+              );
+            }}
+            dateRange={getDateRangeString()}
+            selectedId={date.type}
+            workspaceId={workspaceId}
+            setSelectedFilters={setSelectedFilters}
+            appliedFilters={appliedFilters}
+          />
         </View>
         <View style={styles.subHeaderView}>
-          <ReceivingPaymentsSummary />
+          <ReceivingPaymentsSummary summaryData={data?.summary} />
           <View style={styles.paginationView}>
-            <Text style={styles.paginationText}>100 - 200 of 15000</Text>
+            <Text style={styles.paginationText}>
+              {startRecord} - {endRecord} of {totalRecords}
+            </Text>
             <TouchableOpacity
+              disabled={pageNo <= 1}
               style={styles.marginRightOneHalf}
-              onPress={() => {}}
+              onPress={onPreviousPage}
             >
               <img
                 src={
-                  true
+                  pageNo > 1
                     ? SVGS.LeftArrowCircleIconActive
                     : SVGS.LeftArrowCircleIcon
                 }
                 style={{ marginRight: '0.3rem', width: '90%' }}
               />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => {}}>
+            <TouchableOpacity
+              disabled={totalRecords <= endRecord}
+              onPress={onNextPage}
+            >
               <img
                 src={
-                  true
+                  totalRecords > endRecord
                     ? SVGS.RightArrowCircleIconActive
                     : SVGS.RightArrowCircleIcon
                 }
@@ -175,15 +385,38 @@ const ReceivingPaymentsScreen: React.FC<
             </TouchableOpacity>
           </View>
         </View>
-        <View style={[styles.tranasactionTableView, { height: '81%' }]}>
+        {selectedFilters && (
+          <View style={styles.filterView}>
+            <AppliedFiltersView
+              setAppliedFilters={setAppliedFilters}
+              selectedFilters={selectedFilters}
+              isReceivePayments={true}
+            />
+          </View>
+        )}
+        <View
+          style={[
+            styles.tranasactionTableView,
+            { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
+          ]}
+        >
           <ReactTable
-            columns={Columns}
-            data={Data}
+            columns={Columns(sortDirection, setSortDirection)}
+            data={data?.records ?? []}
             isCustomer={false}
             navigation={navigateToDetails}
             padding={3}
           />
         </View>
+        {openDateRangePickerModal && (
+          <DateRangePickerModal
+            openDialog={openDateRangePickerModal}
+            closeDialog={() => setOpenDateRangePickerModal(false)}
+            getRangeDates={(fromDate, toDate) => {
+              updateReceivePaymentsFilterInfo(fromDate, toDate, 'Date Range');
+            }}
+          />
+        )}
         <ReceivingPaymentsFloatingNav
           handleRecordPayment={() => {
             setShowTeamMembersModal(true);
@@ -343,6 +576,25 @@ const styles = EStyleSheet.create({
     height: '8.75%',
     flexDirection: 'row',
     width: '100%',
+  },
+  datePickerContainer: {
+    marginTop: 30,
+    zIndex: 999,
+    width: '66%',
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+    alignSelf: 'center',
+    borderRadius: '6rem',
+    height: '65rem',
+    borderWidth: 1,
+    borderColor: '#34353e',
+  },
+  dropDownTextInputStyle: {
+    fontSize: `18rem`,
+    color: '#9295a5',
+    paddingLeft: '15rem',
+    fontFamily: 'Fira Sans',
+    fontWeight: 500,
   },
 });
 

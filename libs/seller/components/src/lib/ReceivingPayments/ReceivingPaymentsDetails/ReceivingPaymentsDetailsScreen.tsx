@@ -1,115 +1,68 @@
 import moment from 'moment-timezone';
 import React, { useEffect, useState } from 'react';
-import {
-  Text,
-  View,
-  ActivityIndicator,
-  TextInput,
-  Modal,
-  TouchableOpacity,
-} from 'react-native';
+import { View, ActivityIndicator } from 'react-native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { connect, ConnectedProps } from 'react-redux';
 import {
-  PaymentsInvoicesEntity,
-  PaymentsTransactionDetailPayloadProps,
-  RecordDetails,
-  invitesOperations,
-  paymentInvoiceOperations,
-  userOperations,
-  paymentsOperations,
+  useAppSelector,
+  getReceivePaymentsState,
+  dispatch,
+  receivePaymentsOperations,
+  updateSelectedTeamMemberForReceivePayments,
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import ReceivingPaymentsDetailsHeader from './ReceivingPaymentsDetailsHeader';
 import _ from 'lodash';
-// import { BlurView } from 'expo-blur';
 import { RFPercentage } from 'react-native-responsive-fontsize';
-import LinearGradient from 'react-native-linear-gradient';
-import { AlertMessage } from '../../AlertMessage';
 import ReceivingPaymentsDetailsSummary from './ReceivingPaymentsDetailsSummary';
-import { useTheme } from 'react-native-paper';
 import ReceivingPaymentsDetailsTable from './ReceivingPaymentsDetailsTable';
-
+import { useRoute, useNavigation } from '@react-navigation/native';
 interface Props extends PropsFromRedux {}
 
 const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
-  getPaymentInvoices,
-  recordPayment,
-  workspaceId,
-  getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById,
-  getCustomersList,
-  teamInvitesList,
-  getTeamInvite,
-  downloadPaymentDetailsPdf,
-  updatePayment,
+  getReceivedPaymentsDetails,
 }) => {
-  const theme = useTheme() as any;
-  // const route = useRoute();
-  // const [recordDetails, setRecordDetails] = useState<RecordDetails>({
-  //   id: route.params['id'] ?? '',
-  //   customerName: '',
-  //   sellerWorkspaceId: workspaceId,
-  //   inviteId: route.params['inviteId'] ?? '',
-  //   date: moment().format('YYYY-MM-DD HH:mm:ss'),
-  //   paymentDate: moment().format('YYYY-MM-DD HH:mm:ss'),
-  //   paymentMode: getMapOfPaymentsMode('Cash'),
-  //   amountPaid: 0,
-  //   currencyCode: 'INR',
-  //   narration: '',
-  //   invoice: [],
-  // });
-
-  // const navigation = useNavigation();
-  const [selectedIds, setSelectedIds] = useState([]);
-  const [selectedInvoices, setSelectedInvoices] = useState<
-    PaymentsInvoicesEntity[]
-  >([]);
-  const [canSubmit, setCanSubmit] = useState(false);
-  const [isChequeMode, setIsChequeMode] = useState(false);
-  const [teamMembers, setTeamMembers] = useState([]);
-  const [teamMember, setTeamMember] = useState('');
-  const [customerName, setCustomerName] = useState('');
+  const route = useRoute();
+  const navigation = useNavigation();
+  const paymentReceivedId = route.params['receivedId'];
   const [isLoading, setIsLoading] = useState(false);
-  const [showRecordConfrimationModal, setShowRecordConfrimationModal] =
-    useState(false);
+  const data = useAppSelector(getReceivePaymentsState)?.receivedPaymentsDetails;
+  const userData = useAppSelector(getReceivePaymentsState)
+    .receivePaymentsDetails?.selectedTeamMemberForReceivePayments;
 
-  const getTeamList = () => {
-    const teamList = teamInvitesList.filter(
-      (member) => member?.inviteStatus === 'A'
-    );
-    const list = teamList?.map((member) => member.name ?? 'Unknown');
-    return list;
+  useEffect(() => {
+    async function getData() {
+      const payloadObj = {
+        paymentReceivedId: route.params['receivedId'],
+      };
+      const response = await getReceivedPaymentsDetails(payloadObj);
+      updateSelectedTeamMember(response);
+    }
+    if (paymentReceivedId) {
+      getData();
+    }
+  }, [paymentReceivedId]);
+
+  const navigateToRecordReceivePayments = () => {
+    updateSelectedTeamMember(data?.summary);
+    //@ts-ignore
+    navigation.navigate('payments', {
+      screen: 'recordReceivingPayments',
+      params: {
+        receivedId: route.params['receivedId'],
+      },
+    });
   };
 
-  const getTeamMemberName = (id: string) => {
-    const list = teamInvitesList.filter((member) => member.id === id);
-    return list[0]?.name;
-  };
-
-  const inputContainer = (title, value, isComment = false) => {
-    return (
-      <View style={styles.inputContainerStyle}>
-        <Text style={styles.inputTitle}>{title}</Text>
-        <View style={styles.editableView}>
-          <TextInput
-            disabled={false}
-            //@ts-ignore
-            value={0}
-            style={[
-              styles.inputValueStyle,
-              { width: isComment ? '100%' : '70%' },
-            ]}
-            underlineColorAndroid="transparent"
-            onChangeText={() => {}}
-            //@ts-ignore
-            editable={true}
-          />
-          {!isComment && (
-            <Text style={styles.inputRightValueStyle}>{value}</Text>
-          )}
-        </View>
-      </View>
+  const updateSelectedTeamMember = (summary) => {
+    dispatch(
+      updateSelectedTeamMemberForReceivePayments({
+        teamMemberId: summary?.collectionAgentTeamMemberId,
+        teamMemberName: summary?.collectionAgentTeamMemberName,
+        selectedReceiveDate: moment(summary?.receivedDate).format('YYYY-MM-DD'),
+        cashierId: summary?.cashierTeamMemberId,
+        cashierName: summary?.cashierTeamMemberName,
+      })
     );
   };
 
@@ -127,13 +80,20 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
   ) : (
     <>
       <View style={styles.header}>
-        <ReceivingPaymentsDetailsHeader />
+        <ReceivingPaymentsDetailsHeader
+          title={userData?.teamMemberName}
+          onEdit={navigateToRecordReceivePayments}
+        />
       </View>
       <View style={styles.summaryDetails}>
-        <ReceivingPaymentsDetailsSummary />
+        <ReceivingPaymentsDetailsSummary
+          summaryData={data?.summary}
+          receivedDate={userData?.selectedReceiveDate}
+          cashierName={userData?.cashierName}
+        />
       </View>
       <View style={styles.tableHeaderStyle}>
-        <ReceivingPaymentsDetailsTable />
+        <ReceivingPaymentsDetailsTable data={data?.payments ?? []} />
       </View>
     </>
   );
@@ -278,32 +238,11 @@ const styles = EStyleSheet.create({
   },
 });
 
-const mapStateToProps = () => {
-  const user = userOperations.getUser();
-  const workspaceId = user?.workspaceId ?? '';
-  const customerList = invitesOperations.getCustomersList;
-  const teamInvitesList = invitesOperations.getAllSentTeamInvitesInWorkspace();
-  return {
-    workspaceId: workspaceId,
-    customerList: customerList,
-    teamInvitesList: teamInvitesList,
-  };
-};
-
 const mapDispatchToProps = {
-  getPaymentInvoices: paymentInvoiceOperations.getPaymentInvoiceRecords,
-  recordPayment: paymentsOperations.recordPaymentOffline,
-  getPaymentsTransactionsDataRecords:
-    paymentsOperations.getPaymentsTransactionsDataRecords,
-  getPaymentsTransactionsDataRecordById:
-    paymentsOperations.getPaymentsTransactionsDataRecordById,
-  getCustomersList: invitesOperations.searchCustomerReports,
-  getTeamInvite: invitesOperations.getSentTeamInvitesFromServer,
-  downloadPaymentDetailsPdf: paymentsOperations.downloadPaymentDetailsPdf,
-  updatePayment: paymentsOperations.updatePayment,
-  cancelPayment: paymentsOperations.cancelPayment,
+  getReceivedPaymentsDetails:
+    receivePaymentsOperations.getReceivedPaymentsDetails,
 };
-const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
+const ReduxConnector = connect(null, mapDispatchToProps);
 
 type PropsFromRedux = ConnectedProps<typeof ReduxConnector>;
 
