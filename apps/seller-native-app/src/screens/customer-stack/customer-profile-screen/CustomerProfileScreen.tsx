@@ -1,7 +1,12 @@
 import { CustomerStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Text, StyleSheet, View } from 'react-native';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  colors,
+  FabGroup,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 import {
   CustomerInvoiceList,
   LedgerList,
@@ -9,10 +14,7 @@ import {
   UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   SceneMap,
   TabBar,
@@ -25,10 +27,23 @@ import {
   RecordPaymentBottomModalSheet,
 } from '@zonofi/seller-payment-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
+import {
+  getCustomerInvoiceItemData,
+  updateAmountToPay,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const [visible, setVisible] = useState(true);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    setVisible(true);
+    console.warn(visible, 'visible');
+  }, []);
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
@@ -51,6 +66,11 @@ export const CustomerProfileScreen: React.FC<
     });
   };
 
+  const navigateToRecordPaymentScreen = () => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+    });
+  };
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
@@ -137,6 +157,30 @@ export const CustomerProfileScreen: React.FC<
             tabStyle={styles.tabStyle}
           />
         )}
+      />
+      <FabGroup
+        actions={[
+          {
+            icon: 'plus',
+            label: 'pay now',
+            onPress: () => {
+              {
+                if (customerItem) {
+                  if (customerItem?.outStandingBalance) {
+                    dispatch(
+                      updateAmountToPay(customerItem?.outStandingBalance)
+                    );
+
+                    navigateToRecordPaymentScreen();
+                  }
+                  setVisible(false);
+                }
+              }
+            },
+          },
+        ]}
+        style={{ paddingBottom: hp(10) }}
+        visible={visible}
       />
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
