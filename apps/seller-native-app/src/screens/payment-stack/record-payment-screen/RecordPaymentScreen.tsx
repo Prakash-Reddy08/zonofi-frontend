@@ -41,11 +41,10 @@ export const RecordPaymentScreen: React.FC<
   return (
     <GradientView>
       <CustomerInfoCard displayInvoices={false} displayoutStanding={true} />
-      {/* <OutstandingCard /> */}
       <View style={styles.container}>
         <Text style={styles.regularText}>{Strings.AMOUNT}</Text>
         <FloatingLabelInput
-          label={''}
+          label={Strings.ENTER_AMOUNT}
           initialValue={amountToPay.toString()}
           validationRules={[onlyDigits]}
           keyboardType={InputKeyboardType.NUMBER}

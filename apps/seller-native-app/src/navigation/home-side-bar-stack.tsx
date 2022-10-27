@@ -1,5 +1,5 @@
 import React from 'react';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { PrincipalScreen, ZonoMoneyScreen } from '../screens';
 import { HomeSideBarStackParamList } from './stack-param-list';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
@@ -33,6 +33,7 @@ export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
           name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
           component={PrincipalScreen}
           options={{
+            title: Strings.PRINCIPAL,
             sideBarLabelStyle: styles.labelStyle,
             sideBarIcon: ({ focused }) =>
               focused ? <Svgs.BookmarkFocus /> : <Svgs.Bookmark />,
@@ -43,6 +44,7 @@ export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
         component={ZonoMoneyScreen}
         options={{
+          title: Strings.DASHBOARD,
           tabBarStyle: { display: 'none' },
           tabBarVisible: false,
           sideBarIcon: ({ focused }) =>
