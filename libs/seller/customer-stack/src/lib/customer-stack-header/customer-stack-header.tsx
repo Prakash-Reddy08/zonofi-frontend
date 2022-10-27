@@ -95,7 +95,10 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { flexDirection: 'row', alignItems: 'center' },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   backButton: { paddingRight: wvp(10) },
   title: {
     ...fontConfig.default.light,
@@ -107,6 +110,9 @@ const styles = StyleSheet.create({
     paddingVertical: hvp(2),
     backgroundColor: 'rgba(41,46,54,1)',
     borderRadius: 4,
+    height: hvp(40),
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
   edit: {
     ...fontConfig.default.semiBold,

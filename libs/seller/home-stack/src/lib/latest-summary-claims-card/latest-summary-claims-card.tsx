@@ -375,32 +375,41 @@ export const LatestSummaryClaimsCard: React.FC<
       <Divider style={styles.divider} />
       {getTopCard(response?.data?.status ?? '')}
       <View style={styles.row}>
-        <HeaderSubheader
-          header={claimData[0].header}
-          subHeader={claimData[0].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
-        <HeaderSubheader
-          header={claimData[2].header}
-          subHeader={claimData[2].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={claimData[0].header}
+            subHeader={claimData[0].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={claimData[2].header}
+            subHeader={claimData[2].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       <View style={styles.row}>
-        <HeaderSubheader
-          header={claimData[1].header}
-          subHeader={claimData[1].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
-        <HeaderSubheader
-          header={claimData[3].header}
-          subHeader={claimData[3].subHeader}
-          loading={response?.isLoading}
-          headerFontConfig={styles.headerText}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={claimData[1].header}
+            subHeader={claimData[1].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={claimData[3].header}
+            subHeader={claimData[3].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       <View style={styles.card}>
         <Icon
@@ -421,17 +430,29 @@ export const LatestSummaryClaimsCard: React.FC<
 };
 
 const styles = StyleSheet.create({
+  HeaderSubheaderOne: {
+    width: '50%',
+  },
+  HeaderSubheaderTwo: {
+    width: '50%',
+    alignItems: 'flex-start',
+    paddingLeft: '8%',
+  },
   container: {
     borderRadius: 6,
     backgroundColor: colors.darkGunmetal.primary,
     paddingVertical: 12,
   },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  headerRow: {
+    flexDirection: 'row',
+    marginRight: wvp(8),
+    justifyContent: 'space-between',
+  },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-evenly',
     paddingHorizontal: wvp(10),
-    paddingBottom: hvp(13),
+    paddingBottom: hvp(20),
   },
   card: {
     flexDirection: 'row',

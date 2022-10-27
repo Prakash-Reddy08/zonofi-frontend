@@ -164,12 +164,12 @@ const styles = StyleSheet.create({
   },
   shimmer15: {
     width: wp(15),
-    marginVertical: hp(3),
+    // marginVertical: hp(3),
     marginHorizontal: wp(2),
   },
   shimmer30: {
     width: wp(30),
-    marginVertical: hp(3),
+    // marginVertical: hp(3),
     marginHorizontal: wp(3.5),
   },
 });

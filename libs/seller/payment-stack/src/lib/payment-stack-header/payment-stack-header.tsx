@@ -93,6 +93,9 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',
+    height: hvp(40),
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
   buttonText: {
     ...fontConfig.default.semiBold,
