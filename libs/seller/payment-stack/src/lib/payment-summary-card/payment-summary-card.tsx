@@ -17,7 +17,7 @@ import {
   getWorkspaceId,
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { getFormattedAmount, useAppSelector } from '@zonofi/seller-utilities';
 interface PaymentSummaryCardProps {
   primaryContentLoading?: boolean;
   primaryContentColor?: string;
@@ -31,8 +31,8 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
   primaryContentColor = colors.mediumAquamarine.color,
   secondaryContentLoading = false,
   teritiaryContentLoading = false,
-  secondaryContentColor = colors.venetianRed.color,
-  teritiaryContentColor = colors.white.color,
+  secondaryContentColor = colors.white.color,
+  teritiaryContentColor = colors.venetianRed.color,
 }) => {
   const [request, response] = useLazyGetPaymentDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -78,7 +78,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
         <ShimmerText
           ref={primaryContentRef}
           width={wvp(55)}
-          text={`${Strings.RUPEE_SIGN} ${response?.data?.successfulPaymentAmount}`}
+          text={getFormattedAmount(response?.data?.successfulPaymentAmount)}
           textStyle={[styles.content, { color: primaryContentColor }]}
           numberOfLines={1}
           ellipsizeMode="tail"
@@ -90,7 +90,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
         <ShimmerText
           ref={secondaryContentRef}
           width={wvp(55)}
-          text={`${Strings.RUPEE_SIGN} ${response?.data?.pendingPaymentAmount}`}
+          text={getFormattedAmount(response?.data?.pendingPaymentAmount)}
           textStyle={[styles.content, { color: secondaryContentColor }]}
           numberOfLines={1}
           ellipsizeMode="tail"
@@ -102,7 +102,7 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
         <ShimmerText
           ref={teritiaryContentRef}
           width={wvp(55)}
-          text={`${Strings.RUPEE_SIGN} ${response?.data?.failedPaymentAmount}`}
+          text={getFormattedAmount(response?.data?.failedPaymentAmount)}
           textStyle={[styles.content, { color: teritiaryContentColor }]}
           numberOfLines={1}
           ellipsizeMode="tail"
