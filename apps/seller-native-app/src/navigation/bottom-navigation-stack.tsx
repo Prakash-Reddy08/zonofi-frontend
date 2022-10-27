@@ -5,12 +5,10 @@ import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
-import { MoreStack } from './more-stack';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { ICONS } from '@zonofi/zono-money-design-system';
 import Icon from 'react-native-easy-icon';
-import { PaymentStack } from './payment-stack';
 import { FeedsScreen } from '../screens';
 import { Header } from '@zonofi/seller-home-stack';
 
@@ -37,6 +35,18 @@ export const BottomNavigationStack: React.FC<
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
         component={HomeStack}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            if (
+              //@ts-ignore
+              route.params.screen !== SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN
+            ) {
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+                screen: SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN,
+              });
+            }
+          },
+        })}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.HOME,
