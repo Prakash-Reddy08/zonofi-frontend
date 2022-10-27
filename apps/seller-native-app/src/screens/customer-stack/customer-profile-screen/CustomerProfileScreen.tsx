@@ -67,11 +67,6 @@ export const CustomerProfileScreen: React.FC<
     });
   };
 
-  const navigateToRecordPaymentScreen = () => {
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
-    });
-  };
   const navigateToRecordManually = () => {
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
@@ -79,6 +74,12 @@ export const CustomerProfileScreen: React.FC<
     });
   };
 
+  const navigateToRecordPaymentScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+    });
+  };
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
@@ -117,6 +118,7 @@ export const CustomerProfileScreen: React.FC<
     <GradientView style={styles.container}>
       <OutstandingInvoiceAmountCard
         onPress={() => {
+          //@ts-ignore
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
             screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
           });
