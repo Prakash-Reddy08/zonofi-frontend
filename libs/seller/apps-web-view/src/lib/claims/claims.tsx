@@ -1,20 +1,18 @@
-// @ts-nocheck
 
 import {
-  getChannels,
   getToken,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
 
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useState } from 'react';
-import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
+import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import { useIsFocused, useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation, CommonActions } from '@react-navigation/native';
 import _ from 'lodash';
 import { StyleSheet, View } from 'react-native';
-import RNFetchBlob from 'rn-fetch-blob';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 interface ClaimsProps {
@@ -27,7 +25,6 @@ interface ClaimsListPayload {
   userWorkspaceId: string;
   inviteId: string;
   token: string;
-  isWeb: string;
 }
 
 interface ClaimsDetailsPayload {
@@ -36,7 +33,6 @@ interface ClaimsDetailsPayload {
   token: string;
   inviteId: string;
   userWorkspaceId: string;
-  isWeb: string;
   view: string;
 }
 
@@ -44,8 +40,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const token = useAppSelector(getToken);
   const isFocused = useIsFocused();
   const apiEndPoint = getConfigValue('API_ENDPOINT');
-  const appsEndPoint =
-    getConfigValue('NX_APPS_ENDPOINT') || 'https://stage.app.zonoapp.com/apps';
+  const appsEndPoint = getConfigValue('NX_APPS_ENDPOINT')
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
@@ -77,7 +72,6 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
           token: token,
           claimId: claimId,
           inviteId: selectedPrincipal.inviteId,
-          isWeb: 'false',
           view: 'activities',
           workspaceId: selectedPrincipal.principalWorkspaceId,
           userWorkspaceId: selectedPrincipal.clientWorkspaceId,
@@ -107,7 +101,16 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const onReceiveMessage = (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
-      navigation?.goBack();
+      navigation.dispatch(
+        CommonActions.reset({
+          routes: [
+            {
+              name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
+              
+            },
+          ],
+        })
+      );
     }
   };
 
