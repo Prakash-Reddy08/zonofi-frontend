@@ -361,15 +361,15 @@ export const LatestSummaryClaimsCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text
-          style={styles.claimsNo}
-          onPress={() => navigate(response?.data?.id?.toString())}
-        >
-          {Strings.CLAIM_NUMBER_X.replace(
-            'X',
-            titleTruncate(response?.data?.claimCode ?? '', 15)
-          )}
-        </Text>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.claimsNo}>{Strings.CLAIM_NUMBER_X}</Text>
+          <Text
+            style={styles.claimsNo}
+            onPress={() => navigate(response?.data?.id?.toString())}
+          >
+            {titleTruncate(response?.data?.claimCode ?? '', 15)}
+          </Text>
+        </View>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />

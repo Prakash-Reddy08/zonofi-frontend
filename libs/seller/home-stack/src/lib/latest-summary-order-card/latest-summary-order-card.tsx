@@ -316,15 +316,15 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text
-          style={styles.orderNo}
-          onPress={() => navigate(response?.data?.id?.toString())}
-        >
-          {Strings.ORDER_NUMBER_X.replace(
-            'X',
-            titleTruncate(response?.data?.erpOrderNumber ?? '', 15)
-          )}
-        </Text>
+        <View style={{ flexDirection: 'row' }}>
+          <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
+          <Text
+            style={styles.orderNo}
+            onPress={() => navigate(response?.data?.id?.toString())}
+          >
+            {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
+          </Text>
+        </View>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
