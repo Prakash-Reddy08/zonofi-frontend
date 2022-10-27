@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
 import {
+  ChequeBookRequest,
   getSelectedPrincipal,
   Record,
   useLazyGetChequeBookReportsQuery,
@@ -22,7 +23,8 @@ import ChequeBookHeader from '../cheque-book-header/cheque-book-header';
 import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-view';
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
-import { areNil, useAppSelector } from '@zonofi/zono-money-helpers';
+import {  useAppSelector } from '@zonofi/seller-utilities';
+import { isNil } from 'lodash';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -271,7 +273,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     },
   ];
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [range, setRange] = useState({ startDate, endDate });
+  //const [range, setRange] = useState({ startDate, endDate });
   const [searchResultExist, setSearchResultExist] = useState(false);
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
 
@@ -305,14 +307,10 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   useEffect(() => {
     // console.log('useEffect 1', 12345);
     if (
-      !isSearchOpen ||
-      (filterArray?.length && selectedPrincipal?.clientWorkspaceId)
-    ) {
-      // fetchCheque({
-      //   workspaceId: selectedPrincipal?.clientWorkspaceId,
-      //   params:payload;
-      // })
-      buildData();
+      (!isSearchOpen || filterArray?.length)
+       && selectedPrincipal?.clientWorkspaceId)
+     {
+      handleChequeTransactions();
     }
   }, [startDate, endDate, selectedFilter, isSearchOpen, selectedPrincipal]);
 
@@ -325,10 +323,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     if (searchText?.length > 2) onSearchCheque();
   }, [searchText]);
 
-  const buildData = () => {
-    // console.log('buildData', 12345);
-    handleChequeTransactions();
-  };
 
   const onSearchCheque = async () => {
     setPageNo(1);
@@ -373,6 +367,11 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     return true;
   };
 
+  React.useEffect(() => {
+    console.log(fetchCheckResponse, 'fetchCheckResponse')
+  }, [fetchCheckResponse])
+  
+
   const handleDownload = () => {
     // downloadChequeBookReports({
     //   workspaceId: workspaceData.id,
@@ -399,10 +398,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
     // console.log('oldSelectedFilter', oldSelectedFilter);
     setPageNo(1);
     setSelectedFilter(oldSelectedFilter);
-    // AnalyticsService.logEvent({
-    //   category: 'ChequeBook',
-    //   action: 'cheque_filter_selected',
-    // });
+   
   };
 
   // Date Range Modal
@@ -425,11 +421,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
       // setRange({ startDate, endDate });
       setStartDate(startDate);
       setEndDate(endDate);
-      // AnalyticsService.logEvent({
-      //   category: 'Chequebook',
-      //   action: 'cheque_daterange_selected',
-      // });
-      // flatListRef.current.scrollToOffset({ animated: false, offset: 0 });
+   
     },
     // [setOpenDateRange, setRange]
     [setOpenDateRange]
@@ -437,41 +429,35 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
 
   const handleChequeTransactions = async () => {
     try {
-      console.log(workspaceData, 'pkokokoko 1');
+if(selectedPrincipal && selectedPrincipal?.clientWorkspaceId ){
+  let payloadObj : ChequeBookRequest = {
+    workspaceId: selectedPrincipal?.clientWorkspaceId,
+    pageNo : pageNo,
+    pageSize: 10,
+    partyWorkspaceId: selectedPrincipal?.id,
+    partyType,
+  };
 
-      let payloadObj = {
-        workspaceId: selectedPrincipal?.clientWorkspaceId,
-        pageNo,
-        pageSize: 10,
-        partyWorkspaceId: selectedPrincipal?.id,
-        partyType,
-      };
+  if (selectedFilter.size) {
+    payloadObj.filter = JSON.stringify({
+      PaymentStatus: Array.from(selectedFilter.keys()),
+    });
+  }
 
-      if (selectedFilter.size) {
-        payloadObj.filter = JSON.stringify({
-          PaymentStatus: Array.from(selectedFilter.keys()),
-        });
-      }
-
-      if (tabIndex === 0) {
-        payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
-        payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
-      } else {
-        payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
-        payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
-      }
-
-      if (true) {
-        // console.log(fetchCheckResponse.data, 'fetchCheckResponse');
-        // if (response?.data?.records?.length) {
-        //   setStopFetching(true);
-        // } else {
-        //   setStopFetching(false);
-        // }
-        setIsLoading(false);
-      } else {
-        setStopFetching(false);
-      }
+  if (tabIndex === 0) {
+    payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
+    payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
+  } else {
+    payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
+    payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
+  }
+  fetchCheque({
+    workspaceId: selectedPrincipal?.clientWorkspaceId,
+    params : payloadObj
+  })
+}
+     
+     
     } catch (error) {
       setIsLoading(false);
     }
@@ -629,10 +615,10 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
             <View style={[styles.dividerLine]} />
           </Animated.View>
         )}
-        {chequeItems.length > 0 && (
+        {fetchCheckResponse?.isSuccess && !isNil(fetchCheckResponse.data.records) && (
           <View style={{ flex: 1 }}>
             <ChequeBookListView
-              chequeItems={chequeItems}
+              chequeItems={fetchCheckResponse.data.records}
               isLoading={false}
               onPagination={onPagination}
               flatListRef={flatListRef}
@@ -645,7 +631,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
             style={{
               backgroundColor: '#1a1b23',
               flex: 1,
-              textAlign: 'center',
+              //textAlign: 'center',
               alignItems: 'center',
               justifyContent: 'center',
             }}
@@ -654,7 +640,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
           </View>
         )}
 
-        <DatePickerModal
+        {/* <DatePickerModal
           mode="range"
           visible={openDateRange}
           onDismiss={onDismiss}
@@ -666,7 +652,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
           // startLabel="From" // optional
           // endLabel="To" // optional
           // animationType="slide" // optional, default is slide on ios/android and none on web
-        />
+        /> */}
       </View>
     </View>
   );

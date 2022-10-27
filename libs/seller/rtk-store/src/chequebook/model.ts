@@ -80,12 +80,14 @@ export interface transactions {
 }
 
 export interface ChequeBookRequest {
-  pageNo?: string;
-  pageSize?: string;
+  pageNo?: number;
+  pageSize?: number;
   partyWorkspaceId: string;
   partyType?: string;
-  fromDate?: Date;
-  toDate?: Date;
+  fromDate?: string;
+  toDate?: string;
+  workspaceId: string;
+  filter?: any;
 }
 export interface ChequeBookResponse {
   records: Record[];
