@@ -1,4 +1,4 @@
-import { colors } from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import React from 'react';
 import { createSideBarNavigator } from 'react-native-sidebar-navigator';
 import { CustomerSideBarStackParamList } from './stack-param-list';
@@ -33,7 +33,6 @@ export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.OUTSTANDING_SCREEN}
         component={OutstandingScreen}
         options={{
-          title: Strings.OUTSTANDING,
           sideBarLabelStyle: styles.labelStyle,
           sideBarIcon: ({ focused }) =>
             focused ? <Svgs.BarChartFocus /> : <Svgs.BarChart />,
@@ -43,7 +42,6 @@ export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.OVERDUE_SCREEN}
         component={OverdueScreen}
         options={{
-          title: Strings.OVERDUE,
           sideBarLabelStyle: styles.labelStyle,
           sideBarIcon: ({ focused }) =>
             focused ? <Svgs.ClockFocus /> : <Svgs.Clock />,
@@ -53,7 +51,6 @@ export const CustomerSideBarStack: React.FC<CustomerSideBarStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.ALL_CUSTOMERS_SCREEN}
         component={AllCustomersScreen}
         options={{
-          title: Strings.ALL,
           sideBarLabelStyle: styles.labelStyle,
           sideBarIcon: ({ focused }) =>
             focused ? <Svgs.GroupFocus /> : <Svgs.Group />,
@@ -68,9 +65,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginVertical: hp(0.7),
-    marginHorizontal: wp(1.2),
-    paddingVertical: hp(1.2),
-    paddingHorizontal: wp(1),
+    marginHorizontal: wp(1),
+    paddingVertical: hp(2),
+    paddingHorizontal: wp(3.5),
     borderRadius: 10,
   },
   barStyle: {
@@ -80,6 +77,7 @@ const styles = StyleSheet.create({
   labelStyle: {
     textAlign: 'center',
     fontSize: 12,
-    fontFamily: 'FiraSans-Regular',
+    ...fontConfig.default.regular,
+    display: 'none',
   },
 });
