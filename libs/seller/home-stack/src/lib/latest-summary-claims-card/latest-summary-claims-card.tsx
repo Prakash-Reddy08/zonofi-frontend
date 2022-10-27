@@ -13,11 +13,7 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -30,23 +26,25 @@ import { Divider } from 'react-native-paper';
 export interface LatestSummaryClaimsCardProps {
   principalWorkspaceId: string;
   principalInviteId: string;
-  navigate: (claimId?: string) => void;
 }
 
 export const LatestSummaryClaimsCard: React.FC<
   LatestSummaryClaimsCardProps
-> = ({ principalWorkspaceId, principalInviteId, navigate }) => {
+> = ({principalWorkspaceId,principalInviteId }) => {
   const [fetch, response] = useLazyGetLatestClaimQuery();
 
+ 
   React.useEffect(() => {
-    if (!areNil([principalWorkspaceId, principalInviteId])) {
+    if(!areNil([principalWorkspaceId, principalInviteId])){
       fetch({
         sellerWorkspaceId: principalWorkspaceId,
         customerId: principalInviteId,
         requestedTotalItems: 1,
-      });
+      })
     }
-  }, [principalWorkspaceId, principalInviteId]);
+  
+  }, [principalWorkspaceId, principalInviteId])
+  
 
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
@@ -94,15 +92,13 @@ export const LatestSummaryClaimsCard: React.FC<
         ? {
             header: Strings.TOTAL_CLAIMED_AMOUNT,
             subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) +
-                (response?.data?.taxAmount ?? 0)
+              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
             ),
           }
         : {
             header: Strings.APPROVED_AMOUNT,
             subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) +
-                (response?.data?.taxAmount ?? 0)
+              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
             ),
           },
       type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
@@ -111,10 +107,7 @@ export const LatestSummaryClaimsCard: React.FC<
             subHeader: response?.data?.activitiesCount.totalActivities ?? 0,
           }
         : type === ClaimStatus.CREDIT_NOTE_GEN
-        ? {
-            header: Strings.CREDIT_NOTE_NO,
-            subHeader: response?.data?.creditNoteNumber,
-          }
+        ? { header: Strings.CREDIT_NOTE_NO, subHeader: response?.data?.creditNoteNumber }
         : {
             header: Strings.TOTAL_CLAIMED_ACTIVITIES,
             subHeader: response?.data?.activitiesCount.claimedActivities,
@@ -167,10 +160,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(
-                  response?.data?.remarks[0]?.updatedDate,
-                  'date-time'
-                )
+                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -204,10 +194,7 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(
-                  response?.data?.remarks[0]?.updatedDate,
-                  'date-time'
-                )
+                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
               )}
             </Text>
           </LinearGradient>
@@ -255,10 +242,7 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
             response?.data?.claimMonth
-          ).replace(
-            'Y',
-            getFormattedDate(response?.data?.claimLockTime, 'short')
-          ),
+          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
         };
       case ClaimStatus.SUBMITTED:
         return {
@@ -270,10 +254,7 @@ export const LatestSummaryClaimsCard: React.FC<
             `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(
-              response?.data?.remarks[0]?.updatedDate ?? '',
-              'long'
-            )
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate ?? '', 'long')
           ),
         };
       case ClaimStatus.ABI_APPROVED:
@@ -334,10 +315,7 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.CREDIT_NOTE_MSG.replace(
             'X',
             getFormattedAmount(response?.data?.creditNoteAmount)
-          ).replace(
-            'Y',
-            getFormattedDate(response?.data?.creditNoteDate, 'long')
-          ),
+          ).replace('Y', getFormattedDate(response?.data?.creditNoteDate, 'long')),
         };
       default:
         return {
@@ -347,10 +325,7 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
             response?.data?.claimMonth
-          ).replace(
-            'Y',
-            getFormattedDate(response?.data?.claimLockTime, 'short')
-          ),
+          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
         };
     }
   };
@@ -361,14 +336,8 @@ export const LatestSummaryClaimsCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text
-          style={styles.claimsNo}
-          onPress={() => navigate(response?.data?.id?.toString())}
-        >
-          {Strings.CLAIM_NUMBER_X.replace(
-            'X',
-            titleTruncate(response?.data?.claimCode ?? '', 15)
-          )}
+        <Text style={styles.claimsNo}>
+          {Strings.CLAIM_NUMBER_X.replace('X', titleTruncate(response?.data?.claimCode ?? '' , 15) )}
         </Text>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
@@ -444,9 +413,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
-    marginLeft: wvp(11),
-    borderBottomColor: 'white',
-    borderBottomWidth: 1,
+    paddingHorizontal: wvp(10),
   },
   divider: {
     backgroundColor: colors.manatee.color,

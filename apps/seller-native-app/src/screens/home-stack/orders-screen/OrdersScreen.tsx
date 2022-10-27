@@ -5,7 +5,7 @@ import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const OrdersScreen: React.FC<HomeStackNavProps<'OrdersScreen'>> = ({
   navigation,
-  route,
+  route
 }) => {
   const navigate = () => {
     //@ts-ignore
