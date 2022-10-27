@@ -8,9 +8,11 @@ import React, { useRef, useState } from 'react';
 import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import { useNavigation } from '@react-navigation/native';
+import { CommonActions, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
 import { StyleSheet, View } from 'react-native';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+
 
 /* eslint-disable-next-line */
 interface OrdersProps {
@@ -97,7 +99,16 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
   const onReceiveMessage = (data: any) => {
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
-      navigation?.goBack();
+      navigation.dispatch(
+        CommonActions.reset({
+          routes: [
+            {
+              name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
+              
+            },
+          ],
+        })
+      );
     } else if (nativeData?.isDownload) {
       setLoading(true);
       console.log(data, nativeData);
