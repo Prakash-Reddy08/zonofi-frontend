@@ -33,7 +33,7 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
   }, [isLoading]);
   return (
     <View style={styles.container}>
-      <Text style={styles.regularText}>{heading}</Text>
+      <Text style={styles.regularText}>{heading.toLocaleUpperCase()}</Text>
       <ShimmerText
         ref={ref}
         text={value}

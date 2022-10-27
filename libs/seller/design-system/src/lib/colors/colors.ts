@@ -12,7 +12,11 @@ export const colors = {
     tertiary: '#24252F',
   },
   backgroundLinearGradient: {
-    firstColor: '#21222b',
+    firstColor: '#21222B',
+    secondColor: '#000000',
+  },
+  sellerBackgroundLinearGradient: {
+    firstColor: '#020203',
     secondColor: '#000000',
   },
   white: {

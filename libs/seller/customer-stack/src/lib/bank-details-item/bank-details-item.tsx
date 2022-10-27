@@ -37,7 +37,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
   };
 
   return (
-    <View>
+    <View style={styles.container}>
       <Text style={styles.heading}>{heading}</Text>
       <View style={styles.iconContainer}>
         <ShimmerText
@@ -67,6 +67,7 @@ export const BankDetailsItem: React.FC<BankDetailsItemProps> = ({
 };
 
 const styles = StyleSheet.create({
+  container: { marginBottom: hp(2) },
   heading: {
     ...fontConfig.default.regular,
     color: colors.manatee.color,

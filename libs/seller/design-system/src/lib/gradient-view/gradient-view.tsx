@@ -17,7 +17,7 @@ export interface GradientViewProps {
 
 export const GradientView: React.FC<GradientViewProps> = ({
   children,
-  gradientColors = Object.values(colors.backgroundLinearGradient),
+  gradientColors = Object.values(colors.sellerBackgroundLinearGradient),
   style,
 }) => {
   return (

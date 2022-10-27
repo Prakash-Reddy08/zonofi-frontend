@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
   },
   rightButton: {
     paddingHorizontal: wvp(30),
-    paddingVertical: hvp(5),
+    paddingVertical: hvp(3),
     backgroundColor: 'rgba(41,46,54,1)',
     borderRadius: 4,
     flexDirection: 'row',

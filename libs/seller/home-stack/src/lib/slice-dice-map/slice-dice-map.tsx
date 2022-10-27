@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: wvp(7),
-    paddingVertical: hvp(9),
+    paddingVertical: hvp(5),
   },
   fontRegular12: {
     ...fontConfig.default.regular,

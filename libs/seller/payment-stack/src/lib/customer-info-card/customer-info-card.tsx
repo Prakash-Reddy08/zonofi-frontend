@@ -20,7 +20,8 @@ import {
 
 /* eslint-disable-next-line */
 export interface CustomerInfoCardProps {
-  displayInvoices?: boolean
+  displayInvoices?: boolean;
+  displayoutStanding?: boolean;
 }
 
 const getInvoiceDetails = (docNumber: string, amount: number) => {
@@ -31,8 +32,8 @@ const getInvoiceDetails = (docNumber: string, amount: number) => {
           style={styles.boldText16}
         >{`${Strings.INVOICE_NUMBER} • ${docNumber}`}</Text>
         {/* <Text style={styles.regularText14}>
-      {getFormattedDate(moment().toString())}
-    </Text> */}
+          {getFormattedDate(moment().toString())}
+        </Text> */}
       </View>
       <View style={styles.paddingV}>
         <Text style={styles.boldText18}>{getFormattedAmount(amount)}</Text>
@@ -41,28 +42,44 @@ const getInvoiceDetails = (docNumber: string, amount: number) => {
   );
 };
 
-export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({displayInvoices = true}) => {
+export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
+  displayInvoices = true,
+  displayoutStanding,
+}) => {
   const selectedInvoices = useAppSelector(getSelectedInvoicesItems);
   const customer = useAppSelector(getCustomerInvoiceItemData);
+  const formattedOutstanding = Strings.AMOUNT_RUPPES.replace(
+    'X',
+    customer?.outStandingBalance?.toLocaleString()
+  );
   return (
-    <View>
-      <View style={styles.detailsContainer}>
-        <Text style={styles.regularText18}>{customer.companyName}</Text>
-        <Divider style={styles.divider} />
-        {displayInvoices && selectedInvoices?.map((invoice) => {
+    // <View>
+    <View style={styles.detailsContainer}>
+      <Text style={styles.regularText18}>{customer.companyName}</Text>
+      <Divider style={styles.divider} />
+      {displayInvoices &&
+        selectedInvoices?.map((invoice) => {
           return getInvoiceDetails(invoice?.docNumber, invoice?.invoiceAmount);
         })}
-      </View>
+      {displayoutStanding && (
+        <View style={styles.outstandingContainer}>
+          <Text style={styles.boldText}>{Strings.TOTAL_OUTSTANDING}</Text>
+          <Text style={styles.boldText}>{formattedOutstanding}</Text>
+        </View>
+      )}
     </View>
+    // </View>
   );
 };
 
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    paddingHorizontal: wp(3),
-    marginHorizontal: wp(-3),
+    paddingHorizontal: wp(4),
     paddingVertical: hp(2),
+    borderColor: colors.mediumAquamarine.color,
+    borderWidth: 1,
+    borderRadius: 10,
   },
   regularText18: {
     ...fontConfig.default.regular,
@@ -94,6 +111,17 @@ const styles = StyleSheet.create({
   boldText18: {
     ...fontConfig.default.bold,
     fontSize: 18,
+    color: colors.white.color,
+  },
+  outstandingContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: hp(1),
+    borderRadius: 4,
+  },
+  boldText: {
+    ...fontConfig.default.bold,
+    fontSize: 16,
     color: colors.white.color,
   },
 });
