@@ -100,7 +100,7 @@ export const BottomNavigationStack: React.FC<
             ),
         }}
       />
-      <Tab.Screen
+      {/* <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
         options={{
@@ -110,7 +110,7 @@ export const BottomNavigationStack: React.FC<
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.ConnectivityFocus /> : <Svgs.Connectivity />,
         }}
-      />
+      /> */}
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.MORESTACK}
         component={FeedsScreen}
