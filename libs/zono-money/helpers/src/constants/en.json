@@ -419,5 +419,9 @@
   "DOC_NO": "Doc No. X",
   "PAYMENT_LINK": "Payment Link",
   "DASHBOARD": "Dashboard",
-  "PRINCIPAL_LEDGER": "Principal Ledger"
+  "PRINCIPAL_LEDGER": "Principal Ledger",
+  "TOT_SUCCESSFUL_PAYMENT": "Successful Payment",
+  "TOT_PENDING_PAYMENT": "Pending Payment",
+  "TOT_FAILED_PAYMENT": "Failed Payment",
+  "ALL_PAYMENTS": "All Payments"
 }

@@ -15,6 +15,8 @@ import BarChart from './bar_chart.svg';
 import BarChartFocus from './bar_chart_focussed.svg';
 import Clock from './clock.svg';
 import ClockFocus from './clock_focussed.svg';
+import RupeeGreen from './rupeeGreen.svg';
+import RupeeSymbol from './rupee_symbol.svg';
 
 export const Svgs = {
   Home: Home,
@@ -34,4 +36,6 @@ export const Svgs = {
   BarChartFocus: BarChartFocus,
   Clock: Clock,
   ClockFocus: ClockFocus,
+  RupeeGreen: RupeeGreen,
+  RupeeSymbol: RupeeSymbol,
 };

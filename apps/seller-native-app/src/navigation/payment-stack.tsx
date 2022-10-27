@@ -6,6 +6,7 @@ import {
   PaymentReceiptScreen,
   QrCodeScreen,
   RecordPaymentScreen,
+  PaymentsScreen,
 } from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
 import { Strings } from '@zonofi/zono-money-helpers';
@@ -16,6 +17,11 @@ type PaymentStackProps = {};
 export const PaymentStack: React.FC<PaymentStackProps> = () => {
   return (
     <Stack.Navigator>
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN}
+        component={PaymentsScreen}
+        options={{ headerShown: false }}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN}
         component={RecordPaymentScreen}

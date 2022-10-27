@@ -1,6 +1,7 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
+  getWorkspaceId,
   Payment,
   showToast,
   useLazyGetCustomerPaymentsQuery,
@@ -34,11 +35,11 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     usePagination();
   const [list, setList] = useState<Payment[]>([]);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
     if (!areNil([customerItem, customerItem.sellerWorkspaceId])) {
       const payload = {
-        sellerWorkspaceId: customerItem?.sellerWorkspaceId,
+        sellerWorkspaceId: workspaceId,
         status: 'P',
         pageNo: pageNo,
         pageSize: 3,

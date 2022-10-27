@@ -368,3 +368,19 @@ export enum PaymentMode {
   OFFLINE = 'offline',
   ONLINE = 'online',
 }
+export interface PaymentDetailsResponse {
+  successfulPaymentAmount: number;
+  pendingPaymentAmount: number;
+  failedPaymentAmount: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentDetailsRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sellerWorkspaceId: string;
+  includeSettlement: boolean;
+}

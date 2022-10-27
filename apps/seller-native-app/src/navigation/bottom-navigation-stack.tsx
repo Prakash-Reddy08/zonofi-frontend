@@ -10,6 +10,7 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { FeedsScreen } from '../screens';
 import { Header } from '@zonofi/seller-home-stack';
 import { Svgs } from '../assets/svgs';
+import { PaymentStack } from './payment-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -33,7 +34,8 @@ export const BottomNavigationStack: React.FC<
           tabPress: () => {
             if (
               //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN
+              route?.params?.screen !==
+              SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN
             ) {
               navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
                 screen: SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN,
@@ -60,6 +62,21 @@ export const BottomNavigationStack: React.FC<
           headerShown: false,
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.GroupFocus /> : <Svgs.GroupGrey />,
+        }}
+      />
+      <Tab.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}
+        component={PaymentStack}
+        options={{
+          unmountOnBlur: true,
+          tabBarLabel: Strings.PAYMENT,
+          headerShown: false,
+          tabBarIcon: ({ focused }) =>
+            focused ? (
+              <Svgs.RupeeGreen />
+            ) : (
+              <Svgs.RupeeSymbol height={20} width={20} />
+            ),
         }}
       />
       <Tab.Screen

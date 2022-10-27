@@ -1,3 +1,4 @@
+export * from './lib/payment-summary-card/payment-summary-card';
 export * from './lib/manual-payment-info-card/manual-payment-info-card';
 export * from './lib/payment-stack-header/payment-stack-header';
 export * from './lib/record-payment-form/record-payment-form';

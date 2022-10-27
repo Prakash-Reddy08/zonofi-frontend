@@ -16,6 +16,7 @@ import Paper from './svgs/paper.svg';
 import BarChart from './svgs/bar_chart.svg';
 import Search from './svgs/searchIcon.svg';
 import Filter from './svgs/filter.svg';
+import RupeeGreen from './svgs/rupeeGreen.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -36,4 +37,5 @@ export const Z_SVGS = {
   BarChart: BarChart,
   Search: Search,
   Filter: Filter,
+  RupeeGreen: RupeeGreen,
 };
