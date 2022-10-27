@@ -388,7 +388,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
-    paddingHorizontal: wvp(10),
+    alignSelf: 'center',
+    marginLeft: wvp(9),
+    borderBottomColor: 'white',
+    borderBottomWidth: 1,
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,

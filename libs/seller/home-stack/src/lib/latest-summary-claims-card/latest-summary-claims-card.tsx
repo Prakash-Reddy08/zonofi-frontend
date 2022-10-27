@@ -30,11 +30,12 @@ import { Divider } from 'react-native-paper';
 export interface LatestSummaryClaimsCardProps {
   principalWorkspaceId: string;
   principalInviteId: string;
+  navigate: (claimId?: string) => void;
 }
 
 export const LatestSummaryClaimsCard: React.FC<
   LatestSummaryClaimsCardProps
-> = ({ principalWorkspaceId, principalInviteId }) => {
+> = ({ principalWorkspaceId, principalInviteId, navigate }) => {
   const [fetch, response] = useLazyGetLatestClaimQuery();
 
   React.useEffect(() => {
@@ -360,7 +361,10 @@ export const LatestSummaryClaimsCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.claimsNo}>
+        <Text
+          style={styles.claimsNo}
+          onPress={() => navigate(response?.data?.id?.toString())}
+        >
           {Strings.CLAIM_NUMBER_X.replace(
             'X',
             titleTruncate(response?.data?.claimCode ?? '', 15)
@@ -444,7 +448,9 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
-    paddingHorizontal: wvp(10),
+    marginLeft: wvp(11),
+    borderBottomColor: 'white',
+    borderBottomWidth: 1,
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,

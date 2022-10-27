@@ -32,6 +32,7 @@ import { userPreferencesReducer } from './UserPreferences';
 import { claimsReducer } from './Claims';
 import { ordersReducer } from './Orders';
 import { settlementsReducers } from './Settlements';
+import { receivePaymentsReducer } from './ReceivePayments';
 
 const messagesPersistConfig = {
   key: 'messages',
@@ -71,4 +72,5 @@ export default combineReducers({
   ordersData: ordersReducer,
   channelsData: channelsReducer,
   settlementsData: settlementsReducers,
+  receivePaymentsData: receivePaymentsReducer,
 });

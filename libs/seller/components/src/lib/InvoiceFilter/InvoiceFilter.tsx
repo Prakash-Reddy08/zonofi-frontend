@@ -26,6 +26,7 @@ import {
   RouteState,
   dispatch,
   getCustomerState,
+  invitesOperations,
 } from '@zonofi/seller-store';
 import _isEmpty from 'lodash/isEmpty';
 import _ from 'lodash';
@@ -41,6 +42,7 @@ export enum FilterType {
   paymentId,
   pendingAmount,
   includePendingPayments,
+  teamMembers,
 }
 interface InvoiceFilterProps {
   workspaceID: string;
@@ -48,6 +50,8 @@ interface InvoiceFilterProps {
   appliedFilters?: FilterInputs;
   filters?: FilterType[];
   includePayments?: boolean;
+  screenForFilters?: string;
+  isReceivePayments?: boolean;
 }
 
 export interface InputItem {
@@ -69,6 +73,7 @@ export interface FilterInputs {
   pendingAmount: Operator;
   status: InputItem[];
   includePendingPayments: boolean;
+  teamMembers: InputItem[];
 }
 
 const filterStatusData = [
@@ -83,6 +88,8 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
   appliedFilters,
   filters,
   includePayments,
+  isReceivePayments,
+  screenForFilters,
 }) => {
   const initialFilterState = {
     customerCode: '',
@@ -95,6 +102,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     status: [],
     includePendingPayments: false,
     paymentId: '',
+    teamMembers: [],
   };
   const [filterInputs, setFilterInputs] =
     useState<FilterInputs>(initialFilterState);
@@ -105,6 +113,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     searchKey: '',
     customers: [],
     routes: [],
+    teamMembers: [],
   };
 
   useEffect(() => {
@@ -112,6 +121,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       if (appliedFilterState(appliedFilters)) {
         updateCustomersIncludingDefaultInputs(appliedFilters);
         updateRoutesIncludingDefaultInputs(appliedFilters);
+        updateTeamMembersIncludingDefaultInputs(appliedFilters);
         updateStatusIncludingDefaultInputs(appliedFilters);
         setFilterInputs((prevState) => ({
           ...prevState,
@@ -126,6 +136,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         setStatusData(filterStatusData);
         loadDefaultCustomers();
         loadDefaultRoutes();
+        loadDefaultTeamMembers();
       }
     }
   }, [appliedFilters]);
@@ -148,6 +159,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
           filters.customers.length > 0 ||
           filters.status.length > 0 ||
           filters.routes.length > 0 ||
+          filters.teamMembers.length > 0 ||
           parseFloat(filters.pendingAmount.value) > 0)) ||
       (includePayments && filters?.includePendingPayments);
     return state;
@@ -158,13 +170,16 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     searchKey: string;
     customers: InputItem[];
     routes: InputItem[];
+    teamMembers: InputItem[];
   }>(searchInitialState);
 
   const customerData = useAppSelector(getCustomerState);
   const routesState: RoutesState = useAppSelector(getRoutes);
+  const teamMembersData = invitesOperations.getAllSentTeamInvitesInWorkspace();
   const [defaultValues, setDefaultValues] = useState({
     customers: [],
     routes: [],
+    teamMembers: [],
   });
 
   useEffect(() => {
@@ -220,6 +235,24 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     }
   }, [routesState]);
 
+  useEffect(() => {
+    if (!_.isEmpty(teamMembersData)) {
+      const data = teamMembersData?.map((x) => ({
+        id: x.id,
+        value: x.name,
+        selected: false,
+      }));
+      setFilterInputs((prevState) => ({
+        ...prevState,
+        teamMembers: data,
+      }));
+      setDefaultValues((prevState) => ({
+        ...prevState,
+        teamMembers: data,
+      }));
+    }
+  }, [teamMembersData]);
+
   const updateCustomerInputs = (data: Customer[]) => {
     const newInputKeyValues = data.map((x) => ({
       id: x.id,
@@ -262,11 +295,24 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       routes: _.unionBy(values?.routes, data?.routes, 'value'),
     }));
   };
+  const updateTeamMembersIncludingDefaultInputs = (data: FilterInputs) => {
+    const values = defaultValues;
+    values?.teamMembers?.map((x) => {
+      data?.teamMembers?.find((y) => y.id === x.id)
+        ? (x.selected = true)
+        : (x.selected = false);
+    });
+    setFilterInputs((prevState) => ({
+      ...prevState,
+      teamMembers: _.unionBy(values?.teamMembers, data?.teamMembers, 'value'),
+    }));
+  };
 
   useEffect(() => {
     setFilterInputs(initialFilterState);
     loadDefaultCustomers();
     loadDefaultRoutes();
+    loadDefaultTeamMembers();
   }, []);
 
   const getSelectedFilters = () => {
@@ -276,6 +322,9 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     });
     filterInputs.routes.map((route) => {
       route.selected && selectedFilteredValues.routes.push(route);
+    });
+    filterInputs.teamMembers.map((member) => {
+      member.selected && selectedFilteredValues.teamMembers.push(member);
     });
     filterInputs.status.map((status) => {
       status.selected && selectedFilteredValues.status.push(status);
@@ -292,6 +341,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
   const updateSearchedFilters = (selectedFilteredValues: FilterInputs) => {
     const searchedCustomers = searchCriteria?.customers;
     const searchedRoutes = searchCriteria?.routes;
+    const searchedTeamMembers = searchCriteria?.teamMembers;
     searchedCustomers?.map((x) => {
       if (selectedFilteredValues?.customers?.find((y) => y.value === x.value)) {
         x.selected = true;
@@ -302,11 +352,19 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
         x.selected = true;
       }
     });
+    searchedTeamMembers?.map((x) => {
+      if (
+        selectedFilteredValues?.teamMembers?.find((y) => y.value === x.value)
+      ) {
+        x.selected = true;
+      }
+    });
 
     setSearchCriteria((prevState) => ({
       ...prevState,
       customers: searchedCustomers,
       routes: searchedRoutes,
+      teamMembers: searchedTeamMembers,
     }));
   };
 
@@ -354,6 +412,24 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
               }));
             }
           }
+          break;
+        case 'teamMember':
+          const filteredTeamMembers = filterInputs?.teamMembers?.filter((x) =>
+            x.value
+              .toLowerCase()
+              .includes(searchCriteria.searchTerm.trim().toLowerCase())
+          );
+          if (!_isEmpty(filteredTeamMembers)) {
+            setSearchCriteria((prevState) => ({
+              ...prevState,
+              teamMembers: filteredTeamMembers.map((x) => ({
+                id: x.id,
+                selected: x.selected,
+                value: x.value,
+              })),
+            }));
+          }
+          break;
       }
     }
   }, [searchCriteria?.searchTerm]);
@@ -372,6 +448,14 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       hierarchy: 'route',
     };
     dispatch(routesList(payloadObj));
+  };
+  const loadDefaultTeamMembers = async () => {
+    const payloadObj = {
+      workspaceId: workspaceID,
+      pageNo: 1,
+      pageSize: 10,
+    };
+    dispatch(invitesOperations.getSentTeamInvitesFromServer(payloadObj));
   };
 
   const searchCustomer = async (searchCustomerText: string) => {
@@ -404,6 +488,38 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
     });
 
     return updatedList;
+  };
+
+  const FilterListForScreen = () => {
+    switch (screenForFilters.toLowerCase()) {
+      case 'invoices':
+        const invoicesFilterList = accordionList?.filter(
+          (x) =>
+            ![
+              FilterType.status,
+              FilterType.paymentId,
+              FilterType.teamMembers,
+            ].includes(x.type)
+        );
+        return invoicesFilterList;
+      case 'payments':
+        const paymentsFilterList = accordionList?.filter(
+          (x) => ![FilterType.routes, FilterType.teamMembers].includes(x.type)
+        );
+        return paymentsFilterList;
+      default:
+        const receivedPaymentsFilterList = accordionList?.filter(
+          (x) =>
+            ![
+              FilterType.status,
+              FilterType.paymentId,
+              FilterType.routes,
+              FilterType.cutomerCode,
+              FilterType.customers,
+            ].includes(x.type)
+        );
+        return receivedPaymentsFilterList;
+    }
   };
 
   const accordionList = [
@@ -557,6 +673,78 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       ),
     },
     {
+      title: 'TeamMember Name',
+      type: FilterType.teamMembers,
+      contents: (
+        <>
+          <SearchBar
+            placeholder={'Search Team Member Name'}
+            defaultValue={
+              searchCriteria?.searchKey === 'teamMember'
+                ? searchCriteria?.searchTerm
+                : ''
+            }
+            setSearchTerm={(value) => {
+              if (value.length > 2) {
+                setSearchCriteria((prevState) => ({
+                  ...prevState,
+                  searchTerm: value,
+                  searchKey: 'teamMember',
+                }));
+              } else {
+                setSearchCriteria((prevState) => ({
+                  ...prevState,
+                  searchTerm: '',
+                  searchKey: 'teamMember',
+                  teamMembers: [],
+                }));
+              }
+            }}
+          />
+          <FlatList
+            data={
+              searchCriteria?.searchTerm?.length > 2 &&
+              searchCriteria.searchKey === 'teamMember'
+                ? searchCriteria?.teamMembers
+                : filterInputs?.teamMembers
+            }
+            extraData={filterInputs?.teamMembers}
+            renderItem={({ item }) => (
+              <CheckListItem
+                setSelectedValue={(id, value, isSelected) => {
+                  setFilterInputs((prevState) => ({
+                    ...prevState,
+                    teamMembers:
+                      [...prevState.teamMembers].filter((x) => x.id === id)
+                        .length > 0
+                        ? updateFilterInputs(
+                            [...prevState.teamMembers],
+                            id,
+                            isSelected
+                          )
+                        : [
+                            ...prevState.teamMembers,
+                            { value: value, id: id, selected: isSelected },
+                          ],
+                  }));
+                }}
+                listItem={item}
+              />
+            )}
+            style={styles.listStyle}
+          />
+        </>
+      ),
+      icon: (
+        <Icon
+          type="material-community"
+          name={'account-outline'}
+          size={20}
+          style={{ paddingHorizontal: 5 }}
+        />
+      ),
+    },
+    {
       title: 'Routes',
       type: FilterType.routes,
       contents: (
@@ -685,7 +873,11 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
       ),
     },
     {
-      title: includePayments ? 'Paid Amount' : 'Pending Amount',
+      title: includePayments
+        ? 'Paid Amount'
+        : isReceivePayments
+        ? 'Received Amount'
+        : 'Pending Amount',
       type: FilterType.pendingAmount,
       contents: (
         <>
@@ -778,14 +970,7 @@ export const InvoiceFilter: React.FC<InvoiceFilterProps> = ({
             list={
               !_.isUndefined(filters) && !_.isEmpty(filters)
                 ? accordionList?.filter((x) => filters.indexOf(x.type) !== -1)
-                : includePayments
-                ? accordionList?.filter((x) => x.type !== FilterType.routes)
-                : accordionList?.filter(
-                    (x) =>
-                      ![FilterType.status, FilterType.paymentId].includes(
-                        x.type
-                      )
-                  )
+                : FilterListForScreen()
             }
           />
           <GradiantButton

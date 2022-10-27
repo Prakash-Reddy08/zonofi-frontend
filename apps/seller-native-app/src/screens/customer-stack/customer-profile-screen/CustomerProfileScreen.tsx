@@ -72,11 +72,19 @@ export const CustomerProfileScreen: React.FC<
       screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
     });
   };
+  const navigateToRecordManually = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN,
+    });
+  };
+
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
         navigate={navigate}
         onCustomerInvoiceItemPress={presentModal}
+        navigateToRecordManually={navigateToRecordManually}
       />
     </View>
   );
@@ -159,24 +167,24 @@ export const CustomerProfileScreen: React.FC<
           />
         )}
       />
-      {customerItem?.outStandingBalance > 0 && <FabGroup
-        actions={[
-          {
-            icon: 'clock-outline',
-            label: 'Pay Now',
-            onPress: () => {
-              dispatch(
-                updateAmountToPay(customerItem?.outStandingBalance)
-              );
-              navigateToRecordPaymentScreen();
+      {customerItem?.outStandingBalance > 0 && (
+        <FabGroup
+          actions={[
+            {
+              icon: 'clock-outline',
+              label: 'Pay Now',
+              onPress: () => {
+                dispatch(updateAmountToPay(customerItem?.outStandingBalance));
+                navigateToRecordPaymentScreen();
+              },
+              style: { backgroundColor: colors.cadetGrey.color },
+              color: colors.white.color,
+              labelTextColor: colors.white.color,
+              labelStyle: { backgroundColor: colors.charlestonGrey.color },
             },
-            style: { backgroundColor: colors.cadetGrey.color },
-            color: colors.white.color,
-            labelTextColor: colors.white.color,
-            labelStyle: { backgroundColor: colors.charlestonGrey.color },
-          },
-        ]}
-      />}
+          ]}
+        />
+      )}
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
         navigate={navigateToPaymentReceiptScreen}

@@ -305,12 +305,12 @@ const linking = {
               claims: {
                 path: 'claims',
               },
-              checkBook:{
-                path : 'checkBook'
+              checkBook: {
+                path: 'checkBook',
               },
-              ledgerDetails:{
-                path:'ledgerDetails'
-              }
+              ledgerDetails: {
+                path: 'ledgerDetails',
+              },
             },
           },
           app: {
@@ -461,6 +461,15 @@ const linking = {
               },
               settlements: {
                 path: 'settlements',
+              },
+              receivingPayments: {
+                path: 'receivingPayments',
+              },
+              recordReceivingPayments: {
+                path: 'recordReceivingPayments',
+              },
+              receivingPaymentsDetails: {
+                path: 'receivingPaymentsDetails',
               },
             },
           },

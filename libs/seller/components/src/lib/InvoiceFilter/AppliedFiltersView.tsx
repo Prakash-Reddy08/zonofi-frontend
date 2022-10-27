@@ -11,6 +11,7 @@ interface AppliedFiltersViewProps {
   selectedFilters: FilterInputs;
   setAppliedFilters: (keyValues: FilterInputs) => void;
   includePayments?: boolean;
+  isReceivePayments?: boolean;
 }
 interface filters {
   key: string;
@@ -20,6 +21,7 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
   selectedFilters,
   setAppliedFilters,
   includePayments,
+  isReceivePayments,
 }) => {
   const [filters, setFilters] = useState<FilterInputs>(null);
   const [hover, setHover] = useState('');
@@ -47,6 +49,12 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         setFilters((prevState) => ({
           ...prevState,
           routes: [],
+        }));
+        break;
+      case 'teamMembers':
+        setFilters((prevState) => ({
+          ...prevState,
+          teamMembers: [],
         }));
         break;
       case 'customerCode':
@@ -93,6 +101,14 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
         setFilters((prevState) => ({
           ...prevState,
           routes: filters.routes.filter(
+            (x) => x.id !== item.id && x.value !== item.value
+          ),
+        }));
+        break;
+      case 'teamMembers':
+        setFilters((prevState) => ({
+          ...prevState,
+          teamMembers: filters.teamMembers.filter(
             (x) => x.id !== item.id && x.value !== item.value
           ),
         }));
@@ -276,8 +292,15 @@ export const AppliedFiltersView: React.FC<AppliedFiltersViewProps> = ({
       case 'routes':
         keyValue = 'Route';
         break;
+      case 'teammembers':
+        keyValue = 'Team Member';
+        break;
       case 'pendingamount':
-        keyValue = includePayments ? 'Paid Amount' : 'Pending Amount';
+        keyValue = includePayments
+          ? 'Paid Amount'
+          : isReceivePayments
+          ? 'Received Amount'
+          : 'Pending Amount';
         break;
       case 'paymentid':
         keyValue = 'Payment Id';
@@ -353,6 +376,7 @@ const appliedFilterState = (filters: FilterInputs) => {
       filters.customers.length > 0 ||
       filters.status.length > 0 ||
       filters.routes.length > 0 ||
+      filters.teamMembers.length > 0 ||
       parseFloat(filters.pendingAmount.value) > 0);
   return state;
 };

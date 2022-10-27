@@ -33,7 +33,7 @@ export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
           name={SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN}
           component={PrincipalScreen}
           options={{
-            title: Strings.PRINCIPAL,
+            // title: Strings.PRINCIPAL,
             sideBarLabelStyle: styles.labelStyle,
             sideBarIcon: ({ focused }) =>
               focused ? <Svgs.BookmarkFocus /> : <Svgs.Bookmark />,
@@ -44,7 +44,7 @@ export const HomeSideBarStack: React.FC<HomeSideBarStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.ZONO_MONEY_SCREEN}
         component={ZonoMoneyScreen}
         options={{
-          title: Strings.DASHBOARD,
+          // title: Strings.DASHBOARD,
           tabBarStyle: { display: 'none' },
           tabBarVisible: false,
           sideBarIcon: ({ focused }) =>
@@ -62,8 +62,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginVertical: hp(0.7),
     marginHorizontal: wp(1),
-    paddingVertical: hp(1.2),
-    paddingHorizontal: wp(0.3),
+    paddingVertical: hp(2),
+    paddingHorizontal: wp(3.5),
     borderRadius: 10,
   },
   barStyle: {
@@ -74,5 +74,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: 12,
     ...fontConfig.default.regular,
+    display: 'none',
   },
 });

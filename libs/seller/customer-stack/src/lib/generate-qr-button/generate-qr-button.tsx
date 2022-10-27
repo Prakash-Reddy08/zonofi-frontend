@@ -29,6 +29,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 export interface GenerateQrButtonProps {
   amount: number;
   docNumber: string;
+  invoiceDate: string;
   navigate: (id: string) => void;
 }
 
@@ -36,6 +37,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
   amount,
   navigate,
   docNumber,
+  invoiceDate,
 }) => {
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
@@ -44,10 +46,15 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
 
   const onCollectPayment = () => {
     dispatch(updateAmountToPay(amount));
-    dispatch(updateSelectedInvoiceItems([{
-      invoiceAmount : amount,
-      docNumber: docNumber
-    }]))
+    dispatch(
+      updateSelectedInvoiceItems([
+        {
+          invoiceAmount: amount,
+          docNumber: docNumber,
+          invoiceDate: invoiceDate,
+        },
+      ])
+    );
     createPaymentWithoutToken({
       CreatePaymentRequest: {
         inviteId: customerDetails?.inviteId,
@@ -96,7 +103,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
     <Button
       variant="plain"
       text={Strings.QR_CODE}
-      outerStyle={styles.width42}
+      outerStyle={styles.width35}
       style={styles.buttonContainer}
       textStyle={styles.buttonText}
       onPress={onCollectPayment}
@@ -106,8 +113,8 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  width42: {
-    width: wp(42),
+  width35: {
+    width: wp(35),
   },
   buttonContainer: {
     backgroundColor: colors.arsenic.teritiary,

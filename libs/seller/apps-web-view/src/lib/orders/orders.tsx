@@ -95,7 +95,6 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
   };
 
   const onReceiveMessage = (data: any) => {
-
     const nativeData = JSON.parse(data.nativeEvent.data);
     if (nativeData?.goBack) {
       navigation?.goBack();
@@ -106,7 +105,7 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
         data?.orderId,
         `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
         token!!,
-        setLoading,
+        setLoading
       );
     }
   };
