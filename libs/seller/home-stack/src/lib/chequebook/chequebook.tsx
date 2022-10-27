@@ -11,12 +11,18 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { DatePickerModal } from 'react-native-paper-dates';
-import { Record } from '@zonofi/seller-rtk-store';
+import {
+  getSelectedPrincipal,
+  Record,
+  useLazyGetChequeBookReportsQuery,
+} from '@zonofi/seller-rtk-store';
 import { ChequeBookListItem } from '../chequebook-list-item/chequebook-list-item';
 import moment from 'moment';
 import ChequeBookHeader from '../cheque-book-header/cheque-book-header';
 import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-view';
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
+import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
+import { areNil, useAppSelector } from '@zonofi/zono-money-helpers';
 
 export const statusType = [
   { name: 'Active', type: 'A' },
@@ -39,12 +45,233 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   linkedWorkSpaceData,
   downloadChequeBookReports,
   pendingLedgerDownloadTasks,
-  chequeItems,
   getChequeBookReports,
   searchChequeBookReports,
 }) => {
+  let chequeItems = [
+    {
+      id: '5b477a81-4fc4-4302-ae9d-3ee8fce3517e',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1180',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '0dd6c348-b629-4d3f-8157-60b3892881f2',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1179',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: 'd6103043-e9a7-4026-b856-ea82faa8a152',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1178',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '47522882-623a-496c-ae8a-90aab4860dba',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1177',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: 'cc2bd0aa-bc93-42fb-849d-193ec9acc693',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1176',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '4a056e87-702e-4602-acbe-0e7962798edb',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1175',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '0817b297-3692-41df-a235-54785f5f91dd',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1174',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '18f3ad58-d9f2-405d-9372-44cff8a0c45e',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1173',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '3f2259f3-3c68-4879-8f44-174d89bb673e',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1172',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+    {
+      id: '56b2c3f8-53d6-42ce-b81d-a042823e06e6',
+      paymentMode: 'CHQ',
+      paymentInstrumentNumber: '1171',
+      bankName: null,
+      payeeAccountNumber: null,
+      paymentStatus: 'A',
+      paymentType: 'R',
+      amount: 0,
+      currency: null,
+      entryDate: '2022-08-12T00:00:00.000Z',
+      drawnAt: null,
+      instrumentDate: null,
+      clearingDate: null,
+      createdDate: null,
+      updatedDate: null,
+      updatedBy: null,
+      workspaceId: null,
+      linkedWorkspacesId: 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa',
+      inviteId: null,
+      voucherTransactionsId: null,
+    },
+  ];
   const [openDateRange, setOpenDateRange] = useState(false);
-  // const [range, setRange] = useState({ startDate, endDate });
+  const [range, setRange] = useState({ startDate, endDate });
   const [searchResultExist, setSearchResultExist] = useState(false);
   const getInitialStartDate = moment().subtract(29, 'days').toDate();
 
@@ -68,20 +295,26 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   const [showExpandView, setShowExpandView] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [data, setData] = useState([]);
-
-  // const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
-  // const partyType = props.route?.params?.partyType ?? 'P';
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const partyType = 'P';
+  const [fetchCheque, fetchCheckResponse] = useLazyGetChequeBookReportsQuery();
 
   const filterArray = Array.from(selectedFilter.keys());
   const flatListRef = useRef(null);
 
   useEffect(() => {
     // console.log('useEffect 1', 12345);
-    if (!isSearchOpen || filterArray.length) {
+    if (
+      !isSearchOpen ||
+      (filterArray?.length && selectedPrincipal?.clientWorkspaceId)
+    ) {
+      // fetchCheque({
+      //   workspaceId: selectedPrincipal?.clientWorkspaceId,
+      //   params:payload;
+      // })
       buildData();
     }
-  }, [startDate, endDate, selectedFilter, isSearchOpen]);
+  }, [startDate, endDate, selectedFilter, isSearchOpen, selectedPrincipal]);
 
   useEffect(() => {
     setEndDate(getInitialEndDate);
@@ -89,7 +322,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   }, [tabIndex]);
 
   useEffect(() => {
-    if (searchText.length > 2) onSearchCheque();
+    if (searchText?.length > 2) onSearchCheque();
   }, [searchText]);
 
   const buildData = () => {
@@ -141,14 +374,14 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
   };
 
   const handleDownload = () => {
-    downloadChequeBookReports({
-      workspaceId: workspaceData.id,
-      downloadContentType: 'csv',
-      // partyWorkspaceId: selectedPrincipal?.id,
-      // partyType,
-      fromDate: moment(startDate).format('DD/MM/YYYY'),
-      toDate: moment(endDate).format('DD/MM/YYYY'),
-    });
+    // downloadChequeBookReports({
+    //   workspaceId: workspaceData.id,
+    //   downloadContentType: 'csv',
+    //   // partyWorkspaceId: selectedPrincipal?.id,
+    //   // partyType,
+    //   fromDate: moment(startDate).format('DD/MM/YYYY'),
+    //   toDate: moment(endDate).format('DD/MM/YYYY'),
+    // });
   };
 
   const onChangeText = (text: React.SetStateAction<string>) => {
@@ -204,40 +437,37 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
 
   const handleChequeTransactions = async () => {
     try {
+      console.log(workspaceData, 'pkokokoko 1');
+
       let payloadObj = {
-        workspaceId: workspaceData.id,
+        workspaceId: selectedPrincipal?.clientWorkspaceId,
         pageNo,
         pageSize: 10,
-        // partyWorkspaceId: selectedPrincipal?.id,
-        // partyType,
+        partyWorkspaceId: selectedPrincipal?.id,
+        partyType,
       };
-      // console.log(
-      //   'handleChequeTransactions',
-      //   payloadObj,
-      //   tabIndex,
-      //   selectedFilter.size,
-      // );
-      // if (selectedFilter.size) {
-      //   payloadObj.filter = JSON.stringify({
-      //     PaymentStatus: Array.from(selectedFilter.keys()),
-      //   });
-      // }
-      // if (tabIndex === 0) {
-      //   payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
-      //   payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
-      // } else {
-      //   payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
-      //   payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
-      // }
 
-      const response = await getChequeBookReports(payloadObj);
+      if (selectedFilter.size) {
+        payloadObj.filter = JSON.stringify({
+          PaymentStatus: Array.from(selectedFilter.keys()),
+        });
+      }
 
-      if (response) {
-        if (response.data.records.length) {
-          setStopFetching(true);
-        } else {
-          setStopFetching(false);
-        }
+      if (tabIndex === 0) {
+        payloadObj.fromDate = moment(monthStartDate).format('DD/MM/YYYY');
+        payloadObj.toDate = moment(new Date()).format('DD/MM/YYYY');
+      } else {
+        payloadObj.fromDate = moment(startDate).format('DD/MM/YYYY');
+        payloadObj.toDate = moment(endDate).format('DD/MM/YYYY');
+      }
+
+      if (true) {
+        // console.log(fetchCheckResponse.data, 'fetchCheckResponse');
+        // if (response?.data?.records?.length) {
+        //   setStopFetching(true);
+        // } else {
+        //   setStopFetching(false);
+        // }
         setIsLoading(false);
       } else {
         setStopFetching(false);
@@ -276,7 +506,6 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
           searchOpen={() => {
             setIsSearchOpen(true);
           }}
-          linkedWorkSpaceData={linkedWorkSpaceData}
           goBack={() => {
             if (showExpandView) {
               setShowExpandView(false);
@@ -288,7 +517,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
           showExpandView={showExpandView}
           onCloseExpandView={() => setShowExpandView(false)}
           onDownload={handleDownload}
-          isDownloadInProgress={pendingLedgerDownloadTasks.length}
+          isDownloadInProgress={0}
         />
       ) : (
         <ChequeBookSearchView
@@ -342,23 +571,14 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
                     onPress={() => {
                       setPageNo(1);
                       setTabIndex(0);
-                      // AnalyticsService.logEvent({
-                      //   category: 'ChequeBook',
-                      //   action: 'cheque_last30days_selected',
-                      // });
                     }}
                   >
                     <Text
-                      style={[
-                        {
-                          color:
-                            tabIndex === 0 ? colors.white.color : '#676768',
-                          textTransform: 'capitalize',
-                          paddingBottom: 6,
-                          ...fontConfig.default.regular,
-                          fontSize: 14,
-                        },
-                      ]}
+                      style={{
+                        color: tabIndex === 0 ? 'white' : '#676768',
+                        textTransform: 'capitalize',
+                        paddingBottom: 6,
+                      }}
                     >
                       Last 30 Days
                     </Text>
@@ -377,24 +597,16 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
                     onPress={() => {
                       setPageNo(1);
                       setTabIndex(1);
-                      // AnalyticsService.logEvent({
-                      //   category: 'ChequeBook',
-                      //   action: 'cheque_daterange_tab_clicked',
-                      // });
                     }}
                   >
                     <Text
-                      style={[
-                        {
-                          color:
-                            tabIndex === 1 ? colors.white.color : '#676768',
-                          textTransform: 'capitalize',
-                          paddingLeft: 20,
-                          paddingBottom: 6,
-                          ...fontConfig.default.regular,
-                          fontSize: 14,
-                        },
-                      ]}
+                      style={{
+                        //@ts-ignore
+                        color: tabIndex === 1 ? 'white' : '#676768',
+                        textTransform: 'capitalize',
+                        paddingLeft: 20,
+                        paddingBottom: 6,
+                      }}
                     >
                       Date Range
                     </Text>
@@ -417,44 +629,45 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({
             <View style={[styles.dividerLine]} />
           </Animated.View>
         )}
-        {
+        {chequeItems.length > 0 && (
           <View style={{ flex: 1 }}>
-            {/* <ChequeBookListItem
+            <ChequeBookListView
               chequeItems={chequeItems}
-              isLoading={isLoading}
+              isLoading={false}
               onPagination={onPagination}
               flatListRef={flatListRef}
-            /> */}
+            />
           </View>
-        }
-      </View>
-      {!chequeItems.length && (
-        <Text
-          style={[
-            {
-              color: colors.white.color,
+        )}
+
+        {!chequeItems.length && (
+          <View
+            style={{
+              backgroundColor: '#1a1b23',
               flex: 1,
               textAlign: 'center',
-              ...fontConfig.default.regular,
-            },
-          ]}
-        >
-          There are no cheques present
-        </Text>
-      )}
-      {/* <DatePickerModal
-        mode="range"
-        visible={openDateRange}
-        onDismiss={onDismiss}
-        // startDate={range.startDate}
-        // endDate={range.endDate}
-        onConfirm={onConfirm}
-        // saveLabel="Save" // optional
-        // label="Select period" // optional
-        // startLabel="From" // optional
-        // endLabel="To" // optional
-        // animationType="slide" // optional, default is slide on ios/android and none on web
-      /> */}
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text style={{ color: 'white' }}>There are no cheques present</Text>
+          </View>
+        )}
+
+        <DatePickerModal
+          mode="range"
+          visible={openDateRange}
+          onDismiss={onDismiss}
+          startDate={range.startDate}
+          endDate={range.endDate}
+          onConfirm={onConfirm}
+          // saveLabel="Save" // optional
+          // label="Select period" // optional
+          // startLabel="From" // optional
+          // endLabel="To" // optional
+          // animationType="slide" // optional, default is slide on ios/android and none on web
+        />
+      </View>
     </View>
   );
 };
@@ -463,7 +676,7 @@ const styles = StyleSheet.create({
   tabView: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: '15rem',
+    marginLeft: '3%',
   },
   topView: {
     marginRight: '15rem',

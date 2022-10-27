@@ -15,11 +15,13 @@ export interface ChequeBookListViewProps {
   isLoading?: boolean;
   onPagination: () => void;
   flatListRef: any;
+  chequeItems: any;
 }
 export const ChequeBookListView: React.FC<ChequeBookListViewProps> = ({
   isLoading,
   onPagination,
   flatListRef,
+  chequeItems,
 }) => {
   const [list, setList] = useState<Record[]>([]);
   const renderFooterItem = () => {
@@ -51,12 +53,13 @@ export const ChequeBookListView: React.FC<ChequeBookListViewProps> = ({
       style={{
         justifyContent: 'center',
         flex: 1,
+        backgroundColor: '#1a1b23',
       }}
     >
       <FlatList
         ref={flatListRef}
         ListFooterComponent={renderFooterItem}
-        data={list}
+        data={chequeItems}
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         onEndReachedThreshold={0.6}

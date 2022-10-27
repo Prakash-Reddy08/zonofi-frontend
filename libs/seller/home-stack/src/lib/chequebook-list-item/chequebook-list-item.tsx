@@ -233,19 +233,6 @@ export const ChequeBookListItem: React.FC<ChequeBookListItemProps> = ({
                   }
                 }}
               >
-                {/* <View>
-          <Text
-            style={[
-              fonts.medium,
-              fontSize.p10,
-              {color: '#a1a3b3', textTransform: 'uppercase', letterSpacing: 1},
-            ]}>
-            Scroll date
-          </Text>
-          <Text style={[styles.rowCell, fonts.regular]}>
-            {moment(entryDate).format('DD MMM, YY')}
-          </Text>
-        </View> */}
                 <View style={{ flex: 0.4 }}>
                   <Text
                     style={[
@@ -402,9 +389,9 @@ const styles = StyleSheet.create({
   },
   row: {
     flexDirection: 'row',
-    marginVertical: '15rem',
+    // marginVertical: '15rem',
     flex: 1,
-    paddingLeft: '15rem',
+    // paddingLeft: '15rem',
     // justifyContent: 'space-around',
     // height: 44,
   },
@@ -481,12 +468,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   margin15: {
-    marginLeft: '15rem',
+    marginLeft: 15,
   },
   margin10: {
-    marginLeft: '10rem',
+    marginLeft: 10,
   },
   marginLeft15: {
-    marginLeft: '-15rem',
+    marginLeft: -15,
   },
 });

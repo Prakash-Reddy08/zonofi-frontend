@@ -18,7 +18,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
@@ -26,12 +26,21 @@ export const PrincipalScreen: React.FC<
   HomeStackNavProps<'PrincipalScreen'>
 > = ({ navigation }) => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-  const workspaceId  = useAppSelector(getWorkspaceId)
+  const workspaceId = useAppSelector(getWorkspaceId);
 
+  const navigateToCheque = () => {
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHEQUEBOOK_SCREEN, {
+      screen: SELLER_NATIVE_APP_ROUTES.CHEQUEBOOK_SCREEN,
+      params: {},
+    });
+  };
   return (
     <ScrollView style={styles.container}>
       <GradientView>
-        <LedgerSummaryCard workspaceId ={workspaceId} principalId={selectedPrincipal?.id} />
+        <LedgerSummaryCard
+          workspaceId={workspaceId}
+          principalId={selectedPrincipal?.id}
+        />
         <View style={styles.iconRow}>
           <IconCard
             iconColor={colors.white.color}
@@ -62,6 +71,7 @@ export const PrincipalScreen: React.FC<
             text={Strings.CHEQUES}
             containerStyle={styles.iconContainer}
             iconStyle={styles.iconStyle}
+            onPress={() => navigateToCheque()}
           />
         </View>
         <Text style={[styles.medium12, styles.paddingT20, styles.paddingB10]}>
@@ -75,9 +85,9 @@ export const PrincipalScreen: React.FC<
           {Strings.LATEST_CLAIM}
         </Text>
         <LatestSummaryClaimsCard
-         principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
-         principalInviteId={selectedPrincipal?.inviteId}
-          />
+          principalWorkspaceId={selectedPrincipal?.principalWorkspaceId}
+          principalInviteId={selectedPrincipal?.inviteId}
+        />
       </GradientView>
     </ScrollView>
   );

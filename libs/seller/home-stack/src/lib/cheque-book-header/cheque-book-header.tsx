@@ -13,14 +13,14 @@ import Icon from 'react-native-easy-icon';
 
 /* eslint-disable-next-line */
 export interface ChequeBookHeaderProps {
-  goBack: any;
-  searchOpen: any;
-  linkedWorkSpaceData: any;
-  showExpandView: any;
-  onCloseExpandView: any;
-  onDownload: any;
-  isDownloadInProgress: any;
-  isSearchView: any;
+  goBack?: any;
+  searchOpen?: any;
+  linkedWorkSpaceData?: any;
+  showExpandView?: any;
+  onCloseExpandView?: any;
+  onDownload?: any;
+  isDownloadInProgress?: any;
+  isSearchView?: any;
 }
 
 export const ChequeBookHeader: React.FC<ChequeBookHeaderProps> = ({
@@ -30,8 +30,8 @@ export const ChequeBookHeader: React.FC<ChequeBookHeaderProps> = ({
   showExpandView,
   onCloseExpandView,
   onDownload,
-  isDownloadInProgress,
   isSearchView,
+  isDownloadInProgress,
 }) => {
   const imageTitle = (title: string, length = 1) => {
     return title?.substring(0, length).toUpperCase() ?? '';
@@ -57,7 +57,7 @@ export const ChequeBookHeader: React.FC<ChequeBookHeaderProps> = ({
           title={imageTitle(linkedWorkSpaceData?.spaceName, 1)}
         /> */}
         <Appbar.Content
-          title={linkedWorkSpaceData?.spaceName}
+          title={linkedWorkSpaceData?.spaceName ?? 'J&j'}
           titleStyle={[
             styles.marginLeftStyles,
             {
@@ -112,14 +112,6 @@ export const ChequeBookHeader: React.FC<ChequeBookHeaderProps> = ({
             ) : (
               <ActivityIndicator size="small" color="#fff" />
             )}
-            {/* <Pressable>
-              <Ionicons
-                name="md-share-social-outline"
-                size={30}
-                color={theme.colors.textColor1}
-                style={styles.shareIconStyle}
-              />
-            </Pressable> */}
           </View>
         ) : (
           <Pressable style={styles.circleView} onPress={onCloseExpandView}>
@@ -153,26 +145,23 @@ const styles = StyleSheet.create({
   backIconStyle: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: '6rem',
+    marginLeft: 6,
   },
   imageStyle: {
-    width: '40rem',
-    height: '40rem',
+    width: 40,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 20,
-    marginLeft: '5rem',
+    marginLeft: 5,
   },
   marginLeftStyles: {
-    marginLeft: '-10rem',
+    marginLeft: -10,
   },
   iconStyle: {
-    paddingHorizontal: '10rem',
+    paddingHorizontal: 10,
   },
-  shareIconStyle: {
-    paddingRight: '10rem',
-    paddingLeft: '8rem',
-  },
+
   searchIconView: {
     width: 32,
     height: 32,
@@ -180,25 +169,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
-    marginRight: '10rem',
+    marginRight: 10,
   },
   circleView: {
-    width: '32rem',
-    height: '32rem',
+    width: 32,
+    height: 32,
     backgroundColor: '#34353e',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
   },
   crossIcon: {
-    width: '32rem',
-    height: '32rem',
+    width: 32,
+    height: 32,
     backgroundColor: '#34353e',
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 16,
-    marginLeft: '10rem',
-    marginRight: '10rem',
+    marginLeft: 10,
+    marginRight: 10,
   },
 });
 

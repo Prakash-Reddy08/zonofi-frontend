@@ -27,6 +27,7 @@ export interface IconCardProps {
   iconStyle?: StyleProp<TextStyle>;
   badgeCounter?: number;
   containerStyle?: StyleProp<ViewStyle>;
+  onPress?: () => void;
 }
 
 export const IconCard: React.FC<IconCardProps> = ({
@@ -38,9 +39,13 @@ export const IconCard: React.FC<IconCardProps> = ({
   iconSize = 25,
   badgeCounter,
   containerStyle,
+  onPress,
 }) => {
   return (
-    <TouchableOpacity style={[styles.container, containerStyle]}>
+    <TouchableOpacity
+      onPress={onPress}
+      style={[styles.container, containerStyle]}
+    >
       <View style={[styles.badge, { opacity: badgeCounter ? 1 : 0 }]}>
         <Text style={styles.badgeCounter}>{badgeCounter}</Text>
       </View>
