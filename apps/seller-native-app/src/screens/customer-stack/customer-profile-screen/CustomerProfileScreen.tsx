@@ -161,8 +161,8 @@ export const CustomerProfileScreen: React.FC<
       <FabGroup
         actions={[
           {
-            icon: 'plus',
-            label: 'pay now',
+            icon: 'clock-outline',
+            label: 'Pay Now',
             onPress: () => {
               {
                 if (customerItem) {
@@ -177,6 +177,10 @@ export const CustomerProfileScreen: React.FC<
                 }
               }
             },
+            style: { backgroundColor: colors.cadetGrey.color },
+            color: colors.white.color,
+            labelTextColor: colors.white.color,
+            labelStyle: { backgroundColor: colors.charlestonGrey.color },
           },
         ]}
         style={{ paddingBottom: hp(10) }}

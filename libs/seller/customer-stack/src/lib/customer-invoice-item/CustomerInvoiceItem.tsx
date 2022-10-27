@@ -184,13 +184,11 @@ const styles = StyleSheet.create({
     ...fontConfig.default.medium,
     fontSize: 16,
     color: colors.white.color,
-    lineHeight: hp(2.25),
   },
   regularText: {
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.white.color,
-    lineHeight: hp(2.25),
   },
   boldText: {
     ...fontConfig.default.bold,

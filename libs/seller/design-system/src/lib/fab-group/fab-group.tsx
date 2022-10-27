@@ -23,6 +23,7 @@ export interface FabGroupProps {
   style: StyleProp<ViewStyle>;
   visible?: boolean;
   fabStyle?: StyleProp<ViewStyle>;
+  backdropColor?: string;
 }
 
 export const FabGroup: React.FC<FabGroupProps> = ({
@@ -30,6 +31,7 @@ export const FabGroup: React.FC<FabGroupProps> = ({
   style,
   visible = false,
   fabStyle,
+  backdropColor,
 }) => {
   const [state, setState] = useState(false);
 
@@ -41,14 +43,18 @@ export const FabGroup: React.FC<FabGroupProps> = ({
     <Portal>
       <FAB.Group
         open={state}
-        icon={state ? 'plus' : 'plus'}
+        icon={state ? 'close' : 'plus'}
         actions={actions}
         onStateChange={onStateChange}
-        color={colors.charlestonGrey.color}
+        color={colors.white.color}
         style={style}
-        backdropColor={colors.mayaBlue.color}
+        // backdropColor={colors.mayaBlue.color}
         visible={visible}
-        fabStyle={fabStyle}
+        fabStyle={{
+          backgroundColor: state
+            ? colors.charlestonGrey.color
+            : colors.venetianRed.color,
+        }}
       />
     </Portal>
   );

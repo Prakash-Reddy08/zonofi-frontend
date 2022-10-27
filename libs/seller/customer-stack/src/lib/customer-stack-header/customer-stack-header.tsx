@@ -55,7 +55,12 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
       }
       rightContainer={
         <TouchableOpacity style={styles.rightButton}>
-          <Text style={styles.edit}>{Strings.EDIT.toUpperCase()}</Text>
+          <Icon
+            type={'evilicon'}
+            name={'share-google'}
+            size={25}
+            color={colors.mayaBlue.color}
+          />
         </TouchableOpacity>
       }
     />
@@ -71,8 +76,8 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   rightButton: {
-    paddingHorizontal: wvp(30),
-    paddingVertical: hvp(5),
+    paddingHorizontal: wvp(4),
+    paddingVertical: hvp(2),
     backgroundColor: 'rgba(41,46,54,1)',
     borderRadius: 4,
   },
