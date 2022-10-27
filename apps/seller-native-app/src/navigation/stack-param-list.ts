@@ -35,6 +35,9 @@ export type HomeStackParamList = {
   OrdersScreen: {
     orderId: string | undefined;
   };
+  ClaimsScreen: {
+    claimId: string | undefined;
+  };
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
