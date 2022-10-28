@@ -21,7 +21,7 @@ export const SettingsHeader: React.FC<SettingsHeaderProps> = () => {
 };
 
 const styles = StyleSheet.create({
-  container: { alignItems:'center' },
+  container: { alignItems: 'center', justifyContent: 'center' },
   boldText: {
     ...fontConfig.default.bold,
     fontSize: 24,

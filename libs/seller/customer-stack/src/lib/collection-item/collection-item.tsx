@@ -138,7 +138,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
               ref={ref2}
               text={
                 <Text>
-                  <View style={{ marginBottom: -hvp(2), paddingRight: wvp(3) }}>
+                  <View style={styles.icon}>
                     <Z_SVGS.User />
                   </View>
                   {customerCode}
@@ -152,7 +152,9 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
               ref={ref3}
               text={
                 <Text>
-                  <Z_SVGS.Phone />
+                  <View style={styles.icon}>
+                    <Z_SVGS.Phone />
+                  </View>
                   {mobileNo}
                 </Text>
               }
@@ -249,7 +251,7 @@ const styles = StyleSheet.create({
   },
   lowerSection: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-evenly',
     paddingHorizontal: wp(1),
   },
   row: { flexDirection: 'row' },
@@ -266,6 +268,7 @@ const styles = StyleSheet.create({
     height: hp(3),
     marginVertical: hp(0.5),
   },
+  icon: { marginBottom: -hvp(20), paddingRight: wvp(1) },
 });
 
 export default CollectionItem;
