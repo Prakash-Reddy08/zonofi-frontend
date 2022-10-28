@@ -94,6 +94,8 @@
     "d3": "*",
     "react-native-tab-view": "*",
     "react-native-pager-view": "*",
-    "react-native-webview": "*"
+    "react-native-webview": "*",
+    "rn-fetch-blob": "*",
+    "randomcolor": "*"
   }
 }

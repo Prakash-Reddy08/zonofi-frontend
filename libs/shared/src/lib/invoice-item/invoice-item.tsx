@@ -37,7 +37,12 @@ export interface InvoiceItemProps {
   invoiceNumber: string;
   selectedIds: string[];
   onPress: () => void;
-  font?: { fontLight: Font; fontRegular: Font; fontBold: Font };
+  font?: {
+    fontLight: Font;
+    fontRegular: Font;
+    fontBold: Font;
+    fontMedium: Font;
+  };
 }
 
 const InvoiceItem: React.FC<InvoiceItemProps> = ({
@@ -100,7 +105,7 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
           <ShimmerText
             ref={ref1}
             shimmerStyle={styles.shimmer30}
-            textStyle={[styles.amount, !_.isUndefined(font) && font.fontBold]}
+            textStyle={[styles.amount, !_.isUndefined(font) && font.fontMedium]}
             text={getFormattedAmount(amount)}
           />
 
@@ -142,7 +147,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     backgroundColor: colors.charlestonGrey.color,
     marginBottom: hp(2),
-    padding: hp(2.6),
+    paddingHorizontal: wp(2.6),
+    paddingTop: hp(0.4),
+    paddingBottom: hp(1.4),
     borderRadius: 10,
   },
   rowCenterAlign: { flexDirection: 'row', alignItems: 'center' },
@@ -151,15 +158,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: colors.davysGrey.color,
-    height: hp(3.5),
-    width: wp(6.5),
+    height: hp(3.1),
+    width: wp(6.2),
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: wp(5.3),
   },
   amount: {
     ...fontConfig.default.circularStdMedium,
-    fontSize: 28,
+    fontSize: 24,
     color: colors.white.color,
   },
   lightText: {

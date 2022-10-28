@@ -57,7 +57,7 @@ export const TreemapWrapper: React.FC<TreemapWrapperProps> = ({
   }, [workspaceId]);
 
   const graphHeight = heightPercentageToDP(64);
-  const graphWidth = widthPercentageToDP(76);
+  const graphWidth = widthPercentageToDP(90);
 
   React.useEffect(() => {
     if (

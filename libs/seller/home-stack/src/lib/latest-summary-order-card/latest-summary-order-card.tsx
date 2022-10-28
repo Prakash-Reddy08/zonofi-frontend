@@ -207,6 +207,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
           </View>
         );
@@ -227,6 +228,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
               <Icon
@@ -251,6 +253,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               }
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
           </View>
         );
@@ -268,6 +271,7 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
               )}
               containerStyle={styles.headerSubheaderContainer}
               loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
             />
             <View style={styles.center}>
               <Icon
@@ -276,31 +280,30 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
                 color={colors.white.color}
               />
             </View>
-            <View>
-              <HeaderSubheader
-                header={Strings.CONFIRMED_ORDER_VALUE}
-                subHeader={getFormattedAmount(
-                  Number(response?.data?.totalWithTax ?? '0')
-                )}
-                subHeaderColor={colors.munsellGreen.color}
-                containerStyle={styles.headerSubheaderContainer}
-                loading={response?.isLoading}
-              />
-              {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
-                <Tag
-                  variant={StatusVariants.SUCCESS}
-                  text={Strings.NET_VALUE.replace(
-                    'X',
-                    `\n${getFormattedAmount(
-                      Number(
-                        response?.data?.getBilledOrderLineCountByNumber[0]
-                          ?.invoiceAmount ?? 0
-                      )
-                    )}`
-                  )}
-                />
+            <HeaderSubheader
+              header={Strings.CONFIRMED_VALUE}
+              subHeader={getFormattedAmount(
+                Number(response?.data?.totalWithTax ?? '0')
               )}
-            </View>
+              subHeaderColor={colors.munsellGreen.color}
+              containerStyle={styles.headerSubheaderContainer}
+              loading={response?.isLoading}
+              headerFontConfig={styles.headerText}
+            />
+            {!_.isEmpty(response?.data?.getBilledOrderLineCountByNumber) && (
+              <Tag
+                variant={StatusVariants.SUCCESS}
+                text={Strings.NET_VALUE.replace(
+                  'X',
+                  `\n${getFormattedAmount(
+                    Number(
+                      response?.data?.getBilledOrderLineCountByNumber[0]
+                        ?.invoiceAmount ?? 0
+                    )
+                  )}`
+                )}
+              />
+            )}
           </View>
         );
       default:
@@ -313,42 +316,55 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text
-          style={styles.orderNo}
-          onPress={() => navigate(response?.data?.id?.toString())}
-        >
-          {Strings.ORDER_NUMBER_X.replace(
-            'X',
-            titleTruncate(response?.data?.erpOrderNumber ?? '', 15)
-          )}
-        </Text>
+        <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
+          <Text style={styles.orderNo}>{Strings.ORDER_NUMBER_X}</Text>
+          <Text
+            style={[styles.orderNo, styles.underline]}
+            onPress={() => navigate(response?.data?.id?.toString())}
+          >
+            {titleTruncate(response?.data?.erpOrderNumber ?? '', 15)}
+          </Text>
+        </View>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
       {getTopCard(response?.data?.status ?? '')}
       <View style={styles.row}>
-        <HeaderSubheader
-          header={orderData[0].header}
-          subHeader={orderData[0].subHeader}
-          loading={response?.isLoading}
-        />
-        <HeaderSubheader
-          header={orderData[2].header}
-          subHeader={orderData[2].subHeader}
-          loading={response?.isLoading}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={orderData[0].header}
+            subHeader={orderData[0].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={orderData[2].header}
+            subHeader={orderData[2].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       <View style={styles.row}>
-        <HeaderSubheader
-          header={orderData[1].header}
-          subHeader={orderData[1].subHeader}
-          loading={response?.isLoading}
-        />
-        <HeaderSubheader
-          header={orderData[3].header}
-          subHeader={orderData[3].subHeader}
-          loading={response?.isLoading}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={orderData[1].header}
+            subHeader={orderData[1].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={orderData[3].header}
+            subHeader={orderData[3].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       {getBottomCard(response?.data?.status ?? '')}
     </View>
@@ -356,23 +372,35 @@ export const LatestSummaryOrderCard: React.FC<LatestSummaryOrderCardProps> = ({
 };
 
 const styles = StyleSheet.create({
+  HeaderSubheaderOne: {
+    width: '50%',
+  },
+  HeaderSubheaderTwo: {
+    width: '50%',
+    alignItems: 'flex-start',
+    paddingLeft: '8%',
+  },
   container: {
     borderRadius: 6,
     backgroundColor: colors.darkGunmetal.primary,
     paddingVertical: 12,
   },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  headerRow: {
+    flexDirection: 'row',
+    marginRight: wvp(8),
+    justifyContent: 'space-between',
+  },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     paddingHorizontal: wvp(10),
-    paddingBottom: hvp(20),
+    paddingBottom: hvp(13),
   },
   card: {
     flexDirection: 'row',
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    paddingVertical: hvp(12),
+    paddingVertical: hvp(9),
     marginHorizontal: wvp(10),
     backgroundColor: colors.manatee.opacity10,
     borderRadius: 4,
@@ -382,14 +410,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
     alignSelf: 'center',
-    marginLeft: wvp(9),
-    borderBottomColor: 'white',
-    borderBottomWidth: 1,
   },
+  underline: { borderBottomColor: 'white', borderBottomWidth: 1 },
   divider: {
-    backgroundColor: colors.manatee.color,
+    backgroundColor: colors.manatee.opacity20,
     height: 1,
-    marginBottom: hvp(10),
+    marginBottom: hvp(5),
     marginTop: hvp(5),
   },
   regularText: {
@@ -413,5 +439,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.white.color,
+  },
+  headerText: {
+    ...fontConfig.default.medium,
+    fontSize: 10,
+    letterSpacing: 1,
   },
 });

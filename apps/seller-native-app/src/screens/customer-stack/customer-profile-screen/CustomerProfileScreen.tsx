@@ -1,7 +1,12 @@
 import { CustomerStackNavProps } from '../../../navigation';
 import React from 'react';
 import { Text, StyleSheet, View } from 'react-native';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  colors,
+  FabGroup,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 import {
   CustomerInvoiceList,
   LedgerList,
@@ -9,6 +14,7 @@ import {
   UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   SceneMap,
   TabBar,
@@ -21,10 +27,18 @@ import {
   RecordPaymentBottomModalSheet,
 } from '@zonofi/seller-payment-stack';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-
+import {
+  getCustomerInvoiceItemData,
+  updateAmountToPay,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>
 > = ({ navigation }) => {
+  const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const dispatch = useDispatch();
+
   const [index, setIndex] = React.useState(0);
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
@@ -32,7 +46,7 @@ export const CustomerProfileScreen: React.FC<
     { key: SELLER_NATIVE_APP_ROUTES.LEDGER_LIST, title: 'Ledgers' },
     {
       key: SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS,
-      title: 'Profile And Account Details',
+      title: 'Account Details',
     },
   ]);
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
@@ -46,19 +60,39 @@ export const CustomerProfileScreen: React.FC<
       screen: SELLER_NATIVE_APP_ROUTES.QRCODE_SCREEN,
     });
   };
+  const navigateToPaymentReceiptScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
+    });
+  };
 
+  const navigateToRecordManually = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN,
+    });
+  };
+
+  const navigateToRecordPaymentScreen = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
+    });
+  };
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
         navigate={navigate}
         onCustomerInvoiceItemPress={presentModal}
+        navigateToRecordManually={navigateToRecordManually}
       />
     </View>
   );
 
   const Payments = () => (
     <View style={styles.tabBarView}>
-      <CustomerPaymentList navigate={() => {}} />
+      <CustomerPaymentList navigate={() => {}} includeInviteId={true} />
     </View>
   );
 
@@ -84,6 +118,7 @@ export const CustomerProfileScreen: React.FC<
     <GradientView style={styles.container}>
       <OutstandingInvoiceAmountCard
         onPress={() => {
+          //@ts-ignore
           navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
             screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
           });
@@ -134,9 +169,27 @@ export const CustomerProfileScreen: React.FC<
           />
         )}
       />
+      {customerItem?.outStandingBalance > 0 && (
+        <FabGroup
+          actions={[
+            {
+              icon: 'clock-outline',
+              label: 'Record Payment',
+              onPress: () => {
+                dispatch(updateAmountToPay(customerItem?.outStandingBalance));
+                navigateToRecordPaymentScreen();
+              },
+              style: { backgroundColor: colors.cadetGrey.color },
+              color: colors.white.color,
+              labelTextColor: colors.white.color,
+              labelStyle: { backgroundColor: colors.charlestonGrey.color },
+            },
+          ]}
+        />
+      )}
       <RecordPaymentBottomModalSheet
         ref={bottomSheetModalRef}
-        navigate={navigate}
+        navigate={navigateToPaymentReceiptScreen}
       />
     </GradientView>
   );
@@ -164,6 +217,7 @@ const styles = StyleSheet.create({
   },
   tabBarStyle: {
     backgroundColor: colors.darkGunmetal.primary,
+    marginBottom: hp(1),
   },
   label: {
     fontFamily: fontConfig.default.regular.fontFamily,

@@ -60,6 +60,7 @@ const AppNavigator = () => {
         component={HomeStack}
         options={{
           headerShown: false,
+          statusBarTranslucent: true,
         }}
       />
       <Stack.Screen
