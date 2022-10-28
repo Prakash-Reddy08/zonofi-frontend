@@ -10,8 +10,15 @@ import {
   updatePaymentRequestId,
   useRecordPaymentMutation,
   PaymentMode as Mode,
+  getPaymentDate,
+  updatePaymentDate,
 } from '@zonofi/seller-rtk-store';
-import { FormKeys, Strings, useAppSelector } from '@zonofi/seller-utilities';
+import {
+  FormKeys,
+  getFormattedDate,
+  Strings,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
   areNil,
@@ -49,15 +56,16 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const amountToPay = useAppSelector(getAmountToPay);
   const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
   const { dismiss, dismissAll } = useBottomSheetModal();
-
+  const date = useAppSelector(getPaymentDate);
   console.error(amountToPay, 'amountToPay');
-
+  console.warn(response, 'response');
+  console.error(date, 'date');
   const onCollectPayment = () => {
     if (customerItem.sellerWorkspaceId && customerItem.inviteId) {
       post({
         sellerWorkspaceId: customerItem.sellerWorkspaceId,
         inviteId: customerItem.inviteId,
-        paymentDate: moment().format('YYYY-MM-DD'),
+        paymentDate: getFormattedDate(date, 'date-time'),
         paymentMode: !(formKey === FormKeys.ChequeForm)
           ? PaymentMode.CASH
           : PaymentMode.CHEQUE,

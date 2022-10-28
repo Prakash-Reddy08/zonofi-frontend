@@ -2,6 +2,7 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
   getSelectedInvoicesItems,
+  updatePaymentDate,
 } from '@zonofi/seller-rtk-store';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
@@ -19,6 +20,7 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoCardProps {}
@@ -36,7 +38,7 @@ export const ManualPaymentInfoCard: React.FC<
   const [dateSelection, setDateSelection] = useState({
     date: new Date(),
   });
-
+  const dispatch = useDispatch();
   const [openDateRange, setOpenDateRange] = useState(false);
   const [range, setRange] = useState({
     date: dateSelection.date,
@@ -53,6 +55,8 @@ export const ManualPaymentInfoCard: React.FC<
       setDateSelection({
         date: date,
       });
+      console.error(date, 'Date');
+      dispatch(updatePaymentDate(date.toString()));
     },
     [setOpenDateRange, setRange]
   );
@@ -78,7 +82,7 @@ export const ManualPaymentInfoCard: React.FC<
         style={styles.dateContainer}
       >
         <Text style={styles.boldText14}>
-          {getFormattedDate(dateSelection?.date, 'short-with-year')}
+          {getFormattedDate(dateSelection?.date.toString(), 'short-with-year')}
         </Text>
         <Icon
           name="calendar"

@@ -58,7 +58,18 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN}
         component={PaymentReceiptScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <PaymentStackHeader
+                navigation={navigation}
+                title="Payment Receipt"
+                buttonText="Share"
+                isEnabled={false}
+              />
+            );
+          },
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN}

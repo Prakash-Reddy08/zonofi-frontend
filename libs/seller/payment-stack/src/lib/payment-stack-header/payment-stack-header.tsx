@@ -17,10 +17,11 @@ import { Strings } from '@zonofi/zono-money-helpers';
 /* eslint-disable-next-line */
 export interface PaymentStackHeaderProps {
   onBackPress?: () => void;
-  navigation: any;
+  navigation?: any;
   title: string;
   buttonText?: string;
   onButtonPress?: () => void;
+  isEnabled?: boolean;
 }
 
 export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
@@ -29,6 +30,7 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
   title,
   buttonText,
   onButtonPress,
+  isEnabled = true,
 }) => {
   const workspace = useAppSelector(getWorkspace);
   const onBackButtonPress = () => {
@@ -50,14 +52,16 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
     <Header
       leftContainer={
         <View style={styles.container}>
-          <TouchableOpacity style={styles.button} onPress={onBackButtonPress}>
-            <Icon
-              name="chevron-left"
-              type="entypo"
-              color={colors.white.color}
-              size={25}
-            />
-          </TouchableOpacity>
+          {isEnabled && (
+            <TouchableOpacity style={styles.button} onPress={onBackButtonPress}>
+              <Icon
+                name="chevron-left"
+                type="entypo"
+                color={colors.white.color}
+                size={25}
+              />
+            </TouchableOpacity>
+          )}
           <Text style={styles.title}>{_.startCase(_.camelCase(title))}</Text>
         </View>
       }
