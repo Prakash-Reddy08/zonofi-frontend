@@ -1,5 +1,8 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { widthPercentageToDPBoundsViewPort as wvp } from '@zonofi/shared';
+import {
+  widthPercentageToDPBoundsViewPort as wvp,
+  heightPercentageToDPBoundsViewPort as hvp,
+} from '@zonofi/shared';
 import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { StyleSheet, View, Text, TouchableOpacity } from 'react-native';
@@ -84,7 +87,7 @@ export const LedgerViewTabs: React.FC<LedgerViewTabsProps> = ({
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            setListView(false);
+            setListView(true);
           }}
           style={[
             styles.iconView,
@@ -118,11 +121,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     textTransform: 'capitalize',
-    paddingLeft: 20,
+    paddingHorizontal: wvp(10),
     paddingBottom: 6,
   },
   highlight: {
-    width: '100%',
     height: 3,
     backgroundColor: colors.venetianRed.color,
     borderRadius: 3,
@@ -130,22 +132,18 @@ const styles = StyleSheet.create({
   tabView: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginLeft: '15rem',
+    justifyContent: 'center',
   },
   topView: {
-    marginRight: '15rem',
     backgroundColor: colors.eerieBlack.color,
-    width: '100rem',
-    height: '36rem',
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
   },
   iconView: {
-    width: '46rem',
-    height: '30rem',
-    marginHorizontal: '2rem',
+    width: wvp(46),
+    height: hvp(30),
     borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',

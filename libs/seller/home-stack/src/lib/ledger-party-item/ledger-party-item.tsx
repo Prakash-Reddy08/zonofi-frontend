@@ -2,7 +2,7 @@ import {
   ShimmerText,
   ShimmerView,
 } from '@zonofi/field-collection-design-system';
-import { AvatarIcon, colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
@@ -14,6 +14,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { Avatar } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface LedgerPartyItemProps {
@@ -65,7 +66,7 @@ export const LedgerPartyItem: React.FC<LedgerPartyItemProps> = ({
           }}
           style={{ paddingRight: wp(2) }}
         >
-          <AvatarIcon title={customerName} />
+          <Avatar title={customerName} />
         </ShimmerView>
         <ShimmerText
           ref={contentRef}

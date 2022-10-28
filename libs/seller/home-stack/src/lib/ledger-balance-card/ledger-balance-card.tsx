@@ -13,6 +13,7 @@ import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
+import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -56,17 +57,18 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
   const getContentColor = (value?: number) => {
     if (!_.isUndefined(value)) {
       if (value > 0) return colors.munsellGreen.color;
-      else return colors.venetianRed.color;
-    } else return '';
+      else if (value < 0) return colors.venetianRed.color;
+      else return colors.white.color;
+    } else return colors.manatee.color;
   };
 
   const primaryContent = `${getFormattedAmount(
     response?.data?.openingBalance
-  )} ${response.data?.openingBalanceType.slice(0, 2)}`;
+  )} ${response.data?.openingBalanceType[0]}r`;
 
   const secondaryContent = `${getFormattedAmount(
     response?.data?.closingBalance
-  )} ${response.data?.closingBalanceType.slice(0, 2)}`;
+  )} ${response.data?.closingBalanceType[0]}r`;
 
   const dateRange = `${getFormattedDate(
     range.startDate,
@@ -74,18 +76,21 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
   )} - ${getFormattedDate(range.endDate, 'short-reverse')}`;
 
   return (
-    <View style={styles.container}>
-      <DividerSplitDataItem
-        dividerColor={colors.metallicSilver.color}
-        primaryContent={primaryContent}
-        primaryHeader={Strings.OPENG_BALANCE}
-        primaryContentLoading={response?.isLoading}
-        primaryContentColor={getContentColor(response.data?.openingBalance)}
-        secondaryHeader={PAY_OR_RECIEVE}
-        secondaryContent={secondaryContent}
-        secondaryContentLoading={response?.isLoading}
-        secondaryContentColor={getContentColor(response.data?.closingBalance)}
-      />
+    <View>
+      <View style={styles.container}>
+        <DividerSplitDataItem
+          dividerColor={colors.metallicSilver.color}
+          primaryContent={primaryContent}
+          primaryHeader={Strings.OPENG_BALANCE}
+          primaryContentLoading={response?.isLoading}
+          primaryContentColor={getContentColor(response.data?.openingBalance)}
+          secondaryHeader={PAY_OR_RECIEVE}
+          secondaryContent={secondaryContent}
+          secondaryContentLoading={response?.isLoading}
+          secondaryContentColor={getContentColor(response.data?.closingBalance)}
+        />
+      </View>
+      <Divider style={styles.divider} />
       <View style={styles.row}>
         <View style={styles.paddingR}>
           <HeaderSubheader
@@ -123,6 +128,11 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row' },
   paddingR: { paddingRight: wp(20) },
+  divider: {
+    backgroundColor: colors.manatee.color,
+    height: 1,
+    marginVertical: hp(1),
+  },
 });
 
 export default LedgerBalanceCard;

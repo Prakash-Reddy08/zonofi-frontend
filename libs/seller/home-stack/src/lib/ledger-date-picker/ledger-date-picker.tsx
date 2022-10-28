@@ -1,5 +1,9 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { getFormattedDate } from '@zonofi/seller-utilities';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  widthPercentageToDPBoundsViewPort as wvp,
+} from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -21,28 +25,24 @@ export const LedgerDatePicker: React.FC<LedgerDatePickerProps> = ({
       }}
       style={styles.container}
     >
-      <View style={styles.innerContainer}>
-        <View style={styles.dateInputStyle}>
-          <Icon
-            name="calendar-month"
-            type="material-community"
-            size={18}
-            color={colors.manatee.color}
-          />
-          <Text style={styles.regularText}>
-            {`${getFormattedDate(
-              dateRange.startDate,
-              'long-simple'
-            )} • ${getFormattedDate(dateRange.endDate, 'long-simple')}`}
-          </Text>
-          <Icon
-            name="pencil-outline"
-            type="material-community"
-            size={20}
-            color={colors.manatee.color}
-          />
-        </View>
-      </View>
+      <Icon
+        name="calendar-month"
+        type="material-community"
+        size={18}
+        color={colors.manatee.color}
+      />
+      <Text style={styles.regularText}>
+        {`${getFormattedDate(
+          dateRange.startDate,
+          'long-simple'
+        )} • ${getFormattedDate(dateRange.endDate, 'long-simple')}`}
+      </Text>
+      <Icon
+        name="pencil-outline"
+        type="material-community"
+        size={20}
+        color={colors.manatee.color}
+      />
     </TouchableOpacity>
   );
 };
@@ -53,22 +53,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 15,
     justifyContent: 'space-between',
-  },
-  innerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  dateInputStyle: {
-    flex: 1,
-    height: '40rem',
-    borderRadius: 5,
-    borderColor: colors.onyx.color,
-    borderWidth: 1.5,
-    padding: '8rem',
-    marginHorizontal: '8rem',
-    alignItems: 'center',
-    flexDirection: 'row',
+    borderColor: colors.gunMetal.color,
+    borderWidth: 2,
+    borderRadius: 10,
+    marginVertical: hvp(5),
+    paddingVertical: hvp(8),
   },
   regularText: {
     ...fontConfig.default.regular,
