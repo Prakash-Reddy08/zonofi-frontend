@@ -295,35 +295,6 @@ export const DueColumns = (setSort, sortBy) => {
       alignment: 'flex-start',
     },
     {
-      id: 'customerName',
-      Header: () => {
-        return <Text style={styles.thead}>Customer Name</Text>;
-      },
-      accessor: (data) => {
-        return (
-          <Pressable
-            onPress={() => {
-              dispatch(updateInviteId(data.inviteId));
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('customers', {
-                screen: 'profile',
-              });
-            }}
-            style={styles.textAccessor}
-          >
-            <span style={{ borderBottom: '1px solid white' }}>
-              {data?.customerName}
-            </span>
-          </Pressable>
-        );
-      },
-      alignment: 'flex-start',
-    },
-    {
       id: 'invoiceDate',
       Header: () => {
         return (
@@ -348,6 +319,35 @@ export const DueColumns = (setSort, sortBy) => {
           <Text style={styles.textAccessor}>
             {moment(data?.invoiceDate).format('Do MMM, YYYY')}
           </Text>
+        );
+      },
+      alignment: 'flex-start',
+    },
+    {
+      id: 'customerName',
+      Header: () => {
+        return <Text style={styles.thead}>Customer Name</Text>;
+      },
+      accessor: (data) => {
+        return (
+          <Pressable
+            onPress={() => {
+              dispatch(updateInviteId(data.inviteId));
+              navigation.reset({
+                //@ts-ignore
+                routes: [{ name: 'payments' }],
+              });
+              //@ts-ignore
+              navigation.navigate('customers', {
+                screen: 'profile',
+              });
+            }}
+            style={styles.textAccessor}
+          >
+            <span style={{ borderBottom: '1px solid white' }}>
+              {data?.customerName}
+            </span>
+          </Pressable>
         );
       },
       alignment: 'flex-start',
@@ -413,8 +413,8 @@ export const DueColumns = (setSort, sortBy) => {
               }}
             >
               <sup>₹</sup>
-              {data?.amountPaid
-                ? (+data?.amountPaid)
+              {data?.paidAmount
+                ? (+data?.paidAmount)
                     .toFixed(2)
                     .toString()
                     .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
