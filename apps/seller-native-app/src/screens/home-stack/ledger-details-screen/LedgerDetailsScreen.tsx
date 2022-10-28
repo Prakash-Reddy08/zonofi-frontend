@@ -18,14 +18,16 @@ export const LedgerDetailsScreen: React.FC<
   HomeStackNavProps<'LedgerDetailsScreen'>
 > = ({ navigation, route }) => {
   const workspaceId = useAppSelector(getWorkspace).id;
-  const partyWorkspaceId = route.params.id;
+  const partyWorkspaceId = route.params.partyWorkspaceId;
   const [openDateRange, setOpenDateRange] = useState(false);
   const [dateRange, setDateRange] = useState({
-    startDate: moment().subtract(30).toString(),
-    endDate: moment().toString(),
+    startDate: moment().subtract(29, 'days').toDate(),
+    endDate: moment().toDate(),
   });
   const [viewLast30, setViewLast30] = useState(true);
   const [listView, setListView] = useState(true);
+
+  console.warn(dateRange);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);

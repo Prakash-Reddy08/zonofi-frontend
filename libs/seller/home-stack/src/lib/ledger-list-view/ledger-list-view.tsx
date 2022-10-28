@@ -22,7 +22,7 @@ import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 export interface LedgerListViewProps {
   workspaceId: string;
   partyWorkspaceId: string;
-  range: { startDate: string; endDate: string };
+  range: { startDate: Date; endDate: Date };
 }
 
 export const LedgerListView: React.FC<LedgerListViewProps> = ({
@@ -42,12 +42,13 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
         params: {
           partyWorkspaceId: partyWorkspaceId,
           fromDate: getFormattedDate(range.startDate, 'slashed'),
-          toDate: getFormattedDate(range.startDate, 'slashed'),
+          toDate: getFormattedDate(range.endDate, 'slashed'),
           pageNo: pageNo,
         },
       });
     }
   }, [workspaceId, partyWorkspaceId, range, pageNo]);
+  console.warn(response);
 
   const parseData = () => {
     if (response.data) {

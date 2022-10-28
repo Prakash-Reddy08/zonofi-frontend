@@ -11,7 +11,7 @@ import Icon from 'react-native-easy-icon';
 /* eslint-disable-next-line */
 export interface LedgerDatePickerProps {
   setOpenDateRange: (state: boolean) => void;
-  dateRange: { startDate: string; endDate: string };
+  dateRange: { startDate: Date; endDate: Date };
 }
 
 export const LedgerDatePicker: React.FC<LedgerDatePickerProps> = ({

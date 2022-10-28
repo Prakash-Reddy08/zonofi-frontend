@@ -24,7 +24,7 @@ import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-d
 export interface LedgerBalanceCardProps {
   workspaceId: string;
   partyWorkspaceId: string;
-  range: { startDate: string; endDate: string };
+  range: { startDate: Date; endDate: Date };
   listView: boolean;
 }
 

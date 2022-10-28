@@ -10,7 +10,7 @@ export const getFormattedAmount = (amt?: number | null) => {
 };
 
 export const getFormattedDate = (
-  date?: string,
+  date?: string | Date,
   format?:
     | 'short-simple'
     | 'short'
