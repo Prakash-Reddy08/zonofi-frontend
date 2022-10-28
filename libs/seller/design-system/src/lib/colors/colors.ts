@@ -7,7 +7,7 @@ export const colors = {
     primaryShade: '#A1A3B3',
   },
   darkGunmetal: {
-    primary: '#21222B',
+    primary: '#2D2F39BF',
     secondary: '#202129',
     tertiary: '#24252F',
   },
@@ -59,7 +59,7 @@ export const colors = {
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {
     color: '#2D2F39',
-    opacity50: '#2D2F3980',
+    opacity50: '#2D2F39BF',
   },
   maximumBlue: {
     color: '#4CA6D0',

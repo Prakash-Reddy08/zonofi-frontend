@@ -130,11 +130,11 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer20}
           />
-          <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            { overdueDays && (
+          {!_.isNil(getOverDueDays(date, true)) && (
+            <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
               <Tag variant={StatusVariants.ERROR} text={overdueDays} />
-            )}
-          </ShimmerView>
+            </ShimmerView>
+          )}
         </View>
       </View>
       <Divider style={styles.divider} />

@@ -33,7 +33,7 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
   const token = useAppSelector(getToken);
   const paymentRequestId = useAppSelector(getPaymentRequestId);
   const [isLoading, setIsLoading] = useState(false);
-  const baseUrl = getConfigValue('APPS_ENDPOINT');
+  const baseUrl = getConfigValue('API_ENDPOINT');
 
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
