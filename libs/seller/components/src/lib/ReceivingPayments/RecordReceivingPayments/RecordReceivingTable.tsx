@@ -13,25 +13,25 @@ import ReactTable from '../../ReactTable';
 const RecordReceivingTable = ({
   data,
   setSelectState,
-  getAllIds,
   selectAllCheckBoxState,
-  updatePaymentsNarration,
+  setPaymentNarration,
+  getAllIds,
 }) => {
-  const [recordRanges, setRecordRanges] = useState({
-    startRecord: 0,
-    endRecord: 0,
-    totalRecords: 0,
-  });
-  const [pageNo, setPageNo] = useState(1);
-  const [pageLimit, setPageLimit] = useState(20);
-  const [searchText, setSearchText] = useState('');
-  const route = useRoute();
-
   const handleCheckBoxSelection = (selectedId) => {
     setSelectState((state) => {
       return state?.map((item) => {
         return item.value === selectedId
           ? { ...item, selected: !item.selected }
+          : item;
+      });
+    });
+  };
+
+  const handleNarrationChange = (paymentId, narration) => {
+    setPaymentNarration((state) => {
+      return state?.map((item) => {
+        return item.paymentTransactionId === paymentId
+          ? { ...item, narration: narration }
           : item;
       });
     });
@@ -54,13 +54,14 @@ const RecordReceivingTable = ({
                 alignItems: 'center',
               }}
             >
-              <div
+              {/* <div
                 style={{
                   textAlign: 'center',
                   paddingLeft: 19,
                 }}
                 onClick={() => {
                   getAllIds(!selectAllCheckBoxState);
+                  // setSelectAll(!selectAll);
                 }}
               >
                 {selectAllCheckBoxState ? (
@@ -68,7 +69,7 @@ const RecordReceivingTable = ({
                 ) : (
                   <img src={SVGS.CheckBox} />
                 )}
-              </div>
+              </div> */}
               <div
                 style={{
                   fontFamily: 'Fira Sans',
@@ -93,7 +94,7 @@ const RecordReceivingTable = ({
                 justifyContent: 'left',
               }}
             >
-              <div
+              {/* <div
                 style={{
                   textAlign: 'center',
                   paddingLeft: 19,
@@ -108,7 +109,7 @@ const RecordReceivingTable = ({
                 ) : (
                   <img src={SVGS.CheckBox} />
                 )}
-              </div>
+              </div> */}
               <div
                 style={{
                   fontFamily: 'Fira Sans',
@@ -490,19 +491,17 @@ const RecordReceivingTable = ({
                 marginLeft: '2%',
               }}
             >
-              {data?.narration?.length > 0 && (
-                <TextInput
-                  //@ts-ignore
-                  value={data?.narration ?? '-'}
-                  style={styles.inputValueStyle}
-                  underlineColorAndroid="transparent"
-                  onChangeText={(value) => {
-                    updatePaymentsNarration(data?.id, value);
-                  }}
-                  //@ts-ignore
-                  editable={true}
-                />
-              )}
+              <TextInput
+                //@ts-ignore
+                value={data?.narration}
+                style={styles.inputValueStyle}
+                underlineColorAndroid="transparent"
+                onChangeText={(value) => {
+                  handleNarrationChange(data?.id, value);
+                }}
+                //@ts-ignore
+                editable={true}
+              />
               <img src={SVGS.Edit} style={{ paddingLeft: 17 }} />
             </div>
           );
@@ -654,7 +653,6 @@ const styles = EStyleSheet.create({
     fontSize: 14,
     fontWeight: 500,
     color: Colors.zonoWhite,
-    textAlign: 'center',
     paddingLeft: 17,
     marginRight: 10,
   },

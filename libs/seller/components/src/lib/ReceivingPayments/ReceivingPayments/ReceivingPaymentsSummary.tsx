@@ -45,8 +45,8 @@ const ReceivingPaymentsSummary: React.FC<ReceivingPaymentsSummaryProps> = ({
       )}
       <View style={styles.summaryCardLine} />
       {SummaryCard(
-        'Amount Received By UPI',
-        summaryData?.totalAmountByUPI ?? 0
+        'Amount Received By Others',
+        summaryData?.totalAmountByOthers ?? 0
       )}
     </View>
   );
