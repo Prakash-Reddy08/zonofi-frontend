@@ -9,6 +9,7 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   navigation,
 }) => {
   const navigateToDetailsScreen = (id: string) => {
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.LEDGER_DETAILS_SCREEN, {
       id: id,
     });

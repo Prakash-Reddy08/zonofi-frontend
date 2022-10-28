@@ -117,4 +117,5 @@ export const colors = {
     color: '#909195',
   },
   onyx: { color: '33383B' },
+  graniteGrey: { color: '#676768' },
 };

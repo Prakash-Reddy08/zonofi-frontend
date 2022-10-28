@@ -425,5 +425,8 @@
   "CLIENTS": "CLIENTS",
   "DETAILS": "Details",
   "SUMMARY": "Summary",
-  "PRINCIPAL_LEDGER": "Principal Ledger"
+  "PRINCIPAL_LEDGER": "Principal Ledger",
+  "NO_TRANSACTIONS": "There are no transactions in the given dates",
+  "LAST_30_DAYS": "Last 30 Days",
+  "DATE_RANGE": "Date Range"
 }

@@ -21,16 +21,19 @@ import { DividerSplitDataItem } from '../divider-split-data-item/divider-split-d
 
 /* eslint-disable-next-line */
 export interface LedgerBalanceCardProps {
+  workspaceId: string;
   partyWorkspaceId: string;
   range: { startDate: string; endDate: string };
+  listView: boolean;
 }
 
 export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
+  workspaceId,
   partyWorkspaceId,
   range,
+  listView,
 }) => {
   const [fetch, response] = useLazyGetPrincipalLedgerBalanceQuery();
-  const workspaceId = useAppSelector(getWorkspace).id;
 
   React.useEffect(() => {
     if (workspaceId && partyWorkspaceId) {
@@ -87,7 +90,7 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
         <View style={styles.paddingR}>
           <HeaderSubheader
             header={dateRange}
-            subHeader={Strings.DETAILS}
+            subHeader={listView ? Strings.DETAILS : Strings.SUMMARY}
             headerColor={colors.metallicSilver.color}
             subHeaderColor={colors.white.color}
           />
