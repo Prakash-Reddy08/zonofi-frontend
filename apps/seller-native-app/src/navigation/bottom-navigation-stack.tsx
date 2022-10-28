@@ -10,6 +10,7 @@ import { FeedsScreen } from '../screens';
 import { Header } from '@zonofi/seller-home-stack';
 import { Svgs } from '../assets/svgs';
 import { PaymentStack } from './payment-stack';
+import { SettingsStack } from './settings-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -123,14 +124,14 @@ export const BottomNavigationStack: React.FC<
         }}
       /> */}
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.MORESTACK}
-        component={FeedsScreen}
+        name={SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK}
+        component={SettingsStack}
         options={{
           unmountOnBlur: true,
-          tabBarLabel: Strings.MORE,
+          tabBarLabel: Strings.SETTINGS,
           headerShown: false,
           tabBarIcon: ({ focused }) =>
-            focused ? <Svgs.BoxesFocus /> : <Svgs.Boxes />,
+            focused ? <Svgs.SettingsFocus /> : <Svgs.Settings />,
         }}
       />
     </Tab.Navigator>

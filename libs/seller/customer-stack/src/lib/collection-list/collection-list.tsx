@@ -107,12 +107,13 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         <CollectionItem
           key={item.inviteId}
           amount={item.invoiceAmount}
-          date={item?.dueInvoice?.dueDate}
+          dueDate={item?.dueInvoice?.dueDate}
+          lastPaymentDate={item?.lastPayment?.paymentDate}
           numberOfInvoices={item.totalInvoices}
           customerCode={`#${item.customerCode}`}
           customerName={item.companyName}
+          mobileNo={item.phone.slice(3)}
           overdue={item.overdueAmount > 0}
-          showOverdue={variant !== CollectionListVariants.OVERDUE}
           inviteId={item?.inviteId}
           onPress={() => {
             dispatch(updateCustomerInvoiceItemData(item));
