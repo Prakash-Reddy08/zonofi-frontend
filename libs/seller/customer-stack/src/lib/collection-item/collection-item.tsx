@@ -96,7 +96,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     { heading: Strings.TOTAL_AMT, value: formattedAmount },
     { heading: Strings.DUE_DATE, value: formattedDueDate },
     { heading: Strings.NO_OF_INVOICES, value: formattedNumber },
-    { heading: Strings.LAST_PAYMENT_DATE, value: formattedLastPayDate },
+    // { heading: Strings.LAST_PAYMENT_DATE, value: formattedLastPayDate },
   ];
 
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1.2,
   },
   boldText: {
-    ...fontConfig.default.bold,
+    ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.white.color,
   },
