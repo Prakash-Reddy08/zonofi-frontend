@@ -136,70 +136,6 @@ const ViewAllCustomer = (props) => {
   const columns = useMemo(
     () => [
       {
-        id: 'date',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Due Date
-              </div>
-              <Pressable
-                onPress={() => {
-                  setShow({ ...show, due: !show.due });
-                  setValue('dueDate');
-                }}
-              >
-                {getSvgComponent(show.due)}
-              </Pressable>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '2%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 17,
-                }}
-              >
-                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
-      {
         id: 'customerCode',
         Header: () => {
           return (
@@ -211,7 +147,6 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-
                 justifyContent: 'center',
               }}
             >
@@ -235,20 +170,22 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                marginLeft: '2%',
                 justifyContent: 'center',
               }}
             >
               <div
                 onClick={() => {
                   dispatch(updateInviteId(data.inviteId));
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
+                  // navigation.reset({
+                  //   //@ts-ignore
+                  //   routes: [{ name: 'payments' }],
+                  // });
                   //@ts-ignore
                   navigation.navigate('customers', {
                     screen: 'profile',
+                    params: {
+                      screen: 'reports',
+                    },
                   });
                 }}
                 style={{
@@ -299,7 +236,7 @@ const ViewAllCustomer = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 width: '10rem',
-                marginLeft: '4.9%',
+                marginLeft: '2.9%',
               }}
             >
               <div
@@ -354,7 +291,7 @@ const ViewAllCustomer = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 width: '10rem',
-                marginLeft: '7.4%',
+                marginLeft: '5.4%',
                 justifyContent: 'center',
               }}
             >
@@ -416,7 +353,7 @@ const ViewAllCustomer = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 width: '10rem',
-                marginLeft: '8.3%',
+                marginLeft: '7.3%',
                 paddingBottom: 17,
                 paddingTop: 17,
                 justifyContent: 'right',

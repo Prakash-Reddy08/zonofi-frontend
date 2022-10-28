@@ -359,6 +359,7 @@ const TeamMemberOutstanding = ({
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                width: '60%',
               }}
             >
               <div
@@ -367,10 +368,10 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 10,
                 }}
               >
-                Due Date
+                Due in
               </div>
               <Pressable
                 onPress={() => {
@@ -389,6 +390,7 @@ const TeamMemberOutstanding = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                width: '52%',
               }}
             >
               <div
@@ -398,7 +400,8 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingTop: 20,
+                  paddingBottom: 20,
                 }}
               >
                 {moment(data?.dueDate).format('Do MMM, YYYY') ?? '-'}
@@ -419,7 +422,7 @@ const TeamMemberOutstanding = ({
                 justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                marginRight: '63%',
               }}
             >
               <div
@@ -431,7 +434,7 @@ const TeamMemberOutstanding = ({
                   paddingRight: '3px',
                 }}
               >
-                Invoice Amount
+                Amount
               </div>
               <Pressable
                 onPress={() => {
@@ -451,7 +454,8 @@ const TeamMemberOutstanding = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-end',
-                marginRight: '16%',
+                marginRight: '22%',
+                width: '60%',
               }}
             >
               <div
@@ -461,6 +465,7 @@ const TeamMemberOutstanding = ({
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
+                  marginRight: '22%',
                 }}
               >
                 <div
@@ -475,85 +480,6 @@ const TeamMemberOutstanding = ({
                   <sup>₹</sup>
                   {data?.invoiceAmount
                     ? (+data?.invoiceAmount)
-                        .toFixed(2)
-                        .toString()
-                        .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
-                    : '0.00'}
-                </div>
-              </div>
-            </div>
-          );
-        },
-        alignment: 'flex-end',
-      },
-      {
-        id: 'paidAmount',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                justifyContent: 'flex-end',
-                display: 'flex',
-                alignItems: 'center',
-                marginRight: '30%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingRight: '3px',
-                }}
-              >
-                Paid Amount
-              </div>
-              <Pressable
-                onPress={() => {
-                  setShow({ ...show, due: !show.due });
-                  setValue('paidAmount');
-                }}
-              >
-                {getSvgComponent(show.due)}
-              </Pressable>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                marginRight: '26%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: 'Fira Sans',
-                    fontSize: 14,
-                    fontWeight: 500,
-                    color: Colors.zonoWhite,
-                    textAlign: 'center',
-                  }}
-                >
-                  <sup>₹</sup>
-                  {data?.paidAmount
-                    ? (+data?.paidAmount)
                         .toFixed(2)
                         .toString()
                         .replace(/(\d)(?=(\d{2})+\d\.)/g, '$1,')
@@ -680,30 +606,30 @@ const TeamMemberOutstanding = ({
           color={Colors.zonoMellowYellow}
         />
 
-        <Card
+        {/* <Card
           title={'Total Amount'}
           amount={
             dayBookData?.outstandingByTeamMember?.summary
               ?.totalInvoicesAmount ?? 0
           }
           color={Colors.zonoNeonGreen}
-        />
-        <Card
+        /> */}
+        {/* <Card
           title={'Paid'}
           amount={
             dayBookData?.outstandingByTeamMember?.summary
               ?.totalPaidInvoiceAmount ?? 0
           }
           color={Colors.zonoMellowYellow}
-        />
-        <Card
+        /> */}
+        {/* <Card
           title={'Unpaid'}
           amount={
             dayBookData?.outstandingByTeamMember?.summary
               ?.totalUnpaidInvoiceAmount ?? 0
           }
           color={Colors.zonoBrightRed}
-        />
+        /> */}
       </>
     );
   };
