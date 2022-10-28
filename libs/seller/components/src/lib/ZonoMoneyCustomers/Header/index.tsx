@@ -35,12 +35,13 @@ const Header = (props) => {
 
   const customerNavigation = () => {
     // dispatch(updateInviteId(null));
-    navigation.reset({
-      //@ts-ignore
-      routes: [{ name: 'customers' }],
-    });
-    //@ts-ignore
-    navigation.navigate('list');
+    navigation.goBack();
+    // navigation.reset({
+    //   //@ts-ignore
+    //   routes: [{ name: 'customers' }],
+    // });
+    // //@ts-ignore
+    // navigation.navigate('list');
   };
 
   const handleKeyDown = (e) => {
@@ -100,6 +101,7 @@ const Header = (props) => {
               workspaceID={workspaceId}
               appliedFilters={appliedFilters}
               filters={[FilterType.routes]}
+              screenForFilters={'customers'}
             />
           </View>
           {!isSearchOpen && (

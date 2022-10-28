@@ -1,4 +1,4 @@
-import { Strings } from '@zonofi/seller-utilities';
+import { Strings, useAppSelector } from '@zonofi/seller-utilities';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
@@ -6,15 +6,16 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { getCustomerInvoiceItemData } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface OutstandingCardProps {}
 
 export const OutstandingCard: React.FC<OutstandingCardProps> = () => {
-  const outstanding = 52900;
+  const customerInvoiceItem = useAppSelector(getCustomerInvoiceItemData);
   const formattedOutstanding = Strings.AMOUNT_RUPPES.replace(
     'X',
-    outstanding.toLocaleString()
+    customerInvoiceItem?.outStandingBalance?.toLocaleString()
   );
 
   return (
@@ -27,7 +28,7 @@ export const OutstandingCard: React.FC<OutstandingCardProps> = () => {
 
 const styles = StyleSheet.create({
   outstandingContainer: {
-    backgroundColor: colors.japaneseIndigo.color,
+    backgroundColor: colors.japaneseIndigo.primary,
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginVertical: hp(1),
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
   boldText: {
     ...fontConfig.default.semiBold,
     fontSize: 14,
-    color: colors.munsellGreen.color,
+    color: colors.munsellGreen.primary,
   },
 });
 

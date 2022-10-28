@@ -1,8 +1,8 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
+import { RootState } from '../root';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, VerifyOTPResponse } from './model';
-import { SellerRootState } from '../root/types';
 
 export const USERAUTH_FEATURE_KEY = 'userAuth';
 
@@ -17,7 +17,7 @@ export interface UserAuthState {
 
 export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
-  otp: ''
+  otp: '',
 };
 
 export const userSlice = createSlice({
@@ -25,7 +25,6 @@ export const userSlice = createSlice({
   initialState: initialUserAuthState,
   reducers: {
     onAuthSuccess(state, action: PayloadAction<VerifyOTPResponse>) {
-      state.isAuthenticated = _.isUndefined(action.payload.alertMessage);
       state.userData = action.payload;
       state.token = action.payload.token;
       state.refreshToken = action.payload.refreshToken;
@@ -34,7 +33,7 @@ export const userSlice = createSlice({
       state.refreshToken = action.payload.refreshToken;
       state.token = action.payload.token;
     },
-    logOut(state, action: PayloadAction<void>) {
+    logOut(state) {
       state.isAuthenticated = initialUserAuthState.isAuthenticated;
       state.otp = initialUserAuthState.otp;
       state.refreshToken = initialUserAuthState.refreshToken;
@@ -42,7 +41,10 @@ export const userSlice = createSlice({
     },
     onSendOTPSuccess(state, action: PayloadAction<SendOTPResponse>) {
       state.otp = action?.payload?.otp?.toString();
-    }
+    },
+    authenticate(state) {
+      state.isAuthenticated = true;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -57,14 +59,15 @@ export const userSlice = createSlice({
         userSlice.caseReducers.onAuthSuccess(state, action);
       }
     );
-  }
+  },
 });
 
 export const userAuthReducer = userSlice.reducer;
 
-export const { onAuthSuccess, onRefreshToken, logOut } = userSlice.actions;
+export const { onAuthSuccess, onRefreshToken, logOut, authenticate } =
+  userSlice.actions;
 
-export const getUserAuthState = (rootState: SellerRootState): UserAuthState =>
+export const getUserAuthState = (rootState: RootState): UserAuthState =>
   rootState[USERAUTH_FEATURE_KEY];
 
 export const getToken = createSelector(
@@ -86,5 +89,10 @@ export const getIsAuthenticated = createSelector(
   getUserAuthState,
   (state) => state.isAuthenticated
 );
+
+// export const getWorkspaceId = createSelector(
+//   getUserAuthState,
+//   (state) => state.userData?.workspace?.id
+// );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

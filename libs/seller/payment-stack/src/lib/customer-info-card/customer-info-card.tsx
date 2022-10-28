@@ -1,5 +1,14 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/seller-utilities';
+import {
+  getCustomerInvoiceItemData,
+  getSelectedInvoicesItems,
+} from '@zonofi/seller-rtk-store';
+import {
+  getFormattedAmount,
+  getFormattedDate,
+  Strings,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import moment from 'moment';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -10,49 +19,67 @@ import {
 } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
-export interface CustomerInfoCardProps {}
+export interface CustomerInfoCardProps {
+  displayInvoices?: boolean;
+  displayoutStanding?: boolean;
+}
 
-export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({}) => {
-  const MOCK_DATA = {
-    name: 'Sri Karilali Amman Agency',
-    invoiceNumber: '123678222',
-    date: moment(),
-    amount: 25345,
-  };
-
-  const formattedInvoiceNumber = `${Strings.INVOICE_NUMBER} • ${MOCK_DATA.invoiceNumber}`;
-  const formattedAmount = Strings.AMOUNT_RUPPES.replace(
-    'X',
-    MOCK_DATA.amount.toLocaleString()
-  );
-
+const getInvoiceDetails = (docNumber: string, amount: number) => {
   return (
-    <View>
-      <View style={styles.detailsContainer}>
-        <Text style={styles.regularText18}>{MOCK_DATA.name}</Text>
-        <Divider style={styles.divider} />
-        <View style={styles.invoiceInfoContainer}>
-          <View>
-            <Text style={styles.boldText16}>{formattedInvoiceNumber}</Text>
-            <Text style={styles.regularText14}>
-              {moment(MOCK_DATA.date).format(Strings.DATE_FORMAT)}
-            </Text>
-          </View>
-          <View style={styles.paddingV}>
-            <Text style={styles.boldText18}>{formattedAmount}</Text>
-          </View>
-        </View>
+    <View style={styles.invoiceInfoContainer}>
+      <View>
+        <Text
+          style={styles.boldText16}
+        >{`${Strings.INVOICE_NUMBER} • ${docNumber}`}</Text>
+        {/* <Text style={styles.regularText14}>
+          {getFormattedDate(moment().toString())}
+        </Text> */}
+      </View>
+      <View style={styles.paddingV}>
+        <Text style={styles.boldText18}>{getFormattedAmount(amount)}</Text>
       </View>
     </View>
+  );
+};
+
+export const CustomerInfoCard: React.FC<CustomerInfoCardProps> = ({
+  displayInvoices = true,
+  displayoutStanding,
+}) => {
+  const selectedInvoices = useAppSelector(getSelectedInvoicesItems);
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+  const formattedOutstanding = Strings.AMOUNT_RUPPES.replace(
+    'X',
+    customer?.outStandingBalance?.toLocaleString()
+  );
+  return (
+    // <View>
+    <View style={styles.detailsContainer}>
+      <Text style={styles.regularText18}>{customer.companyName}</Text>
+      <Divider style={styles.divider} />
+      {displayInvoices &&
+        selectedInvoices?.map((invoice) => {
+          return getInvoiceDetails(invoice?.docNumber, invoice?.invoiceAmount);
+        })}
+      {displayoutStanding && (
+        <View style={styles.outstandingContainer}>
+          <Text style={styles.boldText}>{Strings.TOTAL_OUTSTANDING}</Text>
+          <Text style={styles.boldText}>{formattedOutstanding}</Text>
+        </View>
+      )}
+    </View>
+    // </View>
   );
 };
 
 const styles = StyleSheet.create({
   detailsContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    paddingHorizontal: wp(3),
-    marginHorizontal: wp(-3),
+    paddingHorizontal: wp(4),
     paddingVertical: hp(2),
+    borderColor: colors.mediumAquamarine.color,
+    borderWidth: 1,
+    borderRadius: 10,
   },
   regularText18: {
     ...fontConfig.default.regular,
@@ -87,18 +114,15 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   outstandingContainer: {
-    backgroundColor: colors.japaneseIndigo.color,
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginVertical: hp(1),
-    paddingVertical: hp(2),
-    paddingHorizontal: wp(3),
+    paddingVertical: hp(1),
     borderRadius: 4,
   },
-  boldText14Green: {
-    ...fontConfig.default.semiBold,
-    fontSize: 14,
-    color: colors.munsellGreen.color,
+  boldText: {
+    ...fontConfig.default.bold,
+    fontSize: 16,
+    color: colors.white.color,
   },
 });
 

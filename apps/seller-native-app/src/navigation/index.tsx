@@ -9,21 +9,27 @@ import {
 import { AuthStack } from './auth-stack';
 import { HomeStack } from './home-stack';
 import { ChannelsStack } from './channels-stack';
+import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 const Stack = createNativeStackNavigator();
 
 export const RootNavigator = () => {
-  const isAuthenticated = true;
-
+  const isAuthenticated = useAppSelector(getIsAuthenticated);
+  const workspaceId = useAppSelector(getWorkspaceId);
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
       <Stack.Navigator>
-        {isAuthenticated ? AppNavigator() : AuthNavigator()}
+        {isAuthenticated && !_.isEmpty(workspaceId)
+          ? AppNavigator()
+          : AuthNavigator()}
       </Stack.Navigator>
     </NavigationContainer>
   );
@@ -45,17 +51,29 @@ const AppNavigator = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK}
         component={BottomNavigationStack}
-        options={{ headerShown: false }}
+        options={{
+          headerShown: false,
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.HOMESTACK}
         component={HomeStack}
+        options={{
+          headerShown: false,
+          statusBarTranslucent: true,
+        }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
+        component={CustomerStack}
         options={{ headerShown: false }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK}
         component={ChannelsStack}
-        options={{ headerShown: false }}
+        options={{
+          headerShown: false,
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK}

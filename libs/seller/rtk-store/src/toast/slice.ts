@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ErrorVariants, RootState } from '@zonofi/zono-money-helpers';
-import { Toast } from './model';
+import { RootState } from '../root';
+import { ErrorVariants, Toast } from './model';
 
 export const TOAST_FEATURE_KEY = 'toast';
 
@@ -8,7 +8,7 @@ export const initialToastState: Toast = {
   canDisplay: false,
   message: '',
   responseStatus: '',
-  type: ErrorVariants.SUCCESS
+  type: ErrorVariants.SUCCESS,
 };
 
 export const toastSlice = createSlice({
@@ -23,8 +23,8 @@ export const toastSlice = createSlice({
     },
     hideToast(state) {
       state.canDisplay = false;
-    }
-  }
+    },
+  },
 });
 
 export const toastReducer = toastSlice.reducer;

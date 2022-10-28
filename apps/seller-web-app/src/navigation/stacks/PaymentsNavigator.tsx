@@ -29,6 +29,9 @@ import {
   DaybookCustomerLedgerSummary,
   DaybookViewAllDueByRoute,
   DaybookTeamMemberOutstanding,
+  ReceivingPaymentsLayout,
+  RecordReceivingPaymentsLayout,
+  ReceivingPaymentsDetailsLayout,
 } from '../../screens';
 
 import { connect } from 'react-redux';
@@ -185,6 +188,18 @@ const PaymentsNavigator = (props) => {
             <Payments.Screen name="daybook" component={DaybookStackScreen} />
             <Payments.Screen name="invoices" component={InvoicesStackScreen} />
             <Payments.Screen name="transactions" component={PaymentsLayout} />
+            <Payments.Screen
+              name="receivingPayments"
+              component={ReceivingPaymentsLayout}
+            />
+            <Payments.Screen
+              name="recordReceivingPayments"
+              component={RecordReceivingPaymentsLayout}
+            />
+            <Payments.Screen
+              name="receivingPaymentsDetails"
+              component={ReceivingPaymentsDetailsLayout}
+            />
             <Payments.Screen name="customers" component={CustomerStackScreen} />
             <Payments.Screen name="records" component={PaymentsRecordsLayout} />
             <Payments.Screen name="details" component={PaymentsDetailsLayout} />

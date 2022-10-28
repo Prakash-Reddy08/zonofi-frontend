@@ -1,7 +1,15 @@
-import { sellerApi } from '../api';
-import { InvoiceBysellerRequest, ListInvoices } from './model';
+import { Api } from '../api';
+import {
+  workspaceDetails,
+  AccountDetailsRequest,
+  AccountDetailsResponse,
+  CustomerInvoicesRequest,
+  CustomerInvoicesResponse,
+  InvoiceBysellerRequest,
+  ListInvoices,
+} from './model';
 
-export const invoiceApi = sellerApi.injectEndpoints({
+export const invoiceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getInvoiceDetailsBySeller: builder.mutation<
       ListInvoices,
@@ -15,7 +23,39 @@ export const invoiceApi = sellerApi.injectEndpoints({
         };
       },
     }),
+    getWorkSpaceDetailsById: builder.query<workspaceDetails, string>({
+      query: (workSpaceId) => `guest/workspace/${workSpaceId}`,
+    }),
+    getAccountDetails: builder.mutation<
+      AccountDetailsResponse,
+      AccountDetailsRequest
+    >({
+      query(AccountDetailsRequest: AccountDetailsRequest) {
+        return {
+          url: `invoiceservice/party/vaccount`,
+          method: 'GET',
+          params: AccountDetailsRequest,
+        };
+      },
+    }),
+    getCustomerInvoices: builder.mutation<
+      CustomerInvoicesResponse,
+      CustomerInvoicesRequest
+    >({
+      query(CustomerInvoicesRequest: CustomerInvoicesRequest) {
+        return {
+          url: `invoiceservice/partyAccountBook/balanceBySeller`,
+          method: 'GET',
+          params: CustomerInvoicesRequest,
+        };
+      },
+    }),
   }),
 });
 
-export const { useGetInvoiceDetailsBySellerMutation } = invoiceApi;
+export const {
+  useGetInvoiceDetailsBySellerMutation,
+  useLazyGetWorkSpaceDetailsByIdQuery,
+  useGetAccountDetailsMutation,
+  useGetCustomerInvoicesMutation,
+} = invoiceApi;

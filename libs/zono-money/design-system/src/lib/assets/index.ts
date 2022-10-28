@@ -43,6 +43,7 @@ import CheckIn from './svgs/check-in.svg';
 import LogOut from './svgs/log-out.svg';
 import ZonoSellerLogo from './svgs/zono_seller_logo.svg';
 import Wallet from './svgs/wallet.svg';
+import ZonoLogoLatest from './svgs/ZonoLogo.svg';
 import { HomeIcon, ChannelIcon, ZonoMoneyIcon } from './icons';
 
 export const SVGS = {
@@ -87,6 +88,7 @@ export const SVGS = {
   LogOut: LogOut,
   ZonoSellerLogo: ZonoSellerLogo,
   Wallet: Wallet,
+  ZonoLogoLatest: ZonoLogoLatest,
 };
 
 export const PNGS = {

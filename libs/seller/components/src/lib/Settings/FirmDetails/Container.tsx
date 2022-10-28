@@ -181,6 +181,8 @@ const Container = (props) => {
       hierarchyData={hierarchyData}
       firmEmail={firmEmail}
       setFirmEmail={setFirmEmail}
+      workspaceData={workspaceData}
+      updateWorkspaceDetails={props.updateWorkspaceDetails}
       setGst={setGst}
     />
   );

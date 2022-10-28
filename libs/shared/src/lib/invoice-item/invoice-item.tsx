@@ -25,24 +25,10 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
+import { Font } from '../helpers';
+import { getFormattedAmount } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
-interface Font {
-  fontFamily: string;
-  fontWeight:
-    | 'normal'
-    | 'bold'
-    | '100'
-    | '200'
-    | '300'
-    | '400'
-    | '500'
-    | '600'
-    | '700'
-    | '800'
-    | '900';
-}
-
 export interface InvoiceItemProps {
   id: string;
   date: string;
@@ -51,7 +37,12 @@ export interface InvoiceItemProps {
   invoiceNumber: string;
   selectedIds: string[];
   onPress: () => void;
-  font?: { fontLight: Font; fontRegular: Font; fontBold: Font };
+  font?: {
+    fontLight: Font;
+    fontRegular: Font;
+    fontBold: Font;
+    fontMedium: Font;
+  };
 }
 
 const InvoiceItem: React.FC<InvoiceItemProps> = ({
@@ -82,8 +73,11 @@ const InvoiceItem: React.FC<InvoiceItemProps> = ({
     }, 1000);
   }, []);
 
-const formattedInvoiceNumber = Strings.INVOICE_NUM.replace('X', invoiceNumber)
-const formattedAmount = Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString())
+  const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
+    'X',
+    invoiceNumber
+  );
+
   return (
     <TouchableOpacity key={id} onPress={onPress} style={[styles.container]}>
       <View style={styles.rowCenterAlign}>
@@ -111,8 +105,8 @@ const formattedAmount = Strings.AMOUNT_RUPPES.replace('X', amount.toLocaleString
           <ShimmerText
             ref={ref1}
             shimmerStyle={styles.shimmer30}
-            textStyle={[styles.amount, !_.isUndefined(font) && font.fontBold]}
-            text={formattedAmount}
+            textStyle={[styles.amount, !_.isUndefined(font) && font.fontMedium]}
+            text={getFormattedAmount(amount)}
           />
 
           <ShimmerText
@@ -153,7 +147,9 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
     backgroundColor: colors.charlestonGrey.color,
     marginBottom: hp(2),
-    padding: hp(2.6),
+    paddingHorizontal: wp(2.6),
+    paddingTop: hp(0.4),
+    paddingBottom: hp(1.4),
     borderRadius: 10,
   },
   rowCenterAlign: { flexDirection: 'row', alignItems: 'center' },
@@ -162,15 +158,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderStyle: 'solid',
     borderColor: colors.davysGrey.color,
-    height: hp(3.5),
-    width: wp(6.5),
+    height: hp(3.1),
+    width: wp(6.2),
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: wp(5.3),
   },
   amount: {
     ...fontConfig.default.circularStdMedium,
-    fontSize: 28,
+    fontSize: 24,
     color: colors.white.color,
   },
   lightText: {

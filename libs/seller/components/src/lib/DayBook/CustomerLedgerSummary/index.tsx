@@ -13,13 +13,17 @@ import {
   SelectedDateFilterType,
   dayBookOperations,
   userOperations,
+  dispatch,
+  updateInviteId,
 } from '@zonofi/seller-store';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
+import { useNavigation } from '@react-navigation/native';
 
 const CustomerLedgerSummary = (props) => {
   const { workspaceId, customerLederSummary, downloadCustomerLedgerSummary } =
     props;
   const userPreferencesData = useAppSelector(getUserPreferencesState);
+  const navigation = useNavigation();
   const date =
     userPreferencesData?.selectedDateFilters[
       SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY
@@ -132,6 +136,17 @@ const CustomerLedgerSummary = (props) => {
               }}
             >
               <div
+                onClick={() => {
+                  dispatch(updateInviteId(data.inviteId));
+                  navigation.reset({
+                    //@ts-ignore
+                    routes: [{ name: 'payments' }],
+                  });
+                  //@ts-ignore
+                  navigation.navigate('customers', {
+                    screen: 'profile',
+                  });
+                }}
                 style={{
                   fontFamily: 'Fira Sans',
                   fontSize: 14,
@@ -141,7 +156,9 @@ const CustomerLedgerSummary = (props) => {
                   paddingLeft: 17,
                 }}
               >
-                {data?.customerName ?? '-'}
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {data?.customerName ?? '-'}
+                </span>
               </div>
             </div>
           );

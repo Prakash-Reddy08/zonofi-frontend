@@ -59,19 +59,25 @@ const ViewAllTableData = ({
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
   const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(false);
+  const [sortBy, setSort] = useState({
+    sortBy: '',
+    sortDirection: true,
+  });
 
   const Columns =
     route.name === 'collection'
-      ? CollectionColumns
+      ? CollectionColumns()
       : route.name === 'due'
-      ? DueColumns
-      : DepositedColumns;
+      ? DueColumns(setSort, sortBy)
+      : DepositedColumns();
   const [title, setTitle] = useState('');
   const [data, setData] = useState([]);
   const [summary, setSummary] = useState({
     totalInvoicesAmount: 0,
     totalPaidInvoiceAmount: 0,
     totalUnpaidInvoiceAmount: 0,
+    totalInvoices: 0,
+    customerCount: 0,
   });
   const { getSelectedDate } = useDaybookPage(date);
   const [recordRanges, setRecordRanges] = useState({
@@ -110,7 +116,7 @@ const ViewAllTableData = ({
       : route.name === 'due'
       ? getInvoicesData()
       : getChequeDepositedData();
-  }, [route, date, pageNo]);
+  }, [route, date, pageNo, sortBy]);
 
   const getPaymentsData = async () => {
     setIsLoading(true);
@@ -200,6 +206,8 @@ const ViewAllTableData = ({
       startDate: `${moment(date.startDate, 'DD/MM/YYYY').format(
         'YYYY-MM-DD'
       )} 00:00:00`,
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const response = await getInvoicesDaybookData(payloadObj);
     if (response?.status === 200) {
@@ -209,7 +217,10 @@ const ViewAllTableData = ({
         totalRecords: response?.data?.totalInvoices,
       });
       updateSelectedState(response?.data?.invoices);
-      setSummary(response?.data?.summary);
+      setSummary({
+        ...response?.data?.summary,
+        totalInvoices: response?.data?.totalInvoices,
+      });
 
       setIsLoading(false);
     } else {
@@ -543,12 +554,12 @@ const ViewAllTableData = ({
           <View style={styles.summaryCard}>
             <Card
               title={'Customers'}
-              amount={0}
+              amount={summary.customerCount ?? 0}
               color={DashboardColors.ZonoNeoBlue}
             />
             <Card
               title={'Invoices Due'}
-              amount={0}
+              amount={summary.totalInvoices ?? 0}
               color={DashboardColors.zonoBrightRed}
             />
             <Card

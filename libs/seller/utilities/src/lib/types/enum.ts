@@ -7,4 +7,72 @@ export enum StatusVariants {
   ERROR = 'error',
   SUCCESS = 'success',
   WARNING = 'warning',
+  WAITING = 'waiting',
+  SUCCESSFUL = 'successful',
+  CANCELLED = 'Cancelled',
+  FAILED = 'Failed',
+  NEUTRAL = 'neutral',
+}
+
+export enum DueCustomerSegments {
+  MORETHAN21 = '>21',
+  BETWEEN15AND21 = '15-21',
+  BETWEEN8AND15 = '8-14',
+  BETWEEN1AND7 = '1-7',
+}
+
+export enum PaymentMode {
+  credit_card = 'credit_card',
+  net_banking = 'net_banking',
+  upi = 'upi',
+  wallet = 'wallet',
+  none = 'none',
+  cash = 'cash',
+  cheque = 'chq',
+  CHEQUE = 'Cheque',
+}
+export enum ErrorVariants {
+  DANGER = 'DANGER',
+  SUCCESS = 'SUCCESS',
+  WARNING = 'WARNING',
+}
+
+export enum ClaimStatus {
+  INITIATED = 'INIT',
+  DRAFT = 'DFT',
+  SUBMITTED = 'FNZ',
+  ABI_APPROVED = 'AA',
+  ABI_REJECTED = 'AR',
+  FT_REJECTED = 'VTR',
+  FT_APPROVED = 'VTA',
+  CREDIT_NOTE_GEN = 'CNI',
+  RE_FINAILIZED = 'RFNZ',
+}
+
+export enum OrderStatus {
+  CREATED = 'Created',
+  ADDING_ITEMS = 'AddingItems',
+  ARRANGING_PAYMENT = 'ArrangingPayment',
+  PAYMENT_AUTHORIZED = 'PaymentAuthorized',
+  PAYMENT_SETTLED = 'PaymentSettled',
+  PARTIALLY_SHIPPED = 'PartiallyShipped',
+  SHIPPED = 'Shipped',
+  PARTIALLY_DELIVERED = 'PartiallyDelivered',
+  MODIFYING = 'Modifying',
+  ARRANGING_ADDITIONAL_PAYMENT = 'ArrangingAdditionalPayment',
+  CANCELLED = 'Cancelled',
+  CONFIRMED = 'Confirmed',
+  BILLED = 'Billed',
+  WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
+}
+
+export enum CollectionListVariants {
+  OUTSTANDING = 'D',
+  OVERDUE = 'OD',
+  ALL = 'all',
+}
+
+export enum FormKeys {
+  CashForm = 'CashForm',
+  ChequeForm = 'ChequeForm',
 }

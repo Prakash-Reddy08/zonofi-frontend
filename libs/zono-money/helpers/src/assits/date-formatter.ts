@@ -35,7 +35,10 @@ export const formatDueDay = (inputDate: string) => {
   }
   return '';
 };
-export const getOverDueDays = (inputDate: string) => {
+export const getOverDueDays = (
+  inputDate: string,
+  returnUndefinedOnZero = false
+) => {
   const currentDate = new Date();
   if (inputDate) {
     const difference = currentDate.getTime() - new Date(inputDate).getTime();
@@ -43,7 +46,7 @@ export const getOverDueDays = (inputDate: string) => {
       const diff = _.ceil(difference / divisors.days);
       return diff === 1 ? `${diff} day` : `${diff} days`;
     } else {
-      return `Not Due`;
+      return returnUndefinedOnZero ? undefined : `Not Due`;
     }
   }
   return null;

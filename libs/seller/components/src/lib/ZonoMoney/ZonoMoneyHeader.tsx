@@ -151,7 +151,35 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
               )}
             </TouchableOpacity>
             <TouchableOpacity
-                style={{ marginLeft: '16%' }}
+              style={{ marginLeft: '16%' }}
+              onPress={() => {
+                navigateTo('receivingPayments');
+              }}
+            >
+              <Text
+                style={[
+                  fonts.regular,
+                  fontSize.p1,
+                  fonts.bold,
+                  route.name === 'receivingPayments'
+                    ? styles.selectedTab
+                    : styles.tab,
+                  styles.paddingLeftTwenty,
+                ]}
+              >
+                Received
+              </Text>
+              {route.name === 'receivingPayments' && (
+                <View
+                  style={[
+                    styles.selectedTabHighlighter,
+                    styles.marginLeftTwenty,
+                  ]}
+                />
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{ marginLeft: '16%' }}
               onPress={() => {
                 navigateTo('customers');
               }}

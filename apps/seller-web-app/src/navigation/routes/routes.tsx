@@ -86,6 +86,7 @@ const WorkspaceListVertical = (props) => {
               }}
               userName={workspace.spaceName}
               source={workspace?.profilePic ?? ''}
+              skipDownload={true}
               title={imageTitle(workspace.spaceName, 1)}
               titleStyle={{
                 fontSize: 28,
@@ -304,12 +305,12 @@ const linking = {
               claims: {
                 path: 'claims',
               },
-              checkBook:{
-                path : 'checkBook'
+              checkBook: {
+                path: 'checkBook',
               },
-              ledgerDetails:{
-                path:'ledgerDetails'
-              }
+              ledgerDetails: {
+                path: 'ledgerDetails',
+              },
             },
           },
           app: {
@@ -460,6 +461,15 @@ const linking = {
               },
               settlements: {
                 path: 'settlements',
+              },
+              receivingPayments: {
+                path: 'receivingPayments',
+              },
+              recordReceivingPayments: {
+                path: 'recordReceivingPayments',
+              },
+              receivingPaymentsDetails: {
+                path: 'receivingPaymentsDetails',
               },
             },
           },
