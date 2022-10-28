@@ -7,8 +7,8 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {
   getFormattedAmount,
   getFormattedDate,
@@ -17,6 +17,8 @@ import {
 import { Divider } from 'react-native-paper';
 import { Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
+import { DatePickerModal } from 'react-native-paper-dates';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoCardProps {}
@@ -29,6 +31,30 @@ export const ManualPaymentInfoCard: React.FC<
   const formattedInvoiceNumber = Strings.INVOICE_NUM.replace(
     'X',
     selectedInvoice.docNumber
+  );
+
+  const [dateSelection, setDateSelection] = useState({
+    date: new Date(),
+  });
+
+  const [openDateRange, setOpenDateRange] = useState(false);
+  const [range, setRange] = useState({
+    date: dateSelection.date,
+  });
+  // Date Range Modal
+  const onDismiss = React.useCallback(() => {
+    setOpenDateRange(false);
+  }, [openDateRange]);
+
+  const onConfirm = React.useCallback(
+    ({ date }) => {
+      setOpenDateRange(false);
+      setRange({ date });
+      setDateSelection({
+        date: date,
+      });
+    },
+    [setOpenDateRange, setRange]
   );
   return (
     <View>
@@ -47,9 +73,12 @@ export const ManualPaymentInfoCard: React.FC<
           </View>
         </View>
       </View>
-      <View style={styles.dateContainer}>
+      <TouchableOpacity
+        onPress={() => setOpenDateRange(true)}
+        style={styles.dateContainer}
+      >
         <Text style={styles.boldText14}>
-          {getFormattedDate(selectedInvoice.invoiceDate, 'short-with-year')}
+          {getFormattedDate(dateSelection?.date, 'short-with-year')}
         </Text>
         <Icon
           name="calendar"
@@ -57,7 +86,16 @@ export const ManualPaymentInfoCard: React.FC<
           size={20}
           color={colors.manatee.color}
         />
-      </View>
+      </TouchableOpacity>
+
+      <DatePickerModal
+        locale="en"
+        mode="single"
+        visible={openDateRange}
+        onDismiss={onDismiss}
+        date={range.date}
+        onConfirm={onConfirm}
+      />
     </View>
   );
 };
