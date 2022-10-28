@@ -1,3 +1,6 @@
+export * from './lib/notification-header/notification-header';
+export * from './lib/notification-item/notification-item';
+export * from './lib/notification-list/notification-list';
 export * from './lib/chequebook-date-range-tab/chequebook-date-range-tab';
 export * from './lib/chequebook/chequebook';
 export * from './lib/chequebook-list-item/chequebook-list-item';

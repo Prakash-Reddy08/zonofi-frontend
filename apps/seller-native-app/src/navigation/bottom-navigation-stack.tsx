@@ -48,17 +48,7 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.HomeFocus /> : <Svgs.Home />,
-          header: ({ route }) => {
-            if (
-              //@ts-ignore
-              route?.params?.screen !==
-                SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN &&
-              //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN
-            ) {
-              return <Header />;
-            }
-          },
+          headerShown: false,
         }}
       />
       <Tab.Screen
@@ -68,7 +58,8 @@ export const BottomNavigationStack: React.FC<
           tabPress: () => {
             if (
               //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
+              route?.params?.screen !==
+              SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
             ) {
               navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
                 screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,

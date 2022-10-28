@@ -20,6 +20,7 @@ import RupeeGreen from './svgs/rupeeGreen.svg';
 import Logout from './svgs/log-out.svg';
 import User from './svgs/user.svg';
 import Phone from './svgs/phone.svg';
+import Bell from './svgs/bell.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -44,4 +45,5 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  Bell: Bell,
 };

@@ -18,6 +18,7 @@ export const getFormattedDate = (
     | 'long-simple'
     | 'date-time'
     | 'date-time-query'
+    | 'date-time-dot-separated'
     | 'short-with-year'
 ) => {
   if (!_.isUndefined(date)) {
@@ -34,6 +35,8 @@ export const getFormattedDate = (
         return moment(date).format('DD MMMM, YYYY');
       case 'date-time':
         return moment(date).format('DD MMM YYYY | hh:mm a');
+      case 'date-time-dot-separated':
+        return moment(date).format('DD MMMM [•] hh:mma');
       case 'date-time-query':
         return moment(date).format('YYYY-MM-DD hh:mm:ss');
       default:

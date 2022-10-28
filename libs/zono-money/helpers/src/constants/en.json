@@ -424,5 +424,7 @@
   "TOT_PENDING_PAYMENT": "Pending Payment",
   "TOT_FAILED_PAYMENT": "Failed Payment",
   "ALL_PAYMENTS": "All Payments",
-  "LAST_PAYMENT_DATE": "LAST PAYMENT DATE"
+  "LAST_PAYMENT_DATE": "LAST PAYMENT DATE",
+  "ALL_NOTIFICATIONS": "All Notifications",
+  "COLLECTED_BY": "Collected by X"
 }
