@@ -1,5 +1,7 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
+import moment from 'moment';
+import { string } from 'prop-types';
 import { RootState } from '../root';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, VerifyOTPResponse } from './model';
@@ -13,11 +15,13 @@ export interface UserAuthState {
   token?: string;
   refreshToken?: string;
   otp: string;
+  lastMessageTimeToken?: number;
 }
 
 export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
   otp: '',
+  lastMessageTimeToken: moment().valueOf(),
 };
 
 export const userSlice = createSlice({
@@ -44,6 +48,9 @@ export const userSlice = createSlice({
     },
     authenticate(state) {
       state.isAuthenticated = true;
+    },
+    updateLastMessageTimeToken(state, action: PayloadAction<number>) {
+      state.lastMessageTimeToken = action.payload;
     },
   },
   extraReducers: (builder) => {
