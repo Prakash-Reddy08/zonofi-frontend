@@ -17,12 +17,14 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { DatePicker } from '@zonofi/shared';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
   return (
     <GradientView>
+      <DatePicker />
       <PaymentSummaryCard />
       <View style={styles.textView}>
         <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>

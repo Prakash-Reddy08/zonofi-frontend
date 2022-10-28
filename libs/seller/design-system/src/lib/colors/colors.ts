@@ -122,4 +122,7 @@ export const colors = {
     color: '#909195',
   },
   darkElectricBlue: { color: '#65697C' },
+  onyx: {
+    color: '#34353E',
+  },
 };
