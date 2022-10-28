@@ -1,16 +1,15 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { HomeSideBarStack } from './home-side-bar-stack';
 import {
   ClaimsScreen,
   HomeScreen,
   ChequeBookScreen,
   OrdersScreen,
-  LedgerDetailsScreen,
   LedgerScreen,
 } from '../screens';
 import { HomeStackParamList } from './stack-param-list';
+import { LedgerHeader } from '@zonofi/seller-home-stack';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 type HomeStackProps = {};
@@ -41,12 +40,12 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.LEDGER_DETAILS_SCREEN}
-        component={LedgerDetailsScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ route }) => {
+            //@ts-ignore
+            return <LedgerHeader name={route.params?.partyName} />;
+          },
+        }}
       />
     </Stack.Navigator>
   );

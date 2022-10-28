@@ -5,8 +5,6 @@ export * from './lib/ledger-chart-view/ledger-chart-view';
 export * from './lib/ledger-list-item/ledger-list-item';
 export * from './lib/ledger-list-view/ledger-list-view';
 export * from './lib/ledger-balance-card/ledger-balance-card';
-export * from './lib/ledger-party-item/ledger-party-item';
-export * from './lib/ledger-party-list/ledger-party-list';
 export * from './lib/chequebook-date-range-tab/chequebook-date-range-tab';
 export * from './lib/chequebook/chequebook';
 export * from './lib/chequebook-list-item/chequebook-list-item';

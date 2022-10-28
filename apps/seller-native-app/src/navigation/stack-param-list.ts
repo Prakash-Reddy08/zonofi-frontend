@@ -36,8 +36,10 @@ export type HomeStackParamList = {
   OrdersScreen: {
     orderId: string | undefined;
   };
-  LedgerScreen: undefined;
-  LedgerDetailsScreen: { partyWorkspaceId: string };
+  LedgerScreen: {
+    partyWorkspaceId: string;
+    partyName: string;
+  };
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
