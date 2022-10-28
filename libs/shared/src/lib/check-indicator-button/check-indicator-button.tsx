@@ -91,6 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'space-evenly',
+    width: '44%',
   },
   text: {
     ...fontConfig.default.regular,

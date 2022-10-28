@@ -128,9 +128,10 @@ const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.darkGunmetal.primary,
     marginVertical: hp(0.5),
-    paddingBottom: hp(2.5),
-    paddingTop: hp(2),
+    paddingBottom: hp(1),
+    paddingTop: hp(0.5),
     borderRadius: 6,
+    marginHorizontal: wp(2),
   },
   rowContainer: {
     flexDirection: 'row',

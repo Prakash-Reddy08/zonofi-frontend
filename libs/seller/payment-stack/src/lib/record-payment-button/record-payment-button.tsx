@@ -9,7 +9,7 @@ import {
   updatePaymentMode,
   updatePaymentRequestId,
   useRecordPaymentMutation,
-  PaymentMode as Mode
+  PaymentMode as Mode,
 } from '@zonofi/seller-rtk-store';
 import { FormKeys, Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
@@ -50,7 +50,7 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
   const { dismiss, dismissAll } = useBottomSheetModal();
 
-  console.error(amountToPay, 'amountToPay')
+  console.error(amountToPay, 'amountToPay');
 
   const onCollectPayment = () => {
     if (customerItem.sellerWorkspaceId && customerItem.inviteId) {

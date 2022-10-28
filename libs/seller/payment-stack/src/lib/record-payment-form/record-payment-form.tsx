@@ -12,14 +12,16 @@ interface RecordPaymentFormProps {
   inputs: Inputs[];
   formKey: FormKeys;
   navigate: () => void;
+  manual?: boolean;
 }
 
 export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
   inputs,
   navigate,
   formKey,
+  manual = false,
 }) => {
-  const fullWidth = widthPercentageToDP(100);
+  const fullWidth = widthPercentageToDP(manual ? 95 : 100);
   const defaultFormValues = () => {
     const formValues: FormValue[] = [];
     inputs.forEach((value) => {
@@ -71,6 +73,7 @@ export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
 const styles = StyleSheet.create({
   form: {
     flexDirection: 'column',
-    paddingHorizontal: widthPercentageToDPBoundsViewPort(10),
+    // width: '99%',
+    paddingHorizontal: widthPercentageToDPBoundsViewPort(0.2),
   },
 });

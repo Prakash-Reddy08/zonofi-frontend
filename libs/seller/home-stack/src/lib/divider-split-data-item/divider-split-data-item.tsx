@@ -98,12 +98,13 @@ const styles = StyleSheet.create({
     marginHorizontal: wvp(12),
   },
   paddingV: {
-    paddingVertical: hvp(15),
+    paddingVertical: hvp(8),
     alignItems: 'center',
     flex: 1,
   },
   verticalDivider: {
     width: 0.4,
     height: hvp(30),
+    color: colors.manatee.opacity20,
   },
 });

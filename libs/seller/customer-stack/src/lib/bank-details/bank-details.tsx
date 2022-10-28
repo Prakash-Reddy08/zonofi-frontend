@@ -1,7 +1,10 @@
 import { fontConfig, colors } from '@zonofi/seller-design-system';
 import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import { BankDetailsItem } from '../bank-details-item/bank-details-item';
@@ -65,6 +68,7 @@ const styles = StyleSheet.create({
   detailsContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
+    paddingTop: hp(2),
   },
   columnRight: {
     marginRight: wp(8),
