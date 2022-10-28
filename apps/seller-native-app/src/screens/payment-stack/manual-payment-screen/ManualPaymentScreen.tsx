@@ -5,6 +5,7 @@ import { RecordPaymentForms } from '@zonofi/seller-payment-stack';
 import {
   InputKeyboardType,
   onlyDigits,
+  SELLER_NATIVE_APP_ROUTES,
   Strings,
 } from '@zonofi/zono-money-helpers';
 import { ManualPaymentInfoCard } from '@zonofi/seller-payment-stack';
@@ -19,6 +20,12 @@ export const ManualPaymentScreen: React.FC<
   PaymentStackNavProps<'ManualPaymentScreen'>
 > = ({ navigation }) => {
   const dispatch = useDispatch();
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
+    });
+  };
   const amountToPay = useAppSelector(getAmountToPay);
   return (
     <GradientView style={{ flex: 1 }}>
@@ -39,7 +46,7 @@ export const ManualPaymentScreen: React.FC<
         />
         {/* <View style={{ flex: 1 }}> */}
         <Text style={styles.regularText}>{Strings.MODE_OF_PAYMENT}</Text>
-        <RecordPaymentForms navigate={() => {}} manual={true} />
+        <RecordPaymentForms navigate={navigate} manual={true} />
         {/* </View> */}
       </ScrollView>
     </GradientView>

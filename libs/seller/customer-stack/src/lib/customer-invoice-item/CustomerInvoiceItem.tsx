@@ -89,11 +89,11 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
     invoiceNumber
   );
 
-  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
+  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date, true)}`;
 
   const onPressCheck = () => {
     if (!_.isUndefined(onPress)) {
-      onPress();
+      onRecordManually();
     }
   };
   const customer = useAppSelector(getCustomerInvoiceItemData);
@@ -131,7 +131,9 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.ERROR} text={overdueDays} />
+            { overdueDays && (
+              <Tag variant={StatusVariants.ERROR} text={overdueDays} />
+            )}
           </ShimmerView>
         </View>
       </View>

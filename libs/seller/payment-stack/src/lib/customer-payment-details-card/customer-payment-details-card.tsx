@@ -61,7 +61,6 @@ export const CustomerPaymentDetailsCard: React.FC<
     }
   }, [isPaymentLoading]);
 
-  const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
   const totalAmount = useAppSelector(getAmountToPay);
 

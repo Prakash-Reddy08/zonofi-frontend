@@ -48,9 +48,8 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const amountToPay = useAppSelector(getAmountToPay);
   const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
-  const { dismiss, dismissAll } = useBottomSheetModal();
+  const { dismiss } = useBottomSheetModal();
 
-  console.error(amountToPay, 'amountToPay');
 
   const onCollectPayment = () => {
     if (customerItem.sellerWorkspaceId && customerItem.inviteId) {
@@ -92,6 +91,7 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   };
 
   useEffect(() => {
+    console.log(response, 'response')
     if (response.isSuccess && !_.isNil(response.data)) {
       dispatch(updatePaymentMode(Mode.OFFLINE));
       dispatch(updatePaymentRequestId(response?.data?.id));

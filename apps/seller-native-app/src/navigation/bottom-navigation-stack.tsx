@@ -3,7 +3,6 @@ import { BottomNavigationStackParamList } from './stack-param-list';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
-import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
@@ -64,6 +63,18 @@ export const BottomNavigationStack: React.FC<
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
         component={CustomerStack}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            if (
+              //@ts-ignore
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
+            ) {
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
+              });
+            }
+          },
+        })}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.CUSTOMERS,
