@@ -12,11 +12,9 @@ import ReactTable from '../../ReactTable';
 
 const RecordReceivingTable = ({
   data,
-  selectAllCheckBoxState,
+  setSelectState,
   getAllIds,
-  selected,
-  setSelected,
-  handleCheckBoxSelection,
+  selectAllCheckBoxState,
   updatePaymentsNarration,
 }) => {
   const [recordRanges, setRecordRanges] = useState({
@@ -28,6 +26,16 @@ const RecordReceivingTable = ({
   const [pageLimit, setPageLimit] = useState(20);
   const [searchText, setSearchText] = useState('');
   const route = useRoute();
+
+  const handleCheckBoxSelection = (selectedId) => {
+    setSelectState((state) => {
+      return state?.map((item) => {
+        return item.value === selectedId
+          ? { ...item, selected: !item.selected }
+          : item;
+      });
+    });
+  };
 
   const columns = useMemo(
     () => [
@@ -52,8 +60,7 @@ const RecordReceivingTable = ({
                   paddingLeft: 19,
                 }}
                 onClick={() => {
-                  getAllIds(!selected);
-                  setSelected(!selected);
+                  getAllIds(!selectAllCheckBoxState);
                 }}
               >
                 {selectAllCheckBoxState ? (
@@ -479,7 +486,7 @@ const RecordReceivingTable = ({
                 width: '18rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'left',
+                justifyContent: 'center',
                 marginLeft: '2%',
               }}
             >

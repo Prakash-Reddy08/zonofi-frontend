@@ -25,9 +25,11 @@ import { RecordPaymentForm } from '../record-payment-form/record-payment-form';
 
 interface RecordPaymentFormsProps {
   navigate: () => void;
+  manual?: boolean;
 }
 export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
   navigate,
+  manual = false,
 }) => {
   const [currIndex, setCurrIndex] = React.useState(0);
 
@@ -69,14 +71,7 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
 
   return (
     <React.Fragment>
-      <View
-        style={[
-          styles.container,
-          {
-            width: fullWidth,
-          },
-        ]}
-      >
+      <View style={[styles.container]}>
         {checkIndicatorTextArray.map((val, index) => (
           <CheckIndicatorButton
             key={val.text}
@@ -103,12 +98,14 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
           inputs={InputFormValuesNote}
           formKey={FormKeys.CashForm}
           navigate={navigate}
+          manual={manual}
         />
 
         <RecordPaymentForm
           inputs={InputFormValuesCheque}
           formKey={FormKeys.ChequeForm}
           navigate={navigate}
+          manual={manual}
         />
       </Animated.ScrollView>
     </React.Fragment>
@@ -118,9 +115,8 @@ export const RecordPaymentForms: React.FC<RecordPaymentFormsProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    flex: 1,
-    justifyContent: 'space-around',
-    paddingHorizontal: wvp(10),
+    justifyContent: 'space-between',
+    // paddingHorizontal: wvp(0.5),
     marginTop: hvp(15),
   },
   form: { flexDirection: 'column', paddingHorizontal: wvp(10) },

@@ -68,7 +68,7 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
           <LoadingSpinner size={'large'} />
         ) : (
           <Text style={{ color: colors.white.color }}>
-            {Strings.NO_LEDGERS}
+            {Strings.NO_TRANSACTIONS}
           </Text>
         )}
       </View>

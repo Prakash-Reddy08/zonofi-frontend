@@ -175,7 +175,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
       return (
         <View style={styles.emptyContainer}>
           <Text style={{ color: colors.white.color }}>
-            {Strings.NO_LEDGERS}
+            {Strings.NO_INVOICES}
           </Text>
         </View>
       );
@@ -225,6 +225,7 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
                 fontLight: fontConfig.default.firaSansBook,
                 fontRegular: fontConfig.default.regular,
                 fontBold: fontConfig.default.bold,
+                fontMedium: fontConfig.default.medium,
               }}
             />
           )}

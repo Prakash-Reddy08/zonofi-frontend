@@ -155,7 +155,7 @@ const styles = EStyleSheet.create({
   },
   tableHeaderStyle: {
     width: '100%',
-    height: '60%',
+    height: '78%',
   },
   details: {
     backgroundColor: Colors.zonoBlackishShade,
