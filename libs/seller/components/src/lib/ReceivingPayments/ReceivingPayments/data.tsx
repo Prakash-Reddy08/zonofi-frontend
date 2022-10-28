@@ -140,7 +140,8 @@ export const Columns = (sortDirection, setSortDirection) => {
                 fontSize: 14,
                 fontWeight: 500,
                 color: Colors.zonoWhite,
-                textAlign: 'center',
+                textAlign: 'left',
+                textTransform: 'capitalize',
               }}
             >
               {data?.collectionAgentTeamMemberName ?? '-'}
@@ -410,8 +411,11 @@ export const Columns = (sortDirection, setSortDirection) => {
             <div
               style={{
                 fontFamily: 'Fira Sans',
+                fontSize: 14,
                 fontWeight: 500,
                 color: Colors.zonoWhite,
+                textAlign: 'center',
+                textTransform: 'capitalize',
               }}
             >
               {data?.cashierTeamMemberName ?? '-'}

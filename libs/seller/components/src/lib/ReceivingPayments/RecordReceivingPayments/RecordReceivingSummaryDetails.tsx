@@ -9,11 +9,12 @@ interface RecordReceivingSummaryDetailsProps {
   summaryData: ReceivedSummary;
   receivedDate: string;
   cashierName: string;
+  resetEditedAmount: (val) => void;
 }
 
 const RecordReceivingSummaryDetails: React.FC<
   RecordReceivingSummaryDetailsProps
-> = ({ summaryData, receivedDate, cashierName }) => {
+> = ({ summaryData, receivedDate, cashierName, resetEditedAmount }) => {
   const details = (title, value, showCopyIcon = false) => {
     return (
       <View style={styles.detailsView}>
@@ -24,7 +25,9 @@ const RecordReceivingSummaryDetails: React.FC<
           <View style={styles.copyIconContainer}>
             <Text style={styles.valueStyle}>{value}</Text>
             <img
-              onClick={() => {}}
+              onClick={() => {
+                resetEditedAmount(title);
+              }}
               src={SVGS.CopyLink}
               height={15}
               width={13}

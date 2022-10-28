@@ -278,7 +278,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   padding: '16px',
                 }}
               >
-                {data?.invoiceCount ?? '-'}
+                {data?.noOfInvoices ?? '-'}
               </div>
             </div>
           );
@@ -329,7 +329,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   padding: '16px',
                 }}
               >
-                {data?.docNumber ?? '-'}
+                {data?.invoiceNumber ?? '-'}
               </div>
             </div>
           );
@@ -479,7 +479,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
         )}
       </View>
       <View style={styles.breakLine} />
-      <View style={{ height: '78%' }}>
+      <View style={{ height: '85%' }}>
         <ReactTable
           columns={columns}
           data={data ?? []}

@@ -167,7 +167,7 @@ const ZonoMoneyHeader: React.FC<ZonoMoneyHeaderProps> = ({}) => {
                   styles.paddingLeftTwenty,
                 ]}
               >
-                Receiving
+                Received
               </Text>
               {route.name === 'receivingPayments' && (
                 <View
