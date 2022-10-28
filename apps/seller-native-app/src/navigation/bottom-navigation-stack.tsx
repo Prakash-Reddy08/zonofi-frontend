@@ -3,7 +3,6 @@ import { BottomNavigationStackParamList } from './stack-param-list';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { HomeStack } from './home-stack';
-import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
@@ -11,6 +10,7 @@ import { FeedsScreen } from '../screens';
 import { Header } from '@zonofi/seller-home-stack';
 import { Svgs } from '../assets/svgs';
 import { PaymentStack } from './payment-stack';
+import { SettingsStack } from './settings-stack';
 
 const Tab = createBottomTabNavigator<BottomNavigationStackParamList>();
 type BottomNavigationStackProps = {};
@@ -64,6 +64,18 @@ export const BottomNavigationStack: React.FC<
       <Tab.Screen
         name={SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK}
         component={CustomerStack}
+        listeners={({ navigation, route }) => ({
+          tabPress: () => {
+            if (
+              //@ts-ignore
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
+            ) {
+              navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
+              });
+            }
+          },
+        })}
         options={{
           unmountOnBlur: true,
           tabBarLabel: Strings.CUSTOMERS,
@@ -112,14 +124,14 @@ export const BottomNavigationStack: React.FC<
         }}
       /> */}
       <Tab.Screen
-        name={SELLER_NATIVE_APP_ROUTES.MORESTACK}
-        component={FeedsScreen}
+        name={SELLER_NATIVE_APP_ROUTES.SETTINGSSTACK}
+        component={SettingsStack}
         options={{
           unmountOnBlur: true,
-          tabBarLabel: Strings.MORE,
+          tabBarLabel: Strings.SETTINGS,
           headerShown: false,
           tabBarIcon: ({ focused }) =>
-            focused ? <Svgs.BoxesFocus /> : <Svgs.Boxes />,
+            focused ? <Svgs.SettingsFocus /> : <Svgs.Settings />,
         }}
       />
     </Tab.Navigator>

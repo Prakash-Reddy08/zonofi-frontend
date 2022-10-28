@@ -59,7 +59,7 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerPayments: builder.query<PaymentsResponse, PaymentsRequest>({
+    getCustomerPayments: builder.mutation<PaymentsResponse, PaymentsRequest>({
       query(PaymentsRequest: PaymentsRequest) {
         return {
           url: `invoiceservice/payments`,
@@ -98,7 +98,7 @@ export const paymentApi = Api.injectEndpoints({
 export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentLinkQuery,
-  useLazyGetCustomerPaymentsQuery,
+  useGetCustomerPaymentsMutation,
   useRecordPaymentMutation,
   useLazyGetPaymentQuery,
   useLazyGetOfflinePaymentDetailsQuery,

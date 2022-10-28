@@ -4,7 +4,7 @@ import {
   getWorkspaceId,
   Payment,
   showToast,
-  useLazyGetCustomerPaymentsQuery,
+  useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
@@ -32,7 +32,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
 }) => {
   const dispatch = useDispatch();
   const [getPaymentDetailsRequest, getPaymentDetailsResponse] =
-    useLazyGetCustomerPaymentsQuery();
+  useGetCustomerPaymentsMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<Payment[]>([]);
@@ -43,7 +43,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       if (includeInviteId) {
         const payload = {
           sellerWorkspaceId: workspaceId,
-          status: 'P',
           pageNo: pageNo,
           pageSize: 3,
           includeSettlement: true,
@@ -62,6 +61,8 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       }
     }
   }, [pageNo]);
+
+  console.log(includeInviteId, 'getPaymentDetailsResponse')
 
   const parseData = () => {
     if (getPaymentDetailsResponse?.data?.payments) {

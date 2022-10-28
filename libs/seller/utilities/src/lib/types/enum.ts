@@ -28,7 +28,8 @@ export enum PaymentMode {
   wallet = 'wallet',
   none = 'none',
   cash = 'cash',
-  cheque = 'cheque',
+  cheque = 'chq',
+  CHEQUE = 'Cheque',
 }
 export enum ErrorVariants {
   DANGER = 'DANGER',

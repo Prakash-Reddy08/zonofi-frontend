@@ -259,5 +259,5 @@ export interface DueInvoice {
 export interface SelectedInvoices {
   docNumber: string;
   invoiceAmount: number;
-  invoiceDate: string;
+  invoiceDate?: string;
 }

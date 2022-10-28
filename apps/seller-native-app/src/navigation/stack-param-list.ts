@@ -77,10 +77,12 @@ export type CustomerSideBarStackNavProps<
   route: RouteProp<CustomerSideBarStackParamList, T>;
 };
 
-export type MoreStackParamList = {};
-export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
-  navigation: NativeStackNavigationProp<MoreStackParamList, T>;
-  route: RouteProp<MoreStackParamList, T>;
+export type SettingsStackParamList = {
+  LogoutScreen: undefined;
+};
+export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
+  navigation: NativeStackNavigationProp<SettingsStackParamList, T>;
+  route: RouteProp<SettingsStackParamList, T>;
 };
 
 export type PaymentStackParamList = {

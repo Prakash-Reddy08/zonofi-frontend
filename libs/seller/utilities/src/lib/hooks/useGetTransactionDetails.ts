@@ -158,6 +158,8 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
           : PaymentMode.none;
         const paymentID = offlinePaymentDetailsResponse?.data?.paymentRefCode;
         const paymentDate = offlinePaymentDetailsResponse?.data?.paymentDate;
+        const paymentRefCode =
+          offlinePaymentDetailsResponse?.data?.paymentRefCode;
 
         switch (paymentMode?.toLocaleLowerCase()) {
           case PaymentMode.cash: {
@@ -173,9 +175,10 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
 
           case PaymentMode.cheque: {
             config = {
-              paymentMode: PaymentMode.cheque,
+              paymentMode: PaymentMode.CHEQUE,
               paymentDate: paymentDate,
               customerName: customerInfo?.companyName ?? '',
+              paymentId: paymentRefCode,
             };
             return config;
           }

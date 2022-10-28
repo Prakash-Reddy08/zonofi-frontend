@@ -7,14 +7,13 @@ import { CollectionList } from '@zonofi/seller-customer-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 export const OutstandingScreen: React.FC<
-CustomerSideBarStackNavProps<'OutstandingScreen'>
+  CustomerSideBarStackNavProps<'OutstandingScreen'>
 > = ({ navigation }) => {
   const navigate = () => {
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN);
   };
   return (
     <GradientView>
-      <Text style={styles.regularText}>{Strings.TO_COLLECT}</Text>
       <CollectionList
         variant={CollectionListVariants.OUTSTANDING}
         onPress={navigate}

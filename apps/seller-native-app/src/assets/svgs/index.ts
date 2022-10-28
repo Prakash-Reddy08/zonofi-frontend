@@ -17,6 +17,8 @@ import Clock from './clock.svg';
 import ClockFocus from './clock_focussed.svg';
 import RupeeGreen from './rupeeGreen.svg';
 import RupeeSymbol from './rupee_symbol.svg';
+import Settings from './settings.svg';
+import SettingsFocus from './settings_focussed.svg';
 
 export const Svgs = {
   Home: Home,
@@ -38,4 +40,6 @@ export const Svgs = {
   ClockFocus: ClockFocus,
   RupeeGreen: RupeeGreen,
   RupeeSymbol: RupeeSymbol,
+  Settings: Settings,
+  SettingsFocus: SettingsFocus,
 };

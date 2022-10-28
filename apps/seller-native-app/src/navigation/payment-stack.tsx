@@ -39,6 +39,11 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                 navigation={navigation}
                 title="Record Payment"
                 buttonText="Share"
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
               />
             );
           },
@@ -55,11 +60,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
           },
         }}
       />
-      <Stack.Screen
-        name={SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN}
-        component={PaymentReceiptScreen}
-        options={{ headerShown: false }}
-      />
+
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN}
         component={ManualPaymentScreen}
@@ -69,6 +70,29 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
               <PaymentStackHeader
                 navigation={navigation}
                 title="Record Payment"
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
+              />
+            );
+          },
+        }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN}
+        component={PaymentReceiptScreen}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <PaymentStackHeader
+                navigation={navigation}
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
               />
             );
           },
