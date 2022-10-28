@@ -19,7 +19,7 @@ import {
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
-import _ from 'lodash';
+import _, { update } from 'lodash';
 import _isUndefined from 'lodash/isUndefined';
 import { SVGS } from '../../Assets';
 // import { BlurView } from 'expo-blur';
@@ -43,10 +43,10 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   const navigation = useNavigation();
   const route = useRoute();
   const paymentReceivedId = route?.params?.['receivedId'] ?? null;
-  const [canSubmit, setCanSubmit] = useState(false);
+  const [canSubmit, setCanSubmit] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const receivePaymentsData = useAppSelector(getReceivePaymentsState);
-  const data = receivePaymentsData?.receivedPaymentsDetails?.payments;
+  const paymentsData = receivePaymentsData?.receivedPaymentsDetails?.payments;
   const userData =
     receivePaymentsData?.receivePaymentsDetails
       ?.selectedTeamMemberForReceivePayments;
@@ -62,6 +62,13 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     isChequeEdit: false,
     isUPIEdit: false,
   });
+  const [data, setData] = useState([]);
+  const [deSelectedList, setDeSelectedList] = useState([]);
+
+  useEffect(() => {
+    setData(paymentsData);
+    updateSelectedState(paymentsData);
+  }, [paymentsData]);
 
   useEffect(() => {
     setAmountReceived(summaryData?.totalAmountReceived);
@@ -77,7 +84,6 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   }, [summaryData]);
   const [selectState, setSelectState] = useState<SelectState[]>([]);
   const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(true);
-  const [allSelected, setAllSelected] = useState(true);
 
   const navigateToReceivedPayments = () => {
     //@ts-ignore
@@ -93,7 +99,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         teamMemberId: userData?.teamMemberId,
         subStatus: 'P',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
-        endRecord: `${userData?.selectedReceiveDate} 23:59:59`,
+        endDate: `${userData?.selectedReceiveDate} 23:59:59`,
       };
       const response = await getPaymentsList(payloadObj);
     }
@@ -104,7 +110,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         paymentType: 'OFLN',
         paymentProvider: 'CFAUTOCOLLECT',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
-        endRecord: `${userData?.selectedReceiveDate} 23:59:59`,
+        endDate: `${userData?.selectedReceiveDate} 23:59:59`,
       };
       const response = await getPaymentsListSummary(payloadObj);
     }
@@ -125,6 +131,156 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       getData();
     }
   }, []);
+
+  useEffect(() => {
+    const newTableData = [...data];
+    selectState.map((x) => {
+      const updatedRow = {
+        ...newTableData.find((y) => y.id === x.value),
+        isSelected: null,
+      };
+      if (!_isUndefined(updatedRow)) {
+        updatedRow.isSelected = x?.selected;
+        newTableData[newTableData.findIndex((y) => y.id === x.value)] =
+          updatedRow;
+      }
+    });
+
+    setDeSelectedList(
+      newTableData.filter((x) => {
+        return x?.isSelected === false && x;
+      })
+    );
+
+    SetSelectAllCheckBoxState(
+      _.isEmpty(newTableData)
+        ? false
+        : newTableData
+            .map((x) => {
+              const filteredValue = selectState.find((y) => y.value === x.id);
+              if (filteredValue && filteredValue.selected) {
+                return true;
+              } else {
+                return false;
+              }
+            })
+            .every((x) => x)
+    );
+    setData(newTableData);
+  }, [selectState]);
+
+  useEffect(() => {
+    const cashList = deSelectedList?.filter((x) => x?.paymentMode === 'CASH');
+    const chequesList = deSelectedList?.filter((x) => x?.paymentMode === 'CHQ');
+    const upiList = deSelectedList?.filter((x) => x?.paymentMode === 'UPI');
+    if (!_.isEmpty(cashList)) {
+      const cashSum = cashList?.map((x) => x.amount).reduce((a, b) => a + b, 0);
+      setAmountReceived(
+        editDetails.amountByCheque +
+          editDetails.amountByUPI +
+          summaryData?.totalAmountByCash -
+          cashSum
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByCash: summaryData?.totalAmountByCash - cashSum,
+        isCashEdit: true,
+      });
+    }
+    if (!_.isEmpty(chequesList)) {
+      const chequesSum = chequesList
+        ?.map((x) => x.amount)
+        .reduce((a, b) => a + b, 0);
+      setAmountReceived(
+        editDetails.amountByCash +
+          editDetails.amountByUPI +
+          summaryData?.totalAmountByCheque -
+          chequesSum
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByCheque: summaryData?.totalAmountByCheque - chequesSum,
+        isChequeEdit: true,
+      });
+    }
+    if (!_.isEmpty(upiList)) {
+      const upiSum = upiList?.map((x) => x.amount).reduce((a, b) => a + b, 0);
+      setAmountReceived(
+        editDetails.amountByCheque +
+          editDetails.amountByCash +
+          summaryData?.totalAmountByUPI -
+          upiSum
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByUPI: summaryData?.totalAmountByUPI - upiSum,
+        isUPIEdit: true,
+      });
+    }
+  }, [deSelectedList]);
+
+  const updateSelectedState = (paymentsData) => {
+    if (!_isUndefined(paymentsData)) {
+      setData(paymentsData);
+      if (!_.isEmpty(paymentsData)) {
+        const paymentsRecords = paymentsData.map((item) => {
+          const filteredItem = selectState.find((x) => x.value === item.id);
+          return {
+            value: item.id,
+            selected: !_isUndefined(filteredItem)
+              ? filteredItem?.selected
+              : true,
+          };
+        });
+        setSelectState(_.unionBy(paymentsRecords, selectState, 'value'));
+      } else {
+        setSelectState([]);
+      }
+    }
+  };
+
+  const resetEditedAmount = (key: string) => {
+    switch (key.toLowerCase().replace(/ /g, '')) {
+      case 'receivingbycash':
+        setEditDetails({
+          ...editDetails,
+          amountByCash: summaryData?.totalAmountByCash,
+          isCashEdit: false,
+        });
+        setAmountReceived(
+          editDetails.amountByCheque +
+            editDetails.amountByUPI +
+            summaryData?.totalAmountByCash
+        );
+        break;
+      case 'receivingbycheque':
+        setEditDetails({
+          ...editDetails,
+          amountByCheque: summaryData?.totalAmountByCheque,
+          isChequeEdit: false,
+        });
+        setAmountReceived(
+          editDetails.amountByCash +
+            editDetails.amountByUPI +
+            summaryData?.totalAmountByCheque
+        );
+        break;
+      case 'receivingbyupi':
+        setEditDetails({
+          ...editDetails,
+          amountByUPI: summaryData?.totalAmountByUPI,
+          isUPIEdit: false,
+        });
+        setAmountReceived(
+          editDetails.amountByCheque +
+            editDetails.amountByCash +
+            summaryData?.totalAmountByUPI
+        );
+        break;
+      default:
+        break;
+    }
+  };
 
   const onSubmit = async () => {
     let payloadObj = {
@@ -147,10 +303,6 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     }
   };
 
-  useEffect(() => {
-    getAllIds(true);
-  }, []);
-
   const getAllIds = (selected) => {
     if (data?.length > 0) {
       setSelectState(
@@ -162,16 +314,6 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     }
   };
 
-  const handleCheckBoxSelection = (selectedId) => {
-    setSelectState((state) => {
-      return state?.map((item) => {
-        return item.value === selectedId
-          ? { ...item, selected: !item.selected }
-          : item;
-      });
-    });
-  };
-
   const updatePaymentsNarration = (paymentId, narration) => {
     const data = paymentNarration;
     data.push({ paymentTransactionId: paymentId, narration: narration });
@@ -179,46 +321,49 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   };
 
   const updateEditedValue = (key, value) => {
-    setCanSubmit(true);
     switch (key) {
       case 'cash':
+        const editedCash =
+          summaryData?.totalAmountByCash >=
+          parseInt(value.length == 0 ? 0 : value)
+            ? parseInt(value.length == 0 ? 0 : value)
+            : editDetails.amountByCash;
         setAmountReceived(
-          editDetails.amountByCheque + editDetails.amountByUPI + parseInt(value)
+          editDetails.amountByCheque + editDetails.amountByUPI + editedCash
         );
         setEditDetails({
           ...editDetails,
-          amountByCash:
-            summaryData?.totalAmountByCash >= parseInt(value)
-              ? parseInt(value)
-              : editDetails.amountByCash,
+          amountByCash: editedCash,
           isCashEdit: true,
         });
         break;
       case 'cheque':
+        const editedCheque =
+          summaryData?.totalAmountByCheque >=
+          parseInt(value.length == 0 ? 0 : value)
+            ? parseInt(value.length == 0 ? 0 : value)
+            : editDetails.amountByCheque;
         setAmountReceived(
-          editDetails.amountByCash + editDetails.amountByUPI + parseInt(value)
+          editDetails.amountByCash + editDetails.amountByUPI + editedCheque
         );
         setEditDetails({
           ...editDetails,
-          amountByCheque:
-            summaryData?.totalAmountByCheque >= parseInt(value)
-              ? parseInt(value)
-              : editDetails.amountByCheque,
+          amountByCheque: editedCheque,
           isChequeEdit: true,
         });
         break;
       case 'upi':
+        const editedUPI =
+          summaryData?.totalAmountByUPI >=
+          parseInt(value.length == 0 ? 0 : value)
+            ? parseInt(value.length == 0 ? 0 : value)
+            : editDetails.amountByUPI;
         setAmountReceived(
-          editDetails.amountByCash +
-            editDetails.amountByCheque +
-            parseInt(value)
+          editDetails.amountByCash + editDetails.amountByCheque + editedUPI
         );
         setEditDetails({
           ...editDetails,
-          amountByUPI:
-            summaryData?.totalAmountByUPI >= parseInt(value)
-              ? parseInt(value)
-              : editDetails.amountByUPI,
+          amountByUPI: editedUPI,
           isUPIEdit: true,
         });
         break;
@@ -248,10 +393,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         <View style={styles.editableView}>
           <TextInput
             value={value}
-            style={[
-              styles.inputValueStyle,
-              { width: isComment ? '100%' : '70%' },
-            ]}
+            style={styles.inputValueStyle}
             underlineColorAndroid="transparent"
             onChangeText={(val) => {
               updateEditedValue(inputBox, val);
@@ -296,6 +438,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
           summaryData={summaryData}
           receivedDate={userData?.selectedReceiveDate}
           cashierName={userData?.cashierName}
+          resetEditedAmount={resetEditedAmount}
         />
       </View>
       <View style={styles.summaryInputContainer}>
@@ -345,10 +488,8 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         <RecordReceivingTable
           data={data ?? []}
           selectAllCheckBoxState={selectAllCheckBoxState}
+          setSelectState={setSelectState}
           getAllIds={getAllIds}
-          selected={allSelected}
-          setSelected={setAllSelected}
-          handleCheckBoxSelection={handleCheckBoxSelection}
           updatePaymentsNarration={updatePaymentsNarration}
         />
       </View>
@@ -402,14 +543,15 @@ const styles = EStyleSheet.create({
     color: '#FFFFFF',
     lineHeight: '17rem',
     fontFamily: 'Fira Sans',
+    width: '100%',
   },
   inputRightValueStyle: {
     fontSize: '14rem',
     color: '#E85B49',
     lineHeight: '17rem',
     fontFamily: 'Fira Sans',
-    width: '30%',
     textAlign: 'right',
+    zIndex: 9999,
   },
   tableHeaderStyle: {
     width: '100%',

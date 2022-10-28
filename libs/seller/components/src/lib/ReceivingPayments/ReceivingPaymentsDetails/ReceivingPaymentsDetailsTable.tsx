@@ -479,7 +479,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
         )}
       </View>
       <View style={styles.breakLine} />
-      <View style={{ height: '78%' }}>
+      <View style={{ height: '85%' }}>
         <ReactTable
           columns={columns}
           data={data ?? []}

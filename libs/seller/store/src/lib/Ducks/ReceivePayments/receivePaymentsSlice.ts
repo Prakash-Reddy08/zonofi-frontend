@@ -60,7 +60,6 @@ const receivePaymentsSlice = createSlice({
           noOfInvoices: record.invoices?.length,
           invoiceNumber:
             record?.invoices?.length > 0 ? record?.invoices[0].docNumber : '-',
-          isSelected: true,
         };
       });
       state.receivedPaymentsDetails.payments = data;
