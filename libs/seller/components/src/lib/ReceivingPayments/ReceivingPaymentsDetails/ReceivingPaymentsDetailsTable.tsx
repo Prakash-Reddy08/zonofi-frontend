@@ -278,7 +278,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   padding: '16px',
                 }}
               >
-                {data?.invoiceCount ?? '-'}
+                {data?.noOfInvoices ?? '-'}
               </div>
             </div>
           );
@@ -329,7 +329,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   padding: '16px',
                 }}
               >
-                {data?.docNumber ?? '-'}
+                {data?.invoiceNumber ?? '-'}
               </div>
             </div>
           );

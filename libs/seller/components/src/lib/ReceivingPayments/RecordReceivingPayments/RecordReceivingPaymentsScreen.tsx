@@ -130,7 +130,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     if (paymentReceivedId !== null) {
       getData();
     }
-  }, []);
+  }, [paymentReceivedId]);
 
   useEffect(() => {
     const newTableData = [...data];
