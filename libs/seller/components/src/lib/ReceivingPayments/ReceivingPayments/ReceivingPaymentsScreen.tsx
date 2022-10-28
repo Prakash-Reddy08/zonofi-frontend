@@ -279,7 +279,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
                 Select Receiving Date
               </Text>
               <DatePicker
-                className="date-picker-input"
+                className="date-picker-container"
                 selected={selectedReceivingDate}
                 onChange={setSelectedReceivingDate}
                 dateFormat="MMMM d, yyyy"
