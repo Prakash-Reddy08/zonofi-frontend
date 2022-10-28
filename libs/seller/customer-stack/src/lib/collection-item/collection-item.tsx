@@ -1,4 +1,4 @@
-import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   getFormattedAmount,
   getFormattedDate,
@@ -20,6 +20,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   shareMessage,
   titleTruncate,
+  widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import {
   getWorkspace,
@@ -41,11 +42,12 @@ import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 export interface CollectionItemProps {
   customerCode: string;
   customerName: string;
+  mobileNo: string;
   amount?: number;
-  date?: string;
+  dueDate?: string;
+  lastPaymentDate?: string;
   numberOfInvoices?: number;
   overdue?: boolean;
-  showOverdue?: boolean;
   inviteId: string;
   onPress: () => void;
   isLoading?: boolean;
@@ -54,11 +56,12 @@ export interface CollectionItemProps {
 export const CollectionItem: React.FC<CollectionItemProps> = ({
   customerCode,
   customerName,
+  mobileNo,
   amount,
-  date,
+  dueDate,
+  lastPaymentDate,
   numberOfInvoices,
   overdue = false,
-  showOverdue = true,
   inviteId,
   onPress,
   isLoading = false,
@@ -80,23 +83,25 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
     }
   }, [response]);
 
-  const formattedName = getFormattedString(
-    showOverdue && overdue
-      ? titleTruncate(customerName, 15)
-      : titleTruncate(customerName, 20)
-  );
+  const formattedName = getFormattedString(titleTruncate(customerName, 20));
   const formattedAmount = getFormattedAmount(amount);
-  const formattedDate = getFormattedDate(date, 'short-simple');
+  const formattedDueDate = getFormattedDate(dueDate, 'short-simple');
   const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
+  const formattedLastPayDate = getFormattedDate(
+    lastPaymentDate,
+    'short-simple'
+  );
 
   const collectionDetails = [
     { heading: Strings.TOTAL_AMT, value: formattedAmount },
-    { heading: Strings.DUE_DATE, value: formattedDate },
+    { heading: Strings.DUE_DATE, value: formattedDueDate },
     { heading: Strings.NO_OF_INVOICES, value: formattedNumber },
+    { heading: Strings.LAST_PAYMENT_DATE, value: formattedLastPayDate },
   ];
 
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
+  const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
   const viewRef2 = React.useRef<ShimmerRefObject>(null);
 
@@ -105,11 +110,13 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
       if (!isLoading) {
         ref1.current?.show();
         ref2.current?.show();
+        ref3.current?.show();
         viewRef1.current?.show();
         viewRef2.current?.show();
       } else {
         ref1.current?.hide();
         ref2.current?.hide();
+        ref3.current?.hide();
         viewRef1.current?.hide();
         viewRef2.current?.hide();
       }
@@ -122,18 +129,37 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
         <View>
           <ShimmerText
             ref={ref1}
-            text={customerCode}
-            textStyle={styles.regularText}
-            shimmerStyle={styles.shimmer15}
+            text={formattedName}
+            textStyle={styles.boldText}
+            shimmerStyle={styles.shimmer30}
           />
           <View style={styles.row}>
             <ShimmerText
               ref={ref2}
-              text={formattedName}
-              textStyle={styles.boldText}
-              shimmerStyle={styles.shimmer30}
+              text={
+                <Text>
+                  <View style={{ marginBottom: -hvp(2), paddingRight: wvp(3) }}>
+                    <Z_SVGS.User />
+                  </View>
+                  {customerCode}
+                </Text>
+              }
+              textStyle={styles.regularText}
+              shimmerStyle={styles.shimmer15}
             />
-            {showOverdue && overdue && (
+            <Text style={styles.regularText}>{` | `}</Text>
+            <ShimmerText
+              ref={ref3}
+              text={
+                <Text>
+                  <Z_SVGS.Phone />
+                  {mobileNo}
+                </Text>
+              }
+              textStyle={styles.regularText}
+              shimmerStyle={styles.shimmer15}
+            />
+            {overdue && (
               <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmer15}>
                 <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
               </ShimmerView>
@@ -178,7 +204,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.gunMetal.color,
+    backgroundColor: colors.gunMetal.opacity50,
     borderRadius: 6,
     paddingTop: hp(1),
     paddingBottom: hp(2),
@@ -224,8 +250,7 @@ const styles = StyleSheet.create({
   lowerSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingLeft: wp(1),
-    paddingRight: wp(5),
+    paddingHorizontal: wp(1),
   },
   row: { flexDirection: 'row' },
   shimmer15: {

@@ -1,5 +1,6 @@
 import { ShimmerText } from '@zonofi/field-collection-design-system';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { widthPercentageToDPBoundsViewPort as wvp } from '@zonofi/shared';
 import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -37,7 +38,7 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
       <ShimmerText
         ref={ref}
         text={value}
-        textStyle={styles.regular14Text}
+        textStyle={styles.bold14Text}
         shimmerStyle={styles.shimmer10}
       />
     </View>
@@ -45,20 +46,23 @@ export const CollectionItemDetails: React.FC<CollectionItemDetailsProps> = ({
 };
 
 const styles = StyleSheet.create({
-  container: { paddingHorizontal: wp(3) },
+  container: {
+    // paddingHorizontal: wvp(5)
+  },
   regularText: {
     ...fontConfig.default.medium,
     fontSize: 10,
     color: colors.metallicSilver.color,
     letterSpacing: 1,
   },
-  regular14Text: {
-    ...fontConfig.default.regular,
+  bold14Text: {
+    ...fontConfig.default.bold,
     fontSize: 14,
     color: colors.white.color,
+    textAlign: 'center',
   },
   shimmer10: {
-    width: wp(10),
+    width: wvp(60),
     marginVertical: hp(0.5),
   },
 });

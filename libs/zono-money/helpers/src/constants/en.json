@@ -284,7 +284,7 @@
   "CHECK_IN": "Check-In",
   "TOTAL_PENDING_INVOICE": "Total Pending Invoice",
   "VIEW_DETAILS": "View Details",
-  "LOGOUT_HEADING": "log out ?",
+  "LOGOUT_HEADING": "Log Out ?",
   "ASK_LOGOUT": "Are sure you want to log out ?",
   "NO_CANCEL": "No, Cancel",
   "YES_LOGOUT": "Yes, Log out",
@@ -423,5 +423,6 @@
   "TOT_SUCCESSFUL_PAYMENT": "Successful Payment",
   "TOT_PENDING_PAYMENT": "Pending Payment",
   "TOT_FAILED_PAYMENT": "Failed Payment",
-  "ALL_PAYMENTS": "All Payments"
+  "ALL_PAYMENTS": "All Payments",
+  "LAST_PAYMENT_DATE": "LAST PAYMENT DATE"
 }

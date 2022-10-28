@@ -59,6 +59,7 @@ export const colors = {
   pearlAqua: { color: '#87E2BD' },
   gunMetal: {
     color: '#2D2F39',
+    opacity50: '#2D2F3980',
   },
   maximumBlue: {
     color: '#4CA6D0',
@@ -120,4 +121,5 @@ export const colors = {
   philippineGrey: {
     color: '#909195',
   },
+  darkElectricBlue: { color: '#65697C' },
 };

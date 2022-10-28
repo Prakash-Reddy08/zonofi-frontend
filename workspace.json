@@ -26,6 +26,7 @@
     "seller-native-app-e2e": "apps/seller-native-app-e2e",
     "seller-payment-stack": "libs/seller/payment-stack",
     "seller-rtk-store": "libs/seller/rtk-store",
+    "seller-settings-stack": "libs/seller/settings-stack",
     "seller-store": "libs/seller/store",
     "seller-styles": "libs/seller/styles",
     "seller-utilities": "libs/seller/utilities",
