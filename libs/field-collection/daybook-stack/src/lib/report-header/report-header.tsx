@@ -1,100 +1,81 @@
-import {
-  fontConfig,
-  colors as DColors,
-} from '@zonofi/zono-money-design-system';
+import { fontConfig, colors as DColors } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { shareFile, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
+import {
+  shareFile,
+  Strings,
+  useAppSelector,
+  getCurrentFinancialYearDates,
+  getConfigValue,
+} from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import { IconType } from 'react-native-easy-icon/src/Icon';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
-  getSelectedCustomerInfo,
+  getFCToken,
+  getSelectedCollectionDate,
+  getSelectedPendingInvoiceDate,
   getTeamMember,
 } from '@zonofi/zono-money-store';
-import moment from 'moment';
 import { ActivityIndicator } from 'react-native-paper';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface ReportHeaderProps {
   header?: string;
   subHeader?: string;
   navigation: any;
-  iconName: string;
-  iconType: IconType;
   isChange?: boolean;
   changeOnPress?: () => void;
-  onPress?: () => void;
   onBackPress?: () => void;
-  isIcon?: boolean;
+  allowShare?: boolean;
+  headerType?: 'payments' | 'invoices';
 }
 
 export const ReportHeader: React.FC<ReportHeaderProps> = ({
   navigation,
   isChange = false,
-  isIcon = true,
-  iconName,
-  iconType,
-  onPress,
+  allowShare = true,
   onBackPress,
   header,
   subHeader,
   changeOnPress,
+  headerType,
 }) => {
   const teamMember = useAppSelector(getTeamMember);
-  const customerInfo = useAppSelector(getSelectedCustomerInfo);
-  const [financialYearDates, setFinancialYearDates] = useState({
-    thisFiscalStart: '',
-    thisFiscalEnd: '',
-  });
-
-  const getCurrentFinancialYearDates = () => {
-    let thisFiscalStart: string, thisFiscalEnd: string;
-    if (moment().quarter() >= 2) {
-      thisFiscalStart = moment()
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .add(1, 'year')
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    } else {
-      thisFiscalStart = moment()
-        .subtract(1, 'year')
-        .month('April')
-        .startOf('month')
-        .format('YYYY-MM-DD');
-      thisFiscalEnd = moment()
-        .month('March')
-        .endOf('month')
-        .format('YYYY-MM-DD');
-    }
-    return {
-      thisFiscalStart,
-      thisFiscalEnd,
-    };
-  };
-
-  useEffect(() => {
-    setFinancialYearDates(getCurrentFinancialYearDates());
-  }, []);
+  const selectedCollectionDate = useAppSelector(getSelectedCollectionDate);
+  const selectedPendingInvoiceDate = useAppSelector(
+    getSelectedPendingInvoiceDate
+  );
+  const token = useAppSelector(getFCToken);
+  const baseUrl = getConfigValue('REQUEST_BASE_URL');
 
   const [loading, setLoading] = useState(false);
 
   const onShare = () => {
-    // setLoading(true);
-    // shareFile(
-    //   `${customerInfo?.companyName?.trim()}_ledger`,
-    //   `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
-    //   setLoading
-    // );
+    if(token){
+      setLoading(true);
+      let url = '';
+      if (headerType === 'invoices') {
+        url = `${baseUrl}invoiceservice/reports/${headerType}/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&teamMemberId=${teamMember?.id}&startDate=${selectedCollectionDate} 00:00:00&endDate=${selectedCollectionDate} 23:59:59&format=PDF`;
+      } else {
+        url = `invoiceservice/reports/${headerType}/download?sellerWorkspaceId=${
+          teamMember?.senderWorkspace?.id
+        }&teamMemberId=${teamMember?.id}&startDate=${moment(
+          selectedPendingInvoiceDate
+        )
+          .subtract(30, 'days')
+          .format(
+            'YYYY-MM-DD'
+          )} 00:00:00&endDate=${selectedPendingInvoiceDate} 23:59:59&format=PDF`;
+      }
+      shareFile(`${teamMember?.name}_collection_report`, url, setLoading, token);
+    }
+   
   };
 
   const onBackButtonPress = () => {
@@ -106,6 +87,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
       onBackPress();
     }
   };
+
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -150,7 +132,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
           )}
         </View>
       </View>
-      {isIcon && (
+      {allowShare && (
         <TouchableOpacity
           style={styles.iconContainer}
           onPress={() => onShare()}
@@ -159,8 +141,8 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             <ActivityIndicator size={'small'} color={DColors.lightGrey.color} />
           ) : (
             <Icon
-              name={iconName}
-              type={iconType}
+              name={'share'}
+              type={'entypo'}
               color={colors.white.color}
               size={18}
             />

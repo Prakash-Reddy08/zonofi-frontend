@@ -428,5 +428,13 @@
   "TEAM_MEMBER": "Team Member",
   "SUCCESSFUL": "Successful",
   "DOWNLOAD_PDF": "Download Pdf",
-  "PAID_INVOICES": "Paid Invoices"
+  "PAID_INVOICES": "Paid Invoices",
+  "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
+  "ALL_ROUTES": "All Routes",
+  "SELECT_ROUTE": "Select Route",
+  "EDIT_AMOUNT": "Edit Amount",
+  "ALL_CUSTOMERS": "All Customers",
+  "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
+  "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount",
+  "PAYMENT_MODE": "Payment Mode"
 }

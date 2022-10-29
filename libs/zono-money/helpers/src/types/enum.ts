@@ -16,6 +16,11 @@ export enum TxnStatus {
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',
 }
+
+export enum CheckOutType {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}
 export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',

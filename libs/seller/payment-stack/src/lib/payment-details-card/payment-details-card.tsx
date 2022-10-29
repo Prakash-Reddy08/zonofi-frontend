@@ -58,7 +58,10 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
-
+  const paymentType =
+    paymentResponse?.data?.paymentType === 'OFLN'
+      ? Strings.OFFLINE
+      : Strings.ONLINE;
   React.useEffect(() => {
     setTimeout(() => {
       if (!paymentResponse.isLoading) {
@@ -72,19 +75,6 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
       }
     }, 800);
   }, [paymentResponse.isLoading]);
-  // React.useEffect(() => {
-  //   setTimeout(() => {
-  //     if (!isLoading) {
-  //       ref1.current?.show();
-  //       ref2.current?.show();
-  //       viewRef.current?.show();
-  //     } else {
-  //       ref1.current?.hide();
-  //       ref2.current?.hide();
-  //       viewRef.current?.hide();
-  //     }
-  //   }, 800);
-  // }, [isLoading]);
 
   return (
     <View style={styles.detailsContainer}>
@@ -115,7 +105,7 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
           style={{ marginVertical: 20, marginRight: 10 }}
         >
           <Tag
-            variant={StatusVariants.SUCCESS}
+            variant={StatusVariants.SUCCESSFUL}
             text={'Successful'}
             style={styles.tag}
           />
@@ -132,10 +122,13 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
         value2={getFormattedAmount(paymentResponse?.data?.amountPaid)}
       />
       <PaymentDetailsCardItem
-        heading1={Strings.INVOICE_NUMBER}
-        value1={paymentResponse?.data?.paymentRefCode ?? Strings.EMPTY}
+        heading1={Strings.PAYMENT_MODE}
+        value1={_.startCase(
+          paymentResponse?.data?.paymentMode.toLocaleLowerCase() ??
+            Strings.EMPTY
+        )}
         heading2={Strings.PAYMENT_TYPE}
-        value2={paymentResponse?.data?.paymentType ?? Strings.EMPTY}
+        value2={paymentType ?? Strings.EMPTY}
       />
       <PaymentDetailsCardItem
         heading1={Strings.TRANSACTION_ID}

@@ -1,8 +1,8 @@
 import { fontConfig } from '@zonofi/zono-money-design-system';
 import { colors, ShimmerText } from '@zonofi/field-collection-design-system';
-import { ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
+import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Text } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import Icon from 'react-native-easy-icon';
 import {
@@ -17,6 +17,7 @@ export interface ItemRouteListProps {
   selectedId: string;
   onPress: () => void;
   isLoading: boolean;
+  isDefaultRoute: boolean;
 }
 
 export const ItemRouteList: React.FC<ItemRouteListProps> = ({
@@ -25,16 +26,18 @@ export const ItemRouteList: React.FC<ItemRouteListProps> = ({
   id,
   onPress,
   isLoading,
+  isDefaultRoute = false,
 }) => {
   const isSelected = (id: string) => {
     return id === selectedId;
   };
 
   const ref = React.useRef<ShimmerTextRefObject>(null);
-
+  const ref1 = React.useRef<ShimmerTextRefObject>(null);
   React.useEffect(() => {
     setTimeout(() => {
       ref.current?.show();
+      ref1.current?.show();
     }, 500);
   }, [isLoading]);
 
@@ -54,13 +57,24 @@ export const ItemRouteList: React.FC<ItemRouteListProps> = ({
               }
             />
           </View>
-          <ShimmerText
-            text={address}
-            textStyle={isSelected(id) ? styles.highlightedText : styles.text}
-            numberOfLines={1}
-            ellipsizeMode="tail"
-            ref={ref}
-          />
+          <View style={styles.flexColumn}>
+            <ShimmerText
+              text={address}
+              textStyle={isSelected(id) ? styles.highlightedText : styles.text}
+              numberOfLines={1}
+              ellipsizeMode="tail"
+              ref={ref}
+            />
+            {isDefaultRoute && (
+              <ShimmerText
+                textStyle={styles?.defaultRouteText}
+                text={Strings.COLLECT_FROM_CUSTOMERS}
+                numberOfLines={1}
+                ellipsizeMode="tail"
+                ref={ref1}
+              />
+            )}
+          </View>
         </View>
       </View>
 
@@ -69,6 +83,14 @@ export const ItemRouteList: React.FC<ItemRouteListProps> = ({
           name="checkcircle"
           type="antdesign"
           color={colors.mediumAquamarine.color}
+          size={24}
+        />
+      )}
+      {isDefaultRoute && (
+        <Icon
+          name="arrow-circle-right"
+          type="font-awesome"
+          color={colors.white.color}
           size={24}
         />
       )}
@@ -91,6 +113,9 @@ const styles = StyleSheet.create({
   },
   flexRow: {
     flexDirection: 'row',
+  },
+  flexColumn: {
+    flexDirection: 'column',
   },
   flexRowCenter: {
     alignItems: 'center',
@@ -115,5 +140,11 @@ const styles = StyleSheet.create({
     borderRadius: hp(5) / 2,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  defaultRouteText: {
+    ...fontConfig.default.circularStdRegular,
+    color: colors.white.color,
+    fontSize: 12,
+    marginLeft: wp(2.2),
   },
 });

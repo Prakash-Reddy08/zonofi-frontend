@@ -27,7 +27,7 @@ import {
   store,
   updatePayableAmount,
   useGetPatyBookAccountMutation,
-  useLazyGetPaymentQuery,
+  useLazyGetGuestPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
   showToast,
 } from '@zonofi/zono-money-store';
@@ -54,7 +54,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   const paymentData = useAppSelector((state) => getPaymentDetails(state));
   const [selectedAmount, setSelectedAmount] = useState('');
   const [value, setValue] = useState('');
-  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [getPayment, getPaymentResponse] = useLazyGetGuestPaymentQuery();
 
   const dispatch = useDispatch();
   const [getPartyAccountData, partyAccountData] =
