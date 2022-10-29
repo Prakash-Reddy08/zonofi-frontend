@@ -424,5 +424,12 @@
   "TOT_PENDING_PAYMENT": "Pending Payment",
   "TOT_FAILED_PAYMENT": "Failed Payment",
   "ALL_PAYMENTS": "All Payments",
-  "LAST_PAYMENT_DATE": "LAST PAYMENT DATE"
+  "LAST_PAYMENT_DATE": "LAST PAYMENT DATE",
+  "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
+  "ALL_ROUTES": "All Routes",
+  "SELECT_ROUTE": "Select Route",
+  "EDIT_AMOUNT": "Edit Amount",
+  "ALL_CUSTOMERS": "All Customers",
+  "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
+  "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount"
 }

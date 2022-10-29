@@ -15,32 +15,50 @@ import {
 import { useDispatch } from 'react-redux';
 
 interface ButtonProps {
-  navigate: (id: string) => void;
+  navigate: () => void;
+  editPayment?: boolean;
 }
-export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({ navigate }) => {
+export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
+  navigate,
+  editPayment,
+}) => {
   const clearedInvoices = useAppSelector(getUnpaidInvoiceItemArray);
-
   const totalAmount = useAppSelector(getAmountPaid);
   const dispatch = useDispatch();
 
-  const { onCollectPayment, isLoading } = useCreatePayment(navigate);
+  const { onCollectPayment, isLoading, isError } = useCreatePayment(navigate);
 
   return (
     <Button
       variant="gradient"
       text={Strings.COLLECT_PAYMENT}
       onPress={() => {
-        if (!_.isEmpty(clearedInvoices))
-          onCollectPayment(totalAmount, clearedInvoices, true);
-        else
-          dispatch(
-            showToast({
-              canDisplay: true,
-              message: 'select invoice to clear',
-              responseStatus: 'select Invoice',
-              type: ErrorVariants.WARNING,
-            })
-          );
+        if (editPayment) {
+          navigate();
+        } else {
+          if (!_.isEmpty(clearedInvoices)) {
+            onCollectPayment(totalAmount, clearedInvoices, true);
+          } else
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: 'select invoice to clear',
+                responseStatus: 'select Invoice',
+                type: ErrorVariants.WARNING,
+              })
+            );
+          if(isError){
+            dispatch(
+              showToast({
+                canDisplay: true,
+                message: 'Something went wrong, please try again...',
+                responseStatus: 'ERROR',
+                type: ErrorVariants.DANGER,
+              })
+            );
+          }
+
+        }
       }}
       isLoading={isLoading}
     />

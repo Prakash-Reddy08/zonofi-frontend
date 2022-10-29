@@ -1,6 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { FormValue, ManualTabs, RootState } from '@zonofi/zono-money-helpers';
-import { OfflinePaymentDetails, PaymentSlice } from './payment-model';
+import {
+  FieldCollectionPayments,
+  OfflinePaymentDetails,
+  PaymentSlice,
+} from './payment-model';
 
 export const PAYMENT_FEATURE_KEY = 'paymentData';
 
@@ -12,6 +16,9 @@ export interface PaymentState {
   offlinePaymentDetails: OfflinePaymentDetails;
   amountPaid: number;
   PaymentRequestId: string;
+  selectedCollectionDate: string;
+  selectedPendingInvoicesDate: string;
+  fieldCollectionPaymentSummary?: FieldCollectionPayments;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
@@ -26,6 +33,9 @@ export const initialPaymentState: PaymentState = {
   },
   amountPaid: 0,
   PaymentRequestId: '',
+  selectedCollectionDate: '',
+  selectedPendingInvoicesDate: '',
+  fieldCollectionPaymentSummary: undefined,
 };
 
 export const paymentSlice = createSlice({
@@ -56,6 +66,18 @@ export const paymentSlice = createSlice({
     updatePaymentRequestId(state, action: PayloadAction<string>) {
       state.PaymentRequestId = action.payload;
     },
+    updateSelectedCollectionDate(state, action: PayloadAction<string>) {
+      state.selectedCollectionDate = action.payload;
+    },
+    updateSelectedPendingInvoicesDate(state, action: PayloadAction<string>) {
+      state.selectedPendingInvoicesDate = action.payload;
+    },
+    updateFieldCollectionPaymentSummary(
+      state,
+      action: PayloadAction<FieldCollectionPayments>
+    ) {
+      state.fieldCollectionPaymentSummary = action?.payload;
+    },
   },
 });
 
@@ -69,6 +91,9 @@ export const {
   updateOfflinePaymentDetails,
   updateAmountPaid,
   updatePaymentRequestId,
+  updateFieldCollectionPaymentSummary,
+  updateSelectedCollectionDate,
+  updateSelectedPendingInvoicesDate,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -106,4 +131,16 @@ export const getOfflinePaymentDetails = createSelector(
 export const getPaymentRequestId = createSelector(
   getPaymentSliceState,
   (state) => state.PaymentRequestId
+);
+export const getSelectedCollectionDate = createSelector(
+  getPaymentSliceState,
+  (state) => state.selectedCollectionDate
+);
+export const getSelectedPendingInvoiceDate = createSelector(
+  getPaymentSliceState,
+  (state) => state.selectedPendingInvoicesDate
+);
+export const getFieldCollectionPaymentSummary = createSelector(
+  getPaymentSliceState,
+  (state) => state.fieldCollectionPaymentSummary
 );

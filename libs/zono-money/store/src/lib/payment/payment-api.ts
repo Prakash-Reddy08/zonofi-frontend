@@ -11,6 +11,7 @@ import {
   PaymentCollectionReportsRequestParams,
   PaymentCollectionReportsResponse,
   PaymentHistory,
+  PaymentLinkResponse,
   PaymentSettingsResponse,
   RecordPaymentRequest,
   RecordPaymentResponse,
@@ -127,6 +128,19 @@ export const paymentApi = zonoApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getPaymentLink: builder.query<
+      PaymentLinkResponse,
+      { inviteId: string; workspaceId: string }
+    >({
+      query(args) {
+        const { inviteId, workspaceId } = args;
+        return {
+          url: `invoiceservice/party/shortlink/${workspaceId}`,
+          method: 'GET',
+          params: { inviteId },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -171,4 +185,6 @@ export const {
   useGetPaymentsByTeamMemberMutation,
   useGetPaymentsReportsMutation,
   useLazyGetPaymentSettingsQuery,
+  useLazyGetPaymentLinkQuery,
+  useGetPaymentLinkQuery,
 } = paymentApi;

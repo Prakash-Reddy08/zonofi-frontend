@@ -1,7 +1,4 @@
-import {
-  fontConfig,
-  colors as DColors,
-} from '@zonofi/zono-money-design-system';
+import { fontConfig, colors as DColors } from '@zonofi/zono-money-design-system';
 import { colors, SearchBar } from '@zonofi/field-collection-design-system';
 import {
   FIELD_COLLECTION_ROUTES,
@@ -69,7 +66,11 @@ export const CollectionHeader: React.FC<CollectionHeaderProps> = ({
                 onPress={onChangePress}
                 style={styles.changeContainer}
               >
-                <Text style={styles.changes}>{Strings.CHANGES}</Text>
+                <Text style={styles.changes}>
+                  {!_.isEmpty(customerGroup?.customerGroupId)
+                    ? Strings.CHANGE
+                    : Strings.SELECT_ROUTE}
+                </Text>
                 <Icon
                   name={'arrow-circle-right'}
                   type={'font-awesome5'}
