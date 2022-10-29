@@ -105,7 +105,7 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
           style={{ marginVertical: 20, marginRight: 10 }}
         >
           <Tag
-            variant={StatusVariants.SUCCESSFUL}
+            variant={StatusVariants.SUCCESS}
             text={'Successful'}
             style={styles.tag}
           />
