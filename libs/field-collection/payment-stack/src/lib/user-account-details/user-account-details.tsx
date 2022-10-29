@@ -52,7 +52,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
   const chequeNumberRef = React.useRef<ShimmerTextRefObject>(null);
   const chequeDateRef = React.useRef<ShimmerTextRefObject>(null);
   const selectedTab = useAppSelector(getManualFormSelectedTab);
-  const formValues = useAppSelector(getManualPaymentForm);
+  const formValues = useAppSelector(getManualPaymentForm) ;
 
   React.useEffect(() => {
     if (type === 'upi') {

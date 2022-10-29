@@ -3,7 +3,7 @@ import {
   colors as DColors,
 } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { shareFile, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
+import { getConfigValue, shareFile, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -14,6 +14,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
+  getFCToken,
   getSelectedCustomerInfo,
   getTeamMember,
 } from '@zonofi/zono-money-store';
@@ -87,14 +88,21 @@ export const SettingsHeader: React.FC<SettingsHeaderProps> = ({
   }, []);
 
   const [loading, setLoading] = useState(false);
+  const token = useAppSelector(getFCToken);
+  const baseUrl = getConfigValue('REQUEST_BASE_URL');
+
 
   const onShare = () => {
-    setLoading(true);
-    shareFile(
-      `${customerInfo?.companyName?.trim()}_ledger`,
-      `invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
-      setLoading
-    );
+    if(token){
+      setLoading(true);
+      shareFile(
+        `${customerInfo?.companyName?.trim()}_ledger`,
+        `${baseUrl}invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${teamMember?.senderWorkspace?.id}&inviteId=${customerInfo?.inviteId}&startDate=${financialYearDates?.thisFiscalStart}&endDate=${financialYearDates?.thisFiscalEnd}`,
+        setLoading,
+        token
+      );
+    }
+  
   };
 
   const onBackButtonPress = () => {

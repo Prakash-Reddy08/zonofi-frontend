@@ -427,5 +427,12 @@
   "LAST_PAYMENT_DATE": "LAST PAYMENT DATE",
   "FILTERS": "Filters",
   "ALL_FILTERS": "All Filters",
-  "INCLUDE_PENDING_PAYMENTS": "Include Pending Payments"
+  "INCLUDE_PENDING_PAYMENTS": "Include Pending Payments",
+  "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
+  "ALL_ROUTES": "All Routes",
+  "SELECT_ROUTE": "Select Route",
+  "EDIT_AMOUNT": "Edit Amount",
+  "ALL_CUSTOMERS": "All Customers",
+  "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
+  "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount"
 }
