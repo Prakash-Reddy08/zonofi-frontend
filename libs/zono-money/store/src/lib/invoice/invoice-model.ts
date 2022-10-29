@@ -155,6 +155,7 @@ export interface ListInvoices {
 export interface PartyAccountBookRequest {
   inviteId?: string;
   sellerWorkspaceId?: string;
+  includeOverDue: boolean;
 }
 export interface InvoiceResponse {
   id: string;

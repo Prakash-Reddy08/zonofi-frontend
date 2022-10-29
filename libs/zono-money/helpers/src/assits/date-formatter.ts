@@ -21,7 +21,7 @@ export const formatDueDays = (inputDate: string) => {
       return `Due from ${diff - 1} days`;
     }
   }
-  return;
+  return null;
 };
 export const formatDueDay = (inputDate: string) => {
   const currentDate = new Date();
@@ -47,7 +47,7 @@ export const getOverDueDays = (inputDate: string) => {
       return `Not Due`;
     }
   }
-  return;
+  return null;
 };
 
 export const getDaysDifference = (date1?: string, date2?: string) => {
@@ -56,7 +56,7 @@ export const getDaysDifference = (date1?: string, date2?: string) => {
     const dateDiff = diffInMs / divisors.days;
     return dateDiff;
   }
-  return;
+  return null;
 };
 
 export const formatDate = (inputDate: string) => {
@@ -82,7 +82,7 @@ export const formatDate = (inputDate: string) => {
     const monthName = months[monthIndex];
     const formatted = `${date} ${monthName} ${year}`;
     return formatted.toString();
-  } else return;
+  } else return null;
 };
 
 export const formatTime = (date: string) => {
