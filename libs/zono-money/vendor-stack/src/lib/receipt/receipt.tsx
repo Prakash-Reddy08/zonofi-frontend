@@ -21,7 +21,7 @@ import {
   showToast,
   store,
   useLazyGetBankAccountsQuery,
-  useLazyGetPaymentQuery,
+  useLazyGetGuestPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/zono-money-store';
 import React, { useEffect, useState } from 'react';
@@ -45,7 +45,7 @@ export const Receipt: React.FC<ReceiptProps> = ({
   paymentId,
   downloadReciept,
 }) => {
-  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [getPayment, getPaymentResponse] = useLazyGetGuestPaymentQuery();
   const [getSellerWorkSpaceData, sellerWorkSpaceDetails] =
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [getBuyerWorkSpaceData, buyerWorkSpaceDetails] =

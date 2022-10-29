@@ -1,5 +1,10 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { FormValue, ManualTabs, RootState } from '@zonofi/zono-money-helpers';
+import {
+  FormValue,
+  ManualTabs,
+  CheckOutType,
+  RootState,
+} from '@zonofi/zono-money-helpers';
 import {
   FieldCollectionPayments,
   OfflinePaymentDetails,
@@ -19,6 +24,7 @@ export interface PaymentState {
   selectedCollectionDate: string;
   selectedPendingInvoicesDate: string;
   fieldCollectionPaymentSummary?: FieldCollectionPayments;
+  checkOutType: CheckOutType;
 }
 export const initialPaymentState: PaymentState = {
   paymentSlice: {
@@ -36,6 +42,7 @@ export const initialPaymentState: PaymentState = {
   selectedCollectionDate: '',
   selectedPendingInvoicesDate: '',
   fieldCollectionPaymentSummary: undefined,
+  checkOutType: CheckOutType.OFFLINE,
 };
 
 export const paymentSlice = createSlice({
@@ -69,6 +76,9 @@ export const paymentSlice = createSlice({
     updateSelectedCollectionDate(state, action: PayloadAction<string>) {
       state.selectedCollectionDate = action.payload;
     },
+    updateCheckOutType(state, action: PayloadAction<CheckOutType>) {
+      state.checkOutType = action.payload;
+    },
     updateSelectedPendingInvoicesDate(state, action: PayloadAction<string>) {
       state.selectedPendingInvoicesDate = action.payload;
     },
@@ -94,6 +104,7 @@ export const {
   updateFieldCollectionPaymentSummary,
   updateSelectedCollectionDate,
   updateSelectedPendingInvoicesDate,
+  updateCheckOutType,
 } = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
@@ -143,4 +154,8 @@ export const getSelectedPendingInvoiceDate = createSelector(
 export const getFieldCollectionPaymentSummary = createSelector(
   getPaymentSliceState,
   (state) => state.fieldCollectionPaymentSummary
+);
+export const getCheckOutType = createSelector(
+  getPaymentSliceState,
+  (state) => state.checkOutType
 );

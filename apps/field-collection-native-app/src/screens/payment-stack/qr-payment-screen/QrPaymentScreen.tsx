@@ -28,6 +28,7 @@ export const QRPaymentScreen: React.FC<
 > = ({ route, navigation }) => {
 
   const paymentRequestId = useAppSelector(getPaymentRequestId);
+  console.log(paymentRequestId, 'paymentRequestId')
   const navigate = (status: string) => {
     switch (status) {
       case PaymentRequestStatusEnum.SUCCESS:
@@ -46,7 +47,6 @@ export const QRPaymentScreen: React.FC<
   const FIVE_SECONDS = 5000;
 
   React.useEffect(() => {
-    console.log(paymentResponse?.data, 'paymentResponse?.data?.status')
     const timer = setInterval(() => {
       if (paymentResponse?.data?.status !== PaymentRequestStatusEnum.SUCCESS) {
         getPaymentRequest();

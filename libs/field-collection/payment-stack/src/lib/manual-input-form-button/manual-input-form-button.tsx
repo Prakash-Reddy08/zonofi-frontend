@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { Button, colors } from '@zonofi/field-collection-design-system';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
+  CheckOutType,
   getDefaultOnNull,
   getValueFromKey,
   ManualTabs,
@@ -20,6 +21,7 @@ import {
   getTeamMember,
   getUnpaidInvoiceItemArray,
   store,
+  updateCheckOutType,
   updateOfflinePaymentDetails,
   updatePaymentRequestId,
   useRecordPaymentMutation,
@@ -51,6 +53,7 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
         })
       );
       dispatch(updatePaymentRequestId(response?.data?.id));
+      dispatch(updateCheckOutType(CheckOutType.OFFLINE));
       navigate();
     }
   }, [response]);

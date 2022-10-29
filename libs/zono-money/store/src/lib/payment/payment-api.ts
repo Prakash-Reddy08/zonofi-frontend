@@ -52,9 +52,17 @@ export const paymentApi = zonoApi.injectEndpoints({
       },
       invalidatesTags: ['Payment'],
     }),
-    getPayment: builder.query<GetPaymentResponse, string>({
+    getGuestPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
         url: `invoiceservice/guest/payments/paymentrequest`,
+        method: 'GET',
+        params: { paymentRequestId: id },
+      }),
+      providesTags: ['Payment'],
+    }),
+    getPayment: builder.query<GetPaymentResponse, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
         params: { paymentRequestId: id },
       }),
@@ -187,4 +195,5 @@ export const {
   useLazyGetPaymentSettingsQuery,
   useLazyGetPaymentLinkQuery,
   useGetPaymentLinkQuery,
+  useLazyGetGuestPaymentQuery,
 } = paymentApi;
