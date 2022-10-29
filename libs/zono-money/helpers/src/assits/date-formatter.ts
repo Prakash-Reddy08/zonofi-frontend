@@ -21,7 +21,7 @@ export const formatDueDays = (inputDate: string) => {
       return `Due from ${diff - 1} days`;
     }
   }
-  return;
+  return null;
 };
 export const formatDueDay = (inputDate: string) => {
   const currentDate = new Date();
@@ -82,7 +82,7 @@ export const formatDate = (inputDate: string) => {
     const monthName = months[monthIndex];
     const formatted = `${date} ${monthName} ${year}`;
     return formatted.toString();
-  } else return;
+  } else return null;
 };
 
 export const formatTime = (date: string) => {
