@@ -23,7 +23,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import {
   getCustomerInvite,
   store,
-  useLazyGetPaymentQuery,
+  useLazyGetGuestPaymentQuery,
   useLazyGetWorkSpaceDetailsByIdQuery,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
@@ -42,7 +42,7 @@ export const PaymentSuccessCard: React.FC<PaymentSuccessCardProps> = ({
   navigateToDownloadReceipt,
   navigateToVendorScreen,
 }) => {
-  const [getPayment, getPaymentResponse] = useLazyGetPaymentQuery();
+  const [getPayment, getPaymentResponse] = useLazyGetGuestPaymentQuery();
   const [isProcessing, setIsProcessing] = useState(true);
   const customerInviteData = getCustomerInvite(store.getState());
   const [getWorkSpaceData, workSpaceDetails] =

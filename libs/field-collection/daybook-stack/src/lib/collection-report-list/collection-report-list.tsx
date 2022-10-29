@@ -1,11 +1,7 @@
 import React from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { colors } from '@zonofi/field-collection-design-system';
-import {
-  getDefaultOnNull,
-  Strings,
-  usePagination,
-} from '@zonofi/zono-money-helpers';
+import { getDefaultOnNull, Strings, usePagination } from '@zonofi/zono-money-helpers';
 import { fontConfig, LoadingSpinner } from '@zonofi/zono-money-design-system';
 import {
   heightPercentageToDP as hp,
@@ -55,7 +51,7 @@ export const CollectionReportList: React.FC<CollectionReportListProps> = ({
         pageSize: 5,
       });
     }
-  }, [pageNo, selectedDate]);
+  }, [pageNo,selectedDate]);
 
   React.useEffect(() => {
     paginate(response, response.data?.payments, parseData);

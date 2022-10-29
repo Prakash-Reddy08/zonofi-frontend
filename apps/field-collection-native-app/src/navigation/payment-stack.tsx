@@ -11,15 +11,9 @@ import {
 } from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {
-  FIELD_COLLECTION_ROUTES,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import { Header } from '@zonofi/field-collection-payment-stack';
-import {
-  getSelectedCustomerInfo,
-  getTeamMember,
-} from '@zonofi/zono-money-store';
+import { getSelectedCustomerInfo, getTeamMember } from '@zonofi/zono-money-store';
 
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
@@ -88,12 +82,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         component={PaymentSuccessScreen}
         options={{
           header: ({ navigation }) => (
-            <Header
-              navigation={navigation}
-              backButton={false}
-              isHeader={false}
-              isIcon={true}
-            />
+            <Header navigation={navigation} backButton={false} isHeader={false} isIcon={true} />
           ),
         }}
       />
