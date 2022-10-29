@@ -96,6 +96,7 @@ export type PaymentStackParamList = {
   PaymentReceiptScreen: undefined;
   ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
+  PaymentDetailsScreen: { paymentId: string };
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

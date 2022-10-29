@@ -424,5 +424,9 @@
   "TOT_PENDING_PAYMENT": "Pending Payment",
   "TOT_FAILED_PAYMENT": "Failed Payment",
   "ALL_PAYMENTS": "All Payments",
-  "LAST_PAYMENT_DATE": "LAST PAYMENT DATE"
+  "LAST_PAYMENT_DATE": "Last Payment Date",
+  "TEAM_MEMBER": "Team Member",
+  "SUCCESSFUL": "Successful",
+  "DOWNLOAD_PDF": "Download Pdf",
+  "PAID_INVOICES": "Paid Invoices"
 }

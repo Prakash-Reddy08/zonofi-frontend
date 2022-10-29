@@ -22,6 +22,7 @@ export interface PaymentStackHeaderProps {
   navigation: any;
   title?: string;
   onButtonPress?: () => void;
+  isVisible?: boolean;
 }
 
 export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
@@ -29,6 +30,7 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
   navigation,
   title,
   onButtonPress,
+  isVisible = true,
 }) => {
   const token = useAppSelector(getToken);
   const paymentRequestId = useAppSelector(getPaymentRequestId);
@@ -46,7 +48,7 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
   };
 
   const shareReceipt = () => {
-    if(token){
+    if (token) {
       shareFile(
         paymentRequestId,
         `${baseUrl}invoiceservice/payments/download-receipt?paymentId=${paymentRequestId}`,
@@ -54,7 +56,6 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
         setIsLoading
       );
     }
-   
   };
   return (
     <Header
@@ -74,21 +75,22 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
         </View>
       }
       rightContainer={
-        (
-          <TouchableOpacity style={styles.rightButton} onPress={shareReceipt}>
-            {isLoading ? (
-              <LoadingSpinner size={'small'} />
-            ) : (
-              <Icon
-                name="share-2"
-                type="feather"
-                color={colors.mayaBlue.color}
-                size={14}
-              />
-            )}
-           
-          </TouchableOpacity>
-        )
+        <>
+          {isVisible && (
+            <TouchableOpacity style={styles.rightButton} onPress={shareReceipt}>
+              {isLoading ? (
+                <LoadingSpinner size={'small'} />
+              ) : (
+                <Icon
+                  name="share-2"
+                  type="feather"
+                  color={colors.mayaBlue.color}
+                  size={14}
+                />
+              )}
+            </TouchableOpacity>
+          )}
+        </>
       }
     />
   );
