@@ -434,6 +434,10 @@
   "TOT_PENDING_PAYMENT": "Pending Payment",
   "TOT_FAILED_PAYMENT": "Failed Payment",
   "ALL_PAYMENTS": "All Payments",
+  "TEAM_MEMBER": "Team Member",
+  "SUCCESSFUL": "Successful",
+  "DOWNLOAD_PDF": "Download Pdf",
+  "PAID_INVOICES": "Paid Invoices",
   "LAST_PAYMENT_DATE": "LAST PAYMENT DATE",
   "SEARCH_LEDGER": "Search ledger",
   "COLLECT_FROM_CUSTOMERS": "Collect from all customers",
@@ -442,5 +446,6 @@
   "EDIT_AMOUNT": "Edit Amount",
   "ALL_CUSTOMERS": "All Customers",
   "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
-  "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount"
+  "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount",
+  "PAYMENT_MODE": "Payment Mode"
 }

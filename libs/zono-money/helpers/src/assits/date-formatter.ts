@@ -47,7 +47,7 @@ export const getOverDueDays = (inputDate: string) => {
       return `Not Due`;
     }
   }
-  return null;
+  return;
 };
 
 export const getDaysDifference = (date1?: string, date2?: string) => {
@@ -56,7 +56,7 @@ export const getDaysDifference = (date1?: string, date2?: string) => {
     const dateDiff = diffInMs / divisors.days;
     return dateDiff;
   }
-  return null;
+  return;
 };
 
 export const formatDate = (inputDate: string) => {

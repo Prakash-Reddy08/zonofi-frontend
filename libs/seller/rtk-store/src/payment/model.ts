@@ -174,7 +174,7 @@ export interface PaymentsRequest {
   inviteIds?: string;
 }
 export interface PaymentsResponse {
-  payments: Payment[];
+  payments: PaymentList[];
   total: number;
   startRecord: number;
   endRecord: number;
@@ -182,7 +182,7 @@ export interface PaymentsResponse {
   responseStatus: string;
 }
 
-export interface Payment {
+export interface PaymentList {
   id: string;
   paymentRequestId?: string;
   customerName: string;
@@ -385,4 +385,9 @@ export interface PaymentDetailsRequest {
   sellerWorkspaceId: string;
   includeSettlement: boolean;
   inviteIds?: string;
+}
+
+export interface PaymentIdRequest {
+  paymentId: string;
+  includeSettlement: boolean;
 }

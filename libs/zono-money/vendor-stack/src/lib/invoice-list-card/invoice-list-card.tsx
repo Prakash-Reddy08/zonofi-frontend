@@ -64,7 +64,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
   ({ variant, triggerNavigation, isScrolled, getSelectedTabValue }, ref) => {
     const custInviteData = getCustomerInvite(store.getState());
     const [getNewInvoiceRequest, getNewInvoiceResponse] =
-    useGetGuestInvoiceDetailsBySellerMutation();
+      useGetGuestInvoiceDetailsBySellerMutation();
     const [latestInvoiceDate, setLatestInvoiceDate] = useState<string>('');
     const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(
       store.getState()
@@ -75,7 +75,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
     const [canViewData, setCanViewData] = useState(false);
     const [sellerData, setSellerData] = useState<SellerInvoice[]>();
     const [getInvoiceRequest, getInvoiceResponse] =
-    useGetGuestInvoiceDetailsBySellerMutation();
+      useGetGuestInvoiceDetailsBySellerMutation();
     const [invoiceData, setInvoiceData] =
       useState<InvoiceDataState[]>(InvoiceInitialState);
 

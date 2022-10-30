@@ -119,4 +119,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   PAYMENTS_SCREEN: 'PaymentsScreen',
   CUSTOMERS_SCREEN: 'CustomerScreen',
   LOGOUT_SCREEN: 'LogoutScreen',
+  PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
 };
