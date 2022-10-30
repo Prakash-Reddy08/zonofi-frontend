@@ -18,10 +18,7 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/zono-money-helpers';
-import {
-  getAmountPaid,
-  getSelectedCustomerInfo,
-} from '@zonofi/zono-money-store';
+import { getAmountPaid, getSelectedCustomerInfo } from '@zonofi/zono-money-store';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
@@ -29,11 +26,12 @@ export const InvoiceSettlementScreen: React.FC<
   const customerInfo = useAppSelector(getSelectedCustomerInfo);
   const totalAmount = useAppSelector(getAmountPaid);
 
-  const navigateToPaymentScreen = (id: string) => {
+  const navigateToPaymentScreen = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
-      screen: FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
-      params: { paymentRequestId: id },
+      screen: route?.params?.editPayment
+        ? FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN
+        : FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN
     });
   };
 
@@ -75,7 +73,10 @@ export const InvoiceSettlementScreen: React.FC<
           enteredAmount={totalAmount}
           customerInfo={customerInfo}
         />
-        <ButtonInvoiceScreen navigate={navigateToPaymentScreen} />
+        <ButtonInvoiceScreen
+          editPayment={route?.params?.editPayment}
+          navigate={navigateToPaymentScreen}
+        />
       </View>
     </GradientView>
   );

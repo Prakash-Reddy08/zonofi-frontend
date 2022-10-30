@@ -73,6 +73,8 @@ export const TransactionDetailsCard: React.FC<TransactionDetailsCardProps> = ({
   const paymentBuyerDetails = getPaymentDetails();
   const offlinePaymentDetails = getOfflinePaymentDetails(store.getState());
 
+  console.log(offlinePaymentDetails, 'offlinePaymentDetails')
+
   return (
     <>
       <View style={styles.center}>

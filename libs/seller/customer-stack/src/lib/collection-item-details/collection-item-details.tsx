@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   bold14Text: {
-    ...fontConfig.default.bold,
+    ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.white.color,
     textAlign: 'center',

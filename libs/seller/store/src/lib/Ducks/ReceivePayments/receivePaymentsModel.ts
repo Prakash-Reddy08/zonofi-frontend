@@ -87,7 +87,7 @@ export interface PaymentTransactionsNarration {
 
 export interface PaymentsAggrigatedResponse {
   successfulPaymentAmount: number;
-  UPIPaymentAmount: number;
+  PaymentAmountByOthers: number;
   PaymentAmountByCash: number;
   PaymentAmountByCheque: number;
 }
@@ -103,7 +103,7 @@ export interface ReceivedPaymentsDetailsResponse {
   totalAmountReceived: number;
   totalAmountByCash: number;
   totalAmountByCheque: number;
-  totalAmountByUPI: number;
+  totalAmountByOthers: number;
   createdAt: string;
   updatedAt: string;
   narration: string;
@@ -137,7 +137,7 @@ export interface ReceivedSummary {
   totalAmountReceived: number;
   totalAmountByCash: number;
   totalAmountByCheque: number;
-  totalAmountByUPI: number;
+  totalAmountByOthers: number;
   narration?: string;
   collectionAgentTeamMemberId?: string;
   collectionAgentTeamMemberName?: string;

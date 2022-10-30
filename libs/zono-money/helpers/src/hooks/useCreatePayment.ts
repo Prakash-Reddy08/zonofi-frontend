@@ -7,6 +7,7 @@ import {
   store,
   UnpaidInvoiceItem,
   updateAmountPaid,
+  updateCheckOutType,
   updatePaymentRequestId,
   useCreatePaymentWithOutTokenMutation,
 } from '@zonofi/zono-money-store';
@@ -15,7 +16,7 @@ import React from 'react';
 import { useDispatch } from 'react-redux';
 import { areNil } from '../assits/functions';
 
-import { ErrorVariants, PaymentProvider } from '../types/enum';
+import { CheckOutType, ErrorVariants, PaymentProvider } from '../types/enum';
 
 export const useCreatePayment = (navigate: (param: string) => void) => {
   const teamMember = getTeamMember(store.getState());
@@ -23,6 +24,7 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
   const [createPaymentWithoutToken, createPaymentWithoutTokenResponse] =
     useCreatePaymentWithOutTokenMutation();
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isError, setIsError] = React.useState(false);
   const dispatch = useDispatch();
 
   const onCollectPayment = (
@@ -69,15 +71,16 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
             createPaymentWithoutTokenResponse.data.paymentRequestId
           )
         );
+        dispatch(updateCheckOutType(CheckOutType.ONLINE));
         navigate(createPaymentWithoutTokenResponse.data.paymentRequestId);
       }
     } else if (createPaymentWithoutTokenResponse.isError) {
+      setIsError(true);
       dispatch(
         showToast({
           canDisplay: true,
-          //@ts-ignore
-          message: createPaymentWithoutTokenResponse?.error?.data?.message,
-          responseStatus: 'Error',
+          message: 'Something went wrong, please try again...',
+          responseStatus: 'ERROR',
           type: ErrorVariants.DANGER,
         })
       );
@@ -88,5 +91,6 @@ export const useCreatePayment = (navigate: (param: string) => void) => {
   return {
     onCollectPayment,
     isLoading,
+    isError,
   };
 };

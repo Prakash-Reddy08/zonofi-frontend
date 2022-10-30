@@ -1,5 +1,6 @@
 import {
   CustomersEntity,
+  getCheckOutType,
   getSelectedCustomerInfo,
   store,
   useLazyGetBankAccountsQuery,
@@ -8,7 +9,8 @@ import {
 } from '@zonofi/zono-money-store';
 
 import { areNil } from '../assits/functions';
-import { PaymentMode } from '../types/enum';
+import { CheckOutType, PaymentMode } from '../types/enum';
+import { useAppSelector } from './useReduxHooks';
 
 interface TransactionConfig {
   paymentMode: PaymentMode;
@@ -32,6 +34,7 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     useLazyGetWorkSpaceDetailsByIdQuery();
   const [fetchSellerBankAccount, sellerBankAccountResponse] =
     useLazyGetBankAccountsQuery();
+  const checkoutType = useAppSelector(getCheckOutType);
 
   const getSellerDataAPI = (customerInfo: CustomersEntity) => {
     if (!areNil([customerInfo, customerInfo?.sellerWorkspaceId])) {
@@ -163,7 +166,10 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
   };
 
   return {
-    isPaymentLoading: paymentDetailsResponse.isFetching,
+    isPaymentLoading:
+      (checkoutType === CheckOutType.ONLINE &&
+        paymentDetailsResponse.isFetching) ||
+      checkoutType === CheckOutType.ONLINE,
     isSellerLoading: sellerDataResponse.isFetching,
     getSellerDataAPI,
     getTransactionDetailsAPI,

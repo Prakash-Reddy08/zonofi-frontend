@@ -67,8 +67,8 @@ export enum OrderStatus {
 }
 
 export enum CollectionListVariants {
-  OUTSTANDING = 'OD',
-  OVERDUE = 'D',
+  OUTSTANDING = 'D',
+  OVERDUE = 'OD',
   ALL = 'all',
 }
 
