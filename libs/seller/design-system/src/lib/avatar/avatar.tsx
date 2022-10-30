@@ -1,19 +1,22 @@
-import { AvatarSizeVariants, hash } from '@zonofi/zono-money-helpers';
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import { StyleSheet } from 'react-native';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
-
+import { Avatar } from 'react-native-paper';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
+import _ from 'lodash';
+import { AvatarSizeVariants, hash } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
-export interface AvatarProps {
+export interface AvatarIconProps {
   title: string;
   variant?: AvatarSizeVariants;
+  source?: string;
 }
 
-export const Avatar: React.FC<AvatarProps> = ({
+export const AvatarIcon: React.FC<AvatarIconProps> = ({
   title,
   variant = AvatarSizeVariants.LARGE,
+  source,
 }) => {
   const backGrounds = [
     colors.pastelRed.color,
@@ -28,46 +31,44 @@ export const Avatar: React.FC<AvatarProps> = ({
     colors.uclaBlue.color,
   ];
   const bgColor = backGrounds[hash(title, backGrounds.length)];
-  return (
-    <View
-      style={[
-        variant === AvatarSizeVariants.SMALL
-          ? styles.avatarContainerSmall
-          : styles.avatarContainer,
-        { backgroundColor: bgColor },
-      ]}
-    >
-      <Text
-        style={[
+
+  const renderAvatarText = () => {
+    return (
+      <Avatar.Text
+        size={variant === AvatarSizeVariants.SMALL ? 16 : 40}
+        label={title.charAt(0)}
+        style={{
+          backgroundColor: bgColor,
+          marginHorizontal:
+            variant === AvatarSizeVariants.SMALL ? wp(1) : wp(2),
+        }}
+        labelStyle={[
           styles.avatarText,
-          { fontSize: variant === AvatarSizeVariants.SMALL ? 12 : 45 },
+          { fontSize: variant === AvatarSizeVariants.SMALL ? 10 : 28 },
         ]}
-      >
-        {title.charAt(0)}
-      </Text>
-    </View>
+      />
+    );
+  };
+
+  return (
+    <>
+      {!_.isUndefined(source) ? (
+        <Avatar.Image
+          source={{ uri: source }}
+          size={variant === AvatarSizeVariants.SMALL ? 15 : 40}
+        />
+      ) : (
+        renderAvatarText()
+      )}
+    </>
   );
 };
 
 const styles = StyleSheet.create({
-  avatarContainer: {
-    height: hp(7),
-    width: hp(7),
-    borderRadius: hp(7) / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarContainerSmall: {
-    height: hp(2),
-    width: hp(2),
-    borderRadius: hp(2) / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   avatarText: {
-    ...fontConfig.default.bold,
+    ...fontConfig.default.semiBold,
     color: colors.white.color,
   },
 });
 
-export default Avatar;
+export default AvatarIcon;
