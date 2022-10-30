@@ -26,6 +26,7 @@ export interface LedgerBalanceCardProps {
   partyWorkspaceId: string;
   range: { startDate: Date; endDate: Date };
   listView: boolean;
+  searchOpen: boolean;
 }
 
 export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
@@ -33,6 +34,7 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
   partyWorkspaceId,
   range,
   listView,
+  searchOpen,
 }) => {
   const [fetch, response] = useLazyGetPrincipalLedgerBalanceQuery();
 
@@ -76,20 +78,24 @@ export const LedgerBalanceCard: React.FC<LedgerBalanceCardProps> = ({
   )} - ${getFormattedDate(range.endDate, 'short-reverse')}`;
 
   return (
-    <View>
-      <View style={styles.container}>
-        <DividerSplitDataItem
-          dividerColor={colors.metallicSilver.color}
-          primaryContent={primaryContent}
-          primaryHeader={Strings.OPENG_BALANCE}
-          primaryContentLoading={response?.isLoading}
-          primaryContentColor={getContentColor(response.data?.openingBalance)}
-          secondaryHeader={PAY_OR_RECIEVE}
-          secondaryContent={secondaryContent}
-          secondaryContentLoading={response?.isLoading}
-          secondaryContentColor={getContentColor(response.data?.closingBalance)}
-        />
-      </View>
+    <View style={{ marginBottom: hp(2) }}>
+      {!searchOpen && (
+        <View style={styles.container}>
+          <DividerSplitDataItem
+            dividerColor={colors.metallicSilver.color}
+            primaryContent={primaryContent}
+            primaryHeader={Strings.OPENG_BALANCE}
+            primaryContentLoading={response?.isLoading}
+            primaryContentColor={getContentColor(response.data?.openingBalance)}
+            secondaryHeader={PAY_OR_RECIEVE}
+            secondaryContent={secondaryContent}
+            secondaryContentLoading={response?.isLoading}
+            secondaryContentColor={getContentColor(
+              response.data?.closingBalance
+            )}
+          />
+        </View>
+      )}
       <Divider style={styles.divider} />
       <View style={styles.row}>
         <View style={styles.paddingR}>
@@ -127,9 +133,9 @@ const styles = StyleSheet.create({
     marginHorizontal: wp(3),
   },
   row: { flexDirection: 'row' },
-  paddingR: { paddingRight: wp(20) },
+  paddingR: { width: wp(55) },
   divider: {
-    backgroundColor: colors.manatee.color,
+    backgroundColor: colors.manatee.opacity20,
     height: 1,
     marginVertical: hp(1),
   },

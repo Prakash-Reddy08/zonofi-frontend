@@ -1,6 +1,7 @@
 import { ShimmerText } from '@zonofi/field-collection-design-system';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
+  getLedgerSearchKey,
   getWorkspace,
   LedgerList,
   useLazyGetLedgerTransactionsQuery,
@@ -17,48 +18,68 @@ import { View, Text, StyleSheet, SectionList } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import LedgerListItem from '../ledger-list-item/ledger-list-item';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LedgerListViewProps {
   workspaceId: string;
   partyWorkspaceId: string;
   range: { startDate: Date; endDate: Date };
+  page: number;
+  setPage: (state: number) => void;
+  list: LedgerList[];
+  setList: (state: LedgerList[]) => void;
+  fetchData: boolean;
+  setFetchData: (state: boolean) => void;
 }
 
 export const LedgerListView: React.FC<LedgerListViewProps> = ({
   workspaceId,
   partyWorkspaceId,
   range,
+  page,
+  setPage,
+  list,
+  setList,
+  fetchData,
+  setFetchData,
 }) => {
   const [fetch, response] = useLazyGetLedgerTransactionsQuery();
-  const { config, paginate, pageNo, nextPage, stopPagination } =
-    usePagination();
-  const [list, setList] = useState<LedgerList[]>([]);
+  const searchKey = useAppSelector(getLedgerSearchKey);
+  const [currPage, setCurrPage] = React.useState(1);
+
+  const nextPage = () => {
+    setPage(page + 1);
+  };
 
   React.useEffect(() => {
-    if (workspaceId && partyWorkspaceId) {
+    if (fetchData && workspaceId && partyWorkspaceId) {
       fetch({
         workspaceId: workspaceId,
         params: {
           partyWorkspaceId: partyWorkspaceId,
           fromDate: getFormattedDate(range.startDate, 'slashed'),
           toDate: getFormattedDate(range.endDate, 'slashed'),
-          pageNo: pageNo,
+          paginate: true,
+          pageNo: page,
+          searchKey: searchKey,
+          // filter:
+          //   selectedFilter.length > 0
+          //     ? JSON.stringify({
+          //         voucherType: Array.from(selectedFilter.keys()),
+          //       })
+          //     : '',
         },
       });
     }
-  }, [workspaceId, partyWorkspaceId, range, pageNo]);
+  }, [workspaceId, partyWorkspaceId, range, page, fetchData, searchKey]);
+
   console.warn(response);
 
-  const parseData = () => {
-    if (response.data) {
-      setList([...list, ...response.data]);
-    }
-  };
-
   React.useEffect(() => {
-    if (response.isSuccess && response.data) {
-      paginate(response, response.data, parseData);
+    if (page === currPage && response.isSuccess && response.data) {
+      setList([...list, ...response.data]);
+      setCurrPage(page);
     }
   }, [response]);
 
@@ -77,23 +98,12 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
   };
 
   const onListEnd = () => {
-    if (!config.noMoreData) {
+    if (!_.isEmpty(response.data)) {
       nextPage();
     } else {
-      stopPagination();
+      setFetchData(false);
     }
   };
-  const ref1 = React.useRef<ShimmerTextRefObject>(null);
-
-  React.useEffect(() => {
-    setTimeout(() => {
-      if (!response.isLoading) {
-        ref1.current?.show();
-      } else {
-        ref1.current?.hide();
-      }
-    }, 1000);
-  }, [response.isLoading]);
 
   return (
     <SectionList
@@ -110,13 +120,7 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
         />
       )}
       renderSectionHeader={({ section: { title } }) => {
-        return (
-          <ShimmerText
-            ref={ref1}
-            text={getFormattedDate(title, 'long-simple')}
-            textStyle={styles.date}
-          />
-        );
+        return <Text style={styles.date}>{title}</Text>;
       }}
       ListEmptyComponent={onEmptyList}
       onEndReached={onListEnd}
@@ -134,7 +138,6 @@ const styles = StyleSheet.create({
   date: {
     ...fontConfig.default.regular,
     fontSize: 12,
-    lineHeight: hvp(36),
     color: colors.white.color,
   },
 });

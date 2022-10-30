@@ -1,5 +1,6 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
+  LedgerList,
   useLazyGetLedgerSummaryQuery,
   useLazyGetLedgerTransactionsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -26,27 +27,15 @@ export interface LedgerChartViewProps {
   workspaceId: string;
   partyWorkspaceId: string;
   range: { startDate: Date; endDate: Date };
+  transactionList: LedgerList[];
 }
 
 export const LedgerChartView: React.FC<LedgerChartViewProps> = ({
   workspaceId,
   partyWorkspaceId,
   range,
+  transactionList,
 }) => {
-  const [fetchTrxns, responseTraxns] = useLazyGetLedgerTransactionsQuery();
-  React.useEffect(() => {
-    if (workspaceId && partyWorkspaceId) {
-      fetchTrxns({
-        workspaceId: workspaceId,
-        params: {
-          partyWorkspaceId: partyWorkspaceId,
-          fromDate: getFormattedDate(range.startDate, 'slashed'),
-          toDate: getFormattedDate(range.startDate, 'slashed'),
-        },
-      });
-    }
-  }, [workspaceId, partyWorkspaceId, range]);
-
   const [fetch, response] = useLazyGetLedgerSummaryQuery();
   React.useEffect(() => {
     if (workspaceId && partyWorkspaceId) {
@@ -78,7 +67,7 @@ export const LedgerChartView: React.FC<LedgerChartViewProps> = ({
     <LoadingSpinner size={'large'} />
   ) : (
     <View style={styles.container}>
-      {responseTraxns.data && response.data ? (
+      {transactionList && !_.isEmpty(response.data) ? (
         <VictoryChart
           width={350}
           padding={{ left: 80, top: 50, bottom: 50, right: 55 }}

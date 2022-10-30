@@ -57,8 +57,7 @@ export const BottomNavigationStack: React.FC<
               route?.params?.screen !==
                 SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN &&
               //@ts-ignore
-              route?.params?.screen !==
-                SELLER_NATIVE_APP_ROUTES.LEDGER_DETAILS_SCREEN
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN
             ) {
               return <Header />;
             }

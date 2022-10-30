@@ -11,7 +11,13 @@ import {
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
+import {
+  getLedgerFilters,
+  getLedgerSearchView,
+  getWorkspace,
+  LedgerList,
+  VoucherType,
+} from '@zonofi/seller-rtk-store';
 
 export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   route,
@@ -25,8 +31,35 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   });
   const [viewLast30, setViewLast30] = useState(true);
   const [listView, setListView] = useState(true);
-  const [searchView, setSearchView] = useState(false);
-  const [selectedFilter, setSelectedFilter] = useState(new Map());
+  const searchView = useAppSelector(getLedgerSearchView);
+  const selectedFilter = useAppSelector(getLedgerFilters);
+  const [page, setPage] = React.useState(1);
+  const [list, setList] = useState<LedgerList[]>([]);
+  const [fetchData, setFetchData] = React.useState(true);
+  console.warn('selectedFilter', selectedFilter);
+
+  React.useEffect(() => {
+    if (viewLast30) {
+      setDateRange({
+        startDate: moment().subtract(29, 'days').toDate(),
+        endDate: moment().toDate(),
+      });
+    }
+  }, [viewLast30]);
+
+  React.useEffect(() => {
+    if (searchView) {
+      setListView(true);
+    }
+  }, [searchView]);
+
+  React.useEffect(() => {
+    if (listView) {
+      setPage(1);
+      setList([]);
+      setFetchData(true);
+    }
+  }, [searchView, viewLast30, listView, selectedFilter, dateRange]);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -42,12 +75,14 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
 
   return (
     <GradientView>
-      <LedgerViewTabs
-        listView={listView}
-        setListView={setListView}
-        viewLast30={viewLast30}
-        setViewLast30={setViewLast30}
-      />
+      {!searchView && (
+        <LedgerViewTabs
+          listView={listView}
+          setListView={setListView}
+          viewLast30={viewLast30}
+          setViewLast30={setViewLast30}
+        />
+      )}
       {!viewLast30 && (
         <LedgerDatePicker
           setOpenDateRange={setOpenDateRange}
@@ -59,19 +94,26 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
         partyWorkspaceId={partyWorkspaceId}
         range={dateRange}
         listView={listView}
+        searchOpen={searchView}
       />
       {listView ? (
         <LedgerListView
           workspaceId={workspaceId}
           partyWorkspaceId={partyWorkspaceId}
           range={dateRange}
-          selectedFilter={selectedFilter}
+          page={page}
+          setPage={setPage}
+          list={list}
+          setList={setList}
+          fetchData={fetchData}
+          setFetchData={setFetchData}
         />
       ) : (
         <LedgerChartView
           workspaceId={workspaceId}
           partyWorkspaceId={partyWorkspaceId}
           range={dateRange}
+          transactionList={list}
         />
       )}
       <DatePickerModal

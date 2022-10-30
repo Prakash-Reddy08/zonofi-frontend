@@ -1,3 +1,4 @@
+export * from './lib/ledger-filter/ledger-filter';
 export * from './lib/ledger-header/ledger-header';
 export * from './lib/ledger-date-picker/ledger-date-picker';
 export * from './lib/ledger-view-tabs/ledger-view-tabs';

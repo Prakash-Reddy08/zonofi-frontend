@@ -41,9 +41,16 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN}
         component={LedgerScreen}
         options={{
-          header: ({ route }) => {
-            //@ts-ignore
-            return <LedgerHeader name={route.params?.partyName} />;
+          header: ({ route, navigation }) => {
+            return (
+              <LedgerHeader
+                //@ts-ignore
+                name={route.params?.partyName}
+                goBack={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
+                }
+              />
+            );
           },
         }}
       />

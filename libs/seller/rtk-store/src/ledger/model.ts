@@ -74,6 +74,8 @@ export interface LedgerRequest {
   paginate?: boolean;
   fromDate: string;
   toDate: string;
+  searchKey?: string;
+  filter?: string;
 }
 
 export interface LedgerTransactions {

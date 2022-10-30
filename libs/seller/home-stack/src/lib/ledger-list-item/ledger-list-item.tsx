@@ -69,6 +69,7 @@ export const LedgerListItem: React.FC<LedgerListItemProps> = ({
             ref={ref2}
             text={transactionType}
             textStyle={styles.regularText14}
+            shimmerStyle={styles.shimmer20}
           />
           <ShimmerText
             ref={ref3}
@@ -79,6 +80,7 @@ export const LedgerListItem: React.FC<LedgerListItemProps> = ({
                 color: colors.manatee.color,
               },
             ]}
+            shimmerStyle={styles.shimmer20}
           />
         </View>
         <View style={styles.center}>
@@ -91,6 +93,7 @@ export const LedgerListItem: React.FC<LedgerListItemProps> = ({
                 color: colors.munsellGreen.color,
               },
             ]}
+            shimmerStyle={styles.shimmer20}
           />
         </View>
         <View style={styles.center}>
@@ -103,6 +106,7 @@ export const LedgerListItem: React.FC<LedgerListItemProps> = ({
                 color: colors.venetianRed.color,
               },
             ]}
+            shimmerStyle={styles.shimmer20}
           />
         </View>
       </View>
@@ -117,8 +121,10 @@ const styles = StyleSheet.create({
     paddingVertical: hvp(12),
     paddingHorizontal: wvp(10),
     flexDirection: 'row',
+    marginVertical: hvp(5),
+    justifyContent: 'space-between',
   },
-  padding: { paddingRight: wvp(80) },
+  padding: { width: wvp(180) },
   regularText14: {
     ...fontConfig.default.regular,
     fontSize: 14,
@@ -134,6 +140,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 12,
     lineHeight: hvp(14),
+  },
+  shimmer20: {
+    width: wvp(80),
+    marginVertical: hvp(5),
   },
 });
 

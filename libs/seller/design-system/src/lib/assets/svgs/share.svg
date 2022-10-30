@@ -1,15 +1,1 @@
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="14.765"
-      height="12.176"
-      viewBox="0 0 14.765 12.176"
-    >
-      <path
-        id="Path_553"
-        data-name="Path 553"
-        d="M1154.617,1755.859v1.847h-1.1a8.328,8.328,0,0,0-8.112,6.447,10.187,10.187,0,0,1,7.8-3.62h1.414v1.847l3.26-3.26Zm-.651-1.573a.47.47,0,0,1,.513.1l4.4,4.4a.471.471,0,0,1,0,.666l-4.4,4.4a.471.471,0,0,1-.8-.333v-2.042h-.471a9.264,9.264,0,0,0-8.072,4.711.471.471,0,0,1-.882-.236,9.268,9.268,0,0,1,9.267-9.187h.157v-2.042A.472.472,0,0,1,1153.965,1754.286Z"
-        transform="translate(-1144.25 -1754.25)"
-        fill="#fff"
-        fill-rule="evenodd"
-      />
-    </svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-share-2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
