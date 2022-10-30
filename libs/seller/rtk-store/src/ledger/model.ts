@@ -54,3 +54,81 @@ export interface PartyAccountBook {
   balance: number;
   transactionType: string;
 }
+
+export interface Ledger {
+  clients: LedgerSection[];
+  principals: LedgerSection[];
+}
+
+export interface LedgerSection {
+  id: string;
+  invitedWorkspaceId: string;
+  customerName: string;
+  workspaceId: string;
+}
+
+export interface LedgerRequest {
+  partyWorkspaceId: string;
+  pageNo?: number;
+  pageSize?: number;
+  paginate?: boolean;
+  fromDate: string;
+  toDate: string;
+  searchKey?: string;
+  filter?: string;
+}
+
+export interface LedgerTransactions {
+  voucherTypes: VoucherType[];
+  records: LedgerRecord[];
+  totalCount: number;
+  startRecord: number;
+  endRecord: number;
+}
+
+export interface LedgerRecord {
+  id: string;
+  status: string;
+  voucherType: string;
+  docNumber: string;
+  voucherRefCode: string;
+  billingDocNumber: string;
+  clearingDocNumber: string;
+  docRef: string;
+  narration: string;
+  voucherDate: string;
+  creditAmount: number;
+  debitAmount: number;
+  postingDate: string;
+  netDueDate: string;
+  paymentDate: string;
+  clearingDate: string | null;
+  createdDate: string;
+  updatedDate: string;
+  balance: number | null;
+  updatedBy: null;
+  currencyCode: string;
+  paymentInstrumentsId: null;
+  workspaceId: string;
+  inviteId: null | string;
+  linkedWorkspaceId: string;
+  runningTotal: string;
+}
+export interface VoucherType {
+  voucherType: string;
+  value: string;
+}
+
+export interface LedgerList {
+  title: string;
+  data: LedgerRecord[];
+}
+
+export interface LedgerSummary {
+  SI: number;
+  PI: number;
+  PD: number;
+  PR: number;
+  CN: number;
+  DN: number;
+}

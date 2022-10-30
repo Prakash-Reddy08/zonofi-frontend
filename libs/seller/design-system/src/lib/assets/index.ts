@@ -20,6 +20,9 @@ import RupeeGreen from './svgs/rupeeGreen.svg';
 import Logout from './svgs/log-out.svg';
 import User from './svgs/user.svg';
 import Phone from './svgs/phone.svg';
+import Download from './svgs/download.svg';
+import Share from './svgs/share.svg';
+import Cancel from './svgs/cancel.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -44,4 +47,7 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  Download: Download,
+  Share: Share,
+  Cancel: Cancel,
 };
