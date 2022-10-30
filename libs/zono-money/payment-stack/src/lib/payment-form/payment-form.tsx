@@ -91,6 +91,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
       getPartyAccountData({
         inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        includeOverDue: true,
       });
     }
   }, [custInviteData]);

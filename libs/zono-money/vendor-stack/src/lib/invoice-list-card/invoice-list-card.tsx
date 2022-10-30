@@ -9,7 +9,7 @@ import {
   InvoiceStatusCode,
   updatelastViewedNewInvoiceDate,
   getLastViewedNewInvoiceDate,
-  useGuestGetInvoiceDetailsBySellerMutation,
+  useGetGuestInvoiceDetailsBySellerMutation,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import { InvoiceList } from '../invoice-list/invoice-list';
@@ -64,7 +64,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
   ({ variant, triggerNavigation, isScrolled, getSelectedTabValue }, ref) => {
     const custInviteData = getCustomerInvite(store.getState());
     const [getNewInvoiceRequest, getNewInvoiceResponse] =
-    useGuestGetInvoiceDetailsBySellerMutation();
+      useGetGuestInvoiceDetailsBySellerMutation();
     const [latestInvoiceDate, setLatestInvoiceDate] = useState<string>('');
     const lastViewdNewInvoiceDate = getLastViewedNewInvoiceDate(
       store.getState()
@@ -75,7 +75,7 @@ export const InvoiceListCard: React.FC<InvoiceListCardProps> = forwardRef(
     const [canViewData, setCanViewData] = useState(false);
     const [sellerData, setSellerData] = useState<SellerInvoice[]>();
     const [getInvoiceRequest, getInvoiceResponse] =
-    useGuestGetInvoiceDetailsBySellerMutation();
+      useGetGuestInvoiceDetailsBySellerMutation();
     const [invoiceData, setInvoiceData] =
       useState<InvoiceDataState[]>(InvoiceInitialState);
 

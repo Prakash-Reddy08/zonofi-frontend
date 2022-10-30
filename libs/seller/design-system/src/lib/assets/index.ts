@@ -25,6 +25,9 @@ import StatusFailed from './svgs/statusFailed.svg';
 import StatusCancelled from './svgs/statusCancelled.svg';
 import StatusPending from './svgs/statusPending.svg';
 import Boxes from './svgs/boxes.svg';
+import Download from './svgs/download.svg';
+import Share from './svgs/share.svg';
+import Cancel from './svgs/cancel.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -54,4 +57,7 @@ export const Z_SVGS = {
   StatusFailed: StatusFailed,
   StatusPending: StatusPending,
   Boxes: Boxes,
+  Download: Download,
+  Share: Share,
+  Cancel: Cancel,
 };

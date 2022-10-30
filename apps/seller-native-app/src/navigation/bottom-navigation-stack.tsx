@@ -54,7 +54,10 @@ export const BottomNavigationStack: React.FC<
               route?.params?.screen !==
                 SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN &&
               //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN
+              route?.params?.screen !==
+                SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN &&
+              //@ts-ignore
+              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN
             ) {
               return <Header />;
             }
@@ -68,7 +71,8 @@ export const BottomNavigationStack: React.FC<
           tabPress: () => {
             if (
               //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
+              route?.params?.screen !==
+              SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN
             ) {
               navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
                 screen: SELLER_NATIVE_APP_ROUTES.CUSTOMERS_SCREEN,
