@@ -34,7 +34,9 @@ export interface LedgerHeaderProps {
 export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [searchText, setSearchText] = React.useState('');
-  const [filterData, setFilterData] = React.useState<VoucherType[]>([]);
+  const [selectedFilter, setSelectedFilter] = React.useState<
+    Map<string, string>
+  >(new Map());
   const dispatch = useDispatch();
 
   const onSearch = (text: string) => {
@@ -46,11 +48,21 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
   };
 
   React.useEffect(() => {
-    dispatch(updateLedgerFilter(filterData));
-  });
+    dispatch(updateLedgerFilter(selectedFilter));
+  }, [selectedFilter]);
+
+  const onFilterSelection = (item: { name: string; type: string }) => {
+    let oldSelectedFilter = new Map(selectedFilter);
+    if (oldSelectedFilter.get(`${item.type}`)) {
+      oldSelectedFilter.delete(`${item.type}`);
+    } else {
+      oldSelectedFilter.set(`${item.type}`, item.name);
+    }
+    setSelectedFilter(oldSelectedFilter);
+  };
 
   return searchOpen ? (
-    filterData.length === 0 ? (
+    selectedFilter.size === 0 ? (
       <View
         style={{
           backgroundColor: colors.richBlack.color,
@@ -89,8 +101,8 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
           </TouchableOpacity>
         </View>
         <LedgerFilter
-          selectedFilter={filterData}
-          setSelectedFilter={setFilterData}
+          selectedFilter={selectedFilter}
+          onFilterSelection={onFilterSelection}
         />
       </View>
     ) : (
@@ -129,7 +141,7 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
                 onPress={() => {
                   setSearchOpen(false);
                   dispatch(updateLedgerSearchView(false));
-                  setFilterData([]);
+                  setSelectedFilter(new Map());
                 }}
               >
                 <Z_SVGS.Cancel
@@ -142,8 +154,8 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
           }
         />
         <LedgerFilter
-          selectedFilter={filterData}
-          setSelectedFilter={setFilterData}
+          selectedFilter={selectedFilter}
+          onFilterSelection={onFilterSelection}
         />
       </View>
     )

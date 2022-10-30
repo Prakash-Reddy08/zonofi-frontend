@@ -14,43 +14,18 @@ import {
 import Icon from 'react-native-easy-icon';
 import { useAppSelector, voucherType } from '@zonofi/seller-utilities';
 import { VoucherType } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface LedgerFilterProps {
-  selectedFilter: VoucherType[];
-  setSelectedFilter: (state: VoucherType[]) => void;
+  selectedFilter: Map<string, string>;
+  onFilterSelection: (state: { name: string; type: string }) => void;
 }
 
 export const LedgerFilter: React.FC<LedgerFilterProps> = ({
   selectedFilter,
-  setSelectedFilter,
+  onFilterSelection,
 }) => {
-  console.warn(selectedFilter);
-
-  const updateFilter = (
-    values: { name: string; type: string; selected?: boolean }[],
-    id: string,
-    selected: boolean
-  ) => {
-    let updatedList = values.map((item) => {
-      if (item.type === id) {
-        return { ...item, selected: selected };
-      }
-      return item;
-    });
-    return updatedList;
-  };
-
-  // const onFilterSelection = (item: { name: string; type: string }) => {
-  //   let oldSelectedFilter = selectedFilter;
-  //   if (oldSelectedFilter.find((x) => x.voucherType === item.type)) {
-  //     oldSelectedFilter.filter((x) => x.voucherType !== item.type);
-  //   } else {
-  //     [...oldSelectedFilter, item];
-  //   }
-  //   setSelectedFilter(oldSelectedFilter);
-  // };
-
   return (
     <ScrollView
       horizontal
@@ -61,16 +36,15 @@ export const LedgerFilter: React.FC<LedgerFilterProps> = ({
       }}
     >
       {voucherType?.map((item, index) => {
-        let isSelected = selectedFilter.find(
-          (x) => x.voucherType === item.type
-        );
+        let isSelected =
+          !_.isUndefined(selectedFilter) && selectedFilter.get(item.type);
 
         return (
           <TouchableOpacity
             style={styles.item}
             key={index}
             onPress={() => {
-              updateFilter(voucherType, item.type, true);
+              onFilterSelection(item);
             }}
           >
             <Text style={styles.regularText}>{item.name}</Text>

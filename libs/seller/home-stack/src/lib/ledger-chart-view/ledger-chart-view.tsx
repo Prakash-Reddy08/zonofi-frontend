@@ -67,7 +67,7 @@ export const LedgerChartView: React.FC<LedgerChartViewProps> = ({
     <LoadingSpinner size={'large'} />
   ) : (
     <View style={styles.container}>
-      {transactionList && !_.isEmpty(response.data) ? (
+      {transactionList && response.data ? (
         <VictoryChart
           width={350}
           padding={{ left: 80, top: 50, bottom: 50, right: 55 }}
@@ -80,17 +80,17 @@ export const LedgerChartView: React.FC<LedgerChartViewProps> = ({
             style={{
               grid: { stroke: 'transparent' },
               tickLabels: { fontSize: 12, fill: colors.white.color },
-              axis: { stroke: colors.onyx.color },
+              axis: { stroke: '#34353d' },
             }}
             tickFormat={['Payment', 'Credit Note', 'Debit Note', 'Invoice']}
           />
           <VictoryAxis
             dependentAxis
             style={{
-              grid: { stroke: colors.onyx.color },
+              grid: { stroke: '#34353d' },
               tickLabels: { fill: colors.white.color },
               axis: { stroke: 'transparent' },
-              ticks: { stroke: colors.onyx.color },
+              ticks: { stroke: '#34353d' },
             }}
             // tickFormat specifies how ticks should be displayed
             tickFormat={(x) => `${x / 1000}k`}

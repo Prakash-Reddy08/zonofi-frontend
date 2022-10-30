@@ -32,11 +32,10 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   const [viewLast30, setViewLast30] = useState(true);
   const [listView, setListView] = useState(true);
   const searchView = useAppSelector(getLedgerSearchView);
-  const selectedFilter = useAppSelector(getLedgerFilters);
   const [page, setPage] = React.useState(1);
   const [list, setList] = useState<LedgerList[]>([]);
   const [fetchData, setFetchData] = React.useState(true);
-  console.warn('selectedFilter', selectedFilter);
+  const selectedFilter = useAppSelector(getLedgerFilters);
 
   React.useEffect(() => {
     if (viewLast30) {
@@ -54,12 +53,10 @@ export const LedgerScreen: React.FC<HomeStackNavProps<'LedgerScreen'>> = ({
   }, [searchView]);
 
   React.useEffect(() => {
-    if (listView) {
-      setPage(1);
-      setList([]);
-      setFetchData(true);
-    }
-  }, [searchView, viewLast30, listView, selectedFilter, dateRange]);
+    setPage(1);
+    setList([]);
+    setFetchData(true);
+  }, [searchView, viewLast30, listView, dateRange, selectedFilter]);
 
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);

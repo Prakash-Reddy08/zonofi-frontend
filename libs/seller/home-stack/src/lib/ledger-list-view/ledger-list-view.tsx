@@ -1,6 +1,7 @@
 import { ShimmerText } from '@zonofi/field-collection-design-system';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
+  getLedgerFilters,
   getLedgerSearchKey,
   getWorkspace,
   LedgerList,
@@ -46,6 +47,7 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
 }) => {
   const [fetch, response] = useLazyGetLedgerTransactionsQuery();
   const searchKey = useAppSelector(getLedgerSearchKey);
+  const selectedFilter = useAppSelector(getLedgerFilters);
   const [currPage, setCurrPage] = React.useState(1);
 
   const nextPage = () => {
@@ -63,18 +65,24 @@ export const LedgerListView: React.FC<LedgerListViewProps> = ({
           paginate: true,
           pageNo: page,
           searchKey: searchKey,
-          // filter:
-          //   selectedFilter.length > 0
-          //     ? JSON.stringify({
-          //         voucherType: Array.from(selectedFilter.keys()),
-          //       })
-          //     : '',
+          filter:
+            selectedFilter.size > 0
+              ? JSON.stringify({
+                  voucherType: Array.from(selectedFilter.keys()),
+                })
+              : '',
         },
       });
     }
-  }, [workspaceId, partyWorkspaceId, range, page, fetchData, searchKey]);
-
-  console.warn(response);
+  }, [
+    workspaceId,
+    partyWorkspaceId,
+    range,
+    page,
+    fetchData,
+    searchKey,
+    selectedFilter,
+  ]);
 
   React.useEffect(() => {
     if (page === currPage && response.isSuccess && response.data) {

@@ -7,13 +7,13 @@ export const LEDGER_FEATURE_KEY = 'ledgerData';
 export interface LedgerState {
   searchView: boolean;
   searchKey: string;
-  filter: VoucherType[];
+  filter: Map<string, string>;
 }
 
 export const initialLedgerState: LedgerState = {
   searchView: false,
   searchKey: '',
-  filter: [],
+  filter: new Map(),
 };
 
 export const ledgerSlice = createSlice({
@@ -26,7 +26,7 @@ export const ledgerSlice = createSlice({
     updateLedgerSearchKey(state, action: PayloadAction<string>) {
       state.searchKey = action.payload;
     },
-    updateLedgerFilter(state, action: PayloadAction<VoucherType[]>) {
+    updateLedgerFilter(state, action: PayloadAction<Map<string, string>>) {
       state.filter = action.payload;
     },
   },
