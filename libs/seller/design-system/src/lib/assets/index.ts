@@ -20,6 +20,11 @@ import RupeeGreen from './svgs/rupeeGreen.svg';
 import Logout from './svgs/log-out.svg';
 import User from './svgs/user.svg';
 import Phone from './svgs/phone.svg';
+import StatusSuccess from './svgs/statusSuccess.svg';
+import StatusFailed from './svgs/statusFailed.svg';
+import StatusCancelled from './svgs/statusCancelled.svg';
+import StatusPending from './svgs/statusPending.svg';
+import Boxes from './svgs/boxes.svg';
 import Download from './svgs/download.svg';
 import Share from './svgs/share.svg';
 import Cancel from './svgs/cancel.svg';
@@ -47,6 +52,11 @@ export const Z_SVGS = {
   Logout: Logout,
   User: User,
   Phone: Phone,
+  StatusSuccess: StatusSuccess,
+  StatusCancelled: StatusCancelled,
+  StatusFailed: StatusFailed,
+  StatusPending: StatusPending,
+  Boxes: Boxes,
   Download: Download,
   Share: Share,
   Cancel: Cancel,

@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { View, Text, StyleSheet } from 'react-native';
-import { Avatar, Header } from '@zonofi/shared';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Avatar, FiltersBottomModalSheet, Header } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getWorkspace } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
@@ -10,8 +10,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import Icon from 'react-native-easy-icon';
-
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 /* eslint-disable-next-line */
 export interface CustomerPaymentStackPaymentsHeaderProps {}
 
@@ -19,6 +18,10 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
   CustomerPaymentStackPaymentsHeaderProps
 > = ({}) => {
   const workspace = useAppSelector(getWorkspace);
+  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  const presentModal = React.useCallback(() => {
+    bottomSheetModalRef.current?.present();
+  }, []);
   return (
     <Header
       leftContainer={
@@ -33,7 +36,10 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
         </View>
       }
       rightContainer={
-        <View style={[styles.rowContainer, styles.margin]}>
+        <TouchableOpacity
+          style={[styles.rowContainer, styles.margin]}
+          onPress={() => presentModal()}
+        >
           <View style={styles.padding}>
             <Z_SVGS.Filter
               //@ts-ignore
@@ -41,7 +47,13 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
               width={20}
             />
           </View>
-        </View>
+          <FiltersBottomModalSheet
+            ref={bottomSheetModalRef}
+            navigate={function (): void {
+              throw new Error('Function not implemented.');
+            }}
+          />
+        </TouchableOpacity>
       }
     />
   );

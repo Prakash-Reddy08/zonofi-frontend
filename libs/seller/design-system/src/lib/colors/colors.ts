@@ -10,6 +10,7 @@ export const colors = {
     primary: '#2D2F39B3',
     secondary: '#202129',
     tertiary: '#24252F',
+    quaternary: '#20212A',
   },
   backgroundLinearGradient: {
     firstColor: '#21222B',
@@ -83,7 +84,7 @@ export const colors = {
   charlestonGrey: {
     color: '#232630',
   },
-  outerSpace: { color: '#31323B' },
+  outerSpace: { color: '#31323B', secondary: '#414453' },
   richBlack: { color: '#020203' },
   emerald: { color: '#5BBE84' },
   fuzzyWuzzyRed: {
@@ -96,7 +97,7 @@ export const colors = {
     color: '#E8A549',
     opacity10: '#E8A5491A',
   },
-  jade: { color: '#00A66D' },
+  jade: { color: '#00A66D', secondary: '#00AA70' },
   greenLinearGradient: {
     firstColor: '#00A66D',
     secondColor: '#005337',
@@ -117,6 +118,7 @@ export const colors = {
   },
   chineseBlack: {
     color: '#0F0F12',
+    secondary: '#0F0F1248',
   },
   philippineGrey: {
     color: '#909195',
@@ -124,4 +126,5 @@ export const colors = {
   onyx: { color: '33383B' },
   graniteGrey: { color: '#676768' },
   darkElectricBlue: { color: '#65697C' },
+  onyx: { color: '#34353E', secondary: '#373941' },
 };
