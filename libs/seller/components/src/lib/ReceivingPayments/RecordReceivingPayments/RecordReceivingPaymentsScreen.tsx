@@ -110,6 +110,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         status: 'P',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
         endDate: `${userData?.selectedReceiveDate} 23:59:59`,
+        paymentType: 'OFLN',
       };
       const response = await getPaymentsList(payloadObj);
     }
