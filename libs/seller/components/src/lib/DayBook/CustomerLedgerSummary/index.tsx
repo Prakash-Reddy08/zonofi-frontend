@@ -15,6 +15,9 @@ import {
   userOperations,
   dispatch,
   updateInviteId,
+  getCustomerPartyAccount,
+  getCustomerSearchList,
+  getCustomerState,
 } from '@zonofi/seller-store';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
 import { useNavigation } from '@react-navigation/native';
@@ -22,6 +25,8 @@ import { useNavigation } from '@react-navigation/native';
 const CustomerLedgerSummary = (props) => {
   const { workspaceId, customerLederSummary, downloadCustomerLedgerSummary } =
     props;
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const navigation = useNavigation();
   const date =
@@ -124,6 +129,35 @@ const CustomerLedgerSummary = (props) => {
           );
         },
         accessor: (data) => {
+          const handleClickCustomer = (inviteId, customerName) => {
+            dispatch(updateInviteId(inviteId));
+            dispatch(
+              getCustomerSearchList({
+                workspaceId: user.workspaceId,
+                searchKey: customerName,
+              })
+            );
+            let ledgerDate = {
+              startDate: customerState?.ledgerSearchFilterInputs.startDate,
+              endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+            };
+            const payloadObj = {
+              workspaceId: user.workspaceId,
+              inviteId: inviteId,
+              dates: ledgerDate,
+            };
+
+            dispatch(getCustomerPartyAccount(payloadObj));
+
+            navigation.reset({
+              //@ts-ignore
+              routes: [{ name: 'payments' }],
+            });
+            //@ts-ignore
+            navigation.navigate('customers', {
+              screen: 'profile',
+            });
+          };
           return (
             <div
               style={{
@@ -137,15 +171,7 @@ const CustomerLedgerSummary = (props) => {
             >
               <div
                 onClick={() => {
-                  dispatch(updateInviteId(data.inviteId));
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
-                  //@ts-ignore
-                  navigation.navigate('customers', {
-                    screen: 'profile',
-                  });
+                  handleClickCustomer(data.inviteId, data.customerName);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -157,7 +183,7 @@ const CustomerLedgerSummary = (props) => {
                 }}
               >
                 <span style={{ borderBottom: '1px solid white' }}>
-                  {data?.customerName ?? '-'}
+                  {_.trim(data?.customerName) ?? '-'}
                 </span>
               </div>
             </div>

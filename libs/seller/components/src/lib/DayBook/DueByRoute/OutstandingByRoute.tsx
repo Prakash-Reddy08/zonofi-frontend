@@ -20,6 +20,9 @@ import {
   ledgerInformation,
   invoiceInformation,
   paymentInformation,
+  getCustomerSearchList,
+  getCustomerState,
+  getCustomerPartyAccount,
 } from '@zonofi/seller-store';
 import { Pressable, Text } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
@@ -37,7 +40,8 @@ const OutStandingByRoute = ({
 }) => {
   const route = useRoute();
   const navigation = useNavigation();
-
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -112,6 +116,36 @@ const OutStandingByRoute = ({
     setSort({
       sortBy: val,
       sortDirection: !sortBy.sortDirection,
+    });
+  };
+
+  const handleClickCustomer = (inviteId, customerName) => {
+    dispatch(updateInviteId(inviteId));
+    dispatch(
+      getCustomerSearchList({
+        workspaceId: user.workspaceId,
+        searchKey: customerName,
+      })
+    );
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      workspaceId: user.workspaceId,
+      inviteId: inviteId,
+      dates: ledgerDate,
+    };
+
+    dispatch(getCustomerPartyAccount(payloadObj));
+
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
     });
   };
   const columns = useMemo(
@@ -390,15 +424,7 @@ const OutStandingByRoute = ({
             >
               <div
                 onClick={() => {
-                  dispatch(updateInviteId(data.inviteId));
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
-                  //@ts-ignore
-                  navigation.navigate('customers', {
-                    screen: 'profile',
-                  });
+                  handleClickCustomer(data.inviteId, data.customerName);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -409,7 +435,7 @@ const OutStandingByRoute = ({
                 }}
               >
                 <span style={{ borderBottom: '1px solid white' }}>
-                  {data?.customerName ?? '-'}
+                  {_.trim(data?.customerName) ?? '-'}
                 </span>
               </div>
             </div>
