@@ -43,7 +43,7 @@ interface ReceivingPaymentsScreenProps {
   getReceivePaymentsList: any;
   teamInvitesList: any;
   getTeamInvite: any;
-  userId: string;
+  mobile: string;
 }
 
 const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
@@ -51,7 +51,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   getReceivePaymentsList,
   teamInvitesList,
   getTeamInvite,
-  userId,
+  mobile,
 }) => {
   const navigation = useNavigation();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
@@ -142,7 +142,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
     const teamList = teamInvitesList.filter(
       (member) => member?.inviteStatus === 'A'
     );
-    const cashierData = teamList.filter((member) => member?.userId === userId);
+    const cashierData = teamList.filter((member) => member?.mobile === mobile);
     setCashierId(cashierData[0]?.id);
     setCashierName(cashierData[0]?.name);
     return teamList;

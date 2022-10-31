@@ -468,6 +468,10 @@ const CustomerList = (props: any) => {
     );
   };
 
+  const imageChar = (name) => {
+    return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+  };
+
   const showPopupUser = (item) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -659,7 +663,7 @@ const CustomerList = (props: any) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '15rem',
+                width: '20rem',
                 display: 'flex',
                 justifyContent: 'flex-start',
                 alignItems: 'center',
@@ -697,7 +701,7 @@ const CustomerList = (props: any) => {
               style={{
                 display: 'flex',
                 flexDirection: 'row',
-                width: '15rem',
+                width: '20rem',
                 alignItems: 'center',
                 paddingBottom: 5,
                 paddingTop: 5,
@@ -716,15 +720,15 @@ const CustomerList = (props: any) => {
                   }}
                   userName={companyName}
                   source={profilePic}
-                  title={imageTitle(companyName, 1)}
+                  title={imageChar(companyName)}
                 />
               </span>
               <div
                 style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  width: '10rem',
-                  maxWidth: '70%',
+                  width: '15rem',
+                  maxWidth: '85%',
                 }}
               >
                 <span
@@ -734,8 +738,8 @@ const CustomerList = (props: any) => {
                     fontWeight: 600,
                     fontSize: 16,
                     color: Colors.zonoWhite,
-                    width: '10rem',
-                    maxWidth: '70%',
+                    width: '15rem',
+                    maxWidth: '85%',
                     overflow: 'hidden',
                     whiteSpace: 'nowrap',
                     textOverflow: 'ellipsis',
