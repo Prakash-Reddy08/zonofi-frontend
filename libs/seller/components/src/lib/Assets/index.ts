@@ -15,7 +15,7 @@ import ZonoLogoSimple from './pngs/ZonoLogoSimple.png';
 import ZonoLogo from './pngs/ZonoLogo.png';
 import ArrowNavigate from './svgs/arrowNavigate.svg';
 import BackArrow from './svgs/backArrow.svg';
-import Bank from './svgs/Bank.svg';
+import Bank from './svgs/bank.svg';
 import BankIcon from './svgs/bank.svg';
 import BhimUpi from './svgs/bhim_upi.svg';
 import CalendarIcon from './svgs/calendar.svg';

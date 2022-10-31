@@ -54,6 +54,9 @@ export interface FloatingLabelInputProps {
   backgroundColor?: string;
   cursorHidden?: boolean;
   cursorColor?: string;
+  prefixIcon?: string | undefined;
+  prefixIconColor?: string;
+  prefixIconStyle?: StyleProp<ViewStyle>;
 }
 
 export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
@@ -85,6 +88,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   cursorHidden = true,
   cursorColor = colors.zonoWhite.color,
   backgroundColor = 'transparent',
+  prefixIcon = undefined,
+  prefixIconStyle,
+  prefixIconColor,
 }) => {
   const [value, setValue] = useState('');
   const [errors, setErrors] = useState('');
@@ -189,25 +195,36 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
             autoCapitalize="none"
             disabled={!_.isUndefined(disabled) ? disabled : false}
             left={
-              !_.isUndefined(prefixText) &&
-              prefixText?.length > 0 && (
-                <TextInput.Affix
-                  text={prefixText}
-                  textStyle={[
-                    {
-                      fontFamily:
-                        fontConfig.default.circularStdMedium.fontFamily,
-                      fontSize: 16,
-                      lineHeight: 22,
-                      textAlign: 'left',
-                      color: disabled
-                        ? colors.disabledGrey.color
-                        : colors.zonoWhite.color,
-                      paddingRight: wp(1),
-                    },
-                  ]}
-                />
-              )
+              !_.isUndefined(prefixIcon)
+                ? prefixIcon.length > 0 &&
+                  focus && (
+                    <TextInput.Icon
+                      name={prefixIcon}
+                      animated
+                      color={prefixIconColor}
+                      size={22}
+                      style={prefixIconStyle}
+                    />
+                  )
+                : !_.isUndefined(prefixText) &&
+                  prefixText?.length > 0 && (
+                    <TextInput.Affix
+                      text={prefixText}
+                      textStyle={[
+                        {
+                          fontFamily:
+                            fontConfig.default.circularStdMedium.fontFamily,
+                          fontSize: 16,
+                          lineHeight: 22,
+                          textAlign: 'left',
+                          color: disabled
+                            ? colors.disabledGrey.color
+                            : colors.zonoWhite.color,
+                          paddingRight: wp(1),
+                        },
+                      ]}
+                    />
+                  )
             }
           />
         </View>

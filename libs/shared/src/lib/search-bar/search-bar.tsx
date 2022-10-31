@@ -6,52 +6,37 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 
 interface SearchBarProps {
   placeholder: string;
-  setSearchTerm: (term: string) => void;
+  getSearchTerm: (term: string) => void;
   defaultValue?: string;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
-  setSearchTerm,
+  getSearchTerm,
   defaultValue,
 }) => {
   return (
-    <View style={styles.container}>
-      <TextInput
-        defaultValue={defaultValue}
-        placeholder={placeholder}
-        placeholderTextColor={colors.manatee.color}
-        autoFocus
-        returnKeyType="search"
-        style={styles.regularText}
-        onChange={(e) => {
-          //@ts-ignore
-          setSearchTerm(e.target.value);
+    <View>
+      <FloatingLabelInput
+        initialValue=""
+        validationRules={[]}
+        label={placeholder}
+        prefixIcon="magnify"
+        prefixIconColor={colors.white.color}
+        onChangeText={(text) => {
+          getSearchTerm(text);
         }}
-      />
-      <Icon
-        type="material"
-        name="search"
-        color={colors.manatee.color}
-        size={20}
+        prefixIconStyle={{ marginTop: 10 }}
       />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    backgroundColor: '#373941',
-    borderRadius: 4,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginHorizontal: wp(3),
-    paddingHorizontal: wp(3),
-  },
   regularText: {
     fontSize: 12,
     color: colors.white.color,

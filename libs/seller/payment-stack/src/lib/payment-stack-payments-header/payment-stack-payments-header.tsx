@@ -3,14 +3,23 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Avatar, FiltersBottomModalSheet, Header } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
+import {
+  getBottomSheetModalState,
+  getWorkspace,
+  toggleBottomSheetModal,
+} from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import _ from 'lodash';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetModal,
+  useBottomSheet,
+  useBottomSheetModal,
+} from '@gorhom/bottom-sheet';
+import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface CustomerPaymentStackPaymentsHeaderProps {}
 
@@ -18,10 +27,16 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
   CustomerPaymentStackPaymentsHeaderProps
 > = ({}) => {
   const workspace = useAppSelector(getWorkspace);
-  const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
-  const presentModal = React.useCallback(() => {
-    bottomSheetModalRef.current?.present();
-  }, []);
+  const dispatch = useDispatch();
+  const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
+  // const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+  // const presentModal = React.useCallback(() => {
+  //   bottomSheetModalRef.current?.present();
+  // }, []);
+
+  const toggleBottomSheet = () => {
+    dispatch(toggleBottomSheetModal(true));
+  };
   return (
     <Header
       leftContainer={
@@ -38,7 +53,7 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
       rightContainer={
         <TouchableOpacity
           style={[styles.rowContainer, styles.margin]}
-          onPress={() => presentModal()}
+          onPress={toggleBottomSheet}
         >
           <View style={styles.padding}>
             <Z_SVGS.Filter
@@ -47,12 +62,6 @@ export const CustomerPaymentStackPaymentsHeader: React.FC<
               width={20}
             />
           </View>
-          <FiltersBottomModalSheet
-            ref={bottomSheetModalRef}
-            navigate={function (): void {
-              throw new Error('Function not implemented.');
-            }}
-          />
         </TouchableOpacity>
       }
     />

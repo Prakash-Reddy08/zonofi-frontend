@@ -21,6 +21,8 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import moment from 'moment';
+import { FiltersBottomModalSheet } from '@zonofi/shared';
+import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
@@ -30,6 +32,7 @@ export const PaymentsScreen: React.FC<
       paymentId: id,
     });
   };
+
   return (
     <GradientView>
       <PaymentSummaryCard />
@@ -37,6 +40,7 @@ export const PaymentsScreen: React.FC<
         <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
       </View>
       <CustomerPaymentList navigate={navigate} />
+      <FiltersBottomModalSheet />
     </GradientView>
   );
 };

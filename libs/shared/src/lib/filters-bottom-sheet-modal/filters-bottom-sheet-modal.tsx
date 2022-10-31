@@ -10,14 +10,16 @@ import {
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { BlurView } from '@react-native-community/blur';
 import { GlobalFilter } from '../global-filter/global-filter';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getBottomSheetModalState } from '@zonofi/seller-rtk-store';
 
 interface FiltersBottomModalSheetProps {
-  navigate: () => void;
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
 }
 export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
-  forwardRef(({ navigate }, ref) => {
+  forwardRef(({}, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
     const {
@@ -26,6 +28,18 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
       animatedContentHeight,
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
+    const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
+    const presentModal = React.useCallback(() => {
+      bottomSheetModalRef.current?.present();
+    }, []);
+    const dismissModal = React.useCallback(() => {
+      bottomSheetModalRef.current?.dismiss();
+    }, []);
+    React.useEffect(() => {
+      if (bottomSheetModalState) {
+        presentModal();
+      }
+    }, [bottomSheetModalState]);
 
     const blurBackground = () => {
       return (
@@ -39,12 +53,12 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
     };
     return (
       <BottomSheetModal
-        ref={ref}
+        ref={bottomSheetModalRef}
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        activeOffsetX={activeOffsetX}
-        activeOffsetY={activeOffsetY}
+        // activeOffsetX={activeOffsetX}
+        // activeOffsetY={activeOffsetY}
         style={styles.gunMetalBackgroundColor}
         handleIndicatorStyle={styles.quartzBackgroundColor}
         handleStyle={styles.gunMetalBackgroundColor}

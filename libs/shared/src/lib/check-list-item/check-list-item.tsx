@@ -1,32 +1,34 @@
 import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors } from '@zonofi/seller-design-system';
+import { Text, StyleSheet, View } from 'react-native';
+import { TouchableOpacity } from '@gorhom/bottom-sheet';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
+import { CustomerRecordsEntity } from '@zonofi/seller-rtk-store';
+import _ from 'lodash';
 
 interface CheckListItemProps {
-  listItem: {
-    selected: boolean;
-    // id: string;
-    value: string;
-  };
-  // setSelectedValue: (id: string, value: string, isSelected: boolean) => void;
+  listItem: CustomerRecordsEntity;
+  selectedId: string;
+  onPress: (id: string) => void;
 }
 
 export const CheckListItem: React.FC<CheckListItemProps> = ({
   listItem,
-  // setSelectedValue,
+  selectedId,
+  onPress,
 }) => {
-  const [select, setSelect] = React.useState(listItem.selected);
   return (
-    <TouchableOpacity
-      style={styles.container}
-      onPress={() => {
-        // setSelectedValue(listItem.id, listItem.value, !select);
-        setSelect(!select);
-      }}
-    >
-      <Text style={styles.lightText}>{listItem.value}</Text>
-      {select ? (
+    <View style={styles.container}>
+      {
+        <TouchableOpacity
+          onPress={() => {
+            onPress(listItem.id);
+          }}
+        >
+          <Text style={styles.regularText}>{listItem.companyName}</Text>
+        </TouchableOpacity>
+      }
+      {selectedId === listItem.id ? (
         <Icon
           type="material"
           name="check-circle"
@@ -41,19 +43,19 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
           size={20}
         />
       )}
-    </TouchableOpacity>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  lightText: {
-    fontSize: 12,
-    fontFamily: 'Fira Sans',
+  regularText: {
+    ...fontConfig.default.regular,
+    fontSize: 16,
     color: colors.white.color,
   },
   container: {
     justifyContent: 'space-between',
     flexDirection: 'row',
-    padding: 5,
+    padding: 10,
   },
 });

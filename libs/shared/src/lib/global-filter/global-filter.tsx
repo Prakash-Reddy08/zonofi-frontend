@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList } from 'react-native-gesture-handler';
 import { Accordion } from '../accordian/accordian';
 import { CheckListItem } from '../check-list-item/check-list-item';
 import {
@@ -17,8 +18,22 @@ import {
 import { Switch } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
 import { Picker } from '@react-native-picker/picker';
+import {
+  getWorkspaceId,
+  useLazyGetCustomerSearchRecordsQuery,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { LoadingSpinner } from '../loading-spinner/loading-spinner';
+import { EmptyCheckWrapper } from '../empty-check-wrapper/empty-check-wrapper';
+import _ from 'lodash';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 
-export const GlobalFilter = () => {
+interface GlobalFilterProps {}
+export const GlobalFilter: React.FC<GlobalFilterProps> = () => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [fetch, response] = useLazyGetCustomerSearchRecordsQuery();
+  const [selectedItem, setSelectedItem] = useState('');
+  const workspaceId = useAppSelector(getWorkspaceId);
   const PaymentStatusList = [
     { value: 'Success', selected: true },
     { value: 'Failed', selected: false },
@@ -37,6 +52,18 @@ export const GlobalFilter = () => {
     { value: '#55677899', selected: false },
   ];
   const [filterInputs, setFilterInputs] = useState();
+
+  React.useEffect(() => {
+    fetch({
+      includeCustomerGroupAssignments: 1,
+      includeWorkspaceMembers: 1,
+      pageNo: 1,
+      pageSize: 10,
+      workspaceId: workspaceId,
+      searchKey: undefined,
+    });
+  }, [workspaceId]);
+
   const accordionList = [
     {
       title: 'Payment Status',
@@ -62,18 +89,39 @@ export const GlobalFilter = () => {
         />
       ),
       contents: (
-        <>
+        <View>
           <SearchBar
             placeholder="Search Customer Name"
-            setSearchTerm={function (term: string): void {
-              throw new Error('Function not implemented.');
+            getSearchTerm={(term) => {
+              setSearchTerm(term);
             }}
           />
-          <FlatList
-            data={customerNameList}
-            renderItem={({ item }) => <CheckListItem listItem={item} />}
-          />
-        </>
+
+          {response.isFetching ? (
+            <LoadingSpinner size={'small'} />
+          ) : (
+            <FlatList
+              contentContainerStyle={{ height: 100 }}
+              data={response.data?.records}
+              renderItem={({ item }) => (
+                <CheckListItem
+                  selectedId={selectedItem}
+                  onPress={(id) => {
+                    setSelectedItem(id);
+                  }}
+                  listItem={item}
+                />
+              )}
+            />
+            // <EmptyCheckWrapper
+            //   Component={
+
+            //   }
+            //   check={_.isEmpty(response.data?.records)}
+            //   text="No Data"
+            // />
+          )}
+        </View>
       ),
     },
     {

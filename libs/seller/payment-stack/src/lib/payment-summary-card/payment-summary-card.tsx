@@ -47,7 +47,6 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
       inviteIds: customerItem?.inviteId,
     });
   }, [request]);
-  console.warn(response, 'response');
   const primaryContentRef = React.useRef<ShimmerTextRefObject>(null);
   const secondaryContentRef = React.useRef<ShimmerTextRefObject>(null);
   const teritiaryContentRef = React.useRef<ShimmerTextRefObject>(null);
