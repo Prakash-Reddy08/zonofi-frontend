@@ -1,3 +1,4 @@
+export * from './lib/payment-details-header/payment-details-header';
 export * from './lib/paid-invoice-list/paid-invoice-list';
 export * from './lib/paid-invoice-item/paid-invoice-item';
 export * from './lib/payment-group-button/payment-group-button';
