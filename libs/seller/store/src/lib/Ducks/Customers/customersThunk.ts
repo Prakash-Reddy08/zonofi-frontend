@@ -130,7 +130,7 @@ export const getCustomerPartyAccount = (payload) => async (dispatch) => {
   return null;
 };
 export const getCheckinDetails = (userId) => async (dispatch) => {
-  const response = await Api.get<Visits[]>(`visit?userID=${userId}`);
+  const response = await Api.get<Visits[]>(`visit?customerId=${userId}`);
   if (response?.status === 200) {
     dispatch(updateVisits({ visitResponse: response?.data, id: userId }));
   }
