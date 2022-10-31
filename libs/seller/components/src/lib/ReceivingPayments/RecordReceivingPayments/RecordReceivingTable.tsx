@@ -55,22 +55,18 @@ const RecordReceivingTable = ({
                 alignItems: 'center',
               }}
             >
-              {/* <div
+              <div
                 style={{
                   textAlign: 'center',
                   paddingLeft: 19,
                 }}
-                onClick={() => {
-                  getAllIds(!selectAllCheckBoxState);
-                  // setSelectAll(!selectAll);
-                }}
               >
-                {selectAllCheckBoxState ? (
+                {true ? (
                   <img src={SVGS.CheckBoxGreenSVG} />
                 ) : (
                   <img src={SVGS.CheckBox} />
                 )}
-              </div> */}
+              </div>
               <div
                 style={{
                   fontFamily: 'Fira Sans',
@@ -89,28 +85,23 @@ const RecordReceivingTable = ({
           return (
             <div
               style={{
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
               }}
             >
-              {/* <div
+              <div
                 style={{
                   textAlign: 'center',
                   paddingLeft: 19,
                 }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleCheckBoxSelection(data?.id);
-                }}
               >
-                {data?.isSelected ? (
+                {true ? (
                   <img src={SVGS.CheckBoxGreenSVG} />
                 ) : (
                   <img src={SVGS.CheckBox} />
                 )}
-              </div> */}
+              </div>
               <div
                 style={{
                   fontFamily: 'Fira Sans',
@@ -136,9 +127,9 @@ const RecordReceivingTable = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -158,9 +149,9 @@ const RecordReceivingTable = ({
           return (
             <div
               style={{
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -169,7 +160,8 @@ const RecordReceivingTable = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  textAlign: 'left',
+                  textTransform: 'capitalize',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -189,7 +181,8 @@ const RecordReceivingTable = ({
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
-                width: '8rem',
+                justifyContent: 'right',
+                paddingRight: '30%',
               }}
             >
               <div
@@ -211,10 +204,11 @@ const RecordReceivingTable = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                width: '8rem',
-                marginLeft: '8.3%',
                 paddingBottom: 17,
                 paddingTop: 17,
+                justifyContent: 'right',
+                marginLeft: '4%',
+                paddingRight: '24%',
               }}
             >
               <div
@@ -240,7 +234,6 @@ const RecordReceivingTable = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -263,10 +256,8 @@ const RecordReceivingTable = ({
           return (
             <div
               style={{
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
-
                 marginLeft: '2%',
                 justifyContent: 'center',
               }}
@@ -377,7 +368,7 @@ const RecordReceivingTable = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
-                marginLeft: '2%',
+                marginLeft: '10%',
               }}
             >
               <div
@@ -433,7 +424,7 @@ const RecordReceivingTable = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
-                marginLeft: '2%',
+                marginLeft: '12%',
               }}
             >
               <div
@@ -503,7 +494,7 @@ const RecordReceivingTable = ({
                 //@ts-ignore
                 editable={true}
               />
-              <img src={SVGS.Edit} style={{ paddingLeft: 17 }} />
+              <img src={SVGS.Edit} style={{ paddingLeft: 5 }} />
             </div>
           );
         },
