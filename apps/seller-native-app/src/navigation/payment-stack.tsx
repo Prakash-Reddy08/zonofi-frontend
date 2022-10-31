@@ -13,6 +13,7 @@ import { PaymentStackParamList } from './stack-param-list';
 import { Strings } from '@zonofi/zono-money-helpers';
 import {
   CustomerPaymentStackPaymentsHeader,
+  PaymentDetailsHeader,
   PaymentStackHeader,
 } from '@zonofi/seller-payment-stack';
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
@@ -34,12 +35,13 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         name={SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN}
         component={PaymentDetailsScreen}
         options={{
-          header: ({ navigation }) => {
+          header: ({ navigation, route }) => {
             return (
-              <PaymentStackHeader
+              <PaymentDetailsHeader
+                //@ts-ignore
+                paymentRequestId={route?.params?.paymentId}
                 navigation={navigation}
                 title="Payment Details"
-                isVisible={false}
               />
             );
           },
@@ -60,6 +62,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                     screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
                   })
                 }
+                isVisible={false}
               />
             );
           },

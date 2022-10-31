@@ -30,6 +30,7 @@ export const PaymentsScreen: React.FC<
       paymentId: id,
     });
   };
+
   return (
     <GradientView>
       <PaymentSummaryCard />
