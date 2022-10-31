@@ -468,6 +468,10 @@ const CustomerList = (props: any) => {
     );
   };
 
+  const imageChar = (name) => {
+    return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+  };
+
   const showPopupUser = (item) => {
     const id = item?.id;
     const invitedUser = item?.id;
@@ -716,7 +720,7 @@ const CustomerList = (props: any) => {
                   }}
                   userName={companyName}
                   source={profilePic}
-                  title={imageTitle(companyName, 1)}
+                  title={imageChar(companyName)}
                 />
               </span>
               <div

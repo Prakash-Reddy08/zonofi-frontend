@@ -20,6 +20,10 @@ const CustomersItem = (props) => {
     );
   };
 
+  const imageChar = (name) => {
+    return name.replace(/[^a-zA-Z]/g, '').substring(0, 1);
+  };
+
   return (
     <TouchableOpacity
       style={[
@@ -48,7 +52,7 @@ const CustomersItem = (props) => {
           }}
           userName={customerObj?.companyName ?? 'Unknown'}
           source={customerObj?.profilePic}
-          title={imageTitle(customerObj?.companyName, 1)}
+          title={imageChar(customerObj?.companyName)}
         />
       </View>
       {customerObj && (
