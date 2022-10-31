@@ -21,6 +21,18 @@ import Logout from './svgs/log-out.svg';
 import User from './svgs/user.svg';
 import Phone from './svgs/phone.svg';
 import Bell from './svgs/bell.svg';
+import ClaimFeed from './svgs/claimFeed.svg';
+import ClaimFeedGrey from './svgs/claimFeedGrey.svg';
+import InvoiceFeed from './svgs/invoiceFeed.svg';
+import InvoiceFeedGrey from './svgs/invoiceFeedGrey.svg';
+import LedgerFeed from './svgs/ledgerFeed.svg';
+import LedgerFeedGrey from './svgs/ledgerFeedGrey.svg';
+import OrderFeed from './svgs/orderFeed.svg';
+import OrderFeedGrey from './svgs/orderFeedGrey.svg';
+import PaymentFeed from './svgs/paymentFeed.svg';
+import PaymentFeedGrey from './svgs/paymentFeedGrey.svg';
+import SettlementFeed from './svgs/settlementFeed.svg';
+import SettlementFeedGrey from './svgs/settlementFeedGrey.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -46,4 +58,16 @@ export const Z_SVGS = {
   User: User,
   Phone: Phone,
   Bell: Bell,
+  ClaimFeed: ClaimFeed,
+  ClaimFeedGrey: ClaimFeedGrey,
+  InvoiceFeed: InvoiceFeed,
+  InvoiceFeedGrey: InvoiceFeedGrey,
+  LedgerFeed: LedgerFeed,
+  LedgerFeedGrey: LedgerFeedGrey,
+  OrderFeed: OrderFeed,
+  OrderFeedGrey: OrderFeedGrey,
+  PaymentFeed: PaymentFeed,
+  PaymentFeedGrey: PaymentFeedGrey,
+  SettlementFeed: SettlementFeed,
+  SettlementFeedGrey: SettlementFeedGrey,
 };

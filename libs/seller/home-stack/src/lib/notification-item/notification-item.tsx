@@ -18,21 +18,24 @@ export interface NotificationItemProps {
   info: any;
 }
 
-const IconList = {
-  payment: <Z_SVGS.RupeeSymbol />,
-  order: <Z_SVGS.Delivery />,
-  claim: <Z_SVGS.BarChart />,
-  ledger: <Z_SVGS.Paper />,
-  customer: <Z_SVGS.User />,
-  settlement: <Z_SVGS.Money />,
-};
-
 export const NotificationItem: React.FC<NotificationItemProps> = ({
   dateTime,
   type,
   read,
   info,
 }) => {
+  const IconList = {
+    payment: read ? <Z_SVGS.PaymentFeed /> : <Z_SVGS.PaymentFeedGrey />,
+    order: read ? <Z_SVGS.OrderFeed /> : <Z_SVGS.OrderFeedGrey />,
+    claim: read ? <Z_SVGS.ClaimFeed /> : <Z_SVGS.ClaimFeedGrey />,
+    ledger: read ? <Z_SVGS.LedgerFeed /> : <Z_SVGS.LedgerFeedGrey />,
+    invoice: read ? <Z_SVGS.InvoiceFeed /> : <Z_SVGS.InvoiceFeedGrey />,
+    settlement: read ? (
+      <Z_SVGS.SettlementFeed />
+    ) : (
+      <Z_SVGS.SettlementFeedGrey />
+    ),
+  };
   const getIcon = (type: string) => {
     switch (type) {
       case 'payment':
@@ -43,8 +46,8 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         return IconList.claim;
       case 'ledger':
         return IconList.ledger;
-      case 'customer':
-        return IconList.customer;
+      case 'invoice':
+        return IconList.invoice;
       case 'settlement':
         return IconList.settlement;
       default:
