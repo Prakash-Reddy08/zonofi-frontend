@@ -1,33 +1,50 @@
 import { colors, IconInfoCard } from '@zonofi/field-collection-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import React from 'react';
-
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import { getSelectedCustomerInfo, store } from '@zonofi/zono-money-store';
 
 /* eslint-disable-next-line */
-export interface InvoiceInfoIconCardGroupProps {}
+export interface InvoiceInfoIconCardGroupProps {
+  setAmount?: (amount: string) => void;
+  pressable?: boolean;
+  selectedOption?: string;
+  setSelectedOption?: (state: string) => void;
+}
 
 export const InvoiceInfoIconCardGroup: React.FC<
   InvoiceInfoIconCardGroupProps
-> = () => {
-  const customerInfo = getSelectedCustomerInfo(store.getState());
+> = ({ setAmount, pressable = false, selectedOption, setSelectedOption }) => {
+  const customerInfo = useAppSelector(getSelectedCustomerInfo)
+
   return (
     <View style={styles.infoCardContainer}>
       <IconInfoCard
         header={Strings.AMOUNT_RUPPES.replace(
           'X',
-          customerInfo ? customerInfo.outStandingBalance.toLocaleString() : '0'
+          customerInfo ? customerInfo?.outStandingBalance?.toLocaleString() : '0'
         )}
         subheader={Strings.TOTAL_OUTSTANDING}
         iconName="document-text-outline"
         iconType="ionicon"
-        containerStyle={[styles.infoCard, styles.marginR10]}
-        iconContainerStyle={styles.marginL2}
+        containerStyle={styles.infoCard}
+        isSelected={pressable ? selectedOption === Strings.TOTAL_OUTSTANDING : false}
+        onPress={() => {
+          setSelectedOption && setSelectedOption(Strings.TOTAL_OUTSTANDING);
+          setAmount &&
+            setAmount(
+              customerInfo
+                ? customerInfo.outStandingBalance
+                    .toLocaleString()
+                    .replace(',', '')
+                : '0'
+            );
+        }}
+        // disabled={!pressable}
       />
       <IconInfoCard
         header={Strings.AMOUNT_RUPPES.replace(
@@ -39,6 +56,17 @@ export const InvoiceInfoIconCardGroup: React.FC<
         iconName="document-text-outline"
         iconType="ionicon"
         containerStyle={styles.infoCard}
+        isSelected={pressable && selectedOption === Strings.OVER_DUE}
+        onPress={() => {
+          setSelectedOption && setSelectedOption(Strings.OVER_DUE);
+          setAmount &&
+            setAmount(
+              customerInfo
+                ? customerInfo.overdueAmount.toLocaleString().replace(',', '')
+                : '0'
+            );
+        }}
+        // disabled={!pressable}
       />
     </View>
   );
@@ -53,10 +81,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.charlestonGrey.color,
     paddingVertical: hp(2),
     paddingHorizontal: wp(3),
+    width: wp(45),
     borderRadius: 10,
-    flex: 1,
     justifyContent: 'space-between',
   },
-  marginR10: { marginRight: wp(2) },
-  marginL2: { marginLeft: -wp(5) },
 });

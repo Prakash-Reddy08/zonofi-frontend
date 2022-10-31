@@ -5,13 +5,22 @@ import moment from 'moment-timezone';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { getMapOfPaymentsModeCode, PaymentType } from '../../helpers';
 import { SVGS } from '../../../Assets';
+import _ from 'lodash';
 import {
   getFitlerSelectionOptionQueryParamCode,
   getInvoicePaymentStatusAsset,
   PaymentInvoicesStatusParamCode,
 } from '../../../Invoices';
 import { useNavigation } from '@react-navigation/native';
-import { dispatch, updateInviteId } from '@zonofi/seller-store';
+import {
+  dispatch,
+  getCustomerPartyAccount,
+  getCustomerSearchList,
+  getCustomerState,
+  updateInviteId,
+  useAppSelector,
+  userOperations,
+} from '@zonofi/seller-store';
 
 /**
  * @description Each Column has three items, an Id, Header & Accessor.
@@ -20,6 +29,8 @@ import { dispatch, updateInviteId } from '@zonofi/seller-store';
 
 export const CollectionColumns = () => {
   const navigation = useNavigation();
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({
       //@ts-ignore
@@ -41,8 +52,44 @@ export const CollectionColumns = () => {
         return <Text style={styles.thead}>Customer Code</Text>;
       },
       accessor: (data) => {
+        const handleClickCustomer = (inviteId, customerName) => {
+          dispatch(updateInviteId(inviteId));
+          dispatch(
+            getCustomerSearchList({
+              workspaceId: user.workspaceId,
+              searchKey: customerName,
+            })
+          );
+          let ledgerDate = {
+            startDate: customerState?.ledgerSearchFilterInputs.startDate,
+            endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          };
+          const payloadObj = {
+            workspaceId: user.workspaceId,
+            inviteId: inviteId,
+            dates: ledgerDate,
+          };
+
+          dispatch(getCustomerPartyAccount(payloadObj));
+
+          navigation.reset({
+            //@ts-ignore
+            routes: [{ name: 'payments' }],
+          });
+          //@ts-ignore
+          navigation.navigate('customers', {
+            screen: 'profile',
+          });
+        };
         return (
-          <Text style={styles.textAccessor}>{data?.customerCode ?? ''}</Text>
+          <Pressable
+            onPress={() => {
+              handleClickCustomer(data.inviteId, data.customerName);
+            }}
+            style={styles.textAccessor}
+          >
+            {data?.customerCode ?? ''}
+          </Pressable>
         );
       },
       alignment: 'flex-start',
@@ -53,23 +100,44 @@ export const CollectionColumns = () => {
         return <Text style={styles.thead}>Customer Name</Text>;
       },
       accessor: (data) => {
+        const handleClickCustomer = (inviteId, customerName) => {
+          dispatch(updateInviteId(inviteId));
+          dispatch(
+            getCustomerSearchList({
+              workspaceId: user.workspaceId,
+              searchKey: customerName,
+            })
+          );
+          let ledgerDate = {
+            startDate: customerState?.ledgerSearchFilterInputs.startDate,
+            endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          };
+          const payloadObj = {
+            workspaceId: user.workspaceId,
+            inviteId: inviteId,
+            dates: ledgerDate,
+          };
+
+          dispatch(getCustomerPartyAccount(payloadObj));
+
+          navigation.reset({
+            //@ts-ignore
+            routes: [{ name: 'payments' }],
+          });
+          //@ts-ignore
+          navigation.navigate('customers', {
+            screen: 'profile',
+          });
+        };
         return (
           <Pressable
             onPress={() => {
-              dispatch(updateInviteId(data.inviteId));
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('customers', {
-                screen: 'profile',
-              });
+              handleClickCustomer(data.inviteId, data.customerName);
             }}
             style={styles.textAccessor}
           >
             <span style={{ borderBottom: '1px solid white' }}>
-              {data?.customerName ?? ''}
+              {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
         );
@@ -186,6 +254,9 @@ export const CollectionColumns = () => {
 
 export const DueColumns = (setSort, sortBy) => {
   const navigation = useNavigation();
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
+
   const [show, setShow] = useState({
     due: false,
     invoice: false,
@@ -329,23 +400,45 @@ export const DueColumns = (setSort, sortBy) => {
         return <Text style={styles.thead}>Customer Name</Text>;
       },
       accessor: (data) => {
+        const handleClickCustomer = (inviteId, customerName) => {
+          dispatch(updateInviteId(inviteId));
+          dispatch(
+            getCustomerSearchList({
+              workspaceId: user.workspaceId,
+              searchKey: customerName,
+            })
+          );
+          let ledgerDate = {
+            startDate: customerState?.ledgerSearchFilterInputs.startDate,
+            endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          };
+          const payloadObj = {
+            workspaceId: user.workspaceId,
+            inviteId: inviteId,
+            dates: ledgerDate,
+          };
+
+          dispatch(getCustomerPartyAccount(payloadObj));
+
+          navigation.reset({
+            //@ts-ignore
+            routes: [{ name: 'payments' }],
+          });
+          //@ts-ignore
+          navigation.navigate('customers', {
+            screen: 'profile',
+          });
+        };
+
         return (
           <Pressable
             onPress={() => {
-              dispatch(updateInviteId(data.inviteId));
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('customers', {
-                screen: 'profile',
-              });
+              handleClickCustomer(data.inviteId, data.customerName);
             }}
             style={styles.textAccessor}
           >
             <span style={{ borderBottom: '1px solid white' }}>
-              {data?.customerName}
+              {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
         );
@@ -472,6 +565,9 @@ export const DueColumns = (setSort, sortBy) => {
 };
 export const DepositedColumns = () => {
   const navigation = useNavigation();
+  const user = userOperations.getUser();
+  const customerState = useAppSelector(getCustomerState);
+
   const navigateDetailPage = (id, inviteId) => {
     navigation.reset({
       //@ts-ignore
@@ -547,23 +643,44 @@ export const DepositedColumns = () => {
         return <Text style={styles.thead}>Customer Name</Text>;
       },
       accessor: (data) => {
+        const handleClickCustomer = (inviteId, customerName) => {
+          dispatch(updateInviteId(inviteId));
+          dispatch(
+            getCustomerSearchList({
+              workspaceId: user.workspaceId,
+              searchKey: customerName,
+            })
+          );
+          let ledgerDate = {
+            startDate: customerState?.ledgerSearchFilterInputs.startDate,
+            endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          };
+          const payloadObj = {
+            workspaceId: user.workspaceId,
+            inviteId: inviteId,
+            dates: ledgerDate,
+          };
+
+          dispatch(getCustomerPartyAccount(payloadObj));
+
+          navigation.reset({
+            //@ts-ignore
+            routes: [{ name: 'payments' }],
+          });
+          //@ts-ignore
+          navigation.navigate('customers', {
+            screen: 'profile',
+          });
+        };
         return (
           <Pressable
             onPress={() => {
-              dispatch(updateInviteId(data.inviteId));
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('customers', {
-                screen: 'profile',
-              });
+              handleClickCustomer(data.inviteId, data.customerName);
             }}
             style={styles.textAccessor}
           >
             <span style={{ borderBottom: '1px solid white' }}>
-              {data?.customerName ?? ''}
+              {_.trim(data?.customerName) ?? ''}
             </span>
           </Pressable>
         );

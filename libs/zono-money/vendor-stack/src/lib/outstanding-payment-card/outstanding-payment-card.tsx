@@ -61,6 +61,7 @@ export const OutstandingPaymentCard: React.FC<OutstandingPaymentCardProps> = ({
       getPartyAccountData({
         inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        includeOverDue: true,
       });
     }
 

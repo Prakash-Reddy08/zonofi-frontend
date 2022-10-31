@@ -8,24 +8,22 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { fontConfig } from '@zonofi/zono-money-design-system';
-import {
-  FIELD_COLLECTION_ROUTES,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   GeneralInfoGradientCard,
   SummaryCard,
 } from '@zonofi/field-collection-home-stack';
 import {
-  AggregatedInvoiceDetailsResponse,
   getSelectedCustomerGroup,
   getTeamMember,
+  updateSelectedPendingInvoicesDate,
   useAggregatedInvoiceDetailsMutation,
   useGetPaymentsByTeamMemberMutation,
   useGetVisitsMutation,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import moment from 'moment';
+import { useDispatch } from 'react-redux';
 
 export const HomeScreen: React.FC<
   BottomNavigationStackNavProps<'HomeScreen'>
@@ -36,16 +34,24 @@ export const HomeScreen: React.FC<
   const [selectedDate, setSelectedDate] = React.useState(
     moment().format('YYYY-MM-DD')
   );
-
+ const dispatch = useDispatch();
   const [fetchVisits, visitResponse] = useGetVisitsMutation();
-  const [fetchPayments, paymentsResponse] =
-    useGetPaymentsByTeamMemberMutation();
+  const [fetchPayments, paymentsResponse] = useGetPaymentsByTeamMemberMutation();
   const navigate = () => {
     //@ts-ignore
     navigation.navigate(FIELD_COLLECTION_ROUTES.DAYBOOKSTACK, {
-      screen: FIELD_COLLECTION_ROUTES.DAY_BOOK_SCREEN,
+      screen:
+        FIELD_COLLECTION_ROUTES.DAYBOOK_PENDING_INVOICES_REPORT_SCREEN,
+      params: { selectedDate: selectedDate },
     });
+
   };
+  React.useEffect(() => {
+    if(selectedDate){
+      dispatch(updateSelectedPendingInvoicesDate(selectedDate));
+    }
+  },[])
+
   React.useEffect(() => {
     if (teamMember?.teamInviteId) {
       fetchVisits({

@@ -1,4 +1,5 @@
 import _ from 'lodash';
+import moment from 'moment';
 
 const divisors = {
   days: 86400000,
@@ -20,7 +21,7 @@ export const formatDueDays = (inputDate: string) => {
       return `Due from ${diff - 1} days`;
     }
   }
-  return undefined;
+  return null;
 };
 export const formatDueDay = (inputDate: string) => {
   const currentDate = new Date();
@@ -35,10 +36,7 @@ export const formatDueDay = (inputDate: string) => {
   }
   return '';
 };
-export const getOverDueDays = (
-  inputDate: string,
-  returnUndefinedOnZero = false
-) => {
+export const getOverDueDays = (inputDate: string) => {
   const currentDate = new Date();
   if (inputDate) {
     const difference = currentDate.getTime() - new Date(inputDate).getTime();
@@ -46,10 +44,10 @@ export const getOverDueDays = (
       const diff = _.ceil(difference / divisors.days);
       return diff === 1 ? `${diff} day` : `${diff} days`;
     } else {
-      return returnUndefinedOnZero ? undefined : `Not Due`;
+      return `Not Due`;
     }
   }
-  return null;
+  return;
 };
 
 export const getDaysDifference = (date1?: string, date2?: string) => {
@@ -58,7 +56,7 @@ export const getDaysDifference = (date1?: string, date2?: string) => {
     const dateDiff = diffInMs / divisors.days;
     return dateDiff;
   }
-  return null;
+  return;
 };
 
 export const formatDate = (inputDate: string) => {
@@ -84,7 +82,7 @@ export const formatDate = (inputDate: string) => {
     const monthName = months[monthIndex];
     const formatted = `${date} ${monthName} ${year}`;
     return formatted.toString();
-  } else return undefined;
+  } else return null;
 };
 
 export const formatTime = (date: string) => {
@@ -105,4 +103,30 @@ export const formatTimeToDigitalString = (remainingTime: number) => {
   const minutes = mins.toString().length === 1 ? '0' + mins : mins;
   const seconds = secs.toString().length === 1 ? '0' + secs : secs;
   return `${minutes}:${seconds}`;
+};
+
+export const getCurrentFinancialYearDates = () => {
+  let thisFiscalStart: string, thisFiscalEnd: string;
+  if (moment().quarter() >= 2) {
+    thisFiscalStart = moment()
+      .month('April')
+      .startOf('month')
+      .format('YYYY-MM-DD');
+    thisFiscalEnd = moment()
+      .add(1, 'year')
+      .month('March')
+      .endOf('month')
+      .format('YYYY-MM-DD');
+  } else {
+    thisFiscalStart = moment()
+      .subtract(1, 'year')
+      .month('April')
+      .startOf('month')
+      .format('YYYY-MM-DD');
+    thisFiscalEnd = moment().month('March').endOf('month').format('YYYY-MM-DD');
+  }
+  return {
+    thisFiscalStart,
+    thisFiscalEnd,
+  };
 };

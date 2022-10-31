@@ -6,10 +6,7 @@ import {
 } from '../screens';
 import { CollectionStackParamList } from './stack-param-list';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {
-  FIELD_COLLECTION_ROUTES,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import {
   CollectionHeader,
   Header,
@@ -34,9 +31,7 @@ export const CollectionStack: React.FC<CollectionStackProps> = () => {
                 header={customerDetails?.companyName}
                 subHeader={customerDetails?.address}
                 navigation={navigation}
-                isIcon={true}
-                iconType={'entypo'}
-                iconName={'share'}
+                allowShare={true}
               />
             );
           },

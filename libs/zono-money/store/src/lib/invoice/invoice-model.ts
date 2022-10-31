@@ -19,6 +19,31 @@ export enum InvoiceStatus {
   new = 'new',
 }
 
+export interface PendingInvoiceRequestParams {
+  sellerWorkspaceId: string;
+  teamMemberId: string;
+  startDate: string;
+  endDate: string;
+  pageSize?: number;
+  pageNo?: number;
+  type?: string;
+}
+
+export interface InvoiceSummary {
+  totalInvoicesAmount: number;
+  totalPaidInvoiceAmount: number;
+  totalUnpaidInvoiceAmount: number;
+}
+export interface PendingInvoiceResponse {
+  invoices: Invoice[];
+  summary: InvoiceSummary;
+  totalInvoices: number;
+  startRecord: number;
+  endRecord: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
 export enum InvoiceStatusCode {
   overdue = 'OD',
   due = 'D',
@@ -130,6 +155,7 @@ export interface ListInvoices {
 export interface PartyAccountBookRequest {
   inviteId?: string;
   sellerWorkspaceId?: string;
+  includeOverDue: boolean;
 }
 export interface InvoiceResponse {
   id: string;
@@ -247,9 +273,11 @@ export interface CustomerRoutesParams {
 export interface CustomerGroupParams {
   sellerWorkspaceId: string;
   teamMemberId: string;
-  customerGroupId: string;
+  customerGroupId: string | undefined;
   includeLastPayment: boolean;
   includeDueInvoice: boolean;
+  includeLastPaidInvoice: boolean;
+  includeOverDue: boolean;
   searchKey?: string;
 }
 

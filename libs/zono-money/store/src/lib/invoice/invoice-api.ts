@@ -16,6 +16,8 @@ import {
   CustomerRoutesParams,
   CustomerGroupResponse,
   CustomerGroupParams,
+  PendingInvoiceRequestParams,
+  PendingInvoiceResponse,
 } from './invoice-model';
 
 export const invoiceApi = zonoApi.injectEndpoints({
@@ -32,13 +34,25 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
-    getInvoiceDetailsBySeller: builder.mutation<
+    getGuestInvoiceDetailsBySeller: builder.mutation<
       ListInvoices,
       InvoiceBysellerRequest
     >({
       query(InvoiceBysellerRequest: InvoiceBysellerRequest) {
         return {
           url: `invoiceservice/guest/invoiceBySeller`,
+          method: 'GET',
+          params: InvoiceBysellerRequest,
+        };
+      },
+    }),
+    getInvoiceDetailsBySeller: builder.mutation<
+      ListInvoices,
+      InvoiceBysellerRequest
+    >({
+      query(InvoiceBysellerRequest: InvoiceBysellerRequest) {
+        return {
+          url: `invoiceservice/invoiceBySeller`,
           method: 'GET',
           params: InvoiceBysellerRequest,
         };
@@ -139,6 +153,18 @@ export const invoiceApi = zonoApi.injectEndpoints({
         };
       },
     }),
+    getPendingInvoices: builder.mutation<
+      PendingInvoiceResponse,
+      PendingInvoiceRequestParams
+    >({
+      query: (params: PendingInvoiceRequestParams) => {
+        return {
+          url: `invoiceservice/reports/invoices`,
+          params: params,
+          method: 'GET',
+        };
+      },
+    }),
   }),
 
   overrideExisting: true,
@@ -158,4 +184,6 @@ export const {
   useGetCustomerRoutesQuery,
   useLazyGetCustomerGroupByIdQuery,
   useGetCustomerGroupByIdQuery,
+  useGetPendingInvoicesMutation,
+  useGetGuestInvoiceDetailsBySellerMutation,
 } = invoiceApi;
