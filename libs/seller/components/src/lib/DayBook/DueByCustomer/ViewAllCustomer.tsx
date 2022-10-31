@@ -18,6 +18,10 @@ import {
   dayBookOperations,
   dispatch,
   updateInviteId,
+  getCustomerState,
+  userOperations,
+  getCustomerPartyAccount,
+  getCustomerSearchList,
 } from '@zonofi/seller-store';
 import Card from '../ViewAll/Card';
 import { useNavigation } from '@react-navigation/native';
@@ -27,6 +31,8 @@ import { Pressable } from 'react-native';
 const ViewAllCustomer = (props) => {
   const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
   const dayBookData = useAppSelector(getDayBookState);
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
   const navigation = useNavigation();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -133,6 +139,36 @@ const ViewAllCustomer = (props) => {
     );
   };
 
+  const handleClickCustomer = (inviteId, customerName) => {
+    dispatch(updateInviteId(inviteId));
+    dispatch(
+      getCustomerSearchList({
+        workspaceId: user.workspaceId,
+        searchKey: customerName,
+      })
+    );
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      workspaceId: user.workspaceId,
+      inviteId: inviteId,
+      dates: ledgerDate,
+    };
+
+    dispatch(getCustomerPartyAccount(payloadObj));
+
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
+
   const columns = useMemo(
     () => [
       {
@@ -175,18 +211,7 @@ const ViewAllCustomer = (props) => {
             >
               <div
                 onClick={() => {
-                  dispatch(updateInviteId(data.inviteId));
-                  // navigation.reset({
-                  //   //@ts-ignore
-                  //   routes: [{ name: 'payments' }],
-                  // });
-                  //@ts-ignore
-                  navigation.navigate('customers', {
-                    screen: 'profile',
-                    params: {
-                      screen: 'reports',
-                    },
-                  });
+                  handleClickCustomer(data.inviteId, data.customerName);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -246,9 +271,12 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                 }}
+                onClick={() => {
+                  handleClickCustomer(data.inviteId, data.customerName);
+                }}
               >
                 <span style={{ borderBottom: '1px solid white' }}>
-                  {data?.customerName ?? '-'}
+                  {_.trim(data?.customerName) ?? '-'}
                 </span>
               </div>
             </div>

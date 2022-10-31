@@ -1,3 +1,6 @@
+export * from './lib/notification-header/notification-header';
+export * from './lib/notification-item/notification-item';
+export * from './lib/notification-list/notification-list';
 export * from './lib/ledger-filter/ledger-filter';
 export * from './lib/ledger-header/ledger-header';
 export * from './lib/ledger-date-picker/ledger-date-picker';
