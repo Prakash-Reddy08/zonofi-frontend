@@ -23,9 +23,10 @@ import {
 /* eslint-disable-next-line */
 export interface RouteListProps {
   isBottomSheet?: boolean;
+  navigate: () => void;
 }
 
-export const RouteList: React.FC<RouteListProps> = ({}) => {
+export const RouteList: React.FC<RouteListProps> = ({ navigate }) => {
   const selectedGroup = useAppSelector(getSelectedCustomerGroup);
   const teamMember = useAppSelector(getTeamMember);
   const filterText = useAppSelector(getFilterText);
@@ -80,11 +81,26 @@ export const RouteList: React.FC<RouteListProps> = ({}) => {
     }
   }, [response.data]);
 
+  const defaultAllRoutesData = {
+    customerGroupId: 'all',
+    customerGroupName: Strings?.ALL_ROUTES,
+  };
+
+  const clearSelectedRoute = (redirect?: boolean) => {
+    dispatch(
+      selectCustomerGroup({
+        customerGroupId: '',
+        customerGroupName: '',
+      })
+    );
+    redirect && navigate();
+  };
+
   return response.isLoading ? (
     <LoadingSpinner size={'large'} />
   ) : !_.isEmpty(response.data) ? (
     <FlatList
-      data={list.filterList}
+      data={[defaultAllRoutesData, ...list.filterList]}
       extraData={selectedGroup}
       removeClippedSubviews={true}
       keyExtractor={(item) => `key-${item.customerGroupId}`}
@@ -92,19 +108,17 @@ export const RouteList: React.FC<RouteListProps> = ({}) => {
         <ItemRouteList
           key={item.customerGroupId}
           onPress={() => {
-            selectedGroup?.customerGroupId !== item.customerGroupId
+            item?.customerGroupId === 'all'
+              ? clearSelectedRoute(true)
+              : selectedGroup?.customerGroupId !== item.customerGroupId
               ? dispatch(selectCustomerGroup(item))
-              : dispatch(
-                  selectCustomerGroup({
-                    customerGroupId: '',
-                    customerGroupName: '',
-                  })
-                );
+              : clearSelectedRoute();
           }}
           isLoading={response.isFetching}
           id={item.customerGroupId}
           address={_.startCase(_.camelCase(item.customerGroupName))}
           selectedId={selectedGroup?.customerGroupId}
+          isDefaultRoute={item?.customerGroupId === 'all'}
         />
       )}
     />

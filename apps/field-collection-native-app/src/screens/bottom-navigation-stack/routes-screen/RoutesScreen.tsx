@@ -9,10 +9,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { RouteList } from '@zonofi/field-collection-collection-stack';
-import {
-  FIELD_COLLECTION_ROUTES,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
+import { FIELD_COLLECTION_ROUTES, useAppSelector } from '@zonofi/zono-money-helpers';
 import { getSelectedCustomerGroup } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 
@@ -41,7 +38,7 @@ export const RoutesScreen: React.FC<
       colors={Object.values(colors.backgroundLinearGradient)}
       style={styles.container}
     >
-      <RouteList />
+      <RouteList navigate={navigateToCollectionScreen} />
       <View style={styles.buttonGroup}>
         <Button
           text={'Continue'}

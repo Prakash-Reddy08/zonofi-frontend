@@ -24,6 +24,9 @@ export interface IconInfoCardProps {
   containerStyle?: StyleProp<ViewStyle>;
   iconContainerStyle?: StyleProp<ViewStyle>;
   isLoading?: boolean;
+  isSelected?: boolean;
+  onPress?: () => void;
+
 }
 
 export const IconInfoCard: React.FC<IconInfoCardProps> = ({
@@ -37,6 +40,8 @@ export const IconInfoCard: React.FC<IconInfoCardProps> = ({
   containerStyle,
   iconContainerStyle,
   isLoading = false,
+  isSelected = false,
+  onPress,
 }) => {
   const ref = React.useRef<ShimmerTextRefObject>(null);
 

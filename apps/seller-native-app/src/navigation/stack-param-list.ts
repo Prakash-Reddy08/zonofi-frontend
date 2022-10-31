@@ -33,16 +33,13 @@ export type HomeSideBarStackNavProps<
 export type HomeStackParamList = {
   HomeSideBarStack: undefined;
   ChequeBookScreen: undefined;
-
   OrdersScreen: {
     orderId: string | undefined;
   };
-  ClaimsScreen: {
-    claimId: string | undefined;
+  LedgerScreen: {
+    partyWorkspaceId: string;
+    partyName: string;
   };
-  HomeScreen: undefined;
-  PrincipalScreen: undefined;
-  ZonoMoneyScreen: undefined;
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
   navigation: NativeStackNavigationProp<HomeStackParamList, T>;
@@ -96,6 +93,7 @@ export type PaymentStackParamList = {
   PaymentReceiptScreen: undefined;
   ManualPaymentScreen: undefined;
   PaymentsScreen: undefined;
+  PaymentDetailsScreen: { paymentId: string };
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

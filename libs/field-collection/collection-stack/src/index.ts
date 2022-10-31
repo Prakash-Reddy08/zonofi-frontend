@@ -1,3 +1,4 @@
+export * from './lib/share-options/share-options';
 export * from './lib/record-check-in-button/record-check-in-button';
 export * from './lib/collection-header/collection-header';
 export * from './lib/unpaid-invoice-card-list/unpaid-invoice-card-list';

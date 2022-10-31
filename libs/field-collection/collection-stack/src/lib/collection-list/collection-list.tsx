@@ -39,11 +39,15 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
   React.useEffect(() => {
     if (customerGroup && teamMember) {
       fetch({
-        customerGroupId: customerGroup.customerGroupId,
+        customerGroupId: _.isEmpty(customerGroup?.customerGroupId)
+          ? undefined
+          : customerGroup?.customerGroupId,
         teamMemberId: teamMember.teamInviteId,
         sellerWorkspaceId: teamMember.senderWorkspace.id,
         includeDueInvoice: true,
         includeLastPayment: true,
+        includeLastPaidInvoice: true,
+        includeOverDue: true,
       });
     }
   }, [customerGroup, teamMember]);
@@ -57,6 +61,8 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
         includeDueInvoice: true,
         includeLastPayment: true,
         searchKey: filterText,
+        includeLastPaidInvoice: true,
+        includeOverDue: true,
       });
     }
   }, [filterText]);
@@ -74,15 +80,19 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
       );
   };
 
+  console.log(response, 'responseresponseresponse')
+
   return response.isFetching ? (
     <LoadingSpinner size={'large'} />
   ) : canViewList() ? (
     <>
       <Text style={styles.addressText}>
-        {Strings.LIST_OF_CUSTOMERS.replace(
-          'X',
-          customerGroup.customerGroupName
-        )}
+        {_.isEmpty(customerGroup.customerGroupId)
+          ? Strings.ALL_CUSTOMERS
+          : Strings.LIST_OF_CUSTOMERS.replace(
+              'X',
+              customerGroup.customerGroupName
+            )}
       </Text>
       <FlatList
         data={

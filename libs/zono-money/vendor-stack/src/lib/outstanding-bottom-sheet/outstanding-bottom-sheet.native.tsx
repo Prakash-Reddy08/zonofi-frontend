@@ -15,6 +15,7 @@ import {
   store,
   useGetPatyBookAccountMutation,
   updatePayableAmount,
+  CustomersEntity,
 } from '@zonofi/zono-money-store';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -38,6 +39,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
   const custInviteData = getCustomerInvite(store.getState());
   const [canViewVendorData, setCanViewVendorData] = useState(false);
   const [canViewOverDueSection, setCanViewOverDueSection] = useState(false);
+  const [customer, setCustomer] = useState<CustomersEntity>();
 
   const [getPartyAccountData, partyAccountData] =
     useGetPatyBookAccountMutation();
@@ -49,24 +51,33 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
       custInviteData.seller?.workspaceId
     ) {
       getPartyAccountData({
-        buyerWorkspaceId: custInviteData.buyer?.workspaceId,
+        inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        includeOverDue: true,
       });
     }
   }, [custInviteData]);
 
+  
+
   useEffect(() => {
     if (partyAccountData && partyAccountData.isSuccess) {
       setCanViewVendorData(true);
-      if (partyAccountData?.data?.overDueAmount) setCanViewOverDueSection(true);
+    
+      setCustomer(partyAccountData?.data.customers?.find(
+        (x) => x.inviteId === custInviteData?.inviteId
+      ))
+      if (partyAccountData?.data.customers?.find(
+        (x) => x.inviteId === custInviteData?.inviteId
+      )?.overdueAmount) setCanViewOverDueSection(true);
       else setCanViewOverDueSection(false);
     }
   }, [partyAccountData]);
 
   const getAmountToPay = () => {
-    let amountToPay = partyAccountData?.data?.overDueAmount;
-    if (amountToPay == 0 && partyAccountData?.data?.outStandingBalance) {
-      amountToPay = partyAccountData?.data?.outStandingBalance;
+    let amountToPay = customer?.overdueAmount;
+    if (amountToPay == 0 && customer?.outStandingBalance) {
+      amountToPay = customer?.outStandingBalance;
     }
     if (amountToPay) {
       dispatch(

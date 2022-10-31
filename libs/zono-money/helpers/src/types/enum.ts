@@ -16,6 +16,11 @@ export enum TxnStatus {
   SUCCESS = 'SUCCESS',
   FAILED = 'FAILED',
 }
+
+export enum CheckOutType {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}
 export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',
@@ -153,9 +158,4 @@ export enum DayBookSummaryCardType {
   COLLECTION = 'collection',
   CHECKINS = 'check-ins',
   PENDINGINVOICE = 'pending-invoice',
-}
-
-export enum AvatarSizeVariants {
-  SMALL = 'small',
-  LARGE = 'large',
 }

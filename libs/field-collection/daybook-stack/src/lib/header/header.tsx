@@ -11,9 +11,13 @@ import {
 /* eslint-disable-next-line */
 export interface HeaderProps {
   user: string;
+
 }
 
-export const Header: React.FC<HeaderProps> = ({ user }) => {
+export const Header: React.FC<HeaderProps> = ({
+  user,
+
+}) => {
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.userContainer}>

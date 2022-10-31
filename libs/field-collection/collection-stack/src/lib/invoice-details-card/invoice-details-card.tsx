@@ -1,8 +1,5 @@
 import React from 'react';
-import {
-  fontConfig,
-  ShimmerPlaceHolder,
-} from '@zonofi/zono-money-design-system';
+import { fontConfig, ShimmerPlaceHolder } from '@zonofi/zono-money-design-system';
 import {
   colors,
   GradientBorderCard,
@@ -43,6 +40,7 @@ export const InvoiceDetailsCard: React.FC<InvoiceDetailsCardProps> = ({
   onPress,
   toBePaidNow,
 }) => {
+
   const isTypeNow = () => {
     if (type === InvoiceDetailsCardType.NOW) {
       return true;

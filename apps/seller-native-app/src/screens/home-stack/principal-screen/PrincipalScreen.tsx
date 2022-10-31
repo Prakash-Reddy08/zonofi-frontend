@@ -51,6 +51,17 @@ export const PrincipalScreen: React.FC<
     });
   };
 
+  const navigateToLedgerScreen = (id: string, name: string) => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN,
+      params: {
+        partyWorkspaceId: id,
+        partyName: name,
+      },
+    });
+  };
+
   const navigateToClaimScreen = (claimId?: string) => {
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
@@ -70,7 +81,6 @@ export const PrincipalScreen: React.FC<
       },
     });
   };
-
 
   return (
     <ScrollView style={styles.container}>
@@ -102,6 +112,12 @@ export const PrincipalScreen: React.FC<
             img={<Z_SVGS.Paper />}
             text={Strings.LEDGER}
             containerStyle={styles.iconContainer}
+            onPress={() =>
+              navigateToLedgerScreen(
+                selectedPrincipal?.id ?? '',
+                selectedPrincipal?.spaceName ?? ''
+              )
+            }
           />
           <IconCard
             img={<Z_SVGS.Delivery />}

@@ -1,6 +1,6 @@
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
@@ -24,6 +24,7 @@ import CustomerPaymentItemData from '../customer-payment-item-data/customer-paym
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentItemProps {
+  id: string;
   amount: number;
   paymentId: string;
   date: string;
@@ -34,6 +35,7 @@ export interface CustomerPaymentItemProps {
 }
 
 export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
+  id,
   amount,
   paymentId,
   date,
@@ -80,7 +82,12 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
     },
   ];
   return (
-    <View style={styles.container}>
+    <TouchableOpacity
+      style={styles.container}
+      onPress={() => {
+        navigate(id);
+      }}
+    >
       <View style={styles.rowContainer}>
         <View style={styles.center}>
           <ShimmerText
@@ -120,7 +127,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
           );
         })}
       </View>
-    </View>
+    </TouchableOpacity>
   );
 };
 
