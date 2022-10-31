@@ -5,7 +5,7 @@ import { eventsApi } from './api';
 import _ from 'lodash';
 import moment from 'moment';
 
-const EVENTS_FEATURE_KEY = 'workspace';
+const EVENTS_FEATURE_KEY = 'events';
 
 interface eventsState {
   events: Event[];
