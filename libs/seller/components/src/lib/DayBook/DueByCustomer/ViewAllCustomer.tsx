@@ -63,7 +63,7 @@ const ViewAllCustomer = (props) => {
         startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
-        sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+        sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'amount',
         sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
       });
       setStartRecord(response?.startRecord);
