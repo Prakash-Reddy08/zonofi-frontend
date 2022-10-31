@@ -7,5 +7,11 @@ export const ClaimsScreen: React.FC<HomeStackNavProps<'ClaimsScreen'>> = ({
   navigation,
   route,
 }) => {
+  const navigate = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.BOTTOMNAVIGATIONSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.HOMESTACK,
+    });
+  };
   return <Claims claimId={route?.params?.claimId} />;
 };

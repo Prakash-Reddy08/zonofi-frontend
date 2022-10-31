@@ -7,9 +7,14 @@ import {
   ChequeBookScreen,
   OrdersScreen,
   LedgerScreen,
+  FeedsScreen,
 } from '../screens';
 import { HomeStackParamList } from './stack-param-list';
-import { LedgerHeader } from '@zonofi/seller-home-stack';
+import {
+  Header,
+  NotificationHeader,
+  LedgerHeader,
+} from '@zonofi/seller-home-stack';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 type HomeStackProps = {};
@@ -20,7 +25,17 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.HOME_SCREEN}
         component={HomeScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <Header
+                navigate={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN)
+                }
+              />
+            );
+          },
+        }}
       />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN}
@@ -46,6 +61,21 @@ export const HomeStack: React.FC<HomeStackProps> = () => {
               <LedgerHeader
                 //@ts-ignore
                 name={route.params?.partyName}
+                goBack={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
+                }
+              />
+            );
+          },
+        }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.FEEDS_SCREEN}
+        component={FeedsScreen}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <NotificationHeader
                 goBack={() =>
                   navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOME_SCREEN)
                 }

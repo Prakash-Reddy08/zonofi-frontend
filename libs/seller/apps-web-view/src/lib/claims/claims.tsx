@@ -1,15 +1,15 @@
-
-import {
-  getToken,
-  getWorkspaceId,
-} from '@zonofi/seller-rtk-store';
+import { getToken, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
 import { useAppSelector } from '@zonofi/seller-utilities';
 import React, { useState } from 'react';
 import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
-import { useIsFocused, useNavigation, CommonActions } from '@react-navigation/native';
+import {
+  useIsFocused,
+  useNavigation,
+  CommonActions,
+} from '@react-navigation/native';
 import _ from 'lodash';
 import { StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
@@ -40,7 +40,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   const token = useAppSelector(getToken);
   const isFocused = useIsFocused();
   const apiEndPoint = getConfigValue('API_ENDPOINT');
-  const appsEndPoint = getConfigValue('NX_APPS_ENDPOINT')
+  const appsEndPoint = getConfigValue('APPS_ENDPOINT');
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [queryParams, setQueryParams] = useState('');
@@ -106,7 +106,6 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
           routes: [
             {
               name: SELLER_NATIVE_APP_ROUTES?.HOMESTACK,
-              
             },
           ],
         })
@@ -121,7 +120,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
           style={styles.webview}
           onMessage={onReceiveMessage}
           source={{
-            uri: `${appsEndPoint}/claims/index.html?${queryParams}`,
+            uri: `${appsEndPoint}claims/index.html?${queryParams}`,
           }}
           startInLoadingState={true}
           renderLoading={() => (

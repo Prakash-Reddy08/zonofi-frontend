@@ -48,20 +48,7 @@ export const BottomNavigationStack: React.FC<
           tabBarLabel: Strings.HOME,
           tabBarIcon: ({ focused }) =>
             focused ? <Svgs.HomeFocus /> : <Svgs.Home />,
-          header: ({ route }) => {
-            if (
-              //@ts-ignore
-              route?.params?.screen !==
-                SELLER_NATIVE_APP_ROUTES.ORDERS_SCREEN &&
-              //@ts-ignore
-              route?.params?.screen !==
-                SELLER_NATIVE_APP_ROUTES.CLAIMS_SCREEN &&
-              //@ts-ignore
-              route?.params?.screen !== SELLER_NATIVE_APP_ROUTES.LEDGER_SCREEN
-            ) {
-              return <Header />;
-            }
-          },
+          headerShown: false,
         }}
       />
       <Tab.Screen
