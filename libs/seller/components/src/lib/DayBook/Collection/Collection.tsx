@@ -81,10 +81,9 @@ export const Collection: React.FC<CollectionProps> = ({
         !_.isNull(dayBookData?.todaysCollectionByTeamMember) &&
         !_.isEmpty(dayBookData?.todaysCollectionByTeamMember?.records) ? (
           <CollectionBarChart
-            data={_.sortBy(
-              dayBookData?.todaysCollectionByTeamMember.records,
-              (o) => o.amount
-            )?.slice(0, 8)}
+            data={dayBookData?.todaysCollectionByTeamMember.records
+              ?.slice(0, 8)
+              .reverse()}
           />
         ) : (
           <View style={styles.emptyState}>

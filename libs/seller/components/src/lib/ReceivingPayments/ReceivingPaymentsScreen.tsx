@@ -15,6 +15,7 @@ const ReduxContainerReceivingPaymentsScreen = (props: Props) => {
     getReceivePaymentsList,
     teamInvitesList,
     getTeamInvite,
+    userId,
   } = props;
   return (
     <ReceivingPaymentsScreen
@@ -22,6 +23,7 @@ const ReduxContainerReceivingPaymentsScreen = (props: Props) => {
       getReceivePaymentsList={getReceivePaymentsList}
       teamInvitesList={teamInvitesList}
       getTeamInvite={getTeamInvite}
+      userId={userId}
     />
   );
 };
@@ -33,6 +35,7 @@ const mapStateToProps = () => {
   return {
     workspaceId: workspaceId,
     teamInvitesList,
+    userId: user?.id,
   };
 };
 
