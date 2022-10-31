@@ -18,6 +18,7 @@ import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from '../FilterInputTextField';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
+import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
 
 const ReceivingPaymentsDetailsTable = ({ data }) => {
   const [searchText, setSearchText] = useState('');
@@ -232,7 +233,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   textAlign: 'center',
                 }}
               >
-                {data?.paymentMode ?? '-'}
+                {getMapOfPaymentsModeCode(data?.paymentMode) ?? ''}
               </div>
             </div>
           );

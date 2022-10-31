@@ -7,6 +7,7 @@ import { SVGS } from '../../Assets';
 import { useRoute } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from '../FilterInputTextField';
+import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
@@ -279,7 +280,7 @@ const RecordReceivingTable = ({
                   textAlign: 'center',
                 }}
               >
-                {data?.paymentMode ?? '-'}
+                {getMapOfPaymentsModeCode(data?.paymentMode ?? '-')}
               </div>
             </div>
           );
