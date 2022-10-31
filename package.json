@@ -18,7 +18,7 @@
     "seller:android": "nx run-android seller-native-app",
     "start-seller-android:qa": "nx run-android seller-native-app --variant=qadebug",
     "build-seller-android:qa": "nx run-android seller-native-app --variant=qarelease",
-    "start-seller-android:prod": "nx run-android seller-native-app --variant=productionrelease",
+    "start-seller-android:prod": "nx run-android seller-native-app --variant=productiondebug",
     "build-seller-android:prod": "nx run-android seller-native-app --variant=productionrelease",
     "android:staging": "nx run-android native-app --variant=stagingdebug",
     "android:staging-release": "nx run-android native-app --variant=stagingrelease",
