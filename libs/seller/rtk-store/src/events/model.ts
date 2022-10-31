@@ -193,5 +193,4 @@ export enum EntityType {
 export interface EventRequestParams {
   pageNo: number;
   startDate: string;
-  workspaceId: string;
 }

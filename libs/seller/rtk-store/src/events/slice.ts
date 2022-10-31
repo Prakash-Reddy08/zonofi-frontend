@@ -18,8 +18,10 @@ export const eventsSlice = createSlice({
   name: EVENTS_FEATURE_KEY,
   initialState: initialEventsState,
   reducers: {
-    addEvents(state, action: PayloadAction<Event>) {
-      state.events = [...state.events, action?.payload];
+    addEvents(state, action: PayloadAction<Event[]>) {
+      action.payload.forEach((x) => {
+        state.events.push(x);
+      });
     },
   },
   extraReducers: (builder) => {
@@ -45,5 +47,7 @@ export const getEvents = createSelector(getEventsState, (state) => {
       _date: moment(e.date).format('MM-DD-YYYY'),
     };
   });
+
+  console.log(events, 'eventseventsevents');
   return _.groupBy(events, '_date');
 });

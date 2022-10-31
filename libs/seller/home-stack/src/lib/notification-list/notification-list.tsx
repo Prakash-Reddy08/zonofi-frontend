@@ -1,5 +1,8 @@
+import { getEvents, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import { FlatList } from 'react-native';
 import NotificationItem from '../notification-item/notification-item';
 
@@ -50,10 +53,38 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
       info: { by: 'J&J' },
     },
   ];
+  const [fetch, response] = useLazyGetEventsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [pageNo, setPageNo] = useState(1);
+  const [stopFetching, setStopFetching] = useState(false);
+  const events = useAppSelector(getEvents);
+
+  const onFetchNewData = () => {
+    if (!stopFetching) {
+      setPageNo(pageNo + 1);
+    }
+  };
+
+  React.useEffect(() => {
+    const eventValues = _.flatten(Object.values(events));
+  }, [events])
+  
+
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceId,
+      params: {
+        startDate: moment().format('MM-DD-YYYY'),
+        pageNo: 1,
+      },
+    });
+  }, [pageNo]);
+
   return (
     <FlatList
       data={MOCK_DATA}
       keyExtractor={(item) => item.id}
+      onEndReached={onFetchNewData}
       renderItem={({ item }) => (
         <NotificationItem
           dateTime={item.dateTime}

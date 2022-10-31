@@ -11,6 +11,7 @@ import { ToastComponent } from '@zonofi/seller-design-system';
 import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { PubNubProvider } from 'pubnub-react';
+import PubNub from 'pubnub';
 
 const theme = {
   ...DefaultTheme,
@@ -20,12 +21,13 @@ const theme = {
   },
 };
 
-const pubNubClient = {
+
+const pubNubClient = new PubNub({
   publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
   subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
   secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
   uuid: _.uniqueId(),
-};
+});
 
 const App = () => {
   return (

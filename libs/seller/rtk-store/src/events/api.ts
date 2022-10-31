@@ -4,7 +4,7 @@ import { Event, EventRequestParams } from './model';
 export const eventsApi = Api.injectEndpoints({
   endpoints: (builder) => ({
     getEvents: builder.query<
-      Event,
+      Event[],
       { workspaceId: string; params: EventRequestParams }
     >({
       query(inputParams) {
