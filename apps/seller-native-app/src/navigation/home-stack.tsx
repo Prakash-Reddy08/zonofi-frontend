@@ -7,6 +7,7 @@ import {
   ChequeBookScreen,
   OrdersScreen,
   LedgerScreen,
+  FeedsScreen,
 } from '../screens';
 import { HomeStackParamList } from './stack-param-list';
 import {

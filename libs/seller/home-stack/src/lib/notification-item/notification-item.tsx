@@ -25,12 +25,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   info,
 }) => {
   const IconList = {
-    payment: read ? <Z_SVGS.PaymentFeed /> : <Z_SVGS.PaymentFeedGrey />,
-    order: read ? <Z_SVGS.OrderFeed /> : <Z_SVGS.OrderFeedGrey />,
-    claim: read ? <Z_SVGS.ClaimFeed /> : <Z_SVGS.ClaimFeedGrey />,
-    ledger: read ? <Z_SVGS.LedgerFeed /> : <Z_SVGS.LedgerFeedGrey />,
-    invoice: read ? <Z_SVGS.InvoiceFeed /> : <Z_SVGS.InvoiceFeedGrey />,
-    settlement: read ? (
+    payment: !read ? <Z_SVGS.PaymentFeed /> : <Z_SVGS.PaymentFeedGrey />,
+    order: !read ? <Z_SVGS.OrderFeed /> : <Z_SVGS.OrderFeedGrey />,
+    claim: !read ? <Z_SVGS.ClaimFeed /> : <Z_SVGS.ClaimFeedGrey />,
+    ledger: !read ? <Z_SVGS.LedgerFeed /> : <Z_SVGS.LedgerFeedGrey />,
+    invoice: !read ? <Z_SVGS.InvoiceFeed /> : <Z_SVGS.InvoiceFeedGrey />,
+    settlement: !read ? (
       <Z_SVGS.SettlementFeed />
     ) : (
       <Z_SVGS.SettlementFeedGrey />

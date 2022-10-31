@@ -12,7 +12,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
       id: '1',
       dateTime: moment().toString(),
       type: 'payment',
-      read: true,
+      read: false,
       info: {
         recievedFrom: 'Laxmi Balaji Traders',
         paymentId: '#425-42652',
@@ -24,7 +24,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
       id: '2',
       dateTime: moment().toString(),
       type: 'order',
-      read: true,
+      read: false,
       info: {
         orderId: '#425-42652',
         collectedBy: 'Mahesh',
@@ -35,7 +35,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
       id: '3',
       dateTime: moment().toString(),
       type: 'settlement',
-      read: false,
+      read: true,
       info: {
         amount: 7321,
         status: 'Settlement initiated',
@@ -46,7 +46,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
       id: '4',
       type: 'ledger',
       dateTime: moment().toString(),
-      read: false,
+      read: true,
       info: { by: 'J&J' },
     },
   ];

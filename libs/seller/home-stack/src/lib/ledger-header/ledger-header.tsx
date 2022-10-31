@@ -5,6 +5,7 @@ import {
   StyleSheet,
   TouchableOpacity,
   TextInput,
+  BackHandler,
 } from 'react-native';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
@@ -59,6 +60,33 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
       oldSelectedFilter.set(`${item.type}`, item.name);
     }
     setSelectedFilter(oldSelectedFilter);
+  };
+
+  React.useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, [searchOpen]);
+
+  const hardwareBackPress = () => {
+    if (searchOpen) {
+      setSearchText('');
+
+      setSearchOpen(false);
+
+      setSelectedFilter(new Map());
+
+      dispatch(updateLedgerSearchView(false));
+
+      dispatch(updateLedgerSearchKey(''));
+
+      dispatch(updateLedgerFilter(new Map()));
+    } else {
+      goBack();
+    }
+    return true;
   };
 
   return searchOpen ? (
@@ -165,8 +193,8 @@ export const LedgerHeader: React.FC<LedgerHeaderProps> = ({ name, goBack }) => {
         <View style={styles.rowContainer}>
           <Icon
             name="chevron-left"
-            type="material"
-            size={22}
+            type="feather"
+            size={35}
             color={colors.white.color}
             onPress={goBack}
           />
