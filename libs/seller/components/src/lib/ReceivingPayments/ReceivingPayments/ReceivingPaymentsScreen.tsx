@@ -62,7 +62,9 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   const [pageNo, setPageNo] = useState(1);
   const [teamMembers, setTeamMembers] = useState([]);
   const [selectedTeamMember, setSelectedTeamMember] = useState('');
-  const [selectedReceivingDate, setSelectedReceivingDate] = useState('');
+  const [selectedReceivingDate, setSelectedReceivingDate] = useState(
+    new Date()
+  );
   const [selectedTeamMemberId, setSelectedTeamMemberId] = useState('');
   const [cashierId, setCashierId] = useState('');
   const [cashierName, setCashierName] = useState('');
@@ -289,10 +291,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
               onPress={() => {
                 navigateToRecordReceivePayments();
               }}
-              disabled={
-                selectedTeamMember?.length <= 0 ||
-                selectedReceivingDate?.length <= 0
-              }
+              disabled={selectedTeamMember?.length <= 0}
             >
               <View style={styles.modalButtonContainer}>
                 <LinearGradient
@@ -307,10 +306,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
                       navigateToRecordReceivePayments();
                     }}
                     uppercase={false}
-                    disabled={
-                      selectedTeamMember?.length <= 0 ||
-                      selectedReceivingDate?.length <= 0
-                    }
+                    disabled={selectedTeamMember?.length <= 0}
                   >
                     <Text style={styles.recordPaymentButtonLabel}>Add</Text>
                   </Button>
