@@ -34,6 +34,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -44,7 +45,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
+                  paddingLeft: 19,
                 }}
               >
                 Payment Id
@@ -58,6 +59,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -67,7 +69,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 19,
                 }}
               >
                 {data?.paymentRefCode ?? '-'}
@@ -87,6 +89,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -95,7 +98,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Customer Name
@@ -109,6 +111,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -117,8 +121,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
+                  textAlign: 'left',
+                  textTransform: 'capitalize',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -136,10 +140,10 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                justifyContent: 'flex-end',
                 display: 'flex',
                 alignItems: 'center',
-                marginRight: '15%',
+                justifyContent: 'right',
+                paddingRight: '30%',
               }}
             >
               <div
@@ -148,7 +152,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingRight: '16px',
                 }}
               >
                 Amount
@@ -162,8 +165,11 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'flex-end',
-                marginRight: '15%',
+                paddingBottom: 17,
+                paddingTop: 17,
+                justifyContent: 'right',
+                marginLeft: '4%',
+                paddingRight: '24%',
               }}
             >
               <div
@@ -172,8 +178,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 ₹{data?.amount ?? 0}
@@ -193,6 +197,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -201,7 +206,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Payment Mode
@@ -215,6 +219,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                marginLeft: '6%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -224,7 +230,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.paymentMode ?? '-'}
@@ -244,6 +249,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -252,7 +258,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 No of Invoices
@@ -266,6 +271,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                marginLeft: '8%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -275,7 +282,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.noOfInvoices ?? '-'}
@@ -295,6 +301,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -303,7 +310,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: 16,
                 }}
               >
                 Invoice Number
@@ -317,6 +323,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                marginLeft: '10%',
+                justifyContent: 'center',
               }}
             >
               <div
@@ -326,7 +334,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.invoiceNumber ?? '-'}
@@ -344,6 +351,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -354,7 +362,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: '16px',
+                  paddingLeft: 19,
                 }}
               >
                 Payment Date
@@ -368,6 +376,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '12%',
               }}
             >
               <div
@@ -377,7 +387,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
+                  paddingLeft: 19,
                 }}
               >
                 {moment(data?.paymentDate).format('Do MMM, YYYY') ?? '-'}
@@ -395,6 +405,7 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
+                justifyContent: 'left',
                 display: 'flex',
                 alignItems: 'center',
               }}
@@ -405,7 +416,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   fontSize: 12,
                   color: '#9295a5',
-                  paddingLeft: '16px',
                 }}
               >
                 Comments
@@ -419,6 +429,8 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
               style={{
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
+                marginLeft: '14%',
               }}
             >
               <div
@@ -428,7 +440,6 @@ const ReceivingPaymentsDetailsTable = ({ data }) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                   textAlign: 'center',
-                  padding: '16px',
                 }}
               >
                 {data?.narration ?? '-'}
