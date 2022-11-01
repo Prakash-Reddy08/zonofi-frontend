@@ -291,24 +291,31 @@ const CollectionSummary = ({
         };
 
         return (
+          <div  
+           style={{
+            display: 'flex',
+            alignItems: 'center',
+            width: '80%',
+            marginLeft: '6.2%',
+            justifyContent: 'left',
+          }}>
           <div
             onClick={() => {
               handleClickCustomer(data.inviteId, data.customerName);
             }}
             style={{
-              alignItems: 'center',
-              width: '60%',
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 14,
               fontFamily: 'Fira Sans',
-              marginLeft: '5.5%',
+              fontSize: 14,
+              fontWeight: 500,
+              color: Colors.zonoWhite,
+              textAlign: 'left',
             }}
           >
             <span style={{ borderBottom: '1px solid white' }}>
-              {_.trim(data?.customerName) ?? ''}
+              {_.trim(data?.customerName) ?? '-'}
             </span>
           </div>
+        </div>
         );
       },
       alignment: 'flex-start',
