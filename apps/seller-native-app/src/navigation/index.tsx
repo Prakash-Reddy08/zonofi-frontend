@@ -23,7 +23,6 @@ export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceId = useAppSelector(getWorkspaceId);
 
-  console.log(22222)
   return (
     <NavigationContainer
       ref={navigationRef}

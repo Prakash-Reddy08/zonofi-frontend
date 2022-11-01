@@ -37,9 +37,12 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'PrincipalScreen', title: 'Principal' },
     { key: 'DashboardScreen', title: 'Dashboard' },
   ]);
-  const user = useAppSelector(getUserData);
+  const { addListenersAndSubscribers, removeListenersAndSubscribers } =
+    usePubNubService();
 
-  const pubnub = usePubNubService(user?.id);
+  React.useEffect(() => {
+    addListenersAndSubscribers();
+  }, []);
 
   const Principal = () => (
     <PrincipalScreen navigation={navigation} route={route} />

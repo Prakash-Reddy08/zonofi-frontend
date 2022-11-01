@@ -1,4 +1,4 @@
-import { Event, getEvents, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import { Event, getEvents, getFeedsScreenLastVisitedTime, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
@@ -18,6 +18,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
   const [stopFetching, setStopFetching] = useState(false);
   const events = useAppSelector(getEvents);
   const [data, setData] = useState<Event[]>([]);
+  const lastRefreshedDateTime = useAppSelector(getFeedsScreenLastVisitedTime);
 
 
   const onFetchNewData = () => {
@@ -32,17 +33,15 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
   }
   }, [response])
 
-
   React.useEffect(() => {
     //@ts-ignore
-    console.log(events[0]?.addInfo?.amountPaid, '4444444444')
     setData(applyReadNotification(events));
   }, [events])
 
   const applyReadNotification = (data: Event[]) => {
     return data?.map((item) => ({
       ...item,
-      isRead: true,
+      isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
     }));
   };
   
