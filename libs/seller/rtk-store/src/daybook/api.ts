@@ -1,3 +1,5 @@
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
+import { getConfigValue } from '@zonofi/shared';
 import { Api } from '../api';
 import {
   DaybookDueByRouteRecordsRequest,
@@ -16,7 +18,9 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DaybookDueByRouteRecordsRequest) {
         return {
-          url: `https://integration.zonoapp.com/reports/daybook/due-by-route`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}reports/daybook/due-by-route`,
           method: 'GET',
           params: params,
         };
@@ -28,7 +32,9 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DueTodayByCustomersRequest) {
         return {
-          url: `https://integration.zonoapp.com/reports/daybook/due-today-by-customer`,
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}reports/daybook/due-today-by-customer`,
           method: 'GET',
           params: params,
         };

@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Text } from 'react-native';
+import { StatusBar, Text } from 'react-native';
 import {
   navigationRef,
   SELLER_NATIVE_APP_ROUTES,
@@ -28,7 +28,8 @@ export const RootNavigator = () => {
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      
+      <StatusBar  backgroundColor={'transparent'} translucent ={true} animated ={true}/>
+
       <Stack.Navigator>
         {isAuthenticated && !_.isEmpty(workspaceId)
           ? AppNavigator()

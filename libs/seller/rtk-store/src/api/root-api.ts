@@ -39,7 +39,6 @@ export const baseQueryWithReauth: BaseQueryFn<
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
 
-  console.log(getConfigValue('APPS_ENDPOINT'), 'accessToken');
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
       {

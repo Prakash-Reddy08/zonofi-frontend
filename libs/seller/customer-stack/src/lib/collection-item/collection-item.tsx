@@ -134,7 +134,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
             shimmerStyle={styles.shimmer30}
           />
           <View style={styles.row}>
-            <ShimmerText
+            {/* <ShimmerText
               ref={ref2}
               text={
                 <Text>
@@ -147,7 +147,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
               textStyle={styles.regularText}
               shimmerStyle={styles.shimmer15}
             />
-            <Text style={styles.regularText}>{` | `}</Text>
+            <Text style={styles.regularText}>{` | `}</Text> */}
             <ShimmerText
               ref={ref3}
               text={
