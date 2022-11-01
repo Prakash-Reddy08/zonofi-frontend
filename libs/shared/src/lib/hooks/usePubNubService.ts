@@ -1,5 +1,5 @@
 import { addEvent } from '@zonofi/seller-rtk-store';
-import { getUserData, store } from '@zonofi/zono-money-store';
+import { getUserData, store } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
 import { useDispatch } from 'react-redux';
 

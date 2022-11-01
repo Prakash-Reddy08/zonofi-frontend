@@ -37,11 +37,10 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
     //@ts-ignore
     setData(applyReadNotification(events));
   }, [events])
-
   const applyReadNotification = (data: Event[]) => {
     return data?.map((item) => ({
       ...item,
-      isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
+       isRead: moment(lastRefreshedDateTime).diff(item?.date) < 0,
     }));
   };
   

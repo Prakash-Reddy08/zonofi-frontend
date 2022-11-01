@@ -1,5 +1,6 @@
 import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import {
+  CollectionListVariants,
   getFormattedAmount,
   getFormattedDate,
   getFormattedString,
@@ -37,6 +38,7 @@ import {
   ShimmerView,
 } from '@zonofi/field-collection-design-system';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface CollectionItemProps {
@@ -51,6 +53,7 @@ export interface CollectionItemProps {
   inviteId: string;
   onPress: () => void;
   isLoading?: boolean;
+  variant?: CollectionListVariants;
 }
 
 export const CollectionItem: React.FC<CollectionItemProps> = ({
@@ -65,6 +68,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   inviteId,
   onPress,
   isLoading = false,
+  variant,
 }) => {
   const [fetch, response] = useLazyGetPaymentLinkQuery();
   const workspaceDetails = useAppSelector(getWorkspace);
@@ -85,7 +89,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
 
   const formattedName = getFormattedString(titleTruncate(customerName, 20));
   const formattedAmount = getFormattedAmount(amount);
-  const formattedDueDate = getFormattedDate(dueDate, 'short-simple');
+  const formattedDueDate = getFormattedDate(dueDate, 'short-with-year');
   const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
   const formattedLastPayDate = getFormattedDate(
     lastPaymentDate,
@@ -104,6 +108,14 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
   const viewRef2 = React.useRef<ShimmerRefObject>(null);
+
+  const getTagColour = () => {
+    return moment(dueDate).diff(moment().format('YYYY-MM-DD'), 'days') <= 8 ? (
+      <Tag variant={StatusVariants.WAITING} text="DUE" />
+    ) : (
+      <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
+    );
+  };
 
   React.useEffect(() => {
     setTimeout(() => {
@@ -161,11 +173,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
               textStyle={styles.regularText}
               shimmerStyle={styles.shimmer15}
             />
-            {overdue && (
-              <ShimmerView ref={viewRef1} shimmerStyle={styles.shimmer15}>
-                <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
-              </ShimmerView>
-            )}
+            {variant !== CollectionListVariants.OVERDUE && getTagColour()}
           </View>
         </View>
         {!_.isUndefined(amount) && (
@@ -251,8 +259,8 @@ const styles = StyleSheet.create({
   },
   lowerSection: {
     flexDirection: 'row',
-    justifyContent: 'space-evenly',
-    paddingHorizontal: wp(1),
+    justifyContent: 'space-between',
+    paddingHorizontal: wp(4),
   },
   row: { flexDirection: 'row' },
   shimmer15: {

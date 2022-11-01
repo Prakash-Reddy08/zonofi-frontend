@@ -36,5 +36,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: wp(3),
     alignContent: 'center',
+    paddingTop: hvp(12)
   },
 });

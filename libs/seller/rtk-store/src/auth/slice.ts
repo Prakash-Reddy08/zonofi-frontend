@@ -14,13 +14,13 @@ export interface UserAuthState {
   token?: string;
   refreshToken?: string;
   otp: string;
-  feedsScreenLastVisitedTime?: number;
+  feedsScreenLastVisitedTime: number;
 }
 
 export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
   otp: '',
-  feedsScreenLastVisitedTime: moment().valueOf(),
+  feedsScreenLastVisitedTime: 0,
 };
 
 export const userSlice = createSlice({
