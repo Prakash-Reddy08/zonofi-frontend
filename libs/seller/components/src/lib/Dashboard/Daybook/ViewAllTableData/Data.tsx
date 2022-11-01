@@ -130,16 +130,32 @@ export const CollectionColumns = () => {
           });
         };
         return (
-          <Pressable
-            onPress={() => {
-              handleClickCustomer(data.inviteId, data.customerName);
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              width: '90%',
+              marginLeft: '0.9%',
+              justifyContent: 'left',
             }}
-            style={styles.textAccessor}
           >
-            <span style={{ borderBottom: '1px solid white' }}>
-              {_.trim(data?.customerName) ?? ''}
-            </span>
-          </Pressable>
+            <div
+              onClick={() => {
+                handleClickCustomer(data.inviteId, data.customerName);
+              }}
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: 'white',
+                textAlign: 'left',
+              }}
+            >
+              <span style={{ borderBottom: '1px solid white' }}>
+                {_.trim(data?.customerName) ?? '-'}
+              </span>
+            </div>
+          </div>
         );
       },
       alignment: 'flex-start',
