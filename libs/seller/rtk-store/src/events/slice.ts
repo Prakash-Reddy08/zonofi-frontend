@@ -20,8 +20,15 @@ export const eventsSlice = createSlice({
   reducers: {
     addEvents(state, action: PayloadAction<Event[]>) {
       action.payload.forEach((x) => {
-        state.events.push(x);
+        if (state.events.findIndex((y) => y.id === x.id) === -1) {
+          state.events.push(x);
+        }
       });
+    },
+    addEvent(state, action: PayloadAction<Event>) {
+      if (state.events.findIndex((y) => y.id === action.payload.id) === -1) {
+        state.events.push(action.payload);
+      }
     },
   },
   extraReducers: (builder) => {
@@ -34,20 +41,11 @@ export const eventsSlice = createSlice({
   },
 });
 
-export const { addEvents } = eventsSlice.actions;
+export const { addEvents, addEvent } = eventsSlice.actions;
 
 const getEventsState = (rootState: RootState): eventsState =>
   rootState[EVENTS_FEATURE_KEY];
 
-export const getEvents = createSelector(getEventsState, (state) => {
-  const descEvents = _.orderBy(state.events, ['date'], ['desc']);
-  const events = descEvents.map((e) => {
-    return {
-      ...e,
-      _date: moment(e.date).format('MM-DD-YYYY'),
-    };
-  });
-
-  console.log(events, 'eventseventsevents');
-  return _.groupBy(events, '_date');
-});
+export const getEvents = createSelector(getEventsState, (state) =>
+  _.orderBy(state.events, ['date'], ['desc'])
+);

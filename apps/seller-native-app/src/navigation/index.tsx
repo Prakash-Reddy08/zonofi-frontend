@@ -18,14 +18,18 @@ import _ from 'lodash';
 
 const Stack = createNativeStackNavigator();
 
+
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  console.log(22222)
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
+      
       <Stack.Navigator>
         {isAuthenticated && !_.isEmpty(workspaceId)
           ? AppNavigator()

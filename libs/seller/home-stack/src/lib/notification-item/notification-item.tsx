@@ -1,11 +1,29 @@
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
-import { getFormattedAmount, getFormattedDate } from '@zonofi/seller-utilities';
+import {
+  ClaimAddInfo,
+  CustomerAddInfo,
+  EntityType,
+  InvoiceAddInfo,
+  LedgerAddInfo,
+  OrderAddInfo,
+  PaymentAddInfo,
+  SettlementAddInfo,
+} from '@zonofi/seller-rtk-store';
+import {
+  ClaimStatus,
+  ClaimsVariants,
+  getFormattedAmount,
+  getFormattedDate,
+  OrderStatus,
+  OrderVariants,
+} from '@zonofi/seller-utilities';
 import {
   Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { Strings } from '@zonofi/zono-money-helpers';
+import _ from 'lodash';
 import React from 'react';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
@@ -15,7 +33,14 @@ export interface NotificationItemProps {
   dateTime: string;
   type: string;
   read: boolean;
-  info: any;
+  info:
+    | PaymentAddInfo
+    | OrderAddInfo
+    | CustomerAddInfo
+    | InvoiceAddInfo
+    | LedgerAddInfo
+    | SettlementAddInfo
+    | ClaimAddInfo;
 }
 
 export const NotificationItem: React.FC<NotificationItemProps> = ({
@@ -38,36 +63,132 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   };
   const getIcon = (type: string) => {
     switch (type) {
-      case 'payment':
+      case EntityType.Payment:
         return IconList.payment;
-      case 'order':
+      case EntityType.Order:
         return IconList.order;
-      case 'claim':
+      case EntityType.Claim:
         return IconList.claim;
-      case 'ledger':
+      case EntityType.Ledger:
         return IconList.ledger;
-      case 'invoice':
+      case EntityType.Invoice:
         return IconList.invoice;
-      case 'settlement':
+      case EntityType.Settlement:
         return IconList.settlement;
       default:
         return null;
     }
   };
 
-  const getDescription = (type: string) => {
+  const getOrderVariant = (type: string) => {
     switch (type) {
-      case 'payment':
-        return `Payment received from ${info.recievedFrom} ${info.paymentId}`;
-      case 'order':
-        return `Order ${info.orderId} Received a New order`;
-      case 'ledger':
-        return `${info.by} New Ledger transactions uploaded`;
+      case OrderStatus.CREATED:
+      case OrderStatus.ADDING_ITEMS:
+      case OrderStatus.ARRANGING_PAYMENT:
+      case OrderStatus.PAYMENT_AUTHORIZED:
+        return OrderVariants.ACTIVE;
+      case OrderStatus.MODIFYING:
+        return OrderVariants.MODIFIED;
+      case OrderStatus.WAITING_FOR_CONFIRMATION:
+        return OrderVariants.WAITING;
+      case OrderStatus.CANCELLED:
+        return OrderVariants.CANCEL;
+      case OrderStatus.CONFIRMED:
+        return OrderVariants.CONFIRMED;
+      case OrderStatus.BILLED:
+        return OrderVariants.BILLED;
+      default:
+        return '';
+    }
+  };
+  const getClaimType = (type: string) => {
+    switch (type) {
+      case ClaimStatus.INITIATED:
+        return ClaimsVariants.INITIATED;
+      case ClaimStatus.DRAFT:
+        return ClaimsVariants.DRAFT;
+      case ClaimStatus.SUBMITTED:
+        return ClaimsVariants.SUBMITTED;
+      case ClaimStatus.ABI_APPROVED:
+        return ClaimsVariants.ABI_APPROVED;
+      case ClaimStatus.ABI_REJECTED:
+        return ClaimsVariants.ABI_REJECTED;
+      case ClaimStatus.FT_APPROVED:
+        return ClaimsVariants.FT_APPROVED;
+      case ClaimStatus.FT_REJECTED:
+        return ClaimsVariants.FT_REJECTED;
+      case ClaimStatus.CREDIT_NOTE_GEN:
+        return ClaimsVariants.CREDIT_NOTE_GEN;
+      case ClaimStatus.RE_FINAILIZED:
+        return ClaimsVariants.RE_FINAILIZED;
       default:
         return '';
     }
   };
 
+  const getDescription = (type: string) => {
+    switch (type) {
+      case EntityType.Payment: {
+        const addInfo = info as PaymentAddInfo;
+        return `Payment received from ${ _.startCase(
+          _.toLower(addInfo?.clientInfo?.buyer?.name)
+        )} ${addInfo?.paymentRefCode}`;
+      }
+      case EntityType.Order: {
+        const addInfo = info as OrderAddInfo;
+        return `Order #${addInfo?.erpOrderNumber} - ${_.startCase(
+          _.toLower(getOrderVariant(addInfo?.status))
+        )}`;
+      }
+      case EntityType.Claim: {
+        const addInfo = info as ClaimAddInfo;
+        return `Claim #${addInfo?.claimCode} - ${_.startCase(
+          _.toLower(getClaimType(addInfo?.status))
+        )} Generated`;
+      }
+      case EntityType.Ledger: {
+        const addInfo = info as LedgerAddInfo;
+        return `New Ledger Transactions Uploaded`;
+      }
+      case EntityType.Invoice: {
+        const addInfo = info as InvoiceAddInfo;
+        return `New ${addInfo?.total} Invoice Records Uploaded`;
+      }
+      case EntityType.Customer: {
+        const addInfo = info as InvoiceAddInfo;
+        return `New ${addInfo?.total} Customer Records Uploaded`;
+      }
+      default:
+        return '';
+    }
+  };
+
+  const getPaymentCollectedDetails = () => {
+    const addInfo = info as PaymentAddInfo;
+    return (
+      type === EntityType.Payment &&
+      addInfo?.memberInfo?.name && (
+        <View style={{ flexDirection: 'row' }}>
+          <Avatar size={15} title={addInfo?.memberInfo?.name} />
+          <Text style={styles.regularTextWhite}>
+            {Strings.COLLECTED_BY.replace('X', addInfo?.memberInfo?.name)}
+          </Text>
+        </View>
+      )
+    );
+  };
+
+  const getAmountCollected = () => {
+    const addInfo = info as PaymentAddInfo;
+    return (
+      type === EntityType.Payment &&
+      addInfo?.amountPaid && (
+        <Text style={styles.regularText20}>
+          {getFormattedAmount(addInfo?.amountPaid)}
+        </Text>
+      )
+    );
+  };
   return (
     <TouchableOpacity style={styles.container}>
       <View style={styles.leftContainer}>
@@ -77,14 +198,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         <Text style={styles.boldText} numberOfLines={2} ellipsizeMode="tail">
           {getDescription(type)}
         </Text>
-        {info.collectedBy && (
-          <View style={{ flexDirection: 'row' }}>
-            <Avatar size={15} title={info.collectedBy} />
-            <Text style={styles.regularTextWhite}>
-              {Strings.COLLECTED_BY.replace('X', info.collectedBy)}
-            </Text>
-          </View>
-        )}
+        {getPaymentCollectedDetails()}
       </View>
       <View
         style={[
@@ -96,11 +210,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         ]}
       >
         {getIcon(type)}
-        {info.amount && (
-          <Text style={styles.regularText20}>
-            {getFormattedAmount(info.amount)}
-          </Text>
-        )}
+        {getAmountCollected()}
       </View>
     </TouchableOpacity>
   );

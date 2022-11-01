@@ -7,6 +7,7 @@ export interface Event {
   entity: string;
   eventType: string;
   workspaceId?: string;
+  isRead?: boolean;
   addInfo:
     | PaymentAddInfo
     | OrderAddInfo

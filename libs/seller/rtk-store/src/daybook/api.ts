@@ -16,7 +16,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DaybookDueByRouteRecordsRequest) {
         return {
-          url: `https://integration.zonoapp.com/stage/reports/daybook/due-by-route`,
+          url: `https://integration.zonoapp.com/reports/daybook/due-by-route`,
           method: 'GET',
           params: params,
         };
@@ -28,7 +28,7 @@ export const daybookApi = Api.injectEndpoints({
     >({
       query(params: DueTodayByCustomersRequest) {
         return {
-          url: `https://integration.zonoapp.com/stage/reports/daybook/due-today-by-customer`,
+          url: `https://integration.zonoapp.com/reports/daybook/due-today-by-customer`,
           method: 'GET',
           params: params,
         };
