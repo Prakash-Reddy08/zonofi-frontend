@@ -69,7 +69,7 @@ const CheckInDetails = () => {
             }}
           >
             <EmptyStateView
-              link={location}
+              link={SVGS?.LocationIcon}
               title={
                 'A field team member has not yet recorded a visit to a customer'
               }
