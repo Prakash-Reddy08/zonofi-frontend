@@ -71,7 +71,7 @@ const OutStandingByRoute = ({
       )} 23:59:59`,
       customerGroupId: route.params['routeId'],
       pageNo: pageNo,
-      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'invoiceAmount',
       sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const res = await getRoute(payload);

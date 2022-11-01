@@ -44,8 +44,9 @@ export interface ChequeBookProps {
   chequeItems: any;
   getChequeBookReports: any;
   searchChequeBookReports: any;
+  navigation: any;
 }
-export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
+export const ChequeBook: React.FC<ChequeBookProps> = ({ navigation }) => {
   const [openDateRange, setOpenDateRange] = useState(false);
   const [range, setRange] = useState({ startDate, endDate });
   const [searchResultExist, setSearchResultExist] = useState(false);
@@ -286,7 +287,7 @@ export const ChequeBook: React.FC<ChequeBookProps> = ({}) => {
             if (showExpandView) {
               setShowExpandView(false);
             } else {
-              // props.navigation.goBack();
+              navigation.goBack();
             }
           }}
           linkedWorkSpaceData={selectedPrincipal}
