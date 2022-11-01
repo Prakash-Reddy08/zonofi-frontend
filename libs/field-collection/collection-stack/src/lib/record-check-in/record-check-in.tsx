@@ -1,13 +1,13 @@
-import { fontConfig } from '@zonofi/zono-money-design-system';
+import { fontConfig, SVGS } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import React, { useState } from 'react';
-import { StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, TouchableOpacity, Text, View } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import Icon from 'react-native-easy-icon';
 import RecordCheckInDialog from '../record-check-in-dialog/record-check-in-dialog';
+import { Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface RecordCheckInProps {
@@ -20,15 +20,15 @@ export const RecordCheckIn: React.FC<RecordCheckInProps> = ({ navigation }) => {
   return (
     <>
       <TouchableOpacity
-        style={{ marginRight: wp(3) }}
+        style={styles.container}
         onPress={() => setOpenDialog(true)}
       >
-        <Icon
-          name={'location'}
-          type={'evilicon'}
-          color={colors.white.color}
-          size={30}
-        />
+        <View style={styles.svg}>
+          <SVGS.RecordCheckIn />
+        </View>
+        <Text style={styles.text} numberOfLines={2}>
+          {Strings.RECORD_CHECKIN}
+        </Text>
       </TouchableOpacity>
       <RecordCheckInDialog
         openDialog={openDialog}
@@ -40,47 +40,25 @@ export const RecordCheckIn: React.FC<RecordCheckInProps> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  blur: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    bottom: 0,
-    right: 0,
-  },
-  container: { justifyContent: 'center', height: hp(100) },
-  dialog: {
+  container: {
     backgroundColor: colors.charlestonGrey.color,
+    width: wp(30),
+    paddingHorizontal: wp(2),
+    marginVertical: hp(2),
+    paddingVertical: 10,
+    justifyContent: 'center',
     borderRadius: 10,
-    alignItems: 'center',
-    paddingVertical: hp(3),
-    height: hp(25),
-    justifyContent: 'space-between',
-  },
-  boldText: {
-    ...fontConfig.default.circularStdBold,
-    fontSize: 22,
-    color: colors.white.color,
-    lineHeight: 30,
-  },
-  regularText: {
-    ...fontConfig.default.circularStdRegular,
-    fontSize: 18,
-    color: colors.white.color,
-    lineHeight: 24,
-  },
-  buttonsContainer: {
     flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: wp(2),
+    marginLeft: wp(3),
   },
-  buttonStyle: {
-    borderRadius: 6,
-    paddingVertical: hp(1),
-    paddingHorizontal: wp(8),
-    marginHorizontal: wp(2),
-  },
-  buttonText: {
+  svg: { marginRight: wp(2) },
+  text: {
     ...fontConfig.default.circularStdRegular,
     fontSize: 14,
     color: colors.white.color,
+    flexShrink: 1,
   },
 });
 

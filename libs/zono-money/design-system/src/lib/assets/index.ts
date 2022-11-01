@@ -46,6 +46,7 @@ import Wallet from './svgs/wallet.svg';
 import ZonoLogoLatest from './svgs/ZonoLogo.svg';
 import ShareLedger from './svgs/share_ledger.svg';
 import SharePayment from './svgs/payment-link.svg';
+import RecordCheckIn from './svgs/record-check-in.svg';
 import { HomeIcon, ChannelIcon, ZonoMoneyIcon } from './icons';
 
 export const SVGS = {
@@ -93,6 +94,7 @@ export const SVGS = {
   ZonoLogoLatest: ZonoLogoLatest,
   ShareLedger: ShareLedger,
   SharePayment: SharePayment,
+  RecordCheckIn: RecordCheckIn,
 };
 
 export const PNGS = {

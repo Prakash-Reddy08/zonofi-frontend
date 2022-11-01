@@ -24,6 +24,9 @@ import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import Animated from 'react-native-reanimated';
+import { usePubNubService } from '@zonofi/shared';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { getUserData } from '@zonofi/seller-rtk-store';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   navigation,
@@ -34,6 +37,12 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'PrincipalScreen', title: 'Principal' },
     { key: 'DashboardScreen', title: 'Dashboard' },
   ]);
+  const { addListenersAndSubscribers, removeListenersAndSubscribers } =
+    usePubNubService();
+
+  React.useEffect(() => {
+    addListenersAndSubscribers();
+  }, []);
 
   const Principal = () => (
     <PrincipalScreen navigation={navigation} route={route} />

@@ -18,7 +18,10 @@ import {
   Strings,
   useAppSelector,
 } from '@zonofi/zono-money-helpers';
-import { UnpaidInvoiceCardList } from '@zonofi/field-collection-collection-stack';
+import {
+  RecordCheckIn,
+  UnpaidInvoiceCardList,
+} from '@zonofi/field-collection-collection-stack';
 import {
   getSelectedCustomerInfo,
   useGetInvoiceDetailsBySellerMutation,
@@ -99,11 +102,12 @@ export const InvoiceDetailsScreen: React.FC<
         />
       </ScrollView>
       <View style={styles.buttonGroup}>
+        <RecordCheckIn navigation={navigation} />
         <Button
           text={Strings.COLLECT_PAYMENT}
           variant={_.isEmpty(response?.data?.invoices) ? 'plain' : 'gradient'}
           onPress={navigateToPaymentInputScreen}
-          outerStyle={{ marginVertical: hp(2) }}
+          outerStyle={styles.outerStyle}
           disabled={_.isEmpty(response?.data?.invoices)}
         />
       </View>
@@ -120,8 +124,7 @@ const styles = StyleSheet.create({
   buttonGroup: {
     backgroundColor: colors.darkTintedGrey.color,
     paddingVertical: hp(1),
-    paddingHorizontal: wp(5),
-    justifyContent: 'space-between',
+    flexDirection: 'row',
   },
   lastPaidInvoice: {
     ...fontConfig.default.circularStdRegular,
@@ -147,4 +150,5 @@ const styles = StyleSheet.create({
     color: colors.white.color,
     marginVertical: hp(2),
   },
+  outerStyle: { marginVertical: hp(2), width: wp(62) },
 });

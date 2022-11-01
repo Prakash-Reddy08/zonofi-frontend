@@ -90,10 +90,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </View>
       </View>
-      <View style={styles.right}>
-        <RecordCheckIn navigation={navigation} />
-        {allowShare && <ShareOptions />}
-      </View>
+      {allowShare && <ShareOptions />}
     </View>
   );
 };
@@ -150,5 +147,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: wp(2),
   },
-  right: { flexDirection: 'row', alignItems: 'center' },
 });

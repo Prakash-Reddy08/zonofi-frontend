@@ -10,3 +10,4 @@ export * from './home';
 export * from './workspace';
 export * from './chequebook';
 export * from './ledger';
+export * from './events';

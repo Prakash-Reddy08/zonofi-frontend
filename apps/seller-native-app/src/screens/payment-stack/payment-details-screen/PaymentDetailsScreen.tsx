@@ -24,7 +24,6 @@ export const PaymentDetailsScreen: React.FC<
         <Text style={styles.text}>{Strings.PAID_INVOICES}</Text>
       </View>
       <PaidInvoiceList paymentId={paymentId} />
-      <PaymentGroupButton />
     </GradientView>
   );
 };

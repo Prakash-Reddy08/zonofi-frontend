@@ -1,8 +1,8 @@
 apply plugin: "com.android.application"
 
  project.ext.envConfigFiles = [
-  productiondebug: "../../.env.seller.production",
-  productionrelease: "../../.env.seller.production",
+  productiondebug: "../../.env.seller.prod",
+  productionrelease: "../../.env.seller.prod",
   qarelease: "../../.env.seller.qa",
   qadebug: "../../.env.seller.qa",
 ]
