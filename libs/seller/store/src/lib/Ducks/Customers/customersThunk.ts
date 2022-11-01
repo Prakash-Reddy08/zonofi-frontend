@@ -11,6 +11,7 @@ import {
   PaymentTransactions,
   UpdateMobile,
   InvitedCustomer,
+  MessageHistory,
 } from './customerModel';
 import _pickBy from 'lodash/pickBy';
 import _identity from 'lodash/identity';
@@ -22,6 +23,7 @@ import {
   updateVisits,
   updateInvoices,
   updatePayments,
+  updateMessageHistory,
 } from './customersSlice';
 import { addCustomerList } from './customersSlice';
 import { AlertMessage } from '@zonofi/seller-components';
@@ -133,6 +135,22 @@ export const getCheckinDetails = (userId) => async (dispatch) => {
   const response = await Api.get<Visits[]>(`visit?customerId=${userId}`);
   if (response?.status === 200) {
     dispatch(updateVisits({ visitResponse: response?.data, id: userId }));
+  }
+  return response?.data;
+};
+
+export const getMessageHistory = (payload) => async (dispatch) => {
+  const { workspaceId, inviteId } = payload;
+  const url = `reports/sms/summary?workspaceId=${workspaceId}&inviteId=${inviteId}`;
+  const response = await Api.get<MessageHistory>(url, {
+    headers: {
+      module: 'integration',
+    },
+  });
+  if (response?.status === 200) {
+    dispatch(
+      updateMessageHistory({ messageHistory: response?.data, id: inviteId })
+    );
   }
   return response?.data;
 };

@@ -16,4 +16,5 @@ export {
   getPaymentsTableList,
   updateMobileNumber,
   getCustomerById,
+  getMessageHistory,
 } from './customersThunk';
