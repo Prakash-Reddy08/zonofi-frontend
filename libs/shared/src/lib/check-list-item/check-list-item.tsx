@@ -18,16 +18,14 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
   onPress,
 }) => {
   return (
-    <View style={styles.container}>
-      {
-        <TouchableOpacity
-          onPress={() => {
-            onPress(listItem.id);
-          }}
-        >
-          <Text style={styles.regularText}>{listItem.companyName}</Text>
-        </TouchableOpacity>
-      }
+    <TouchableOpacity
+      onPress={() => {
+        onPress(listItem.id);
+      }}
+      style={styles.container}
+    >
+      <Text style={styles.regularText}>{listItem.companyName}</Text>
+
       {selectedId === listItem.id ? (
         <Icon
           type="material"
@@ -43,7 +41,7 @@ export const CheckListItem: React.FC<CheckListItemProps> = ({
           size={20}
         />
       )}
-    </View>
+    </TouchableOpacity>
   );
 };
 

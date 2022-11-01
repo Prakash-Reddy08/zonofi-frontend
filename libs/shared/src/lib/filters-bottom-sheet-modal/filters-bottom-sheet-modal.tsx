@@ -1,9 +1,10 @@
 import React, { forwardRef } from 'react';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
-import { StyleSheet, Text } from 'react-native';
+import { Modal, StyleSheet, Text, View } from 'react-native';
 import { Strings } from '@zonofi/zono-money-helpers';
-import {
+import BottomSheet, {
   BottomSheetModal,
+  BottomSheetScrollView,
   BottomSheetView,
   useBottomSheetDynamicSnapPoints,
 } from '@gorhom/bottom-sheet';
@@ -12,6 +13,7 @@ import { BlurView } from '@react-native-community/blur';
 import { GlobalFilter } from '../global-filter/global-filter';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getBottomSheetModalState } from '@zonofi/seller-rtk-store';
+import { Portal, Modal as RNPModal } from 'react-native-paper';
 
 interface FiltersBottomModalSheetProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
@@ -19,9 +21,11 @@ interface FiltersBottomModalSheetProps {
 export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
   forwardRef(({}, ref) => {
     const snapPoints = React.useMemo(() => ['CONTENT_HEIGHT'], []);
+    // const snapPoints = React.useMemo(() => ['25%', '50%'], []);
     const bottomSheetModalState = useAppSelector(getBottomSheetModalState);
     const activeOffsetX = [-999, 999];
     const activeOffsetY = [-20, 20];
+    const [modalVisible, setModalVisible] = React.useState(false);
     const {
       animatedHandleHeight,
       animatedSnapPoints,
@@ -57,8 +61,6 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
         snapPoints={animatedSnapPoints}
         handleHeight={animatedHandleHeight}
         contentHeight={animatedContentHeight}
-        // activeOffsetX={activeOffsetX}
-        // activeOffsetY={activeOffsetY}
         style={styles.gunMetalBackgroundColor}
         handleIndicatorStyle={styles.quartzBackgroundColor}
         handleStyle={styles.gunMetalBackgroundColor}
@@ -69,6 +71,7 @@ export const FiltersBottomModalSheet: React.FC<FiltersBottomModalSheetProps> =
           onLayout={handleContentLayout}
         >
           <Text style={styles.header}>{Strings.FILTERS}</Text>
+
           <GlobalFilter />
         </BottomSheetView>
       </BottomSheetModal>

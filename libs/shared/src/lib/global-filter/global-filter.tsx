@@ -26,13 +26,17 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '../loading-spinner/loading-spinner';
 import { EmptyCheckWrapper } from '../empty-check-wrapper/empty-check-wrapper';
 import _ from 'lodash';
-import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
+import {
+  BottomSheetFlatList,
+  BottomSheetScrollView,
+} from '@gorhom/bottom-sheet';
 
 interface GlobalFilterProps {}
 export const GlobalFilter: React.FC<GlobalFilterProps> = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [fetch, response] = useLazyGetCustomerSearchRecordsQuery();
   const [selectedItem, setSelectedItem] = useState('');
+
   const workspaceId = useAppSelector(getWorkspaceId);
   const PaymentStatusList = [
     { value: 'Success', selected: true },
@@ -54,15 +58,26 @@ export const GlobalFilter: React.FC<GlobalFilterProps> = () => {
   const [filterInputs, setFilterInputs] = useState();
 
   React.useEffect(() => {
-    fetch({
-      includeCustomerGroupAssignments: 1,
-      includeWorkspaceMembers: 1,
-      pageNo: 1,
-      pageSize: 10,
-      workspaceId: workspaceId,
-      searchKey: undefined,
-    });
-  }, [workspaceId]);
+    if (searchTerm.length > 2) {
+      fetch({
+        includeCustomerGroupAssignments: 1,
+        includeWorkspaceMembers: 1,
+        pageNo: 1,
+        pageSize: 10,
+        workspaceId: workspaceId,
+        searchKey: searchTerm,
+      });
+    } else {
+      fetch({
+        includeCustomerGroupAssignments: 1,
+        includeWorkspaceMembers: 1,
+        pageNo: 1,
+        pageSize: 10,
+        workspaceId: workspaceId,
+        searchKey: undefined,
+      });
+    }
+  }, [searchTerm, workspaceId]);
 
   const accordionList = [
     {
@@ -96,30 +111,29 @@ export const GlobalFilter: React.FC<GlobalFilterProps> = () => {
               setSearchTerm(term);
             }}
           />
-
           {response.isFetching ? (
             <LoadingSpinner size={'small'} />
           ) : (
-            <FlatList
-              contentContainerStyle={{ height: 100 }}
-              data={response.data?.records}
-              renderItem={({ item }) => (
-                <CheckListItem
-                  selectedId={selectedItem}
-                  onPress={(id) => {
-                    setSelectedItem(id);
-                  }}
-                  listItem={item}
+            <EmptyCheckWrapper
+              Component={
+                <BottomSheetFlatList
+                  style={{ maxHeight: hp(30) }}
+                  data={response.data?.records}
+                  renderItem={({ item }) => (
+                    <CheckListItem
+                      selectedId={selectedItem}
+                      onPress={(id) => {
+                        console.log('id', id);
+                        setSelectedItem(id);
+                      }}
+                      listItem={item}
+                    />
+                  )}
                 />
-              )}
+              }
+              check={_.isEmpty(response.data?.records)}
+              text="No Data"
             />
-            // <EmptyCheckWrapper
-            //   Component={
-
-            //   }
-            //   check={_.isEmpty(response.data?.records)}
-            //   text="No Data"
-            // />
           )}
         </View>
       ),
