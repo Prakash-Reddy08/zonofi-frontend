@@ -47,6 +47,7 @@ export const userSlice = createSlice({
     },
     authenticate(state) {
       state.isAuthenticated = true;
+      state.feedsScreenLastVisitedTime = moment().valueOf();
     },
     updateFeedsScreenLastVisitedTime(state, action: PayloadAction<number>) {
       console.log(action?.payload, 'action?.payload');
