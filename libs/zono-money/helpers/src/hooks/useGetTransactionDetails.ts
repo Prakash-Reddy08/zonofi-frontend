@@ -165,11 +165,17 @@ export const useGetTransactionDetails = (navigate: (param: string) => void) => {
     }
   };
 
+  const isLoading = () => {
+    console.log(checkoutType, 'checkoutTypecheckoutType');
+    if (checkoutType === CheckOutType.ONLINE) {
+      return paymentDetailsResponse.isFetching;
+    } else {
+      return false;
+    }
+  };
+
   return {
-    isPaymentLoading:
-      (checkoutType === CheckOutType.ONLINE &&
-        paymentDetailsResponse.isFetching) ||
-      checkoutType === CheckOutType.ONLINE,
+    isPaymentLoading: isLoading(),
     isSellerLoading: sellerDataResponse.isFetching,
     getSellerDataAPI,
     getTransactionDetailsAPI,

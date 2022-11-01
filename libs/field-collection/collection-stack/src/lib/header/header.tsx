@@ -1,4 +1,7 @@
-import { fontConfig, colors as DColors } from '@zonofi/zono-money-design-system';
+import {
+  fontConfig,
+  colors as DColors,
+} from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import { Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
@@ -10,6 +13,7 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import ShareOptions from '../share-options/share-options';
+import RecordCheckIn from '../record-check-in/record-check-in';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -42,6 +46,7 @@ export const Header: React.FC<HeaderProps> = ({
       onBackPress();
     }
   };
+
   return (
     <View style={styles.container}>
       <View style={styles.left}>
@@ -85,7 +90,10 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </View>
       </View>
-      {allowShare && <ShareOptions />}
+      <View style={styles.right}>
+        <RecordCheckIn navigation={navigation} />
+        {allowShare && <ShareOptions />}
+      </View>
     </View>
   );
 };
@@ -142,4 +150,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: wp(2),
   },
+  right: { flexDirection: 'row', alignItems: 'center' },
 });

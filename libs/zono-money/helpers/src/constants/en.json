@@ -452,5 +452,8 @@
   "ALL_CUSTOMERS": "All Customers",
   "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
   "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount",
-  "PAYMENT_MODE": "Payment Mode"
+  "PAYMENT_MODE": "Payment Mode",
+  "YES_CHECKIN": "Yes, Check In",
+  "ASK_CHECKIN": "Are sure you want to check in ?",
+  "CHECKIN_HEADING": "Check In ?"
 }

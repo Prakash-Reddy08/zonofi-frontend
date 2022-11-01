@@ -1,3 +1,5 @@
+export * from './lib/record-check-in/record-check-in';
+export * from './lib/record-check-in-dialog/record-check-in-dialog';
 export * from './lib/share-options/share-options';
 export * from './lib/record-check-in-button/record-check-in-button';
 export * from './lib/collection-header/collection-header';
