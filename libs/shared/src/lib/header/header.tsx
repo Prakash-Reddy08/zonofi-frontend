@@ -8,7 +8,7 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
+import { useHeaderHeight } from '@react-navigation/elements';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -20,8 +20,9 @@ export const Header: React.FC<HeaderProps> = ({
   leftContainer,
   rightContainer,
 }) => {
+  const headerHeight = useHeaderHeight();
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { height: headerHeight }]}>
       {leftContainer && leftContainer}
       {rightContainer && rightContainer}
     </View>
@@ -31,11 +32,9 @@ export const Header: React.FC<HeaderProps> = ({
 const styles = StyleSheet.create({
   container: {
     backgroundColor: colors.richBlack.color,
-    height: hvp(60),
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: wp(3),
     alignContent: 'center',
-    paddingTop: hvp(12)
   },
 });

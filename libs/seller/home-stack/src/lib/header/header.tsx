@@ -11,6 +11,7 @@ import {
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import moment from 'moment';
+import { useFocusEffect } from '@react-navigation/native';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -28,14 +29,17 @@ export const Header: React.FC<HeaderProps> = ({
 
   const [badgeCount, setBadgeCount] = useState(0);
 
-  React?.useEffect(() => {
-    if (events) {
-      const count = events?.filter(
-        (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
-      )?.length;
-      setBadgeCount(count ?? 0);
-    }
-  }, [events]);
+  useFocusEffect(
+    React.useCallback(() => {
+      if (events) {
+        const count = events?.filter(
+          (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
+        )?.length;
+        console.log(events, count, 'EVENTS');
+        setBadgeCount(count ?? 0);
+      }
+    }, [events, lastRefreshedDateTime])
+  );
 
   return (
     <HeaderX
