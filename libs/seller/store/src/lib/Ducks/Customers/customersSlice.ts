@@ -11,6 +11,7 @@ import {
   AccountDetails,
   CustomerPaymentInvoices,
   PaymentTransactions,
+  MessageHistory,
 } from './customerModel';
 import { getCustomerSearchList } from './customersThunk';
 
@@ -157,6 +158,13 @@ const customersSlice = createSlice({
       state.data[action.payload.id].accountDetails =
         action.payload.accountDetails;
     },
+    updateMessageHistory(
+      state,
+      action: PayloadAction<{ messageHistory: MessageHistory; id: string }>
+    ) {
+      state.data[action.payload.id].messageHistory =
+        action.payload?.messageHistory;
+    },
     clearSession(state) {
       state.data = initialState.data;
       state.searchedCustomer = initialState.searchedCustomer;
@@ -215,6 +223,7 @@ export const {
   clearSession,
   updateInvoices,
   updatePayments,
+  updateMessageHistory,
 } = customersSlice.actions;
 
 export default customersSlice.reducer;

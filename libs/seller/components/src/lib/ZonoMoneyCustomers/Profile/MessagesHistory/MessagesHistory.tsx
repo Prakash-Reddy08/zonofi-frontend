@@ -1,12 +1,34 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { View, Text } from 'react-native';
 import { Colors } from '../../colors';
 //todo
+import {
+  dispatch,
+  useAppSelector,
+  getCustomerState,
+  getMessageHistory,
+  userOperations,
+} from '@zonofi/seller-store';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { NoMessagesView } from './NoMessagesView';
+import { connect } from 'react-redux';
+import moment from 'moment-timezone';
 
-const MessagesHistory = ({}) => {
-  const data = false;
+const MessagesHistory = ({ workspaceId }) => {
+  const customerState = useAppSelector(getCustomerState);
+  const customer = customerState?.data[customerState?.inviteId];
+  const data = customer?.messageHistory;
+
+  useEffect(() => {
+    if (customerState?.inviteId) {
+      const payloadObj = {
+        workspaceId: workspaceId,
+        inviteId: customerState?.inviteId,
+      };
+      dispatch(getMessageHistory(payloadObj));
+    }
+  }, [customerState?.inviteId]);
+
   const displayDetails = (title, value, color = '#FFFFFF') => {
     return (
       <View style={styles.dataContainer}>
@@ -26,12 +48,27 @@ const MessagesHistory = ({}) => {
       ) : (
         <View style={styles.detailsContainer}>
           <View style={styles.section}>
-            {displayDetails('Last Message Date & Time', '24th Jun at 10:30am')}
-            {displayDetails('Total Messages Sent', '50 Messages')}
+            {displayDetails(
+              'Last Message Date & Time',
+              moment(data?.lastSuccessMessageTime).format(
+                'Do MMM, YYYY, hh:mm A'
+              ) ?? '-'
+            )}
+            {displayDetails(
+              'Total Messages Sent',
+              `${data?.sentMessageCount ?? 0} Messages`
+            )}
           </View>
           <View style={styles.section}>
-            {displayDetails('No Of Successfull Messages', '45 Messages')}
-            {displayDetails('No Of Bound Messages', '5 Messages', '#EB7554')}
+            {displayDetails(
+              'No Of Successfull Messages',
+              `${data?.deleveredMessageCount ?? 0} Messages`
+            )}
+            {displayDetails(
+              'No Of Bound Messages',
+              `${data?.failedMessageCount ?? 0} Messages`,
+              '#EB7554'
+            )}
           </View>
         </View>
       )}
@@ -93,4 +130,12 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default MessagesHistory;
+const mapStateToProps = () => {
+  const user = userOperations.getUser();
+  const workspaceId = user?.workspaceId ?? '';
+  return {
+    //getCustomers: customerOperations.getCustomerState(state),
+    workspaceId,
+  };
+};
+export default connect(mapStateToProps, null)(MessagesHistory);
