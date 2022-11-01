@@ -8,6 +8,10 @@ import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { ToastComponent } from '@zonofi/seller-design-system';
+import { getConfigValue } from '@zonofi/shared';
+import _ from 'lodash';
+import { PubNubProvider } from 'pubnub-react';
+import PubNub from 'pubnub';
 
 const theme = {
   ...DefaultTheme,
@@ -16,14 +20,26 @@ const theme = {
     background: colors.black.color,
   },
 };
+
+
+const pubNubClient = new PubNub({
+  publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
+  subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
+  secretKey: getConfigValue('PUBNUB_SECRET_KEY'),
+  uuid: _.uniqueId(),
+});
+
 const App = () => {
+
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <BottomSheetModalProvider>
             <ThemeProvider theme={theme}>
-              <RootNavigator />
+              <PubNubProvider client={pubNubClient}>
+                <RootNavigator />
+              </PubNubProvider>
             </ThemeProvider>
           </BottomSheetModalProvider>
         </GestureHandlerRootView>

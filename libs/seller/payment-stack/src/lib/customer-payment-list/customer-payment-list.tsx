@@ -39,7 +39,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
-    if (!areNil([customerItem, customerItem.sellerWorkspaceId])) {
+    if (!areNil([customerItem, customerItem?.sellerWorkspaceId])) {
       if (includeInviteId) {
         const payload = {
           sellerWorkspaceId: workspaceId,
@@ -59,6 +59,15 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
         };
         getPaymentDetailsRequest(payload);
       }
+    }else{
+      const payload = {
+        sellerWorkspaceId: workspaceId,
+        status: 'P',
+        pageNo: pageNo,
+        pageSize: 3,
+        includeSettlement: true,
+      };
+      getPaymentDetailsRequest(payload);
     }
   }, [pageNo]);
 
