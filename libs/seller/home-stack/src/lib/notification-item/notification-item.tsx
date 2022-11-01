@@ -76,7 +76,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       case EntityType.Settlement:
         return IconList.settlement;
       default:
-        return null;
+        return IconList.settlement;
     }
   };
 

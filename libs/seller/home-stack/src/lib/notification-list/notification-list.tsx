@@ -20,7 +20,6 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
   const [data, setData] = useState<Event[]>([]);
   const lastRefreshedDateTime = useAppSelector(getFeedsScreenLastVisitedTime);
 
-
   const onFetchNewData = () => {
     if (!stopFetching) {
       setPageNo(pageNo + 1);
@@ -34,7 +33,6 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
   }, [response])
 
   React.useEffect(() => {
-    //@ts-ignore
     setData(applyReadNotification(events));
   }, [events])
   const applyReadNotification = (data: Event[]) => {
@@ -65,7 +63,7 @@ export const NotificationList: React.FC<NotificationListProps> = () => {
           dateTime={item.date}
           type={item.entity}
           info={item.addInfo}
-          read={item.isRead ?? false}
+          read={item?.isRead ?? true}
         />
       )}
     />

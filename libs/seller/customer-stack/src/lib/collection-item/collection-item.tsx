@@ -109,13 +109,19 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
   const viewRef2 = React.useRef<ShimmerRefObject>(null);
 
+  
   const getTagColour = () => {
-    return moment(dueDate).diff(moment().format('YYYY-MM-DD'), 'days') <= 8 ? (
-      <Tag variant={StatusVariants.WAITING} text="DUE" />
-    ) : (
-      <Tag variant={StatusVariants.ERROR} text="OVERDUE" />
+    const dateDiff = moment(dueDate).diff(
+      moment().format('YYYY-MM-DD'),
+      'days'
     );
+    return dateDiff <= -8 ? (
+      <Tag variant={StatusVariants.WAITING} text="OVERDUE" />
+    ) : dateDiff >= 8 ? (
+      <Tag variant={StatusVariants.ERROR} text="Due" />
+    ) : null;
   };
+
 
   React.useEffect(() => {
     setTimeout(() => {

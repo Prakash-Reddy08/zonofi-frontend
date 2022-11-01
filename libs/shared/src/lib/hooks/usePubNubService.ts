@@ -1,3 +1,4 @@
+/* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import { addEvent } from '@zonofi/seller-rtk-store';
 import { getUserData, store } from '@zonofi/seller-rtk-store';
 import { usePubNub } from 'pubnub-react';
@@ -21,7 +22,7 @@ export const usePubNubService = () => {
     const channelGroup = `${user?.id}_CGD`;
     const inboundChannel = `${user?.id}_inbound_v1`;
     pubNub.subscribe({
-      channels: [`${user.id}_zonofi_alerts`, inboundChannel],
+      channels: [`${user?.id}_zonofi_alerts`, inboundChannel],
       channelGroups: [channelGroup],
       withPresence: true,
     });

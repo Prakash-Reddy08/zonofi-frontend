@@ -1,11 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Avatar, Header as HeaderX } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
+import {
+  getEvents,
+  getFeedsScreenLastVisitedTime,
+  getWorkspace,
+} from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import _ from 'lodash';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface HeaderProps {
@@ -18,6 +23,20 @@ export const Header: React.FC<HeaderProps> = ({
   badgeCounter = 2,
 }) => {
   const workspace = useAppSelector(getWorkspace);
+  const events = useAppSelector(getEvents);
+  const lastRefreshedDateTime = useAppSelector(getFeedsScreenLastVisitedTime);
+
+  const [badgeCount, setBadgeCount] = useState(0);
+
+  React?.useEffect(() => {
+    if (events) {
+      const count = events?.filter(
+        (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
+      )?.length;
+      setBadgeCount(count ?? 0);
+    }
+  }, [events]);
+
   return (
     <HeaderX
       leftContainer={
@@ -34,8 +53,8 @@ export const Header: React.FC<HeaderProps> = ({
       rightContainer={
         <TouchableOpacity style={styles.feedsButton} onPress={navigate}>
           <Z_SVGS.Bell />
-          <View style={[styles.badge, { opacity: badgeCounter ? 1 : 0 }]}>
-            <Text style={styles.badgeCounter}>{badgeCounter}</Text>
+          <View style={[styles.badge, { opacity: badgeCount ? 1 : 0 }]}>
+            <Text style={styles.badgeCounter}>{badgeCount}</Text>
           </View>
         </TouchableOpacity>
       }
