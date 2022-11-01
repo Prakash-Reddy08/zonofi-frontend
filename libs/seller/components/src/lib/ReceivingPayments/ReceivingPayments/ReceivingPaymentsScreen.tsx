@@ -287,32 +287,25 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
                 dateFormat="MMMM d, yyyy"
               />
             </View>
-            <Pressable
-              onPress={() => {
-                navigateToRecordReceivePayments();
-              }}
-              disabled={selectedTeamMember?.length <= 0}
-            >
-              <View style={styles.modalButtonContainer}>
-                <LinearGradient
-                  colors={['#50C9FF', '#007AB2']}
-                  start={{ x: 0, y: 1 }}
-                  end={{ x: 1, y: 0 }}
+            <View style={styles.modalButtonContainer}>
+              <LinearGradient
+                colors={['#50C9FF', '#007AB2']}
+                start={{ x: 0, y: 1 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.buttonContainer}
+              >
+                <TouchableOpacity
+                  onPress={() => {
+                    updateSelectedTeamMember();
+                    navigateToRecordReceivePayments();
+                  }}
                   style={styles.modalButton}
+                  disabled={selectedTeamMember?.length <= 0}
                 >
-                  <Button
-                    onPress={() => {
-                      updateSelectedTeamMember();
-                      navigateToRecordReceivePayments();
-                    }}
-                    uppercase={false}
-                    disabled={selectedTeamMember?.length <= 0}
-                  >
-                    <Text style={styles.recordPaymentButtonLabel}>Add</Text>
-                  </Button>
-                </LinearGradient>
-              </View>
-            </Pressable>
+                  <Text style={styles.recordPaymentButtonLabel}>Add</Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
           </View>
         </View>
       </Modal>
@@ -484,8 +477,12 @@ const styles = EStyleSheet.create({
     alignItems: 'center',
     marginTop: '50rem',
   },
-  modalButton: {
+  buttonContainer: {
+    borderRadius: 6,
     width: '66%',
+  },
+  modalButton: {
+    width: '100%',
     borderRadius: 6,
     justifyContent: 'center',
     height: '56rem',
