@@ -102,3 +102,12 @@ export enum AvatarSizeVariants {
   SMALL = 'small',
   LARGE = 'large',
 }
+
+export enum PaymentStatus {
+  SUCCESSFUL = 'P',
+  PENDING = 'C',
+  UNSUCCESSFUL = 'F',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLMENT_INITIATED = 'SSI',
+}

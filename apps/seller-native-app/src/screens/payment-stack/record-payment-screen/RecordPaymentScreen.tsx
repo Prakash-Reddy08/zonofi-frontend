@@ -11,7 +11,7 @@ import {
   InvoiceSettlementList,
   OutstandingCard,
 } from '@zonofi/seller-payment-stack';
-import { StyleSheet, Text, View } from 'react-native';
+import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
@@ -61,6 +61,19 @@ export const RecordPaymentScreen: React.FC<
     });
   };
 
+  React.useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, []);
+  const hardwareBackPress = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+    });
+    return true;
+  };
   return (
     <GradientView>
       <CustomerInfoCard displayInvoices={false} displayoutStanding={true} />

@@ -52,17 +52,17 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       } else {
         const payload = {
           sellerWorkspaceId: workspaceId,
-          status: 'P',
+          // status: 'P',
           pageNo: pageNo,
           pageSize: 3,
           includeSettlement: true,
         };
         getPaymentDetailsRequest(payload);
       }
-    }else{
+    } else {
       const payload = {
         sellerWorkspaceId: workspaceId,
-        status: 'P',
+        // status: 'P',
         pageNo: pageNo,
         pageSize: 3,
         includeSettlement: true,
@@ -78,7 +78,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       setList([...list, ...getPaymentDetailsResponse?.data?.payments]);
     }
   };
-
   useEffect(() => {
     if (
       getPaymentDetailsResponse?.isSuccess &&
@@ -127,7 +126,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       </View>
     );
   };
-
   return getPaymentDetailsResponse.isLoading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
@@ -150,6 +148,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           paymentId={item?.paymentRefCode ?? Strings.EMPTY}
           invoiceCount={item?.invoices.length ?? Strings.EMPTY}
           paymentType={item?.paymentType ?? Strings.EMPTY}
+          status={item?.status}
         />
       )}
     />

@@ -9,6 +9,7 @@ import {
 import {
   getFormattedAmount,
   getFormattedDate,
+  PaymentStatus,
   StatusVariants,
 } from '@zonofi/seller-utilities';
 import {
@@ -32,6 +33,7 @@ export interface CustomerPaymentItemProps {
   paymentType: string;
   isLoading: boolean;
   navigate: (id: string) => void;
+  status: string;
 }
 
 export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
@@ -43,7 +45,29 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   paymentType,
   isLoading = false,
   navigate,
+  status,
 }) => {
+  const getStatusStyle = (paymentStatus: string) => {
+    switch (paymentStatus) {
+      case PaymentStatus.SUCCESSFUL:
+        return <Tag variant={StatusVariants.SUCCESS} text={'Successful'} />;
+      case PaymentStatus.PENDING:
+        return <Tag variant={StatusVariants.WARNING} text={'Pending'} />;
+      case PaymentStatus.UNSUCCESSFUL:
+        return <Tag variant={StatusVariants.ERROR} text={'Unsuccessful'} />;
+      case PaymentStatus.CANCELLED:
+        return <Tag variant={StatusVariants.ERROR} text={'Cancelled'} />;
+      case PaymentStatus.SETTLED:
+        return <Tag variant={StatusVariants.WAITING} text={'Settled'} />;
+      case PaymentStatus.SETTLMENT_INITIATED:
+        return (
+          <Tag variant={StatusVariants.WARNING} text={'Settlement Initiated'} />
+        );
+      default:
+        return null;
+    }
+  };
+
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
@@ -111,7 +135,8 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.SUCCESS} text={'Successful'} />
+            {/* <Tag variant={StatusVariants.SUCCESS} text={'Successful'} /> */}
+            {getStatusStyle(status)}
           </ShimmerView>
         </View>
       </View>
