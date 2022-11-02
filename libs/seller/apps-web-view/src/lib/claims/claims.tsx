@@ -11,7 +11,7 @@ import {
   CommonActions,
 } from '@react-navigation/native';
 import _ from 'lodash';
-import { StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
@@ -114,7 +114,7 @@ export const Claims: React.FC<ClaimsProps> = ({ claimId, navigate }) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.containerBox}>
       {isFocused && (
         <WebView
           style={styles.webview}
@@ -139,6 +139,10 @@ const styles = StyleSheet.create({
   webview: {
     backgroundColor: '#0e0f0f',
   },
+  containerBox: {
+    flex: 1,
+    marginTop: StatusBar.currentHeight,
+    },
   container: {
     alignContent: 'center',
     justifyContent: 'center',
