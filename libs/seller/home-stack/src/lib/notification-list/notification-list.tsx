@@ -1,5 +1,9 @@
+import { Event, getEvents, getFeedsScreenLastVisitedTime, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import _ from 'lodash';
 import moment from 'moment';
-import React from 'react';
+import { usePubNub } from 'pubnub-react';
+import React, { useState } from 'react';
 import { FlatList } from 'react-native';
 import NotificationItem from '../notification-item/notification-item';
 
@@ -7,59 +11,62 @@ import NotificationItem from '../notification-item/notification-item';
 export interface NotificationListProps {}
 
 export const NotificationList: React.FC<NotificationListProps> = () => {
-  const MOCK_DATA = [
-    {
-      id: '1',
-      dateTime: moment().toString(),
-      type: 'payment',
-      read: false,
-      info: {
-        recievedFrom: 'Laxmi Balaji Traders',
-        paymentId: '#425-42652',
-        collectedBy: 'Mahesh',
-        amount: 7321,
+
+  const [fetch, response] = useLazyGetEventsQuery();
+  const workspaceId = useAppSelector(getWorkspaceId);
+  const [pageNo, setPageNo] = useState(1);
+  const [stopFetching, setStopFetching] = useState(false);
+  const events = useAppSelector(getEvents);
+  const [data, setData] = useState<Event[]>([]);
+  const lastRefreshedDateTime = useAppSelector(getFeedsScreenLastVisitedTime);
+
+
+  const onFetchNewData = () => {
+    if (!stopFetching) {
+      setPageNo(pageNo + 1);
+    }
+  };
+
+  React?.useEffect(() => {
+   if(response?.isSuccess && !response?.data?.length){
+    setStopFetching(true);
+  }
+  }, [response])
+
+  React.useEffect(() => {
+    //@ts-ignore
+    setData(applyReadNotification(events));
+  }, [events])
+
+  const applyReadNotification = (data: Event[]) => {
+    return data?.map((item) => ({
+      ...item,
+      isRead: moment(lastRefreshedDateTime).diff(item?.date) > 0,
+    }));
+  };
+  
+
+  React.useEffect(() => {
+    fetch({
+      workspaceId: workspaceId,
+      params: {
+        startDate: moment().format('MM-DD-YYYY'),
+        pageNo: pageNo,
       },
-    },
-    {
-      id: '2',
-      dateTime: moment().toString(),
-      type: 'order',
-      read: false,
-      info: {
-        orderId: '#425-42652',
-        collectedBy: 'Mahesh',
-        amount: 2345,
-      },
-    },
-    {
-      id: '3',
-      dateTime: moment().toString(),
-      type: 'settlement',
-      read: true,
-      info: {
-        amount: 7321,
-        status: 'Settlement initiated',
-        remark: 'Lorem ipsum dolor sit amet',
-      },
-    },
-    {
-      id: '4',
-      type: 'ledger',
-      dateTime: moment().toString(),
-      read: true,
-      info: { by: 'J&J' },
-    },
-  ];
+    });
+  }, [pageNo]);
+
   return (
     <FlatList
-      data={MOCK_DATA}
+      data={data}
       keyExtractor={(item) => item.id}
+      onEndReached={onFetchNewData}
       renderItem={({ item }) => (
         <NotificationItem
-          dateTime={item.dateTime}
-          type={item.type}
-          info={item.info}
-          read={item.read}
+          dateTime={item.date}
+          type={item.entity}
+          info={item.addInfo}
+          read={item.isRead ?? false}
         />
       )}
     />

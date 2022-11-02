@@ -28,8 +28,8 @@ export const initialWorkspaceState: workspaceState = {
     channels: [],
     client: [],
     principal: [],
-    role: ''
-  }
+    role: '',
+  },
 };
 
 export const workspaceSlice = createSlice({
@@ -44,7 +44,7 @@ export const workspaceSlice = createSlice({
     },
     selectPrincipal(state, action: PayloadAction<Principal>) {
       state.selectedPrincipal = action?.payload;
-    }
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -53,7 +53,7 @@ export const workspaceSlice = createSlice({
         workspaceSlice.caseReducers.addWorkspace(state, action);
       }
     );
-  }
+  },
 });
 
 export const workspaceReducer = workspaceSlice.reducer;
@@ -65,7 +65,7 @@ const getWorkspaceState = (rootState: RootState): workspaceState =>
 
 export const getWorkspaceId = createSelector(
   getWorkspaceState,
-  (state) => state.workspace.id
+  (state) => state?.workspace?.id
 );
 
 export const getSelectedPrincipal = createSelector(
