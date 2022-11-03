@@ -233,10 +233,10 @@ export const getBatchLogs = (payload) => async (dispatch) => {
 
 export const getBatchLogsForCsvDownload = (payload) => async (dispatch) => {
   try {
-    const { batchId, pageNo } = payload;
+    const { batchId, pageNo, includeRecords } = payload;
     const user = userOperations.getUser();
     const response = await Api.get(
-      `api/batches/bulk/logs?batchId=${batchId}&pageNo=${pageNo}`,
+      `api/batches/bulk/logs?batchId=${batchId}&pageNo=${pageNo}&includeRecords=${includeRecords}`,
       {
         headers: {
           module: 'integration',
