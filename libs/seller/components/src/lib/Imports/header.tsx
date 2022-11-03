@@ -36,6 +36,7 @@ const Header = props => {
     const csvResponse = await getBatchLogsForCsvDownload({
       batchId: batchId,
       pageNo: pageNo,
+      includeRecords: true
     });
 
     if (csvResponse?.result) {
