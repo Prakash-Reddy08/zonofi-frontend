@@ -13,7 +13,7 @@ import 'react-date-range/dist/theme/default.css'; // theme css file
 //todo
 import { DateRangePicker } from 'react-date-range';
 import './style.css';
-import { AnalyticsService } from '@zonofi/seller-helpers';
+import { AnalyticsService, envConfig } from '@zonofi/seller-helpers';
 import { getSelectedPrincipal, useAppSelector } from '@zonofi/seller-store';
 
 const Calendar = (props) => {
@@ -33,23 +33,28 @@ const Calendar = (props) => {
   const [selectedStartDate, setSelectedStartDate] = useState(props.startDate);
   const [selectionRange, setSelectionRange] = useState();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
-
+  const jnjPrincipalWorkspaceIds: string[] = envConfig
+    .getConfigValue('JNJ_PRINCIPAL_IDs')
+    ?.split(',');
+  const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
 
   useEffect(() => {
     if (
       selectedPrincipal &&
-      selectedPrincipal?.principalWorkspaceId ===
-        '56079f64-54b5-45f3-bcb5-47cc0badadaa' &&
-      moment(props.startDate).year() === 2022 &&
-      moment().month() === 10
+      jnjPrincipalWorkspaceIds?.includes(
+        selectedPrincipal?.principalWorkspaceId
+      ) &&
+      cutOffDate &&
+      moment(cutOffDate).diff(moment(props.startDate), 'days') >= 0 &&
+      moment(cutOffDate).diff(moment(props.endDate), 'days') <= 0
     ) {
       setSelectionRange({
-        startDate: moment().month(9).startOf('month').toDate(),
-        endDate: moment().month(9).endOf('month').toDate(),
+        startDate: moment().month(10).startOf('month').toDate(),
+        endDate: moment().toDate(),
         key: 'selection',
       });
-      props.setStartDate(moment().month(9).startOf('month').toDate());
-      props.setEndDate(moment().month(9).endOf('month').toDate());
+      props.setStartDate(moment().month(10).startOf('month').toDate());
+      props.setEndDate(moment().toDate());
     }
   }, [selectedPrincipal]);
 
@@ -76,26 +81,22 @@ const Calendar = (props) => {
     if (date?.selection?.startDate) {
       // For JNJ accounting Year 2022, we should restrict the end date max by oct 31st
       // If the selected start date is below Nov 1st 2022
-      const diff = moment(date?.selection?.startDate, 'MM-DD-YYYY').diff(
-        moment('11-01-2022', 'MM-DD-YYYY'),
-        'days'
-      );
       if (
-        selectedPrincipal?.principalWorkspaceId ===
-          '56079f64-54b5-45f3-bcb5-47cc0badadaa' &&
-        moment(date?.selection?.startDate)?.year() === 2022 &&
-        moment(date?.selection?.startDate, 'MM-DD-YYYY')?.diff(
-          moment('11-01-2022', 'MM-DD-YYYY')
-        ) < 0
+        jnjPrincipalWorkspaceIds?.includes(
+          selectedPrincipal?.principalWorkspaceId
+        ) &&
+        moment(date?.selection?.startDate)?.year() ===
+          moment(cutOffDate).year() &&
+        moment(date?.selection?.startDate)?.diff(cutOffDate) < 0
       ) {
-        if(moment(date?.selection?.endDate).diff(moment('11-01-2022', 'MM-DD-YYYY')) > 0){
+        if (moment(date?.selection?.endDate).diff(cutOffDate) > 0) {
           obj = {
             startDate: date?.selection?.startDate,
             endDate: moment().month(9).endOf('month').toDate(),
             key: 'selection',
-          }
+          };
         }
-        setFiscalYearEnd(moment('10-31-2022', 'MM-DD-YYYY').toDate());
+        setFiscalYearEnd(moment().month(9).endOf('month').toDate());
       } else {
         if (moment(date?.selection?.startDate).month() < 3) {
           setFiscalYearEnd(
