@@ -18,7 +18,6 @@ import _ from 'lodash';
 
 const Stack = createNativeStackNavigator();
 
-
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -28,7 +27,11 @@ export const RootNavigator = () => {
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
-      <StatusBar  backgroundColor={'transparent'} translucent ={true} animated ={true}/>
+      <StatusBar
+        backgroundColor={'transparent'}
+        translucent={true}
+        animated={true}
+      />
 
       <Stack.Navigator>
         {isAuthenticated && !_.isEmpty(workspaceId)

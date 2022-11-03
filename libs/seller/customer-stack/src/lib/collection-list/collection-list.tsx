@@ -120,6 +120,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           mobileNo={item.phone.slice(3)}
           overdue={item.overdueAmount > 0}
           inviteId={item?.inviteId}
+          Variant = {variant}
           onPress={() => {
             dispatch(updateCustomerInvoiceItemData(item));
             onPress();
