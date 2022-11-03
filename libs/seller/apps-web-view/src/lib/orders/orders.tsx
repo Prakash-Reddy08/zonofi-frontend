@@ -10,7 +10,7 @@ import { WebView } from 'react-native-webview';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { CommonActions, useNavigation } from '@react-navigation/native';
 import _ from 'lodash';
-import { StyleSheet, View } from 'react-native';
+import { StatusBar, StyleSheet, View } from 'react-native';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 
 
@@ -122,7 +122,7 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
   };
 
   return (
-    <View style={{ flex: 1 }}>
+    <View style={styles.containerBox}>
       <WebView
         style={styles.webview}
         source={{ uri: `${appsEndPoint}orders/index.html?${queryParams}` }}
@@ -143,6 +143,10 @@ const styles = StyleSheet.create({
   webview: {
     backgroundColor: '#0e0f0f',
   },
+  containerBox: {
+    flex: 1,
+    marginTop: StatusBar.currentHeight,
+    },
   container: {
     alignContent: 'center',
     justifyContent: 'center',

@@ -50,12 +50,12 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
   info,
 }) => {
   const IconList = {
-    payment: !read ? <Z_SVGS.PaymentFeed /> : <Z_SVGS.PaymentFeedGrey />,
-    order: !read ? <Z_SVGS.OrderFeed /> : <Z_SVGS.OrderFeedGrey />,
-    claim: !read ? <Z_SVGS.ClaimFeed /> : <Z_SVGS.ClaimFeedGrey />,
-    ledger: !read ? <Z_SVGS.LedgerFeed /> : <Z_SVGS.LedgerFeedGrey />,
-    invoice: !read ? <Z_SVGS.InvoiceFeed /> : <Z_SVGS.InvoiceFeedGrey />,
-    settlement: !read ? (
+    payment: read ? <Z_SVGS.PaymentFeed /> : <Z_SVGS.PaymentFeedGrey />,
+    order: read ? <Z_SVGS.OrderFeed /> : <Z_SVGS.OrderFeedGrey />,
+    claim: read ? <Z_SVGS.ClaimFeed /> : <Z_SVGS.ClaimFeedGrey />,
+    ledger: read ? <Z_SVGS.LedgerFeed /> : <Z_SVGS.LedgerFeedGrey />,
+    invoice: read ? <Z_SVGS.InvoiceFeed /> : <Z_SVGS.InvoiceFeedGrey />,
+    settlement: read ? (
       <Z_SVGS.SettlementFeed />
     ) : (
       <Z_SVGS.SettlementFeedGrey />
@@ -76,7 +76,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
       case EntityType.Settlement:
         return IconList.settlement;
       default:
-        return null;
+        return IconList.settlement;
     }
   };
 
@@ -130,7 +130,7 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
     switch (type) {
       case EntityType.Payment: {
         const addInfo = info as PaymentAddInfo;
-        return `Payment received from ${ _.startCase(
+        return `Payment received from ${_.startCase(
           _.toLower(addInfo?.clientInfo?.buyer?.name)
         )} ${addInfo?.paymentRefCode}`;
       }

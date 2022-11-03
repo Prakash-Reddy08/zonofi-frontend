@@ -28,7 +28,11 @@ import {
 } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getSelectedPrincipal, getWorkspaceId } from '@zonofi/seller-rtk-store';
+import {
+  getLinkedWorkspaces,
+  getSelectedPrincipal,
+  getWorkspaceId,
+} from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 
@@ -41,6 +45,8 @@ export const PrincipalScreen: React.FC<
     bottomSheetModalRef.current?.present();
   }, []);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const linkedWorkspaces = useAppSelector(getLinkedWorkspaces);
+
   const navigateToOrderScreen = (orderId?: string) => {
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
@@ -87,21 +93,23 @@ export const PrincipalScreen: React.FC<
       <GradientView>
         <View style={styles.workspaceContainer}>
           <View style={styles.flexRowCenter}>
-            <Avatar
+            {/* <Avatar
               title={
                 selectedPrincipal.spaceName ? selectedPrincipal.spaceName : ''
               }
               profileUrl={selectedPrincipal.profilePic}
-            />
+            /> */}
 
             <Text style={styles.spaceName}>
               {_.startCase(_.camelCase(selectedPrincipal.spaceName))}
             </Text>
           </View>
 
-          <TouchableOpacity onPress={presentModal}>
-            <Text style={styles.change}>{Strings.CHANGE.toUpperCase()}</Text>
-          </TouchableOpacity>
+          {linkedWorkspaces && linkedWorkspaces?.length > 1 && (
+            <TouchableOpacity onPress={presentModal}>
+              <Text style={styles.change}>{Strings.CHANGE.toUpperCase()}</Text>
+            </TouchableOpacity>
+          )}
         </View>
         <LedgerSummaryCard
           workspaceId={workspaceId}

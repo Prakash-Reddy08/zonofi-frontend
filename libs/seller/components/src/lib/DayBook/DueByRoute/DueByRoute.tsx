@@ -85,7 +85,7 @@ export const DueByRoute: React.FC<DueByRouteProps> = ({
   useEffect(() => {
     if (dayBookState?.dueByRoutes) {
       setData(
-        _.orderBy(dayBookState?.dueByRoutes?.records, 'dueAmount')
+        dayBookState?.dueByRoutes?.records
           ?.slice(0, 10)
           ?.reduce((filteredResponse, item) => {
             filteredResponse.push({

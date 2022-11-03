@@ -41,6 +41,7 @@ export interface Customer {
   accountDetails: AccountDetails;
   Invoices: CustomerPaymentInvoices;
   Payments: PaymentTransactions;
+  messageHistory?: MessageHistory;
 }
 
 export interface PartyAccountBook {
@@ -388,4 +389,19 @@ export interface InvitedCustomerRecord {
   address: null;
   profilePic: null;
   wgstin: null;
+}
+
+export interface MessageHistory {
+  id: string;
+  createdDate: string;
+  updatedDate: string;
+  eventType?: string;
+  inviteId: string;
+  workspaceId: string;
+  sentMessageCount: number;
+  deleveredMessageCount: number;
+  failedMessageCount: number;
+  lastFailedMessageTime?: string;
+  lastSuccessMessageTime: string;
+  lastMessageBody: string;
 }

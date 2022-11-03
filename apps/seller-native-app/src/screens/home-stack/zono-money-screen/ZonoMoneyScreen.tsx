@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
   },
   treemapWrapperContainer: {
     backgroundColor: colors.darkGunmetal.primary,
-    marginTop: hvp(10),
+    marginVertical: hvp(10),
     borderBottomLeftRadius: 6,
     borderBottomRightRadius: 6,
   },

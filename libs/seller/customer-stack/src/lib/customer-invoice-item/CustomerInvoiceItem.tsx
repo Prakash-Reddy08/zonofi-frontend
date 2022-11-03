@@ -107,7 +107,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   }, []);
 
   return (
-    <TouchableOpacity onPress={onPressCheck} style={styles.container}>
+    <TouchableOpacity  style={styles.container}>
       <View style={styles.rowContainer}>
         <View style={styles.center}>
           <ShimmerText

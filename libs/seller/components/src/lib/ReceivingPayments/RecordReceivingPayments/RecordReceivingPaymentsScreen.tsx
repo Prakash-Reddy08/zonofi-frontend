@@ -15,7 +15,8 @@ import {
   userOperations,
   useAppSelector,
   getReceivePaymentsState,
-  getReceivedPaymentsDetails,
+  updateSelectedTeamMemberForReceivePayments,
+  dispatch,
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
@@ -43,6 +44,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   submitReceivedPayments,
   getPaymentsList,
   getPaymentsListSummary,
+  getReceivedPaymentsDetails,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
@@ -108,6 +110,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         status: 'P',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
         endDate: `${userData?.selectedReceiveDate} 23:59:59`,
+        paymentType: 'OFLN',
       };
       const response = await getPaymentsList(payloadObj);
     }
@@ -136,11 +139,24 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         paymentReceivedId: paymentReceivedId,
       };
       const response = await getReceivedPaymentsDetails(payloadObj);
+      updateSelectedTeamMember(response);
     }
     if (paymentReceivedId !== null) {
       getData();
     }
   }, [paymentReceivedId]);
+
+  const updateSelectedTeamMember = (summary) => {
+    dispatch(
+      updateSelectedTeamMemberForReceivePayments({
+        teamMemberId: summary?.collectionAgentTeamMemberId,
+        teamMemberName: summary?.collectionAgentTeamMemberName,
+        selectedReceiveDate: moment(summary?.receivedDate).format('YYYY-MM-DD'),
+        cashierId: summary?.cashierTeamMemberId,
+        cashierName: summary?.cashierTeamMemberName,
+      })
+    );
+  };
 
   useEffect(() => {
     const newTableData = [...data];
@@ -711,6 +727,8 @@ const mapDispatchToProps = {
   submitReceivedPayments: receivePaymentsOperations.submitReceivedPayments,
   getPaymentsList: receivePaymentsOperations.getPaymentsList,
   getPaymentsListSummary: receivePaymentsOperations.getPaymentsListSummary,
+  getReceivedPaymentsDetails:
+    receivePaymentsOperations.getReceivedPaymentsDetails,
 };
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
 
