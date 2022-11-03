@@ -31,14 +31,29 @@ const Calendar = (props) => {
       .toDate()
   );
   const [selectedStartDate, setSelectedStartDate] = useState(props.startDate);
-  const [selectionRange, setSelectionRange] = useState({
-    startDate: props.startDate,
-    endDate: props.endDate,
-    key: 'selection',
-  });
+  const [selectionRange, setSelectionRange] = useState();
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+
+  useEffect(() => {
+    if (
+      selectedPrincipal &&
+      selectedPrincipal?.principalWorkspaceId ===
+        '56079f64-54b5-45f3-bcb5-47cc0badadaa' &&
+      moment(props.startDate).year() === 2022 &&
+      moment().month() === 10
+    ) {
+      setSelectionRange({
+        startDate: moment().month(9).startOf('month').toDate(),
+        endDate: moment().month(9).endOf('month').toDate(),
+        key: 'selection',
+      });
+      props.setStartDate(moment().month(9).startOf('month').toDate());
+      props.setEndDate(moment().month(9).endOf('month').toDate());
+    }
+  }, [selectedPrincipal]);
 
   useEffect(() => {}, [selectedStartDate]);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
 
   const onConfirm = () => {
     AnalyticsService.logEvent({
@@ -52,7 +67,7 @@ const Calendar = (props) => {
   };
 
   const handleSelect = (date) => {
-    const obj = {
+    let obj = {
       startDate: date?.selection?.startDate,
       endDate: date?.selection?.endDate,
       key: 'selection',
@@ -67,12 +82,19 @@ const Calendar = (props) => {
       );
       if (
         selectedPrincipal?.principalWorkspaceId ===
-          '56079f64-54b5-45f3-bcb5-47cc0badadab' &&
+          '56079f64-54b5-45f3-bcb5-47cc0badadaa' &&
         moment(date?.selection?.startDate)?.year() === 2022 &&
         moment(date?.selection?.startDate, 'MM-DD-YYYY')?.diff(
           moment('11-01-2022', 'MM-DD-YYYY')
         ) < 0
       ) {
+        if(moment(date?.selection?.endDate).diff(moment('11-01-2022', 'MM-DD-YYYY')) > 0){
+          obj = {
+            startDate: date?.selection?.startDate,
+            endDate: moment().month(9).endOf('month').toDate(),
+            key: 'selection',
+          }
+        }
         setFiscalYearEnd(moment('10-31-2022', 'MM-DD-YYYY').toDate());
       } else {
         if (moment(date?.selection?.startDate).month() < 3) {
