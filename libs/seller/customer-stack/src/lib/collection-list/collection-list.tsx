@@ -45,6 +45,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         status: variant,
         pageNo: pageNo,
         pageSize: 7,
+        includeOverDue: variant === CollectionListVariants.OVERDUE,
       });
     }
   }, [variant, pageNo]);
@@ -106,13 +107,18 @@ export const CollectionList: React.FC<CollectionListProps> = ({
       renderItem={({ item }) => (
         <CollectionItem
           key={item.inviteId}
-          amount={item.invoiceAmount}
-          date={item?.dueInvoice?.dueDate}
+          amount={
+            variant === CollectionListVariants.OVERDUE
+              ? item?.overdueAmount
+              : item.outStandingBalance
+          }
+          dueDate={item?.dueInvoice?.dueDate}
+          lastPaymentDate={item?.lastPayment?.paymentDate}
           numberOfInvoices={item.totalInvoices}
           customerCode={`#${item.customerCode}`}
           customerName={item.companyName}
+          mobileNo={item.phone.slice(3)}
           overdue={item.overdueAmount > 0}
-          showOverdue={variant !== CollectionListVariants.OVERDUE}
           inviteId={item?.inviteId}
           onPress={() => {
             dispatch(updateCustomerInvoiceItemData(item));

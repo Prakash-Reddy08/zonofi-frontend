@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
@@ -6,31 +6,37 @@ import {
   Header,
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
+  shareFile,
+  LoadingSpinner,
+  getConfigValue,
 } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspace } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { getToken, getPaymentRequestId } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface PaymentStackHeaderProps {
   onBackPress?: () => void;
   navigation: any;
-  title: string;
-  buttonText?: string;
+  title?: string;
   onButtonPress?: () => void;
+  isVisible?: boolean;
 }
 
 export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
   onBackPress,
   navigation,
   title,
-  buttonText,
   onButtonPress,
+  isVisible = true,
 }) => {
-  const workspace = useAppSelector(getWorkspace);
+  const token = useAppSelector(getToken);
+  const paymentRequestId = useAppSelector(getPaymentRequestId);
+  const [isLoading, setIsLoading] = useState(false);
+  const baseUrl = getConfigValue('API_ENDPOINT');
+
   const onBackButtonPress = () => {
     if (_.isUndefined(onBackPress)) {
       if (navigation.canGoBack) {
@@ -41,9 +47,14 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
     }
   };
 
-  const onPress = () => {
-    if (!_.isUndefined(onButtonPress)) {
-      onButtonPress();
+  const shareReceipt = () => {
+    if (token) {
+      shareFile(
+        paymentRequestId,
+        `${baseUrl}invoiceservice/payments/download-receipt?paymentId=${paymentRequestId}`,
+        token,
+        setIsLoading
+      );
     }
   };
   return (
@@ -58,21 +69,28 @@ export const PaymentStackHeader: React.FC<PaymentStackHeaderProps> = ({
               size={25}
             />
           </TouchableOpacity>
-          <Text style={styles.title}>{_.startCase(_.camelCase(title))}</Text>
+          {title && (
+            <Text style={styles.title}>{_.startCase(_.camelCase(title))}</Text>
+          )}
         </View>
       }
       rightContainer={
-        buttonText && (
-          <TouchableOpacity style={styles.rightButton} onPress={onPress}>
-            <Icon
-              name="share-2"
-              type="feather"
-              color={colors.white.color}
-              size={14}
-            />
-            <Text style={styles.buttonText}>{buttonText}</Text>
-          </TouchableOpacity>
-        )
+        <>
+          {isVisible && (
+            <TouchableOpacity style={styles.rightButton} onPress={shareReceipt}>
+              {isLoading ? (
+                <LoadingSpinner size={'small'} />
+              ) : (
+                <Icon
+                  name="share-2"
+                  type="feather"
+                  color={colors.mayaBlue.color}
+                  size={14}
+                />
+              )}
+            </TouchableOpacity>
+          )}
+        </>
       }
     />
   );
@@ -88,11 +106,14 @@ const styles = StyleSheet.create({
   },
   rightButton: {
     paddingHorizontal: wvp(30),
-    paddingVertical: hvp(5),
+    paddingVertical: hvp(3),
     backgroundColor: 'rgba(41,46,54,1)',
     borderRadius: 4,
     flexDirection: 'row',
     alignItems: 'center',
+    height: hvp(40),
+    alignSelf: 'center',
+    justifyContent: 'center',
   },
   buttonText: {
     ...fontConfig.default.semiBold,

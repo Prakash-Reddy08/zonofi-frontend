@@ -32,8 +32,16 @@ export type HomeSideBarStackNavProps<
 
 export type HomeStackParamList = {
   HomeSideBarStack: undefined;
+  ChequeBookScreen: undefined;
   OrdersScreen: {
     orderId: string | undefined;
+  };
+  ClaimsScreen: {
+    claimId: string | undefined;
+  };
+  LedgerScreen: {
+    partyWorkspaceId: string;
+    partyName: string;
   };
 };
 export type HomeStackNavProps<T extends keyof HomeStackParamList> = {
@@ -55,6 +63,7 @@ export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
 export type CustomerStackParamList = {
   CustomerSideBarStack: undefined;
   CustomerProfileScreen: undefined;
+  CustomerScreen: undefined;
 };
 export type CustomerStackNavProps<T extends keyof CustomerStackParamList> = {
   navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
@@ -69,20 +78,25 @@ export type CustomerSideBarStackParamList = {
 export type CustomerSideBarStackNavProps<
   T extends keyof CustomerSideBarStackParamList
 > = {
-  navigation: NativeStackNavigationProp<CustomerStackParamList, T>;
-  route: RouteProp<CustomerStackParamList, T>;
+  navigation: NativeStackNavigationProp<CustomerSideBarStackParamList, T>;
+  route: RouteProp<CustomerSideBarStackParamList, T>;
 };
 
-export type MoreStackParamList = {};
-export type MoreStackNavProps<T extends keyof MoreStackParamList> = {
-  navigation: NativeStackNavigationProp<MoreStackParamList, T>;
-  route: RouteProp<MoreStackParamList, T>;
+export type SettingsStackParamList = {
+  LogoutScreen: undefined;
+};
+export type SettingsStackNavProps<T extends keyof SettingsStackParamList> = {
+  navigation: NativeStackNavigationProp<SettingsStackParamList, T>;
+  route: RouteProp<SettingsStackParamList, T>;
 };
 
 export type PaymentStackParamList = {
   QrCodeScreen: undefined;
   RecordPaymentScreen: undefined;
   PaymentReceiptScreen: undefined;
+  ManualPaymentScreen: undefined;
+  PaymentsScreen: undefined;
+  PaymentDetailsScreen: { paymentId: string };
 };
 export type PaymentStackNavProps<T extends keyof PaymentStackParamList> = {
   navigation: NativeStackNavigationProp<PaymentStackParamList, T>;

@@ -201,6 +201,7 @@ export interface CustomerInvoicesRequest {
   endDate?: string;
   pageNo?: number;
   pageSize?: number;
+  includeOverDue: boolean;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -228,7 +229,6 @@ export interface Customer {
   openingBalance: number | null;
   closingBalance: number;
   lastPaidInvoice: any;
-  invoiceAmount: number;
   totalInvoices: number;
   customerCode: string;
 }
@@ -259,4 +259,5 @@ export interface DueInvoice {
 export interface SelectedInvoices {
   docNumber: string;
   invoiceAmount: number;
+  invoiceDate?: string;
 }

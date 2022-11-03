@@ -10,6 +10,37 @@ import RouteIcon from './svgs/route_icon.svg';
 import Avatar from './svgs/avatar.svg';
 import ReceivedIcon from './svgs/received_icon.svg';
 import RupeeSymbol from './svgs/rupee_symbol.svg';
+import Delivery from './svgs/delivery.svg';
+import Money from './svgs/money.svg';
+import Paper from './svgs/paper.svg';
+import BarChart from './svgs/bar_chart.svg';
+import Search from './svgs/searchIcon.svg';
+import Filter from './svgs/filter.svg';
+import RupeeGreen from './svgs/rupeeGreen.svg';
+import Logout from './svgs/log-out.svg';
+import User from './svgs/user.svg';
+import Phone from './svgs/phone.svg';
+import StatusSuccess from './svgs/statusSuccess.svg';
+import StatusFailed from './svgs/statusFailed.svg';
+import StatusCancelled from './svgs/statusCancelled.svg';
+import StatusPending from './svgs/statusPending.svg';
+import Boxes from './svgs/boxes.svg';
+import Download from './svgs/download.svg';
+import Share from './svgs/share.svg';
+import Cancel from './svgs/cancel.svg';
+import Bell from './svgs/bell.svg';
+import ClaimFeed from './svgs/claimFeed.svg';
+import ClaimFeedGrey from './svgs/claimFeedGrey.svg';
+import InvoiceFeed from './svgs/invoiceFeed.svg';
+import InvoiceFeedGrey from './svgs/invoiceFeedGrey.svg';
+import LedgerFeed from './svgs/ledgerFeed.svg';
+import LedgerFeedGrey from './svgs/ledgerFeedGrey.svg';
+import OrderFeed from './svgs/orderFeed.svg';
+import OrderFeedGrey from './svgs/orderFeedGrey.svg';
+import PaymentFeed from './svgs/paymentFeed.svg';
+import PaymentFeedGrey from './svgs/paymentFeedGrey.svg';
+import SettlementFeed from './svgs/settlementFeed.svg';
+import SettlementFeedGrey from './svgs/settlementFeedGrey.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -24,4 +55,35 @@ export const Z_SVGS = {
   GooglePay: GooglePay,
   PhonePeLogo: PhonePeLogo,
   Copy: Copy,
+  Delivery: Delivery,
+  Money: Money,
+  Paper: Paper,
+  BarChart: BarChart,
+  Search: Search,
+  Filter: Filter,
+  RupeeGreen: RupeeGreen,
+  Logout: Logout,
+  User: User,
+  Phone: Phone,
+  StatusSuccess: StatusSuccess,
+  StatusCancelled: StatusCancelled,
+  StatusFailed: StatusFailed,
+  StatusPending: StatusPending,
+  Boxes: Boxes,
+  Download: Download,
+  Share: Share,
+  Cancel: Cancel,
+  Bell: Bell,
+  ClaimFeed: ClaimFeed,
+  ClaimFeedGrey: ClaimFeedGrey,
+  InvoiceFeed: InvoiceFeed,
+  InvoiceFeedGrey: InvoiceFeedGrey,
+  LedgerFeed: LedgerFeed,
+  LedgerFeedGrey: LedgerFeedGrey,
+  OrderFeed: OrderFeed,
+  OrderFeedGrey: OrderFeedGrey,
+  PaymentFeed: PaymentFeed,
+  PaymentFeedGrey: PaymentFeedGrey,
+  SettlementFeed: SettlementFeed,
+  SettlementFeedGrey: SettlementFeedGrey,
 };

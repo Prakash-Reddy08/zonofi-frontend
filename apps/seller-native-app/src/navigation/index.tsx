@@ -1,7 +1,7 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { Text } from 'react-native';
+import { StatusBar, Text } from 'react-native';
 import {
   navigationRef,
   SELLER_NATIVE_APP_ROUTES,
@@ -18,14 +18,18 @@ import _ from 'lodash';
 
 const Stack = createNativeStackNavigator();
 
+
 export const RootNavigator = () => {
   const isAuthenticated = useAppSelector(getIsAuthenticated);
   const workspaceId = useAppSelector(getWorkspaceId);
+
   return (
     <NavigationContainer
       ref={navigationRef}
       fallback={<Text>Loading ...</Text>}
     >
+      <StatusBar  backgroundColor={'transparent'} translucent ={true} animated ={true}/>
+
       <Stack.Navigator>
         {isAuthenticated && !_.isEmpty(workspaceId)
           ? AppNavigator()
@@ -60,6 +64,7 @@ const AppNavigator = () => {
         component={HomeStack}
         options={{
           headerShown: false,
+          statusBarTranslucent: true,
         }}
       />
       <Stack.Screen

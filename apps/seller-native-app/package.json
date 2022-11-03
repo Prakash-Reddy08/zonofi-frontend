@@ -50,7 +50,6 @@
     "ga-4-react": "*",
     "react-native-document-picker": "*",
     "react-native-extended-stylesheet": "*",
-    "rn-snackbar": "*",
     "react-native-parallax-header": "*",
     "reactjs-popup": "*",
     "react-native-modal": "*",
@@ -94,6 +93,7 @@
     "d3": "*",
     "react-native-tab-view": "*",
     "react-native-pager-view": "*",
-    "react-native-webview": "*"
+    "react-native-webview": "*",
+    "randomcolor": "*"
   }
 }

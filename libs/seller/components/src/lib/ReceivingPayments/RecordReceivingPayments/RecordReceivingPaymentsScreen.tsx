@@ -15,11 +15,12 @@ import {
   userOperations,
   useAppSelector,
   getReceivePaymentsState,
-  getReceivedPaymentsDetails,
+  updateSelectedTeamMemberForReceivePayments,
+  dispatch,
 } from '@zonofi/seller-store';
 import { Colors } from '../colors';
 import RecordReceivingPaymentsHeader from './RecordReceivingPaymentsHeader';
-import _ from 'lodash';
+import _, { update } from 'lodash';
 import _isUndefined from 'lodash/isUndefined';
 import { SVGS } from '../../Assets';
 // import { BlurView } from 'expo-blur';
@@ -33,51 +34,65 @@ interface SelectState {
   value: string;
   selected: boolean;
 }
+interface PaymentNarration {
+  paymentTransactionId: string;
+  narration: string;
+}
 
 const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   workspaceId,
   submitReceivedPayments,
   getPaymentsList,
   getPaymentsListSummary,
+  getReceivedPaymentsDetails,
 }) => {
   const navigation = useNavigation();
   const route = useRoute();
   const paymentReceivedId = route?.params?.['receivedId'] ?? null;
-  const [canSubmit, setCanSubmit] = useState(false);
+  const [canSubmit, setCanSubmit] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const receivePaymentsData = useAppSelector(getReceivePaymentsState);
-  const data = receivePaymentsData?.receivedPaymentsDetails?.payments;
+  const paymentsData = receivePaymentsData?.receivedPaymentsDetails?.payments;
   const userData =
     receivePaymentsData?.receivePaymentsDetails
       ?.selectedTeamMemberForReceivePayments;
   const summaryData = receivePaymentsData?.receivedPaymentsDetails?.summary;
   const [amountReceived, setAmountReceived] = useState(0);
-  const [paymentNarration, setPaymentNarration] = useState([]);
   const [editDetails, setEditDetails] = useState({
     amountByCash: 0,
     amountByCheque: 0,
-    amountByUPI: 0,
+    amountByOthers: 0,
     comment: '',
     isCashEdit: false,
     isChequeEdit: false,
-    isUPIEdit: false,
+    isOthersEdit: false,
   });
+  const [data, setData] = useState([]);
+  const [deSelectedList, setDeSelectedList] = useState([]);
+
+  useEffect(() => {
+    setData(paymentsData);
+    updateSelectedState(paymentsData);
+    updatePaymentsNarration(paymentsData);
+  }, [paymentsData]);
 
   useEffect(() => {
     setAmountReceived(summaryData?.totalAmountReceived);
     setEditDetails({
       amountByCash: summaryData?.totalAmountByCash,
       amountByCheque: summaryData?.totalAmountByCheque,
-      amountByUPI: summaryData?.totalAmountByUPI,
+      amountByOthers: summaryData?.totalAmountByOthers,
       comment: summaryData?.narration,
       isCashEdit: false,
       isChequeEdit: false,
-      isUPIEdit: false,
+      isOthersEdit: false,
     });
   }, [summaryData]);
+  const [paymentNarration, setPaymentNarration] = useState<PaymentNarration[]>(
+    []
+  );
   const [selectState, setSelectState] = useState<SelectState[]>([]);
-  const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(true);
-  const [allSelected, setAllSelected] = useState(true);
+  const [selectAllCheckBoxState, SetSelectAllCheckBoxState] = useState(false);
 
   const navigateToReceivedPayments = () => {
     //@ts-ignore
@@ -92,8 +107,10 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         sellerWorkspaceId: workspaceId,
         teamMemberId: userData?.teamMemberId,
         subStatus: 'P',
+        status: 'P',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
-        endRecord: `${userData?.selectedReceiveDate} 23:59:59`,
+        endDate: `${userData?.selectedReceiveDate} 23:59:59`,
+        paymentType: 'OFLN',
       };
       const response = await getPaymentsList(payloadObj);
     }
@@ -101,10 +118,12 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       const payloadObj = {
         sellerWorkspaceId: workspaceId,
         teamMemberId: userData?.teamMemberId,
+        subStatus: 'P',
+        status: 'P',
         paymentType: 'OFLN',
         paymentProvider: 'CFAUTOCOLLECT',
         startDate: `${userData?.selectedReceiveDate} 00:00:00`,
-        endRecord: `${userData?.selectedReceiveDate} 23:59:59`,
+        endDate: `${userData?.selectedReceiveDate} 23:59:59`,
       };
       const response = await getPaymentsListSummary(payloadObj);
     }
@@ -120,11 +139,232 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         paymentReceivedId: paymentReceivedId,
       };
       const response = await getReceivedPaymentsDetails(payloadObj);
+      updateSelectedTeamMember(response);
     }
     if (paymentReceivedId !== null) {
       getData();
     }
-  }, []);
+  }, [paymentReceivedId]);
+
+  const updateSelectedTeamMember = (summary) => {
+    dispatch(
+      updateSelectedTeamMemberForReceivePayments({
+        teamMemberId: summary?.collectionAgentTeamMemberId,
+        teamMemberName: summary?.collectionAgentTeamMemberName,
+        selectedReceiveDate: moment(summary?.receivedDate).format('YYYY-MM-DD'),
+        cashierId: summary?.cashierTeamMemberId,
+        cashierName: summary?.cashierTeamMemberName,
+      })
+    );
+  };
+
+  useEffect(() => {
+    const newTableData = [...data];
+    selectState.map((x) => {
+      const updatedRow = {
+        ...newTableData.find((y) => y.id === x.value),
+        isSelected: null,
+      };
+      if (!_isUndefined(updatedRow)) {
+        updatedRow.isSelected = x?.selected;
+        newTableData[newTableData.findIndex((y) => y.id === x.value)] =
+          updatedRow;
+      }
+    });
+
+    setDeSelectedList(
+      newTableData.filter((x) => {
+        return x?.isSelected === false && x;
+      })
+    );
+
+    SetSelectAllCheckBoxState(
+      _.isEmpty(newTableData)
+        ? false
+        : newTableData
+            .map((x) => {
+              const filteredValue = selectState.find((y) => y.value === x.id);
+              if (filteredValue && filteredValue.selected) {
+                return true;
+              } else {
+                return false;
+              }
+            })
+            .every((x) => x)
+    );
+    setData(newTableData);
+  }, [selectState]);
+
+  useEffect(() => {
+    const newTableData = [...data];
+    paymentNarration.map((x) => {
+      const updatedRow = {
+        ...newTableData.find((y) => y.id === x.paymentTransactionId),
+      };
+      if (!_isUndefined(updatedRow)) {
+        updatedRow.narration = x?.narration;
+        newTableData[
+          newTableData.findIndex((y) => y.id === x.paymentTransactionId)
+        ] = updatedRow;
+      }
+    });
+    setData(newTableData);
+  }, [paymentNarration]);
+
+  useEffect(() => {
+    const cashList = deSelectedList?.filter((x) => x?.paymentMode === 'CASH');
+    const chequesList = deSelectedList?.filter((x) => x?.paymentMode === 'CHQ');
+    const othersList = deSelectedList?.filter(
+      (x) => !['CASH', 'CHQ'].includes(x?.paymentMode)
+    );
+    if (_.isEmpty(deSelectedList)) {
+      setAmountReceived(
+        summaryData?.totalAmountByCheque +
+          summaryData?.totalAmountByOthers +
+          summaryData?.totalAmountByCash
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByCash: summaryData?.totalAmountByCash,
+        amountByCheque: summaryData?.totalAmountByCheque,
+        amountByOthers: summaryData?.totalAmountByOthers,
+        isCashEdit: false,
+        isChequeEdit: false,
+        isOthersEdit: false,
+      });
+    }
+    if (!_.isEmpty(cashList)) {
+      const cashSum = cashList?.map((x) => x.amount).reduce((a, b) => a + b, 0);
+      setAmountReceived(
+        editDetails.amountByCheque +
+          editDetails.amountByOthers +
+          summaryData?.totalAmountByCash -
+          cashSum
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByCash: summaryData?.totalAmountByCash - cashSum,
+        isCashEdit: true,
+      });
+    }
+    if (!_.isEmpty(chequesList)) {
+      const chequesSum = chequesList
+        ?.map((x) => x.amount)
+        .reduce((a, b) => a + b, 0);
+      setAmountReceived(
+        editDetails.amountByCash +
+          editDetails.amountByOthers +
+          summaryData?.totalAmountByCheque -
+          chequesSum
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByCheque: summaryData?.totalAmountByCheque - chequesSum,
+        isChequeEdit: true,
+      });
+    }
+    if (!_.isEmpty(othersList)) {
+      const othersSum = othersList
+        ?.map((x) => x.amount)
+        .reduce((a, b) => a + b, 0);
+      setAmountReceived(
+        editDetails.amountByCheque +
+          editDetails.amountByCash +
+          summaryData?.totalAmountByOthers -
+          othersSum
+      );
+      setEditDetails({
+        ...editDetails,
+        amountByOthers: summaryData?.totalAmountByOthers - othersSum,
+        isOthersEdit: true,
+      });
+    }
+  }, [deSelectedList]);
+
+  const updateSelectedState = (paymentsData) => {
+    if (!_isUndefined(paymentsData)) {
+      if (!_.isEmpty(paymentsData)) {
+        const paymentsRecords = paymentsData.map((item) => {
+          const filteredItem = selectState.find((x) => x.value === item.id);
+          return {
+            value: item.id,
+            selected: !_isUndefined(filteredItem)
+              ? filteredItem?.selected
+              : true,
+          };
+        });
+        setSelectState(_.unionBy(paymentsRecords, selectState, 'value'));
+      } else {
+        setSelectState([]);
+      }
+    }
+  };
+
+  const updatePaymentsNarration = (paymentsData) => {
+    if (!_isUndefined(paymentsData)) {
+      if (!_.isEmpty(paymentsData)) {
+        const paymentsRecords = paymentsData.map((item) => {
+          const filteredItem = paymentNarration.find(
+            (x) => x.paymentTransactionId === item.id
+          );
+          return {
+            paymentTransactionId: item.id,
+            narration: !_isUndefined(filteredItem)
+              ? filteredItem?.narration
+              : item.narration,
+          };
+        });
+        setPaymentNarration(
+          _.unionBy(paymentsRecords, paymentNarration, 'paymentTransactionId')
+        );
+      } else {
+        setPaymentNarration([]);
+      }
+    }
+  };
+
+  const resetEditedAmount = (key: string) => {
+    switch (key.toLowerCase().replace(/ /g, '')) {
+      case 'receivingbycash':
+        setEditDetails({
+          ...editDetails,
+          amountByCash: summaryData?.totalAmountByCash,
+          isCashEdit: false,
+        });
+        setAmountReceived(
+          editDetails.amountByCheque +
+            editDetails.amountByOthers +
+            summaryData?.totalAmountByCash
+        );
+        break;
+      case 'receivingbycheque':
+        setEditDetails({
+          ...editDetails,
+          amountByCheque: summaryData?.totalAmountByCheque,
+          isChequeEdit: false,
+        });
+        setAmountReceived(
+          editDetails.amountByCash +
+            editDetails.amountByOthers +
+            summaryData?.totalAmountByCheque
+        );
+        break;
+      case 'receivingbyothers':
+        setEditDetails({
+          ...editDetails,
+          amountByOthers: summaryData?.totalAmountByOthers,
+          isOthersEdit: false,
+        });
+        setAmountReceived(
+          editDetails.amountByCheque +
+            editDetails.amountByCash +
+            summaryData?.totalAmountByOthers
+        );
+        break;
+      default:
+        break;
+    }
+  };
 
   const onSubmit = async () => {
     let payloadObj = {
@@ -133,7 +373,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       totalAmountReceived: amountReceived,
       totalAmountByCash: editDetails?.amountByCash,
       totalAmountByCheque: editDetails?.amountByCheque,
-      totalAmountByUPI: editDetails?.amountByUPI,
+      totalAmountByOthers: editDetails?.amountByOthers,
       cashierTeamMemberId: userData?.cashierId,
       collectionAgentTeamMemberId: userData?.teamMemberId,
       narration: editDetails?.comment,
@@ -147,10 +387,6 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
     }
   };
 
-  useEffect(() => {
-    getAllIds(true);
-  }, []);
-
   const getAllIds = (selected) => {
     if (data?.length > 0) {
       setSelectState(
@@ -161,65 +397,51 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       );
     }
   };
-
-  const handleCheckBoxSelection = (selectedId) => {
-    setSelectState((state) => {
-      return state?.map((item) => {
-        return item.value === selectedId
-          ? { ...item, selected: !item.selected }
-          : item;
-      });
-    });
-  };
-
-  const updatePaymentsNarration = (paymentId, narration) => {
-    const data = paymentNarration;
-    data.push({ paymentTransactionId: paymentId, narration: narration });
-    setPaymentNarration(data);
-  };
-
   const updateEditedValue = (key, value) => {
-    setCanSubmit(true);
     switch (key) {
       case 'cash':
+        const editedCash =
+          summaryData?.totalAmountByCash >=
+          parseInt(value.length == 0 ? 0 : value)
+            ? parseInt(value.length == 0 ? 0 : value)
+            : editDetails.amountByCash;
         setAmountReceived(
-          editDetails.amountByCheque + editDetails.amountByUPI + parseInt(value)
+          editDetails.amountByCheque + editDetails.amountByOthers + editedCash
         );
         setEditDetails({
           ...editDetails,
-          amountByCash:
-            summaryData?.totalAmountByCash >= parseInt(value)
-              ? parseInt(value)
-              : editDetails.amountByCash,
+          amountByCash: editedCash,
           isCashEdit: true,
         });
         break;
       case 'cheque':
+        const editedCheque =
+          summaryData?.totalAmountByCheque >=
+          parseInt(value.length == 0 ? 0 : value)
+            ? parseInt(value.length == 0 ? 0 : value)
+            : editDetails.amountByCheque;
         setAmountReceived(
-          editDetails.amountByCash + editDetails.amountByUPI + parseInt(value)
+          editDetails.amountByCash + editDetails.amountByOthers + editedCheque
         );
         setEditDetails({
           ...editDetails,
-          amountByCheque:
-            summaryData?.totalAmountByCheque >= parseInt(value)
-              ? parseInt(value)
-              : editDetails.amountByCheque,
+          amountByCheque: editedCheque,
           isChequeEdit: true,
         });
         break;
-      case 'upi':
+      case 'others':
+        const editedOthers =
+          summaryData?.totalAmountByOthers >=
+          parseInt(value.length == 0 ? 0 : value)
+            ? parseInt(value.length == 0 ? 0 : value)
+            : editDetails.amountByOthers;
         setAmountReceived(
-          editDetails.amountByCash +
-            editDetails.amountByCheque +
-            parseInt(value)
+          editDetails.amountByCash + editDetails.amountByCheque + editedOthers
         );
         setEditDetails({
           ...editDetails,
-          amountByUPI:
-            summaryData?.totalAmountByUPI >= parseInt(value)
-              ? parseInt(value)
-              : editDetails.amountByUPI,
-          isUPIEdit: true,
+          amountByOthers: editedOthers,
+          isOthersEdit: true,
         });
         break;
       case 'comment':
@@ -248,10 +470,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         <View style={styles.editableView}>
           <TextInput
             value={value}
-            style={[
-              styles.inputValueStyle,
-              { width: isComment ? '100%' : '70%' },
-            ]}
+            style={styles.inputValueStyle}
             underlineColorAndroid="transparent"
             onChangeText={(val) => {
               updateEditedValue(inputBox, val);
@@ -296,6 +515,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
           summaryData={summaryData}
           receivedDate={userData?.selectedReceiveDate}
           cashierName={userData?.cashierName}
+          resetEditedAmount={resetEditedAmount}
         />
       </View>
       <View style={styles.summaryInputContainer}>
@@ -324,11 +544,11 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
           true
         )}
         {inputContainer(
-          'Amount by UPI',
-          editDetails.amountByUPI,
-          summaryData?.totalAmountByUPI - editDetails.amountByUPI,
-          'upi',
-          editDetails.isUPIEdit,
+          'Amount by Others',
+          editDetails.amountByOthers,
+          summaryData?.totalAmountByOthers - editDetails.amountByOthers,
+          'others',
+          editDetails.isOthersEdit,
           true
         )}
         {inputContainer(
@@ -345,11 +565,9 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
         <RecordReceivingTable
           data={data ?? []}
           selectAllCheckBoxState={selectAllCheckBoxState}
+          setSelectState={setSelectState}
+          setPaymentNarration={setPaymentNarration}
           getAllIds={getAllIds}
-          selected={allSelected}
-          setSelected={setAllSelected}
-          handleCheckBoxSelection={handleCheckBoxSelection}
-          updatePaymentsNarration={updatePaymentsNarration}
         />
       </View>
     </>
@@ -402,14 +620,15 @@ const styles = EStyleSheet.create({
     color: '#FFFFFF',
     lineHeight: '17rem',
     fontFamily: 'Fira Sans',
+    width: '100%',
   },
   inputRightValueStyle: {
     fontSize: '14rem',
     color: '#E85B49',
     lineHeight: '17rem',
     fontFamily: 'Fira Sans',
-    width: '30%',
     textAlign: 'right',
+    zIndex: 9999,
   },
   tableHeaderStyle: {
     width: '100%',
@@ -508,6 +727,8 @@ const mapDispatchToProps = {
   submitReceivedPayments: receivePaymentsOperations.submitReceivedPayments,
   getPaymentsList: receivePaymentsOperations.getPaymentsList,
   getPaymentsListSummary: receivePaymentsOperations.getPaymentsListSummary,
+  getReceivedPaymentsDetails:
+    receivePaymentsOperations.getReceivedPaymentsDetails,
 };
 const ReduxConnector = connect(mapStateToProps, mapDispatchToProps);
 

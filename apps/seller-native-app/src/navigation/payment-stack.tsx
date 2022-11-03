@@ -2,19 +2,51 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import {
+  ManualPaymentScreen,
   PaymentReceiptScreen,
   QrCodeScreen,
   RecordPaymentScreen,
+  PaymentsScreen,
+  PaymentDetailsScreen,
 } from '../screens';
 import { PaymentStackParamList } from './stack-param-list';
 import { Strings } from '@zonofi/zono-money-helpers';
-import { PaymentStackHeader } from '@zonofi/seller-payment-stack';
+import {
+  CustomerPaymentStackPaymentsHeader,
+  PaymentDetailsHeader,
+  PaymentStackHeader,
+} from '@zonofi/seller-payment-stack';
 const Stack = createNativeStackNavigator<PaymentStackParamList>();
 type PaymentStackProps = {};
 
 export const PaymentStack: React.FC<PaymentStackProps> = () => {
   return (
     <Stack.Navigator>
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN}
+        component={PaymentsScreen}
+        options={{
+          header: ({ navigation }) => {
+            return <CustomerPaymentStackPaymentsHeader />;
+          },
+        }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN}
+        component={PaymentDetailsScreen}
+        options={{
+          header: ({ navigation, route }) => {
+            return (
+              <PaymentDetailsHeader
+                //@ts-ignore
+                paymentRequestId={route?.params?.paymentId}
+                navigation={navigation}
+                title="Payment Details"
+              />
+            );
+          },
+        }}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN}
         component={RecordPaymentScreen}
@@ -25,6 +57,12 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                 navigation={navigation}
                 title="Record Payment"
                 buttonText="Share"
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
+                isVisible={false}
               />
             );
           },
@@ -41,10 +79,43 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
           },
         }}
       />
+
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.MANUAL_PAYMENT_SCREEN}
+        component={ManualPaymentScreen}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <PaymentStackHeader
+                navigation={navigation}
+                title="Record Payment"
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
+              />
+            );
+          },
+        }}
+      />
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN}
         component={PaymentReceiptScreen}
-        options={{ headerShown: false }}
+        options={{
+          header: ({ navigation }) => {
+            return (
+              <PaymentStackHeader
+                navigation={navigation}
+                onBackPress={() =>
+                  navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+                    screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                  })
+                }
+              />
+            );
+          },
+        }}
       />
     </Stack.Navigator>
   );

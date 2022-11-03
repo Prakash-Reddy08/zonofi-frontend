@@ -17,6 +17,9 @@ import {
   getDayBookState,
   dispatch,
   updateInviteId,
+  getCustomerSearchList,
+  getCustomerState,
+  getCustomerPartyAccount,
 } from '@zonofi/seller-store';
 import { STRINGS } from '../../Payments/strings';
 import moment from 'moment-timezone';
@@ -47,9 +50,12 @@ const CollectionSummary = ({
   workspace,
   getCollectionSummaryReport,
   downloadTeamMemberCollection,
+  user,
 }) => {
   const route = useRoute();
   const navigation = useNavigation();
+  const customerState = useAppSelector(getCustomerState);
+
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -254,33 +260,62 @@ const CollectionSummary = ({
         );
       },
       accessor: (data: PaymentsTransactionsEntity) => {
+        const handleClickCustomer = (inviteId, customerName) => {
+          dispatch(updateInviteId(inviteId));
+          dispatch(
+            getCustomerSearchList({
+              workspaceId: user.workspaceId,
+              searchKey: customerName,
+            })
+          );
+          let ledgerDate = {
+            startDate: customerState?.ledgerSearchFilterInputs.startDate,
+            endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+          };
+          const payloadObj = {
+            workspaceId: user.workspaceId,
+            inviteId: inviteId,
+            dates: ledgerDate,
+          };
+
+          dispatch(getCustomerPartyAccount(payloadObj));
+
+          navigation.reset({
+            //@ts-ignore
+            routes: [{ name: 'payments' }],
+          });
+          //@ts-ignore
+          navigation.navigate('customers', {
+            screen: 'profile',
+          });
+        };
+
         return (
+          <div  
+           style={{
+            display: 'flex',
+            alignItems: 'center',
+            width: '80%',
+            marginLeft: '6.2%',
+            justifyContent: 'left',
+          }}>
           <div
             onClick={() => {
-              dispatch(updateInviteId(data.inviteId));
-              navigation.reset({
-                //@ts-ignore
-                routes: [{ name: 'payments' }],
-              });
-              //@ts-ignore
-              navigation.navigate('customers', {
-                screen: 'profile',
-              });
+              handleClickCustomer(data.inviteId, data.customerName);
             }}
             style={{
-              alignItems: 'center',
-              width: '60%',
-              display: 'flex',
-              flexDirection: 'row',
-              fontSize: 14,
               fontFamily: 'Fira Sans',
-              marginLeft: '5.5%',
+              fontSize: 14,
+              fontWeight: 500,
+              color: Colors.zonoWhite,
+              textAlign: 'left',
             }}
           >
             <span style={{ borderBottom: '1px solid white' }}>
-              {data?.customerName}
+              {_.trim(data?.customerName) ?? '-'}
             </span>
           </div>
+        </div>
         );
       },
       alignment: 'flex-start',
@@ -538,6 +573,7 @@ const mapStateToProps = () => {
   const workspace = workspacesOperations.getWorkspaceById(user?.workspaceId);
   return {
     workspace: workspace,
+    user,
   };
 };
 

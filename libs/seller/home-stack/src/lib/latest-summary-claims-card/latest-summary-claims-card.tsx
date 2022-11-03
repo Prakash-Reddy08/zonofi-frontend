@@ -13,7 +13,11 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { areNil, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
+import {
+  areNil,
+  ShimmerTextRefObject,
+  Strings,
+} from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -26,25 +30,23 @@ import { Divider } from 'react-native-paper';
 export interface LatestSummaryClaimsCardProps {
   principalWorkspaceId: string;
   principalInviteId: string;
+  navigate: (claimId?: string) => void;
 }
 
 export const LatestSummaryClaimsCard: React.FC<
   LatestSummaryClaimsCardProps
-> = ({principalWorkspaceId,principalInviteId }) => {
+> = ({ principalWorkspaceId, principalInviteId, navigate }) => {
   const [fetch, response] = useLazyGetLatestClaimQuery();
 
- 
   React.useEffect(() => {
-    if(!areNil([principalWorkspaceId, principalInviteId])){
+    if (!areNil([principalWorkspaceId, principalInviteId])) {
       fetch({
         sellerWorkspaceId: principalWorkspaceId,
         customerId: principalInviteId,
         requestedTotalItems: 1,
-      })
+      });
     }
-  
-  }, [principalWorkspaceId, principalInviteId])
-  
+  }, [principalWorkspaceId, principalInviteId]);
 
   const contentRef = React.useRef<ShimmerTextRefObject>(null);
 
@@ -92,13 +94,15 @@ export const LatestSummaryClaimsCard: React.FC<
         ? {
             header: Strings.TOTAL_CLAIMED_AMOUNT,
             subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
+              (response?.data?.claimedAmount ?? 0) +
+                (response?.data?.taxAmount ?? 0)
             ),
           }
         : {
             header: Strings.APPROVED_AMOUNT,
             subHeader: getFormattedAmount(
-              (response?.data?.claimedAmount ?? 0) + (response?.data?.taxAmount ?? 0)
+              (response?.data?.claimedAmount ?? 0) +
+                (response?.data?.taxAmount ?? 0)
             ),
           },
       type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
@@ -107,7 +111,10 @@ export const LatestSummaryClaimsCard: React.FC<
             subHeader: response?.data?.activitiesCount.totalActivities ?? 0,
           }
         : type === ClaimStatus.CREDIT_NOTE_GEN
-        ? { header: Strings.CREDIT_NOTE_NO, subHeader: response?.data?.creditNoteNumber }
+        ? {
+            header: Strings.CREDIT_NOTE_NO,
+            subHeader: response?.data?.creditNoteNumber,
+          }
         : {
             header: Strings.TOTAL_CLAIMED_ACTIVITIES,
             subHeader: response?.data?.activitiesCount.claimedActivities,
@@ -160,7 +167,10 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
+                getFormattedDate(
+                  response?.data?.remarks[0]?.updatedDate,
+                  'date-time'
+                )
               )}
             </Text>
           </LinearGradient>
@@ -194,7 +204,10 @@ export const LatestSummaryClaimsCard: React.FC<
             <Text style={styles.bannerText}>
               {Strings.REJECTED_ON.replace(
                 'X',
-                getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'date-time')
+                getFormattedDate(
+                  response?.data?.remarks[0]?.updatedDate,
+                  'date-time'
+                )
               )}
             </Text>
           </LinearGradient>
@@ -242,7 +255,10 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
             response?.data?.claimMonth
-          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
+          ).replace(
+            'Y',
+            getFormattedDate(response?.data?.claimLockTime, 'short')
+          ),
         };
       case ClaimStatus.SUBMITTED:
         return {
@@ -254,7 +270,10 @@ export const LatestSummaryClaimsCard: React.FC<
             `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(response?.data?.remarks[0]?.updatedDate ?? '', 'long')
+            getFormattedDate(
+              response?.data?.remarks[0]?.updatedDate ?? '',
+              'long'
+            )
           ),
         };
       case ClaimStatus.ABI_APPROVED:
@@ -315,7 +334,10 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.CREDIT_NOTE_MSG.replace(
             'X',
             getFormattedAmount(response?.data?.creditNoteAmount)
-          ).replace('Y', getFormattedDate(response?.data?.creditNoteDate, 'long')),
+          ).replace(
+            'Y',
+            getFormattedDate(response?.data?.creditNoteDate, 'long')
+          ),
         };
       default:
         return {
@@ -325,7 +347,10 @@ export const LatestSummaryClaimsCard: React.FC<
           message: Strings.LAST_SUBMISSION_DATE.replace(
             'X',
             response?.data?.claimMonth
-          ).replace('Y', getFormattedDate(response?.data?.claimLockTime, 'short')),
+          ).replace(
+            'Y',
+            getFormattedDate(response?.data?.claimLockTime, 'short')
+          ),
         };
     }
   };
@@ -336,36 +361,55 @@ export const LatestSummaryClaimsCard: React.FC<
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.claimsNo}>
-          {Strings.CLAIM_NUMBER_X.replace('X', titleTruncate(response?.data?.claimCode ?? '' , 15) )}
-        </Text>
+        <View style={{ flexDirection: 'row', marginLeft: wvp(11) }}>
+          <Text style={styles.claimsNo}>{Strings.CLAIM_NUMBER_X}</Text>
+          <Text
+            style={[styles.claimsNo, styles.underline]}
+            onPress={() => navigate(response?.data?.id?.toString())}
+          >
+            {titleTruncate(response?.data?.claimCode ?? '', 15)}
+          </Text>
+        </View>
         {getStatusTag(response?.data?.status ?? '')}
       </View>
       <Divider style={styles.divider} />
       {getTopCard(response?.data?.status ?? '')}
       <View style={styles.row}>
-        <HeaderSubheader
-          header={claimData[0].header}
-          subHeader={claimData[0].subHeader}
-          loading={response?.isLoading}
-        />
-        <HeaderSubheader
-          header={claimData[2].header}
-          subHeader={claimData[2].subHeader}
-          loading={response?.isLoading}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={claimData[0].header}
+            subHeader={claimData[0].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={claimData[2].header}
+            subHeader={claimData[2].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       <View style={styles.row}>
-        <HeaderSubheader
-          header={claimData[1].header}
-          subHeader={claimData[1].subHeader}
-          loading={response?.isLoading}
-        />
-        <HeaderSubheader
-          header={claimData[3].header}
-          subHeader={claimData[3].subHeader}
-          loading={response?.isLoading}
-        />
+        <View style={styles.HeaderSubheaderOne}>
+          <HeaderSubheader
+            header={claimData[1].header}
+            subHeader={claimData[1].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
+        <View style={styles.HeaderSubheaderTwo}>
+          <HeaderSubheader
+            header={claimData[3].header}
+            subHeader={claimData[3].subHeader}
+            loading={response?.isLoading}
+            headerFontConfig={styles.headerText}
+          />
+        </View>
       </View>
       <View style={styles.card}>
         <Icon
@@ -386,15 +430,27 @@ export const LatestSummaryClaimsCard: React.FC<
 };
 
 const styles = StyleSheet.create({
+  HeaderSubheaderOne: {
+    width: '50%',
+  },
+  HeaderSubheaderTwo: {
+    width: '50%',
+    alignItems: 'flex-start',
+    paddingLeft: '8%',
+  },
   container: {
     borderRadius: 6,
     backgroundColor: colors.darkGunmetal.primary,
     paddingVertical: 12,
   },
-  headerRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  headerRow: {
+    flexDirection: 'row',
+    marginRight: wvp(8),
+    justifyContent: 'space-between',
+  },
   row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
+    justifyContent: 'space-evenly',
     paddingHorizontal: wvp(10),
     paddingBottom: hvp(20),
   },
@@ -403,7 +459,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'space-evenly',
     alignItems: 'center',
-    paddingVertical: hvp(16),
+    paddingVertical: hvp(9),
     paddingHorizontal: wvp(10),
     backgroundColor: colors.manatee.opacity10,
     borderRadius: 4,
@@ -413,12 +469,13 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.metallicSilver.primaryShade,
-    paddingHorizontal: wvp(10),
   },
+  underline: { borderBottomColor: 'white', borderBottomWidth: 1 },
+
   divider: {
-    backgroundColor: colors.manatee.color,
+    backgroundColor: colors.manatee.opacity20,
     height: 1,
-    marginBottom: hvp(10),
+    marginBottom: hvp(5),
     marginTop: hvp(5),
   },
   submissionDateDisclaimer: {
@@ -440,5 +497,10 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 10,
     color: colors.white.color,
+  },
+  headerText: {
+    ...fontConfig.default.medium,
+    fontSize: 10,
+    letterSpacing: 1,
   },
 });

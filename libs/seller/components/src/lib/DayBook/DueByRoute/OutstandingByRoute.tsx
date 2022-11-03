@@ -20,6 +20,9 @@ import {
   ledgerInformation,
   invoiceInformation,
   paymentInformation,
+  getCustomerSearchList,
+  getCustomerState,
+  getCustomerPartyAccount,
 } from '@zonofi/seller-store';
 import { Pressable, Text } from 'react-native';
 import { DocumentDownloader as DocumentDownloaderWeb } from '@zonofi/seller-helpers';
@@ -37,7 +40,8 @@ const OutStandingByRoute = ({
 }) => {
   const route = useRoute();
   const navigation = useNavigation();
-
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
     userPreferencesData?.selectedDateFilters[
@@ -67,7 +71,7 @@ const OutStandingByRoute = ({
       )} 23:59:59`,
       customerGroupId: route.params['routeId'],
       pageNo: pageNo,
-      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+      sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'invoiceAmount',
       sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
     };
     const res = await getRoute(payload);
@@ -112,6 +116,36 @@ const OutStandingByRoute = ({
     setSort({
       sortBy: val,
       sortDirection: !sortBy.sortDirection,
+    });
+  };
+
+  const handleClickCustomer = (inviteId, customerName) => {
+    dispatch(updateInviteId(inviteId));
+    dispatch(
+      getCustomerSearchList({
+        workspaceId: user.workspaceId,
+        searchKey: customerName,
+      })
+    );
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      workspaceId: user.workspaceId,
+      inviteId: inviteId,
+      dates: ledgerDate,
+    };
+
+    dispatch(getCustomerPartyAccount(payloadObj));
+
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
     });
   };
   const columns = useMemo(
@@ -269,73 +303,6 @@ const OutStandingByRoute = ({
         },
       },
       {
-        id: 'customerName',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                width: '80%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Customer Name
-              </div>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                width: '80%',
-                marginLeft: '5.4%',
-                justifyContent: 'left',
-              }}
-            >
-              <div
-                onClick={() => {
-                  dispatch(updateInviteId(data.inviteId));
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
-                  //@ts-ignore
-                  navigation.navigate('customers', {
-                    screen: 'profile',
-                  });
-                }}
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'left',
-                }}
-              >
-                <span style={{ borderBottom: '1px solid white' }}>
-                  {data?.customerName ?? '-'}
-                </span>
-              </div>
-            </div>
-          );
-        },
-        alignment: 'flex-start',
-      },
-      {
         id: 'invoiceDate',
         Header: () => {
           const getSvgComponent = (flip) => {
@@ -398,7 +365,7 @@ const OutStandingByRoute = ({
                 alignItems: 'center',
                 width: '80%',
                 justifyContent: 'center',
-                marginLeft: '8%',
+                marginLeft: '5.4%',
               }}
             >
               <div
@@ -416,6 +383,65 @@ const OutStandingByRoute = ({
             </div>
           );
         },
+      },
+      {
+        id: 'customerName',
+        Header: () => {
+          return (
+            <div
+              style={{
+                height: 30,
+                borderBottomWidth: 2,
+                borderBottomColor: '#292933',
+                display: 'flex',
+                alignItems: 'center',
+                width: '80%',
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontWeight: 500,
+                  fontSize: 12,
+                  color: '#9295a5',
+                }}
+              >
+                Customer Name
+              </div>
+            </div>
+          );
+        },
+        accessor: (data) => {
+          return (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                width: '80%',
+                marginLeft: '8.2%',
+                justifyContent: 'left',
+              }}
+            >
+              <div
+                onClick={() => {
+                  handleClickCustomer(data.inviteId, data.customerName);
+                }}
+                style={{
+                  fontFamily: 'Fira Sans',
+                  fontSize: 14,
+                  fontWeight: 500,
+                  color: Colors.zonoWhite,
+                  textAlign: 'left',
+                }}
+              >
+                <span style={{ borderBottom: '1px solid white' }}>
+                  {_.trim(data?.customerName) ?? '-'}
+                </span>
+              </div>
+            </div>
+          );
+        },
+        alignment: 'flex-start',
       },
       {
         id: 'invoiceAmount',

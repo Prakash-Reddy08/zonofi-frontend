@@ -42,8 +42,8 @@ const ReceivingPaymentsDetailsSummary = ({
             currencyFormat.format(summaryData?.totalAmountByCheque ?? 0)
           )}
           {details(
-            'RECEIVING BY UPI',
-            currencyFormat.format(summaryData?.totalAmountByUPI ?? 0)
+            'RECEIVING BY OTHERS',
+            currencyFormat.format(summaryData?.totalAmountByOthers ?? 0)
           )}
         </View>
       </View>

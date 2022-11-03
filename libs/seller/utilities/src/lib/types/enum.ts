@@ -28,7 +28,8 @@ export enum PaymentMode {
   wallet = 'wallet',
   none = 'none',
   cash = 'cash',
-  cheque = 'cheque',
+  cheque = 'chq',
+  CHEQUE = 'Cheque',
 }
 export enum ErrorVariants {
   DANGER = 'DANGER',
@@ -64,14 +65,40 @@ export enum OrderStatus {
   BILLED = 'Billed',
   WAITING_FOR_CONFIRMATION = 'WaitingForCNF',
 }
+export enum OrderVariants {
+  ACTIVE = 'active',
+  CANCEL = 'cancel',
+  MODIFIED = 'modified',
+  CONFIRMED = 'confirmed',
+  BILLED = 'billed',
+  WAITING = 'waiting',
+}
+
+export enum ClaimsVariants {
+  INITIATED = 'initiated',
+  DRAFT = 'draft',
+  SUBMITTED = 'submitted',
+  ABI_APPROVED = 'abi-approved',
+  EINVOICE_GENERATED = 'einvoice-generated',
+  ABI_REJECTED = 'abi-rejected',
+  FT_APPROVED = 'ft-approved',
+  FT_REJECTED = 'ft-rejected',
+  CREDIT_NOTE_GEN = 'credit-note-generated',
+  RE_FINAILIZED = 're-submitted',
+}
 
 export enum CollectionListVariants {
-  OUTSTANDING = 'OD',
-  OVERDUE = 'D',
+  OUTSTANDING = 'D',
+  OVERDUE = 'OD',
   ALL = 'all',
 }
 
 export enum FormKeys {
   CashForm = 'CashForm',
   ChequeForm = 'ChequeForm',
+}
+
+export enum AvatarSizeVariants {
+  SMALL = 'small',
+  LARGE = 'large',
 }

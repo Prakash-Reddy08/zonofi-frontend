@@ -60,7 +60,6 @@ const receivePaymentsSlice = createSlice({
           noOfInvoices: record.invoices?.length,
           invoiceNumber:
             record?.invoices?.length > 0 ? record?.invoices[0].docNumber : '-',
-          isSelected: true,
         };
       });
       state.receivedPaymentsDetails.payments = data;
@@ -73,7 +72,7 @@ const receivePaymentsSlice = createSlice({
         totalAmountReceived: action.payload.successfulPaymentAmount,
         totalAmountByCash: action.payload.PaymentAmountByCash,
         totalAmountByCheque: action.payload.PaymentAmountByCheque,
-        totalAmountByUPI: action.payload.UPIPaymentAmount,
+        totalAmountByOthers: action.payload.PaymentAmountByOthers,
         narration: '',
       };
       state.receivedPaymentsDetails.summary = data;

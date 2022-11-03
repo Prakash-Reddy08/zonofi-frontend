@@ -8,6 +8,9 @@ import {
   RecordPaymentResponse,
   GetPaymentResponse,
   OfflinePaymentDetails,
+  PaymentDetailsResponse,
+  PaymentDetailsRequest,
+  PaymentIdRequest,
 } from './model';
 
 import { Api } from '../api';
@@ -57,12 +60,37 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
-    getCustomerPayments: builder.query<PaymentsResponse, PaymentsRequest>({
+    getCustomerPayments: builder.mutation<PaymentsResponse, PaymentsRequest>({
       query(PaymentsRequest: PaymentsRequest) {
         return {
           url: `invoiceservice/payments`,
           method: 'GET',
           params: PaymentsRequest,
+        };
+      },
+    }),
+    getPaymentDetails: builder.query<
+      PaymentDetailsResponse,
+      PaymentDetailsRequest
+    >({
+      query(PaymentDetailsRequest: PaymentDetailsRequest) {
+        return {
+          url: `invoiceservice/payments/aggregated`,
+          method: 'GET',
+          params: PaymentDetailsRequest,
+        };
+      },
+    }),
+
+    getIndividualPayments: builder.query<
+      OfflinePaymentDetails,
+      PaymentIdRequest
+    >({
+      query(PaymentIdRequest: PaymentIdRequest) {
+        return {
+          url: `invoiceservice/payments/find`,
+          method: 'GET',
+          params: PaymentIdRequest,
         };
       },
     }),
@@ -84,8 +112,10 @@ export const paymentApi = Api.injectEndpoints({
 export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentLinkQuery,
-  useLazyGetCustomerPaymentsQuery,
+  useGetCustomerPaymentsMutation,
   useRecordPaymentMutation,
   useLazyGetPaymentQuery,
   useLazyGetOfflinePaymentDetailsQuery,
+  useLazyGetPaymentDetailsQuery,
+  useLazyGetIndividualPaymentsQuery,
 } = paymentApi;

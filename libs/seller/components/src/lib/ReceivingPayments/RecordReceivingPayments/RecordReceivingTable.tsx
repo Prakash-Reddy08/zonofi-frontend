@@ -7,27 +7,36 @@ import { SVGS } from '../../Assets';
 import { useRoute } from '@react-navigation/native';
 import EStyleSheet from 'react-native-extended-stylesheet';
 import FilterInputTextField from '../FilterInputTextField';
+import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
 const RecordReceivingTable = ({
   data,
+  setSelectState,
   selectAllCheckBoxState,
+  setPaymentNarration,
   getAllIds,
-  selected,
-  setSelected,
-  handleCheckBoxSelection,
-  updatePaymentsNarration,
 }) => {
-  const [recordRanges, setRecordRanges] = useState({
-    startRecord: 0,
-    endRecord: 0,
-    totalRecords: 0,
-  });
-  const [pageNo, setPageNo] = useState(1);
-  const [pageLimit, setPageLimit] = useState(20);
-  const [searchText, setSearchText] = useState('');
-  const route = useRoute();
+  const handleCheckBoxSelection = (selectedId) => {
+    setSelectState((state) => {
+      return state?.map((item) => {
+        return item.value === selectedId
+          ? { ...item, selected: !item.selected }
+          : item;
+      });
+    });
+  };
+
+  const handleNarrationChange = (paymentId, narration) => {
+    setPaymentNarration((state) => {
+      return state?.map((item) => {
+        return item.paymentTransactionId === paymentId
+          ? { ...item, narration: narration }
+          : item;
+      });
+    });
+  };
 
   const columns = useMemo(
     () => [
@@ -51,12 +60,8 @@ const RecordReceivingTable = ({
                   textAlign: 'center',
                   paddingLeft: 19,
                 }}
-                onClick={() => {
-                  getAllIds(!selected);
-                  setSelected(!selected);
-                }}
               >
-                {selectAllCheckBoxState ? (
+                {true ? (
                   <img src={SVGS.CheckBoxGreenSVG} />
                 ) : (
                   <img src={SVGS.CheckBox} />
@@ -80,7 +85,6 @@ const RecordReceivingTable = ({
           return (
             <div
               style={{
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
@@ -91,12 +95,8 @@ const RecordReceivingTable = ({
                   textAlign: 'center',
                   paddingLeft: 19,
                 }}
-                onClick={(event) => {
-                  event.stopPropagation();
-                  handleCheckBoxSelection(data?.id);
-                }}
               >
-                {data?.isSelected ? (
+                {true ? (
                   <img src={SVGS.CheckBoxGreenSVG} />
                 ) : (
                   <img src={SVGS.CheckBox} />
@@ -127,9 +127,9 @@ const RecordReceivingTable = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'left',
               }}
             >
               <div
@@ -149,9 +149,9 @@ const RecordReceivingTable = ({
           return (
             <div
               style={{
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
+                marginLeft: '2%',
               }}
             >
               <div
@@ -160,7 +160,8 @@ const RecordReceivingTable = ({
                   fontSize: 14,
                   fontWeight: 500,
                   color: Colors.zonoWhite,
-                  textAlign: 'center',
+                  textAlign: 'left',
+                  textTransform: 'capitalize',
                 }}
               >
                 {data?.customerName ?? '-'}
@@ -180,7 +181,8 @@ const RecordReceivingTable = ({
                 borderBottomColor: '#292933',
                 display: 'flex',
                 alignItems: 'center',
-                width: '8rem',
+                justifyContent: 'right',
+                paddingRight: '30%',
               }}
             >
               <div
@@ -202,10 +204,11 @@ const RecordReceivingTable = ({
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                width: '8rem',
-                marginLeft: '8.3%',
                 paddingBottom: 17,
                 paddingTop: 17,
+                justifyContent: 'right',
+                marginLeft: '4%',
+                paddingRight: '24%',
               }}
             >
               <div
@@ -231,7 +234,6 @@ const RecordReceivingTable = ({
                 height: 30,
                 borderBottomWidth: 2,
                 borderBottomColor: '#292933',
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -254,10 +256,8 @@ const RecordReceivingTable = ({
           return (
             <div
               style={{
-                width: '8rem',
                 display: 'flex',
                 alignItems: 'center',
-
                 marginLeft: '2%',
                 justifyContent: 'center',
               }}
@@ -271,7 +271,7 @@ const RecordReceivingTable = ({
                   textAlign: 'center',
                 }}
               >
-                {data?.paymentMode ?? '-'}
+                {getMapOfPaymentsModeCode(data?.paymentMode ?? '-')}
               </div>
             </div>
           );
@@ -368,7 +368,7 @@ const RecordReceivingTable = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
-                marginLeft: '2%',
+                marginLeft: '10%',
               }}
             >
               <div
@@ -424,7 +424,7 @@ const RecordReceivingTable = ({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'left',
-                marginLeft: '2%',
+                marginLeft: '12%',
               }}
             >
               <div
@@ -479,24 +479,22 @@ const RecordReceivingTable = ({
                 width: '18rem',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'left',
+                justifyContent: 'center',
                 marginLeft: '2%',
               }}
             >
-              {data?.narration?.length > 0 && (
-                <TextInput
-                  //@ts-ignore
-                  value={data?.narration ?? '-'}
-                  style={styles.inputValueStyle}
-                  underlineColorAndroid="transparent"
-                  onChangeText={(value) => {
-                    updatePaymentsNarration(data?.id, value);
-                  }}
-                  //@ts-ignore
-                  editable={true}
-                />
-              )}
-              <img src={SVGS.Edit} style={{ paddingLeft: 17 }} />
+              <TextInput
+                //@ts-ignore
+                value={data?.narration}
+                style={styles.inputValueStyle}
+                underlineColorAndroid="transparent"
+                onChangeText={(value) => {
+                  handleNarrationChange(data?.id, value);
+                }}
+                //@ts-ignore
+                editable={true}
+              />
+              <img src={SVGS.Edit} style={{ paddingLeft: 5 }} />
             </div>
           );
         },
@@ -647,7 +645,6 @@ const styles = EStyleSheet.create({
     fontSize: 14,
     fontWeight: 500,
     color: Colors.zonoWhite,
-    textAlign: 'center',
     paddingLeft: 17,
     marginRight: 10,
   },

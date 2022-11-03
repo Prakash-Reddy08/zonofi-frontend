@@ -10,6 +10,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { RecordPaymentForms } from '../record-payment-forms/record-payment-forms';
+import { BlurView } from '@react-native-community/blur';
 
 interface RecordPaymentBottomModalSheetProps {
   ref?: React.ForwardedRef<BottomSheetModalMethods>;
@@ -27,6 +28,16 @@ export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalShe
       handleContentLayout,
     } = useBottomSheetDynamicSnapPoints(snapPoints);
 
+    const blurBackground = () => {
+      return (
+        <BlurView
+          style={styles.absolute}
+          blurType="dark"
+          blurAmount={10}
+          reducedTransparencyFallbackColor="white"
+        />
+      );
+    };
     return (
       <BottomSheetModal
         ref={ref}
@@ -38,6 +49,7 @@ export const RecordPaymentBottomModalSheet: React.FC<RecordPaymentBottomModalShe
         style={styles.gunMetalBackgroundColor}
         handleIndicatorStyle={styles.quartzBackgroundColor}
         handleStyle={styles.gunMetalBackgroundColor}
+        backdropComponent={blurBackground}
       >
         <BottomSheetView
           style={styles.bottomSheetViewContainer}
@@ -66,5 +78,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     textAlign: 'center',
     color: colors.white.color,
+  },
+  absolute: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
   },
 });

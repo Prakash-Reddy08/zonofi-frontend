@@ -12,6 +12,7 @@ import {
 import _ from 'lodash';
 import { EmptyStateView } from '../../EmptyStateView';
 import { SVGS } from '../../../Assets';
+import moment from 'moment-timezone';
 
 const CheckInDetails = () => {
   const customerState = useAppSelector(getCustomerState);
@@ -68,7 +69,7 @@ const CheckInDetails = () => {
             }}
           >
             <EmptyStateView
-              link={location}
+              link={SVGS?.LocationIcon}
               title={
                 'A field team member has not yet recorded a visit to a customer'
               }
@@ -99,8 +100,9 @@ const CheckInDetails = () => {
               >
                 {displayDetails(
                   'Last Visit Details',
-                  (customer?.visits && customer?.visits[0]?.visitedDateTime) ??
-                    ' '
+                  moment(
+                    customer?.visits && customer?.visits[0]?.visitedDateTime
+                  ).format('Do MMM, YYYY, hh:mm A') ?? ' '
                 )}
               </Text>
             </View>

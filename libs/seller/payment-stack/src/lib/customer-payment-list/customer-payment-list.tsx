@@ -1,9 +1,10 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
-  Payment,
+  getWorkspaceId,
+  PaymentList,
   showToast,
-  useLazyGetCustomerPaymentsQuery,
+  useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
 import { Strings, useAppSelector } from '@zonofi/seller-utilities';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
@@ -22,23 +23,45 @@ import CustomerPaymentItem from '../customer-payment-item/customer-payment-item'
 /* eslint-disable-next-line */
 export interface CustomerPaymentListProps {
   navigate: (id: string) => void;
+  includeInviteId?: boolean;
 }
 
 export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   navigate,
+  includeInviteId = false,
 }) => {
   const dispatch = useDispatch();
   const [getPaymentDetailsRequest, getPaymentDetailsResponse] =
-    useLazyGetCustomerPaymentsQuery();
+    useGetCustomerPaymentsMutation();
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
-  const [list, setList] = useState<Payment[]>([]);
+  const [list, setList] = useState<PaymentList[]>([]);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
-
+  const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
-    if (!areNil([customerItem, customerItem.sellerWorkspaceId])) {
+    if (!areNil([customerItem, customerItem?.sellerWorkspaceId])) {
+      if (includeInviteId) {
+        const payload = {
+          sellerWorkspaceId: workspaceId,
+          pageNo: pageNo,
+          pageSize: 3,
+          includeSettlement: true,
+          inviteIds: customerItem?.inviteId,
+        };
+        getPaymentDetailsRequest(payload);
+      } else {
+        const payload = {
+          sellerWorkspaceId: workspaceId,
+          status: 'P',
+          pageNo: pageNo,
+          pageSize: 3,
+          includeSettlement: true,
+        };
+        getPaymentDetailsRequest(payload);
+      }
+    }else{
       const payload = {
-        sellerWorkspaceId: customerItem?.sellerWorkspaceId,
+        sellerWorkspaceId: workspaceId,
         status: 'P',
         pageNo: pageNo,
         pageSize: 3,
@@ -47,6 +70,8 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       getPaymentDetailsRequest(payload);
     }
   }, [pageNo]);
+
+  console.log(includeInviteId, 'getPaymentDetailsResponse');
 
   const parseData = () => {
     if (getPaymentDetailsResponse?.data?.payments) {
@@ -116,6 +141,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       onEndReached={onListEnd}
       renderItem={({ item }) => (
         <CustomerPaymentItem
+          id={item.id}
           key={item.id}
           amount={item?.amountPaid ?? Strings.EMPTY}
           date={item?.paymentDate ?? Strings.EMPTY}

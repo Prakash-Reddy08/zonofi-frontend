@@ -35,7 +35,7 @@ export const getReceivePaymentsList = (payload: Payload) => async () => {
 
 export const getReceivedPaymentsDetails = (payload) => async () => {
   const response = await Api.get<ReceivedPaymentsDetailsResponse>(
-    `invoiceservice/paymentsreceived/details?${getParams(payload)}`
+    `invoiceservice/payments/received/details?${getParams(payload)}`
   );
   response?.data && dispatch(updateReceivedPaymentsData(response?.data));
   return response?.data;

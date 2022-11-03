@@ -21,14 +21,12 @@ import {
 import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
-export interface CustomerPaymentDetailsCardProps {
- 
-}
+export interface CustomerPaymentDetailsCardProps {}
 
 export const CustomerPaymentDetailsCard: React.FC<
   CustomerPaymentDetailsCardProps
 > = () => {
-  const customerInfo = useAppSelector(getCustomerInvoiceItemData)
+  const customerInfo = useAppSelector(getCustomerInvoiceItemData);
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const {
@@ -63,7 +61,6 @@ export const CustomerPaymentDetailsCard: React.FC<
     }
   }, [isPaymentLoading]);
 
-  const sellerData = getSellerBankAccount();
   const paymentBuyerDetails = getPaymentDetails();
   const totalAmount = useAppSelector(getAmountToPay);
 

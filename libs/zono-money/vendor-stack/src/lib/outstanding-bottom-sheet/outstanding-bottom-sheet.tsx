@@ -17,6 +17,7 @@ import {
   updatePayableAmount,
   CustomersEntity
 } from '@zonofi/zono-money-store';
+import { truncate } from 'lodash';
 import React, {
   useCallback,
   useEffect,
@@ -56,6 +57,7 @@ export const OutstandingBottomSheet: React.FC<OutstandingBottomSheetProps> = ({
       getPartyAccountData({
         inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,
+        includeOverDue: true,
       });
     }
   }, [custInviteData]);

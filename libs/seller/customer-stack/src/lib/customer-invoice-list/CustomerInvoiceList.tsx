@@ -21,11 +21,13 @@ import CustomerInvoiceItem from '../customer-invoice-item/CustomerInvoiceItem';
 export interface CustomerInvoiceListProps {
   navigate: (id: string) => void;
   onCustomerInvoiceItemPress?: () => void;
+  navigateToRecordManually: () => void;
 }
 
 export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
   navigate,
   onCustomerInvoiceItemPress,
+  navigateToRecordManually,
 }) => {
   const dispatch = useDispatch();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
@@ -105,6 +107,12 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
     }
   };
 
+  const onRecordManually = (item: Invoice) => {
+    dispatch(updateSelectedInvoiceItems([item]));
+    dispatch(updateAmountToPay(item.invoiceAmount));
+    navigateToRecordManually();
+  };
+
   return config.loading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
@@ -135,6 +143,7 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
           onPress={() => {
             onPress(item);
           }}
+          onRecordManually={() => onRecordManually(item)}
         />
       )}
     />

@@ -4,7 +4,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Avatar, Header } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getWorkspace } from '@zonofi/seller-rtk-store';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
@@ -33,20 +33,21 @@ export const CustomerSideStackHeader: React.FC<
         </View>
       }
       rightContainer={
-        <View style={styles.rowContainer}>
-          <Icon
-            name="search"
-            type="fontisto"
-            color={colors.white.color}
-            size={20}
-          />
-          <Icon
-            name="sliders-h"
-            type="font-awesome5"
-            color={colors.white.color}
-            size={20}
-            style={styles.icon}
-          />
+        <View style={[styles.rowContainer, styles.margin]}>
+          <View style={styles.padding}>
+            <Z_SVGS.Search
+              //@ts-ignore
+              height={20}
+              width={20}
+            />
+          </View>
+          <View style={styles.padding}>
+            <Z_SVGS.Filter
+              //@ts-ignore
+              height={20}
+              width={20}
+            />
+          </View>
         </View>
       }
     />
@@ -54,12 +55,16 @@ export const CustomerSideStackHeader: React.FC<
 };
 
 const styles = StyleSheet.create({
-  rowContainer: { flexDirection: 'row', alignItems: 'center' },
+  rowContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
   spaceName: {
     ...fontConfig.default.light,
     fontSize: 24,
     color: colors.white.color,
     paddingLeft: wvp(10),
   },
-  icon: { paddingLeft: wvp(18) },
+  padding: { paddingHorizontal: wvp(5) },
+  margin: { marginBottom: hvp(5) },
 });

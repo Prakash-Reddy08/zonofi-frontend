@@ -171,9 +171,10 @@ export interface PaymentsRequest {
   pageSize?: number;
   sellerWorkspaceId: string;
   includeSettlement?: boolean;
+  inviteIds?: string;
 }
 export interface PaymentsResponse {
-  payments: Payment[];
+  payments: PaymentList[];
   total: number;
   startRecord: number;
   endRecord: number;
@@ -181,7 +182,7 @@ export interface PaymentsResponse {
   responseStatus: string;
 }
 
-export interface Payment {
+export interface PaymentList {
   id: string;
   paymentRequestId?: string;
   customerName: string;
@@ -367,4 +368,26 @@ export interface RecordPaymentResponse {
 export enum PaymentMode {
   OFFLINE = 'offline',
   ONLINE = 'online',
+}
+export interface PaymentDetailsResponse {
+  successfulPaymentAmount: number;
+  pendingPaymentAmount: number;
+  failedPaymentAmount: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentDetailsRequest {
+  endDate?: string;
+  startDate?: string;
+  pageNo?: number;
+  pageSize?: number;
+  sellerWorkspaceId: string;
+  includeSettlement: boolean;
+  inviteIds?: string;
+}
+
+export interface PaymentIdRequest {
+  paymentId: string;
+  includeSettlement: boolean;
 }
