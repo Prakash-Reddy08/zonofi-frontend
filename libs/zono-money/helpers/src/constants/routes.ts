@@ -55,6 +55,7 @@ export const FIELD_COLLECTION_ROUTES = {
   MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
   CHECKIN_SUCCESS_SCREEN: 'CheckInSuccessScreen',
   INVOICE_DETAILS_SCREEN: 'InvoiceDetailsScreen',
+  DAYBOOK_PENDING_INVOICES_REPORT_SCREEN: 'PendingInvoicesReportScreen',
 };
 
 export const WEBROUTES = {
@@ -110,6 +111,7 @@ export const SELLER_NATIVE_APP_ROUTES = {
   QRCODE_SCREEN: 'QrCodeScreen',
   CUSTOMER_PROFILE_SCREEN: 'CustomerProfileScreen',
   ORDERS_SCREEN: 'OrdersScreen',
+  LEDGER_SCREEN: 'LedgerScreen',
   CHEQUEBOOK_SCREEN: 'ChequeBookScreen',
   MANUAL_PAYMENT_SCREEN: 'ManualPaymentScreen',
   CLAIMS_SCREEN: 'ClaimsScreen',
@@ -117,4 +119,5 @@ export const SELLER_NATIVE_APP_ROUTES = {
   PAYMENTS_SCREEN: 'PaymentsScreen',
   CUSTOMERS_SCREEN: 'CustomerScreen',
   LOGOUT_SCREEN: 'LogoutScreen',
+  PAYMENT_DETAILS_SCREEN: 'PaymentDetailsScreen',
 };

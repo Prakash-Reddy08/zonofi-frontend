@@ -18,7 +18,7 @@ interface RefreshTokenResponse {
 export const REDUCER_PATH_ZONO_SELLER_API = 'zonoSellerApi';
 
 const baseQuery = fetchBaseQuery({
-  baseUrl: getConfigValue('APPS_ENDPOINT'),
+  baseUrl: getConfigValue('API_ENDPOINT'),
   prepareHeaders: (headers) => {
     const accessToken = getToken(store.getState());
     if (accessToken) {
@@ -39,7 +39,6 @@ export const baseQueryWithReauth: BaseQueryFn<
   const refreshToken = getRefreshToken(store.getState());
   const accessToken = getToken(store.getState());
 
-  console.log(accessToken, 'accessToken');
   if (result.error && result.error.status === 401) {
     const refreshResult = await baseQuery(
       {

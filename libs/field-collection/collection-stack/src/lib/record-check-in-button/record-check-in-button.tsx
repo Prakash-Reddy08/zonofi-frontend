@@ -37,7 +37,9 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
       navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
         screen: FIELD_COLLECTION_ROUTES.CHECKIN_SUCCESS_SCREEN,
       });
-    } else if (response?.isError) {
+    } else if (
+      response?.isError
+    ) {
       dispatch(
         showToast({
           message: response?.error?.data?.subCode,
@@ -83,6 +85,10 @@ export const RecordCheckInButton: React.FC<RecordCheckInButtonProps> = ({
   };
 
   return (
-    <Button text={Strings.RECORD_CHECKIN} variant="plain" onPress={getLatLng} />
+    <Button
+      text={Strings.RECORD_CHECKIN}
+      variant="plain"
+      onPress={getLatLng}
+    />
   );
 };

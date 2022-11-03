@@ -72,7 +72,7 @@ const receivePaymentsSlice = createSlice({
         totalAmountReceived: action.payload.successfulPaymentAmount,
         totalAmountByCash: action.payload.PaymentAmountByCash,
         totalAmountByCheque: action.payload.PaymentAmountByCheque,
-        totalAmountByUPI: action.payload.UPIPaymentAmount,
+        totalAmountByOthers: action.payload.PaymentAmountByOthers,
         narration: '',
       };
       state.receivedPaymentsDetails.summary = data;

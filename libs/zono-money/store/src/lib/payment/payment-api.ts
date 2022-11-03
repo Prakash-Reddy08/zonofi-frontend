@@ -11,6 +11,7 @@ import {
   PaymentCollectionReportsRequestParams,
   PaymentCollectionReportsResponse,
   PaymentHistory,
+  PaymentLinkResponse,
   PaymentSettingsResponse,
   RecordPaymentRequest,
   RecordPaymentResponse,
@@ -51,9 +52,17 @@ export const paymentApi = zonoApi.injectEndpoints({
       },
       invalidatesTags: ['Payment'],
     }),
-    getPayment: builder.query<GetPaymentResponse, string>({
+    getGuestPayment: builder.query<GetPaymentResponse, string>({
       query: (id) => ({
         url: `invoiceservice/guest/payments/paymentrequest`,
+        method: 'GET',
+        params: { paymentRequestId: id },
+      }),
+      providesTags: ['Payment'],
+    }),
+    getPayment: builder.query<GetPaymentResponse, string>({
+      query: (id) => ({
+        url: `invoiceservice/payments/paymentrequest`,
         method: 'GET',
         params: { paymentRequestId: id },
       }),
@@ -127,6 +136,19 @@ export const paymentApi = zonoApi.injectEndpoints({
         method: 'GET',
       }),
     }),
+    getPaymentLink: builder.query<
+      PaymentLinkResponse,
+      { inviteId: string; workspaceId: string }
+    >({
+      query(args) {
+        const { inviteId, workspaceId } = args;
+        return {
+          url: `invoiceservice/party/shortlink/${workspaceId}`,
+          method: 'GET',
+          params: { inviteId },
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -171,4 +193,7 @@ export const {
   useGetPaymentsByTeamMemberMutation,
   useGetPaymentsReportsMutation,
   useLazyGetPaymentSettingsQuery,
+  useLazyGetPaymentLinkQuery,
+  useGetPaymentLinkQuery,
+  useLazyGetGuestPaymentQuery,
 } = paymentApi;

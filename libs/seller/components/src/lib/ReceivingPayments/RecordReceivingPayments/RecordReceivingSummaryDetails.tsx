@@ -64,8 +64,8 @@ const RecordReceivingSummaryDetails: React.FC<
             true
           )}
           {details(
-            'RECEIVING BY UPI',
-            `₹${summaryData?.totalAmountByUPI ?? 0}`,
+            'RECEIVING BY OTHERS',
+            `₹${summaryData?.totalAmountByOthers ?? 0}`,
             true
           )}
         </View>

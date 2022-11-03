@@ -105,8 +105,7 @@ export const Columns = (sortDirection, setSortDirection) => {
               width: '10rem',
               display: 'flex',
               alignItems: 'center',
-
-              justifyContent: 'center',
+              justifyContent: 'left',
             }}
           >
             <div
@@ -129,9 +128,8 @@ export const Columns = (sortDirection, setSortDirection) => {
               width: '10rem',
               display: 'flex',
               alignItems: 'center',
-
               marginLeft: '2%',
-              justifyContent: 'center',
+              justifyContent: 'left',
             }}
           >
             <div

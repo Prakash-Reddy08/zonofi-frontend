@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import _ from 'lodash';
+import moment from 'moment';
 import { RootState } from '../root';
 import { userApi } from './api';
 import { SendOTPResponse, UserTokens, VerifyOTPResponse } from './model';
@@ -13,11 +14,13 @@ export interface UserAuthState {
   token?: string;
   refreshToken?: string;
   otp: string;
+  feedsScreenLastVisitedTime: number;
 }
 
 export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
   otp: '',
+  feedsScreenLastVisitedTime: 0,
 };
 
 export const userSlice = createSlice({
@@ -44,6 +47,11 @@ export const userSlice = createSlice({
     },
     authenticate(state) {
       state.isAuthenticated = true;
+      state.feedsScreenLastVisitedTime = moment().valueOf();
+    },
+    updateFeedsScreenLastVisitedTime(state, action: PayloadAction<number>) {
+      console.log(action?.payload, 'action?.payload');
+      state.feedsScreenLastVisitedTime = action?.payload;
     },
   },
   extraReducers: (builder) => {
@@ -64,8 +72,13 @@ export const userSlice = createSlice({
 
 export const userAuthReducer = userSlice.reducer;
 
-export const { onAuthSuccess, onRefreshToken, logOut, authenticate } =
-  userSlice.actions;
+export const {
+  onAuthSuccess,
+  onRefreshToken,
+  logOut,
+  authenticate,
+  updateFeedsScreenLastVisitedTime,
+} = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
   rootState[USERAUTH_FEATURE_KEY];
@@ -90,9 +103,9 @@ export const getIsAuthenticated = createSelector(
   (state) => state.isAuthenticated
 );
 
-// export const getWorkspaceId = createSelector(
-//   getUserAuthState,
-//   (state) => state.userData?.workspace?.id
-// );
+export const getFeedsScreenLastVisitedTime = createSelector(
+  getUserAuthState,
+  (state) => state.feedsScreenLastVisitedTime
+);
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

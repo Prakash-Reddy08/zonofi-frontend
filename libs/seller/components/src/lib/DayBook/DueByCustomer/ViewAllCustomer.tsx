@@ -18,6 +18,10 @@ import {
   dayBookOperations,
   dispatch,
   updateInviteId,
+  getCustomerState,
+  userOperations,
+  getCustomerPartyAccount,
+  getCustomerSearchList,
 } from '@zonofi/seller-store';
 import Card from '../ViewAll/Card';
 import { useNavigation } from '@react-navigation/native';
@@ -27,6 +31,8 @@ import { Pressable } from 'react-native';
 const ViewAllCustomer = (props) => {
   const { dueByCustomerReport, workspaceId, downloadDueByCustomers } = props;
   const dayBookData = useAppSelector(getDayBookState);
+  const customerState = useAppSelector(getCustomerState);
+  const user = userOperations.getUser();
   const navigation = useNavigation();
   const userPreferencesData = useAppSelector(getUserPreferencesState);
   const date =
@@ -57,7 +63,7 @@ const ViewAllCustomer = (props) => {
         startDate: getFiscalDates().thisFiscalStart,
         endDate: `${moment(date?.endDate, 'DD/MM/YYYY').format('YYYY-MM-DD')}`,
         pageNo: pageNo,
-        sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'DueDate',
+        sortBy: sortBy.sortBy !== '' ? sortBy.sortBy : 'amount',
         sortDirection: sortBy.sortDirection ? 'DESC' : 'ASC',
       });
       setStartRecord(response?.startRecord);
@@ -133,72 +139,38 @@ const ViewAllCustomer = (props) => {
     );
   };
 
+  const handleClickCustomer = (inviteId, customerName) => {
+    dispatch(updateInviteId(inviteId));
+    dispatch(
+      getCustomerSearchList({
+        workspaceId: user.workspaceId,
+        searchKey: customerName,
+      })
+    );
+    let ledgerDate = {
+      startDate: customerState?.ledgerSearchFilterInputs.startDate,
+      endDate: customerState?.ledgerSearchFilterInputs?.endDate,
+    };
+    const payloadObj = {
+      workspaceId: user.workspaceId,
+      inviteId: inviteId,
+      dates: ledgerDate,
+    };
+
+    dispatch(getCustomerPartyAccount(payloadObj));
+
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'payments' }],
+    });
+    //@ts-ignore
+    navigation.navigate('customers', {
+      screen: 'profile',
+    });
+  };
+
   const columns = useMemo(
     () => [
-      {
-        id: 'date',
-        Header: () => {
-          return (
-            <div
-              style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '10rem',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Due Date
-              </div>
-              <Pressable
-                onPress={() => {
-                  setShow({ ...show, due: !show.due });
-                  setValue('dueDate');
-                }}
-              >
-                {getSvgComponent(show.due)}
-              </Pressable>
-            </div>
-          );
-        },
-        accessor: (data) => {
-          return (
-            <div
-              style={{
-                width: '10rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '2%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 17,
-                }}
-              >
-                {moment(data?.dueDate).format('DD MMM, YYYY') ?? '-'}
-              </div>
-            </div>
-          );
-        },
-      },
       {
         id: 'customerCode',
         Header: () => {
@@ -211,7 +183,6 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-
                 justifyContent: 'center',
               }}
             >
@@ -235,21 +206,12 @@ const ViewAllCustomer = (props) => {
                 width: '10rem',
                 display: 'flex',
                 alignItems: 'center',
-                marginLeft: '2%',
                 justifyContent: 'center',
               }}
             >
               <div
                 onClick={() => {
-                  dispatch(updateInviteId(data.inviteId));
-                  navigation.reset({
-                    //@ts-ignore
-                    routes: [{ name: 'payments' }],
-                  });
-                  //@ts-ignore
-                  navigation.navigate('customers', {
-                    screen: 'profile',
-                  });
+                  handleClickCustomer(data.inviteId, data.customerName);
                 }}
                 style={{
                   fontFamily: 'Fira Sans',
@@ -299,7 +261,7 @@ const ViewAllCustomer = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 width: '10rem',
-                marginLeft: '4.9%',
+                marginLeft: '2.9%',
               }}
             >
               <div
@@ -309,9 +271,12 @@ const ViewAllCustomer = (props) => {
                   fontWeight: 500,
                   color: Colors.zonoWhite,
                 }}
+                onClick={() => {
+                  handleClickCustomer(data.inviteId, data.customerName);
+                }}
               >
                 <span style={{ borderBottom: '1px solid white' }}>
-                  {data?.customerName ?? '-'}
+                  {_.trim(data?.customerName) ?? '-'}
                 </span>
               </div>
             </div>
@@ -354,7 +319,7 @@ const ViewAllCustomer = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 width: '10rem',
-                marginLeft: '7.4%',
+                marginLeft: '5.4%',
                 justifyContent: 'center',
               }}
             >
@@ -416,7 +381,7 @@ const ViewAllCustomer = (props) => {
                 display: 'flex',
                 alignItems: 'center',
                 width: '10rem',
-                marginLeft: '8.3%',
+                marginLeft: '7.3%',
                 paddingBottom: 17,
                 paddingTop: 17,
                 justifyContent: 'right',

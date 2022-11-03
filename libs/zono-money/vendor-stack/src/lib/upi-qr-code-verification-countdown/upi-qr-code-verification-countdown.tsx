@@ -33,7 +33,7 @@ export const UpiQrCodeVerificationCountdown: React.FC<
 
   return (
     <CountDown
-      until={time}
+      until={300}
       digitStyle={styles.digitBackgroundStyle}
       digitTxtStyle={styles.digitTextStyle}
       onFinish={() => {

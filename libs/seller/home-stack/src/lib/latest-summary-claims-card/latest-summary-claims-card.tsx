@@ -336,7 +336,7 @@ export const LatestSummaryClaimsCard: React.FC<
             getFormattedAmount(response?.data?.creditNoteAmount)
           ).replace(
             'Y',
-            getFormattedDate(response?.data?.creditNoteDate, 'long')
+            getFormattedDate(response?.data?.creditNoteDate, 'long-simple')
           ),
         };
       default:

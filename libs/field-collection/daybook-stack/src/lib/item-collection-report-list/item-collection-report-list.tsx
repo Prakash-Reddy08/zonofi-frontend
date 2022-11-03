@@ -10,11 +10,7 @@ import {
 } from 'react-native-responsive-screen';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {
-  PaymentMedium,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { PaymentMedium, ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
 import moment from 'moment';
 

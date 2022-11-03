@@ -66,7 +66,8 @@ const Calendar = (props) => {
         'days'
       );
       if (
-        selectedPrincipal?.id === 'dae6eca3-fea6-48ee-acb3-8f2cc6e633fa' &&
+        selectedPrincipal?.principalWorkspaceId ===
+          '56079f64-54b5-45f3-bcb5-47cc0badadab' &&
         moment(date?.selection?.startDate)?.year() === 2022 &&
         moment(date?.selection?.startDate, 'MM-DD-YYYY')?.diff(
           moment('11-01-2022', 'MM-DD-YYYY')

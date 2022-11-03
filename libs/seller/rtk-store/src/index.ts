@@ -8,5 +8,6 @@ export * from './bank-account';
 export * from './invoice';
 export * from './home';
 export * from './workspace';
-export * from './ledger';
 export * from './chequebook';
+export * from './ledger';
+export * from './events';
