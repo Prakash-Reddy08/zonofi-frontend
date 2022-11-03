@@ -5,6 +5,7 @@ import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
 import { workspaceSlice } from '../workspace';
 import appReducer from './appReducer';
+import thunk from 'redux-thunk';
 
 const persistConfig = {
   key: 'root',
@@ -27,8 +28,9 @@ const reduxStore = configureStore({
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat(Api.middleware),
+    }).concat([Api.middleware, thunk]),
 });
 
 export const persistor = persistStore(reduxStore);
 export const store = reduxStore;
+export const dispatch = reduxStore?.dispatch;
