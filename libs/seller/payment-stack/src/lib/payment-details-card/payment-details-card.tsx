@@ -17,6 +17,7 @@ import {
   getFormattedAmount,
   getFormattedDate,
   getFormattedString,
+  PaymentStatus,
   StatusVariants,
   useAppSelector,
 } from '@zonofi/seller-utilities';
@@ -76,6 +77,27 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
     }, 800);
   }, [paymentResponse.isLoading]);
 
+  const getStatusStyle = (paymentStatus: string) => {
+    switch (paymentStatus) {
+      case PaymentStatus.SUCCESSFUL:
+        return <Tag variant={StatusVariants.SUCCESS} text={'Successful'} />;
+      case PaymentStatus.PENDING:
+        return <Tag variant={StatusVariants.WARNING} text={'Pending'} />;
+      case PaymentStatus.UNSUCCESSFUL:
+        return <Tag variant={StatusVariants.ERROR} text={'Unsuccessful'} />;
+      case PaymentStatus.CANCELLED:
+        return <Tag variant={StatusVariants.ERROR} text={'Cancelled'} />;
+      case PaymentStatus.SETTLED:
+        return <Tag variant={StatusVariants.WAITING} text={'Settled'} />;
+      case PaymentStatus.SETTLMENT_INITIATED:
+        return (
+          <Tag variant={StatusVariants.WARNING} text={'Settlement Initiated'} />
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <View style={styles.detailsContainer}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -104,11 +126,7 @@ export const PaymentDetailsCard: React.FC<PaymentDetailsCardProps> = ({
           shimmerStyle={styles.shimmer20}
           style={{ marginVertical: 20, marginRight: 10 }}
         >
-          <Tag
-            variant={StatusVariants.SUCCESS}
-            text={'Successful'}
-            style={styles.tag}
-          />
+          {getStatusStyle(paymentResponse?.data?.status)}
         </ShimmerView>
       </View>
       <Divider style={styles.divider} />

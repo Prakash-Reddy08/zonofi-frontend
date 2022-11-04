@@ -29,6 +29,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 export interface OtpFormProps {
   mobileNumber: string;
   navigateToHomeScreen: () => void;
+  navigateToLoginScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -37,6 +38,7 @@ const CELL_COUNT = 4;
 export const OtpForm: React.FC<OtpFormProps> = ({
   mobileNumber,
   navigateToHomeScreen,
+  navigateToLoginScreen,
 }) => {
   const [value, setValue] = useState('');
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -201,7 +203,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
             </Text>
             <Button
               style={styles.editButtonStyle}
-              onPress={() => {}}
+              onPress={navigateToLoginScreen}
               text={Strings.EDIT.toLocaleUpperCase()}
               variant={'plain'}
               textStyle={styles.editButtonText}
@@ -277,11 +279,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         disabled={isOTPInputEmpty && !(isValid && value)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
-        onPress={() =>
-          verifyUser({
-            mobile: `091${mobileNumber}`,
-            otp: value,
-          })
+        onPress={
+          () =>
+            verifyUser({
+              mobile: `091${mobileNumber}`,
+              otp: value,
+            })
           //fetchWorkspace()
         }
       />

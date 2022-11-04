@@ -44,7 +44,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
         const payload = {
           sellerWorkspaceId: workspaceId,
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
           inviteIds: customerItem?.inviteId,
         };
@@ -52,19 +52,19 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       } else {
         const payload = {
           sellerWorkspaceId: workspaceId,
-          status: 'P',
+          // status: 'P',
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
         };
         getPaymentDetailsRequest(payload);
       }
-    }else{
+    } else {
       const payload = {
         sellerWorkspaceId: workspaceId,
-        status: 'P',
+        // status: 'P',
         pageNo: pageNo,
-        pageSize: 3,
+        // pageSize: 3,
         includeSettlement: true,
       };
       getPaymentDetailsRequest(payload);
@@ -77,7 +77,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       setList([...list, ...getPaymentDetailsResponse?.data?.payments]);
     }
   };
-
   useEffect(() => {
     if (
       getPaymentDetailsResponse?.isSuccess &&
@@ -126,12 +125,12 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       </View>
     );
   };
-
   return getPaymentDetailsResponse.isLoading && pageNo === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
       data={list}
+      extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}
       keyExtractor={(item) => item.id}
@@ -149,6 +148,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           paymentId={item?.paymentRefCode ?? Strings.EMPTY}
           invoiceCount={item?.invoices.length ?? Strings.EMPTY}
           paymentType={item?.paymentType ?? Strings.EMPTY}
+          status={item?.status}
         />
       )}
     />

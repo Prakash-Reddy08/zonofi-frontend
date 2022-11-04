@@ -13,7 +13,7 @@ import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 import { useAppSelector } from '@zonofi/seller-utilities';
 import { getAmountToPay, updateAmountToPay } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { BackHandler, ScrollView, StyleSheet, Text } from 'react-native';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 
 export const ManualPaymentScreen: React.FC<
@@ -25,6 +25,19 @@ export const ManualPaymentScreen: React.FC<
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
     });
+  };
+  React.useEffect(() => {
+    BackHandler.addEventListener('hardwareBackPress', hardwareBackPress);
+    return () => {
+      BackHandler.removeEventListener('hardwareBackPress', hardwareBackPress);
+    };
+  }, []);
+  const hardwareBackPress = () => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+    });
+    return true;
   };
   const amountToPay = useAppSelector(getAmountToPay);
   return (

@@ -72,7 +72,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       </View>
     );
   };
-
   return (
     <View style={styles.container}>
       <CustomerLedgerSummaryCard />

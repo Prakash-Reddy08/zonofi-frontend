@@ -43,9 +43,9 @@ export const CustomerInvoiceList: React.FC<CustomerInvoiceListProps> = ({
         const payload = {
           inviteId: customerItem.inviteId,
           sellerWorkspaceId: customerItem.sellerWorkspaceId,
-          invoiceStatus: 'UD',
+          // invoiceStatus: 'UD',
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
         };
         getInvoiceDetailsRequest(payload);
       }

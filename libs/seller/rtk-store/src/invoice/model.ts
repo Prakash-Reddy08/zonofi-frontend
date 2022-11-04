@@ -201,7 +201,7 @@ export interface CustomerInvoicesRequest {
   endDate?: string;
   pageNo?: number;
   pageSize?: number;
-  includeOverDue: boolean;
+  includeOverDue?: boolean;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];

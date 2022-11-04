@@ -1,17 +1,8 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import {
-  Button,
-  colors,
-  fontConfig,
-  GradientView,
-} from '@zonofi/seller-design-system';
-import {
-  CustomerPaymentDetailsCard,
   CustomerPaymentList,
-  PaidInvoiceItem,
-  PaymentDetailsCard,
-  PaymentGroupButton,
   PaymentSummaryCard,
 } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
@@ -20,7 +11,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import moment from 'moment';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>

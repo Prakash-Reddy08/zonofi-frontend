@@ -236,7 +236,6 @@ export const LatestSummaryClaimsCard: React.FC<
         return null;
     }
   };
-
   const getBottomCardData = (
     type: string
   ): {
@@ -270,10 +269,7 @@ export const LatestSummaryClaimsCard: React.FC<
             `${response?.data?.claimMonth} ${response?.data?.claimYear}`
           ).replace(
             'Y',
-            getFormattedDate(
-              response?.data?.remarks[0]?.updatedDate ?? '',
-              'long'
-            )
+            getFormattedDate(response?.data?.remarks[0]?.updatedDate, 'long')
           ),
         };
       case ClaimStatus.ABI_APPROVED:
