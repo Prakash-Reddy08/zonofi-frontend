@@ -8,6 +8,9 @@ import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
 import { workspaceSlice } from '../workspace';
 import { channelsSlice } from '../channels';
+import { messagesSlice } from '../Messages';
+import { ThreadsInfoSlice, threadsSlice } from '../Threads';
+import { customerChannelSlice, customerGroupSlice } from '../Groups';
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -20,6 +23,11 @@ const appReducer = combineReducers({
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
   [channelsSlice?.name]: channelsSlice.reducer,
+  [messagesSlice.name]: messagesSlice.reducer,
+  [threadsSlice.name]: threadsSlice.reducer,
+  [ThreadsInfoSlice.name]: ThreadsInfoSlice.reducer,
+  [customerChannelSlice.name]: customerChannelSlice.reducer,
+  groupData: customerGroupSlice.reducer,
 });
 
 export default appReducer;
