@@ -41,6 +41,7 @@ import PaymentFeed from './svgs/paymentFeed.svg';
 import PaymentFeedGrey from './svgs/paymentFeedGrey.svg';
 import SettlementFeed from './svgs/settlementFeed.svg';
 import SettlementFeedGrey from './svgs/settlementFeedGrey.svg';
+import Upi from './svgs/upi.svg';
 
 export const Z_SVGS = {
   ZonoMoneyIcon: Zono_Money_Icon,
@@ -86,4 +87,5 @@ export const Z_SVGS = {
   PaymentFeedGrey: PaymentFeedGrey,
   SettlementFeed: SettlementFeed,
   SettlementFeedGrey: SettlementFeedGrey,
+  Upi: Upi,
 };

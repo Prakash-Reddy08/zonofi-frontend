@@ -44,7 +44,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
         const payload = {
           sellerWorkspaceId: workspaceId,
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
           inviteIds: customerItem?.inviteId,
         };
@@ -54,17 +54,17 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           sellerWorkspaceId: workspaceId,
           status: 'P',
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
         };
         getPaymentDetailsRequest(payload);
       }
-    }else{
+    } else {
       const payload = {
         sellerWorkspaceId: workspaceId,
         status: 'P',
         pageNo: pageNo,
-        pageSize: 3,
+        // pageSize: 3,
         includeSettlement: true,
       };
       getPaymentDetailsRequest(payload);
@@ -147,9 +147,12 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           date={item?.paymentDate ?? Strings.EMPTY}
           isLoading={getPaymentDetailsResponse.isLoading}
           navigate={navigate}
-          paymentId={item?.paymentRefCode ?? Strings.EMPTY}
+          paymentId={`# ${item?.paymentRefCode}` ?? Strings.EMPTY}
           invoiceCount={item?.invoices.length ?? Strings.EMPTY}
           paymentType={item?.paymentType ?? Strings.EMPTY}
+          name={item?.customerName}
+          paymentMode={item?.paymentMode}
+          invoiceId={item?.invoices[0]?.docNumber}
         />
       )}
     />

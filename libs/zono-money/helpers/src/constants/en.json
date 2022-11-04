@@ -452,5 +452,7 @@
   "ALL_CUSTOMERS": "All Customers",
   "PAID_INVOICE_AMOUNT": "Paid Invoice Amount",
   "UNPAID_INVOICE_AMOUNT": "Unpaid Invoice Amount",
-  "PAYMENT_MODE": "Payment Mode"
+  "PAYMENT_MODE": "Payment Mode",
+  "DUE_INVOICES": "Due Invoices",
+  "TOTAL": "Total"
 }

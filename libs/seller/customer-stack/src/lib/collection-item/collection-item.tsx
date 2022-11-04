@@ -8,9 +8,8 @@ import {
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import _ from 'lodash';
-import React from 'react';
+import React, { useState } from 'react';
 import { Text, TouchableOpacity, View, StyleSheet } from 'react-native';
-import Icon from 'react-native-easy-icon';
 import { Divider } from 'react-native-paper';
 import {
   heightPercentageToDP as hp,
@@ -25,7 +24,6 @@ import {
 } from '@zonofi/shared';
 import {
   getWorkspace,
-  getWorkspaceId,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import {
@@ -33,12 +31,9 @@ import {
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/zono-money-helpers';
-import {
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/field-collection-design-system';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+import { ShimmerText } from '@zonofi/field-collection-design-system';
 import moment from 'moment';
+import PaymentLinkMenu from '../payment-link-menu/payment-link-menu';
 
 /* eslint-disable-next-line */
 export interface CollectionItemProps {
@@ -89,7 +84,7 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
 
   const formattedName = getFormattedString(titleTruncate(customerName, 20));
   const formattedAmount = getFormattedAmount(amount);
-  const formattedDueDate = getFormattedDate(dueDate, 'short-with-year');
+  const formattedDueDate = getFormattedDate(dueDate, 'short-simple');
   const formattedNumber = numberOfInvoices ? numberOfInvoices.toString() : '-';
   const formattedLastPayDate = getFormattedDate(
     lastPaymentDate,
@@ -97,10 +92,12 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   );
 
   const collectionDetails = [
-    { heading: Strings.TOTAL_AMT, value: formattedAmount },
     { heading: Strings.DUE_DATE, value: formattedDueDate },
-    { heading: Strings.NO_OF_INVOICES, value: formattedNumber },
-    // { heading: Strings.LAST_PAYMENT_DATE, value: formattedLastPayDate },
+    { heading: Strings.DUE_INVOICES, value: formattedNumber },
+    {
+      heading: Strings.LAST_PAID_ON.replace('X', ''),
+      value: formattedLastPayDate,
+    },
   ];
 
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
@@ -108,20 +105,19 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef1 = React.useRef<ShimmerRefObject>(null);
   const viewRef2 = React.useRef<ShimmerRefObject>(null);
+  const [showOptions, setShowOptions] = useState(false);
 
-  
   const getTagColour = () => {
     const dateDiff = moment(dueDate).diff(
       moment().format('YYYY-MM-DD'),
       'days'
     );
     return dateDiff <= -8 ? (
-      <Tag variant={StatusVariants.WAITING} text="OVERDUE" />
+      <Tag variant={StatusVariants.NEUTRAL} text="OVERDUE" />
     ) : dateDiff >= 8 ? (
       <Tag variant={StatusVariants.ERROR} text="Due" />
     ) : null;
   };
-
 
   React.useEffect(() => {
     setTimeout(() => {
@@ -151,56 +147,38 @@ export const CollectionItem: React.FC<CollectionItemProps> = ({
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer30}
           />
+          <ShimmerText
+            ref={ref3}
+            text={
+              <Text>
+                <View style={styles.icon}>
+                  <Z_SVGS.User />
+                </View>
+                {customerCode}
+              </Text>
+            }
+            textStyle={styles.regularText}
+            shimmerStyle={styles.shimmer15}
+          />
+        </View>
+        <View>
           <View style={styles.row}>
-            {/* <ShimmerText
-              ref={ref2}
-              text={
-                <Text>
-                  <View style={styles.icon}>
-                    <Z_SVGS.User />
-                  </View>
-                  {customerCode}
-                </Text>
-              }
-              textStyle={styles.regularText}
-              shimmerStyle={styles.shimmer15}
-            />
-            <Text style={styles.regularText}>{` | `}</Text> */}
             <ShimmerText
-              ref={ref3}
-              text={
-                <Text>
-                  <View style={styles.icon}>
-                    <Z_SVGS.Phone />
-                  </View>
-                  {mobileNo}
-                </Text>
-              }
-              textStyle={styles.regularText}
-              shimmerStyle={styles.shimmer15}
+              ref={ref2}
+              text={formattedAmount}
+              textStyle={styles.regular18}
+              shimmerStyle={styles.shimmer30}
             />
+            <PaymentLinkMenu
+              sharePaymentLink={sharePaymentLink}
+              amount={amount}
+              isLoading={response.isFetching}
+            />
+          </View>
+          <View style={styles.tag}>
             {variant !== CollectionListVariants.OVERDUE && getTagColour()}
           </View>
         </View>
-        {!_.isUndefined(amount) && (
-          <ShimmerView ref={viewRef2} shimmerStyle={styles.shimmerButton}>
-            <TouchableOpacity style={styles.button} onPress={sharePaymentLink}>
-              {response.isFetching ? (
-                <LoadingSpinner size={'small'} />
-              ) : (
-                <>
-                  <Icon
-                    name="forward"
-                    type="entypo"
-                    color={colors.mayaBlue.color}
-                    size={18}
-                  />
-                  <Text style={styles.buttonText}>{Strings.PAYMENT_LINK}</Text>
-                </>
-              )}
-            </TouchableOpacity>
-          </ShimmerView>
-        )}
       </View>
       <Divider style={styles.divider} />
       <View style={styles.lowerSection}>
@@ -229,7 +207,7 @@ const styles = StyleSheet.create({
   upperSection: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
+    // alignItems: 'center',
     paddingLeft: wp(4),
     paddingRight: wp(2),
   },
@@ -246,17 +224,19 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: colors.arsenic.teritiary,
-    paddingVertical: hp(0.25),
-    paddingHorizontal: wp(1),
+    // paddingVertical: hp(2),
+    // paddingHorizontal: wp(2),
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 4,
+    margin: 0,
   },
   buttonText: {
     ...fontConfig.default.regular,
-    fontSize: 12,
+    fontSize: 14,
     color: colors.mayaBlue.color,
-    marginTop: -hvp(5),
+    paddingLeft: wp(1),
+    // marginTop: -hvp(5),
   },
   divider: {
     backgroundColor: colors.manatee.opacity20,
@@ -268,7 +248,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: wp(4),
   },
-  row: { flexDirection: 'row' },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
   shimmer15: {
     width: wp(15),
     marginVertical: hp(0.5),
@@ -282,7 +262,16 @@ const styles = StyleSheet.create({
     height: hp(3),
     marginVertical: hp(0.5),
   },
-  icon: { marginBottom: -hvp(20), paddingRight: wvp(1) },
+  icon: {
+    paddingRight: wvp(1),
+    paddingTop: hvp(1),
+  },
+  regular18: {
+    ...fontConfig.default.regular,
+    fontSize: 18,
+    color: colors.jellyBean.color,
+  },
+  tag: { marginTop: wp(1), marginRight: wp(5) },
 });
 
 export default CollectionItem;
