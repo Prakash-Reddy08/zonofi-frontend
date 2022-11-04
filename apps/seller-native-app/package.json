@@ -95,6 +95,17 @@
     "react-native-pager-view": "*",
     "react-native-webview": "*",
     "randomcolor": "*",
-    "redux-flipper": "*"
+    "redux-flipper": "*",
+    "metro-config": "*",
+    "@react-navigation/elements": "*",
+    "reselect": "*",
+    "redux-thunk": "*",
+    "uuid": "*",
+    "file-saver": "*",
+    "query-string": "*",
+    "buffer": "*",
+    "redux": "*",
+    "react-native-parsed-text": "*",
+    "react-native-communications": "*"
   }
 }

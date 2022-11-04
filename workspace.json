@@ -33,6 +33,8 @@
     "seller-web-app": "apps/seller-web-app",
     "seller-web-app-e2e": "apps/seller-web-app-e2e",
     "shared": "libs/shared",
+    "test-app": "apps/test-app",
+    "test-app-e2e": "apps/test-app-e2e",
     "web-app": "apps/web-app",
     "web-app-e2e": "apps/web-app-e2e",
     "zono-money": "libs/zono-money",
@@ -47,5 +49,6 @@
     "zono-money-reward-stack": "libs/zono-money/reward-stack",
     "zono-money-store": "libs/zono-money/store",
     "zono-money-vendor-stack": "libs/zono-money/vendor-stack"
-  }
+  },
+  "$schema": "./node_modules/nx/schemas/workspace-schema.json"
 }

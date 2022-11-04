@@ -1,5 +1,5 @@
 {
-  "root": "libs/seller/settings-stack",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/settings-stack/src",
   "projectType": "library",
   "tags": [],
@@ -13,9 +13,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/seller/settings-stack"],
+      "outputs": ["{workspaceRoot}/coverage/libs/seller/settings-stack"],
       "options": {
-        "jestConfig": "libs/seller/settings-stack/jest.config.js",
+        "jestConfig": "libs/seller/settings-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }

@@ -1,10 +1,10 @@
 {
-  "root": "apps/seller-web-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/seller-web-app/src",
   "projectType": "application",
   "targets": {
     "build": {
-      "executor": "@nrwl/web:webpack",
+      "executor": "@nrwl/webpack:webpack",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -37,11 +37,17 @@
           "namedChunks": false,
           "extractLicenses": true,
           "vendorChunk": false
+        },
+        "development": {
+          "extractLicenses": false,
+          "optimization": false,
+          "sourceMap": true,
+          "vendorChunk": true
         }
       }
     },
     "serve": {
-      "executor": "@nrwl/web:dev-server",
+      "executor": "@nrwl/webpack:dev-server",
       "options": {
         "buildTarget": "seller-web-app:build",
         "hmr": true
@@ -50,8 +56,12 @@
         "production": {
           "buildTarget": "seller-web-app:build:production",
           "hmr": false
+        },
+        "development": {
+          "buildTarget": "seller-web-app:build:development"
         }
-      }
+      },
+      "defaultConfiguration": "development"
     },
     "lint": {
       "executor": "@nrwl/linter:eslint",
@@ -62,9 +72,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/apps/seller-web-app"],
+      "outputs": ["{workspaceRoot}/coverage/apps/seller-web-app"],
       "options": {
-        "jestConfig": "apps/seller-web-app/jest.config.js",
+        "jestConfig": "apps/seller-web-app/jest.config.ts",
         "passWithNoTests": true
       }
     }

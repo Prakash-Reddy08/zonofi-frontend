@@ -139,3 +139,13 @@ node_modules/
 ## Nested node_modules
 
 node_modules/
+## Nested node_modules
+
+node_modules/
+
+apps/test-e2e/artifacts
+## Nested node_modules
+
+node_modules/
+
+apps/test-app-e2e/artifacts
