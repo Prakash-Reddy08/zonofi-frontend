@@ -6,6 +6,7 @@ import { invoiceSlice } from '../invoice';
 import { ledgerSlice } from '../ledger';
 import { paymentSlice } from '../payment';
 import { toastSlice } from '../toast';
+import { userPreferenceSlice } from '../user-preference';
 import { workspaceSlice } from '../workspace';
 
 const appReducer = combineReducers({
@@ -18,6 +19,7 @@ const appReducer = combineReducers({
   [invoiceSlice.name]: invoiceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
+  [userPreferenceSlice.name]: userPreferenceSlice.reducer,
 });
 
 export default appReducer;

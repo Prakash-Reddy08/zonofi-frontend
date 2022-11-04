@@ -1,70 +1,40 @@
-import { colors } from '@zonofi/seller-design-system';
+import { Button, colors } from '@zonofi/seller-design-system';
 import { fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
-
 import React, { useState } from 'react';
-
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  StyleSheet,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
-} from 'react-native';
-import Icon from 'react-native-easy-icon';
-import Animated, {
-  Easing,
-  interpolate,
-  useAnimatedStyle,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import { View, StyleSheet } from 'react-native';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { DatePickerModalData } from '../date-picker-modal-data/date-picker-modal-data';
-import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
 import { DatePickerModal as RNDatePickerModal } from 'react-native-paper-dates';
+import { getSelectedDates, useAppSelector } from '@zonofi/seller-utilities';
+import { useDispatch } from 'react-redux';
+import {
+  FilterType,
+  getDateFilters,
+  SelectedDateFilterType,
+  updateDateFilter,
+} from '@zonofi/seller-rtk-store';
+
 /* eslint-disable-next-line */
 export interface DatePickerModalProps {
-  // text: string;
-  visible: boolean;
-  size?: number;
-  onPress: () => void;
+  closeModal: () => void;
+  currentSegment: SelectedDateFilterType;
 }
 
 export const DatePickerModal: React.FC<DatePickerModalProps> = ({
-  // text,
-  visible,
-  size = 25,
-  onPress,
+  closeModal,
+  currentSegment,
 }) => {
-  const viewOpacity = useSharedValue(0);
-
-  const show = () => {
-    viewOpacity.value = withTiming(1, {
-      duration: 200,
-      easing: Easing.linear,
-    });
-  };
-
-  const hide = () => {
-    viewOpacity.value = withTiming(0, {
-      duration: 200,
-      easing: Easing.linear,
-    });
-  };
-  const [currIndex, setCurrIndex] = React.useState(0);
-
-  React.useEffect(() => {
-    if (visible) {
-      show();
-    } else {
-      hide();
-    }
-  }, [visible]);
+  const dateFilterOptions = [
+    FilterType.TODAY,
+    FilterType.YESTERDAY,
+    FilterType.THIS_MONTH,
+    FilterType.THIS_QUARTER,
+    FilterType.THIS_FINANCIAL_YEAR,
+    FilterType.SELECT_DATE_RANGE,
+  ];
 
   const [dateSelection, setDateSelection] = useState({
     startDate: new Date(),
@@ -72,11 +42,7 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
   });
 
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [range, setRange] = useState({
-    startDate: dateSelection.startDate,
-    endDate: dateSelection.endDate,
-  });
-  // Date Range Modal
+
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
   }, [openDateRange]);
@@ -84,65 +50,81 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
   const onConfirm = React.useCallback(
     ({ startDate, endDate }) => {
       setOpenDateRange(false);
-      setRange({ startDate, endDate });
       setDateSelection({
         startDate: startDate,
         endDate: endDate,
       });
     },
-    [setOpenDateRange, setRange]
+    [setOpenDateRange, setDateSelection]
   );
+
+  const selectedDateFilter =
+    useAppSelector(getDateFilters)[currentSegment].type;
+
+  const [selectedOption, setSelectedOption] = useState(
+    dateFilterOptions.findIndex((x) => x === selectedDateFilter)
+  );
+  const dispatch = useDispatch();
+  const applyFilter = () => {
+    if (dateFilterOptions[selectedOption] === FilterType.SELECT_DATE_RANGE) {
+      const dates = getSelectedDates(
+        FilterType.SELECT_DATE_RANGE,
+        dateSelection.startDate,
+        dateSelection.endDate
+      );
+      dispatch(
+        updateDateFilter({
+          segment: currentSegment,
+          type: FilterType.SELECT_DATE_RANGE,
+          startDate: dates.startDate,
+          endDate: dates.endDate,
+        })
+      );
+    } else {
+      const dates = getSelectedDates(dateFilterOptions[selectedOption]);
+      dispatch(
+        updateDateFilter({
+          segment: currentSegment,
+          type: dateFilterOptions[selectedOption],
+          startDate: dates.startDate,
+          endDate: dates.endDate,
+        })
+      );
+    }
+    closeModal();
+  };
+
   return (
     <View style={styles.container}>
-      <DatePickerModalData
-        text={'Today'}
-        visible={true}
-        onPress={function (): void {
-          throw new Error('Function not implemented.');
-        }}
-      />
-      <DatePickerModalData
-        text={'Yesterday'}
-        visible={false}
-        onPress={function (): void {
-          throw new Error('Function not implemented.');
-        }}
-      />
-      <DatePickerModalData
-        text={'This Month'}
-        visible={false}
-        onPress={function (): void {
-          throw new Error('Function not implemented.');
-        }}
-      />
-      <DatePickerModalData
-        text={'This Quarter'}
-        visible={false}
-        onPress={function (): void {
-          throw new Error('Function not implemented.');
-        }}
-      />
-      <DatePickerModalData
-        text={'This Financial Year'}
-        visible={false}
-        onPress={function (): void {
-          throw new Error('Function not implemented.');
-        }}
-      />
-      <DatePickerModalData
-        text={'Select Date Range'}
-        visible={false}
-        onPress={() => setOpenDateRange(true)}
-        displayArrow={true}
+      {dateFilterOptions.map((item, index) => {
+        return (
+          <DatePickerModalData
+            key={index}
+            text={item}
+            displayArrow={item === FilterType.SELECT_DATE_RANGE}
+            selected={index === selectedOption}
+            onPress={() => {
+              setSelectedOption(index);
+              if (item === FilterType.SELECT_DATE_RANGE) {
+                setOpenDateRange(true);
+              }
+            }}
+          />
+        );
+      })}
+      <Button
+        variant="gradient"
+        text="Apply Date Filter"
+        onPress={applyFilter}
+        outerStyle={{ marginHorizontal: wp(5), marginBottom: hp(2) }}
       />
       <RNDatePickerModal
         locale="en"
         mode="range"
         visible={openDateRange}
         onDismiss={onDismiss}
-        startDate={range.startDate}
-        endDate={range.endDate}
-        // date={range.date}
+        startDate={dateSelection.startDate}
+        endDate={dateSelection.endDate}
         onConfirm={onConfirm}
       />
     </View>

@@ -34,11 +34,11 @@ export const MonthlyLedgerSummary: React.FC<
         inviteId: inviteId,
         startDate: getFormattedDate(
           moment().startOf('month').toString(),
-          'date-time-query'
+          'date-time-start'
         ),
         endDate: getFormattedDate(
           moment().endOf('month').toString(),
-          'date-time-query'
+          'date-time-end'
         ),
       });
     }

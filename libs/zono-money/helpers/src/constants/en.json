@@ -427,7 +427,7 @@
   "SUMMARY": "Summary",
   "NO_TRANSACTIONS": "There are no transactions in the given dates",
   "LAST_30_DAYS": "Last 30 Days",
-  "DATE_RANGE": "Date Range",
+  "DATE_RANGE": "Date Range: ",
   "DASHBOARD": "Dashboard",
   "PRINCIPAL_LEDGER": "Principal Ledger",
   "TOT_SUCCESSFUL_PAYMENT": "Successful Payment",

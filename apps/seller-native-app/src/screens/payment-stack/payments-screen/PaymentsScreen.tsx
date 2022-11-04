@@ -12,11 +12,13 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { DatePicker } from '@zonofi/shared';
+import { SelectedDateFilterType } from '@zonofi/seller-rtk-store';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
   const navigate = (id: string) => {
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN, {
       paymentId: id,
     });
@@ -24,7 +26,7 @@ export const PaymentsScreen: React.FC<
 
   return (
     <GradientView>
-      <DatePicker />
+      <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
       <PaymentSummaryCard />
       <View style={styles.textView}>
         <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>

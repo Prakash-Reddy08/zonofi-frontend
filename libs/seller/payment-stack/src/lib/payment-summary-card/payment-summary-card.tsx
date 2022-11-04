@@ -14,7 +14,9 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvoiceItemData,
+  getDateFilters,
   getWorkspaceId,
+  SelectedDateFilterType,
   useLazyGetPaymentDetailsQuery,
 } from '@zonofi/seller-rtk-store';
 import { getFormattedAmount, useAppSelector } from '@zonofi/seller-utilities';
@@ -37,6 +39,8 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
   const [request, response] = useLazyGetPaymentDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const dateFilterDates =
+    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
 
   useEffect(() => {
     request({
@@ -45,9 +49,11 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
       sellerWorkspaceId: workspaceId,
       includeSettlement: true,
       inviteIds: customerItem?.inviteId,
+      startDate: dateFilterDates.startDate,
+      endDate: dateFilterDates.endDate,
     });
-  }, [request]);
-  console.warn(response, 'response');
+  }, [request, dateFilterDates]);
+
   const primaryContentRef = React.useRef<ShimmerTextRefObject>(null);
   const secondaryContentRef = React.useRef<ShimmerTextRefObject>(null);
   const teritiaryContentRef = React.useRef<ShimmerTextRefObject>(null);

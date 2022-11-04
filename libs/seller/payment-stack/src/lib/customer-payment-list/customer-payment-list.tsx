@@ -1,8 +1,10 @@
 import { colors } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
+  getDateFilters,
   getWorkspaceId,
   PaymentList,
+  SelectedDateFilterType,
   showToast,
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
@@ -38,15 +40,20 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   const [list, setList] = useState<PaymentList[]>([]);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceId = useAppSelector(getWorkspaceId);
+  const dateFilterDates =
+    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
+
   useEffect(() => {
     if (!areNil([customerItem, customerItem?.sellerWorkspaceId])) {
       if (includeInviteId) {
         const payload = {
           sellerWorkspaceId: workspaceId,
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
           inviteIds: customerItem?.inviteId,
+          startDate: dateFilterDates.startDate,
+          endDate: dateFilterDates.endDate,
         };
         getPaymentDetailsRequest(payload);
       } else {
@@ -54,24 +61,26 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           sellerWorkspaceId: workspaceId,
           status: 'P',
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
+          startDate: dateFilterDates.startDate,
+          endDate: dateFilterDates.endDate,
         };
         getPaymentDetailsRequest(payload);
       }
-    }else{
+    } else {
       const payload = {
         sellerWorkspaceId: workspaceId,
         status: 'P',
         pageNo: pageNo,
-        pageSize: 3,
+        // pageSize: 3,
         includeSettlement: true,
+        startDate: dateFilterDates.startDate,
+        endDate: dateFilterDates.endDate,
       };
       getPaymentDetailsRequest(payload);
     }
-  }, [pageNo]);
-
-  console.log(includeInviteId, 'getPaymentDetailsResponse');
+  }, [pageNo, dateFilterDates]);
 
   const parseData = () => {
     if (getPaymentDetailsResponse?.data?.payments) {
@@ -105,6 +114,9 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       );
     }
   }, [getPaymentDetailsResponse]);
+
+  console.error('response ', getPaymentDetailsResponse);
+  console.error('list ', list);
 
   const onListEnd = () => {
     if (!config.noMoreData) {
