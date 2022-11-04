@@ -43,7 +43,7 @@ export const CustomerProfileScreen: React.FC<
   const [routes] = React.useState([
     { key: SELLER_NATIVE_APP_ROUTES.INVOICE_LIST, title: 'Invoices' },
     { key: SELLER_NATIVE_APP_ROUTES.PAYMENT_LIST, title: 'Payments' },
-    { key: SELLER_NATIVE_APP_ROUTES.LEDGER_LIST, title: 'Ledgers' },
+    { key: SELLER_NATIVE_APP_ROUTES.LEDGER_LIST, title: 'Ledger' },
     {
       key: SELLER_NATIVE_APP_ROUTES.PROFILE_ACCOUNT_DETAILS,
       title: 'Account Details',
