@@ -63,6 +63,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
         currencyCode: 'INR',
         generateQr: true,
         paymentProvider: PaymentProvider.CFAUTOCOLLECT,
+        docNumberToClear : [docNumber]
       },
     });
   };
@@ -76,7 +77,7 @@ export const GenerateQrButton: React.FC<GenerateQrButtonProps> = ({
         createPaymentWithoutTokenResponse.data.paymentRequestId,
       ])
     ) {
-      if (createPaymentWithoutTokenResponse.data.qrImage) {
+      if (createPaymentWithoutTokenResponse?.data?.qrImage) {
         dispatch(addQRImage(createPaymentWithoutTokenResponse.data.qrImage));
         dispatch(
           updatePaymentRequestId(

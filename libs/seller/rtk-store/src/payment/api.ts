@@ -118,4 +118,5 @@ export const {
   useLazyGetOfflinePaymentDetailsQuery,
   useLazyGetPaymentDetailsQuery,
   useLazyGetIndividualPaymentsQuery,
+  useGetPaymentLinkQuery,
 } = paymentApi;

@@ -6,6 +6,7 @@ import {
 } from '@zonofi/shared';
 import moment from 'moment';
 import {
+  getCustomerInvoiceItemData,
   getWorkspaceId,
   useGetCustomerInvoicesMutation,
 } from '@zonofi/seller-rtk-store';
@@ -24,14 +25,16 @@ export const MonthlyLedgerSummary: React.FC<
 > = ({}) => {
   const month = moment().format('MMMM');
   const [fetch, response] = useGetCustomerInvoicesMutation();
+  const customer = useAppSelector(getCustomerInvoiceItemData);
+ 
   const workspaceId = useAppSelector(getWorkspaceId);
-  const inviteId = '01774a51-27ac-4f0a-b23c-8183166e4d96';
+
 
   React.useEffect(() => {
-    if (!areNil([workspaceId, inviteId])) {
+    if (!areNil([workspaceId, customer?.inviteId])) {
       fetch({
         sellerWorkspaceId: workspaceId,
-        inviteId: inviteId,
+        inviteId: customer?.inviteId,
         startDate: getFormattedDate(
           moment().startOf('month').toString(),
           'date-time-query'
@@ -40,9 +43,10 @@ export const MonthlyLedgerSummary: React.FC<
           moment().endOf('month').toString(),
           'date-time-query'
         ),
+        includeOverDue: false
       });
     }
-  }, [workspaceId, inviteId]);
+  }, [workspaceId, customer?.inviteId]);
 
   const customerDetails = response.data?.customers[0];
   return (

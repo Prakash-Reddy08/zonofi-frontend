@@ -91,7 +91,7 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
             textStyle={[
               styles.regularText12,
               {
-                color: colors.munsellGreen.color,
+                color: colors.venetianRed.color,
               },
             ]}
           />
@@ -103,7 +103,7 @@ export const LedgerItem: React.FC<LedgerItemProps> = ({
             textStyle={[
               styles.regularText12,
               {
-                color: colors.venetianRed.color,
+                color: colors.munsellGreen.color,
               },
             ]}
           />

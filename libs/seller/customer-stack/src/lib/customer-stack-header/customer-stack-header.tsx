@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
@@ -12,12 +12,11 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getCustomerInvoiceItemData,
   getWorkspace,
-  useLazyGetPaymentLinkQuery,
+  useGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { Strings } from '@zonofi/zono-money-helpers';
 
 /* eslint-disable-next-line */
 export interface CustomerStackHeaderProps {
@@ -41,27 +40,23 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
     }
   };
   const customer = useAppSelector(getCustomerInvoiceItemData);
-  const [fetch, response] = useLazyGetPaymentLinkQuery();
   const workspaceDetails = useAppSelector(getWorkspace);
 
-  const sharePaymentLink = () => {
-    fetch({
+  const { data } = useGetPaymentLinkQuery(
+    {
       workspaceId: workspaceDetails?.id,
       inviteId: customer?.inviteId,
-    });
-  };
+    },
+    { skip: _.isEmpty(customer?.inviteId) }
+  );
 
-  React.useEffect(() => {
-    if (
-      !response?.isFetching &&
-      response?.isSuccess &&
-      response?.data?.linkURL
-    ) {
-      const message = `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`;
-      shareMessage(message);
+  const sharePaymentLink = () => {
+    if (data) {
+      shareMessage(
+        `Dear ${customer?.companyName}, \n${workspaceDetails?.spaceName} has requested to pay online using ${data?.linkURL}, Ignore if already paid.\nSimplify collection and Credit.`
+      );
     }
-  }, [response, customer?.inviteId]);
-
+  };
   return (
     <Header
       leftContainer={
