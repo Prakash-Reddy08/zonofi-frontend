@@ -94,6 +94,7 @@
     "react-native-tab-view": "*",
     "react-native-pager-view": "*",
     "react-native-webview": "*",
-    "randomcolor": "*"
+    "randomcolor": "*",
+    "redux-flipper": "*"
   }
 }

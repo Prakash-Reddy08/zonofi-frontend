@@ -21,6 +21,8 @@ const rootReducer = (state: any, action: any) => {
 };
 
 const pReducer = persistReducer(persistConfig, rootReducer);
+//@ts-ignore
+const createDebugger = require('redux-flipper').default;
 
 const reduxStore = configureStore({
   reducer: pReducer,
@@ -28,7 +30,9 @@ const reduxStore = configureStore({
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat([Api.middleware, thunk]),
+    })
+      .concat([Api.middleware, thunk])
+      .concat(createDebugger()),
 });
 
 export const persistor = persistStore(reduxStore);
