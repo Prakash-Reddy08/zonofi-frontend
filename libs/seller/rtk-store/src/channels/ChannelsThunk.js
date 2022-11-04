@@ -1,6 +1,6 @@
 //@ts-nocheck
 import { channelsOperations } from './Operations';
-import { axiosApi } from '../api';
+import { axiosApi as Api } from '../api';
 // import {
 //   UploadToS3New,
 //   isWeb,
@@ -25,7 +25,7 @@ import _ from 'lodash';
 export const createChannel = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {
-    const response = await axiosApi.post('channel', channelObj);
+    const response = await Api.post('channel', channelObj);
     if (response?.status === 200) {
       const channel = response.data;
       let mediaItem = {};
@@ -239,7 +239,7 @@ export const getChannelMembers = (payload) => async (dispatch) => {
   try {
     const response = await Api.get(`channel/${id}`);
     const channelData = response.data;
-
+    console.warn(channelData, 'channelDatachannelData');
     let mediaItem = {};
     if (channelData?.contentType) {
       mediaItem = {

@@ -29,6 +29,8 @@ const pubNubClient = new PubNub({
   uuid: _.uniqueId(),
 });
 
+console.warn(store.getState()?.channels, 'channlesDataStore')
+
 const App = () => {
 
   return (

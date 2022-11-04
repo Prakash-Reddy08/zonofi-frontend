@@ -33,7 +33,6 @@ export const axiosApi = axios.create({
 axiosApi.interceptors.request.use(
   (config) => {
     const headers = buildHeadersInstance();
-    console.warn(headers, 'config');
 
     config.headers = {
       ...config.headers,

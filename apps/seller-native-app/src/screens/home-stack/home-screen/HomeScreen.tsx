@@ -26,7 +26,7 @@ import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import Animated from 'react-native-reanimated';
 import { usePubNubService } from '@zonofi/shared';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import { getWorkspaceId, useLazyGetEventsQuery , channelsOperations, dispatch, store } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
@@ -42,8 +42,7 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     usePubNubService();
   const [fetchEvents, eventsResponse] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-
-
+  
   React.useEffect(() => {
     addListenersAndSubscribers();
     fetchEvents({
@@ -53,6 +52,17 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
         pageNo: 1,
       },
     });
+
+    const getChannels = async() => {
+      dispatch(channelsOperations.getChannelMembers({
+        id: '023151bc-b459-4478-9d8e-c41d5cdc2e58'
+      }))
+    }
+
+    getChannels();
+    console.log(store?.getState().channels, 'homeChannelsData')
+
+    
   }, []);
 
   const Principal = () => (
