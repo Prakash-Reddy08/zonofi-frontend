@@ -30,6 +30,7 @@ export const CustomerLedgerSummaryCard: React.FC<
       fetch({
         sellerWorkspaceId: workspaceId,
         inviteId: customer?.inviteId,
+        includeOverDue: false,
       });
     }
   }, [workspaceId, customer?.inviteId]);
@@ -55,11 +56,11 @@ export const CustomerLedgerSummaryCard: React.FC<
         dividerColor={colors.metallicSilver.color}
         primaryContent={getFormattedAmount(customerDetails?.totalCredit)}
         primaryHeader={Strings.CREDITED}
-        primaryContentColor={colors.crayolaGreen.color}
+        primaryContentColor={colors.venetianRed.color}
         primaryContentLoading={response?.isLoading}
         secondaryHeader={Strings.DEBITED}
         secondaryContent={getFormattedAmount(customerDetails?.totalDebit)}
-        secondaryContentColor={colors.venetianRed.color}
+        secondaryContentColor={colors.crayolaGreen.color}
         secondaryContentLoading={response.isLoading}
       />
     </View>

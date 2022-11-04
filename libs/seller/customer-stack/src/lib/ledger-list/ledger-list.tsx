@@ -41,7 +41,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
         startDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalStart,
         endDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalEnd,
         pageNo: pageNo,
-        // pageSize: 6,
+        pageSize: 6,
       });
     }
   }, [workspaceId, customer?.inviteId, pageNo]);
@@ -53,7 +53,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
   };
 
   React.useEffect(() => {
-    if (response.isSuccess && response.data) {
+    if (!response.isFetching && response?.isSuccess && response.data) {
       paginate(response, response.data?.partyAccountBook, parseData);
     }
   }, [response]);
@@ -65,7 +65,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       stopPagination();
     }
   };
-
   const onEmptyList = () => {
     return (
       <View style={styles.emptyContainer}>
@@ -76,7 +75,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
   return (
     <View style={styles.container}>
       <CustomerLedgerSummaryCard />
-      <MonthlyLedgerSummary />
+      {/* <MonthlyLedgerSummary /> */}
       <Divider style={styles.divider} />
       {response.isFetching && pageNo === 1 ? (
         <View style={styles.emptyContainer}>

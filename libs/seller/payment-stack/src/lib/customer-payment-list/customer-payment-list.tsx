@@ -71,7 +71,6 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     }
   }, [pageNo]);
 
-  console.log(includeInviteId, 'getPaymentDetailsResponse');
 
   const parseData = () => {
     if (getPaymentDetailsResponse?.data?.payments) {

@@ -35,7 +35,6 @@ export const Header: React.FC<HeaderProps> = ({
         const count = events?.filter(
           (x) => moment(lastRefreshedDateTime).diff(x?.date) < 0
         )?.length;
-        console.log(events, count, 'EVENTS');
         setBadgeCount(count ?? 0);
       }
     }, [events, lastRefreshedDateTime])
