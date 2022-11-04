@@ -4,7 +4,7 @@ import { store } from '../../root';
 export const eventsNativeSelectors = customerChannelAdapter.getSelectors();
 
 export const getCustomerChannelStore = () =>
-  store.getState().groupData.entities;
+  store.getState().groupData.customerChannelsData;
 
 export const getCustomerChannelItems = (
   customerChannel = getCustomerChannelStore()

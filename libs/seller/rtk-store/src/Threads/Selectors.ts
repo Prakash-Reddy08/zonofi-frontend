@@ -14,7 +14,7 @@ export const threadsNativeSelectors = threadsAdapter.getSelectors();
 
 export const getAllThreads = (threads) => {
   if (!threads) {
-    threads = store.getState().threads;
+    threads = store.getState().threadsData;
   }
   console.log(threads, '2', threadsNativeSelectors.selectAll(threads));
   return threadsNativeSelectors.selectAll(threads);
