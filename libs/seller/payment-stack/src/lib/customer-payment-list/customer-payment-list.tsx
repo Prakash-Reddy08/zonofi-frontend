@@ -44,7 +44,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
         const payload = {
           sellerWorkspaceId: workspaceId,
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
           inviteIds: customerItem?.inviteId,
         };
@@ -54,7 +54,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           sellerWorkspaceId: workspaceId,
           // status: 'P',
           pageNo: pageNo,
-          pageSize: 3,
+          // pageSize: 3,
           includeSettlement: true,
         };
         getPaymentDetailsRequest(payload);
@@ -64,7 +64,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
         sellerWorkspaceId: workspaceId,
         // status: 'P',
         pageNo: pageNo,
-        pageSize: 3,
+        // pageSize: 3,
         includeSettlement: true,
       };
       getPaymentDetailsRequest(payload);
@@ -131,6 +131,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   ) : (
     <FlatList
       data={list}
+      extraData={list}
       removeClippedSubviews={true}
       initialNumToRender={5}
       keyExtractor={(item) => item.id}

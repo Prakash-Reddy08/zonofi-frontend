@@ -111,6 +111,9 @@ export const PrincipalScreen: React.FC<
             </TouchableOpacity>
           )}
         </View>
+        <Text style={[styles.medium12, styles.paddingT20]}>
+          {Strings.PRINCIPAL_LEDGER}
+        </Text>
         <LedgerSummaryCard
           workspaceId={workspaceId}
           principalId={selectedPrincipal?.id}
