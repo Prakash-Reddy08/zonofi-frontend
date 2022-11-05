@@ -95,7 +95,7 @@
     "react-native-android-location-services-dialog-box": "^2.8.2",
     "react-native-asset": "^2.0.1",
     "react-native-blob-util": "^0.16.0",
-    "react-native-config": "1.4.6",
+    "react-native-config": "^1.4.11",
     "react-native-confirmation-code-field": "^7.3.0",
     "react-native-countdown-circle-timer": "^3.0.9",
     "react-native-countdown-component": "^2.7.1",

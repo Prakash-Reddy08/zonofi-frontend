@@ -6,7 +6,7 @@ module.exports = (async () => {
   const {
     resolver: { sourceExts, assetExts },
   } = await getDefaultConfig();
-  return withNxMetro(
+  const { projectRoot, ...cfg } = withNxMetro(
     {
       transformer: {
         getTransformOptions: async () => ({
@@ -26,13 +26,14 @@ module.exports = (async () => {
     {
       // Change this to true to see debugging info.
       // Useful if you have issues resolving modules
-      debug: false,
-      // all the file extensions used for imports other than 'ts', 'tsx', 'js', 'jsx', 'json'
-      extensions: [],
-      // the project root to start the metro server
       projectRoot: __dirname,
-      // Specify folders to watch, in addition to Nx defaults (workspace libraries and node_modules)
       watchFolders: [],
+      debug: false,
+      // all the file extensions used for imports other than 'ts', 'tsx', 'js', 'jsx'
+      extensions: [],
     }
   );
+  cfg.watchFolders = [projectRoot]; // <- using the projectRoot for watchFolders
+
+  return cfg;
 })();

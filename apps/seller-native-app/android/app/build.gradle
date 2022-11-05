@@ -1,4 +1,12 @@
 apply plugin: "com.android.application"
+
+project.ext.envConfigFiles = [
+  productiondebug: "../../.env.seller.prod",
+  productionrelease: "../../.env.seller.prod",
+  qarelease: "../../.env.seller.qa",
+  qadebug: "../../.env.seller.qa",
+]
+
 apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
 
 import com.android.build.OutputFile
@@ -82,6 +90,7 @@ import org.apache.tools.ant.taskdefs.condition.Os
 project.ext.react = [
     // the entry file for bundle generation
     entryFile: "src/main.tsx",
+    root: "../../",
     enableHermes: true,  // clean and rebuild if changing
 ]
 
@@ -242,7 +251,11 @@ android {
             
         }
     }
-
+    flavorDimensions "default"
+     productFlavors {
+        production {}
+        qa {}
+    }
     // applicationVariants are e.g. debug, release
     applicationVariants.all { variant ->
         variant.outputs.each { output ->
