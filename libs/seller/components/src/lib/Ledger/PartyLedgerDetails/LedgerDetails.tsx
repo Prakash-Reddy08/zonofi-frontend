@@ -30,6 +30,7 @@ import {
   userOperations,
   workspacesOperations,
 } from '@zonofi/seller-store';
+import { envConfig } from '@zonofi/seller-helpers';
 // import {voucherType} from '../voucherType';
 
 // const voucherType = [
@@ -68,12 +69,36 @@ const LedgerDetails = (props) => {
     ? moment(date).endOf('month').toDate()
     : new Date();
 
+    const jnjPrincipalWorkspaceIds: string[] = envConfig
+    .getConfigValue('JNJ_PRINCIPAL_IDs')
+    ?.split(',');
+  const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+
+    useEffect(() => {
+      if (
+        selectedPrincipal?.principalWorkspaceId &&
+        jnjPrincipalWorkspaceIds?.includes(
+          selectedPrincipal?.principalWorkspaceId
+        ) &&
+        cutOffDate &&
+        moment(cutOffDate).diff(moment(getInitialStartDate), 'days') >= 0 &&
+        moment(cutOffDate).diff(moment(getInitialEndDate), 'days') <= 0
+      ) {
+        setStartDate(moment().month(10).startOf('month').toDate());
+        setEndDate(moment().toDate());
+      }else{
+        setStartDate(getInitialStartDate);
+        setEndDate(getInitialEndDate);
+      }
+    }, [selectedPrincipal?.principalWorkspaceId]);
+
   let monthStartDate = new Date();
   monthStartDate.setDate(monthStartDate.getDate() - 29);
 
   const [tabIndex, setTabIndex] = useState(date ? 1 : 0);
-  const [startDate, setStartDate] = useState(getInitialStartDate);
-  const [endDate, setEndDate] = useState(getInitialEndDate);
+  const [startDate, setStartDate] = useState<Date>();
+  const [endDate, setEndDate] = useState<Date>();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
   const [selectedFilter, setSelectedFilter] = useState(new Map());
@@ -94,7 +119,6 @@ const LedgerDetails = (props) => {
   const [voucherTypes, setVoucherTypes] = useState([]);
   // console.log('ledgerItems', ledgerItems);
   const flatListRef = useRef(null);
-  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   // let isShowHeader;
   // if (isSearchOpen) {
   //   if (selectedFilter?.size) {

@@ -31,35 +31,17 @@ const Calendar = (props) => {
       .toDate()
   );
   const [selectedStartDate, setSelectedStartDate] = useState(props.startDate);
-  const [selectionRange, setSelectionRange] = useState();
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const jnjPrincipalWorkspaceIds: string[] = envConfig
     .getConfigValue('JNJ_PRINCIPAL_IDs')
     ?.split(',');
   const cutOffDate = envConfig.getConfigValue('JNJ_CUTOFF_DATE');
 
-  useEffect(() => {
-    if (
-      selectedPrincipal &&
-      jnjPrincipalWorkspaceIds?.includes(
-        selectedPrincipal?.principalWorkspaceId
-      ) &&
-      cutOffDate &&
-      moment(cutOffDate).diff(moment(props.startDate), 'days') >= 0 &&
-      moment(cutOffDate).diff(moment(props.endDate), 'days') <= 0
-    ) {
-      setSelectionRange({
-        startDate: moment().month(10).startOf('month').toDate(),
-        endDate: moment().toDate(),
-        key: 'selection',
-      });
-      props.setStartDate(moment().month(10).startOf('month').toDate());
-      props.setEndDate(moment().toDate());
-    }
-  }, [selectedPrincipal]);
-
-  useEffect(() => {}, [selectedStartDate]);
-
+  const [selectionRange, setSelectionRange] = useState({
+    startDate: props.startDate,
+    endDate: props.endDate,
+    key: 'selection',
+  });
   const onConfirm = () => {
     AnalyticsService.logEvent({
       category: 'Ledger',
@@ -89,7 +71,7 @@ const Calendar = (props) => {
           moment(cutOffDate).year() &&
         moment(date?.selection?.startDate)?.diff(cutOffDate) < 0
       ) {
-        if (moment(date?.selection?.endDate).diff(cutOffDate) > 0) {
+        if (moment(date?.selection?.endDate).diff(cutOffDate) >= 0) {
           obj = {
             startDate: date?.selection?.startDate,
             endDate: moment().month(9).endOf('month').toDate(),
