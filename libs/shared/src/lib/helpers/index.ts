@@ -3,4 +3,8 @@ export * from './types';
 export * from './file-share-service';
 export * from './title-truncate';
 export * from './get-config';
-export * from './hash'
+export * from './hash';
+export { default as Strings } from './constants/strings';
+export * from './function-types';
+export * from './platform-check';
+export * from './are-nil';

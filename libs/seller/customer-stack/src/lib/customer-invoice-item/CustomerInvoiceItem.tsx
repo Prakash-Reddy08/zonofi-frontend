@@ -21,7 +21,7 @@ import {
 import {
   ShimmerText,
   ShimmerView,
-} from '@zonofi/field-collection-design-system';
+} from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 import _ from 'lodash';

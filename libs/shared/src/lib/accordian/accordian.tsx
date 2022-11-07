@@ -2,7 +2,8 @@ import Icon from 'react-native-easy-icon';
 import React from 'react';
 import { StyleSheet, View, Text } from 'react-native';
 import { List } from 'react-native-paper';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import {  fontConfig } from '../fonts/fonts';
+import  {colors} from '../colors/colors';
 
 interface AccordionProps {
   list: {

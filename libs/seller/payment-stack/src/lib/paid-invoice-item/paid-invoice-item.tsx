@@ -2,7 +2,7 @@ import {
   colors,
   ShimmerText,
   ShimmerView,
-} from '@zonofi/field-collection-design-system';
+} from '@zonofi/shared';
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,

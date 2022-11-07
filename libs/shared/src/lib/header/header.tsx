@@ -1,5 +1,4 @@
-import { colors } from '@zonofi/seller-design-system';
-
+import  {colors} from '../colors/colors';
 import React from 'react';
 
 import { View, StyleSheet } from 'react-native';

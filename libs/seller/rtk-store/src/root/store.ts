@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit';
-import { localAppStorage } from '@zonofi/zono-money-helpers';
+import { localAppStorage } from './local-storage';
 import { persistReducer, persistStore } from 'redux-persist';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
@@ -22,7 +22,7 @@ const rootReducer = (state: any, action: any) => {
 
 const pReducer = persistReducer(persistConfig, rootReducer);
 //@ts-ignore
-const createDebugger = require('redux-flipper').default;
+// const createDebugger = require('redux-flipper').default;
 
 const reduxStore = configureStore({
   reducer: pReducer,
@@ -30,9 +30,8 @@ const reduxStore = configureStore({
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
-    })
-      .concat([Api.middleware, thunk])
-      .concat(createDebugger()),
+    }).concat([Api.middleware, thunk]),
+  // .concat(createDebugger()),
 });
 
 export const persistor = persistStore(reduxStore);

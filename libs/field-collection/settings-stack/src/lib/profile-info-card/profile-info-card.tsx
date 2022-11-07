@@ -1,5 +1,5 @@
 import { SvgAsset, SVGS, fontConfig } from '@zonofi/zono-money-design-system';
-import { colors } from '@zonofi/field-collection-design-system';
+import { colors } from '@zonofi/shared';
 import { getTeamMember, store } from '@zonofi/zono-money-store';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';

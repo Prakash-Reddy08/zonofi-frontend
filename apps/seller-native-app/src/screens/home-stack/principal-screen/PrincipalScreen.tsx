@@ -14,8 +14,6 @@ import {
   LinkedWorkspaceBottomModalSheet,
 } from '@zonofi/seller-home-stack';
 import {
-  AnimatedIcon,
-  Avatar,
   heightPercentageToDPBoundsViewPort as hvp,
   IconCard,
   widthPercentageToDPBoundsViewPort as wvp,

@@ -23,12 +23,12 @@ import {
 import {
   ShimmerRefObject,
   ShimmerTextRefObject,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import {
   ShimmerText,
   ShimmerView,
-} from '@zonofi/field-collection-design-system';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
+} from '@zonofi/shared';
+import { LoadingSpinner } from '@zonofi/shared';
 import { EmptyCheckWrapper } from '@zonofi/shared';
 import {
   heightPercentageToDPBoundsViewPort as hvp,

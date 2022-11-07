@@ -34,7 +34,7 @@ import { useDispatch } from 'react-redux';
 import {
   ShimmerText,
   ShimmerView,
-} from '@zonofi/field-collection-design-system';
+} from '@zonofi/shared';
 import { PaymentDetailsCardItem } from '../payment-details-card-item/payment-details-card-item';
 
 /* eslint-disable-next-line */

@@ -1,4 +1,4 @@
-import { ErrorVariants, OtpStatus, Strings } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, OtpStatus, Strings } from '@zonofi/shared';
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import {

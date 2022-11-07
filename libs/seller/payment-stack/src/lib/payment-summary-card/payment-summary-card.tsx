@@ -6,7 +6,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import { ShimmerTextRefObject, Strings } from '@zonofi/zono-money-helpers';
 import {
   heightPercentageToDP as hp,

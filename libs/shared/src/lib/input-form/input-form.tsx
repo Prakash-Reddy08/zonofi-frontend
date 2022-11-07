@@ -1,46 +1,50 @@
-import React, { Fragment } from 'react';
+import React, { Fragment, useEffect, useState } from 'react';
 import { FormValue, Inputs } from '@zonofi/zono-money-helpers';
+import { FloatingLabelInput } from '../floating-label-input/floating-label-input';
 import _ from 'lodash';
-import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
 interface InputFormProps {
   inputs: Inputs[];
   onValuesChanged(values: FormValue[]): void;
-  values: FormValue[];
 }
 
 export const InputForm: React.FC<InputFormProps> = ({
   inputs,
   onValuesChanged,
-  values,
 }) => {
+  const defaultFormValues = () => {
+    const formValues: FormValue[] = [];
+    inputs.forEach((value) => {
+      if (value.key) {
+        formValues.push({
+          key: value.key,
+          value: undefined,
+          isValid: _.isEmpty(value.validationRules),
+        });
+      }
+    });
+    return formValues;
+  };
+
+  const [values, setValues] = useState<FormValue[]>(defaultFormValues());
+
   const updateValue = (isValid: boolean, value: any, key?: string) => {
     const formValues = values;
     if (key) {
       const index = formValues.findIndex((value1) => value1.key === key);
       formValues[index].value = value;
       formValues[index].isValid = isValid;
+      setValues(formValues);
       onValuesChanged(formValues);
     }
-  };
-
-  const getValue = (key: string) => {
-    const index = values.findIndex((value) => value.key === key);
-    return values[index].value;
   };
   const InputComponents = inputs.map((value) => {
     return (
       <FloatingLabelInput
         key={`${value}-${Math.random() * 100}`}
         label={value.label}
-        initialValue={
-          value.key
-            ? getValue(value.key)
-            : value.initialValue
-            ? value.initialValue
-            : ''
-        }
+        initialValue={value.initialValue ? value.initialValue : ''}
         outlineColor={value.outlineColor}
-        onValidate={(isValid: boolean, result: any) => {
+        onValidate={(isValid, result) => {
           updateValue(isValid, result, value.key);
         }}
         validationRules={value.validationRules ? value.validationRules : []}

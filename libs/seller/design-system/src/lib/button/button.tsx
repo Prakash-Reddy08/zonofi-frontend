@@ -1,4 +1,4 @@
-import { SellerButtonVariants } from '@zonofi/seller-utilities';
+import { SellerButtonVariants } from '@zonofi/shared';
 import _ from 'lodash';
 import React from 'react';
 import {
