@@ -23,13 +23,15 @@ import NxCloud from './icons/nx-cloud.svg';
 import GitHub from './icons/github.svg';
 import Terminal from './icons/terminal.svg';
 import Heart from './icons/heart.svg';
+import { ToastComponent } from '@zonofi/seller-new/seller-new-test';
 
 export const App = () => {
   const [whatsNextYCoord, setWhatsNextYCoord] = useState<number>(0);
   const scrollViewRef = useRef<null | ScrollView>(null);
-
+  // console.log(getConfigValue(''), '#####')
   return (
     <>
+    <ToastComponent/>
       <StatusBar barStyle="dark-content" />
       <SafeAreaView>
         <ScrollView
