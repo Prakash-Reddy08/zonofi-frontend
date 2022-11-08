@@ -174,7 +174,7 @@
     "@nrwl/react": "15.0.10",
     "@nrwl/react-native": "15.0.10",
     "@nrwl/storybook": "15.0.10",
-    "@nrwl/web": "15.0.10",
+    "@nrwl/web": "^15.0.11",
     "@nrwl/workspace": "15.0.10",
     "@react-native-community/cli": "9.3.1",
     "@react-native-community/cli-platform-android": "9.3.1",
