@@ -75,7 +75,9 @@ export const Treemap: React.FC<TreemapProps> = ({
     .tile(d3.treemapResquarify)
     .padding(3)(root);
 
-  const nodeCoordsAndData = treemapRoot.leaves().map((leave: any) => {
+  const treemapRootLeaves = treemapRoot.leaves();
+
+  const nodeCoordsAndData = treemapRootLeaves.map((leave: any) => {
     return {
       x0: leave.x0,
       y0: leave.y0,
@@ -165,7 +167,7 @@ export const Treemap: React.FC<TreemapProps> = ({
       style={{ height: canvasHeight, width: canvasWidth }}
       onTouch={touchHandler}
     >
-      {treemapRoot.leaves().map((leave: any) => {
+      {treemapRootLeaves.map((leave: any) => {
         const routeTextWidth = fontSemiBold.getTextWidth(leave.data.routeName);
         const fontHeight = fontSemiBold.getSize();
         const fontLigthHeight = fontLight12.getSize();
@@ -188,9 +190,8 @@ export const Treemap: React.FC<TreemapProps> = ({
         const tooltipWidth = tooltipConfig.xflip ? -100 : 100;
         const tooltipHeight = tooltipConfig.yflip ? -100 : 100;
         return (
-          <Group>
+          <Group key={leave.data.routeId}>
             <Rect
-              key={leave.data.routeId}
               x={leave.x0}
               y={leave.y0}
               width={width}
@@ -200,7 +201,6 @@ export const Treemap: React.FC<TreemapProps> = ({
             />
             {routeTextWidth < width && (
               <SkiaText
-                key={leave.data.routeId}
                 font={fontSemiBold}
                 x={routeTextXCoord}
                 y={routeTextYCoord}
@@ -209,7 +209,6 @@ export const Treemap: React.FC<TreemapProps> = ({
               />
             )}
             <Rect
-              key={leave.data.routeId}
               x={leave.x0}
               y={leave.y0 + height / 2}
               width={width}
@@ -220,7 +219,6 @@ export const Treemap: React.FC<TreemapProps> = ({
             {invoicesTextWidth < width && dueAmountWidth < width && (
               <Group>
                 <SkiaText
-                  key={leave.data.routeId}
                   font={fontLight12}
                   x={invoicesTextXCoord}
                   y={invoicesTextYCoord}
