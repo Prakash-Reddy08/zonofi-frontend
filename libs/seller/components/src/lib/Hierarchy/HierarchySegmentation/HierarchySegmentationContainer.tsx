@@ -32,7 +32,9 @@ const HierarchySegmentationContainer = (props) => {
     Keyboard.addListener('keyboardDidShow', onKeyboardDidShow);
     Keyboard.addListener('keyboardDidHide', onKeyboardDidHide);
     return () => {
+       //@ts-ignore
       Keyboard.removeListener('keyboardDidShow', onKeyboardDidShow);
+       //@ts-ignore
       Keyboard.removeListener('keyboardDidHide', onKeyboardDidHide);
     };
   }, []);

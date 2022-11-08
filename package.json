@@ -42,7 +42,8 @@
     "@babel/plugin-proposal-export-default-from": "^7.18.10",
     "@babel/plugin-proposal-export-namespace-from": "^7.18.9",
     "@bugsnag/plugin-react": "^7.18.0",
-    "@emotion/react": "11.10.5",
+    "@emotion/react": "^11.10.5",
+    "@emotion/styled": "^11.10.5",
     "@gorhom/bottom-sheet": "^4",
     "@mui/material": "^5.10.12",
     "@nrwl/node": "^15.0.10",
@@ -191,9 +192,9 @@
     "@types/d3": "^7.4.0",
     "@types/jest": "29.2.2",
     "@types/lodash": "^4.14.188",
-    "@types/node": "18.11.9",
-    "@types/react": "18.0.25",
-    "@types/react-dom": "18.0.8",
+    "@types/node": "14.14.33",
+    "@types/react": "17.0.30",
+    "@types/react-dom": "17.0.9",
     "@types/react-native": "0.70.6",
     "@types/react-native-countdown-component": "^2.7.0",
     "@types/react-native-snap-carousel": "^3.8.5",
@@ -239,6 +240,8 @@
     "url-loader": "^4.1.1"
   },
   "resolutions": {
-    "react-native-gesture-handler": "2.8.0"
+    "react-native-gesture-handler": "2.8.0",
+    "@types/react": "17.0.14",
+    "@types/react-dom": "17.0.14"
   }
 }
