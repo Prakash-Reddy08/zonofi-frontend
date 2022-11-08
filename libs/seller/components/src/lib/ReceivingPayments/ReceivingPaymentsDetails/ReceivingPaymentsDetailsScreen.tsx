@@ -17,6 +17,8 @@ import { RFPercentage } from 'react-native-responsive-fontsize';
 import ReceivingPaymentsDetailsSummary from './ReceivingPaymentsDetailsSummary';
 import ReceivingPaymentsDetailsTable from './ReceivingPaymentsDetailsTable';
 import { useRoute, useNavigation } from '@react-navigation/native';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
+import { SVGS } from '../../Assets';
 interface Props extends PropsFromRedux {}
 
 const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
@@ -32,11 +34,13 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
 
   useEffect(() => {
     async function getData() {
+      setIsLoading(true);
       const payloadObj = {
         paymentReceivedId: route.params['receivedId'],
       };
       const response = await getReceivedPaymentsDetails(payloadObj);
       updateSelectedTeamMember(response);
+      setIsLoading(false);
     }
     if (paymentReceivedId) {
       getData();
@@ -66,18 +70,7 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
     );
   };
 
-  return isLoading ? (
-    <ActivityIndicator
-      color={Colors.zonoDarkGrey}
-      size={'large'}
-      style={{
-        height: '9.25vh',
-        flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    />
-  ) : (
+  return (
     <>
       <View style={styles.header}>
         <ReceivingPaymentsDetailsHeader
@@ -93,7 +86,27 @@ const ReceivingPaymentsDetailsScreen: React.FC<Props> = ({
         />
       </View>
       <View style={styles.tableHeaderStyle}>
-        <ReceivingPaymentsDetailsTable data={data?.payments ?? []} />
+        {isLoading ? (
+          <ActivityIndicator
+            color={Colors.zonoDarkGrey}
+            size={'large'}
+            style={{
+              height: '9.25vh',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        ) : !_.isNull(data) && !_.isEmpty(data?.payments) ? (
+          <ReceivingPaymentsDetailsTable data={data?.payments ?? []} />
+        ) : (
+          <View style={styles.emptyState}>
+            <EmptyStateView
+              link={SVGS.WarningSymbol}
+              title={'At this moment, there is no data.'}
+            />
+          </View>
+        )}
       </View>
     </>
   );
@@ -235,6 +248,13 @@ const styles = EStyleSheet.create({
   buttonWidthHeight: { width: '50%', height: '45%' },
   marginBottomTwo: {
     marginBottom: '2%',
+  },
+  emptyState: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100%',
+    width: '100%',
   },
 });
 
