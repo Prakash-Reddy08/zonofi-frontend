@@ -48,7 +48,7 @@ export const PaymentSummaryCardDetails: React.FC<
 const styles = StyleSheet.create({
   content: {
     ...fontConfig.default.regular,
-    fontSize: 18,
+    fontSize: 15,
     // flexShrink: 1,
     // marginHorizontal: wvp(12),
   },

@@ -20,14 +20,8 @@ import {
   getCustomerInvoiceItemData,
   useGetAccountDetailsMutation,
 } from '@zonofi/seller-rtk-store';
-import {
-  ShimmerRefObject,
-  ShimmerTextRefObject,
-} from '@zonofi/shared';
-import {
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/shared';
+import { ShimmerRefObject, ShimmerTextRefObject } from '@zonofi/shared';
+import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/shared';
 import { EmptyCheckWrapper } from '@zonofi/shared';
 import {
@@ -124,12 +118,12 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = () => {
                       </View>
                     ))}
                   </View>
-                  <Button
+                  {/* <Button
                     variant={'plain'}
                     text={Strings.SHARE_QR_CODE}
                     style={styles.button}
                     textStyle={styles.buttonText}
-                  />
+                  /> */}
                 </View>
               </View>
               <Divider style={styles.divider} />

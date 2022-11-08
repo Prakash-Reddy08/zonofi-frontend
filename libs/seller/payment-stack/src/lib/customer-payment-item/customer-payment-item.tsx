@@ -17,10 +17,7 @@ import {
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/shared';
-import {
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/shared';
+import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import CustomerPaymentItemData from '../customer-payment-item-data/customer-payment-item-data';
 import _ from 'lodash';
 
@@ -56,6 +53,7 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
   const viewRef = React.useRef<ShimmerRefObject>(null);
+  const viewRef1 = React.useRef<ShimmerRefObject>(null);
 
   React.useEffect(() => {
     setTimeout(() => {
@@ -64,11 +62,13 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
         ref2.current?.show();
         ref3.current?.show();
         viewRef.current?.show();
+        viewRef1.current?.show();
       } else {
         ref1.current?.hide();
         ref2.current?.hide();
         ref3.current?.hide();
         viewRef.current?.hide();
+        viewRef1.current?.hide();
       }
     }, 1200);
   }, [isLoading]);
@@ -92,7 +92,9 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
       case PaymentModeVariants.UPI:
         return <Z_SVGS.Upi />;
       default:
-        return <Z_SVGS.Upi />;
+        return (
+          <Tag variant={StatusVariants.WARNING} text={'OTHER'} padding={15} />
+        );
     }
   };
   return (
@@ -144,7 +146,13 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
             />
           );
         })}
-        <View style={styles.paymentMode}>{getPaymentMode(paymentMode)}</View>
+        <ShimmerView
+          style={styles.paymentMode}
+          ref={viewRef1}
+          shimmerStyle={[styles.shimmer20, { height: hp(3) }]}
+        >
+          {getPaymentMode(paymentMode)}
+        </ShimmerView>
       </View>
     </TouchableOpacity>
   );

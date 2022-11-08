@@ -254,7 +254,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           </TouchableOpacity>
         ) : (
           <View>
-            <CountDown
+            {/* <CountDown
               until={THREE_MINUTES}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
@@ -266,7 +266,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               timeToShow={['M', 'S']}
               showSeparator
               timeLabels={{ m: '', s: '' }}
-            />
+            /> */}
             <Text style={styles.expireText}>
               {`(${Strings.OTP_WILL_EXPIRE})`}
             </Text>
@@ -277,11 +277,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         disabled={isOTPInputEmpty && !(isValid && value)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
-        onPress={() =>
-          verifyUser({
-            mobile: `091${mobileNumber}`,
-            otp: value,
-          })
+        onPress={
+          () =>
+            verifyUser({
+              mobile: `091${mobileNumber}`,
+              otp: value,
+            })
           //fetchWorkspace()
         }
       />
