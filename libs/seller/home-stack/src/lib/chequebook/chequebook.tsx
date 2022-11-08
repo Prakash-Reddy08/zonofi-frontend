@@ -27,7 +27,7 @@ import ChequeBookHeader from '../cheque-book-header/cheque-book-header';
 import ChequeBookSearchView from '../cheque-book-search-view/cheque-book-search-view';
 import ChequeBookDateRangeTab from '../chequebook-date-range-tab/chequebook-date-range-tab';
 import { ChequeBookListView } from '../cheque-book-list-view/cheque-book-list-view';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const statusType = [
   { name: 'Active', type: 'A' },

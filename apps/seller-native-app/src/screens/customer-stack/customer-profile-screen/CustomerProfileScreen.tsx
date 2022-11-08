@@ -31,7 +31,7 @@ import {
   getCustomerInvoiceItemData,
   updateAmountToPay,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 export const CustomerProfileScreen: React.FC<
   CustomerStackNavProps<'CustomerProfileScreen'>

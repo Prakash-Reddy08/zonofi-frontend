@@ -10,7 +10,7 @@ import {
 } from '@zonofi/zono-money-helpers';
 import { ManualPaymentInfoCard } from '@zonofi/seller-payment-stack';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { getAmountToPay, updateAmountToPay } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
 import { ScrollView, StyleSheet, Text } from 'react-native';

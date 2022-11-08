@@ -14,7 +14,7 @@ import {
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import { usePubNubService } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 

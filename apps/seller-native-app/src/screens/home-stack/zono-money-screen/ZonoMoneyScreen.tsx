@@ -15,7 +15,7 @@ import {
   CustomerActivityFinanceSummaryCard,
 } from '@zonofi/seller-home-stack';
 import { getWorkspaceId } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 
 export const ZonoMoneyScreen: React.FC<
   HomeStackNavProps<'ZonoMoneyScreen'>

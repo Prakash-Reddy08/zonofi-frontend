@@ -35,7 +35,7 @@ import {
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
 import { useSelector } from 'react-redux';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 /* eslint-disable-next-line */
 export interface UserAccountDetailsProps {}
 

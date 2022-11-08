@@ -18,7 +18,7 @@ import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { InputKeyboardType, onlyDigits } from '@zonofi/zono-money-helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RecordPaymentBottomModalSheet } from '@zonofi/seller-payment-stack';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   ErrorVariants,
   getAmountToPay,

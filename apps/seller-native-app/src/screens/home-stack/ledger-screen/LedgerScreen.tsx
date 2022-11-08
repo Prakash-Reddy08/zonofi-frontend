@@ -10,7 +10,7 @@ import {
 } from '@zonofi/seller-home-stack';
 import { DatePickerModal } from 'react-native-paper-dates';
 import moment from 'moment';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   getLedgerFilters,
   getLedgerSearchView,

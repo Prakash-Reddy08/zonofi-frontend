@@ -12,7 +12,7 @@ import { ChannelsStack } from './channels-stack';
 import { CustomerStack } from './customer-stack';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { PaymentStack } from './payment-stack';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { getIsAuthenticated, getWorkspaceId } from '@zonofi/seller-rtk-store';
 import _ from 'lodash';
 

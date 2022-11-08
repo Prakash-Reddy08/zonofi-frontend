@@ -8,7 +8,7 @@ import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import { QrCode } from '@zonofi/shared';
 import { Share } from 'react-native';
 import { getPaymentRequestId, getQRCodeBase64 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {PaymentRequestStatusEnum, usePaymentVerificationStatus} from '@zonofi/shared';
 
 export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({

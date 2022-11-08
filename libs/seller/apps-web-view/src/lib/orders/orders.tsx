@@ -3,7 +3,7 @@ import {
   getToken,
   getWorkspaceId,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import React, { useRef, useState } from 'react';
 import { getConfigValue, LoadingSpinner, shareFile } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
@@ -109,13 +109,13 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
           ],
         })
       );
-    } else if (nativeData?.isDownload) {
+    } else if (nativeData?.isDownload && token) {
       setLoading(true);
       console.log(data, nativeData);
       shareFile(
         data?.orderId,
         `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
-        token!!,
+        token,
         setLoading
       );
     }

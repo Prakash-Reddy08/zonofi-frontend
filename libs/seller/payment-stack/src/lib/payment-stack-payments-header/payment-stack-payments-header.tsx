@@ -2,7 +2,7 @@ import React from 'react';
 
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Avatar, FiltersBottomModalSheet, Header } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { getWorkspace } from '@zonofi/seller-rtk-store';
 import { colors, fontConfig, Z_SVGS } from '@zonofi/seller-design-system';
 import {

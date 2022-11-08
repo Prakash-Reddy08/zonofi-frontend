@@ -8,7 +8,7 @@ import {
   heightPercentageToDPBoundsViewPort as hvp,
   shareMessage,
 } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import {
   getCustomerInvoiceItemData,
   getWorkspace,

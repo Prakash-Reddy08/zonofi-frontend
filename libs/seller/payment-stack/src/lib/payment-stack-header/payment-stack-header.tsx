@@ -14,7 +14,7 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
 import { getToken, getPaymentRequestId } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 
 /* eslint-disable-next-line */
 export interface PaymentStackHeaderProps {

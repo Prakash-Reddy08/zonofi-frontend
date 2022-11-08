@@ -30,9 +30,10 @@ const reduxStore = configureStore({
     getDefaultMiddleware({
       immutableCheck: false,
       serializableCheck: false,
-    }).concat([Api.middleware, thunk, createDebugger()])
+    }).concat([Api.middleware, thunk, createDebugger()]),
 });
 
+export type RootState = ReturnType<typeof store.getState>;
 export const persistor = persistStore(reduxStore);
 export const store = reduxStore;
 export const dispatch = reduxStore?.dispatch;

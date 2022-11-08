@@ -10,7 +10,7 @@ import {
 import { StyleSheet } from 'react-native';
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import { getSelectedPrincipal } from '@zonofi/seller-rtk-store';
 import { Svgs } from '../assets/svgs';
 

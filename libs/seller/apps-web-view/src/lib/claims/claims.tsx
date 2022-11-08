@@ -1,6 +1,6 @@
 import { getToken, getWorkspaceId } from '@zonofi/seller-rtk-store';
 
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector } from '@zonofi/seller-rtk-store';
 import React, { useState } from 'react';
 import { getConfigValue, LoadingSpinner } from '@zonofi/shared';
 import { WebView } from 'react-native-webview';
