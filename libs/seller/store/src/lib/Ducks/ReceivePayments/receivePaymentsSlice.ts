@@ -60,6 +60,7 @@ const receivePaymentsSlice = createSlice({
           noOfInvoices: record.invoices?.length,
           invoiceNumber:
             record?.invoices?.length > 0 ? record?.invoices[0].docNumber : '-',
+          isSelected: true,
         };
       });
       state.receivedPaymentsDetails.payments = data;
@@ -96,10 +97,34 @@ const receivePaymentsSlice = createSlice({
         return {
           ...payment,
           invoiceNumber: payment.invoiceNumber[0] ?? '-',
+          isSelected: true,
         };
       });
       state.receivedPaymentsDetails.payments = data;
       state.receivedPaymentsDetails.summary = action.payload;
+    },
+    updatePaymentSelectionById(state, action) {
+      const index = state.receivedPaymentsDetails.payments.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.receivedPaymentsDetails.payments[index].isSelected =
+        action.payload.selected;
+    },
+    updatePaymentSelectionForAll(state, action) {
+      const data = state.receivedPaymentsDetails.payments.map((payment) => {
+        return {
+          ...payment,
+          isSelected: action.payload?.isAllSelected,
+        };
+      });
+      state.receivedPaymentsDetails.payments = data;
+    },
+    updatePaymentNarrationById(state, action) {
+      const index = state.receivedPaymentsDetails.payments.findIndex(
+        (x) => x.id === action.payload?.id
+      );
+      state.receivedPaymentsDetails.payments[index].narration =
+        action.payload.value;
     },
   },
 });
@@ -118,6 +143,9 @@ export const {
   updateEditedDetails,
   updatePaymentsSummary,
   updateReceivedPaymentsData,
+  updatePaymentSelectionById,
+  updatePaymentNarrationById,
+  updatePaymentSelectionForAll,
 } = receivePaymentsSlice.actions;
 
 export default receivePaymentsSlice.reducer;

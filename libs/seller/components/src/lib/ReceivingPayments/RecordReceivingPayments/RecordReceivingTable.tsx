@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Colors } from '../colors';
 import { View, Text, TouchableOpacity, TextInput } from 'react-native';
-import { TeamMemberPaymentsTransactionsEntity } from '@zonofi/seller-store';
+import {
+  TeamMemberPaymentsTransactionsEntity,
+  updatePaymentSelectionById,
+  updatePaymentNarrationById,
+  updatePaymentSelectionForAll,
+  dispatch,
+} from '@zonofi/seller-store';
 import _ from 'lodash';
 import { SVGS } from '../../Assets';
 import { useRoute } from '@react-navigation/native';
@@ -11,497 +17,490 @@ import { getMapOfPaymentsModeCode } from '../../Dashboard/helpers';
 import moment from 'moment-timezone';
 import ReactTable from '../../ReactTable';
 
-const RecordReceivingTable = ({
-  data,
-  setSelectState,
-  selectAllCheckBoxState,
-  setPaymentNarration,
-  getAllIds,
-}) => {
-  const handleCheckBoxSelection = (selectedId) => {
-    setSelectState((state) => {
-      return state?.map((item) => {
-        return item.value === selectedId
-          ? { ...item, selected: !item.selected }
-          : item;
-      });
-    });
+const RecordReceivingTable = ({ data, selectAllCheckBoxState }) => {
+  const handleCheckBoxSelection = (selectedId, isSelected) => {
+    dispatch(
+      updatePaymentSelectionById({ id: selectedId, selected: isSelected })
+    );
   };
 
   const handleNarrationChange = (paymentId, narration) => {
-    setPaymentNarration((state) => {
-      return state?.map((item) => {
-        return item.paymentTransactionId === paymentId
-          ? { ...item, narration: narration }
-          : item;
-      });
-    });
+    dispatch(updatePaymentNarrationById({ id: paymentId, value: narration }));
   };
 
-  const columns = useMemo(
-    () => [
-      {
-        id: 'paymentId',
-        Header: () => {
-          return (
+  const handleAllPaymentsSelection = (isAllSelected) => {
+    dispatch(updatePaymentSelectionForAll({ isAllSelected: isAllSelected }));
+  };
+
+  const columns = [
+    {
+      id: 'paymentId',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              width: '98%',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '98%',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                textAlign: 'center',
+                paddingLeft: 19,
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                handleAllPaymentsSelection(!selectAllCheckBoxState);
               }}
             >
-              <div
-                style={{
-                  textAlign: 'center',
-                  paddingLeft: 19,
-                }}
-              >
-                {true ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
-                ) : (
-                  <img src={SVGS.CheckBox} />
-                )}
-              </div>
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 10,
-                }}
-              >
-                Payment Id
-              </div>
+              {selectAllCheckBoxState ? (
+                <img src={SVGS.CheckBoxGreenSVG} />
+              ) : (
+                <img src={SVGS.CheckBox} />
+              )}
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
             <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+                paddingLeft: 10,
               }}
             >
-              <div
-                style={{
-                  textAlign: 'center',
-                  paddingLeft: 19,
-                }}
-              >
-                {true ? (
-                  <img src={SVGS.CheckBoxGreenSVG} />
-                ) : (
-                  <img src={SVGS.CheckBox} />
-                )}
-              </div>
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 10,
-                }}
-              >
-                {data?.paymentRefCode ?? '-'}
-              </div>
+              Payment Id
             </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'customerName',
-        Header: () => {
-          return (
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
+                textAlign: 'center',
+                paddingLeft: 19,
+                cursor: 'pointer',
+              }}
+              onClick={() => {
+                handleCheckBoxSelection(data?.id, !data?.isSelected);
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Customer Name
-              </div>
+              {data?.isSelected ? (
+                <img src={SVGS.CheckBoxGreenSVG} />
+              ) : (
+                <img src={SVGS.CheckBox} />
+              )}
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
             <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginLeft: '2%',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'center',
+                paddingLeft: 10,
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'left',
-                  textTransform: 'capitalize',
-                }}
-              >
-                {data?.customerName ?? '-'}
-              </div>
+              {data?.paymentRefCode ?? '-'}
             </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'amount',
-        Header: () => {
-          return (
+    },
+    {
+      id: 'customerName',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'right',
-                paddingRight: '30%',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Amount
-              </div>
+              Customer Name
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                paddingBottom: 17,
-                paddingTop: 17,
-                justifyContent: 'right',
-                marginLeft: '4%',
-                paddingRight: '24%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                }}
-              >
-                ₹{data?.amount ?? 0}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'paymentMode',
-        Header: () => {
-          return (
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '2%',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'left',
+                textTransform: 'capitalize',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                Payment Mode
-              </div>
+              {data?.customerName ?? '-'}
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                marginLeft: '2%',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {getMapOfPaymentsModeCode(data?.paymentMode ?? '-')}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'invoiceCount',
-        Header: () => {
-          return (
+    },
+    {
+      id: 'amount',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'right',
+              paddingRight: '30%',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                display: 'flex',
-                alignItems: 'center',
-                width: '8rem',
-                justifyContent: 'center',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                }}
-              >
-                No of Invoices
-              </div>
+              Amount
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                width: '8rem',
-                marginLeft: '7.4%',
-                justifyContent: 'center',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                }}
-              >
-                {data?.noOfInvoices ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'invoiceNumber',
-        Header: () => {
-          return (
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              paddingBottom: 17,
+              paddingTop: 17,
+              justifyContent: 'right',
+              marginLeft: '4%',
+              paddingRight: '24%',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '8rem',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Invoice Number
-              </div>
+              ₹{data?.amount ?? 0}
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
-            <div
-              style={{
-                width: '8rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '10%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 17,
-                }}
-              >
-                {data?.invoiceNumber ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'paymentDate',
-        Header: () => {
-          return (
+    },
+    {
+      id: 'paymentMode',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '8rem',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Payment Date
-              </div>
+              Payment Mode
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
-            <div
-              style={{
-                width: '8rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'left',
-                marginLeft: '12%',
-              }}
-            >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: Colors.zonoWhite,
-                  textAlign: 'center',
-                  paddingLeft: 17,
-                }}
-              >
-                {moment(data?.paymentDate).format('Do MMM, YYYY') ?? '-'}
-              </div>
-            </div>
-          );
-        },
+          </div>
+        );
       },
-      {
-        id: 'comment',
-        Header: () => {
-          return (
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              marginLeft: '2%',
+              justifyContent: 'center',
+            }}
+          >
             <div
               style={{
-                height: 30,
-                borderBottomWidth: 2,
-                borderBottomColor: '#292933',
-                width: '18rem',
-                justifyContent: 'left',
-                display: 'flex',
-                alignItems: 'center',
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'center',
               }}
             >
-              <div
-                style={{
-                  fontFamily: 'Fira Sans',
-                  fontWeight: 500,
-                  fontSize: 12,
-                  color: '#9295a5',
-                  paddingLeft: 19,
-                }}
-              >
-                Comments
-              </div>
+              {getMapOfPaymentsModeCode(data?.paymentMode ?? '-')}
             </div>
-          );
-        },
-        accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
-          return (
-            <div
-              style={{
-                width: '18rem',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginLeft: '2%',
-              }}
-            >
-              <TextInput
-                //@ts-ignore
-                value={data?.narration}
-                style={styles.inputValueStyle}
-                underlineColorAndroid="transparent"
-                onChangeText={(value) => {
-                  handleNarrationChange(data?.id, value);
-                }}
-                //@ts-ignore
-                editable={true}
-              />
-              <img src={SVGS.Edit} style={{ paddingLeft: 5 }} />
-            </div>
-          );
-        },
+          </div>
+        );
       },
-    ],
-    []
-  );
+    },
+    {
+      id: 'invoiceCount',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              display: 'flex',
+              alignItems: 'center',
+              width: '8rem',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+              }}
+            >
+              No of Invoices
+            </div>
+          </div>
+        );
+      },
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              width: '8rem',
+              marginLeft: '7.4%',
+              justifyContent: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'center',
+              }}
+            >
+              {data?.noOfInvoices ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'invoiceNumber',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              width: '8rem',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+                paddingLeft: 19,
+              }}
+            >
+              Invoice Number
+            </div>
+          </div>
+        );
+      },
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              width: '8rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+              marginLeft: '10%',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'center',
+                paddingLeft: 17,
+              }}
+            >
+              {data?.invoiceNumber ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'paymentDate',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              width: '8rem',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+                paddingLeft: 19,
+              }}
+            >
+              Payment Date
+            </div>
+          </div>
+        );
+      },
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              width: '8rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'left',
+              marginLeft: '12%',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontSize: 14,
+                fontWeight: 500,
+                color: Colors.zonoWhite,
+                textAlign: 'center',
+                paddingLeft: 17,
+              }}
+            >
+              {moment(data?.paymentDate).format('Do MMM, YYYY') ?? '-'}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      id: 'comment',
+      Header: () => {
+        return (
+          <div
+            style={{
+              height: 30,
+              borderBottomWidth: 2,
+              borderBottomColor: '#292933',
+              width: '18rem',
+              justifyContent: 'left',
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <div
+              style={{
+                fontFamily: 'Fira Sans',
+                fontWeight: 500,
+                fontSize: 12,
+                color: '#9295a5',
+                paddingLeft: 19,
+              }}
+            >
+              Comments
+            </div>
+          </div>
+        );
+      },
+      accessor: (data: TeamMemberPaymentsTransactionsEntity) => {
+        return (
+          <div
+            style={{
+              width: '18rem',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              marginLeft: '2%',
+            }}
+          >
+            <TextInput
+              //@ts-ignore
+              value={data?.narration}
+              style={styles.inputValueStyle}
+              underlineColorAndroid="transparent"
+              onChangeText={(value) => {
+                handleNarrationChange(data?.id, value);
+              }}
+              //@ts-ignore
+              editable={true}
+            />
+            <img src={SVGS.Edit} style={{ paddingLeft: 5 }} />
+          </div>
+        );
+      },
+    },
+  ];
 
   return (
     <>

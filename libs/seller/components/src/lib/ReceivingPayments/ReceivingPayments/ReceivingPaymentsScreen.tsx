@@ -5,6 +5,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Modal } from 'react-native-paper';
@@ -37,6 +38,7 @@ import { DateRangePickerModal } from '../../Payments/PaymentTransactionsList/Dat
 import useReceivePaymentsPage from '../custom-hooks/getReceivePaymentsScreen';
 import { AppliedFiltersView, FilterInputs } from '../../InvoiceFilter';
 import _ from 'lodash';
+import { EmptyStateView } from '../../ZonoMoneyCustomers/EmptyStateView';
 
 interface ReceivingPaymentsScreenProps {
   workspaceId: string;
@@ -53,6 +55,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
   getTeamInvite,
   mobile,
 }) => {
+  const [isLoading, setIsLoading] = useState(false);
   const navigation = useNavigation();
   const [openDateRangePickerModal, setOpenDateRangePickerModal] =
     useState(false);
@@ -150,6 +153,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
 
   useEffect(() => {
     async function getData() {
+      setIsLoading(true);
       let payloadObj: any = {
         sellerWorkspaceId: workspaceId,
         pageNo: pageNo,
@@ -178,6 +182,7 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
       setStartRecord(response?.startRecord);
       setEndRecord(response?.endRecord);
       setTotalRecords(response?.total);
+      setIsLoading(false);
     }
     if (workspaceId) {
       getData();
@@ -383,13 +388,33 @@ const ReceivingPaymentsScreen: React.FC<ReceivingPaymentsScreenProps> = ({
           { height: appliedFilterState(appliedFilters) ? '76%' : '81%' },
         ]}
       >
-        <ReactTable
-          columns={Columns(sortDirection, setSortDirection)}
-          data={data?.records ?? []}
-          isCustomer={false}
-          navigation={navigateToDetails}
-          padding={3}
-        />
+        {isLoading ? (
+          <ActivityIndicator
+            color={Colors.zonoDarkGrey}
+            size={'large'}
+            style={{
+              height: '9.25vh',
+              flex: 1,
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+          />
+        ) : !_.isNull(data) && !_.isEmpty(data?.records) ? (
+          <ReactTable
+            columns={Columns(sortDirection, setSortDirection)}
+            data={data?.records ?? []}
+            isCustomer={false}
+            navigation={navigateToDetails}
+            padding={3}
+          />
+        ) : (
+          <View style={styles.emptyState}>
+            <EmptyStateView
+              link={SVGS.WarningSymbol}
+              title={'At this moment, there is no data.'}
+            />
+          </View>
+        )}
       </View>
       {openDateRangePickerModal && (
         <DateRangePickerModal
@@ -581,6 +606,13 @@ const styles = EStyleSheet.create({
     paddingLeft: '15rem',
     fontFamily: 'Fira Sans',
     fontWeight: 500,
+  },
+  emptyState: {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: '100%',
+    width: '100%',
   },
 });
 
