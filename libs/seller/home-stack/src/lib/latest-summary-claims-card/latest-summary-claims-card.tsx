@@ -108,7 +108,7 @@ export const LatestSummaryClaimsCard: React.FC<
       type === ClaimStatus.INITIATED || type === ClaimStatus.DRAFT
         ? {
             header: Strings.TOTAL_ACTIVITIES,
-            subHeader: response?.data?.activitiesCount.totalActivities ?? 0,
+            subHeader: response?.data?.activitiesCount?.totalActivities ?? 0,
           }
         : type === ClaimStatus.CREDIT_NOTE_GEN
         ? {
@@ -117,17 +117,17 @@ export const LatestSummaryClaimsCard: React.FC<
           }
         : {
             header: Strings.TOTAL_CLAIMED_ACTIVITIES,
-            subHeader: response?.data?.activitiesCount.claimedActivities,
+            subHeader: response?.data?.activitiesCount?.claimedActivities,
           },
       type === ClaimStatus.INITIATED
         ? {
             header: Strings.TEAM_ACTIVITIES,
-            subHeader: response?.data?.activitiesCount.teamActivities,
+            subHeader: response?.data?.activitiesCount?.teamActivities,
           }
         : type === ClaimStatus.DRAFT
         ? {
             header: Strings.CLAIMED_ACTIVITIES,
-            subHeader: response?.data?.activitiesCount.claimedActivities,
+            subHeader: response?.data?.activitiesCount?.claimedActivities,
           }
         : {
             header: Strings.GST_INVOICE_NO,
