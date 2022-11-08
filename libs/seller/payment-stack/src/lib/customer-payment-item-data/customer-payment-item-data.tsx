@@ -60,6 +60,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.medium,
     color: colors.metallicSilver.primaryShade,
     fontSize: 10,
+    letterSpacing: 1,
   },
   value: {
     ...fontConfig.default.regular,
