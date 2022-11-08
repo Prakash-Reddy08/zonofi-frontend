@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { Avatar, Header as HeaderX } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getEvents,
   getFeedsScreenLastVisitedTime,

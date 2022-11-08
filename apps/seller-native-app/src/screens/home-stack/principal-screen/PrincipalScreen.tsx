@@ -25,7 +25,7 @@ import {
   Z_SVGS,
 } from '@zonofi/seller-design-system';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import {
   getLinkedWorkspaces,
   getSelectedPrincipal,

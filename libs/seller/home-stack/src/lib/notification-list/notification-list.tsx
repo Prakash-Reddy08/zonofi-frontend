@@ -1,5 +1,5 @@
 import { Event, getEvents, getFeedsScreenLastVisitedTime, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import _ from 'lodash';
 import moment from 'moment';
 import { usePubNub } from 'pubnub-react';

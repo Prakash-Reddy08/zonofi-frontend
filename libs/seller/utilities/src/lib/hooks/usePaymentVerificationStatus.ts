@@ -1,10 +1,7 @@
 import { showToast, useLazyGetPaymentQuery } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
-import {
-  Strings,
-  ErrorVariants,
-  PaymentRequestStatusEnum,
-} from '@zonofi/shared';
+import Strings from '../constants/strings';
+import { ErrorVariants, PaymentRequestStatusEnum } from '../types/enum';
 
 export const usePaymentVerificationStatus = (
   navigate: (status: PaymentRequestStatusEnum) => void,

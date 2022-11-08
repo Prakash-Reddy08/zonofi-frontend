@@ -6,7 +6,7 @@ import {
   getSelectedPrincipal,
   selectPrincipal,
 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import { AnimatedIcon, Avatar } from '@zonofi/shared';
 import _ from 'lodash';
 import React, { forwardRef } from 'react';

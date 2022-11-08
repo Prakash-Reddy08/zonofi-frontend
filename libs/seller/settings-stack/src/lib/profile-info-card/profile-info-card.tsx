@@ -1,6 +1,6 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import { getWorkspace } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 import { Avatar } from '@zonofi/shared';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';

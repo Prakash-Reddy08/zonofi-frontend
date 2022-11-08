@@ -23,7 +23,7 @@ import {
   authenticate,
 } from '@zonofi/seller-rtk-store';
 import { useDispatch } from 'react-redux';
-import { useAppSelector } from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 /* eslint-disable-next-line */
 export interface OtpFormProps {
