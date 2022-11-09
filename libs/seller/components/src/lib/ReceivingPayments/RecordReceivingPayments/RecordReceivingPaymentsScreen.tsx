@@ -93,6 +93,10 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   const [selectAllCheckBoxState, setSelectAllCheckBoxState] = useState(true);
 
   const navigateToReceivedPayments = () => {
+    navigation.reset({
+      //@ts-ignore
+      routes: [{ name: 'receivingPayments' }],
+    });
     //@ts-ignore
     navigation.navigate('payments', {
       screen: 'receivingPayments',
