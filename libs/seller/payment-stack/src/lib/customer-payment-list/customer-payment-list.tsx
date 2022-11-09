@@ -31,10 +31,8 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceId = useAppSelector(getWorkspaceId);
   const [page, setPage] = useState(1);
-  const [currPage, setCurrPage] = React.useState(1);
   const [list, setList] = useState<PaymentList[]>([]);
   const [fetchData, setFetchData] = useState(true);
-
   useEffect(() => {
     setPage(1);
     setList([]);
@@ -42,17 +40,28 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   }, [workspaceId, dateFilterDates, customerItem]);
 
   useEffect(() => {
-    if (!areNil([customerItem, customerItem?.sellerWorkspaceId])) {
-      if (includeInviteId) {
-        const payload = {
-          sellerWorkspaceId: workspaceId,
-          pageNo: page,
-          includeSettlement: true,
-          inviteIds: customerItem?.inviteId,
-          startDate: dateFilterDates.startDate,
-          endDate: dateFilterDates.endDate,
-        };
-        getPaymentDetailsRequest(payload);
+    if (fetchData) {
+      if (!areNil([customerItem, customerItem?.sellerWorkspaceId])) {
+        if (includeInviteId) {
+          const payload = {
+            sellerWorkspaceId: workspaceId,
+            pageNo: page,
+            includeSettlement: true,
+            inviteIds: customerItem?.inviteId,
+            startDate: dateFilterDates.startDate,
+            endDate: dateFilterDates.endDate,
+          };
+          getPaymentDetailsRequest(payload);
+        } else {
+          const payload = {
+            sellerWorkspaceId: workspaceId,
+            pageNo: page,
+            includeSettlement: true,
+            startDate: dateFilterDates.startDate,
+            endDate: dateFilterDates.endDate,
+          };
+          getPaymentDetailsRequest(payload);
+        }
       } else {
         const payload = {
           sellerWorkspaceId: workspaceId,
@@ -63,31 +72,17 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
         };
         getPaymentDetailsRequest(payload);
       }
-    } else {
-      const payload = {
-        sellerWorkspaceId: workspaceId,
-        pageNo: page,
-        includeSettlement: true,
-        startDate: dateFilterDates.startDate,
-        endDate: dateFilterDates.endDate,
-      };
-      getPaymentDetailsRequest(payload);
     }
   }, [page, dateFilterDates, fetchData]);
 
   React.useEffect(() => {
-    if (
-      page === currPage &&
-      getPaymentDetailsResponse.isSuccess &&
-      getPaymentDetailsResponse.data
-    ) {
+    if (getPaymentDetailsResponse.isSuccess && getPaymentDetailsResponse.data) {
       setList([...list, ...getPaymentDetailsResponse.data.payments]);
-      setCurrPage(page);
     }
   }, [getPaymentDetailsResponse]);
 
   const onListEnd = () => {
-    if (!_.isEmpty(getPaymentDetailsResponse.data)) {
+    if (!_.isEmpty(getPaymentDetailsResponse.data?.payments)) {
       setPage(page + 1);
     } else {
       setFetchData(false);

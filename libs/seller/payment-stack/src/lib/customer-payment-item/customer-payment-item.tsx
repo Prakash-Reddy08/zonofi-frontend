@@ -87,26 +87,26 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
       case PaymentStatus.PENDING:
         return (
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.WARNING} text={'Pending'} />;
+            <Tag variant={StatusVariants.WARNING} text={'Pending'} />
           </ShimmerView>
         );
 
       case PaymentStatus.UNSUCCESSFUL:
         return (
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.ERROR} text={'Unsuccessful'} />;
+            <Tag variant={StatusVariants.ERROR} text={'Unsuccessful'} />
           </ShimmerView>
         );
       case PaymentStatus.CANCELLED:
         return (
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.ERROR} text={'Cancelled'} />;
+            <Tag variant={StatusVariants.ERROR} text={'Cancelled'} />
           </ShimmerView>
         );
       case PaymentStatus.SETTLED:
         return (
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.WAITING} text={'Settled'} />;
+            <Tag variant={StatusVariants.WAITING} text={'Settled'} />
           </ShimmerView>
         );
       case PaymentStatus.SETTLMENT_INITIATED:
