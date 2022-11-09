@@ -41,7 +41,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
         startDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalStart,
         endDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalEnd,
         pageNo: pageNo,
-        pageSize: 3,
       });
     }
   }, [workspaceId, customer?.inviteId, pageNo]);
