@@ -21,7 +21,6 @@ const theme = {
   },
 };
 
-
 const pubNubClient = new PubNub({
   publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
   subscribeKey: getConfigValue('PUBNUB_SUBSCRIBE_KEY'),
@@ -30,7 +29,6 @@ const pubNubClient = new PubNub({
 });
 
 const App = () => {
-
   return (
     <Provider store={store}>
       <PersistGate loading={null} persistor={persistor}>

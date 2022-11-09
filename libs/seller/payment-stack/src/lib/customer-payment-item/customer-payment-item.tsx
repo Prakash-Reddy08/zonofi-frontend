@@ -1,4 +1,4 @@
-import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
+import { colors, fontConfig, Tag, Z_SVGS } from '@zonofi/seller-design-system';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Divider } from 'react-native-paper';
@@ -9,6 +9,7 @@ import {
 import {
   getFormattedAmount,
   getFormattedDate,
+  PaymentModeVariants,
   StatusVariants,
 } from '@zonofi/seller-utilities';
 import {
@@ -16,22 +17,23 @@ import {
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/shared';
-import {
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/shared';
+import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import CustomerPaymentItemData from '../customer-payment-item-data/customer-payment-item-data';
+import _ from 'lodash';
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentItemProps {
   id: string;
+  name: string;
   amount: number;
   paymentId: string;
   date: string;
   invoiceCount: number;
   paymentType: string;
   isLoading: boolean;
+  paymentMode: string;
   navigate: (id: string) => void;
+  invoiceId: string;
 }
 
 export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
@@ -43,14 +45,15 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
   paymentType,
   isLoading = false,
   navigate,
+  name,
+  paymentMode,
+  invoiceId,
 }) => {
   const ref1 = React.useRef<ShimmerTextRefObject>(null);
   const ref2 = React.useRef<ShimmerTextRefObject>(null);
   const ref3 = React.useRef<ShimmerTextRefObject>(null);
-  const ref4 = React.useRef<ShimmerTextRefObject>(null);
-  const ref5 = React.useRef<ShimmerTextRefObject>(null);
-
   const viewRef = React.useRef<ShimmerRefObject>(null);
+  const viewRef1 = React.useRef<ShimmerRefObject>(null);
 
   React.useEffect(() => {
     setTimeout(() => {
@@ -58,29 +61,42 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
         ref1.current?.show();
         ref2.current?.show();
         ref3.current?.show();
-        ref4.current?.show();
-        ref5.current?.show();
         viewRef.current?.show();
+        viewRef1.current?.show();
       } else {
         ref1.current?.hide();
         ref2.current?.hide();
         ref3.current?.hide();
-        ref4.current?.hide();
-        ref5.current?.hide();
         viewRef.current?.hide();
+        viewRef1.current?.hide();
       }
     }, 1200);
   }, [isLoading]);
 
-  const count = `${invoiceCount} ${Strings.INVOICES}`;
+  const count = `${Strings.INVOICES} (${invoiceCount})`;
   const paymentDetails = [
     { heading: Strings.DATE, value: getFormattedDate(date) },
-    { heading: Strings.NO_OF_INVOICES, value: count },
-    {
-      heading: Strings.PAYMENT_TYPE,
-      value: paymentType === 'OFLN' ? Strings.OFFLINE : Strings.ONLINE,
-    },
+    { heading: count, value: invoiceId },
   ];
+
+  const getPaymentMode = (paymentMode: string) => {
+    switch (paymentMode) {
+      case PaymentModeVariants.CASH:
+        return (
+          <Tag variant={StatusVariants.WAITING} text={'CASH'} padding={15} />
+        );
+      case PaymentModeVariants.CHEQUE:
+        return (
+          <Tag variant={StatusVariants.SUCCESS} text={'CHEQUE'} padding={15} />
+        );
+      case PaymentModeVariants.UPI:
+        return <Z_SVGS.Upi />;
+      default:
+        return (
+          <Tag variant={StatusVariants.WARNING} text={'OTHER'} padding={15} />
+        );
+    }
+  };
   return (
     <TouchableOpacity
       style={styles.container}
@@ -92,8 +108,8 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
         <View style={styles.center}>
           <ShimmerText
             ref={ref1}
-            text={Strings.PAYMENT_ID.toLocaleUpperCase()}
-            textStyle={styles.mediumText}
+            text={_.startCase(_.camelCase(name))}
+            textStyle={styles.regularText}
             shimmerStyle={styles.shimmer40}
           />
           <ShimmerText
@@ -111,7 +127,11 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
             shimmerStyle={styles.shimmer20}
           />
           <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
-            <Tag variant={StatusVariants.SUCCESS} text={'Successful'} />
+            <Tag
+              variant={StatusVariants.SUCCESS}
+              text={'Successful'}
+              padding={15}
+            />
           </ShimmerView>
         </View>
       </View>
@@ -126,6 +146,13 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
             />
           );
         })}
+        <ShimmerView
+          style={styles.paymentMode}
+          ref={viewRef1}
+          shimmerStyle={[styles.shimmer20, { height: hp(3) }]}
+        >
+          {getPaymentMode(paymentMode)}
+        </ShimmerView>
       </View>
     </TouchableOpacity>
   );
@@ -147,14 +174,14 @@ const styles = StyleSheet.create({
   },
   mediumValue: {
     ...fontConfig.default.medium,
-    fontSize: 16,
-    color: colors.white.color,
-    lineHeight: hp(2.25),
+    fontSize: 12,
+    color: colors.metallicSilver.primaryShade,
+    // lineHeight: hp(2.25),
   },
   boldText: {
-    ...fontConfig.default.bold,
+    ...fontConfig.default.regular,
     fontSize: 18,
-    color: colors.white.color,
+    color: colors.mayaBlue.color,
     textAlign: 'right',
   },
   divider: {
@@ -172,10 +199,14 @@ const styles = StyleSheet.create({
     width: wp(20),
     marginVertical: hp(0.5),
   },
-  mediumText: {
-    ...fontConfig.default.medium,
-    color: colors.metallicSilver.primaryShade,
-    fontSize: 10,
+  regularText: {
+    ...fontConfig.default.regular,
+    color: colors.white.color,
+    fontSize: 14,
+  },
+  paymentMode: {
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
 

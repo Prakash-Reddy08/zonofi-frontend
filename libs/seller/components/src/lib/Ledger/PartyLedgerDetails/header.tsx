@@ -462,12 +462,14 @@ export default (props) => {
                 alignItems: 'center',
               }}
             >
-              <Calendar
-                startDate={startDate}
-                endDate={endDate}
-                setStartDate={onStartDateChange}
-                setEndDate={onEndDateChange}
-              />
+              {startDate && endDate && (
+                <Calendar
+                  startDate={startDate}
+                  endDate={endDate}
+                  setStartDate={onStartDateChange}
+                  setEndDate={onEndDateChange}
+                />
+              )}
               <View
                 style={{
                   paddingLeft: 15,

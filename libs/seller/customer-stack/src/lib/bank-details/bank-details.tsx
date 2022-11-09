@@ -44,7 +44,7 @@ export const BankDetails: React.FC<BankDetailsProps> = ({
           />
         </View>
         <View style={styles.columnRight}>
-          <BankDetailsItem heading={Strings.BANK_NAME} value={EMPTY} />
+          <BankDetailsItem heading={Strings.BANK_NAME} value={'YES Bank'} />
           <BankDetailsItem
             heading={Strings.IFSC_CODE}
             value={ifsc ?? EMPTY}

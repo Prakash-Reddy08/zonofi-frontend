@@ -50,7 +50,6 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
   const { dismiss } = useBottomSheetModal();
 
-
   const onCollectPayment = () => {
     if (customerItem.sellerWorkspaceId && customerItem.inviteId) {
       post({
@@ -91,10 +90,10 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   };
 
   useEffect(() => {
-    console.log(response, 'response')
+    console.log(response, 'response');
     if (response.isSuccess && !_.isNil(response.data)) {
       dispatch(updatePaymentMode(Mode.OFFLINE));
-      dispatch(updatePaymentRequestId(response?.data?.id));
+      dispatch(updatePaymentRequestId(response?.data?.id ?? ''));
       dismiss();
       navigate();
     } else if (response.isError) {
@@ -113,11 +112,13 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   return (
     <View style={styles.buttonContainer}>
       <Button
-        variant={'gradient'}
+        variant={
+          formKey === FormKeys.ChequeForm && !isValid ? 'plain' : 'gradient'
+        }
         text={Strings.RECORD_PAYMENT}
         onPress={onCollectPayment}
         isLoading={response?.isLoading}
-        disabled={false}
+        disabled={formKey === FormKeys.ChequeForm && !isValid}
       />
     </View>
   );

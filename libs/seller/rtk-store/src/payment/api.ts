@@ -112,6 +112,7 @@ export const paymentApi = Api.injectEndpoints({
 export const {
   useCreatePaymentWithOutTokenMutation,
   useLazyGetPaymentLinkQuery,
+  useGetPaymentLinkQuery,
   useGetCustomerPaymentsMutation,
   useRecordPaymentMutation,
   useLazyGetPaymentQuery,

@@ -63,7 +63,7 @@ export const CustomerPaymentDetailsCard: React.FC<
 
   const paymentBuyerDetails = getPaymentDetails();
   const totalAmount = useAppSelector(getAmountToPay);
-
+  console.warn(paymentBuyerDetails);
   return (
     <>
       <AmountDetailsItem

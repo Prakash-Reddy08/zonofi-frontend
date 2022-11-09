@@ -56,7 +56,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
     if (response.isSuccess && response.data) {
       paginate(response, response.data?.partyAccountBook, parseData);
     }
-  }, []);
+  }, [response]);
 
   const onListEnd = () => {
     if (!config.noMoreData) {

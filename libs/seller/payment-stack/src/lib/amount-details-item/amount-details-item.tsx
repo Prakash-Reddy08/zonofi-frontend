@@ -26,7 +26,7 @@ export const AmountDetailsItem: React.FC<AmountDetailsItemProps> = ({
     'X',
     amount.toLocaleString()
   );
-  const formattedDate = moment(dateTime).format(Strings.DATE_TIME_FORMAT);
+  const formattedDate = moment().format(Strings.DATE_TIME_FORMAT);
   return (
     <View style={styles.container}>
       <Z_SVGS.ReceivedIcon
