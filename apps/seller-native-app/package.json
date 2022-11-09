@@ -102,6 +102,9 @@
     "buffer": "*",
     "redux": "*",
     "react-native-parsed-text": "*",
-    "react-native-communications": "*"
+    "react-native-communications": "*",
+    "@notifee/react-native": "*",
+    "@react-native-firebase/messaging": "*",
+    "@react-native-firebase/app": "*"
   }
 }
