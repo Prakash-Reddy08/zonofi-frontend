@@ -1,17 +1,8 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
+import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import {
-  Button,
-  colors,
-  fontConfig,
-  GradientView,
-} from '@zonofi/seller-design-system';
-import {
-  CustomerPaymentDetailsCard,
   CustomerPaymentList,
-  PaidInvoiceItem,
-  PaymentDetailsCard,
-  PaymentGroupButton,
   PaymentSummaryCard,
 } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
@@ -20,12 +11,14 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import moment from 'moment';
+import { DatePicker } from '@zonofi/shared';
+import { SelectedDateFilterType } from '@zonofi/seller-rtk-store';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
 > = ({ navigation }) => {
   const navigate = (id: string) => {
+    //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN, {
       paymentId: id,
     });
@@ -33,6 +26,7 @@ export const PaymentsScreen: React.FC<
 
   return (
     <GradientView>
+      <DatePicker currentSegment={SelectedDateFilterType.PAYMENT} />
       <PaymentSummaryCard />
       <View style={styles.textView}>
         <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
