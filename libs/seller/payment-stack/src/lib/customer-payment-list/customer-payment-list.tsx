@@ -1,55 +1,52 @@
-import { colors } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
-  getDateFilters,
   getWorkspaceId,
   PaymentList,
-  SelectedDateFilterType,
-  showToast,
   useGetCustomerPaymentsMutation,
 } from '@zonofi/seller-rtk-store';
-import { Strings, useAppSelector } from '@zonofi/seller-utilities';
-import { LoadingSpinner } from '@zonofi/zono-money-design-system';
-import {
-  areNil,
-  ErrorVariants,
-  usePagination,
-} from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { colors, LoadingSpinner, Strings } from '@zonofi/shared';
+import { areNil } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { FlatList, StyleSheet, Text, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
 import CustomerPaymentItem from '../customer-payment-item/customer-payment-item';
 
 /* eslint-disable-next-line */
 export interface CustomerPaymentListProps {
   navigate: (id: string) => void;
   includeInviteId?: boolean;
+  dateFilterDates: { startDate: string; endDate: string };
 }
 
 export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
   navigate,
   includeInviteId = false,
+  dateFilterDates,
 }) => {
-  const dispatch = useDispatch();
   const [getPaymentDetailsRequest, getPaymentDetailsResponse] =
     useGetCustomerPaymentsMutation();
-  const { config, paginate, pageNo, nextPage, stopPagination } =
-    usePagination();
-  const [list, setList] = useState<PaymentList[]>([]);
+
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
   const workspaceId = useAppSelector(getWorkspaceId);
-  const dateFilterDates =
-    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
+  const [page, setPage] = useState(1);
+  const [currPage, setCurrPage] = React.useState(1);
+  const [list, setList] = useState<PaymentList[]>([]);
+  const [fetchData, setFetchData] = useState(true);
+
+  useEffect(() => {
+    setPage(1);
+    setList([]);
+    setFetchData(true);
+  }, [workspaceId, dateFilterDates, customerItem]);
 
   useEffect(() => {
     if (!areNil([customerItem, customerItem?.sellerWorkspaceId])) {
       if (includeInviteId) {
         const payload = {
           sellerWorkspaceId: workspaceId,
-          pageNo: pageNo,
-          // pageSize: 3,
+          pageNo: page,
           includeSettlement: true,
           inviteIds: customerItem?.inviteId,
           startDate: dateFilterDates.startDate,
@@ -59,9 +56,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
       } else {
         const payload = {
           sellerWorkspaceId: workspaceId,
-          status: 'P',
-          pageNo: pageNo,
-          // pageSize: 3,
+          pageNo: page,
           includeSettlement: true,
           startDate: dateFilterDates.startDate,
           endDate: dateFilterDates.endDate,
@@ -71,58 +66,31 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     } else {
       const payload = {
         sellerWorkspaceId: workspaceId,
-        status: 'P',
-        pageNo: pageNo,
-        // pageSize: 3,
+        pageNo: page,
         includeSettlement: true,
         startDate: dateFilterDates.startDate,
         endDate: dateFilterDates.endDate,
       };
       getPaymentDetailsRequest(payload);
     }
-  }, [pageNo, dateFilterDates]);
+  }, [page, dateFilterDates, fetchData]);
 
-  const parseData = () => {
-    if (getPaymentDetailsResponse?.data?.payments) {
-      setList([...list, ...getPaymentDetailsResponse?.data?.payments]);
-    }
-  };
-
-  useEffect(() => {
+  React.useEffect(() => {
     if (
-      getPaymentDetailsResponse?.isSuccess &&
-      getPaymentDetailsResponse?.data
+      page === currPage &&
+      getPaymentDetailsResponse.isSuccess &&
+      getPaymentDetailsResponse.data
     ) {
-      paginate(
-        getPaymentDetailsResponse,
-        getPaymentDetailsResponse?.data?.payments,
-        parseData
-      );
-    } else if (
-      getPaymentDetailsResponse?.isError &&
-      //@ts-ignore
-      getPaymentDetailsResponse?.error?.data?.message
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: getPaymentDetailsResponse?.error?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.WARNING,
-        })
-      );
+      setList([...list, ...getPaymentDetailsResponse.data.payments]);
+      setCurrPage(page);
     }
   }, [getPaymentDetailsResponse]);
 
-  console.error('response ', getPaymentDetailsResponse);
-  console.error('list ', list);
-
   const onListEnd = () => {
-    if (!config.noMoreData) {
-      nextPage();
+    if (!_.isEmpty(getPaymentDetailsResponse.data)) {
+      setPage(page + 1);
     } else {
-      stopPagination();
+      setFetchData(false);
     }
   };
 
@@ -140,7 +108,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
     );
   };
 
-  return getPaymentDetailsResponse.isLoading && pageNo === 1 ? (
+  return getPaymentDetailsResponse.isLoading && page === 1 ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
@@ -165,6 +133,7 @@ export const CustomerPaymentList: React.FC<CustomerPaymentListProps> = ({
           name={item?.customerName}
           paymentMode={item?.paymentMode}
           invoiceId={item?.invoices[0]?.docNumber}
+          status={item?.status}
         />
       )}
     />

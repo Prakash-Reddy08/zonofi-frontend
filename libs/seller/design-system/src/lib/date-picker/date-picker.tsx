@@ -57,7 +57,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({ currentSegment }) => {
             style={{ marginHorizontal: wp(3) }}
           />
           <Text style={styles.text}>
-            {Strings.DATE_RANGE}
+            {`${Strings.DATE_RANGE}: `}
             <Text style={styles.boldText}>{getDisplayText()}</Text>
           </Text>
         </View>

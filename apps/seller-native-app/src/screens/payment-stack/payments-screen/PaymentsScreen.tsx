@@ -16,7 +16,11 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { SelectedDateFilterType } from '@zonofi/seller-rtk-store';
+import {
+  getDateFilters,
+  SelectedDateFilterType,
+} from '@zonofi/seller-rtk-store';
+import { useAppSelector } from '@zonofi/seller-utilities';
 
 export const PaymentsScreen: React.FC<
   PaymentStackNavProps<'PaymentsScreen'>
@@ -27,6 +31,8 @@ export const PaymentsScreen: React.FC<
       paymentId: id,
     });
   };
+  const dateFilterDates =
+    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
 
   return (
     <GradientView>
@@ -35,7 +41,10 @@ export const PaymentsScreen: React.FC<
       <View style={styles.textView}>
         <Text style={styles.text}>{Strings.ALL_PAYMENTS}</Text>
       </View>
-      <CustomerPaymentList navigate={navigate} />
+      <CustomerPaymentList
+        navigate={navigate}
+        dateFilterDates={dateFilterDates}
+      />
     </GradientView>
   );
 };
