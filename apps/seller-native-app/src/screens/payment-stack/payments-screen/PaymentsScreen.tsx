@@ -1,6 +1,11 @@
 import { PaymentStackNavProps } from '../../../navigation';
 import React from 'react';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
+import {
+  colors,
+  DatePicker,
+  fontConfig,
+  GradientView,
+} from '@zonofi/seller-design-system';
 import {
   CustomerPaymentList,
   PaymentSummaryCard,
@@ -11,7 +16,6 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import { DatePicker } from '@zonofi/shared';
 import { SelectedDateFilterType } from '@zonofi/seller-rtk-store';
 
 export const PaymentsScreen: React.FC<

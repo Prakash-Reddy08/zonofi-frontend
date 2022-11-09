@@ -1,5 +1,4 @@
-import { colors } from '@zonofi/seller-design-system';
-import { fontConfig } from '@zonofi/seller-design-system';
+import { colors, fontConfig } from '@zonofi/shared';
 import React from 'react';
 import { Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';

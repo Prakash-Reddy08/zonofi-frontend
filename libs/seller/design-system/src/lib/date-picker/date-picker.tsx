@@ -1,6 +1,3 @@
-import { colors } from '@zonofi/seller-design-system';
-import { fontConfig } from '@zonofi/seller-design-system';
-import { Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -9,7 +6,6 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
-import { DatePickerBottomModalSheet } from '../date-picker-bottom-modal-sheet/date-picker-bottom-modal-sheet';
 import {
   FilterType,
   getDateFilters,
@@ -17,6 +13,8 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { getFormattedDate, useAppSelector } from '@zonofi/seller-utilities';
 import moment from 'moment';
+import { colors, fontConfig, Strings } from '@zonofi/shared';
+import { DatePickerModal } from '../date-picker-modal/date-picker-modal';
 
 /* eslint-disable-next-line */
 export interface DatePickerProps {
@@ -71,11 +69,10 @@ export const DatePicker: React.FC<DatePickerProps> = ({ currentSegment }) => {
           style={{ marginHorizontal: wp(3) }}
         />
       </View>
-      <DatePickerBottomModalSheet
+      <DatePickerModal
         ref={bottomSheetModalRef}
         closeModal={closeModal}
         currentSegment={currentSegment}
-        navigate={() => {}}
       />
     </TouchableOpacity>
   );
