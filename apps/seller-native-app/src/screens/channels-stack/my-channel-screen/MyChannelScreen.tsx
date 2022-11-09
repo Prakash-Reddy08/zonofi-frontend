@@ -4,6 +4,7 @@ import { SafeAreaView, Text, TouchableOpacity } from 'react-native';
 import { Treemap } from '@zonofi/seller-home-stack';
 import { useDispatch } from 'react-redux';
 import { logOut } from '@zonofi/seller-rtk-store';
+import {ChannelsContainer} from '@zonofi/seller-components'
 
 export const MyChannelScreen: React.FC<
   ChannelsStackNavProps<'MyChannelScreen'>
@@ -38,7 +39,7 @@ export const MyChannelScreen: React.FC<
   const dispatch = useDispatch();
   return (
     <TouchableOpacity onPress={() => dispatch(logOut())}>
-      <Text>LOGOUT</Text>
+      <ChannelsContainer/>
     </TouchableOpacity>
     // <SafeAreaView style={{ flex: 1 }}></SafeAreaView>
   );
