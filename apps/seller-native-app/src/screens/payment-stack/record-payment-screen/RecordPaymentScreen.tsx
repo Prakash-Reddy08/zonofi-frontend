@@ -53,7 +53,7 @@ export const RecordPaymentScreen: React.FC<
       );
     }
   };
-  const [valid, setvalid] = useState(false);
+  const [valid, setvalid] = useState(true);
 
   const navigate = () => {
     //@ts-ignore

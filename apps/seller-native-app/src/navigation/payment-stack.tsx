@@ -74,7 +74,11 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
         options={{
           header: ({ navigation }) => {
             return (
-              <PaymentStackHeader navigation={navigation} title="QR Code" />
+              <PaymentStackHeader
+                navigation={navigation}
+                title="Qr Code"
+                isVisible={false}
+              />
             );
           },
         }}
