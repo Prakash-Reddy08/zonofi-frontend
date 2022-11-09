@@ -1,6 +1,7 @@
 import { combineReducers } from '@reduxjs/toolkit';
 import { Api } from '../api/root-api';
 import { userSlice } from '../auth';
+import { channelsSlice } from '../channels';
 import { eventsSlice } from '../events';
 import { invoiceSlice } from '../invoice';
 import { ledgerSlice } from '../ledger';
@@ -18,6 +19,7 @@ const appReducer = combineReducers({
   [invoiceSlice.name]: invoiceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
+  [channelsSlice.name]: channelsSlice.reducer,
 });
 
 export default appReducer;
