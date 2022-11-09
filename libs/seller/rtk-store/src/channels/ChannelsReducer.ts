@@ -4,7 +4,9 @@ import {
   PayloadAction,
   Reducer,
 } from '@reduxjs/toolkit';
+import { Channel } from '../workspace';
 import { channelModel } from './model';
+import { initializeChannel } from './Utils';
 
 export const channelsAdapter = createEntityAdapter<channelModel>({
   selectId: (channel) => channel?.id,
@@ -18,8 +20,18 @@ export const channelsSlice = createSlice({
     addChannel: channelsAdapter.addOne,
     addChannels: channelsAdapter.addMany,
     updateChannel: channelsAdapter.upsertOne,
+    updateChannels(state, action: PayloadAction<Channel[]>) {
+      const channels: channelModel[] = [];
+      const payload = action?.payload;
+      payload.forEach((item) => {
+        const oldChannel = state.entities[item.id];
+        //@ts-ignore
+        const channelItem: channelModel = initializeChannel(item, oldChannel);
+        channels.push(channelItem);
+      });
+      channelsAdapter.upsertMany(state, channels);
+    },
     removeChannel: channelsAdapter.removeOne,
-    updateChannels: channelsAdapter.upsertMany,
     replaceChannels: channelsAdapter.setAll,
     modifyAndUpdateChannels(state, action: PayloadAction<any>) {
       console.log('in get groups success', state, action);

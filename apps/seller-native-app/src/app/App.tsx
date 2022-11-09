@@ -20,6 +20,7 @@ const theme = {
     background: colors.black.color,
   },
 };
+console.log(store.getState()?.channelsData, 'ChannelsData');
 
 const pubNubClient = new PubNub({
   publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),

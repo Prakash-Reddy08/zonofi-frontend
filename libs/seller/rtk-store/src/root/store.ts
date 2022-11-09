@@ -10,7 +10,7 @@ import thunk from 'redux-thunk';
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: ['Api', userSlice.name, workspaceSlice.name],
+  whitelist: ['Api', userSlice.name, workspaceSlice.name, 'channelsData'],
 };
 
 const rootReducer = (state: any, action: any) => {

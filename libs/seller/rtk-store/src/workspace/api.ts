@@ -1,17 +1,24 @@
 import { Api } from '../api';
 import { Workspace } from './model';
+import { updateChannels } from '../channels';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({
-    getWorkspace: builder.query<Workspace, void>({
+    getWorkspace: builder.query<Workspace[], void>({
       query() {
         return {
           url: `workspaces`,
           method: 'GET',
         };
       },
-      transformResponse: (responseData: Workspace[]) => {
-        return responseData[0];
+      async onQueryStarted(id, { dispatch, queryFulfilled }) {
+        try {
+          const { data } = await queryFulfilled;
+          console.error(data[0].channels, 'channelsssssssss');
+          await dispatch(updateChannels(data[0].channels));
+        } catch (err) {
+          console.log(err, 'dispatchErr');
+        }
       },
     }),
   }),
