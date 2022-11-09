@@ -72,7 +72,7 @@ function getCustomWebpackConfig(webpackConfig) {
         //   );
         // },
         use: {
-          loader: require.resolve('@nrwl/web/src/utils/web-babel-loader.js'),
+          loader: require.resolve('babel-loader'),
           options: {
             presets: [
               [

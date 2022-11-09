@@ -1,9 +1,9 @@
 /* eslint-disable @nrwl/nx/enforce-module-boundaries */
 import { usePubNub } from 'pubnub-react';
 import { useDispatch } from 'react-redux';
-import { getUserData } from '../auth';
-import { addEvent } from '../events';
-import { store } from '../root';
+import { getUserData } from '../../../../rtk-store/src/auth';
+import { addEvent } from '../../../../rtk-store/src/events';
+import { store } from '../../../../rtk-store/src/root';
 
 export const usePubNubService = () => {
   const pubNub = usePubNub();

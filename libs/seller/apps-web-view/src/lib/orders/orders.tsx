@@ -109,13 +109,13 @@ export const Orders: React.FC<OrdersProps> = ({ orderId, navigate }) => {
           ],
         })
       );
-    } else if (nativeData?.isDownload) {
+    } else if (nativeData?.isDownload && token) {
       setLoading(true);
       console.log(data, nativeData);
       shareFile(
         data?.orderId,
         `${apiEndPoint}orders/download/${sellerWorkspaceId}`,
-        token!!,
+        token,
         setLoading
       );
     }

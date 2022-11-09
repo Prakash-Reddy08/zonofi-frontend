@@ -42,5 +42,7 @@
   "OUTSTANDING": "Out- standing",
   "OVERDUE": "Overdue",
   "ALL": "All",
-  "ALL_CUSTOMERS": "All Customers"
+  "ALL_CUSTOMERS": "All Customers",
+  "PAYMENT_FAILURE_MESSAGE": "Sorry we could not get the confirmation of your payment. Please try again.",
+  "PAYMENT_FAILURE_HEADER_MESSAGE": "Payment Failed"
 }
