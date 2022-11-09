@@ -13,6 +13,7 @@ interface RecordPaymentFormProps {
   formKey: FormKeys;
   navigate: () => void;
   manual?: boolean;
+  manualValid?: boolean;
 }
 
 export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
@@ -20,6 +21,7 @@ export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
   navigate,
   formKey,
   manual = false,
+  manualValid = true,
 }) => {
   const fullWidth = widthPercentageToDP(manual ? 95 : 100);
   const defaultFormValues = () => {
@@ -39,6 +41,7 @@ export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
     defaultFormValues()
   );
   const [isFormValid, setIsFormValid] = React.useState<boolean>(false);
+
   return (
     <View
       style={[
@@ -65,6 +68,8 @@ export const RecordPaymentForm: React.FC<RecordPaymentFormProps> = ({
         navigate={navigate}
         isValid={isFormValid}
         formValues={formValues}
+        isManualForm={manual}
+        amountValid={manualValid}
       />
     </View>
   );

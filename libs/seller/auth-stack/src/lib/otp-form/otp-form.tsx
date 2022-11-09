@@ -28,7 +28,7 @@ import { useAppSelector } from '@zonofi/seller-utilities';
 /* eslint-disable-next-line */
 export interface OtpFormProps {
   mobileNumber: string;
-  navigateToHomeScreen: () => void;
+  // navigateToHomeScreen: () => void;
 }
 
 const THREE_MINUTES = 180;
@@ -36,7 +36,7 @@ const CELL_COUNT = 4;
 
 export const OtpForm: React.FC<OtpFormProps> = ({
   mobileNumber,
-  navigateToHomeScreen,
+  // navigateToHomeScreen,
 }) => {
   const [value, setValue] = useState('');
   const [resendCodeEnabled, setResendCodeEnabled] = useState(false);
@@ -72,7 +72,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   useEffect(() => {
     if (fetchWorkspaceResponse?.isSuccess) {
       dispatch(authenticate());
-      navigateToHomeScreen();
+      // navigateToHomeScreen();
     }
   }, [fetchWorkspaceResponse]);
 

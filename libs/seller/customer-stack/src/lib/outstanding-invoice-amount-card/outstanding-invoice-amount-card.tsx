@@ -102,7 +102,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
           <ShimmerText
             ref={ref2}
             text={getFormattedAmount(customerDetails?.outStandingBalance)}
-            textStyle={styles.boldText18}
+            textStyle={styles.regularText16}
             shimmerStyle={styles.shimmer15}
           />
         </View>
@@ -113,7 +113,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
           <ShimmerText
             ref={ref3}
             text={formattedInvoiceAmountDate}
-            textStyle={styles.boldText18}
+            textStyle={styles.regularText16}
             shimmerStyle={styles.shimmer30}
           />
         </View>
@@ -152,9 +152,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingBottom: 12,
   },
-  boldText18: {
-    ...fontConfig.default.bold,
-    fontSize: 18,
+  regularText16: {
+    ...fontConfig.default.regular,
+    fontSize: 16,
     color: colors.white.color,
   },
   row: {

@@ -35,6 +35,8 @@ export interface RecordPaymentButtonProps {
   formValues: FormValue[];
   navigate: () => void;
   isValid: boolean;
+  isManualForm: boolean;
+  amountValid: boolean;
 }
 
 export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
@@ -42,6 +44,8 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   formValues,
   navigate,
   isValid,
+  isManualForm,
+  amountValid,
 }) => {
   const [post, response] = useRecordPaymentMutation();
   const dispatch = useDispatch();
@@ -109,16 +113,22 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
     }
   }, [response]);
 
+  const isValidPayment = () => {
+    if (isManualForm)
+      if (formKey === FormKeys.CashForm) return amountValid;
+      else return amountValid && isValid;
+    else if (formKey === FormKeys.ChequeForm) return isValid;
+    else return true;
+  };
+
   return (
     <View style={styles.buttonContainer}>
       <Button
-        variant={
-          formKey === FormKeys.ChequeForm && !isValid ? 'plain' : 'gradient'
-        }
+        variant={isValidPayment() ? 'gradient' : 'plain'}
         text={Strings.RECORD_PAYMENT}
         onPress={onCollectPayment}
         isLoading={response?.isLoading}
-        disabled={formKey === FormKeys.ChequeForm && !isValid}
+        disabled={!isValidPayment()}
       />
     </View>
   );

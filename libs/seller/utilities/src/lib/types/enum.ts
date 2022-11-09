@@ -121,4 +121,5 @@ export enum PaymentModeVariants {
   NETBANKING = 'NET_BANKING',
   CARD = 'CARD',
   CREDITCARD = 'CREDIT_CARD',
+  CN = 'CN',
 }

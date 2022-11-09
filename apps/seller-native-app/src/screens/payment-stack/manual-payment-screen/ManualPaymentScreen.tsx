@@ -1,5 +1,5 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
 import { RecordPaymentForms } from '@zonofi/seller-payment-stack';
 import {
@@ -26,6 +26,8 @@ export const ManualPaymentScreen: React.FC<
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
     });
   };
+  const [valid, setvalid] = useState(true);
+
   const amountToPay = useAppSelector(getAmountToPay);
   return (
     <GradientView style={{ flex: 1 }}>
@@ -43,10 +45,14 @@ export const ManualPaymentScreen: React.FC<
               dispatch(updateAmountToPay(parsedAmount));
             }
           }}
+          onValidate={(isValid, text) => {
+            setvalid(isValid);
+          }}
         />
         {/* <View style={{ flex: 1 }}> */}
         <Text style={styles.regularText}>{Strings.MODE_OF_PAYMENT}</Text>
-        <RecordPaymentForms navigate={navigate} manual={true} />
+
+        <RecordPaymentForms navigate={navigate} manual={true} isValid={valid} />
         {/* </View> */}
       </ScrollView>
     </GradientView>

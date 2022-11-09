@@ -167,7 +167,7 @@ export const Treemap: React.FC<TreemapProps> = ({
       style={{ height: canvasHeight, width: canvasWidth }}
       onTouch={touchHandler}
     >
-      {treemapRootLeaves.map((leave: any) => {
+      {treemapRootLeaves.map((leave: any, index: number) => {
         const routeTextWidth = fontSemiBold.getTextWidth(leave.data.routeName);
         const fontHeight = fontSemiBold.getSize();
         const fontLigthHeight = fontLight12.getSize();
@@ -190,7 +190,7 @@ export const Treemap: React.FC<TreemapProps> = ({
         const tooltipWidth = tooltipConfig.xflip ? -100 : 100;
         const tooltipHeight = tooltipConfig.yflip ? -100 : 100;
         return (
-          <Group key={leave.data.routeId}>
+          <Group key={index}>
             <Rect
               x={leave.x0}
               y={leave.y0}

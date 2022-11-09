@@ -80,6 +80,14 @@ export const CustomerProfileScreen: React.FC<
       screen: SELLER_NATIVE_APP_ROUTES.RECORD_PAYMENT_SCREEN,
     });
   };
+
+  const navigateToPaymentDetailsScreen = (id: string) => {
+    //@ts-ignore
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
+      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
+      params: { paymentId: id },
+    });
+  };
   const Invoices = () => (
     <View>
       <CustomerInvoiceList
@@ -92,7 +100,10 @@ export const CustomerProfileScreen: React.FC<
 
   const Payments = () => (
     <View style={styles.tabBarView}>
-      <CustomerPaymentList navigate={() => {}} includeInviteId={true} />
+      <CustomerPaymentList
+        navigate={navigateToPaymentDetailsScreen}
+        includeInviteId={true}
+      />
     </View>
   );
 
