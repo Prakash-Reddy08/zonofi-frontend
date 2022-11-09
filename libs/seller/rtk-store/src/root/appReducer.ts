@@ -20,7 +20,7 @@ const appReducer = combineReducers({
   [invoiceSlice.name]: invoiceSlice.reducer,
   [ledgerSlice.name]: ledgerSlice.reducer,
   [eventsSlice.name]: eventsSlice.reducer,
-  channelsData: channelsSlice.reducer,
+  [channelsSlice.name]: channelsSlice.reducer,
   groupsData: groupReducer,
 });
 

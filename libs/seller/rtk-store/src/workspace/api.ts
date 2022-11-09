@@ -14,8 +14,20 @@ export const workspaceApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          console.error(data[0].channels, 'channelsssssssss');
-          await dispatch(updateChannels(data[0].channels));
+          data.map(async (workspace) => {
+            //defaultChannels
+            if (workspace?.channels) {
+              await dispatch(updateChannels(workspace.channels));
+            }
+            //principalChannels
+            if (workspace?.principal) {
+              workspace?.principal.map(async (principal) => {
+                if (principal?.channels) {
+                  await dispatch(updateChannels(principal.channels));
+                }
+              });
+            }
+          });
         } catch (err) {
           console.log(err, 'dispatchErr');
         }

@@ -14,7 +14,7 @@ import {
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
 import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
-import { getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
+import { getAllChannelIds, getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
 export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
@@ -26,10 +26,16 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
     { key: 'PrincipalScreen', title: 'Principal' },
     { key: 'DashboardScreen', title: 'Dashboard' },
   ]);
-  const { addListenersAndSubscribers, removeListenersAndSubscribers } =
-    usePubNubService();
+  const { addListenersAndSubscribers } = usePubNubService();
   const [fetchEvents] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
+
+  const getAllChannels = useAppSelector(getAllChannelIds);
+
+  React.useEffect(() => {
+   console.log(getAllChannels, 'getAllChannelsgetAllChannels')
+  }, [getAllChannels])
+  
   
   React.useEffect(() => {
     addListenersAndSubscribers();

@@ -6,17 +6,17 @@ import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
 // import { updateChannelGroup } from '../Groups/Operations';
 // import { groupOperations } from '../Groups';
 import { channelsAdapter } from './ChannelsReducer';
-import { dispatch, store } from '../root';
+import { dispatch, RootState, store } from '../root';
 
 export const channelsSelectors = channelsAdapter.getSelectors(
-  (state) => state.channels
+  (state: RootState) => state.channelsData
 );
 
 export const channelsNativeSelectors = channelsAdapter.getSelectors();
 
 export const getAllChannels = (channels) => {
   if (!channels) {
-    channels = store.getState().channels.channels;
+    channels = store.getState().channelsData;
     // console.log(channels, 'THIS IS MY CHANNEL');
   }
   // console.log(channels, 'THIS IS MY CHANNEL');
@@ -24,26 +24,26 @@ export const getAllChannels = (channels) => {
 };
 export const getAllChannelIds = (channels) => {
   if (!channels) {
-    channels = store.getState().channels.channels;
+    channels = store.getState().channelsData;
   }
   return channelsNativeSelectors.selectIds(channels);
 };
 export const getChannelById = (id, channels) => {
   if (!channels) {
-    channels = store.getState().channels.channels;
+    channels = store.getState().channelsData;
   }
   return channelsNativeSelectors.selectById(channels, id);
 };
 export const getChannelsCount = (channels) => {
   if (!channels) {
-    channels = store.getState().channels.channels;
+    channels = store.getState().channelsData;
   }
   return channelsNativeSelectors.selectTotal(channels);
 };
 
 export const getChannelsById = (ids, channels) => {
   if (!channels) {
-    channels = store.getState().channels.channels;
+    channels = store.getState().channelsData;
   }
 
   const idChannels = ids.map((id) => {
@@ -106,26 +106,26 @@ export const getChannelsById = (ids, channels) => {
 //   return sortedChannels;
 // };
 
-export const getPageNoChannels = () =>
-  store.getState().channels.channelsInfo?.page;
+// export const getPageNoChannels = () =>
+//   store.getState().channels.channelsInfo?.page;
 
-export const totalRecordsStore = () =>
-  store.getState().channels.channelsInfo?.totalRecords;
+// export const totalRecordsStore = () =>
+//   store.getState().channels.channelsInfo?.totalRecords;
 
-export const startRecordsStore = () =>
-  store.getState().channels.channelsInfo?.startRecord;
+// export const startRecordsStore = () =>
+//   store.getState().channels.channelsInfo?.startRecord;
 
-export const filterIdStore = () =>
-  store.getState().channels.channelsInfo?.filterId;
+// export const filterIdStore = () =>
+//   store.getState().channels.channelsInfo?.filterId;
 
-export const endRecordsStore = () =>
-  store.getState().channels.channelsInfo?.endRecord;
+// export const endRecordsStore = () =>
+//   store.getState().channels.channelsInfo?.endRecord;
 
-export const getTotalCountChannels = () =>
-  store.getState().channels.channelsInfo?.unreadCount;
+// export const getTotalCountChannels = () =>
+//   store.getState().channels.channelsInfo?.unreadCount;
 
 export const unreadMessegeCountChannel = () => {
-  const result = Object.values(store.getState().channels.channels.entities);
+  const result = Object.values(store.getState().channelsData.entities);
   const countState = 0;
 
   if (result) {
@@ -139,7 +139,7 @@ export const unreadMessegeCountChannel = () => {
 };
 
 export const unreadMessegeCountMyChannels = (data, flag) => {
-  const channels = store.getState().channels.channels;
+  const channels = store.getState().channelsData;
 
   const idChannels = data?.map((id) => {
     return channelsNativeSelectors.selectById(channels, id);

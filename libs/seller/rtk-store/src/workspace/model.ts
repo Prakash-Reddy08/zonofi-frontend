@@ -110,7 +110,7 @@ export interface Principal {
   address: string;
   createdDate: string;
   updatedDate: string;
-  channels: Channel2[];
+  channels: Channel[];
   inviteId: string;
 }
 

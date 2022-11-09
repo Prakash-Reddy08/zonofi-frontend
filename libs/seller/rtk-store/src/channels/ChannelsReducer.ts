@@ -1,33 +1,35 @@
 import {
   createEntityAdapter,
+  createSelector,
   createSlice,
+  EntityState,
   PayloadAction,
   Reducer,
 } from '@reduxjs/toolkit';
+import { RootState } from '../root';
 import { Channel } from '../workspace';
-import { channelModel } from './model';
-import { initializeChannel } from './Utils';
+import { channel } from './model';
+import { channelParser } from './parser';
 
-export const channelsAdapter = createEntityAdapter<channelModel>({
+export const channelsAdapter = createEntityAdapter<channel>({
   selectId: (channel) => channel?.id,
 });
 const initialState = channelsAdapter.getInitialState();
 
 export const channelsSlice = createSlice({
-  name: 'channels',
+  name: 'channelsData',
   initialState: initialState,
   reducers: {
     addChannel: channelsAdapter.addOne,
     addChannels: channelsAdapter.addMany,
     updateChannel: channelsAdapter.upsertOne,
     updateChannels(state, action: PayloadAction<Channel[]>) {
-      const channels: channelModel[] = [];
-      const payload = action?.payload;
-      payload.forEach((item) => {
+      const channels: channel[] = [];
+      action?.payload.forEach((item) => {
         const oldChannel = state.entities[item.id];
         //@ts-ignore
-        const channelItem: channelModel = initializeChannel(item, oldChannel);
-        channels.push(channelItem);
+        const channel: channel = channelParser(item, oldChannel);
+        channels.push(channel);
       });
       channelsAdapter.upsertMany(state, channels);
     },
@@ -87,4 +89,12 @@ export const {
   removeChannel,
 } = channelsSlice.actions;
 
+export const getChannelsSliceState = (
+  rootState: RootState
+): EntityState<channel> => rootState[channelsSlice.name];
+
+export const getAllChannelIds = createSelector(
+  getChannelsSliceState,
+  (state) => state.ids
+);
 export default channelsSlice.reducer as Reducer<typeof initialState>;

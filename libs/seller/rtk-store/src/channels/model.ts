@@ -1,4 +1,4 @@
-export interface channelModel {
+export interface channel {
   accessType: string;
   id: string;
   appChannelIds?: null;
@@ -20,10 +20,10 @@ export interface channelModel {
   appId: string;
   channelType: string;
   avatar?: avatar;
-  profilePic?: null;
-  contentType?: null;
-  groupsId?: null;
-  channelSubType?: null;
+  profilePic: string;
+  contentType?: string;
+  groupsId?: string;
+  channelSubType?: string;
   members?: members[];
 }
 

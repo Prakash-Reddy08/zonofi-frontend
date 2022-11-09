@@ -2,7 +2,7 @@ import React from 'react';
 import { Provider } from 'react-redux';
 import { PersistGate } from 'redux-persist/integration/react';
 import { RootNavigator } from '../navigation';
-import { persistor, store } from '@zonofi/seller-rtk-store';
+import {  persistor, store } from '@zonofi/seller-rtk-store';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/shared';
@@ -12,7 +12,7 @@ import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
-
+ 
 const theme = {
   ...DefaultTheme,
   colors: {
@@ -20,7 +20,6 @@ const theme = {
     background: colors.black.color,
   },
 };
-console.log(store.getState()?.channelsData, 'ChannelsData');
 
 const pubNubClient = new PubNub({
   publishKey: getConfigValue('PUBNUB_PUBLISH_KEY'),
