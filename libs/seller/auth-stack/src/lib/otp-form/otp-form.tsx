@@ -254,7 +254,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
           </TouchableOpacity>
         ) : (
           <View>
-            {/* <CountDown
+            <CountDown
               until={THREE_MINUTES}
               digitStyle={styles.digitBackgroundStyle}
               digitTxtStyle={styles.digitTextStyle}
@@ -266,7 +266,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
               timeToShow={['M', 'S']}
               showSeparator
               timeLabels={{ m: '', s: '' }}
-            /> */}
+            />
             <Text style={styles.expireText}>
               {`(${Strings.OTP_WILL_EXPIRE})`}
             </Text>
