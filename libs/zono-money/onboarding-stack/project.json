@@ -1,5 +1,5 @@
 {
-  "root": "libs/zono-money/onboarding-stack",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/onboarding-stack/src",
   "projectType": "library",
   "tags": [],
@@ -15,9 +15,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/zono-money/onboarding-stack"],
+      "outputs": ["{workspaceRoot}/coverage/libs/zono-money/onboarding-stack"],
       "options": {
-        "jestConfig": "libs/zono-money/onboarding-stack/jest.config.js",
+        "jestConfig": "libs/zono-money/onboarding-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }

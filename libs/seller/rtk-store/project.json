@@ -1,5 +1,5 @@
 {
-  "root": "libs/seller/rtk-store",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/rtk-store/src",
   "projectType": "library",
   "tags": [],
@@ -13,9 +13,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/seller/rtk-store"],
+      "outputs": ["{workspaceRoot}/coverage/libs/seller/rtk-store"],
       "options": {
-        "jestConfig": "libs/seller/rtk-store/jest.config.js",
+        "jestConfig": "libs/seller/rtk-store/jest.config.ts",
         "passWithNoTests": true
       }
     }

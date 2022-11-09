@@ -34,8 +34,6 @@ LedgerSummaryCardProps
     })
    }
   }, [principalId, workspaceId])
-
-  console.error(response, 'response')
   
 
   const PAY_OR_RECIEVE =

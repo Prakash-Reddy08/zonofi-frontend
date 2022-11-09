@@ -1,5 +1,5 @@
 {
-  "root": "libs/zono-money/vendor-stack",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/zono-money/vendor-stack/src",
   "projectType": "library",
   "tags": [],
@@ -15,9 +15,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/zono-money/vendor-stack"],
+      "outputs": ["{workspaceRoot}/coverage/libs/zono-money/vendor-stack"],
       "options": {
-        "jestConfig": "libs/zono-money/vendor-stack/jest.config.js",
+        "jestConfig": "libs/zono-money/vendor-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }

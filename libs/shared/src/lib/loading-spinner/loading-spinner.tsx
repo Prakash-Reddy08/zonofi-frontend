@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleProp, StyleSheet, ViewStyle } from 'react-native';
 
 import { ActivityIndicator } from 'react-native-paper';
-import { colors } from '@zonofi/seller-design-system';
-
+import  {colors} from '../colors/colors';
 
 /* eslint-disable-next-line */
 export interface LoadingSpinnerProps {

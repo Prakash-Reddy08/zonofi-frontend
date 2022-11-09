@@ -81,12 +81,8 @@
     "pubnub": "*",
     "react-image-file-resizer": "*",
     "react-native-flurry-sdk": "*",
-    "@react-native-firebase/analytics": "*",
-    "@react-native-firebase/messaging": "*",
     "react-native-fast-image": "*",
     "react-native-image-resizer": "*",
-    "@react-native-firebase/app": "*",
-    "react-native-firebase_analytics": "*",
     "react-native-sidebar-navigator": "*",
     "csvtojson": "*",
     "@shopify/react-native-skia": "*",
@@ -94,6 +90,18 @@
     "react-native-tab-view": "*",
     "react-native-pager-view": "*",
     "react-native-webview": "*",
-    "randomcolor": "*"
+    "randomcolor": "*",
+    "redux-flipper": "*",
+    "metro-config": "*",
+    "@react-navigation/elements": "*",
+    "reselect": "*",
+    "redux-thunk": "*",
+    "uuid": "*",
+    "file-saver": "*",
+    "query-string": "*",
+    "buffer": "*",
+    "redux": "*",
+    "react-native-parsed-text": "*",
+    "react-native-communications": "*"
   }
 }

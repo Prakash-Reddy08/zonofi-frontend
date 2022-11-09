@@ -1,14 +1,8 @@
-import { CustomerStackNavProps, HomeStackNavProps } from '../../../navigation';
+import {  HomeStackNavProps } from '../../../navigation';
 import React from 'react';
-import { Text, StyleSheet, View } from 'react-native';
-import { colors, fontConfig, GradientView } from '@zonofi/seller-design-system';
-import {
-  CustomerInvoiceList,
-  LedgerList,
-  OutstandingInvoiceAmountCard,
-  UserAccountDetails,
-} from '@zonofi/seller-customer-stack';
-import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
+import { Text, StyleSheet } from 'react-native';
+import { colors, fontConfig } from '@zonofi/seller-design-system';
+
 import {
   SceneMap,
   TabBar,
@@ -16,16 +10,10 @@ import {
   TabBarItem,
   TabView,
 } from 'react-native-tab-view';
-import {
-  CustomerPaymentList,
-  RecordPaymentBottomModalSheet,
-} from '@zonofi/seller-payment-stack';
-import { BottomSheetModal } from '@gorhom/bottom-sheet';
+
 import { PrincipalScreen } from '../principal-screen/PrincipalScreen';
 import { ZonoMoneyScreen } from '../zono-money-screen/ZonoMoneyScreen';
-import Animated from 'react-native-reanimated';
-import { usePubNubService } from '@zonofi/shared';
-import { useAppSelector } from '@zonofi/seller-utilities';
+import { useAppSelector, usePubNubService } from '@zonofi/seller-utilities';
 import { getWorkspaceId, useLazyGetEventsQuery } from '@zonofi/seller-rtk-store';
 import moment from 'moment';
 
@@ -40,10 +28,9 @@ export const HomeScreen: React.FC<HomeStackNavProps<'HomeScreen'>> = ({
   ]);
   const { addListenersAndSubscribers, removeListenersAndSubscribers } =
     usePubNubService();
-  const [fetchEvents, eventsResponse] = useLazyGetEventsQuery();
+  const [fetchEvents] = useLazyGetEventsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-
-
+  
   React.useEffect(() => {
     addListenersAndSubscribers();
     fetchEvents({

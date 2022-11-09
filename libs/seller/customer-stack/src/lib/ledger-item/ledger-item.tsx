@@ -1,4 +1,4 @@
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 import { colors, fontConfig, Tag } from '@zonofi/seller-design-system';
 import {
   getFormattedAmount,

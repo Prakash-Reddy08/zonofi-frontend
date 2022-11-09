@@ -1,4 +1,4 @@
-import { StatusVariants } from '@zonofi/seller-utilities';
+import { StatusVariants } from '@zonofi/shared';
 import React from 'react';
 import { StyleProp, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import {

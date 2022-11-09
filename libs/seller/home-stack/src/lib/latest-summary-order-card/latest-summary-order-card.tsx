@@ -6,7 +6,7 @@ import {
   titleTruncate,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import { areNil, Strings } from '@zonofi/zono-money-helpers';
+import { areNil, Strings } from '@zonofi/shared';
 import React from 'react';
 import {
   getFormattedAmount,

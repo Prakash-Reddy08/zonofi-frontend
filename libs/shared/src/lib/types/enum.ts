@@ -4,7 +4,10 @@ export enum InputErrorType {
   VALID_MOBILE_NUMBER = 'VALID_MOBILE_NUMBER',
   VALUE_REQUIRED = 'VALUE_REQUIRED',
 }
-
+export enum FCButtonVariants {
+  PLAIN = 'plain',
+  GRADIENT = 'gradient',
+}
 export enum InputKeyboardType {
   TEXT = 'default',
   NUMBER = 'numeric',
@@ -115,11 +118,6 @@ export enum InvoiceDetailsCardType {
   NEXT = 'next',
 }
 
-export enum FCButtonVariants {
-  PLAIN = 'plain',
-  GRADIENT = 'gradient',
-}
-
 export enum RecordPaymentInputFormKeys {
   AMOUNT = 'amount',
   CHQNUMBER = 'cheque-number',
@@ -158,4 +156,18 @@ export enum DayBookSummaryCardType {
 export enum AvatarSizeVariants {
   SMALL = 'small',
   LARGE = 'large',
+}
+export enum StatusVariants {
+  ERROR = 'error',
+  SUCCESS = 'success',
+  WARNING = 'warning',
+  WAITING = 'waiting',
+  SUCCESSFUL = 'successful',
+  CANCELLED = 'Cancelled',
+  FAILED = 'Failed',
+  NEUTRAL = 'neutral',
+}
+export enum SellerButtonVariants {
+  PLAIN = 'plain',
+  GRADIENT = 'gradient',
 }

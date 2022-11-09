@@ -26,6 +26,7 @@
     "seller-native-app-e2e": "apps/seller-native-app-e2e",
     "seller-payment-stack": "libs/seller/payment-stack",
     "seller-rtk-store": "libs/seller/rtk-store",
+    "seller-seller-test": "libs/seller/seller-test",
     "seller-settings-stack": "libs/seller/settings-stack",
     "seller-store": "libs/seller/store",
     "seller-styles": "libs/seller/styles",
@@ -47,5 +48,6 @@
     "zono-money-reward-stack": "libs/zono-money/reward-stack",
     "zono-money-store": "libs/zono-money/store",
     "zono-money-vendor-stack": "libs/zono-money/vendor-stack"
-  }
+  },
+  "$schema": "./node_modules/nx/schemas/workspace-schema.json"
 }

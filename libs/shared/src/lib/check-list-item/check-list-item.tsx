@@ -1,8 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
-import { colors } from '@zonofi/seller-design-system';
 import Icon from 'react-native-easy-icon';
-
+import  {colors} from '../colors/colors';
 interface CheckListItemProps {
   listItem: {
     selected: boolean;

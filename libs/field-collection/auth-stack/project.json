@@ -1,5 +1,5 @@
 {
-  "root": "libs/field-collection/auth-stack",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/field-collection/auth-stack/src",
   "projectType": "library",
   "tags": [],
@@ -15,9 +15,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/field-collection/auth-stack"],
+      "outputs": ["{workspaceRoot}/coverage/libs/field-collection/auth-stack"],
       "options": {
-        "jestConfig": "libs/field-collection/auth-stack/jest.config.js",
+        "jestConfig": "libs/field-collection/auth-stack/jest.config.ts",
         "passWithNoTests": true
       }
     }

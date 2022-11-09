@@ -1,5 +1,5 @@
-import { colors, fontConfig } from '@zonofi/seller-design-system';
-import React from 'react';
+import {  fontConfig } from '../fonts/fonts';
+import  {colors} from '../colors/colors';import React from 'react';
 
 import { Avatar as RNPAvatar } from 'react-native-paper';
 import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';

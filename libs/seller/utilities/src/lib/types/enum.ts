@@ -21,6 +21,13 @@ export enum DueCustomerSegments {
   BETWEEN1AND7 = '1-7',
 }
 
+export enum PaymentRequestStatusEnum {
+  PENDING = 'P',
+  FAILED = 'F',
+  SUCCESS = 'S',
+  CANCELLED = 'C',
+}
+
 export enum PaymentMode {
   credit_card = 'credit_card',
   net_banking = 'net_banking',

@@ -1,5 +1,5 @@
 {
-  "root": "libs/seller/helpers",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/seller/helpers/src",
   "projectType": "library",
   "tags": [],
@@ -13,9 +13,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/seller/helpers"],
+      "outputs": ["{workspaceRoot}/coverage/libs/seller/helpers"],
       "options": {
-        "jestConfig": "libs/seller/helpers/jest.config.js",
+        "jestConfig": "libs/seller/helpers/jest.config.ts",
         "passWithNoTests": true
       }
     }

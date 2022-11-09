@@ -1,5 +1,5 @@
 import { fontConfig } from '@zonofi/zono-money-design-system';
-import { Button, colors } from '@zonofi/field-collection-design-system';
+import { Button, colors } from '@zonofi/shared';
 import {
   fieldCollectionLogOut,
   selectCustomerGroup,

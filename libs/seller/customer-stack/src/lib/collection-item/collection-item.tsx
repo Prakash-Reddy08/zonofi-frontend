@@ -32,11 +32,11 @@ import {
   ShimmerRefObject,
   ShimmerTextRefObject,
   Strings,
-} from '@zonofi/zono-money-helpers';
+} from '@zonofi/shared';
 import {
   ShimmerText,
   ShimmerView,
-} from '@zonofi/field-collection-design-system';
+} from '@zonofi/shared';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import moment from 'moment';
 

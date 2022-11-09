@@ -28,7 +28,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
-import { ShimmerText } from '@zonofi/field-collection-design-system';
+import { ShimmerText } from '@zonofi/shared';
 
 /* eslint-disable-next-line */
 export interface OutstandingInvoiceAmountCardProps {

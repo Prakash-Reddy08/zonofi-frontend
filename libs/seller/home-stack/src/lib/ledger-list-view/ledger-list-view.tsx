@@ -1,5 +1,5 @@
-import { ShimmerText } from '@zonofi/field-collection-design-system';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import { ShimmerText } from '@zonofi/shared';
+import { colors, fontConfig } from '@zonofi/shared';
 import {
   getLedgerFilters,
   getLedgerSearchKey,

@@ -1,5 +1,5 @@
 {
-  "root": "apps/field-collection-native-app",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/field-collection-native-app/src",
   "projectType": "application",
   "targets": {
@@ -10,7 +10,7 @@
       }
     },
     "serve": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "nx start field-collection-native-app"
       }
@@ -21,9 +21,9 @@
     },
     "bundle-ios": {
       "executor": "@nrwl/react-native:bundle",
-      "outputs": ["apps/field-collection-native-app/build"],
+      "outputs": ["{projectRoot}/build"],
       "options": {
-        "entryFile": "apps/field-collection-native-app/src/main.tsx",
+        "entryFile": "src/main.tsx",
         "platform": "ios",
         "bundleOutput": "dist/apps/field-collection-native-app/ios/main.jsbundle"
       }
@@ -31,23 +31,23 @@
     "run-android": {
       "executor": "@nrwl/react-native:run-android",
       "outputs": [
-        "apps/field-collection-native-app/android/app/build/outputs/bundle",
-        "apps/field-collection-native-app/android/app/build/outputs/apk"
+        "{projectRoot}/android/app/build/outputs/bundle",
+        "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {}
     },
     "build-android": {
       "executor": "@nrwl/react-native:build-android",
       "outputs": [
-        "apps/field-collection-native-app/android/app/build/outputs/bundle",
-        "apps/field-collection-native-app/android/app/build/outputs/apk"
+        "{projectRoot}/android/app/build/outputs/bundle",
+        "{projectRoot}/android/app/build/outputs/apk"
       ],
       "options": {}
     },
     "bundle-android": {
       "executor": "@nrwl/react-native:bundle",
       "options": {
-        "entryFile": "apps/field-collection-native-app/src/main.tsx",
+        "entryFile": "src/main.tsx",
         "platform": "android",
         "bundleOutput": "dist/apps/field-collection-native-app/android/main.jsbundle"
       }
@@ -71,9 +71,9 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/apps/field-collection-native-app"],
+      "outputs": ["{workspaceRoot}/coverage/apps/field-collection-native-app"],
       "options": {
-        "jestConfig": "apps/field-collection-native-app/jest.config.js",
+        "jestConfig": "apps/field-collection-native-app/jest.config.ts",
         "passWithNoTests": true
       }
     }

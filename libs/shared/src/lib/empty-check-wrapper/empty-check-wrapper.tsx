@@ -1,4 +1,5 @@
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import {  fontConfig } from '../fonts/fonts';
+import  {colors} from '../colors/colors';
 import _ from 'lodash';
 import React from 'react';
 

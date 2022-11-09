@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
-import { colors, fontConfig } from '@zonofi/seller-design-system';
+import {  fontConfig } from '../fonts/fonts';
+import  {colors} from '../colors/colors';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,

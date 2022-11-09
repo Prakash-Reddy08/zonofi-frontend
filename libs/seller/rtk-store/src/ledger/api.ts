@@ -54,7 +54,7 @@ export const ledgerApi = Api.injectEndpoints({
         const groupedLedgerItems = _.groupBy(descLedgerItems, (item) => {
           return moment(item.postingDate).format('DD MMMM, YYYY');
         });
-        let ledgerItemArray: LedgerList[] = [];
+        const ledgerItemArray: LedgerList[] = [];
         Object.entries(groupedLedgerItems).map(([key, value]) => {
           ledgerItemArray.push({
             title: key,

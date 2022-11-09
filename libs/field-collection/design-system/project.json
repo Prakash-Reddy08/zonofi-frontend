@@ -1,5 +1,5 @@
 {
-  "root": "libs/field-collection/design-system",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/field-collection/design-system/src",
   "projectType": "library",
   "tags": [],
@@ -15,9 +15,11 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/field-collection/design-system"],
+      "outputs": [
+        "{workspaceRoot}/coverage/libs/field-collection/design-system"
+      ],
       "options": {
-        "jestConfig": "libs/field-collection/design-system/jest.config.js",
+        "jestConfig": "libs/field-collection/design-system/jest.config.ts",
         "passWithNoTests": true
       }
     }

@@ -1,69 +1,67 @@
-import { getToast, hideToast } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import { colors, Snackbar } from '@zonofi/zono-money-design-system';
-import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
+// import { getToast, hideToast } from '@zonofi/seller-rtk-store';
+// import { useAppSelector } from '@zonofi/seller-utilities';
+import { colors } from '@zonofi/shared';
+// import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
-import { useDispatch } from 'react-redux';
+// import { useDispatch } from 'react-redux';
 import { fontConfig } from '../fonts/fonts';
 
 /* eslint-disable-next-line */
 export interface ToastComponentProps {}
 
 export const ToastComponent: React.FC<ToastComponentProps> = () => {
-  const toast = useAppSelector(getToast);
-  const dispatch = useDispatch();
+  // const toast = useAppSelector(getToast);
+  // const dispatch = useDispatch();
 
-  const variantToColors = (variant: string) => {
-    switch (variant) {
-      case ErrorVariants.DANGER:
-        return [
-          colors.redLinearGradient.firstRedColor,
-          colors.redLinearGradient.secondRedColor,
-        ];
-      case ErrorVariants.SUCCESS:
-        return [
-          colors.greenLinearGradient.firstGreenColor,
-          colors.greenLinearGradient.secondGreenColor,
-        ];
-      case ErrorVariants.WARNING:
-        return [
-          colors.yellowLinearGradient.firstYellowColor,
-          colors.yellowLinearGradient.secondYellowColor,
-        ];
-      default:
-        return [
-          colors.greenLinearGradient.firstGreenColor,
-          colors.greenLinearGradient.secondGreenColor,
-        ];
-    }
-  };
+  // const variantToColors = (variant: string) => {
+  //   switch (variant) {
+  //     case ErrorVariants.DANGER:
+  //       return [
+  //         colors.redLinearGradient.firstRedColor,
+  //         colors.redLinearGradient.secondRedColor,
+  //       ];
+  //     case ErrorVariants.SUCCESS:
+  //       return [
+  //         colors.greenLinearGradient.firstGreenColor,
+  //         colors.greenLinearGradient.secondGreenColor,
+  //       ];
+  //     case ErrorVariants.WARNING:
+  //       return [
+  //         colors.yellowLinearGradient.firstYellowColor,
+  //         colors.yellowLinearGradient.secondYellowColor,
+  //       ];
+  //     default:
+  //       return [
+  //         colors.greenLinearGradient.firstGreenColor,
+  //         colors.greenLinearGradient.secondGreenColor,
+  //       ];
+  //   }
+  // };
   return (
-    <Snackbar
-      borderRadius={10}
-      colors={variantToColors(toast.type)}
-      delay={10000}
-      trigger={toast.canDisplay}
-      dismiss={() => {
-        dispatch(hideToast());
-      }}
-    >
+    // <Snackbar
+    //   borderRadius={10}
+    //   colors={'#OOOO'}
+    //   delay={10000}
+    //   trigger={false}
+    //   // dismiss={() => {
+    //   //   dispatch(hideToast());
+    //   // }}
+    // >
       <View style={[styles.container]}>
         <View style={styles.leftContainer}>
-          <Text style={styles.headerText}>{toast.message}</Text>
-          <Text style={styles.bodyText}>{toast.responseStatus}</Text>
+          <Text style={styles.headerText}>{'toast.message'}</Text>
+          <Text style={styles.bodyText}>{'toast.responseStatus'}</Text>
         </View>
         <TouchableOpacity
           style={styles.rightContainer}
-          onPress={() => {
-            dispatch(hideToast());
-          }}
+          
         >
-          <Text style={styles.dimissText}>{Strings.DISMISS}</Text>
+          <Text style={styles.dimissText}>{'Strings.DISMISS'}</Text>
         </TouchableOpacity>
       </View>
-    </Snackbar>
+    // </Snackbar>
   );
 };
 
