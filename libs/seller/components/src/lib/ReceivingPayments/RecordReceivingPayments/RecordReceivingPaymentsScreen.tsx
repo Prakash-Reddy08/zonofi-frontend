@@ -296,7 +296,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
       narration: editDetails?.comment,
     };
     if (paymentReceivedId !== null) {
-      payloadObj['paymentReceivedid'] = paymentReceivedId;
+      payloadObj['paymentReceivedId'] = paymentReceivedId;
     }
     const response = await submitReceivedPayments(payloadObj);
     if (response?.status === 200) {
