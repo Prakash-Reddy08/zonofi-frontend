@@ -1,5 +1,5 @@
 import { PaymentStackNavProps } from '../../../navigation';
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Button,
   colors,
@@ -53,6 +53,7 @@ export const RecordPaymentScreen: React.FC<
       );
     }
   };
+  const [valid, setvalid] = useState(true);
 
   const navigate = () => {
     //@ts-ignore
@@ -77,14 +78,18 @@ export const RecordPaymentScreen: React.FC<
               dispatch(updateAmountToPay(parsedAmount));
             }
           }}
+          onValidate={(isValid, text) => {
+            setvalid(isValid);
+          }}
         />
       </View>
       <InvoiceSettlementList amountToPay={amountToPay} />
       <View style={styles.buttonContainer}>
         <Button
-          variant={'gradient'}
+          variant={valid ? 'gradient' : 'plain'}
           text={Strings.NEXT}
           onPress={presentModalCheck}
+          disabled={!valid}
         />
       </View>
       <RecordPaymentBottomModalSheet

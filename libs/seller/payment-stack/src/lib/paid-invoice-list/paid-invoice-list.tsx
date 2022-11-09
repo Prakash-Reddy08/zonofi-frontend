@@ -35,62 +35,15 @@ export const PaidInvoiceList: React.FC<PaidInvoiceListProps> = ({
   const dispatch = useDispatch();
   const [getPaymentDetailsRequest, getPaymentDetailsResponse] =
     useLazyGetIndividualPaymentsQuery();
-  const { config, paginate, pageNo, nextPage, stopPagination } =
-    usePagination();
-  const [list, setList] = useState<PaymentInvoiceMap[]>([]);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
-  // const PaymentRequestId = useAppSelector(getPaymentRequestId);
   const workspaceId = useAppSelector(getWorkspaceId);
   useEffect(() => {
-    // if (!areNil([customerItem, customerItem.sellerWorkspaceId])) {
     const payload = {
       paymentId: paymentId,
       includeSettlement: true,
     };
     getPaymentDetailsRequest(payload);
-    // }
   }, []);
-
-  const parseData = () => {
-    if (getPaymentDetailsResponse?.data?.paymentInvoiceMap) {
-      setList([...list, ...getPaymentDetailsResponse?.data?.paymentInvoiceMap]);
-    }
-  };
-
-  useEffect(() => {
-    if (
-      getPaymentDetailsResponse?.isSuccess &&
-      getPaymentDetailsResponse?.data
-    ) {
-      paginate(
-        getPaymentDetailsResponse,
-        getPaymentDetailsResponse?.data?.paymentInvoiceMap,
-        parseData
-      );
-    } else if (
-      getPaymentDetailsResponse?.isError &&
-      //@ts-ignore
-      getPaymentDetailsResponse?.error?.data?.message
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: getPaymentDetailsResponse?.error?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [getPaymentDetailsResponse]);
-
-  const onListEnd = () => {
-    if (!config.noMoreData) {
-      nextPage();
-    } else {
-      stopPagination();
-    }
-  };
 
   const onEmptyList = () => {
     return (
@@ -106,23 +59,22 @@ export const PaidInvoiceList: React.FC<PaidInvoiceListProps> = ({
     );
   };
 
-  return getPaymentDetailsResponse.isLoading && pageNo === 1 ? (
+  return getPaymentDetailsResponse.isLoading ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
-      data={list}
+      data={getPaymentDetailsResponse?.data?.paymentInvoiceMap}
       removeClippedSubviews={true}
-      initialNumToRender={5}
+      // initialNumToRender={5}
       keyExtractor={(item) => item.id}
       ListEmptyComponent={onEmptyList}
       onEndReachedThreshold={0.001}
-      onEndReached={onListEnd}
       renderItem={({ item }) => (
         <PaidInvoiceItem
           key={item.id}
           amount={item?.invoice?.invoiceAmount ?? Strings.EMPTY}
           date={item?.invoice?.invoiceDate ?? Strings.EMPTY}
-          isLoading={getPaymentDetailsResponse.isLoading}
+          isLoading={getPaymentDetailsResponse?.isLoading}
           invoiceNumber={item?.invoice?.docNumber}
         />
       )}

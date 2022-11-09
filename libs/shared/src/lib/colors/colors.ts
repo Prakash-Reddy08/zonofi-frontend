@@ -171,8 +171,19 @@ export const colors = {
   philippineGrey: {
     color: '#909195',
   },
-  onyx: { color: '33383B' },
   graniteGrey: { color: '#676768' },
   darkElectricBlue: { color: '#65697C' },
   onyx: { color: '#34353E', secondary: '#373941' },
+  redLinearGradientToast: {
+    firstRedColor: '#E85B49',
+    secondRedColor: '#CE4837',
+  },
+  greenLinearGradientToast: {
+    firstGreenColor: '#00B778',
+    secondGreenColor: '#4BCBA0',
+  },
+  yellowLinearGradientToast: {
+    firstYellowColor: '#D57F35',
+    secondYellowColor: '#E67F26',
+  },
 };

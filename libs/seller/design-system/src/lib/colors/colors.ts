@@ -123,8 +123,13 @@ export const colors = {
   philippineGrey: {
     color: '#909195',
   },
-  onyx: { color: '33383B' },
   graniteGrey: { color: '#676768' },
   darkElectricBlue: { color: '#65697C' },
   onyx: { color: '#34353E', secondary: '#373941' },
+  jellyBean: {
+    color: '#D56451',
+  },
+  persianOrange: {
+    color: '#D59351',
+  },
 };

@@ -49,7 +49,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({
       });
     }
   }, [variant, pageNo]);
-
   const parseData = () => {
     if (response?.data?.customers) {
       setList([...list, ...response?.data?.customers]);
@@ -120,7 +119,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({
           mobileNo={item.phone.slice(3)}
           overdue={item.overdueAmount > 0}
           inviteId={item?.inviteId}
-          Variant = {variant}
+          variant={variant}
           onPress={() => {
             dispatch(updateCustomerInvoiceItemData(item));
             onPress();

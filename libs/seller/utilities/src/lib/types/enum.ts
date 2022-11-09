@@ -109,3 +109,16 @@ export enum AvatarSizeVariants {
   SMALL = 'small',
   LARGE = 'large',
 }
+
+export enum PaymentModeVariants {
+  CASH = 'CASH',
+  CHEQUE = 'CHQ',
+  WALLET = 'WALLET',
+  ONLINE = 'ONLINE',
+  DD = 'DD',
+  BANKTRANSFER = 'BNTR',
+  UPI = 'UPI',
+  NETBANKING = 'NET_BANKING',
+  CARD = 'CARD',
+  CREDITCARD = 'CREDIT_CARD',
+}

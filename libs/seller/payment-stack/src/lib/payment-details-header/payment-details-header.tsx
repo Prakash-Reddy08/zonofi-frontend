@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import {
-  Avatar,
   Header,
   widthPercentageToDPBoundsViewPort as wvp,
   heightPercentageToDPBoundsViewPort as hvp,
@@ -13,9 +12,8 @@ import {
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import _ from 'lodash';
 import Icon from 'react-native-easy-icon';
-import { getToken, getPaymentRequestId } from '@zonofi/seller-rtk-store';
+import { getToken } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { widthPercentageToDP } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface PaymentDetailsHeaderProps {
@@ -48,7 +46,6 @@ export const PaymentDetailsHeader: React.FC<PaymentDetailsHeaderProps> = ({
       onBackPress();
     }
   };
-
   const shareReceipt = () => {
     if (token) {
       shareFile(

@@ -277,11 +277,12 @@ export const OtpForm: React.FC<OtpFormProps> = ({
         disabled={isOTPInputEmpty && !(isValid && value)}
         variant={!isOTPInputEmpty && isValid ? 'gradient' : 'plain'}
         text={Strings.CONFIRM_OTP}
-        onPress={() =>
-          verifyUser({
-            mobile: `091${mobileNumber}`,
-            otp: value,
-          })
+        onPress={
+          () =>
+            verifyUser({
+              mobile: `091${mobileNumber}`,
+              otp: value,
+            })
           //fetchWorkspace()
         }
       />

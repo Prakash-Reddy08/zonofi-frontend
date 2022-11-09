@@ -7,10 +7,8 @@ import {
 import React, { useEffect, useState } from 'react';
 import { Text, View, FlatList, StyleSheet } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
-import { InvoiceItem } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import {
-  getAmountToPay,
   getCustomerInvoiceItemData,
   showToast,
   updateSelectedInvoiceItems,
@@ -26,6 +24,7 @@ import {
 } from '@zonofi/zono-money-helpers';
 import { LoadingSpinner } from '@zonofi/zono-money-design-system';
 import _ from 'lodash';
+import InvoiceItem from '../invoice-item/invoice-item';
 
 /* eslint-disable-next-line */
 export interface InvoiceSettlementListProps {
@@ -220,12 +219,6 @@ export const InvoiceSettlementList: React.FC<InvoiceSettlementListProps> = ({
               days={item.days}
               onPress={() => {
                 onItemPress(item.id);
-              }}
-              font={{
-                fontLight: fontConfig.default.firaSansBook,
-                fontRegular: fontConfig.default.regular,
-                fontBold: fontConfig.default.bold,
-                fontMedium: fontConfig.default.medium,
               }}
             />
           )}
