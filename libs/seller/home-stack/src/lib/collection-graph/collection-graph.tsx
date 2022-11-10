@@ -15,6 +15,7 @@ import {
 } from '@zonofi/seller-rtk-store';
 import {
   getCurrentFinancialYearDates,
+  getFormattedAmount,
   useAppSelector,
 } from '@zonofi/seller-utilities';
 import moment from 'moment';
@@ -48,10 +49,11 @@ interface DataPoint {
 
 const GRAPH_MARGIN = wp(5);
 const GRAPH_BAR_WIDTH = wp(3);
+const LABEL_WIDTH = 25;
 const CanvasHeight = hp(40);
-const CanvasWidth = wp(90);
+const CanvasWidth = wp(80);
 const graphHeight = CanvasHeight;
-const graphWidth = CanvasWidth - 2 * GRAPH_MARGIN;
+const graphWidth = CanvasWidth - 2 * GRAPH_MARGIN - LABEL_WIDTH;
 
 export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
   const workspaceId = useAppSelector(getWorkspace).id;
@@ -84,7 +86,7 @@ export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
 
     data?.forEach((dataPoint: DataPoint) => {
       const rect = Skia.XYWHRect(
-        GRAPH_MARGIN,
+        GRAPH_MARGIN + LABEL_WIDTH,
         x(dataPoint.label) ?? 0,
         y(dataPoint.value),
         GRAPH_BAR_WIDTH
@@ -118,14 +120,28 @@ export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
             <Canvas style={styles.canvas}>
               <Path path={path} color={colors.mediumAquamarine.color} />
               {data?.map((dataPoint: DataPoint) => (
-                <Text
-                  key={dataPoint.label}
-                  font={font}
-                  x={0}
-                  y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH}
-                  text={titleTruncate(dataPoint.label, 8)}
-                  color={colors.white.color}
-                />
+                <>
+                  <Text
+                    key={dataPoint.label}
+                    font={font}
+                    x={0}
+                    y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
+                    text={titleTruncate(dataPoint.label, 8)}
+                    color={colors.white.color}
+                  />
+                  <Text
+                    key={dataPoint.label}
+                    font={font}
+                    x={
+                      y(dataPoint.value) +
+                      font.getTextWidth(getFormattedAmount(dataPoint.value)) +
+                      8
+                    }
+                    y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
+                    text={getFormattedAmount(dataPoint.value)}
+                    color={colors.white.color}
+                  />
+                </>
               ))}
             </Canvas>
           }
