@@ -1,10 +1,5 @@
-import _orderBy from 'lodash/orderBy';
-// import { workspacesOperations } from '../Workspaces';
-// import { linkedWorkspacesOperations } from '../LinkedWorkspaces';
-import moment from 'moment';
 import { updateTotalChannelUnreadCount } from './ChannelsInfoSlice';
-// import { updateChannelGroup } from '../Groups/Operations';
-// import { groupOperations } from '../Groups';
+
 import { channelsAdapter } from './ChannelsReducer';
 import { dispatch, RootState, store } from '../root';
 
@@ -12,42 +7,22 @@ export const channelsSelectors = channelsAdapter.getSelectors(
   (state: RootState) => state.channelsData
 );
 
-export const channelsNativeSelectors = channelsAdapter.getSelectors();
-
-export const getAllChannels = (channels) => {
-  if (!channels) {
-    channels = store.getState().channelsData;
-    // console.log(channels, 'THIS IS MY CHANNEL');
-  }
-  // console.log(channels, 'THIS IS MY CHANNEL');
-  return channelsNativeSelectors.selectAll(channels);
+export const getAllChannels = () => {
+  return channelsSelectors.selectAll(store?.getState());
 };
-export const getAllChannelIds = (channels) => {
-  if (!channels) {
-    channels = store.getState().channelsData;
-  }
-  return channelsNativeSelectors.selectIds(channels);
+export const getAllChannelIds = () => {
+  return channelsSelectors.selectIds(store.getState());
 };
-export const getChannelById = (id, channels) => {
-  if (!channels) {
-    channels = store.getState().channelsData;
-  }
-  return channelsNativeSelectors.selectById(channels, id);
+export const getChannelById = (id: string) => {
+  return channelsSelectors.selectById(store.getState(), id);
 };
-export const getChannelsCount = (channels) => {
-  if (!channels) {
-    channels = store.getState().channelsData;
-  }
-  return channelsNativeSelectors.selectTotal(channels);
+export const getChannelsCount = () => {
+  return channelsSelectors.selectTotal(store.getState());
 };
 
-export const getChannelsById = (ids, channels) => {
-  if (!channels) {
-    channels = store.getState().channelsData;
-  }
-
+export const getChannelsById = (ids: string[]) => {
   const idChannels = ids.map((id) => {
-    return channelsNativeSelectors.selectById(channels, id);
+    return channelsSelectors.selectById(store.getState(), id);
   });
   return idChannels;
 };

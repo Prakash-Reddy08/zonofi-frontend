@@ -93,8 +93,8 @@ export const getChannelsSliceState = (
   rootState: RootState
 ): EntityState<channel> => rootState[channelsSlice.name];
 
-export const getAllChannelIds = createSelector(
-  getChannelsSliceState,
-  (state) => state.ids
-);
+// export const getAllChannelIds = createSelector(
+//   getChannelsSliceState,
+//   (state) => state.ids
+// );
 export default channelsSlice.reducer as Reducer<typeof initialState>;

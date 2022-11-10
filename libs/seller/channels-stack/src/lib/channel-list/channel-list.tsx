@@ -3,15 +3,14 @@ import { Text, View, TouchableOpacity, Platform } from 'react-native';
 //todo
 import EStyleSheet from 'react-native-extended-stylesheet';
 import { useTheme } from 'react-native-paper';
-import CustomAvatar from '../CustomAvatar';
-import {
-  titleTruncate,
-  AnalyticsService,
-  isWeb,
-  imageTitle,
-} from '@zonofi/seller-helpers';
-import MobileActionModal from '../MobileActionModal';
-import { unreadMessegeCountChannel } from '@zonofi/seller-store';
+// import CustomAvatar from '../CustomAvatar';
+// import {
+//   titleTruncate,
+//   isWeb,
+//   imageTitle,
+// } from '@zonofi/seller-helpers';
+// import MobileActionModal from '../MobileActionModal';
+// import { unreadMessegeCountChannel } from '@zonofi/seller-store';
 
 const channelActions = [
   { title: 'Pin Channel', type: 'Pin' },
@@ -23,23 +22,23 @@ export const ChannelList = (props) => {
   const theme = useTheme();
   const { channel, onChannelPress, handleLeaveChannel } = props;
   const [isOpenModal, setIsOpenModal] = useState(false);
-  useEffect(() => {
-    unreadMessegeCountChannel();
-  }, [channel?.unreadMessageCount]);
-  let channelName = channel?.channelName;
-  let title = imageTitle(channelName, 1);
-  //@ts-ignore
-  let titleFontstyle = theme.fontSize.h4;
-  //@ts-ignore
-  let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
-  let unreadMessageCountFontStyle = channel?.unreadMessageCount
-    ? //@ts-ignore
-      theme.fonts.bold
-    : theme.fonts.regular;
-  let unreadMessageCountFontColor = channel?.unreadMessageCount
-    ? //@ts-ignore
-      theme.colors.white
-    : '#9295a5';
+  // useEffect(() => {
+  //   unreadMessegeCountChannel();
+  // }, [channel?.unreadMessageCount]);
+  // let channelName = channel?.channelName;
+  // let title = imageTitle(channelName, 1);
+  // //@ts-ignore
+  // let titleFontstyle = theme.fontSize.h4;
+  // //@ts-ignore
+  // let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
+  // let unreadMessageCountFontStyle = channel?.unreadMessageCount
+  //   ? //@ts-ignore
+  //     theme.fonts.bold
+  //   : theme.fonts.regular;
+  // let unreadMessageCountFontColor = channel?.unreadMessageCount
+  //   ? //@ts-ignore
+  //     theme.colors.white
+  //   : '#9295a5';
   // let isSelectedChannelId = selectedChannelId
   //   ? selectedChannelId === channel?.id
   //     ? true
@@ -49,23 +48,24 @@ export const ChannelList = (props) => {
     handleLeaveChannel(channel);
     setIsOpenModal(false);
   };
+  console.log(channel, 'channelchannelchannel')
   return (
     <View>
       <TouchableOpacity
         style={styles.itemStyle}
         // isSelectedChannelId={isSelectedChannelId}
-        onPress={() => {
-          AnalyticsService.logEvent({
-            category: 'Channels',
-            action: `${channelName}_chat_channel_open`,
-          });
-          if (channel?.id) {
-            onChannelPress(channel);
-            unreadMessegeCountChannel();
-            // linkTo(`/admin/reports`);
-            // navigation.navigate()
-          }
-        }}
+        // onPress={() => {
+        //   AnalyticsService.logEvent({
+        //     category: 'Channels',
+        //     action: `${channelName}_chat_channel_open`,
+        //   });
+        //   if (channel?.id) {
+        //     onChannelPress(channel);
+        //     unreadMessegeCountChannel();
+        //     // linkTo(`/admin/reports`);
+        //     // navigation.navigate()
+        //   }
+        // }}
       >
         <View
           style={{
@@ -74,28 +74,29 @@ export const ChannelList = (props) => {
             // justifyContent: 'center',
           }}
         >
-          <CustomAvatar
+          {/* <CustomAvatar
             style={styles.imageStyle}
             userName={channelName}
             // title={title}
             source={''}
             //@ts-ignore
             titleStyle={[titleFontstyle, theme.fonts.semiBold]}
-          />
+          /> */}
           <Text
             style={[
-              unreadMessageCountFontStyle,
-              fontSize,
+              // unreadMessageCountFontStyle,
+              // fontSize,
               {
-                color: unreadMessageCountFontColor,
+                color: '#FFFFFF',
                 alignItems: 'center',
                 textTransform: 'capitalize',
               },
             ]}
           >
-            {isWeb()
+            {/* {isWeb()
               ? titleTruncate(channelName, 32)
-              : titleTruncate(channelName, 43)}
+              : titleTruncate(channelName, 43)} */}
+              {channel.channelName}
           </Text>
           {channel?.unreadMessageCount &&
           channel?.unreadMessageCount !== '0' ? (
@@ -132,7 +133,7 @@ export const ChannelList = (props) => {
           />
         </TouchableOpacity> */}
       </TouchableOpacity>
-      {isOpenModal && (
+      {/* {isOpenModal && (
         <MobileActionModal
           isModalVisible={isOpenModal}
           onModalClose={() => {
@@ -146,7 +147,7 @@ export const ChannelList = (props) => {
           channelType={channel?.accessType}
           actionButton={channelActions}
         />
-      )}
+      )} */}
     </View>
   );
 };
@@ -193,4 +194,3 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default ChannelItem;

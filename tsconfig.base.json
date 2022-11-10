@@ -64,10 +64,9 @@
       "@zonofi/seller-store": ["libs/seller/store/src/index.ts"],
       "@zonofi/seller-styles": ["libs/seller/styles/src/index.ts"],
       "@zonofi/seller-utilities": ["libs/seller/utilities/src/index.ts"],
-      "@zonofi/seller/channels-stack": [
+      "@zonofi/seller-channels-stack": [
         "libs/seller/channels-stack/src/index.ts"
       ],
-      "@zonofi/seller/seller-test": ["libs/seller/seller-test/src/index.ts"],
       "@zonofi/shared": ["libs/shared/src/index.ts"],
       "@zonofi/zono-money": ["libs/zono-money/src/index.ts"],
       "@zonofi/zono-money-auth-stack": [
