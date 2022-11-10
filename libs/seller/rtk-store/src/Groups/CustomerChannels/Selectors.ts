@@ -1,18 +1,19 @@
 import { customerChannelAdapter } from './CustomerChannelSlice';
-import { store } from '../../root';
+import { RootState, store } from '../../root';
 
-export const eventsNativeSelectors = customerChannelAdapter.getSelectors();
+export const customerChannelGroupsSelectors =
+  customerChannelAdapter.getSelectors(
+    (state: RootState) => state.groupsData.customerChannelsData
+  );
 
 export const getCustomerChannelStore = () =>
-  store.getState().groupData.customerChannelsData;
+  store.getState().groupsData.customerChannelsData;
 
-export const getCustomerChannelItems = (
-  customerChannel = getCustomerChannelStore()
-) => eventsNativeSelectors.selectAll(customerChannel);
+export const getCustomerChannelItems = () =>
+  customerChannelGroupsSelectors.selectAll(store?.getState());
 
-export const getCustomerChannelItemIds = (
-  customerChannel = getCustomerChannelStore()
-) => eventsNativeSelectors.selectIds(customerChannel);
+export const getCustomerChannelItemIds = () =>
+  customerChannelGroupsSelectors.selectIds(store?.getState());
 
 export const getCustomerChannelItemById = (
   id,

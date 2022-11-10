@@ -1,47 +1,125 @@
-import React, { useEffect, useState } from 'react';
-import {
-  ScrollView,
-  View,
-  Text,
-  TouchableOpacity,
-} from 'react-native';
-import EStyleSheet from 'react-native-extended-stylesheet';
+import React, { useState } from 'react';
+import { ScrollView, View, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import { useAppSelector } from '@zonofi/seller-utilities';
-import { getAllChannels } from '@zonofi/seller-rtk-store';
-import {ChannelList} from '../channel-list/channel-list';
+import {
+  getAllChannels,
+  getSelectedPrincipal,
+  getWorkspace,
+  useLazyGetCustomerGroupChannelsQuery,
+  getCustomerChannelItems
+} from '@zonofi/seller-rtk-store';
+import { ChannelList } from '../channel-list/channel-list';
+import _ from 'lodash';
+import moment from 'moment';
+import { ChannelTitle } from '../channel-title/channel-title';
+import { ChannelHeader } from '../channel-header/channel-header';
+
+enum ChannelType {
+  MyChannels = 'T',
+  PrincipalChannels = 'P',
+  CustomerChannels = 'C',
+  NONE = '',
+}
 
 export const ChannelsContainer = () => {
-    const theme = useTheme();
-    //@ts-ignore
-    const { colors, fonts, fontSize } = theme;
-    const data = useAppSelector(getAllChannels);
-  console.log(data, 'datadatadata')
+  const theme = useTheme();
+  const [selectedChannel, setSelectedChannel] = useState(
+    ChannelType.MyChannels
+  );
+  const channels = useAppSelector(getAllChannels);
+  const workspaceData = useAppSelector(getWorkspace);
+  const selectedPrincipal = useAppSelector(getSelectedPrincipal);
+  const customerGroupChannels = useAppSelector(getCustomerChannelItems)
+  const [fetchCustomerGroups] = useLazyGetCustomerGroupChannelsQuery();
 
-  const renderWorkspaceChannels = () => {
-    if (data?.length > 0) {
+React.useEffect(() => {
+ console.log(customerGroupChannels, 'fetchCustomerGroupsfetchCustomerGroups')
+}, [customerGroupChannels])
+
+
+  React.useEffect(() => {
+    fetchCustomerGroups({
+      workspaceId: workspaceData?.id
+    })
+  }, [workspaceData])
+  
+
+  const getChannels = (channelType: ChannelType) => {
+    
+    const orderedChannels = _.orderBy(
+      channels,
+      [
+        (channel) => {
+          return channel?.unreadMessageCount || 0;
+        },
+        (channel) => {
+          return channel?.latestMessageTime || 0;
+        },
+        (channel) => {
+          return channel?.updatedDate ? moment(channel.updatedDate) : '';
+        },
+      ],
+      ['desc', 'desc', 'desc']
+    );
+
+    switch (channelType) {
+      case ChannelType.MyChannels:
+        return orderedChannels?.filter(
+          (x) => x.channelType === ChannelType.MyChannels
+        );
+      case ChannelType.PrincipalChannels: {
+        const principalChannels = orderedChannels?.filter(
+          (x) => x.linkedWorkspaceId === selectedPrincipal?.id
+        );
+        return principalChannels?.filter(
+          (x) => x.channelType === ChannelType.PrincipalChannels
+        );
+      }
+
+      default:
+        return orderedChannels?.filter(
+          (x) => x.channelType === ChannelType.CustomerChannels
+        );
+        break;
+    }
+  };
+
+  const channelHeader = (channelType: ChannelType) => {
+    switch (channelType) {
+      case ChannelType.MyChannels:
+        return 'My Channels';
+      case ChannelType.PrincipalChannels:
+        return 'Principal Channels';
+      default:
+        return 'Customer Channels';
+    }
+  };
+
+  const renderChannels = (channelType: ChannelType) => {
+    if (channels?.length > 0) {
       return (
         <TouchableOpacity
           style={{ marginHorizontal: 15 }}
-        //   onPress={() => {
-        //     AnalyticsService.logEvent({
-        //       category: 'Channel List',
-        //       action: 'channels_list_mychannelstab_clicked',
-        //     });
-        //     if (showChannels === 'My Channels') {
-        //       setShowChannels('');
-        //     } else {
-        //       setShowChannels('My Channels');
-        //     }
-        //   }}
+          onPress={() => {
+            selectedChannel === channelType
+              ? setSelectedChannel(ChannelType.NONE)
+              : setSelectedChannel(channelType);
+          }}
         >
+          <ChannelTitle
+            forward={undefined}
+            title={channelHeader(channelType)}
+            unreadCountTotal={10}
+            isOpen={selectedChannel === channelType}
+          />
 
-        
+          {selectedChannel === channelType && (
             <View style={{ marginTop: -10, marginBottom: 10 }}>
-              {data.map((channel, index) => {
+              {getChannels(channelType).map((channel, index) => {
                 return (
                   <View>
-                    {(
+                    {
                       <ChannelList
                         key={index}
                         channel={channel}
@@ -50,38 +128,35 @@ export const ChannelsContainer = () => {
                         // handleLeaveChannel={handleLeaveChannel}
                         // forward={forward}
                       />
-                    )}
+                    }
                   </View>
                 );
               })}
             </View>
-          
+          )}
+
           <View style={styles.dividerLine} />
         </TouchableOpacity>
       );
     }
+    return;
   };
-
 
   return (
     <View style={{ flex: 1 }}>
-
-   
+      <ChannelHeader user={workspaceData?.spaceName} />
       <ScrollView style={{ flex: 1 }} showsHorizontalScrollIndicator={false}>
-        
-        {renderWorkspaceChannels()}
-        
+        {renderChannels(ChannelType.MyChannels)}
+        {renderChannels(ChannelType.PrincipalChannels)}
       </ScrollView>
-     
     </View>
-   
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   dividerLine: {
-    height: '2rem',
-    // marginTop: '5rem',
+    height: 2,
+    // marginTop: '5',
     alignItems: 'center',
     justifyContent: 'center',
     width: '100%',
@@ -106,4 +181,3 @@ const styles = EStyleSheet.create({
     color: '#FFFFFF',
   },
 });
-

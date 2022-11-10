@@ -1,54 +1,13 @@
-import React, { useEffect, useState } from 'react';
+import { titleTruncate } from '@zonofi/shared';
+import {StyleSheet} from 'react-native';
 import { Text, View, TouchableOpacity, Platform } from 'react-native';
-//todo
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { useTheme } from 'react-native-paper';
-// import CustomAvatar from '../CustomAvatar';
-// import {
-//   titleTruncate,
-//   isWeb,
-//   imageTitle,
-// } from '@zonofi/seller-helpers';
-// import MobileActionModal from '../MobileActionModal';
-// import { unreadMessegeCountChannel } from '@zonofi/seller-store';
+import { Avatar, useTheme } from 'react-native-paper';
 
-const channelActions = [
-  { title: 'Pin Channel', type: 'Pin' },
-  { title: 'Leave Channel', type: 'leave' },
-  { title: 'Cancel', type: 'cancel' },
-];
-
-export const ChannelList = (props) => {
+export const ChannelList = (props : any) => {
   const theme = useTheme();
-  const { channel, onChannelPress, handleLeaveChannel } = props;
-  const [isOpenModal, setIsOpenModal] = useState(false);
-  // useEffect(() => {
-  //   unreadMessegeCountChannel();
-  // }, [channel?.unreadMessageCount]);
-  // let channelName = channel?.channelName;
-  // let title = imageTitle(channelName, 1);
-  // //@ts-ignore
-  // let titleFontstyle = theme.fontSize.h4;
-  // //@ts-ignore
-  // let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
-  // let unreadMessageCountFontStyle = channel?.unreadMessageCount
-  //   ? //@ts-ignore
-  //     theme.fonts.bold
-  //   : theme.fonts.regular;
-  // let unreadMessageCountFontColor = channel?.unreadMessageCount
-  //   ? //@ts-ignore
-  //     theme.colors.white
-  //   : '#9295a5';
-  // let isSelectedChannelId = selectedChannelId
-  //   ? selectedChannelId === channel?.id
-  //     ? true
-  //     : false
-  //   : false;
-  const leaveChannel = () => {
-    handleLeaveChannel(channel);
-    setIsOpenModal(false);
-  };
-  console.log(channel, 'channelchannelchannel')
+  const { channel} = props;
+
+  const channelName = channel?.channelName;
   return (
     <View>
       <TouchableOpacity
@@ -74,18 +33,14 @@ export const ChannelList = (props) => {
             // justifyContent: 'center',
           }}
         >
-          {/* <CustomAvatar
+          <Avatar.Text
             style={styles.imageStyle}
-            userName={channelName}
-            // title={title}
-            source={''}
-            //@ts-ignore
-            titleStyle={[titleFontstyle, theme.fonts.semiBold]}
-          /> */}
+            label ={'#'}
+            
+          />
           <Text
             style={[
-              // unreadMessageCountFontStyle,
-              // fontSize,
+              theme.fonts.medium,
               {
                 color: '#FFFFFF',
                 alignItems: 'center',
@@ -93,23 +48,20 @@ export const ChannelList = (props) => {
               },
             ]}
           >
-            {/* {isWeb()
-              ? titleTruncate(channelName, 32)
-              : titleTruncate(channelName, 43)} */}
-              {channel.channelName}
+           
+              {titleTruncate(channelName, 32)}
           </Text>
           {channel?.unreadMessageCount &&
           channel?.unreadMessageCount !== '0' ? (
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-                  //@ts-ignore
-                  theme.fonts.bold,
-                  //@ts-ignore
-                  theme.fontSize.p0,
+            
+                  theme.fonts.regular,
+                  theme.fonts.thin,
                   {
-                    //@ts-ignore
-                    color: theme.colors.white,
+                   
+                    color: theme.colors.primary,
                     alignItems: 'center',
                     justifyContent: 'center',
                     alignSelf: 'center',
@@ -152,45 +104,40 @@ export const ChannelList = (props) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    // paddingHorizontal: '22rem',
-    paddingTop: '5rem',
-    paddingBottom: '5rem',
-    marginTop: '3rem',
+    // paddingHorizontal: '22',
+    paddingTop: 5,
+    paddingBottom: 5,
+    marginTop: 3,
     alignItems: 'center',
   },
   itemStyle: {
-    paddingVertical: '9rem',
+    paddingVertical: 9,
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   imageStyle: {
-    width: '22rem',
-    height: '22rem',
+    width: 22,
+    height: 22,
     // backgroundColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
-    borderRadius: '11rem',
-    marginRight: Platform.select({
-      web: '5rem',
-      android: '10rem',
-    }),
+    marginRight: 10,
   },
   unreadmsgCountView: {
-    width: '22rem',
-    height: '22rem',
+    width: 22,
+    height: 22,
     backgroundColor: '#e85b49',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '11rem',
-    marginLeft: '12rem',
+    marginLeft: 12,
     alignSelf: 'center',
     // position: 'absolute',
-    // right: '20rem',
-    // top: '8rem',
+    // right: '20',
+    // top: '8',
   },
 });
 

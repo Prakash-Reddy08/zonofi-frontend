@@ -2,27 +2,22 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { useTheme } from 'react-native-paper';
 import Icon from 'react-native-easy-icon';
-import EStyleSheet from 'react-native-extended-stylesheet';
-import { isWeb } from '@zonofi/seller-helpers';
+import {StyleSheet} from 'react-native';
 
-const WorkspaceTitle = (props) => {
+export const ChannelTitle = (props: any) => {
   const theme = useTheme();
   const { title, isOpen, forward, unreadCountTotal } = props;
-  //@ts-ignore
-  let fontSize = isWeb() ? theme.fontSize.p0 : theme.fontSize.p1;
-  // let showAddChannel = type === 'User' && roleType === 'admin' ? true : false;
   return (
     <View style={styles.titleView}>
       {!forward ? (
         <View style={styles.unreadCountMainView}>
           <Text
             style={[
-              //@ts-ignore
-              theme.fonts.semiBold,
-              fontSize,
+              theme.fonts.light,
+              theme.fonts.medium,
               styles.titleTextStyle,
-              //@ts-ignore
-              { color: theme.colors.white },
+            
+              { color: theme.colors.primary },
             ]}
           >
             {title}
@@ -31,10 +26,9 @@ const WorkspaceTitle = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-                  //@ts-ignore
-                  theme.fonts.bold,
-                  //@ts-ignore
-                  theme.fontSize.p0,
+                
+                  theme.fonts.regular,
+                  theme.fonts.medium,
                   styles.unreadmsgCountText,
                 ]}
               >
@@ -47,11 +41,9 @@ const WorkspaceTitle = (props) => {
         <>
           <Text
             style={[
-              //@ts-ignore
-              theme.fonts.semiBold,
+              theme.fonts.medium,
               styles.titleTextStyle,
-              //@ts-ignore
-              { color: theme.colors.white, fontSize: 14 },
+              { color: theme.colors.primary, fontSize: 14 },
             ]}
           >
             {title}
@@ -60,10 +52,8 @@ const WorkspaceTitle = (props) => {
             <View style={styles.unreadmsgCountView}>
               <Text
                 style={[
-                  //@ts-ignore
-                  theme.fonts.bold,
-                  //@ts-ignore
-                  theme.fontSize.p0,
+                  theme.fonts.regular,
+                  theme.fonts.thin,
                   styles.unreadmsgCountText,
                 ]}
               >
@@ -125,16 +115,16 @@ const WorkspaceTitle = (props) => {
   );
 };
 
-const styles = EStyleSheet.create({
+const styles = StyleSheet.create({
   titleView: {
-    // marginTop: '20rem',
-    // marginLeft: '22rem',
-    // marginRight: '18rem',
+    // marginTop: '20',
+    // marginLeft: '22',
+    // marginRight: '18',
     flexDirection: 'row',
     alignItems: 'center',
-    // marginBottom: '10rem',
-    // marginHorizontal: '15rem',
-    paddingVertical: '15rem',
+    // marginBottom: '10',
+    // marginHorizontal: '15',
+    paddingVertical: 15,
     justifyContent: 'space-between',
   },
   titleTextStyle: {
@@ -142,23 +132,22 @@ const styles = EStyleSheet.create({
     justifyContent: 'center',
   },
   dividerLine: {
-    marginLeft: '8rem',
-    height: '2rem',
-    // marginTop: '5rem',
+    marginLeft: 8,
+    height: 2,
+    // marginTop: '5',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
   },
   unreadmsgCountView: {
-    width: '21rem',
-    height: '21rem',
+    width: 21,
+    height: 21,
     backgroundColor: '#e85b49',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: '11rem',
     alignSelf: 'center',
-    marginLeft: '10rem',
-    marginTop: isWeb() ? '-3rem' : '1rem',
+    marginLeft: 10,
+    marginTop: 1,
   },
   unreadmsgCountText: {
     color: 'white',
@@ -173,4 +162,3 @@ const styles = EStyleSheet.create({
   },
 });
 
-export default WorkspaceTitle;

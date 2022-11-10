@@ -1,5 +1,5 @@
 import { InputKeyboardType } from './enum';
-import { ValidationRule } from './function-types';
+import { ValidationRule } from '../helpers/function-types';
 
 export interface ValidationResult {
   error?: string;

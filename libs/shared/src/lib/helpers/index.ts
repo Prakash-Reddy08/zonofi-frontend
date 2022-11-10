@@ -8,3 +8,4 @@ export { default as Strings } from './constants/strings';
 export * from './function-types';
 export * from './platform-check';
 export * from './are-nil';
+export * from './image-title';

@@ -1,17 +1,16 @@
 import {
   createEntityAdapter,
-  createSelector,
   createSlice,
   EntityState,
   PayloadAction,
   Reducer,
 } from '@reduxjs/toolkit';
+import _ from 'lodash';
 import { RootState } from '../root';
-import { Channel } from '../workspace';
-import { channel } from './model';
+import { Channel } from './model';
 import { channelParser } from './parser';
 
-export const channelsAdapter = createEntityAdapter<channel>({
+export const channelsAdapter = createEntityAdapter<Channel>({
   selectId: (channel) => channel?.id,
 });
 const initialState = channelsAdapter.getInitialState();
@@ -24,7 +23,7 @@ export const channelsSlice = createSlice({
     addChannels: channelsAdapter.addMany,
     updateChannel: channelsAdapter.upsertOne,
     updateChannels(state, action: PayloadAction<Channel[]>) {
-      const channels: channel[] = [];
+      const channels: Channel[] = [];
       action?.payload.forEach((item) => {
         const oldChannel = state.entities[item.id];
         //@ts-ignore
@@ -38,31 +37,9 @@ export const channelsSlice = createSlice({
     modifyAndUpdateChannels(state, action: PayloadAction<any>) {
       console.log('in get groups success', state, action);
       const { channels } = action.payload;
-
       const modifiedChannels = channels.map((channel: any) => {
         const newChannel: any = {};
-        // newChannel['channelID'] = group.channelID;
-        // newChannel['groupID'] = group.channelID;
-        // newChannel['creatorID'] = group.creatorID;
         newChannel['name'] = channel.name ?? 'unknown';
-        // newChannel['groupType'] = group.groupType;
-        // newChannel['membersCount'] = 0;
-        // newChannel['avatar'] = group.profile_pic;
-        // newChannel['createdAt'] = moment(group.createdAt).valueOf();
-        // newChannel['updatedAt'] = moment().valueOf();
-        // newChannel['location'] = [];
-        // newChannel['chatChannel'] =
-        //   isRefresh && state.entities[group._id]
-        //     ? state.entities[group._id].chatChannel
-        //     : {
-        //         channelID: group.channelID,
-        //         unreadMessageCount: 0,
-        //         latestMessageId: null,
-        //       };
-        // newChannel['latestMessageTime'] =
-        //   isRefresh && state.entities[group._id]
-        //     ? state.entities[group._id].latestMessageTime
-        //     : '';
         return newChannel;
       });
       console.log('before upsert', modifiedChannels);
@@ -91,7 +68,7 @@ export const {
 
 export const getChannelsSliceState = (
   rootState: RootState
-): EntityState<channel> => rootState[channelsSlice.name];
+): EntityState<Channel> => rootState[channelsSlice.name];
 
 // export const getAllChannelIds = createSelector(
 //   getChannelsSliceState,

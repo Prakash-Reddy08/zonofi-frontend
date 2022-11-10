@@ -1,4 +1,4 @@
-export interface channel {
+export interface Channel {
   accessType: string;
   id: string;
   appChannelIds?: null;

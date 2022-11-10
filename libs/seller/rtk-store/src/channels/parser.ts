@@ -5,8 +5,8 @@ export const channelParser = (channel: channel, existingChannel: channel) => {
   return initializeChannel(channel, existingChannel);
 };
 
-export const initializeChannel = (channel: channel, oldChannel: channel) => {
-  const isChannelExists = _.isEmpty(oldChannel);
+export const initializeChannel = (channel: channel, oldChannel?: channel) => {
+  const isChannelExists = !_.isUndefined(oldChannel);
   const channelObj = {
     accessType: channel?.accessType ?? '',
     id: channel?.id ?? '',
