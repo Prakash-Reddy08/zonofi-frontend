@@ -406,7 +406,7 @@
   "TOTAL_INVOICES": "Total Invoices",
   "DUE_CUSTOMERS": "Due Customers",
   "CUSTOMERS": "Customers",
-  "LAST_INVOICE_AMT_DATE": "LAST INVOICE AMOUNT & DATE",
+  "LAST_PAYMENT_AMT_DATE": "LAST PAYMENT AMOUNT & DATE",
   "DATE_FORMAT_SHORT": "Do MMM",
   "OVERDUE_BY": "Overdue by",
   "NO_OF_INVOICES": "No. of Invoices",

@@ -5,12 +5,14 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { colors, GradientView, Button } from '@zonofi/seller-design-system';
 import { CustomerInfoCard } from '@zonofi/seller-payment-stack';
 import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
-import { QrCode } from '@zonofi/shared';
 import { Share } from 'react-native';
 import { getPaymentRequestId, getQRCodeBase64 } from '@zonofi/seller-rtk-store';
-import { useAppSelector } from '@zonofi/seller-utilities';
-import {PaymentRequestStatusEnum, usePaymentVerificationStatus} from '@zonofi/shared';
-
+import {
+  useAppSelector,
+  usePaymentVerificationStatus,
+} from '@zonofi/seller-utilities';
+import { PaymentRequestStatusEnum } from '@zonofi/shared';
+import { QrCode } from '@zonofi/seller-payment-stack';
 export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
   navigation,
 }) => {
@@ -25,7 +27,6 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
   };
   const qrCode = useAppSelector(getQRCodeBase64);
   const paymentRequestId = useAppSelector(getPaymentRequestId);
-  
 
   const navigate = (status: string) => {
     switch (status) {
@@ -60,7 +61,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
     <GradientView>
       <CustomerInfoCard />
       <QrCode qrImage={qrCode} />
-      <View style={styles.buttonContainer}>
+      {/* <View style={styles.buttonContainer}>
         <Button variant={'gradient'} text={Strings.DONE} onPress={() => {}} />
         <Button
           variant={'plain'}
@@ -70,7 +71,7 @@ export const QrCodeScreen: React.FC<PaymentStackNavProps<'QrCodeScreen'>> = ({
           }}
           style={styles.plainContainer}
         />
-      </View>
+      </View> */}
     </GradientView>
   );
 };

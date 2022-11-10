@@ -6,8 +6,6 @@ import {
   SkFont,
   SkSVG,
   Text as SkiaText,
-  useFont,
-  useSVG,
   useTouchHandler,
   useValue,
 } from '@shopify/react-native-skia';
@@ -16,6 +14,7 @@ import { View } from 'react-native';
 import * as d3 from 'd3';
 import _ from 'lodash';
 import { TreemapTooltip } from '../tree-map-tooltip/tree-map-tooltip';
+import { getFormattedAmount } from '@zonofi/seller-utilities';
 
 interface TreemapProps {
   data: { name: string; children: any[] };
@@ -58,7 +57,7 @@ export const Treemap: React.FC<TreemapProps> = ({
   const [opacity, setOpacity] = React.useState(0);
   const [tooltipConfig, setTooltipConfig] = React.useState({
     color: 'white',
-    invoice: '',
+    routeName: '',
     amount: '',
     xflip: false,
     yflip: false,
@@ -101,8 +100,8 @@ export const Treemap: React.FC<TreemapProps> = ({
   const updateTooltipConfig = React.useCallback(
     (object: any, xflip: boolean, yflip: boolean) =>
       setTooltipConfig({
-        amount: object?.amount,
-        invoice: object?.invoices,
+        amount: getFormattedAmount(object?.amount),
+        routeName: object?.routeName,
         color: colorScaleUpper(object?.routeId),
         xflip: xflip,
         yflip: yflip,
@@ -175,7 +174,7 @@ export const Treemap: React.FC<TreemapProps> = ({
           `${leave.data.noOfDueInvoices} Invoices`
         );
         const dueAmountWidth = fontLight17.getTextWidth(
-          leave.data.dueAmount.toString()
+          getFormattedAmount(leave.data.dueAmount)
         );
         const width = leave.x1 - leave.x0;
         const height = leave.y1 - leave.y0;
@@ -189,6 +188,7 @@ export const Treemap: React.FC<TreemapProps> = ({
         const svgXCoordinate = leave.x0 + width / 2 - 6;
         const tooltipWidth = tooltipConfig.xflip ? -100 : 100;
         const tooltipHeight = tooltipConfig.yflip ? -100 : 100;
+        const totalTextHeight = fontHeight + fontLigthHeight * 2;
         return (
           <Group key={index}>
             <Rect
@@ -199,7 +199,7 @@ export const Treemap: React.FC<TreemapProps> = ({
               style="fill"
               color={colorScale(leave.data.routeId)}
             />
-            {routeTextWidth < width && (
+            {routeTextWidth < width && totalTextHeight < height && (
               <SkiaText
                 font={fontSemiBold}
                 x={routeTextXCoord}
@@ -216,26 +216,28 @@ export const Treemap: React.FC<TreemapProps> = ({
               style="fill"
               color={colorScaleUpper(leave.data.routeId)}
             />
-            {invoicesTextWidth < width && dueAmountWidth < width && (
-              <Group>
-                <SkiaText
-                  font={fontLight12}
-                  x={invoicesTextXCoord}
-                  y={invoicesTextYCoord}
-                  text={`${leave.data.noOfDueInvoices} Invoices`}
-                  color="white"
-                />
-                <SkiaText
-                  font={fontLight17}
-                  x={amountXCoord}
-                  y={amountYCoord}
-                  text={leave.data.dueAmount.toString()}
-                  color="white"
-                />
-              </Group>
-            )}
+            {invoicesTextWidth < width &&
+              dueAmountWidth < width &&
+              totalTextHeight < height && (
+                <Group>
+                  <SkiaText
+                    font={fontLight12}
+                    x={invoicesTextXCoord}
+                    y={invoicesTextYCoord}
+                    text={`${leave.data.noOfDueInvoices} Invoices`}
+                    color="white"
+                  />
+                  <SkiaText
+                    font={fontLight17}
+                    x={amountXCoord}
+                    y={amountYCoord}
+                    text={getFormattedAmount(leave.data.dueAmount)}
+                    color="white"
+                  />
+                </Group>
+              )}
 
-            {/* {svgYCoordinate > leave.y0 && (
+            {svgYCoordinate > leave.y0 && iconSVG && (
               <ImageSVG
                 svg={iconSVG}
                 x={svgXCoordinate}
@@ -243,14 +245,14 @@ export const Treemap: React.FC<TreemapProps> = ({
                 width={12}
                 height={16}
               />
-            )} */}
+            )}
             <TreemapTooltip
               color={tooltipConfig.color}
               opacity={opacity}
               primaryFont={fontSemiBold}
               secondaryFont={fontLight17}
               primaryFontHeight={fontHeight}
-              primaryText={tooltipConfig.invoice}
+              primaryText={tooltipConfig.routeName}
               primaryTextWidth={invoicesTextWidth}
               secondaryText={tooltipConfig.amount}
               secondaryTextWidth={dueAmountWidth}

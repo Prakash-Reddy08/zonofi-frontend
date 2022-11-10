@@ -7,11 +7,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import {
   getFormattedAmount,
   getFormattedDate,
@@ -26,7 +22,7 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { shareMessage } from '@zonofi/shared';
+import { shareMessage, Strings } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import { ShimmerText } from '@zonofi/shared';
 
@@ -108,7 +104,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
         </View>
         <View>
           <Text style={styles.mediumText10}>
-            {Strings.LAST_INVOICE_AMT_DATE.toLocaleUpperCase()}
+            {Strings.LAST_PAYMENT_AMT_DATE.toLocaleUpperCase()}
           </Text>
           <ShimmerText
             ref={ref3}
@@ -164,12 +160,10 @@ const styles = StyleSheet.create({
   },
   shimmer15: {
     width: wp(15),
-    // marginVertical: hp(3),
     marginHorizontal: wp(2),
   },
   shimmer30: {
     width: wp(30),
-    // marginVertical: hp(3),
     marginHorizontal: wp(3.5),
   },
 });

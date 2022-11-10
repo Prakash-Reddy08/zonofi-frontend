@@ -260,4 +260,5 @@ export interface SelectedInvoices {
   docNumber: string;
   invoiceAmount: number;
   invoiceDate?: string;
+  paidAmount?: number;
 }

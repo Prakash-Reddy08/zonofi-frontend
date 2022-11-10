@@ -2,6 +2,7 @@ import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   getCustomerInvoiceItemData,
   getSelectedInvoicesItems,
+  updatePaymentDate,
 } from '@zonofi/seller-rtk-store';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
@@ -18,7 +19,7 @@ import { Divider } from 'react-native-paper';
 import { Strings } from '@zonofi/zono-money-helpers';
 import Icon from 'react-native-easy-icon';
 import { DatePickerModal } from 'react-native-paper-dates';
-import moment from 'moment';
+import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
 export interface ManualPaymentInfoCardProps {}
@@ -33,14 +34,10 @@ export const ManualPaymentInfoCard: React.FC<
     selectedInvoice.docNumber
   );
 
-  const [dateSelection, setDateSelection] = useState({
-    date: new Date(),
-  });
-
+  const dispatch = useDispatch();
+  const [dateSelection, setDateSelection] = useState(new Date());
   const [openDateRange, setOpenDateRange] = useState(false);
-  const [range, setRange] = useState({
-    date: dateSelection.date,
-  });
+
   // Date Range Modal
   const onDismiss = React.useCallback(() => {
     setOpenDateRange(false);
@@ -49,13 +46,12 @@ export const ManualPaymentInfoCard: React.FC<
   const onConfirm = React.useCallback(
     ({ date }) => {
       setOpenDateRange(false);
-      setRange({ date });
-      setDateSelection({
-        date: date,
-      });
+      setDateSelection(date);
+      dispatch(updatePaymentDate(date));
     },
-    [setOpenDateRange, setRange]
+    [setOpenDateRange, setDateSelection]
   );
+
   return (
     <View>
       <View style={styles.container}>
@@ -68,7 +64,10 @@ export const ManualPaymentInfoCard: React.FC<
           <View style={styles.row}>
             <Text style={styles.boldText20}>{formattedInvoiceNumber}</Text>
             <Text style={styles.boldText24}>
-              {getFormattedAmount(selectedInvoice.invoiceAmount)}
+              {getFormattedAmount(
+                selectedInvoice.invoiceAmount -
+                  (selectedInvoice.paidAmount ?? 0)
+              )}
             </Text>
           </View>
         </View>
@@ -78,7 +77,7 @@ export const ManualPaymentInfoCard: React.FC<
         style={styles.dateContainer}
       >
         <Text style={styles.boldText14}>
-          {getFormattedDate(dateSelection?.date, 'short-with-year')}
+          {getFormattedDate(dateSelection.toString(), 'short-with-year')}
         </Text>
         <Icon
           name="calendar"
@@ -93,7 +92,7 @@ export const ManualPaymentInfoCard: React.FC<
         mode="single"
         visible={openDateRange}
         onDismiss={onDismiss}
-        date={range.date}
+        date={dateSelection}
         onConfirm={onConfirm}
       />
     </View>

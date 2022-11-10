@@ -9,12 +9,14 @@ export interface PaymentState {
   paymentRequestId: string;
   paymentMode?: PaymentMode;
   amountPaid: number;
+  paymentDate?: Date;
 }
 
 export const initialPaymentState: PaymentState = {
   qrImage: '',
   paymentRequestId: '',
   amountPaid: 0,
+  paymentDate: new Date(),
 };
 
 export const paymentSlice = createSlice({
@@ -30,13 +32,20 @@ export const paymentSlice = createSlice({
     updatePaymentMode(state, action: PayloadAction<PaymentMode>) {
       state.paymentMode = action.payload;
     },
+    updatePaymentDate(state, action: PayloadAction<string>) {
+      state.paymentDate = action.payload;
+    },
   },
 });
 
 export const paymentReducer = paymentSlice.reducer;
 
-export const { addQRImage, updatePaymentRequestId, updatePaymentMode } =
-  paymentSlice.actions;
+export const {
+  addQRImage,
+  updatePaymentRequestId,
+  updatePaymentMode,
+  updatePaymentDate,
+} = paymentSlice.actions;
 
 export const getPaymentSliceState = (rootState: RootState): PaymentState =>
   rootState[PAYMENT_FEATURE_KEY];
@@ -54,4 +63,8 @@ export const getPaymentRequestId = createSelector(
 export const getPaymentMode = createSelector(
   getPaymentSliceState,
   (state) => state.paymentMode
+);
+export const getPaymentDate = createSelector(
+  getPaymentSliceState,
+  (state) => state.paymentDate
 );

@@ -1,7 +1,6 @@
 import { useBottomSheetModal } from '@gorhom/bottom-sheet';
 import { Button } from '@zonofi/seller-design-system';
 import {
-  addQRImage,
   getAmountToPay,
   getCustomerInvoiceItemData,
   getSelectedInvoicesItems,
@@ -10,11 +9,16 @@ import {
   updatePaymentRequestId,
   useRecordPaymentMutation,
   PaymentMode as Mode,
+  getPaymentDate,
 } from '@zonofi/seller-rtk-store';
-import { FormKeys, Strings, useAppSelector } from '@zonofi/seller-utilities';
+import {
+  FormKeys,
+  getFormattedDate,
+  Strings,
+  useAppSelector,
+} from '@zonofi/seller-utilities';
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
-  areNil,
   ErrorVariants,
   FormValue,
   getDefaultOnNull,
@@ -23,10 +27,8 @@ import {
   RecordPaymentInputFormKeys,
 } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
-import moment from 'moment';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
@@ -53,13 +55,13 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   const amountToPay = useAppSelector(getAmountToPay);
   const clearedInvoices = useAppSelector(getSelectedInvoicesItems);
   const { dismiss } = useBottomSheetModal();
-
+  const date = useAppSelector(getPaymentDate);
   const onCollectPayment = () => {
     if (customerItem.sellerWorkspaceId && customerItem.inviteId) {
       post({
         sellerWorkspaceId: customerItem.sellerWorkspaceId,
         inviteId: customerItem.inviteId,
-        paymentDate: moment().format('YYYY-MM-DD'),
+        paymentDate: getFormattedDate(date, 'date-time-query'),
         paymentMode: !(formKey === FormKeys.ChequeForm)
           ? PaymentMode.CASH
           : PaymentMode.CHEQUE,
@@ -94,7 +96,6 @@ export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   };
 
   useEffect(() => {
-    console.log(response, 'response');
     if (response.isSuccess && !_.isNil(response.data)) {
       dispatch(updatePaymentMode(Mode.OFFLINE));
       dispatch(updatePaymentRequestId(response?.data?.id ?? ''));
