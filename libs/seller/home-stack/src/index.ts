@@ -1,3 +1,4 @@
+export * from './lib/collection-graph/collection-graph';
 export * from './lib/notification-header/notification-header';
 export * from './lib/notification-item/notification-item';
 export * from './lib/notification-list/notification-list';
