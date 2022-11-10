@@ -73,6 +73,7 @@ const RecordReceivingPaymentsScreen: React.FC<Props> = ({
   useEffect(() => {
     updateSelectedState(paymentsData);
     filterPaymentModes(paymentsData);
+    setCanSubmit(paymentsData?.length > 0);
   }, [paymentsData]);
 
   useEffect(() => {
