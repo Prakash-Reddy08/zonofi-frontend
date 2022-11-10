@@ -1,8 +1,8 @@
 diff --git a/node_modules/react-native-easy-icon/src/Icon.tsx b/node_modules/react-native-easy-icon/src/Icon.tsx
-index 891e1b2..2560848 100755
+index 964a0d7..30e676a 100755
 --- a/node_modules/react-native-easy-icon/src/Icon.tsx
 +++ b/node_modules/react-native-easy-icon/src/Icon.tsx
-@@ -34,7 +34,7 @@ export default class Icon extends React.PureComponent<
+@@ -34,10 +34,11 @@ export default class Icon extends React.PureComponent<
      super(props);
    }
  
@@ -11,3 +11,7 @@ index 891e1b2..2560848 100755
      const { type, ...iconProps } = this.props;
  
      const IconComponent = getIconType(type);
++    //@ts-ignore
+     return <IconComponent {...iconProps} />;
+   }
+ }
