@@ -103,6 +103,10 @@ export const CustomerProfileScreen: React.FC<
       <CustomerPaymentList
         navigate={navigateToPaymentDetailsScreen}
         includeInviteId={true}
+        dateFilterDates={{
+          startDate: '',
+          endDate: '',
+        }}
       />
     </View>
   );

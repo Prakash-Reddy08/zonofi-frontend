@@ -10,7 +10,9 @@ import {
 } from 'react-native-responsive-screen';
 import {
   getCustomerInvoiceItemData,
+  getDateFilters,
   getWorkspaceId,
+  SelectedDateFilterType,
   useLazyGetPaymentDetailsQuery,
   useLazyPaymentSummaryDetailsQuery,
 } from '@zonofi/seller-rtk-store';
@@ -29,6 +31,8 @@ export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
   const [request, response] = useLazyPaymentSummaryDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
+  const dateFilterDates =
+    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
 
   useEffect(() => {
     request({

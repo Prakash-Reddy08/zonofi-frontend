@@ -1,3 +1,6 @@
+export * from './lib/date-picker-modal-data/date-picker-modal-data';
+export * from './lib/date-picker-modal/date-picker-modal';
+export * from './lib/date-picker/date-picker';
 export * from './lib/fab-group/fab-group';
 export * from './lib/toast-component/toast-component';
 export * from './lib/tag/Tag';
