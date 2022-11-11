@@ -1,6 +1,7 @@
-import { Channel } from '../../channels';
+import { Channel } from '../channels';
 
-export interface CustomerGroupChannelModel {
+export interface CustomerChannelGroupModel {
+  customerGroupId: string;
   createdDate: string;
   id: string;
   name: string;

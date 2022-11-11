@@ -1,12 +1,6 @@
 import * as channelsOperations from './Selectors';
 import { axiosApi as Api } from '../api';
 
-// import {
-//   UploadToS3New,
-//   isWeb,
-//   createUUID,
-//   UploadToS3,
-// } from '@zonofi/seller-helpers';
 import {
   addChannel,
   addChannels,
@@ -15,12 +9,9 @@ import {
   removeChannel,
 } from './ChannelsReducer';
 import { initializeChannel } from './Utils';
-// import { AlertMessage } from '@zonofi/seller-components';
-// import { updateThread } from '../Threads/ThreadsSlice';
+
 import _ from 'lodash';
 
-// import {pubnubOperations} from '../Pubnub';
-//@ts-ignore
 export const createChannel = (payload) => async (dispatch) => {
   const { channelObj } = payload;
   try {

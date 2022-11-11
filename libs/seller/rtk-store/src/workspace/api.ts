@@ -1,6 +1,7 @@
 import { Api } from '../api';
 import { Workspace } from './model';
 import { updateChannels } from '../channels';
+import _ from 'lodash';
 
 export const workspaceApi = Api.injectEndpoints({
   endpoints: (builder) => ({

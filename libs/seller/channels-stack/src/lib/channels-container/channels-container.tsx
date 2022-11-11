@@ -33,11 +33,6 @@ export const ChannelsContainer = () => {
   const customerGroupChannels = useAppSelector(getCustomerChannelItems)
   const [fetchCustomerGroups] = useLazyGetCustomerGroupChannelsQuery();
 
-React.useEffect(() => {
- console.log(customerGroupChannels, 'fetchCustomerGroupsfetchCustomerGroups')
-}, [customerGroupChannels])
-
-
   React.useEffect(() => {
     fetchCustomerGroups({
       workspaceId: workspaceData?.id
