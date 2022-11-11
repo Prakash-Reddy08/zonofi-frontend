@@ -10,6 +10,7 @@ import {
 import {
   CustomerInvoiceList,
   LedgerList,
+  LedgerTabOptions,
   OutstandingInvoiceAmountCard,
   UserAccountDetails,
 } from '@zonofi/seller-customer-stack';
@@ -121,6 +122,7 @@ export const CustomerProfileScreen: React.FC<
     LedgerList: Ledgers,
     ProfileAccountDetails: ProfileAccountDetails,
   });
+
   return (
     <GradientView style={styles.container}>
       <OutstandingInvoiceAmountCard
@@ -136,44 +138,49 @@ export const CustomerProfileScreen: React.FC<
         renderScene={renderScene}
         onIndexChange={setIndex}
         renderTabBar={({ jumpTo, layout, navigationState, position }) => (
-          <TabBar
-            jumpTo={jumpTo}
-            layout={layout}
-            navigationState={navigationState}
-            position={position}
-            indicatorStyle={styles.indicatorStyle}
-            renderIndicator={(props) => {
-              const width = props.getTabWidth(navigationState.index) - 24;
-              return <TabBarIndicator {...props} width={width} />;
-            }}
-            renderTabBarItem={(props) => (
-              <TabBarItem
-                {...props}
-                renderLabel={({ focused, route }) => (
-                  <Text
-                    style={[
-                      styles.label,
-                      {
-                        fontWeight: focused
-                          ? fontConfig.default.semiBold.fontWeight
-                          : fontConfig.default.regular.fontWeight,
-                        color: focused
-                          ? colors.white.color
-                          : colors.philippineGrey.color,
-                      },
-                    ]}
-                    key={route.title}
-                  >
-                    {route.title}
-                  </Text>
-                )}
-              />
+          <>
+            {index === 2 && (
+              <LedgerTabOptions customerInviteId={customerItem?.inviteId} />
             )}
-            scrollEnabled={true}
-            style={styles.tabBarStyle}
-            gap={30}
-            tabStyle={styles.tabStyle}
-          />
+            <TabBar
+              jumpTo={jumpTo}
+              layout={layout}
+              navigationState={navigationState}
+              position={position}
+              indicatorStyle={styles.indicatorStyle}
+              renderIndicator={(props) => {
+                const width = props.getTabWidth(navigationState.index) - 24;
+                return <TabBarIndicator {...props} width={width} />;
+              }}
+              renderTabBarItem={(props) => (
+                <TabBarItem
+                  {...props}
+                  renderLabel={({ focused, route }) => (
+                    <Text
+                      style={[
+                        styles.label,
+                        {
+                          fontWeight: focused
+                            ? fontConfig.default.semiBold.fontWeight
+                            : fontConfig.default.regular.fontWeight,
+                          color: focused
+                            ? colors.white.color
+                            : colors.philippineGrey.color,
+                        },
+                      ]}
+                      key={route.title}
+                    >
+                      {route.title}
+                    </Text>
+                  )}
+                />
+              )}
+              scrollEnabled={true}
+              style={styles.tabBarStyle}
+              gap={30}
+              tabStyle={styles.tabStyle}
+            />
+          </>
         )}
       />
       {customerItem?.outStandingBalance > 0 && (

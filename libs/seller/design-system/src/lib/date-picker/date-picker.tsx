@@ -19,9 +19,13 @@ import { DatePickerModal } from '../date-picker-modal/date-picker-modal';
 /* eslint-disable-next-line */
 export interface DatePickerProps {
   currentSegment: SelectedDateFilterType;
+  variant?: 'large' | 'small';
 }
 
-export const DatePicker: React.FC<DatePickerProps> = ({ currentSegment }) => {
+export const DatePicker: React.FC<DatePickerProps> = ({
+  currentSegment,
+  variant = 'large',
+}) => {
   const bottomSheetModalRef = React.useRef<BottomSheetModal>(null);
   const presentModal = React.useCallback(() => {
     bottomSheetModalRef.current?.present();
@@ -44,38 +48,103 @@ export const DatePicker: React.FC<DatePickerProps> = ({ currentSegment }) => {
     }
     return selectedDateFilter.type;
   };
-
-  return (
-    <TouchableOpacity style={styles.container} onPress={() => presentModal()}>
-      <View style={styles.subContainer}>
-        <View style={{ flexDirection: 'row' }}>
-          <Icon
-            type={'material-community'}
-            name={'calendar-month'}
-            size={20}
-            color={colors.manatee.color}
-            style={{ marginHorizontal: wp(3) }}
+  switch (variant) {
+    case 'large':
+      return (
+        <TouchableOpacity
+          style={styles.container}
+          onPress={() => presentModal()}
+        >
+          <View style={styles.subContainer}>
+            <View style={{ flexDirection: 'row' }}>
+              <Icon
+                type={'material-community'}
+                name={'calendar-month'}
+                size={20}
+                color={colors.manatee.color}
+                style={{ marginHorizontal: wp(3) }}
+              />
+              <Text style={styles.text}>
+                {`${Strings.DATE_RANGE}: `}
+                <Text style={styles.boldText}>{getDisplayText()}</Text>
+              </Text>
+            </View>
+            <Icon
+              type={'entypo'}
+              name={'triangle-down'}
+              color={colors.manatee.color}
+              size={20}
+              style={{ marginHorizontal: wp(3) }}
+            />
+          </View>
+          <DatePickerModal
+            ref={bottomSheetModalRef}
+            closeModal={closeModal}
+            currentSegment={currentSegment}
           />
-          <Text style={styles.text}>
-            {`${Strings.DATE_RANGE}: `}
-            <Text style={styles.boldText}>{getDisplayText()}</Text>
-          </Text>
-        </View>
-        <Icon
-          type={'entypo'}
-          name={'triangle-down'}
-          color={colors.manatee.color}
-          size={20}
-          style={{ marginHorizontal: wp(3) }}
-        />
-      </View>
-      <DatePickerModal
-        ref={bottomSheetModalRef}
-        closeModal={closeModal}
-        currentSegment={currentSegment}
-      />
-    </TouchableOpacity>
-  );
+        </TouchableOpacity>
+      );
+    case 'small':
+      return (
+        <TouchableOpacity
+          style={[styles.container, { width: wp(25) }]}
+          onPress={() => presentModal()}
+        >
+          <View style={styles.subContainer}>
+            <Text style={[styles.text, { color: colors.white.color }]}>
+              {getDisplayText()}
+            </Text>
+            <Icon
+              type={'material-community'}
+              name={'calendar-month'}
+              size={20}
+              color={colors.manatee.color}
+              style={{ marginHorizontal: wp(3) }}
+            />
+          </View>
+          <DatePickerModal
+            ref={bottomSheetModalRef}
+            closeModal={closeModal}
+            currentSegment={currentSegment}
+          />
+        </TouchableOpacity>
+      );
+    default:
+      return (
+        <TouchableOpacity
+          style={styles.container}
+          onPress={() => presentModal()}
+        >
+          <View style={styles.subContainer}>
+            <View style={{ flexDirection: 'row' }}>
+              <Icon
+                type={'material-community'}
+                name={'calendar-month'}
+                size={20}
+                color={colors.manatee.color}
+                style={{ marginHorizontal: wp(3) }}
+              />
+              <Text style={styles.text}>
+                {`${Strings.DATE_RANGE}: `}
+                <Text style={styles.boldText}>{getDisplayText()}</Text>
+              </Text>
+            </View>
+            <Icon
+              type={'entypo'}
+              name={'triangle-down'}
+              color={colors.manatee.color}
+              size={20}
+              style={{ marginHorizontal: wp(3) }}
+            />
+          </View>
+          <DatePickerModal
+            ref={bottomSheetModalRef}
+            closeModal={closeModal}
+            currentSegment={currentSegment}
+          />
+        </TouchableOpacity>
+      );
+  }
 };
 
 const styles = StyleSheet.create({
