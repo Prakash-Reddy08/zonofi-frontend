@@ -9,6 +9,6 @@ export interface CustomerChannelGroupModel {
   updatedDate: string;
   workspaceId: string;
   channels: Channel[];
-  customerGroups: [];
+  customerGroups: CustomerChannelGroupModel[];
   isParent?: boolean;
 }

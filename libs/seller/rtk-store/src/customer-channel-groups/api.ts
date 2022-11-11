@@ -38,7 +38,7 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
                 while (j < customerChannelData.length) {
                   const currentGroup = customerChannelData[j];
                   if (currentGroup.channels.length > 0) {
-                    channelTraversal(currentGroup.channels);
+                    channels.push(...currentGroup.channels);
                   }
                   if (currentGroup.customerGroups.length > 0) {
                     traverseData(currentGroup.customerGroups);
@@ -47,18 +47,8 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
                 }
               }
             };
-            const channelTraversal = (channelData: Channel[]) => {
-              let k = 0;
-              while (k < channelData.length) {
-                const item = channelParser(channelData[k], undefined);
-                channels.push(item);
-                k++;
-              }
-            };
 
-            console.log('before');
-
-            // traverseData(customerGroups);
+            traverseData(customerGroups);
             console.log('after');
 
             dispatch(addCustomerChannelGroups(customerGroups));
