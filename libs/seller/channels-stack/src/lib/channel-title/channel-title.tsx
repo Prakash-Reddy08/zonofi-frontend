@@ -16,8 +16,7 @@ export const ChannelTitle = (props: any) => {
               theme.fonts.light,
               theme.fonts.medium,
               styles.titleTextStyle,
-            
-              { color: theme.colors.primary },
+              { color: "white" },
             ]}
           >
             {title}
@@ -141,13 +140,14 @@ const styles = StyleSheet.create({
   },
   unreadmsgCountView: {
     width: 21,
-    height: 21,
+    height:  21,
     backgroundColor: '#e85b49',
     alignItems: 'center',
     justifyContent: 'center',
     alignSelf: 'center',
     marginLeft: 10,
     marginTop: 1,
+    borderRadius:11,
   },
   unreadmsgCountText: {
     color: 'white',

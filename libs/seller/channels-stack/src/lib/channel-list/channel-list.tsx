@@ -1,6 +1,6 @@
 import { titleTruncate } from '@zonofi/shared';
 import {StyleSheet} from 'react-native';
-import { Text, View, TouchableOpacity, Platform } from 'react-native';
+import { Text, View, TouchableOpacity } from 'react-native';
 import { Avatar, useTheme } from 'react-native-paper';
 
 export const ChannelList = (props : any) => {
@@ -8,6 +8,10 @@ export const ChannelList = (props : any) => {
   const { channel} = props;
 
   const channelName = channel?.channelName;
+  const unreadMessageCountFontColor = channel?.unreadMessageCount
+    ? //@ts-ignore
+      theme.colors.white
+    : '#9295a5';
   return (
     <View>
       <TouchableOpacity
@@ -35,14 +39,14 @@ export const ChannelList = (props : any) => {
         >
           <Avatar.Text
             style={styles.imageStyle}
-            label ={'#'}
-            
+            label = {channelName ? "#" : channelName[0]}
+            size={20}
           />
           <Text
             style={[
               theme.fonts.medium,
               {
-                color: '#FFFFFF',
+                color: unreadMessageCountFontColor,
                 alignItems: 'center',
                 textTransform: 'capitalize',
               },
@@ -135,9 +139,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: 12,
     alignSelf: 'center',
-    // position: 'absolute',
-    // right: '20',
-    // top: '8',
+    position: 'absolute',
+    right: '20',
+    top: '8',
+    borderRadius: 71,
   },
 });
 
