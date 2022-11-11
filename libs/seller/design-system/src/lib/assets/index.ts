@@ -43,7 +43,7 @@ import SettlementFeed from './svgs/settlementFeed.svg';
 import SettlementFeedGrey from './svgs/settlementFeedGrey.svg';
 import Upi from './svgs/upi.svg';
 import ShareGrey from './svgs/shareGrey.svg';
-import DownloadGrey from './svgs/shareDownload.svg';
+import DownloadGrey from './svgs/downloadGrey.svg';
 import SearchGrey from './svgs/searchGrey.svg';
 import FilterGrey from './svgs/filterGrey.svg';
 
