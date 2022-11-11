@@ -223,6 +223,7 @@ export const ChannelsContainer = () => {
                 </View>
               </View>
             )}
+          <View style={styles.dividerLine} />
         </TouchableOpacity>
       );
     }
