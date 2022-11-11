@@ -66,7 +66,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
         });
       }
     }
-  }, [workspaceId, customer?.inviteId, pageNo, searchKey]);
+  }, [workspaceId, customer?.inviteId, pageNo, searchKey, selectedDates]);
 
   React.useEffect(() => {
     if (response.isSuccess && response.data) {

@@ -18,6 +18,7 @@ import {
 } from '@zonofi/shared';
 import React from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
 
 /* eslint-disable-next-line */
@@ -42,6 +43,7 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
   const dispatch = useDispatch();
 
   const onShare = () => {
+    setShareLoading(true);
     if (token) {
       shareFile(
         customerInviteId,
@@ -74,6 +76,7 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
             dispatch(updateCustomerLedgerSearchKey(''));
           }}
           searchText={() => dispatch(updateCustomerLedgerSearchKey(searchText))}
+          width={wp(75)}
         />
       ) : (
         <View style={styles.container}>
@@ -81,25 +84,41 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
             {shareLoading ? (
               <LoadingSpinner size={'small'} />
             ) : (
-              <Z_SVGS.ShareGrey />
+              <Z_SVGS.ShareGrey
+                //@ts-ignore
+                height={hvp(15)}
+                width={hvp(15)}
+              />
             )}
           </TouchableOpacity>
           <TouchableOpacity style={styles.button} onPress={onDownload}>
             {downloadLoading ? (
               <LoadingSpinner size={'small'} />
             ) : (
-              <Z_SVGS.DownloadGrey />
+              <Z_SVGS.DownloadGrey
+                //@ts-ignore
+                height={hvp(15)}
+                width={hvp(15)}
+              />
             )}
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.button}
             onPress={() => setIsSearchOpen(true)}
           >
-            <Z_SVGS.SearchGrey />
+            <Z_SVGS.SearchGrey
+              //@ts-ignore
+              height={hvp(15)}
+              width={hvp(15)}
+            />
           </TouchableOpacity>
-          {/* <TouchableOpacity style={styles.button}>
-            <Z_SVGS.FilterGrey />
-          </TouchableOpacity> */}
+          <TouchableOpacity style={styles.button}>
+            <Z_SVGS.FilterGrey
+              //@ts-ignore
+              height={hvp(15)}
+              width={hvp(15)}
+            />
+          </TouchableOpacity>
           <DatePicker
             variant="small"
             currentSegment={SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY}
@@ -114,14 +133,15 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     justifyContent: 'flex-end',
-    marginBottom: hvp(16),
-    marginTop: hvp(12),
+    alignItems: 'center',
   },
   button: {
     backgroundColor: colors.onyx.color,
     borderRadius: 4,
     padding: wvp(9),
     marginHorizontal: wvp(5),
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

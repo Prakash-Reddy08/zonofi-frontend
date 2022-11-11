@@ -36,7 +36,7 @@ export const CustomerLedgerSummaryCard: React.FC<
         endDate: dateFilterDates.endDate,
       });
     }
-  }, [workspaceId, customer?.inviteId]);
+  }, [workspaceId, customer?.inviteId, dateFilterDates]);
 
   const customerDetails = response.data?.customers[0];
   const PAY_OR_RECIEVE =

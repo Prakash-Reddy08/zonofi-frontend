@@ -33,7 +33,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
   collapsable = true,
 }) => {
   return (
-    <View>
+    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
       <View style={[styles.container, { width: width }]}>
         <TextInput
           defaultValue={defaultValue}
@@ -56,7 +56,9 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       </View>
       {collapsable && (
         <TouchableOpacity onPress={onCancel}>
-          <Text style={styles.cancelText}>{Strings.CANCEL}</Text>
+          <Text style={styles.cancelText}>
+            {Strings.CANCEL.toLocaleUpperCase()}
+          </Text>
         </TouchableOpacity>
       )}
     </View>
@@ -72,6 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginHorizontal: wp(3),
     paddingHorizontal: wp(3),
+    marginVertical: hp(1),
   },
   regularText: {
     fontSize: 12,
@@ -80,7 +83,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     color: colors.white.color,
-    fontSize: 10,
+    fontSize: 12,
     letterSpacing: 1,
     ...fontConfig.default.regular,
   },

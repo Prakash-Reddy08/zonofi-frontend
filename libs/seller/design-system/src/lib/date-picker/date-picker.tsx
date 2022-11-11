@@ -38,16 +38,33 @@ export const DatePicker: React.FC<DatePickerProps> = ({
 
   const getDisplayText = () => {
     if (selectedDateFilter.type === FilterType.SELECT_DATE_RANGE) {
-      return `${getFormattedDate(
-        moment(selectedDateFilter.startDate, 'YYYY-MM-DD hh:mm:ss').toString(),
-        'short-with-year'
-      )} - ${getFormattedDate(
-        moment(selectedDateFilter.endDate, 'YYYY-MM-DD hh:mm:ss').toString(),
-        'short-with-year'
-      )}`;
+      if (variant === 'small') {
+        return `${getFormattedDate(
+          moment(
+            selectedDateFilter.startDate,
+            'YYYY-MM-DD hh:mm:ss'
+          ).toString(),
+          'short-with-year'
+        )} - \n${getFormattedDate(
+          moment(selectedDateFilter.endDate, 'YYYY-MM-DD hh:mm:ss').toString(),
+          'short-with-year'
+        )}`;
+      } else {
+        return `${getFormattedDate(
+          moment(
+            selectedDateFilter.startDate,
+            'YYYY-MM-DD hh:mm:ss'
+          ).toString(),
+          'short-with-year'
+        )} - ${getFormattedDate(
+          moment(selectedDateFilter.endDate, 'YYYY-MM-DD hh:mm:ss').toString(),
+          'short-with-year'
+        )}`;
+      }
     }
     return selectedDateFilter.type;
   };
+
   switch (variant) {
     case 'large':
       return (
@@ -87,10 +104,24 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     case 'small':
       return (
         <TouchableOpacity
-          style={[styles.container, { width: wp(25) }]}
+          style={[
+            styles.container,
+            {
+              width: wp(35),
+              height:
+                selectedDateFilter.type === FilterType.SELECT_DATE_RANGE
+                  ? hp(6)
+                  : hp(4),
+            },
+          ]}
           onPress={() => presentModal()}
         >
-          <View style={styles.subContainer}>
+          <View
+            style={[
+              styles.subContainer,
+              { paddingHorizontal: wp(3), alignItems: 'center' },
+            ]}
+          >
             <Text style={[styles.text, { color: colors.white.color }]}>
               {getDisplayText()}
             </Text>
@@ -99,7 +130,6 @@ export const DatePicker: React.FC<DatePickerProps> = ({
               name={'calendar-month'}
               size={20}
               color={colors.manatee.color}
-              style={{ marginHorizontal: wp(3) }}
             />
           </View>
           <DatePickerModal
