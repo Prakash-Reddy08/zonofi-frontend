@@ -1,6 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { AppType } from '@zonofi/zono-money-helpers';
-import { RootState } from '@zonofi/zono-money-store';
+import { AppType } from '@zonofi/shared';
+import { RootState } from '../user-auth';
 import _ from 'lodash';
 import { fieldCollectionUserApi } from './user-api';
 import { SendOTPResponse, UserToken, VerifyOTPResponse } from './user-model';

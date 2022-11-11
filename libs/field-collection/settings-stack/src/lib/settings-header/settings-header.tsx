@@ -3,7 +3,7 @@ import {
   colors as DColors,
 } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/shared';
-import { getConfigValue, shareFile, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
+import { getConfigValue, shareFile, Strings } from '@zonofi/zono-money-helpers';
 import _ from 'lodash';
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -17,6 +17,7 @@ import {
   getFCToken,
   getSelectedCustomerInfo,
   getTeamMember,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import { ActivityIndicator } from 'react-native-paper';
@@ -91,9 +92,8 @@ export const SettingsHeader: React.FC<SettingsHeaderProps> = ({
   const token = useAppSelector(getFCToken);
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
 
-
   const onShare = () => {
-    if(token){
+    if (token) {
       setLoading(true);
       shareFile(
         `${customerInfo?.companyName?.trim()}_ledger`,
@@ -102,7 +102,6 @@ export const SettingsHeader: React.FC<SettingsHeaderProps> = ({
         token
       );
     }
-  
   };
 
   const onBackButtonPress = () => {

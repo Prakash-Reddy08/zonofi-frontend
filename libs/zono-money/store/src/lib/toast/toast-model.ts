@@ -1,5 +1,4 @@
-import { ErrorVariants } from '@zonofi/zono-money-helpers';
-import { store } from '../root/ReduxStore.store';
+import { ErrorVariants } from '@zonofi/shared';
 
 export interface Toast {
   message: string;

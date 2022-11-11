@@ -1,9 +1,10 @@
 import { colors, FadeInView, ZonoLogo } from '@zonofi/zono-money-design-system';
-import { useAppSelector, WEBROUTES } from '@zonofi/zono-money-helpers';
+import { WEBROUTES } from '@zonofi/zono-money-helpers';
 import {
   useLazyGetCustomerInviteDetailsQuery,
   useLazyGetGuestTokenQuery,
   isGuestAuthenticated,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import React, { useEffect } from 'react';
 import LinearGradient from 'react-native-linear-gradient';
@@ -21,30 +22,31 @@ export const CustomerInviteLoadingScreen: React.FC<
   const navigate = useNavigate();
   const params = useParams();
   const { inviteId } = params;
-  const [fetchInviteDetails, inviteDetailsResponse] = useLazyGetCustomerInviteDetailsQuery();
-  const [fetchGuestToken, guestTokenResponse ] = useLazyGetGuestTokenQuery();
+  const [fetchInviteDetails, inviteDetailsResponse] =
+    useLazyGetCustomerInviteDetailsQuery();
+  const [fetchGuestToken, guestTokenResponse] = useLazyGetGuestTokenQuery();
   const isGuestUserAuthenticated = useAppSelector(isGuestAuthenticated);
 
   const invitedUserOperations = (inviteId: string | undefined) => {
     if (inviteId) {
       fetchInviteDetails(inviteId);
-      fetchGuestToken({inviteId : inviteId});
+      fetchGuestToken({ inviteId: inviteId });
     }
   };
 
   useEffect(() => {
-    if(inviteId){
+    if (inviteId) {
       invitedUserOperations(inviteId);
     }
-  }, [inviteId])
+  }, [inviteId]);
 
   useEffect(() => {
     setTimeout(() => {
-      if(inviteDetailsResponse?.isSuccess && isGuestUserAuthenticated){
+      if (inviteDetailsResponse?.isSuccess && isGuestUserAuthenticated) {
         navigate(WEBROUTES.VENDOR_SCREEN);
-       }else if(inviteDetailsResponse?.isError){
+      } else if (inviteDetailsResponse?.isError) {
         navigate(WEBROUTES.ERROR_SCREEN);
-       }
+      }
     }, ANIMATION_DURATION);
   }, [isGuestUserAuthenticated, inviteDetailsResponse]);
 

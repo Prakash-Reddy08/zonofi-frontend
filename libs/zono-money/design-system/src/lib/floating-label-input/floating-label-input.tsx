@@ -9,12 +9,8 @@ import {
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
-import {
-  InputKeyboardType,
-  ValidationRule,
-  useInput,
-  isNative,
-} from '@zonofi/zono-money-helpers';
+import { useInput, isNative } from '@zonofi/zono-money-helpers';
+import { InputKeyboardType, ValidationRule } from '@zonofi/shared';
 import { fontConfig } from '../fonts/fonts';
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';

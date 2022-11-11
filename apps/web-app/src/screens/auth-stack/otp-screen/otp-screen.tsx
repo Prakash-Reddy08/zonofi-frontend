@@ -5,9 +5,13 @@ import {
 } from '@zonofi/zono-money-design-system';
 import React from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { getLastLinkClicked, getOtp, store } from '@zonofi/zono-money-store';
+import {
+  getLastLinkClicked,
+  getOtp,
+  store,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { WEBROUTES, searchParams as sp } from '@zonofi/zono-money-helpers';
-import { useAppSelector } from '@zonofi/zono-money-helpers';
 
 interface OtpScreenProps {}
 

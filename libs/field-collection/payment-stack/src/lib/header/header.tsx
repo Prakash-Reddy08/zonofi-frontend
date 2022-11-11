@@ -4,8 +4,12 @@ import {
   colors as DColors,
 } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { getConfigValue, shareFile, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
-import { getFCToken, getPaymentRequestId } from '@zonofi/zono-money-store';
+import { getConfigValue, shareFile, Strings } from '@zonofi/zono-money-helpers';
+import {
+  getFCToken,
+  getPaymentRequestId,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
@@ -42,16 +46,15 @@ export const Header: React.FC<HeaderProps> = ({
   iconName,
   iconType,
   onPress,
-  backButton =true,
+  backButton = true,
 }) => {
   const paymentId = useAppSelector(getPaymentRequestId);
   const [loading, setLoading] = useState(false);
   const token = useAppSelector(getFCToken);
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
 
-
   const onShare = () => {
-    if(token){
+    if (token) {
       setLoading(true);
       shareFile(
         paymentId,
@@ -60,13 +63,12 @@ export const Header: React.FC<HeaderProps> = ({
         token
       );
     }
-  
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.left}>
-        { backButton && <BackButton marginRight={wp(2)} />}
+        {backButton && <BackButton marginRight={wp(2)} />}
         {isHeader && (
           <View style={{ width: wp(70) }}>
             {!_.isUndefined(header) && (

@@ -10,7 +10,6 @@ import {
   PaymentMode,
   RecordPaymentInputFormKeys,
   Strings,
-  useAppSelector,
 } from '@zonofi/zono-money-helpers';
 import {
   getAmountPaid,
@@ -25,6 +24,7 @@ import {
   updateOfflinePaymentDetails,
   updatePaymentRequestId,
   useRecordPaymentMutation,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import moment from 'moment';
 import _ from 'lodash';
@@ -79,8 +79,11 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
             : '',
         instrumentDate:
           getMode() && !_.isEmpty(formValues)
-            ? moment(getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
-            ?.value, 'DD/MM/YYYY')?.format('YYYY-MM-DD hh:mm')
+            ? moment(
+                getValueFromKey(RecordPaymentInputFormKeys.CHQDAY, formValues)
+                  ?.value,
+                'DD/MM/YYYY'
+              )?.format('YYYY-MM-DD hh:mm')
             : '',
         bankName:
           getMode() && !_.isEmpty(formValues)
@@ -89,10 +92,9 @@ export const ManualInputFormButton: React.FC<ManualInputFormButtonProps> = ({
                 formValues
               )?.value
             : '',
-        narration: getDefaultOnNull(getValueFromKey(
-          RecordPaymentInputFormKeys.NOTES,
-          formValues
-        )?.value),
+        narration: getDefaultOnNull(
+          getValueFromKey(RecordPaymentInputFormKeys.NOTES, formValues)?.value
+        ),
         invoice: clearedInvoices.map((x) => {
           return { docNumber: x.docNumber };
         }),

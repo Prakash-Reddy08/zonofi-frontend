@@ -1,20 +1,18 @@
-import { ShimmerText } from '../shimmer-text/shimmer-text';
-import { colors } from '../colors/colors';
-import { fontConfig } from '../fonts/fonts';
-import { ShimmerTextRefObject } from '../types/interfaces';
 import React from 'react';
-
 import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import {
+  colors,
+  fontConfig,
+  ShimmerTextRefObject,
   Font,
-  heightPercentageToDPBoundsViewPort as hvp,
   widthPercentageToDPBoundsViewPort as wvp,
-} from '../helpers';
+  ShimmerText,
+} from '../../lib';
 
 /* eslint-disable-next-line */
 interface FontX extends Font {
   fontSize: number;
-  letterSpacing?:number;
+  letterSpacing?: number;
 }
 export interface HeaderSubheaderProps {
   header: string;

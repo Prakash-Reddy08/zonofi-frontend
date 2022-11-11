@@ -1,12 +1,16 @@
 import { colors, IconInfoCard } from '@zonofi/field-collection-design-system';
-import { Strings, useAppSelector } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import React from 'react';
 import { View, StyleSheet } from 'react-native';
-import { getSelectedCustomerInfo, store } from '@zonofi/zono-money-store';
+import {
+  getSelectedCustomerInfo,
+  store,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 
 /* eslint-disable-next-line */
 export interface InvoiceInfoIconCardGroupProps {
@@ -19,20 +23,24 @@ export interface InvoiceInfoIconCardGroupProps {
 export const InvoiceInfoIconCardGroup: React.FC<
   InvoiceInfoIconCardGroupProps
 > = ({ setAmount, pressable = false, selectedOption, setSelectedOption }) => {
-  const customerInfo = useAppSelector(getSelectedCustomerInfo)
+  const customerInfo = useAppSelector(getSelectedCustomerInfo);
 
   return (
     <View style={styles.infoCardContainer}>
       <IconInfoCard
         header={Strings.AMOUNT_RUPPES.replace(
           'X',
-          customerInfo ? customerInfo?.outStandingBalance?.toLocaleString() : '0'
+          customerInfo
+            ? customerInfo?.outStandingBalance?.toLocaleString()
+            : '0'
         )}
         subheader={Strings.TOTAL_OUTSTANDING}
         iconName="document-text-outline"
         iconType="ionicon"
         containerStyle={styles.infoCard}
-        isSelected={pressable ? selectedOption === Strings.TOTAL_OUTSTANDING : false}
+        isSelected={
+          pressable ? selectedOption === Strings.TOTAL_OUTSTANDING : false
+        }
         onPress={() => {
           setSelectedOption && setSelectedOption(Strings.TOTAL_OUTSTANDING);
           setAmount &&

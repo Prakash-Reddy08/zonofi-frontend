@@ -5,9 +5,14 @@ import {
   getCurrentFinancialYearDates,
   shareFile,
   Strings,
-  useAppSelector,
 } from '@zonofi/zono-money-helpers';
-import { getFCToken, getSelectedCustomerInfo, getTeamMember, useLazyGetPaymentLinkQuery } from '@zonofi/zono-money-store';
+import {
+  getFCToken,
+  getSelectedCustomerInfo,
+  getTeamMember,
+  useLazyGetPaymentLinkQuery,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import React, { useState } from 'react';
 import { TouchableOpacity, View, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
@@ -27,18 +32,16 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
   const [fetch, response] = useLazyGetPaymentLinkQuery();
   const baseUrl = getConfigValue('REQUEST_BASE_URL');
 
-
   const sharePaymentLink = () => {
-    if(customerInfo?.sellerWorkspaceId && customerInfo?.inviteId)
-    fetch({
-      workspaceId: customerInfo?.sellerWorkspaceId,
-      inviteId: customerInfo?.inviteId,
-    });
+    if (customerInfo?.sellerWorkspaceId && customerInfo?.inviteId)
+      fetch({
+        workspaceId: customerInfo?.sellerWorkspaceId,
+        inviteId: customerInfo?.inviteId,
+      });
   };
 
   const onShare = () => {
-    if(token)
-    {
+    if (token) {
       setLoadingLedger(true);
       shareFile(
         `${baseUrl}${customerInfo?.companyName?.trim()}_ledger`,
@@ -51,19 +54,20 @@ export const ShareOptions: React.FC<ShareOptionsProps> = () => {
         token
       );
     }
-    
   };
 
   React?.useEffect(() => {
     setLoadingPayment(response?.isFetching);
-    if(!response?.isFetching && response?.isSuccess && response?.data?.linkURL){
-      const message = `Dear ${customerInfo?.companyName},\n${
-        teamMember?.senderWorkspace?.spaceName
-      } has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\n\nSimplify collection and Credit.`;
+    if (
+      !response?.isFetching &&
+      response?.isSuccess &&
+      response?.data?.linkURL
+    ) {
+      const message = `Dear ${customerInfo?.companyName},\n${teamMember?.senderWorkspace?.spaceName} has requested to pay online using ${response?.data?.linkURL}, Ignore if already paid.\n\nSimplify collection and Credit.`;
       shareMessage(message);
     }
-  }, [response])
-  
+  }, [response]);
+
   const [showOptions, setShowOptions] = useState(false);
 
   return (

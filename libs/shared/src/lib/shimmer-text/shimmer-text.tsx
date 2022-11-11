@@ -1,11 +1,4 @@
-import {
-  ShimmerPlaceHolder,
-} from '../shimmer-place-holder/shimmer-place-holder';
-import { fontConfig} from '../fonts/fonts';
-import { ShimmerTextRefObject } from '../types/interfaces';
 import React, { forwardRef, Ref } from 'react';
-import { colors } from '../colors/colors';
-
 import {
   Text,
   StyleProp,
@@ -14,6 +7,12 @@ import {
   ViewStyle,
 } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
+import {
+  ShimmerPlaceHolder,
+  fontConfig,
+  ShimmerTextRefObject,
+  colors,
+} from '../../lib';
 
 /* eslint-disable-next-line */
 export interface ShimmerTextProps {

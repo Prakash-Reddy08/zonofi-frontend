@@ -1,10 +1,11 @@
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
 import _ from 'lodash';
 import React from 'react';
-
 import { View, Text, StyleSheet } from 'react-native';
-import { heightPercentageToDPBoundsViewPort as hvp } from '../helpers';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  fontConfig,
+  colors,
+} from '../../lib';
 
 /* eslint-disable-next-line */
 export interface EmptyCheckWrapperProps {

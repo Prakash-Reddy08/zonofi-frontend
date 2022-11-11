@@ -1,5 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { SelectedUPIApp } from '@zonofi/zono-money-helpers';
+import { SelectedUPIApp } from '@zonofi/shared';
 import _ from 'lodash';
 import { invoiceApi } from './invoice-api';
 import {

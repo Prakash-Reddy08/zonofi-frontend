@@ -1,18 +1,8 @@
-import {
-  ErrorVariants,
-  Strings,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
-import {
-  getToast,
-  getToastVisibility,
-  hideToast,
-  store,
-} from '@zonofi/zono-money-store';
 import React from 'react';
-
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { ErrorVariants, Strings } from '@zonofi/zono-money-helpers';
+import { getToast, hideToast, useAppSelector } from '@zonofi/zono-money-store';
 import { colors } from '../colors/colors';
 import { fontConfig } from '../fonts/fonts';
 import { Snackbar } from '../snackbar/snackbar';

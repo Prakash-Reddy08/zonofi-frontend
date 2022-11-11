@@ -1,12 +1,8 @@
 import React from 'react';
-
-import { View, Text, StyleSheet, StyleProp, ViewStyle } from 'react-native';
+import { StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
-import { colors } from '../colors/colors';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import { colors } from '../../lib';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 /* eslint-disable-next-line */
 export interface GradientViewProps {

@@ -8,8 +8,12 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import { Button, colors } from '@zonofi/field-collection-design-system';
-import { Strings, useAppSelector, useCreatePayment } from '@zonofi/zono-money-helpers';
-import { getAmountPaid, getUnpaidInvoiceItemArray } from '@zonofi/zono-money-store';
+import { Strings, useCreatePayment } from '@zonofi/zono-money-helpers';
+import {
+  getAmountPaid,
+  useAppSelector,
+  getUnpaidInvoiceItemArray,
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -59,8 +63,8 @@ export const PaymentCollectionButton: React.FC<
             </View>
             <Button
               variant="gradient"
-              text={!isLoading ? Strings.PROCEED_PAYMENT : "Processing..."}
-              disabled ={isLoading}
+              text={!isLoading ? Strings.PROCEED_PAYMENT : 'Processing...'}
+              disabled={isLoading}
               onPress={() => {
                 onCollectPayment(totalAmount, clearedInvoices, true);
               }}

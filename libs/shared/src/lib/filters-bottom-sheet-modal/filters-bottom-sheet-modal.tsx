@@ -1,6 +1,4 @@
 import React, { forwardRef } from 'react';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
 import { StyleSheet, Text } from 'react-native';
 import {
   BottomSheetModal,
@@ -9,7 +7,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import { BottomSheetModalMethods } from '@gorhom/bottom-sheet/lib/typescript/types';
 import { BlurView } from '@react-native-community/blur';
-import { GlobalFilter } from '../global-filter/global-filter';
+import { fontConfig, colors } from '../../lib';
 
 interface FiltersBottomModalSheetProps {
   navigate: () => void;

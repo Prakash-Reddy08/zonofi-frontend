@@ -10,7 +10,6 @@ import {
   currencyFormat,
   FIELD_COLLECTION_ROUTES,
   Strings,
-  useAppSelector,
 } from '@zonofi/zono-money-helpers';
 import {
   Button,
@@ -18,7 +17,11 @@ import {
   GradientView,
 } from '@zonofi/field-collection-design-system';
 import { fontConfig, SvgAsset, SVGS } from '@zonofi/zono-money-design-system';
-import { getAmountPaid, getPaymentRequestId } from '@zonofi/zono-money-store';
+import {
+  getAmountPaid,
+  getPaymentRequestId,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import { RecordCheckInButton } from '@zonofi/field-collection-collection-stack';
 

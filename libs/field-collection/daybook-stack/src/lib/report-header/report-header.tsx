@@ -1,9 +1,11 @@
-import { fontConfig, colors as DColors } from '@zonofi/zono-money-design-system';
+import {
+  fontConfig,
+  colors as DColors,
+} from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
 import {
   shareFile,
   Strings,
-  useAppSelector,
   getCurrentFinancialYearDates,
   getConfigValue,
 } from '@zonofi/zono-money-helpers';
@@ -20,6 +22,7 @@ import {
   getSelectedCollectionDate,
   getSelectedPendingInvoiceDate,
   getTeamMember,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { ActivityIndicator } from 'react-native-paper';
 import moment from 'moment';
@@ -57,7 +60,7 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
   const [loading, setLoading] = useState(false);
 
   const onShare = () => {
-    if(token){
+    if (token) {
       setLoading(true);
       let url = '';
       if (headerType === 'invoices') {
@@ -73,9 +76,13 @@ export const ReportHeader: React.FC<ReportHeaderProps> = ({
             'YYYY-MM-DD'
           )} 00:00:00&endDate=${selectedPendingInvoiceDate} 23:59:59&format=PDF`;
       }
-      shareFile(`${teamMember?.name}_collection_report`, url, setLoading, token);
+      shareFile(
+        `${teamMember?.name}_collection_report`,
+        url,
+        setLoading,
+        token
+      );
     }
-   
   };
 
   const onBackButtonPress = () => {

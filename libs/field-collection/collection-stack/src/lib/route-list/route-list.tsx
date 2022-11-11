@@ -1,6 +1,6 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings, useAppSelector } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import {
   CustomerRoutesResponse,
   getFilterText,
@@ -8,6 +8,7 @@ import {
   getTeamMember,
   selectCustomerGroup,
   useLazyGetCustomerRoutesQuery,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React from 'react';

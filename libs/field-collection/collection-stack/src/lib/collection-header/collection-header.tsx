@@ -1,11 +1,13 @@
-import { fontConfig, colors as DColors } from '@zonofi/zono-money-design-system';
-import { colors, SearchBar } from '@zonofi/field-collection-design-system';
 import {
-  FIELD_COLLECTION_ROUTES,
-  Strings,
+  fontConfig,
+  colors as DColors,
+} from '@zonofi/zono-money-design-system';
+import { colors, SearchBar } from '@zonofi/field-collection-design-system';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import {
+  getSelectedCustomerGroup,
   useAppSelector,
-} from '@zonofi/zono-money-helpers';
-import { getSelectedCustomerGroup } from '@zonofi/zono-money-store';
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';

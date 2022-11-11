@@ -1,12 +1,8 @@
 import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
+import { fontConfig, colors } from '../../lib';
 import Icon from 'react-native-easy-icon';
-import {
-  heightPercentageToDP as hp,
-  widthPercentageToDP as wp,
-} from 'react-native-responsive-screen';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 interface SearchBarProps {
   placeholder: string;

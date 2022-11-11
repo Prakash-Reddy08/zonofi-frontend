@@ -1,8 +1,11 @@
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';import React from 'react';
-
+import React from 'react';
 import { Avatar as RNPAvatar } from 'react-native-paper';
-import { heightPercentageToDPBoundsViewPort as hvp, hash } from '../helpers';
+import {
+  heightPercentageToDPBoundsViewPort as hvp,
+  hash,
+  colors,
+  fontConfig,
+} from '../../lib';
 
 /* eslint-disable-next-line */
 export interface AvatarProps {

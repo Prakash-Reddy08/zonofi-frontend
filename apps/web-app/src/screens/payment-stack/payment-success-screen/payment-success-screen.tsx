@@ -5,7 +5,6 @@ import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import {
   RewardEntity,
   UrlParamKeys,
-  useAppSelector,
   usePubNubService,
   WEBROUTES,
 } from '@zonofi/zono-money-helpers';
@@ -17,7 +16,12 @@ import {
 } from '@zonofi/zono-money-payment-stack';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePubNub } from 'pubnub-react';
-import { isGuestAuthenticated, getUserData, store } from '@zonofi/zono-money-store';
+import {
+  isGuestAuthenticated,
+  getUserData,
+  store,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 // eslint-disable-next-line @typescript-eslint/no-empty-interface
 interface PaymentSuccessScreenProps {}
@@ -28,7 +32,6 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
   const order_id = searchParams.get(UrlParamKeys.ORDER_ID);
   const navigate = useNavigate();
   const isGuestUserAuthenticated = useAppSelector(isGuestAuthenticated);
-
 
   const navigateToPaymentScreen = (paymentRequestId?: string) => {
     navigate(
@@ -130,10 +133,12 @@ export const PaymentSuccessScreen: React.FC<PaymentSuccessScreenProps> = () => {
             navigateToDownloadReceipt(paymentId)
           }
         />
-       { !isGuestUserAuthenticated && <CashBackCard
-          cashBackReceived={rewards?.cashback}
-          navigateToAddBankAccount={navigateToAddBankAccountScreen}
-        />}
+        {!isGuestUserAuthenticated && (
+          <CashBackCard
+            cashBackReceived={rewards?.cashback}
+            navigateToAddBankAccount={navigateToAddBankAccountScreen}
+          />
+        )}
         {rewards?.coins && (
           <RedeemNowCard
             triggerNavigation={navigateToOffersScreen}

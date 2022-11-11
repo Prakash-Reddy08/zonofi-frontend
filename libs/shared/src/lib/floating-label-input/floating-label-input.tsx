@@ -9,23 +9,20 @@ import {
 } from 'react-native';
 import { TextInput } from 'react-native-paper';
 import { TextInputLabelProp } from 'react-native-paper/lib/typescript/components/TextInput/types';
-import {
-  InputKeyboardType,
-  
-} from '../types/enum';
-import {
-  useInput
-  } from '../hooks/'
-import { ValidationRule, isNative } from '../helpers';
-import { fontConfig } from '../fonts/fonts';
-
 import { TextInputMaskOptionProp } from 'react-native-masked-text';
 import _ from 'lodash';
-import { colors } from '../colors/colors';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import {
+  InputKeyboardType,
+  ValidationRule,
+  isNative,
+  useInput,
+  fontConfig,
+  colors,
+} from '../../lib';
 
 /* eslint-disable-next-line */
 export interface FloatingLabelInputProps {
@@ -94,7 +91,9 @@ export const FloatingLabelInput: React.FC<FloatingLabelInputProps> = ({
   const [isValid, setIsValid] = useState(false);
   const [focus, setFocus] = useState(false);
   // const [isDisabled,setIsDisabled]= useState(false);
-  const inputColor = focus ? colors.linkColor.color : colors.containerColor.color;
+  const inputColor = focus
+    ? colors.linkColor.color
+    : colors.containerColor.color;
   const { checkValue } = useInput();
   useEffect(() => {
     setValue(initialValue);

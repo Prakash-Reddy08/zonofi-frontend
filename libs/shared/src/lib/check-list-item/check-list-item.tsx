@@ -1,7 +1,7 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet } from 'react-native';
 import Icon from 'react-native-easy-icon';
-import  {colors} from '../colors/colors';
+import { colors } from '../../lib';
 interface CheckListItemProps {
   listItem: {
     selected: boolean;

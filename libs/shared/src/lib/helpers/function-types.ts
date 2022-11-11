@@ -1,4 +1,4 @@
-import { InputValueResult, ValidationResult } from '../types/interfaces';
+import { InputValueResult, ValidationResult } from '../../lib';
 
 export type ValidationRule = (value: string) => ValidationResult;
 

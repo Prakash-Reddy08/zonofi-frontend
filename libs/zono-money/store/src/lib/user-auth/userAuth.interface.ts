@@ -1,4 +1,4 @@
-import { AppType } from '@zonofi/zono-money-helpers';
+import { AppType } from '@zonofi/shared';
 import { store } from '../root/ReduxStore.store';
 
 export interface UserAuthResponse {

@@ -3,11 +3,7 @@ import {
   GradientBorderCard,
   RoundedGradientIcon,
 } from '@zonofi/field-collection-design-system';
-import {
-  PaymentMedium,
-  Strings,
-  useAppSelector,
-} from '@zonofi/zono-money-helpers';
+import { PaymentMedium, Strings } from '@zonofi/zono-money-helpers';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -20,6 +16,7 @@ import { AmountCollectedInfoBox } from '../amount-collected-info-box/amount-coll
 import { fontConfig } from '@zonofi/zono-money-design-system';
 import {
   getFieldCollectionPaymentSummary,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 

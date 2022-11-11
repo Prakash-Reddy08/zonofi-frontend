@@ -12,3 +12,4 @@ export * from './lib/reward';
 export * from './lib/profile';
 export * from './lib/field-collection-user-auth';
 export * from './lib/visits';
+export * from './lib/hooks';

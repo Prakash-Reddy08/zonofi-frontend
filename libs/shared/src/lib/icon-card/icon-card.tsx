@@ -1,7 +1,4 @@
 import React from 'react';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
-
 import {
   View,
   Text,
@@ -11,12 +8,9 @@ import {
   ViewStyle,
   TouchableOpacity,
 } from 'react-native';
+import { colors, fontConfig } from '../../lib';
 import Icon from 'react-native-easy-icon';
 import { IconType } from 'react-native-easy-icon/src/Icon';
-import {
-  widthPercentageToDPBoundsViewPort as wvp,
-  heightPercentageToDPBoundsViewPort as hvp,
-} from '../helpers';
 
 /* eslint-disable-next-line */
 export interface IconCardProps {

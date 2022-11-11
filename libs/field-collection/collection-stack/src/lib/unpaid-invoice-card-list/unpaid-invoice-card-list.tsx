@@ -5,7 +5,6 @@ import {
   getOverDueDays,
   InvoiceDetailsCardType,
   Strings,
-  useAppSelector,
   useCreatePayment,
 } from '@zonofi/zono-money-helpers';
 import {
@@ -13,7 +12,6 @@ import {
   Invoice,
   selectUnpaidInvoiceItems,
   updateAmountPaid,
-  useGetInvoiceDetailsBySellerMutation,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import moment from 'moment';
@@ -45,9 +43,8 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
   customerInfo,
   navigate,
   invoices,
-  isLoading
+  isLoading,
 }) => {
-
   const [selectedItem, setSelectedItem] = useState('');
   const [visible, setVisible] = useState(false);
   const dispatch = useDispatch();
@@ -59,41 +56,38 @@ export const UnpaidInvoiceCardList: React.FC<UnpaidInvoiceCardListProps> = ({
     dispatch(updateAmountPaid(invoiceAmount));
   };
 
-  
   return isLoading ? (
     <View style={{ marginTop: hp(20) }}>
       <LoadingSpinner size={'large'} />
     </View>
   ) : !_.isEmpty(invoices) ? (
     <View>
-      {_.orderBy(invoices, 'dueDate', 'asc')?.map(
-        (value, index) => (
-          <InvoiceDetailsCard
-            key={value.id}
-            dueDays={getOverDueDays(value.dueDate)}
-            invoiceAmount={_.subtract(
-              value.invoiceAmount,
-              value.paidAmount
-            ).toLocaleString()}
-            invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
-            invoiceNumber={value.referenceInvoiceNumber}
-            type={
-              _.isEmpty(selectedItem) && index === 0
-                ? InvoiceDetailsCardType.NOW
-                : selectedItem === value.docNumber
-                ? InvoiceDetailsCardType.NOW
-                : InvoiceDetailsCardType.NEXT
-            }
-            toBePaidNow={index === 0}
-            onPress={() => {
-              collectPayment(
-                value.referenceInvoiceNumber,
-                _.subtract(value.invoiceAmount, value.paidAmount)
-              );
-            }}
-          />
-        )
-      )}
+      {_.orderBy(invoices, 'dueDate', 'asc')?.map((value, index) => (
+        <InvoiceDetailsCard
+          key={value.id}
+          dueDays={getOverDueDays(value.dueDate)}
+          invoiceAmount={_.subtract(
+            value.invoiceAmount,
+            value.paidAmount
+          ).toLocaleString()}
+          invoiceDate={moment(value.invoiceDate).format('Do MMM YY')}
+          invoiceNumber={value.referenceInvoiceNumber}
+          type={
+            _.isEmpty(selectedItem) && index === 0
+              ? InvoiceDetailsCardType.NOW
+              : selectedItem === value.docNumber
+              ? InvoiceDetailsCardType.NOW
+              : InvoiceDetailsCardType.NEXT
+          }
+          toBePaidNow={index === 0}
+          onPress={() => {
+            collectPayment(
+              value.referenceInvoiceNumber,
+              _.subtract(value.invoiceAmount, value.paidAmount)
+            );
+          }}
+        />
+      ))}
       {visible && (
         <PaymentCollectionButton
           navigate={navigate}

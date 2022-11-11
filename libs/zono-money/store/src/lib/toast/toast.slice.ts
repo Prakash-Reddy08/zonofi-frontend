@@ -1,5 +1,6 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ErrorVariants, RootState } from '@zonofi/zono-money-helpers';
+import { ErrorVariants } from '@zonofi/shared';
+import { RootState } from '../user-auth';
 import { Toast } from './toast-model';
 
 export const TOAST_FEATURE_KEY = 'toast';

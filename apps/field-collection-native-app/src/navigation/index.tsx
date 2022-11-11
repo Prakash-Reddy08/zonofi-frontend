@@ -6,12 +6,14 @@ import { AuthStack } from './auth-stack';
 import {
   FIELD_COLLECTION_ROUTES,
   navigationRef,
-  useAppSelector,
 } from '@zonofi/zono-money-helpers';
 import { BottomNavigationStack } from './bottom-navigation-stack';
 import { CollectionStack } from './collection-stack';
 import { PaymentStack } from './payment-stack';
-import { isFieldAgentAuthenticated } from '@zonofi/zono-money-store';
+import {
+  isFieldAgentAuthenticated,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import { ConnectivityComponent } from '@zonofi/field-collection-design-system';
 
 const Stack = createNativeStackNavigator();

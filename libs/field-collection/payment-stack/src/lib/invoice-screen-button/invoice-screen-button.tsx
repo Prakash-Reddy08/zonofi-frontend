@@ -4,13 +4,13 @@ import _ from 'lodash';
 import {
   ErrorVariants,
   Strings,
-  useAppSelector,
   useCreatePayment,
 } from '@zonofi/zono-money-helpers';
 import {
   getAmountPaid,
   getUnpaidInvoiceItemArray,
   showToast,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import { useDispatch } from 'react-redux';
 
@@ -47,7 +47,7 @@ export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
                 type: ErrorVariants.WARNING,
               })
             );
-          if(isError){
+          if (isError) {
             dispatch(
               showToast({
                 canDisplay: true,
@@ -57,7 +57,6 @@ export const ButtonInvoiceScreen: React.FC<ButtonProps> = ({
               })
             );
           }
-
         }
       }}
       isLoading={isLoading}

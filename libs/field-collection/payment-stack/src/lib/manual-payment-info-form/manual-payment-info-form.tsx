@@ -1,7 +1,11 @@
 import { fontConfig } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { ManualTabs, Strings, useAppSelector } from '@zonofi/zono-money-helpers';
-import { getAmountPaid, updateManualPaymentSelectedTab } from '@zonofi/zono-money-store';
+import { ManualTabs, Strings } from '@zonofi/zono-money-helpers';
+import {
+  getAmountPaid,
+  updateManualPaymentSelectedTab,
+  useAppSelector,
+} from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React from 'react';
 

@@ -7,9 +7,9 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DefaultTheme, Provider as ThemeProvider } from 'react-native-paper';
 import { colors } from '@zonofi/field-collection-design-system';
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { ToastComponent } from '@zonofi/zono-money-design-system';
+// import { ToastComponent } from '@zonofi/zono-money-design-system';
 import { LogBox, NativeModules, StatusBar } from 'react-native';
-import { Strings } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/shared';
 
 const theme = {
   ...DefaultTheme,
@@ -39,7 +39,7 @@ const App = () => {
           </BottomSheetModalProvider>
         </GestureHandlerRootView>
       </PersistGate>
-      <ToastComponent />
+      {/* <ToastComponent /> */}
     </Provider>
   );
 };

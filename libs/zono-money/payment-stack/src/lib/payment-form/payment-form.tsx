@@ -13,8 +13,8 @@ import {
   amountValidate,
   PaymentRequestStatusEnum,
   ErrorVariants,
-  useAppSelector,
 } from '@zonofi/zono-money-helpers';
+import { useAppSelector } from '@zonofi/zono-money-store';
 import { View, StyleSheet, Text } from 'react-native';
 import {
   widthPercentageToDP as wp,
@@ -31,7 +31,7 @@ import {
   useLazyGetWorkSpaceDetailsByIdQuery,
   showToast,
 } from '@zonofi/zono-money-store';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 
 /* eslint-disable-next-line */
@@ -84,10 +84,7 @@ export const PaymentForm: React.FC<PaymentFormProps> = ({
   }, [getPaymentResponse]);
 
   useEffect(() => {
-    if (
-      custInviteData.inviteId &&
-      custInviteData.seller?.workspaceId
-    ) {
+    if (custInviteData.inviteId && custInviteData.seller?.workspaceId) {
       getPartyAccountData({
         inviteId: custInviteData?.inviteId,
         sellerWorkspaceId: custInviteData.seller?.workspaceId,

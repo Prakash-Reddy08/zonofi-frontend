@@ -147,6 +147,11 @@ export enum PaymentSource {
   TO = 'to',
 }
 
+export enum CheckOutType {
+  ONLINE = 'ONLINE',
+  OFFLINE = 'OFFLINE',
+}
+
 export enum DayBookSummaryCardType {
   COLLECTION = 'collection',
   CHECKINS = 'check-ins',

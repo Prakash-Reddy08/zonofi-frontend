@@ -1,6 +1,6 @@
 import { fontConfig, LoadingSpinner } from '@zonofi/zono-money-design-system';
 import { colors } from '@zonofi/field-collection-design-system';
-import { Strings, useAppSelector } from '@zonofi/zono-money-helpers';
+import { Strings } from '@zonofi/zono-money-helpers';
 import {
   filterList,
   getFilterText,
@@ -9,6 +9,7 @@ import {
   selectCustomerInfo,
   store,
   useLazyGetCustomerGroupByIdQuery,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import _ from 'lodash';
 import React, { useState } from 'react';
@@ -80,7 +81,7 @@ export const CollectionList: React.FC<CollectionListProps> = ({ onPress }) => {
       );
   };
 
-  console.log(response, 'responseresponseresponse')
+  console.log(response, 'responseresponseresponse');
 
   return response.isFetching ? (
     <LoadingSpinner size={'large'} />

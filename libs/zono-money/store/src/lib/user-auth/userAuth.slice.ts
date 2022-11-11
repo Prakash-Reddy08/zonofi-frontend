@@ -2,7 +2,7 @@ import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { SendOtpResponse, userApi, UserTokens } from '.';
 import { RootState, UserAuthResponse } from './userAuth.interface';
 import _ from 'lodash';
-import { AppType } from '@zonofi/zono-money-helpers';
+import { AppType } from '@zonofi/shared';
 
 export const USER_AUTH_FEATURE_KEY = 'userAuth';
 

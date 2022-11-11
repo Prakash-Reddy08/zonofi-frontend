@@ -1,4 +1,4 @@
-import { localAppStorage } from '@zonofi/zono-money-helpers';
+import { localAppStorage } from '@zonofi/shared';
 import React from 'react';
 import appReducer from './AppReducer';
 import {

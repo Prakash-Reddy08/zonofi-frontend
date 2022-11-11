@@ -13,12 +13,12 @@ import {
   RetailerInfoCard,
   UnpaidInvoiceList,
 } from '@zonofi/field-collection-payment-stack';
+import { FIELD_COLLECTION_ROUTES, Strings } from '@zonofi/zono-money-helpers';
 import {
-  FIELD_COLLECTION_ROUTES,
-  Strings,
+  getAmountPaid,
+  getSelectedCustomerInfo,
   useAppSelector,
-} from '@zonofi/zono-money-helpers';
-import { getAmountPaid, getSelectedCustomerInfo } from '@zonofi/zono-money-store';
+} from '@zonofi/zono-money-store';
 
 export const InvoiceSettlementScreen: React.FC<
   PaymentStackNavProps<'InvoiceSettlementScreen'>
@@ -31,7 +31,7 @@ export const InvoiceSettlementScreen: React.FC<
     navigation.navigate(FIELD_COLLECTION_ROUTES.PAYMENTSTACK, {
       screen: route?.params?.editPayment
         ? FIELD_COLLECTION_ROUTES.MANUAL_PAYMENT_SCREEN
-        : FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN
+        : FIELD_COLLECTION_ROUTES.QR_PAYMENT_SCREEN,
     });
   };
 

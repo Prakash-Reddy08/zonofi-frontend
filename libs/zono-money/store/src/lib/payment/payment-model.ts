@@ -1,6 +1,5 @@
-import { ErrorVariants, PaymentMedium } from '@zonofi/zono-money-helpers';
+import { ErrorVariants, PaymentMedium } from '@zonofi/shared';
 import { Invoice } from '../invoice';
-import { store } from '../root/ReduxStore.store';
 
 export interface Order {
   id: string;

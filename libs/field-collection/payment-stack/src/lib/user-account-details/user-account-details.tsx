@@ -12,12 +12,12 @@ import {
   RecordPaymentInputFormKeys,
   ShimmerTextRefObject,
   Strings,
-  useAppSelector,
 } from '@zonofi/zono-money-helpers';
 import {
   getManualFormSelectedTab,
   getManualPaymentForm,
   store,
+  useAppSelector,
 } from '@zonofi/zono-money-store';
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
@@ -52,7 +52,7 @@ export const UserAccountDetails: React.FC<UserAccountDetailsProps> = ({
   const chequeNumberRef = React.useRef<ShimmerTextRefObject>(null);
   const chequeDateRef = React.useRef<ShimmerTextRefObject>(null);
   const selectedTab = useAppSelector(getManualFormSelectedTab);
-  const formValues = useAppSelector(getManualPaymentForm) ;
+  const formValues = useAppSelector(getManualPaymentForm);
 
   React.useEffect(() => {
     if (type === 'upi') {

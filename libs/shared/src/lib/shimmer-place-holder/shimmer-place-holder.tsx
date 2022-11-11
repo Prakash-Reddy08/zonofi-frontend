@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleProp, ViewStyle, ViewProps } from 'react-native';
 import { createShimmerPlaceholder } from 'react-native-shimmer-placeholder';
-import { colors } from '../colors/colors';
+import { colors } from '../../lib';
 import LinearGradient from 'react-native-linear-gradient';
 
 /* eslint-disable-next-line */
@@ -43,7 +43,6 @@ export const ShimmerPlaceHolder: React.FC<ShimmerPlaceHolderProps> = ({
       shimmerStyle={shimmerStyle}
       contentStyle={contentStyle}
       location={[0, 1]}
-      
     >
       {children}
     </ShimmerPlaceholder>
