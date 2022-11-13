@@ -17,7 +17,7 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
       async onQueryStarted(id, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          let customerGroups = data;
+          let customerGroups = _.cloneDeep(data)
           if (data) {
             let channels: Channel[] = [];
             customerGroups = data.map((group) => {
@@ -25,7 +25,7 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
                 return channelParser(channel, undefined);
               });
               group.channels = channels;
-              group.isParent = true;
+              group['isParent'] = true;
               return group;
             });
             const traverseData = (
@@ -49,7 +49,6 @@ export const customerChannelGroupsApi = Api.injectEndpoints({
             };
 
             traverseData(customerGroups);
-            console.log('after');
 
             dispatch(addCustomerChannelGroups(customerGroups));
             dispatch(updateChannels(channels));

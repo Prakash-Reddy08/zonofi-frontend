@@ -22,6 +22,7 @@ import { ChannelTitle } from '../channel-title/channel-title';
 import { ChannelHeader } from '../channel-header/channel-header';
 import { titleTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
+import CustomerChannels from '../customerChannels/customer-Channels';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -223,6 +224,30 @@ export const ChannelsContainer = () => {
                 </View>
               </View>
             )}
+          {selectedChannel === channelType &&
+            channelType === ChannelType.CustomerChannels && (
+              <View>
+                {customerGroupChannels.length > 0 &&
+                  customerGroupChannels?.map((group, index) => {
+                    if (group.isParent) {
+                      return (
+                        <CustomerChannels
+                          key={index}
+                          index={index}
+                          item={group}
+                          // onChannelPress={onChannelPress}
+                          // onselectSubGroupId={onselectSubGroupId}
+                          // setOnSelectSubGroupId={setOnSelectSubGroupId}
+                          // handleLeaveChannel={handleLeaveChannel}
+                          // selectedChannelId={selectedChannelId}
+                          // forward={forward}
+                          // forwardSelectedChannels={forwardSelectedChannels}
+                        />
+                      );
+                    }
+                  })}
+              </View>
+            )}
           <View style={styles.dividerLine} />
         </TouchableOpacity>
       );
@@ -236,6 +261,8 @@ export const ChannelsContainer = () => {
       <ScrollView style={{ flex: 1 }} showsHorizontalScrollIndicator={false}>
         {renderChannels(ChannelType.MyChannels)}
         {renderChannels(ChannelType.PrincipalChannels)}
+        {customerGroupChannels.length > 0 &&
+          renderChannels(ChannelType.CustomerChannels)}
       </ScrollView>
     </View>
   );

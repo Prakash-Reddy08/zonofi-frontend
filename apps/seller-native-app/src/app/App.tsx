@@ -12,6 +12,7 @@ import { getConfigValue } from '@zonofi/shared';
 import _ from 'lodash';
 import { PubNubProvider } from 'pubnub-react';
 import PubNub from 'pubnub';
+import { ZonoDarkTheme } from './themes';
  
 const theme = {
   ...DefaultTheme,
@@ -34,7 +35,7 @@ const App = () => {
       <PersistGate loading={null} persistor={persistor}>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <BottomSheetModalProvider>
-            <ThemeProvider theme={theme}>
+            <ThemeProvider theme={ZonoDarkTheme}>
               <PubNubProvider client={pubNubClient}>
                 <RootNavigator />
               </PubNubProvider>
