@@ -20,9 +20,11 @@ import _ from 'lodash';
 import moment from 'moment';
 import { ChannelTitle } from '../channel-title/channel-title';
 import { ChannelHeader } from '../channel-header/channel-header';
-import { titleTruncate } from '@zonofi/shared';
+import {  titleTruncate } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import CustomerChannels from '../customerChannels/customer-Channels';
+import { FloatingAction } from 'react-native-floating-action';
+import { useLinkTo } from '@react-navigation/native';
 
 enum ChannelType {
   MyChannels = 'T',
@@ -32,11 +34,13 @@ enum ChannelType {
 }
 
 export const ChannelsContainer = () => {
+  const linkTo = useLinkTo();
   const theme = useTheme();
-  const [selectedChannel, setSelectedChannel] = useState(
+  //@ts-ignore
+  const { colors, fonts, fontSize } = theme;  const [selectedChannel, setSelectedChannel] = useState(
     ChannelType.MyChannels
   );
-
+  const [floatingIcon, setFloatingIcon] = useState(false);
   const [selectedPrincipalChannel, setSelectedPrincipalChannel] =
     useState(false);
   const channels = useAppSelector(getAllChannels);
@@ -44,6 +48,45 @@ export const ChannelsContainer = () => {
   const selectedPrincipal = useAppSelector(getSelectedPrincipal);
   const customerGroupChannels = useAppSelector(getCustomerChannelItems);
   const [fetchCustomerGroups] = useLazyGetCustomerGroupChannelsQuery();
+
+  const actions = [
+    {
+      icon: (
+        <Icon
+          type="ionicon"
+          name="chatbox-ellipses-outline"
+          size={22}
+          color="#fff"
+        />
+      ),
+      name: 'chat',
+      text: 'New Chat',
+      position: 1,
+      color: '#e85b49',
+      buttonSize: 40,
+      //@ts-ignore
+      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textBackground: '#24252e',
+    },
+    {
+      icon: (
+        <Icon
+          type="font-awesome5"
+          name="broadcast-tower"
+          size={18}
+          color="#fff"
+        />
+      ),
+      name: 'channel',
+      position: 2,
+      text: 'New Channel',
+      //@ts-ignore
+      textStyle: [{ color: colors.white }, fonts.semiBold],
+      textBackground: '#24252e',
+      color: '#137fb7',
+      buttonSize: 40,
+    },
+  ];
 
   React.useEffect(() => {
     console.log(
@@ -255,8 +298,45 @@ export const ChannelsContainer = () => {
     return;
   };
 
+  const renderAddChannelForMobile = () => {
+    // if ( !forward) {
+      return (
+        <FloatingAction
+          color={floatingIcon ? '#4a4c58' : '#e85b49'}
+          iconWidth={floatingIcon ? 22 : 20}
+          overlayColor="rgba(37,38,48, 1)"
+          onPressBackdrop={() => setFloatingIcon(false)}
+          onPressMain={() => {
+            setFloatingIcon(!floatingIcon);
+          }}
+          iconHeight={floatingIcon ? 22 : 20}
+          actions={actions}
+          position="right"
+          onPressItem={(name) => {
+            setFloatingIcon(!floatingIcon);
+
+            if (name === 'chat') {
+              // linkTo('/admin/newchat');
+            } else {
+              //@ts-ignore
+              // data?.role === 'admin'
+              if (true) {
+                if (name === 'channel') {
+                  linkTo('/admin/createchannel');
+                }
+              } else {
+                // AlertMessage('Alert', 'Only admin can add new channel');
+              }
+            }
+          }}
+        />
+      );
+    // }
+  };
+
   return (
-    <View style={{ flex: 1 }}>
+    <>
+    <View style={{flex: 1  }}>
       <ChannelHeader user={workspaceData?.spaceName} />
       <ScrollView style={{ flex: 1 }} showsHorizontalScrollIndicator={false}>
         {renderChannels(ChannelType.MyChannels)}
@@ -265,6 +345,8 @@ export const ChannelsContainer = () => {
           renderChannels(ChannelType.CustomerChannels)}
       </ScrollView>
     </View>
+    {renderAddChannelForMobile()}
+    </>
   );
 };
 
