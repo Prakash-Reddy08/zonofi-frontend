@@ -48,7 +48,7 @@ export const ZonoMoneyScreen: React.FC<
     <ScrollView style={styles.container}>
       <CustomerActivityFinanceSummaryCard workspaceId={workspaceId} />
       <SliceDiceMap />
-      <CollectionGraph font={font} />
+      <CollectionGraph font={font} fontLight={font_light} />
       <View style={styles.treemapWrapperContainer}>
         <View style={styles.treemapHeader}>
           <Text style={styles.dueTodayCustomerText}>

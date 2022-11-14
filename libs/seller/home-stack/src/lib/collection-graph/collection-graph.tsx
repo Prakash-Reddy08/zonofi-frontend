@@ -40,6 +40,7 @@ import _ from 'lodash';
 /* eslint-disable-next-line */
 export interface CollectionGraphProps {
   font: SkFont;
+  fontLight: SkFont;
 }
 
 interface DataPoint {
@@ -49,13 +50,16 @@ interface DataPoint {
 
 const GRAPH_MARGIN = wp(5);
 const GRAPH_BAR_WIDTH = wp(3);
-const LABEL_WIDTH = 25;
+const LABEL_WIDTH = wp(6);
 const CanvasHeight = hp(40);
 const CanvasWidth = wp(80);
 const graphHeight = CanvasHeight;
 const graphWidth = CanvasWidth - 2 * GRAPH_MARGIN - LABEL_WIDTH;
 
-export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
+export const CollectionGraph: React.FC<CollectionGraphProps> = ({
+  font,
+  fontLight,
+}) => {
   const workspaceId = useAppSelector(getWorkspace).id;
   const [fetch, response] = useLazyGetCollectionByTeamMembersQuery();
   React.useEffect(() => {
@@ -91,7 +95,6 @@ export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
         y(dataPoint.value),
         GRAPH_BAR_WIDTH
       );
-
       const rrect = Skia.RRectXY(rect, 8, 8);
       newPath.addRRect(rrect);
     });
@@ -99,7 +102,15 @@ export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
     return newPath;
   }, [data]);
 
-  if (!font) {
+  const totalWidth = (dp: DataPoint) => {
+    return (
+      LABEL_WIDTH +
+      y(dp.value) +
+      fontLight.getTextWidth(getFormattedAmount(dp.value))
+    );
+  };
+
+  if (!font || !fontLight) {
     return <View />;
   }
 
@@ -117,33 +128,48 @@ export const CollectionGraph: React.FC<CollectionGraphProps> = ({ font }) => {
           check={_.isEmpty(data)}
           text={Strings.NO_CUSTOMERS}
           Component={
-            <Canvas style={styles.canvas}>
-              <Path path={path} color={colors.mediumAquamarine.color} />
-              {data?.map((dataPoint: DataPoint) => (
-                <>
-                  <Text
-                    key={dataPoint.label}
-                    font={font}
-                    x={0}
-                    y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
-                    text={titleTruncate(dataPoint.label, 8)}
-                    color={colors.white.color}
-                  />
-                  <Text
-                    key={dataPoint.label}
-                    font={font}
-                    x={
-                      y(dataPoint.value) +
-                      font.getTextWidth(getFormattedAmount(dataPoint.value)) +
-                      8
-                    }
-                    y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
-                    text={getFormattedAmount(dataPoint.value)}
-                    color={colors.white.color}
-                  />
-                </>
-              ))}
-            </Canvas>
+            <View style={{ alignItems: 'center' }}>
+              <Canvas style={styles.canvas}>
+                <Path path={path} color={colors.mediumAquamarine.color} />
+                {data?.map((dataPoint: DataPoint) => (
+                  <>
+                    <Text
+                      key={dataPoint.label}
+                      font={font}
+                      x={0}
+                      y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
+                      text={titleTruncate(dataPoint.label, 8)}
+                      color={colors.white.color}
+                    />
+                    {totalWidth(dataPoint) < graphWidth ? (
+                      <Text
+                        key={dataPoint.label}
+                        font={fontLight}
+                        x={
+                          y(dataPoint.value) +
+                          fontLight.getTextWidth(
+                            getFormattedAmount(dataPoint.value)
+                          ) +
+                          10
+                        }
+                        y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
+                        text={getFormattedAmount(dataPoint.value)}
+                        color={colors.white.color}
+                      />
+                    ) : (
+                      <Text
+                        key={dataPoint.label}
+                        font={fontLight}
+                        x={y(dataPoint.value) - 10}
+                        y={(x(dataPoint.label) ?? 0) + GRAPH_BAR_WIDTH - 2}
+                        text={getFormattedAmount(dataPoint.value)}
+                        color={colors.black.color}
+                      />
+                    )}
+                  </>
+                ))}
+              </Canvas>
+            </View>
           }
         />
       )}
@@ -157,7 +183,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.darkGunmetal.primary,
     borderRadius: 6,
     justifyContent: 'center',
-    alignItems: 'center',
+    marginTop: hvp(10),
   },
   card: {
     backgroundColor: colors.gunMetal.color,
