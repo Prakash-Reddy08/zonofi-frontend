@@ -14,6 +14,10 @@ export enum StatusVariants {
   NEUTRAL = 'neutral',
 }
 
+export enum MessageType {
+  TIMELINE = 'TMLN',
+}
+
 export enum DueCustomerSegments {
   MORETHAN21 = '>21',
   BETWEEN15AND21 = '15-21',

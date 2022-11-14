@@ -20,11 +20,12 @@ export interface Channel {
   appId: string;
   channelType: string;
   avatar?: avatar;
-  profilePic: string;
+  profilePic?: string;
   contentType?: string;
   groupsId?: string;
   channelSubType?: string;
   members?: members[];
+  latestSentMessageTime?: number;
 }
 
 interface avatar {
@@ -43,6 +44,8 @@ interface members {
   id: string;
   role: string;
   user: user;
+  subscriptionDate?: string;
+  unSubscriptionDate?: string;
 }
 
 interface user {

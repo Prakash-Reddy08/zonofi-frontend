@@ -11,6 +11,21 @@ export interface InputValueResult {
   result: ValidationResult[];
   value: string;
 }
+export interface Font {
+  fontFamily: string;
+  fontWeight:
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
+}
 
 export interface PaymentErrorBottomSheetModalRef {
   showBottomSheetModal: () => void;

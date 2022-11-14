@@ -1,13 +1,13 @@
-import { customerChannelAdapter } from './CustomerChannelSlice';
-import { RootState, store } from '../../root';
+import { customerChannelAdapter } from './slice';
+import { RootState, store } from '../root';
 
 export const customerChannelGroupsSelectors =
   customerChannelAdapter.getSelectors(
-    (state: RootState) => state.groupsData.customerChannelsData
+    (state: RootState) => state.CustomerChannelGroups
   );
 
 export const getCustomerChannelStore = () =>
-  store.getState().groupsData.customerChannelsData;
+  store.getState().CustomerChannelGroups;
 
 export const getCustomerChannelItems = () =>
   customerChannelGroupsSelectors.selectAll(store?.getState());
@@ -16,14 +16,15 @@ export const getCustomerChannelItemIds = () =>
   customerChannelGroupsSelectors.selectIds(store?.getState());
 
 export const getCustomerChannelItemById = (
-  id,
+  id: string,
   customerChannel = getCustomerChannelStore()
 ) => {
   let groupObject;
-  let data = Object.keys(customerChannel.entities).map(function (key) {
+  const data = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });
 
+  // TODO: Need to check later
   if (id) {
     function traverseData(currentdata, id) {
       if (currentdata.length <= 0) {
@@ -48,7 +49,7 @@ export const getCustomerChannelItemById = (
     }
     traverseData(data, id);
   } else {
-    return eventsNativeSelectors.selectById(customerChannel, id);
+    return customerChannelGroupsSelectors.selectById(store?.getState(), id);
   }
 
   return groupObject;
@@ -56,4 +57,4 @@ export const getCustomerChannelItemById = (
 
 export const getCustomerChannelItemsCount = (
   customerChannels = getCustomerChannelStore()
-) => eventsNativeSelectors.selectTotal(customerChannels);
+) => customerChannelGroupsSelectors.selectTotal(store?.getState());

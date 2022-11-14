@@ -26,8 +26,7 @@ export const channelsSlice = createSlice({
       const channels: Channel[] = [];
       action?.payload.forEach((item) => {
         const oldChannel = state.entities[item.id];
-        //@ts-ignore
-        const channel: channel = channelParser(item, oldChannel);
+        const channel = channelParser(item, oldChannel);
         channels.push(channel);
       });
       channelsAdapter.upsertMany(state, channels);

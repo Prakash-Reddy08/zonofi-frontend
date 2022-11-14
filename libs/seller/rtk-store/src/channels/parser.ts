@@ -30,7 +30,6 @@ export const initializeChannel = (channel: channel, oldChannel?: channel) => {
     channelType: channel?.channelType,
     profilePic: `${channel.id}.${channel?.contentType?.split('/')[1]}`,
   };
-  console.log('initializeChannel', channelObj);
 
   return channelObj;
 };

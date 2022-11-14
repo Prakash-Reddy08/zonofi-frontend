@@ -1,5 +1,5 @@
 import React from 'react';
-import { TouchableOpacity, View, StatusBar, StyleSheet } from 'react-native';
+import { TouchableOpacity, View, StatusBar, StyleSheet, SafeAreaView } from 'react-native';
 import { Appbar, useTheme } from 'react-native-paper';
 import { useNavigation } from '@react-navigation/native';
 import { Avatar } from 'react-native-paper';
@@ -11,14 +11,15 @@ export const ChannelHeader = (props: any) => {
   const userName = user ?? 'Unknown';
   const theme = useTheme();
   const { colors } = theme;
+  let title = imageTitle(userName)
   return (
-    <View>
+    <View style={{marginTop:10}}>
       <StatusBar
         backgroundColor="#020203"
         //@ts-ignore
         barStyle="#020203"
       />
-      <Appbar.Header style={{ backgroundColor: '#020203' }}>
+      <Appbar.Header style={{ backgroundColor: '#020203'}}>
         <TouchableOpacity
           onPress={() => {
             // navigation.navigate('Drawer', {screen: ''});
@@ -27,18 +28,16 @@ export const ChannelHeader = (props: any) => {
           }}
         >
           <Avatar.Text
-            size={5}
+            size={36}
             style={[styles.imageStyle]}        
-            label={imageTitle(userName)}
+            label={title}
           />
 
         </TouchableOpacity>
         <Appbar.Content
           title={userName}
           titleStyle={[
-            theme.fonts.regular,
-            theme.fonts.light,
-            { color: colors.accent },
+            { color: "white",fontSize:17 },
           ]}
         />
         {/* <View style={[styles.chatBox, {backgroundColor: colors.bgColor1}]}>
