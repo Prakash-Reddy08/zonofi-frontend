@@ -24,21 +24,22 @@ import {
 import PaymentSummaryCardDetails from '../payment-summary-card-details/payment-summary-card-details';
 interface PaymentSummaryCardProps {
   ContentLoading?: boolean;
+  dateFilterDates: { startDate: string; endDate: string };
 }
 export const PaymentSummaryCard: React.FC<PaymentSummaryCardProps> = ({
   ContentLoading = false,
+  dateFilterDates,
 }) => {
   const [request, response] = useLazyPaymentSummaryDetailsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
-  const customerItem = useAppSelector(getCustomerInvoiceItemData);
-  const dateFilterDates =
-    useAppSelector(getDateFilters)[SelectedDateFilterType.PAYMENT];
 
   useEffect(() => {
     request({
       sellerWorkspaceId: workspaceId,
+      startDate: dateFilterDates.startDate,
+      endDate: dateFilterDates.endDate,
     });
-  }, [request]);
+  }, [workspaceId, dateFilterDates]);
 
   const getPaymentModeAmount = (mode: string) => {
     return response?.data?.payments.find((x) => x.paymentMode === mode)?.amount;

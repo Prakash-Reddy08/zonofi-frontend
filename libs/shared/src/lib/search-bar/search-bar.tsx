@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, TextInput, StyleSheet } from 'react-native';
-import {  fontConfig } from '../fonts/fonts';
-import  {colors} from '../colors/colors';
+import { View, TextInput, StyleSheet, TouchableOpacity } from 'react-native';
+import { fontConfig } from '../fonts/fonts';
+import { colors } from '../colors/colors';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDP as hp,
@@ -12,15 +12,19 @@ interface SearchBarProps {
   placeholder: string;
   setSearchTerm: (term: string) => void;
   defaultValue?: string;
+  width?: number;
+  searchText?: () => void;
 }
 
 export const SearchBar: React.FC<SearchBarProps> = ({
   placeholder,
   setSearchTerm,
   defaultValue,
+  width,
+  searchText,
 }) => {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { width: width }]}>
       <TextInput
         defaultValue={defaultValue}
         placeholder={placeholder}
@@ -28,17 +32,18 @@ export const SearchBar: React.FC<SearchBarProps> = ({
         autoFocus
         returnKeyType="search"
         style={styles.regularText}
-        onChange={(e) => {
-          //@ts-ignore
-          setSearchTerm(e.target.value);
+        onChangeText={(text) => {
+          setSearchTerm(text);
         }}
       />
-      <Icon
-        type="material"
-        name="search"
-        color={colors.manatee.color}
-        size={20}
-      />
+      <TouchableOpacity onPress={searchText}>
+        <Icon
+          type="material"
+          name="search"
+          color={colors.manatee.color}
+          size={20}
+        />
+      </TouchableOpacity>
     </View>
   );
 };
@@ -46,7 +51,8 @@ export const SearchBar: React.FC<SearchBarProps> = ({
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    backgroundColor: '#373941',
+    borderColor: '#373941',
+    borderWidth: 1,
     borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'space-between',

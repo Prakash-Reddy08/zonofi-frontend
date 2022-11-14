@@ -1,6 +1,8 @@
 import { colors, fontConfig } from '@zonofi/seller-design-system';
 import {
   Customer,
+  filterList,
+  getFilterText,
   getWorkspaceId,
   showToast,
   updateCustomerInvoiceItemData,
@@ -31,49 +33,69 @@ export const CollectionList: React.FC<CollectionListProps> = ({
 }) => {
   const dispatch = useDispatch();
   const [fetch, response] = useGetCustomerInvoicesMutation();
+  // const [fetchFilteredCustomers, filteredCustomersResponse] =
+  //   useGetCustomerInvoicesMutation();
+  const filterText = useAppSelector(getFilterText);
   const workspaceId = useAppSelector(getWorkspaceId);
   const { config, paginate, pageNo, nextPage, stopPagination } =
     usePagination();
   const [list, setList] = useState<Customer[]>([]);
+
   React.useEffect(() => {
     if (!_.isNull(workspaceId)) {
-      fetch({
-        sellerWorkspaceId: workspaceId,
-        includeDueInvoice: true,
-        includeInvoiceDetails: true,
-        includeLastPayment: true,
-        status: variant,
-        pageNo: pageNo,
-        pageSize: 7,
-        includeOverDue: variant === CollectionListVariants.OVERDUE,
-      });
+      if (filterText?.length > 2) {
+        fetch({
+          sellerWorkspaceId: workspaceId,
+          includeDueInvoice: true,
+          includeInvoiceDetails: true,
+          includeLastPayment: true,
+          // status: variant,
+          searchKey: filterText,
+          // pageNo: pageNo,
+          // pageSize: 7,
+          // includeOverDue: variant === CollectionListVariants.OVERDUE,
+        });
+      } else {
+        fetch({
+          sellerWorkspaceId: workspaceId,
+          includeDueInvoice: true,
+          includeInvoiceDetails: true,
+          includeLastPayment: true,
+          status: variant,
+          // pageNo: pageNo,
+          // pageSize: 7,
+          includeOverDue: variant === CollectionListVariants.OVERDUE,
+        });
+      }
     }
-  }, [variant, pageNo]);
+  }, [variant, filterText, pageNo]);
+
   const parseData = () => {
     if (response?.data?.customers) {
       setList([...list, ...response?.data?.customers]);
     }
   };
 
-  React.useEffect(() => {
-    if (response?.isSuccess && response?.data) {
-      paginate(response, response?.data?.customers, parseData);
-    } else if (
-      response?.isError &&
-      //@ts-ignore
-      getInvoiceDetailsResponse?.error?.data?.message
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: getInvoiceDetailsResponse?.error?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.WARNING,
-        })
-      );
-    }
-  }, [response]);
+  // React.useEffect(() => {
+  //   if (response?.isSuccess && response?.data) {
+  //     paginate(response, response?.data?.customers, parseData);
+  //   }
+  //   // } else if (
+  //   //   response?.isError &&
+  //   //   //@ts-ignore
+  //   //   getInvoiceDetailsResponse?.error?.data?.message
+  //   // ) {
+  //   //   dispatch(
+  //   //     showToast({
+  //   //       canDisplay: true,
+  //   //       //@ts-ignore
+  //   //       message: getInvoiceDetailsResponse?.error?.data?.message,
+  //   //       responseStatus: 'Error',
+  //   //       type: ErrorVariants.WARNING,
+  //   //     })
+  //   //   );
+  //   // }
+  // }, [response, pageNo]);
 
   const onListEnd = () => {
     if (!config.noMoreData) {
@@ -91,18 +113,18 @@ export const CollectionList: React.FC<CollectionListProps> = ({
     }
   };
 
-  return response?.isLoading && pageNo === 1 ? (
+  return response?.isLoading ? (
     <LoadingSpinner size={'large'} />
   ) : (
     <FlatList
-      data={list}
+      data={response.data?.customers}
       keyExtractor={(item) => item.inviteId}
       ListEmptyComponent={() => (
         <Text style={styles.regularText}>{Strings.NO_OUTSTANDING_DATA}</Text>
       )}
       onEndReachedThreshold={0.001}
-      onEndReached={onListEnd}
-      ListFooterComponent={onPageLoading}
+      // onEndReached={onListEnd}
+      // ListFooterComponent={onPageLoading}
       renderItem={({ item }) => (
         <CollectionItem
           key={item.inviteId}

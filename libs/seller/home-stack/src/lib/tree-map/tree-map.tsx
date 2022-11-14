@@ -186,7 +186,14 @@ export const Treemap: React.FC<TreemapProps> = ({
         const amountYCoord = leave.y1 - height / 4 + fontLigthHeight + 1;
         const svgYCoordinate = leave.y0 + height / 2.5 - fontHeight - 16 - 6;
         const svgXCoordinate = leave.x0 + width / 2 - 6;
-        const tooltipWidth = tooltipConfig.xflip ? -100 : 100;
+        // const tooltipWidth = tooltipConfig.xflip
+        //   ? (routeTextWidth + width) / 2 > 100
+        //     ? -100 - routeTextWidth
+        //     : -100
+        //   : (routeTextWidth + width) / 2 > 100
+        //   ? 100 + routeTextWidth
+        //   : 100;
+        const tooltipWidth = tooltipConfig.xflip ? -200 : 200;
         const tooltipHeight = tooltipConfig.yflip ? -100 : 100;
         const totalTextHeight = fontHeight + fontLigthHeight * 2;
         return (
@@ -253,7 +260,7 @@ export const Treemap: React.FC<TreemapProps> = ({
               secondaryFont={fontLight17}
               primaryFontHeight={fontHeight}
               primaryText={tooltipConfig.routeName}
-              primaryTextWidth={invoicesTextWidth}
+              primaryTextWidth={routeTextWidth}
               secondaryText={tooltipConfig.amount}
               secondaryTextWidth={dueAmountWidth}
               tooltipHeight={tooltipHeight}
