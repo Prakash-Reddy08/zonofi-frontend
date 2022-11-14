@@ -101,7 +101,7 @@ export const getChannelsById = (ids: string[]) => {
 
 export const unreadMessegeCountChannel = () => {
   const result = Object.values(store.getState().channelsData.entities);
-  const countState = 0;
+  let countState = 0;
 
   if (result) {
     result.map((el) => {
