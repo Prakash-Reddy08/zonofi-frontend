@@ -92,7 +92,14 @@ export const CustomerProfileScreen: React.FC<
 
   const Payments = () => (
     <View style={styles.tabBarView}>
-      <CustomerPaymentList navigate={() => {}} includeInviteId={true} />
+      <CustomerPaymentList
+        navigate={() => {}}
+        includeInviteId={true}
+        dateFilterDates={{
+          startDate: '',
+          endDate: '',
+        }}
+      />
     </View>
   );
 

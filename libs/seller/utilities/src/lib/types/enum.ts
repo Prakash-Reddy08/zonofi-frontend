@@ -122,3 +122,12 @@ export enum PaymentModeVariants {
   CARD = 'CARD',
   CREDITCARD = 'CREDIT_CARD',
 }
+
+export enum PaymentStatus {
+  SUCCESSFUL = 'P',
+  PENDING = 'C',
+  UNSUCCESSFUL = 'F',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLMENT_INITIATED = 'SSI',
+}
