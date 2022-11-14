@@ -23,7 +23,6 @@ export default class PubNubHistoryManager {
       userOperations.getUser().lastMessageTimetoken ?? 0,
     ];
   }
-
   updateData = () => {
     console.log(
       'before insertion history',
@@ -135,10 +134,14 @@ export default class PubNubHistoryManager {
   };
 
   execute = async () => {
+    console.log(this.channels, '###');
+
     for (let mIndex = 0; mIndex < this.messages.length; mIndex++) {
       let msg = this.messages[mIndex];
       this.processMessage(msg.entity, msg.timetoken);
     }
+    console.log(this.channels, '###');
+
     this.updateData();
   };
 }

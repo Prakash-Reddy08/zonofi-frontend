@@ -89,13 +89,6 @@ export const ChannelsContainer = () => {
   ];
 
   React.useEffect(() => {
-    console.log(
-      customerGroupChannels,
-      'fetchCustomerGroupsfetchCustomerGroups'
-    );
-  }, [customerGroupChannels]);
-
-  React.useEffect(() => {
     fetchCustomerGroups({
       workspaceId: workspaceData?.id,
     });
@@ -179,10 +172,6 @@ export const ChannelsContainer = () => {
                         <ChannelList
                           key={index}
                           channel={channel}
-                          // onChannelPress={onChannelPress}
-                          // selectedChannelId={selectedChannelId}
-                          // handleLeaveChannel={handleLeaveChannel}
-                          // forward={forward}
                         />
                       }
                     </View>
@@ -253,10 +242,7 @@ export const ChannelsContainer = () => {
                                 <ChannelList
                                   key={index}
                                   channel={channel}
-                                  // onChannelPress={onChannelPress}
-                                  // selectedChannelId={selectedChannelId}
-                                  // handleLeaveChannel={handleLeaveChannel}
-                                  // forward={forward}
+                
                                 />
                               }
                             </View>

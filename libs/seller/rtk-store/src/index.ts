@@ -13,3 +13,4 @@ export * from './ledger';
 export * from './events';
 export * from './channels';
 export * from './customer-channel-groups';
+export * from './messages';
