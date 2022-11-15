@@ -65,13 +65,13 @@ export const CollectionList: React.FC<CollectionListProps> = ({
         });
       }
     }
-  }, [variant, filterText, pageNo]);
+  }, [variant, filterText, pageNo, workspaceId]);
 
   useEffect(() => {
     if (response.isSuccess && response.data?.customers) {
       setList([...list, ...response?.data?.customers]);
     }
-  }, [pageNo]);
+  }, [response]);
 
   const onListEnd = () => {
     if (!_.isEmpty(response.data)) {
