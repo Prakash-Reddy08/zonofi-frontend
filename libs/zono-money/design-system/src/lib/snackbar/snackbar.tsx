@@ -3,6 +3,7 @@ import { View, StyleSheet } from 'react-native';
 
 import { AppearAnimatedComponent } from '@zonofi/zono-money-design-system';
 import LinearGradient from 'react-native-linear-gradient';
+import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 
 type SnackbarProps = PropsWithChildren<{
   borderRadius: number;
@@ -43,7 +44,7 @@ export const Snackbar: React.FC<SnackbarProps> = ({
 
 const styles = StyleSheet.create({
   toastContainer: {
-    margin: '15%',
+    margin: wp(5),
     padding: 7,
     shadowColor: 'black',
     shadowOffset: {

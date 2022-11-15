@@ -42,7 +42,7 @@ const App = () => {
           </BottomSheetModalProvider>
         </GestureHandlerRootView>
       </PersistGate>
-      {/* <ToastComponent /> */}
+      <ToastComponent />
     </Provider>
   );
 };

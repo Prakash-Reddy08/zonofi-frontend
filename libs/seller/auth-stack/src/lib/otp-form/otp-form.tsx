@@ -59,7 +59,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       sendOTPResponse?.isSuccess &&
       sendOTPResponse?.data &&
       //@ts-ignore
-      sendOTPResponse?.data?.message === Strings.SELLER_OTP_MAX_LIMIT_MSG
+      sendOTPResponse?.data?.message === Strings.OTP_MAX_LIMIT_MSG
     ) {
       InitializeToast(
         sendOTPResponse?.data?.loginAttemptsLeftMessage,
@@ -75,7 +75,21 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       // navigateToHomeScreen();
     }
   }, [fetchWorkspaceResponse]);
-
+  console.warn(verifyUserResponse);
+  const InitializeToast = (
+    errorMsg: string,
+    errorType: ErrorVariants,
+    responseStatus: string
+  ) => {
+    dispatch(
+      showToast({
+        message: errorMsg,
+        type: errorType,
+        canDisplay: true,
+        responseStatus: responseStatus,
+      })
+    );
+  };
   useEffect(() => {
     if (verifyUserResponse) {
       if (verifyUserResponse.isSuccess) {
@@ -138,21 +152,6 @@ export const OtpForm: React.FC<OtpFormProps> = ({
       setIsOTPInputEmpty(true);
     }
   }, [value]);
-
-  const InitializeToast = (
-    errorMsg: string,
-    errorType: ErrorVariants,
-    responseStatus: string
-  ) => {
-    dispatch(
-      showToast({
-        message: errorMsg,
-        type: errorType,
-        canDisplay: true,
-        responseStatus: responseStatus,
-      })
-    );
-  };
 
   const variantToContent = (variant: string) => {
     switch (variant) {
