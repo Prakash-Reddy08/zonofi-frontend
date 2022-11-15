@@ -87,7 +87,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
     invoiceNumber
   );
 
-  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date, true)}`;
+  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
 
   const onPressCheck = () => {
     if (!_.isUndefined(onPress)) {
