@@ -47,16 +47,12 @@ export const CustomerSideStackHeader: React.FC<
         searchText={() => {
           dispatch(filterList(searchText));
         }}
-      />
-      <TouchableOpacity
-        onPress={() => {
+        onCancel={() => {
           setSearchOpen(false);
           setSearchText('');
           dispatch(filterList(''));
         }}
-      >
-        <Text style={{ color: colors.white.color }}>{Strings.CANCEL}</Text>
-      </TouchableOpacity>
+      />
     </View>
   ) : (
     <Header
