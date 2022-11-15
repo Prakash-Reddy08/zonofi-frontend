@@ -91,7 +91,7 @@ export const OutstandingInvoiceAmountCard: React.FC<
         shimmerStyle={styles.shimmer30}
       />
       <View style={styles.invoiceInfoContainer}>
-        <View style={{ paddingLeft: 20, paddingRight: 50, width: wp(50) }}>
+        <View style={{ paddingLeft: 20, paddingRight: 50 }}>
           <Text style={styles.mediumText10}>
             {Strings.TOTAL_OUTSTANDING.toLocaleUpperCase()}
           </Text>
