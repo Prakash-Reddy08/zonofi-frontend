@@ -54,6 +54,7 @@ export type ChannelsStackParamList = {
   PrincipalChannelScreen: undefined;
   CustomerScreen: undefined;
   ThreadsScreen: undefined;
+  CreateChannelScreen: undefined;
 };
 export type ChannelsStackNavProps<T extends keyof ChannelsStackParamList> = {
   navigation: NativeStackNavigationProp<ChannelsStackParamList, T>;
