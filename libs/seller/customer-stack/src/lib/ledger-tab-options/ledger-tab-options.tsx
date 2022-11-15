@@ -16,7 +16,7 @@ import {
   shareFile,
   widthPercentageToDPBoundsViewPort as wvp,
 } from '@zonofi/shared';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { widthPercentageToDP as wp } from 'react-native-responsive-screen';
 import { useDispatch } from 'react-redux';
@@ -42,12 +42,18 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
   const [searchText, setSearchText] = React.useState('');
   const dispatch = useDispatch();
 
+  useEffect(() => {
+    if (!isSearchOpen) {
+      dispatch(updateCustomerLedgerSearchKey(''));
+    }
+  }, [isSearchOpen]);
+
   const onShare = () => {
     setShareLoading(true);
     if (token) {
       shareFile(
         customerInviteId,
-        `https://stage.zonocloud.zonoapp.com/invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${workspaceId}&inviteId=${customerInviteId}&startDate=${selectedDateFilter.startDate}&endDate=${selectedDateFilter.endDate}`,
+        `${baseUrl}invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${workspaceId}&inviteId=${customerInviteId}&startDate=${selectedDateFilter.startDate}&endDate=${selectedDateFilter.endDate}`,
         token,
         setShareLoading
       );
@@ -57,7 +63,7 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
     if (token) {
       shareFile(
         customerInviteId,
-        `https://stage.zonocloud.zonoapp.com/invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${workspaceId}&inviteId=${customerInviteId}&startDate=${selectedDateFilter.startDate}&endDate=${selectedDateFilter.endDate}`,
+        `${baseUrl}invoiceservice/partyaccountbook/list/download?sellerWorkspaceId=${workspaceId}&inviteId=${customerInviteId}&startDate=${selectedDateFilter.startDate}&endDate=${selectedDateFilter.endDate}`,
         token,
         setDownloadLoading,
         true

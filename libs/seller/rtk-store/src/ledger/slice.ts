@@ -1,6 +1,5 @@
 import { createSelector, createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { RootState } from '../root';
-import { VoucherType } from './model';
 
 export const LEDGER_FEATURE_KEY = 'ledgerData';
 

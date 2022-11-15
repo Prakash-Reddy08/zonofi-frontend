@@ -58,20 +58,6 @@ export const CollectionList: React.FC<CollectionListProps> = ({
   React.useEffect(() => {
     if (response?.isSuccess && response?.data) {
       paginate(response, response?.data?.customers, parseData);
-    } else if (
-      response?.isError &&
-      //@ts-ignore
-      getInvoiceDetailsResponse?.error?.data?.message
-    ) {
-      dispatch(
-        showToast({
-          canDisplay: true,
-          //@ts-ignore
-          message: getInvoiceDetailsResponse?.error?.data?.message,
-          responseStatus: 'Error',
-          type: ErrorVariants.WARNING,
-        })
-      );
     }
   }, [response]);
 

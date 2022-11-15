@@ -38,6 +38,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY
     ];
   const searchKey = useAppSelector(getCustomerLedgerSearchKey);
+  const pageSize = 5;
 
   useEffect(() => {
     setPageNo(1);
@@ -53,9 +54,9 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
           inviteId: customer?.inviteId,
           startDate: selectedDates.startDate,
           endDate: selectedDates.endDate,
-          pageNo: pageNo,
           searchKey: searchKey,
         });
+        setFetchData(false);
       } else {
         fetch({
           sellerWorkspaceId: workspaceId,
@@ -63,18 +64,23 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
           startDate: selectedDates.startDate,
           endDate: selectedDates.endDate,
           pageNo: pageNo,
+          pageSize: pageSize,
         });
       }
     }
   }, [workspaceId, customer?.inviteId, pageNo, searchKey, selectedDates]);
+  console.warn(response);
 
   React.useEffect(() => {
     if (response.isSuccess && response.data) {
       setList([...list, ...response?.data?.partyAccountBook]);
     }
-  }, [response, pageNo]);
+    // console.warn(response.status, list.length, list);
+  }, [response]);
 
   const onListEnd = () => {
+    console.warn(pageNo, fetchData, response.data?.partyAccountBook.length);
+
     if (!_.isEmpty(response.data?.partyAccountBook)) {
       setPageNo(pageNo + 1);
     } else {
@@ -109,6 +115,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
           data={list}
           keyExtractor={(item) => item.id}
           ListEmptyComponent={onEmptyList}
+          ListFooterComponent={() => <View style={{ height: hp(40) }} />}
           onEndReached={onListEnd}
           renderItem={({ item }) => (
             <LedgerItem
