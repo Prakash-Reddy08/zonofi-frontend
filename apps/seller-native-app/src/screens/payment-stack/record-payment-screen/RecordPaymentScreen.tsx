@@ -9,7 +9,6 @@ import {
 import {
   CustomerInfoCard,
   InvoiceSettlementList,
-  OutstandingCard,
 } from '@zonofi/seller-payment-stack';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
@@ -29,7 +28,6 @@ import {
 import { useDispatch } from 'react-redux';
 import _ from 'lodash';
 import { DatePickerModal } from 'react-native-paper-dates';
-import moment from 'moment';
 import Icon from 'react-native-easy-icon';
 import {
   heightPercentageToDPBoundsViewPort as hvp,
@@ -136,6 +134,7 @@ export const RecordPaymentScreen: React.FC<
           onValidate={(isValid, text) => {
             setvalid(isValid);
           }}
+          cursorHidden={false}
         />
       </View>
       <InvoiceSettlementList amountToPay={amountToPay} />

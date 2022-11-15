@@ -190,7 +190,7 @@ export const OtpForm: React.FC<OtpFormProps> = ({
   };
 
   return (
-    <View>
+    <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <View style={styles.container}>
         <Text style={styles.regularText16}>{Strings.START_COLLECTING}</Text>
         <View style={{ paddingVertical: hp(2) }}>

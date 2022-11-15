@@ -85,7 +85,7 @@ export const CustomerProfileScreen: React.FC<
     //@ts-ignore
     navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
       screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_DETAILS_SCREEN,
-      params: { paymentId: id },
+      params: { paymentId: id, fromCustomer: true },
     });
   };
   const Invoices = () => (

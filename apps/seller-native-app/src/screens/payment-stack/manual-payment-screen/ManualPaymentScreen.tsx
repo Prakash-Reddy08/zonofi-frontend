@@ -48,6 +48,7 @@ export const ManualPaymentScreen: React.FC<
           onValidate={(isValid, text) => {
             setvalid(isValid);
           }}
+          cursorHidden={false}
         />
         {/* <View style={{ flex: 1 }}> */}
         <Text style={styles.regularText}>{Strings.MODE_OF_PAYMENT}</Text>

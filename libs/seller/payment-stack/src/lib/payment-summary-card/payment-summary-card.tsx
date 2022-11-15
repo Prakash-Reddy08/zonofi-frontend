@@ -9,18 +9,10 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import {
-  getCustomerInvoiceItemData,
-  getDateFilters,
   getWorkspaceId,
-  SelectedDateFilterType,
-  useLazyGetPaymentDetailsQuery,
   useLazyPaymentSummaryDetailsQuery,
 } from '@zonofi/seller-rtk-store';
-import {
-  getFormattedAmount,
-  PaymentModeVariants,
-  useAppSelector,
-} from '@zonofi/seller-utilities';
+import { PaymentModeVariants, useAppSelector } from '@zonofi/seller-utilities';
 import PaymentSummaryCardDetails from '../payment-summary-card-details/payment-summary-card-details';
 interface PaymentSummaryCardProps {
   ContentLoading?: boolean;
