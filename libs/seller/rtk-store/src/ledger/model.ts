@@ -28,6 +28,7 @@ export interface CustomerLedgerRequest {
   endDate: string;
   pageNo?: number;
   pageSize?: number;
+  searchKey?: string;
 }
 
 export interface CustomerLedgerResponse {

@@ -16,11 +16,13 @@ import {
 import React from 'react';
 
 /* eslint-disable-next-line */
-export interface CustomerLedgerSummaryCardProps {}
+export interface CustomerLedgerSummaryCardProps {
+  dateFilterDates: { startDate: string; endDate: string };
+}
 
 export const CustomerLedgerSummaryCard: React.FC<
   CustomerLedgerSummaryCardProps
-> = () => {
+> = ({ dateFilterDates }) => {
   const [fetch, response] = useGetCustomerInvoicesMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customer = useAppSelector(getCustomerInvoiceItemData);
@@ -30,9 +32,11 @@ export const CustomerLedgerSummaryCard: React.FC<
       fetch({
         sellerWorkspaceId: workspaceId,
         inviteId: customer?.inviteId,
+        startDate: dateFilterDates.startDate,
+        endDate: dateFilterDates.endDate,
       });
     }
-  }, [workspaceId, customer?.inviteId]);
+  }, [workspaceId, customer?.inviteId, dateFilterDates]);
 
   const customerDetails = response.data?.customers[0];
   const PAY_OR_RECIEVE =

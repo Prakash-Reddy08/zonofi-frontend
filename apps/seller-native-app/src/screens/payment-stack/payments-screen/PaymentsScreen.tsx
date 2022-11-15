@@ -43,7 +43,10 @@ export const PaymentsScreen: React.FC<
       </View>
       <CustomerPaymentList
         navigate={navigate}
-        dateFilterDates={dateFilterDates}
+        dateFilterDates={{
+          startDate: dateFilterDates.startDate,
+          endDate: dateFilterDates.endDate,
+        }}
       />
     </GradientView>
   );
