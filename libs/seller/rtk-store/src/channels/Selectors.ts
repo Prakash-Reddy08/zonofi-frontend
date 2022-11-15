@@ -113,16 +113,14 @@ export const unreadMessegeCountChannel = () => {
   }
 };
 
-export const unreadMessegeCountMyChannels = (data, flag) => {
-  const channels = store.getState().channelsData;
-
-  const idChannels = data?.map((id) => {
-    return channelsNativeSelectors.selectById(channels, id);
+export const unreadMessegeCountMyChannels = (data: any, flag: any) => {
+  const idChannels = data?.map((id: string) => {
+    return channelsSelectors.selectById(store.getState(), id);
   });
 
   let countState = 0;
   idChannels &&
-    idChannels.map((el) => {
+    idChannels.map((el: any) => {
       if (el?.unreadMessageCount > 0) {
         countState = countState + el?.unreadMessageCount;
       }
@@ -132,7 +130,7 @@ export const unreadMessegeCountMyChannels = (data, flag) => {
 };
 
 export const unreadMessegeCountCustomerChannelsHeader = (data) => {
-  const customerChannel = store.getState().groupData.customerChanneslData;
+  const customerChannel = store.getState().CustomerChannelGroups;
   const idChannels = Object.keys(customerChannel.entities).map(function (key) {
     return customerChannel.entities[key];
   });
@@ -148,26 +146,26 @@ export const unreadMessegeCountCustomerChannelsHeader = (data) => {
 };
 
 /// updating the object Tree and storing it in redux.
-// export const unreadMessegeObjectUpdateInTree = async (updateData) => {
-//   const _ = require('lodash');
-//   let selectedIdForParent = updateData.customerGroupId ?? updateData.id;
-//   var parentObjectId = await findChannelParentId(selectedIdForParent);
+export const unreadMessegeObjectUpdateInTree = async (updateData) => {
+  const _ = require('lodash');
+  let selectedIdForParent = updateData.customerGroupId ?? updateData.id;
+  var parentObjectId = await findChannelParentId(selectedIdForParent);
 
-//   let group = groupOperations.getCustomerChannelItemById(parentObjectId);
-//   if (group) {
-//     let groupObjectCopy = _.cloneDeep(group);
-//     let groupArray = [groupObjectCopy];
+  let group = groupOperations.getCustomerChannelItemById(parentObjectId);
+  if (group) {
+    let groupObjectCopy = _.cloneDeep(group);
+    let groupArray = [groupObjectCopy];
 
-//     const res = await updateCountRecursively(
-//       groupArray,
-//       updateData.unreadMessageCount,
-//       updateData.id
-//     );
-//     if (res) {
-//       dispatch(updateChannelGroup(groupArray[0]));
-//     }
-//   }
-// };
+    const res = await updateCountRecursively(
+      groupArray,
+      updateData.unreadMessageCount,
+      updateData.id
+    );
+    if (res) {
+      dispatch(updateChannelGroup(groupArray[0]));
+    }
+  }
+};
 
 /// got the channel parent id here.
 export async function findChannelParentId(id) {

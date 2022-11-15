@@ -11,4 +11,5 @@ export interface CustomerChannelGroupModel {
   channels: Channel[];
   customerGroups: CustomerChannelGroupModel[];
   isParent?: boolean;
+  unreadMessageCount?: number;
 }
