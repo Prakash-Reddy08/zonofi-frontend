@@ -10,6 +10,8 @@ import {
   useRecordPaymentMutation,
   PaymentMode as Mode,
   getPaymentDate,
+  getManualPaymentForm,
+  getManualFormValid,
 } from '@zonofi/seller-rtk-store';
 import {
   FormKeys,
@@ -20,7 +22,6 @@ import {
 import { heightPercentageToDPBoundsViewPort as hvp } from '@zonofi/shared';
 import {
   ErrorVariants,
-  FormValue,
   getDefaultOnNull,
   getValueFromKey,
   PaymentMode,
@@ -34,21 +35,20 @@ import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface RecordPaymentButtonProps {
   formKey: FormKeys;
-  formValues: FormValue[];
   navigate: () => void;
-  isValid: boolean;
   isManualForm: boolean;
   amountValid: boolean;
 }
 
 export const RecordPaymentButton: React.FC<RecordPaymentButtonProps> = ({
   formKey,
-  formValues,
   navigate,
-  isValid,
   isManualForm,
   amountValid,
 }) => {
+  const formValues = useAppSelector(getManualPaymentForm);
+  const isValid = useAppSelector(getManualFormValid);
+
   const [post, response] = useRecordPaymentMutation();
   const dispatch = useDispatch();
   const customerItem = useAppSelector(getCustomerInvoiceItemData);
