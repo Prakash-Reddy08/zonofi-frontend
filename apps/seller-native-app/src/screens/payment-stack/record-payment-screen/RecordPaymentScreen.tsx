@@ -13,7 +13,11 @@ import {
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { heightPercentageToDP as hp } from 'react-native-responsive-screen';
 import { FloatingLabelInput } from '@zonofi/zono-money-design-system';
-import { SELLER_NATIVE_APP_ROUTES, Strings } from '@zonofi/zono-money-helpers';
+import {
+  minAmountValidate,
+  SELLER_NATIVE_APP_ROUTES,
+  Strings,
+} from '@zonofi/zono-money-helpers';
 import { InputKeyboardType, onlyDigits } from '@zonofi/zono-money-helpers';
 import { BottomSheetModal } from '@gorhom/bottom-sheet';
 import { RecordPaymentBottomModalSheet } from '@zonofi/seller-payment-stack';
@@ -62,9 +66,7 @@ export const RecordPaymentScreen: React.FC<
 
   const navigate = () => {
     //@ts-ignore
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENTSTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN,
-    });
+    navigation.navigate(SELLER_NATIVE_APP_ROUTES.PAYMENT_RECEIPT_SCREEN);
   };
   const [dateSelection, setDateSelection] = useState({
     date: new Date(),
@@ -123,7 +125,7 @@ export const RecordPaymentScreen: React.FC<
         <FloatingLabelInput
           label={Strings.ENTER_AMOUNT}
           initialValue={amountToPay.toString()}
-          validationRules={[onlyDigits]}
+          validationRules={[onlyDigits, minAmountValidate]}
           keyboardType={InputKeyboardType.NUMBER}
           onChangeText={(value) => {
             const parsedAmount = parseFloat(value);
