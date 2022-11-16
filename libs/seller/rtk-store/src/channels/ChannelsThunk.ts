@@ -150,9 +150,9 @@ export const createCustomerChannel = (payload) => async (dispatch) => {
         // return modifiedChannel;
       });
 
-      console.log('modified customer channel', channels);
-      dispatch(addChannels(channels));
-      channels[0].channelType === 'C' &&
+      // console.log('modified customer channel', channels);
+      // dispatch(addChannels(channels));
+      // channels[0].channelType === 'C' &&
       //channelsOperations.findChannelsGroupIdandUpdate(channels[0]);
     }
     return response;
