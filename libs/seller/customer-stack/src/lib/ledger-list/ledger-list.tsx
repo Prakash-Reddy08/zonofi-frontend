@@ -5,7 +5,7 @@ import {
   getWorkspaceId,
   PartyAccountBook,
   SelectedDateFilterType,
-  useLazyGetCustomerLedgerQuery,
+  useGetCustomerLedgerMutation,
 } from '@zonofi/seller-rtk-store';
 import React, { useEffect } from 'react';
 import { useAppSelector } from '@zonofi/seller-utilities';
@@ -27,7 +27,7 @@ import _ from 'lodash';
 export interface LedgerListProps {}
 
 export const LedgerList: React.FC<LedgerListProps> = () => {
-  const [fetch, response] = useLazyGetCustomerLedgerQuery();
+  const [fetch, response] = useGetCustomerLedgerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customer = useAppSelector(getCustomerInvoiceItemData);
   const [list, setList] = React.useState<PartyAccountBook[]>([]);
@@ -38,7 +38,6 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY
     ];
   const searchKey = useAppSelector(getCustomerLedgerSearchKey);
-  const pageSize = 5;
 
   useEffect(() => {
     setPageNo(1);
@@ -64,24 +63,20 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
           startDate: selectedDates.startDate,
           endDate: selectedDates.endDate,
           pageNo: pageNo,
-          pageSize: pageSize,
         });
       }
     }
-  }, [workspaceId, customer?.inviteId, pageNo, searchKey, selectedDates]);
+  }, [pageNo, searchKey, selectedDates]);
   console.warn(response);
 
   React.useEffect(() => {
     if (response.isSuccess && response.data) {
       setList([...list, ...response?.data?.partyAccountBook]);
     }
-    // console.warn(response.status, list.length, list);
   }, [response]);
 
   const onListEnd = () => {
-    console.warn(pageNo, fetchData, response.data?.partyAccountBook.length);
-
-    if (!_.isEmpty(response.data?.partyAccountBook)) {
+    if (!_.isEmpty(response?.data?.partyAccountBook)) {
       setPageNo(pageNo + 1);
     } else {
       setFetchData(false);
@@ -106,7 +101,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
       />
       <MonthlyLedgerSummary />
       <Divider style={styles.divider} />
-      {response.isFetching && pageNo === 1 ? (
+      {response.isLoading && pageNo === 1 ? (
         <View style={styles.emptyContainer}>
           <LoadingSpinner size={'large'} />
         </View>
