@@ -170,14 +170,7 @@ export const ChannelsContainer = () => {
               <View style={{ marginTop: -10, marginBottom: 10 }}>
                 {getChannels(channelType).map((channel, index) => {
                   return (
-                    <View>
-                      {
-                        <ChannelList
-                          key={index}
-                          channel={channel}
-                        />
-                      }
-                    </View>
+                    <View>{<ChannelList key={index} channel={channel} />}</View>
                   );
                 })}
               </View>
@@ -241,13 +234,7 @@ export const ChannelsContainer = () => {
                         {getChannels(channelType).map((channel, index) => {
                           return (
                             <View>
-                              {
-                                <ChannelList
-                                  key={index}
-                                  channel={channel}
-                
-                                />
-                              }
+                              {<ChannelList key={index} channel={channel} />}
                             </View>
                           );
                         })}

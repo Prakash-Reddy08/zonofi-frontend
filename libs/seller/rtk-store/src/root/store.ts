@@ -11,13 +11,8 @@ import { channelsSlice } from '../channels';
 const persistConfig = {
   key: 'root',
   storage: localAppStorage,
-  whitelist: [
-    'Api',
-    userSlice.name,
-    workspaceSlice.name,
-    channelsSlice.name,
-    'messagesData',
-  ],
+  whitelist: ['Api', userSlice.name, workspaceSlice.name, channelsSlice.name],
+  blacklist: ['messagesData'],
 };
 
 const rootReducer = (state: any, action: any) => {

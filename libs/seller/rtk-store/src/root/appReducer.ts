@@ -11,6 +11,14 @@ import { workspaceSlice } from '../workspace';
 import { customerChannelGroupsSlice } from '../customer-channel-groups';
 import { customerGroupSlice } from '../customer-group-groups';
 import { messagesReducer } from '../messages';
+import { persistReducer } from 'redux-persist';
+import { localAppStorage } from './local-storage';
+
+const messagesPersistConfig = {
+  key: 'messages',
+  storage: localAppStorage,
+  blacklist: ['messages'],
+};
 
 const appReducer = combineReducers({
   [Api.reducerPath]: Api.reducer,
@@ -25,7 +33,7 @@ const appReducer = combineReducers({
   [channelsSlice.name]: channelsSlice.reducer,
   [customerChannelGroupsSlice.name]: customerChannelGroupsSlice.reducer,
   [customerGroupSlice.name]: customerGroupSlice.reducer,
-  messagesData: messagesReducer,
+  messagesData: persistReducer(messagesPersistConfig, messagesReducer),
 });
 
 export default appReducer;
