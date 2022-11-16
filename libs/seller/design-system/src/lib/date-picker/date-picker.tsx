@@ -72,28 +72,26 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           style={styles.container}
           onPress={() => presentModal()}
         >
-          <View style={styles.subContainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <Icon
-                type={'material-community'}
-                name={'calendar-month'}
-                size={20}
-                color={colors.manatee.color}
-                style={{ marginHorizontal: wp(3) }}
-              />
-              <Text style={styles.text}>
-                {`${Strings.DATE_RANGE}: `}
-                <Text style={styles.boldText}>{getDisplayText()}</Text>
-              </Text>
-            </View>
+          <View style={{ flexDirection: 'row' }}>
             <Icon
-              type={'entypo'}
-              name={'triangle-down'}
-              color={colors.manatee.color}
+              type={'material-community'}
+              name={'calendar-month'}
               size={20}
-              style={{ marginHorizontal: wp(3) }}
+              color={colors.manatee.color}
+              style={{ alignSelf: 'center' }}
             />
+            <Text style={styles.text} numberOfLines={2}>
+              {`${Strings.DATE_RANGE}: `}
+              <Text style={styles.boldText}>{getDisplayText()}</Text>
+            </Text>
           </View>
+          <Icon
+            type={'entypo'}
+            name={'triangle-down'}
+            color={colors.manatee.color}
+            size={20}
+            style={{ alignSelf: 'center' }}
+          />
           <DatePickerModal
             ref={bottomSheetModalRef}
             closeModal={closeModal}
@@ -107,7 +105,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           style={[
             styles.container,
             {
-              width: wp(35),
+              width: wp(36),
               height:
                 selectedDateFilter.type === FilterType.SELECT_DATE_RANGE
                   ? hp(6)
@@ -116,22 +114,16 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           ]}
           onPress={() => presentModal()}
         >
-          <View
-            style={[
-              styles.subContainer,
-              { paddingHorizontal: wp(3), alignItems: 'center' },
-            ]}
-          >
-            <Text style={[styles.text, { color: colors.white.color }]}>
-              {getDisplayText()}
-            </Text>
-            <Icon
-              type={'material-community'}
-              name={'calendar-month'}
-              size={20}
-              color={colors.manatee.color}
-            />
-          </View>
+          <Text style={[styles.text, { color: colors.white.color }]}>
+            {getDisplayText()}
+          </Text>
+          <Icon
+            type={'material-community'}
+            name={'calendar-month'}
+            size={20}
+            color={colors.manatee.color}
+            style={{ alignSelf: 'center' }}
+          />
           <DatePickerModal
             ref={bottomSheetModalRef}
             closeModal={closeModal}
@@ -145,28 +137,25 @@ export const DatePicker: React.FC<DatePickerProps> = ({
           style={styles.container}
           onPress={() => presentModal()}
         >
-          <View style={styles.subContainer}>
-            <View style={{ flexDirection: 'row' }}>
-              <Icon
-                type={'material-community'}
-                name={'calendar-month'}
-                size={20}
-                color={colors.manatee.color}
-                style={{ marginHorizontal: wp(3) }}
-              />
-              <Text style={styles.text}>
-                {`${Strings.DATE_RANGE}: `}
-                <Text style={styles.boldText}>{getDisplayText()}</Text>
-              </Text>
-            </View>
+          <View style={{ flexDirection: 'row' }}>
             <Icon
-              type={'entypo'}
-              name={'triangle-down'}
-              color={colors.manatee.color}
+              type={'material-community'}
+              name={'calendar-month'}
               size={20}
-              style={{ marginHorizontal: wp(3) }}
+              color={colors.manatee.color}
             />
+            <Text style={styles.text}>
+              {`${Strings.DATE_RANGE}: `}
+              <Text style={styles.boldText}>{getDisplayText()}</Text>
+            </Text>
           </View>
+          <Icon
+            type={'entypo'}
+            name={'triangle-down'}
+            color={colors.manatee.color}
+            size={20}
+            style={{ alignSelf: 'center' }}
+          />
           <DatePickerModal
             ref={bottomSheetModalRef}
             closeModal={closeModal}
@@ -182,11 +171,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.onyx.color,
     width: wp(90),
-    height: hp(6),
+    minHeight: hp(6),
     borderRadius: 6,
     marginHorizontal: wp(2.5),
     marginVertical: hp(2),
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: wp(2),
   },
   subContainer: {
     flexDirection: 'row',
@@ -196,6 +188,7 @@ const styles = StyleSheet.create({
     ...fontConfig.default.regular,
     fontSize: 14,
     color: colors.manatee.color,
+    width: wp(75),
   },
   boldText: {
     ...fontConfig.default.bold,

@@ -24,10 +24,12 @@ import { useDispatch } from 'react-redux';
 /* eslint-disable-next-line */
 export interface LedgerTabOptionsProps {
   customerInviteId: string;
+  search: boolean;
 }
 
 export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
   customerInviteId,
+  search,
 }) => {
   const workspaceId = useAppSelector(getWorkspace).id;
   const selectedDateFilter =
@@ -38,14 +40,12 @@ export const LedgerTabOptions: React.FC<LedgerTabOptionsProps> = ({
   const baseUrl = getConfigValue('API_ENDPOINT');
   const [shareLoading, setShareLoading] = React.useState(false);
   const [downloadLoading, setDownloadLoading] = React.useState(false);
-  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
+  const [isSearchOpen, setIsSearchOpen] = React.useState(search);
   const [searchText, setSearchText] = React.useState('');
   const dispatch = useDispatch();
 
   useEffect(() => {
-    if (!isSearchOpen) {
-      dispatch(updateCustomerLedgerSearchKey(''));
-    }
+    dispatch(updateCustomerLedgerSearchKey(''));
   }, [isSearchOpen]);
 
   const onShare = () => {
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.onyx.color,
     borderRadius: 4,
     padding: wvp(9),
-    marginHorizontal: wvp(5),
+    marginHorizontal: wvp(1),
     alignItems: 'center',
     justifyContent: 'center',
   },
