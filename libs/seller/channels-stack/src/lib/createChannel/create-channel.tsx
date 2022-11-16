@@ -1,11 +1,12 @@
+import { useNavigation } from '@react-navigation/native';
 import {
-  getCustomerChannelItems,
   getCustomerGroupItems,
   getWorkspaceId,
   useLazyGetChildCustomerGroupsQuery,
   useLazyGetCustomerGroupsQuery,
 } from '@zonofi/seller-rtk-store';
 import { useAppSelector } from '@zonofi/seller-utilities';
+import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import React, { useState, useEffect } from 'react';
 import {
   ScrollView,
@@ -22,13 +23,13 @@ import CustomerGroupItem from './customerGroupItem';
 
 export const CreateChannelMain = (props) => {
   const theme = useTheme() as any;
+  const navigation = useNavigation();
   const { colors, fonts, fontSize } = theme;
   const [showList, setShowList] = useState(false);
   const [id, setId] = useState('');
   const [header, setHeader] = useState(new Map());
   const [onselectGroupId, setOnSelectGroupId] = useState('');
   const [oldHeader, setOldHeader] = useState(new Map());
-  const customerGroupChannels = useAppSelector(getCustomerChannelItems);
   const [fetchGroups, fetchGroupsResponse] = useLazyGetCustomerGroupsQuery();
   const [fetchChildGroups] = useLazyGetChildCustomerGroupsQuery();
   const workspaceId = useAppSelector(getWorkspaceId);
@@ -198,8 +199,10 @@ export const CreateChannelMain = (props) => {
                   : 'My Channels';
 
               if (id !== '') {
-                // alert(name)
-                // linkTo(`/admin/addchannel?id=${id}&name=${name}`);
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                  screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
+                  params: { channelId: id, channelName: name },
+                });
               }
             }}
           >
@@ -224,7 +227,10 @@ export const CreateChannelMain = (props) => {
             style={[styles.loginButton, { backgroundColor: 'grey' }]}
             onPress={() => {
               if (id !== '') {
-                // linkTo(`/admin/addchannel?id=${id}`);
+                navigation.navigate(SELLER_NATIVE_APP_ROUTES.CHANNELSSTACK, {
+                  screen: SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN,
+                  params: { channelId: id },
+                });
               }
             }}
           >

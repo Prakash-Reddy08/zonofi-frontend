@@ -3,6 +3,7 @@ import { ChannelsStackParamList } from './stack-param-list';
 import React from 'react';
 import { SELLER_NATIVE_APP_ROUTES } from '@zonofi/zono-money-helpers';
 import {
+  AddChannelScreen,
   CreateChannelScreen,
   CustomerScreen,
   MyChannelScreen,
@@ -39,6 +40,11 @@ export const ChannelsStack: React.FC<ChannelsStackProps> = () => {
       <Stack.Screen
         name={SELLER_NATIVE_APP_ROUTES.CREATE_CHANNEL_SCREEN}
         component={CreateChannelScreen}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name={SELLER_NATIVE_APP_ROUTES.ADD_CHANNEL_SCREEN}
+        component={AddChannelScreen}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>
