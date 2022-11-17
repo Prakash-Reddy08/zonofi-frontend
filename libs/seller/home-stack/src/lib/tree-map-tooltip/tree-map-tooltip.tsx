@@ -63,7 +63,7 @@ export const TreemapTooltip: React.FC<TreemapTooltipProps> = ({
       </RoundedRect>
       <SkiaText
         font={primaryFont}
-        x={tooltipWidth / 2 - primaryTextWidth / 2}
+        x={tooltipWidth / 2 - primaryTextWidth / 3}
         y={tooltipHeight / 2}
         text={primaryText}
         color="white"

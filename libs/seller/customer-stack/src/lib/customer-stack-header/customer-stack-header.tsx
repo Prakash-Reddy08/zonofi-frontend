@@ -78,6 +78,7 @@ export const CustomerStackHeader: React.FC<CustomerStackHeaderProps> = ({
       }
       rightContainer={
         <TouchableOpacity onPress={sharePaymentLink} style={styles.rightButton}>
+          <Text style={styles.text}>{Strings.PAYMENT_LINK}</Text>
           <Icon
             type={'evilicon'}
             name={'share-google'}
@@ -102,17 +103,24 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   rightButton: {
-    paddingHorizontal: wvp(4),
+    paddingHorizontal: wvp(8),
     paddingVertical: hvp(2),
     backgroundColor: 'rgba(41,46,54,1)',
-    borderRadius: 4,
+    borderRadius: 6,
     height: hvp(40),
     alignSelf: 'center',
     justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   edit: {
     ...fontConfig.default.semiBold,
     color: colors.white.color,
     fontSize: 12,
+  },
+  text: {
+    color: colors.mayaBlue.color,
+    fontSize: 12,
+    ...fontConfig.default.regular,
   },
 });

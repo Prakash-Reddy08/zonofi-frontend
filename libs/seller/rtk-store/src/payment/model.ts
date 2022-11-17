@@ -391,3 +391,21 @@ export interface PaymentIdRequest {
   paymentId: string;
   includeSettlement: boolean;
 }
+
+export interface PaymentSummaryDetailsRequest {
+  sellerWorkspaceId: string;
+  startDate?: string;
+  endDate?: string;
+  teamMemberId?: string;
+}
+export interface PaymentSummaryDetailsResponse {
+  payments: PaymentSummaryDetailsList[];
+  totalAmount: number;
+  statusCode: number;
+  responseStatus: string;
+}
+
+export interface PaymentSummaryDetailsList {
+  paymentMode: string;
+  amount: number;
+}

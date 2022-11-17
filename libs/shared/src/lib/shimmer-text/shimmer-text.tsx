@@ -1,7 +1,5 @@
-import {
-  ShimmerPlaceHolder,
-} from '../shimmer-place-holder/shimmer-place-holder';
-import { fontConfig} from '../fonts/fonts';
+import { ShimmerPlaceHolder } from '../shimmer-place-holder/shimmer-place-holder';
+import { fontConfig } from '../fonts/fonts';
 import { ShimmerTextRefObject } from '../types/interfaces';
 import React, { forwardRef, Ref } from 'react';
 import { colors } from '../colors/colors';
@@ -72,5 +70,5 @@ const styles = StyleSheet.create({
     fontSize: 22,
     color: colors.white.color,
   },
-  shimmer: { marginVertical: hp(1.5), borderRadius: 7 },
+  shimmer: { marginVertical: hp(0.5), borderRadius: 7 },
 });
