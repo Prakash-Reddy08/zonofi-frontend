@@ -18,10 +18,7 @@ import {
   ShimmerTextRefObject,
   Strings,
 } from '@zonofi/zono-money-helpers';
-import {
-  ShimmerText,
-  ShimmerView,
-} from '@zonofi/shared';
+import { ShimmerText, ShimmerView } from '@zonofi/shared';
 import Icon from 'react-native-easy-icon';
 import GenerateQrButton from '../generate-qr-button/generate-qr-button';
 import _ from 'lodash';
@@ -31,6 +28,7 @@ import {
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
 import { shareMessage } from '@zonofi/shared';
+import moment from 'moment';
 
 /* eslint-disable-next-line */
 export interface CustomerInvoiceItemProps {
@@ -89,7 +87,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
     invoiceNumber
   );
 
-  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date, true)}`;
+  const overdueDays = `${Strings.OVERDUE_BY} ${getOverDueDays(date)}`;
 
   const onPressCheck = () => {
     if (!_.isUndefined(onPress)) {
@@ -107,19 +105,19 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
   }, []);
 
   return (
-    <TouchableOpacity  style={styles.container}>
+    <TouchableOpacity style={styles.container}>
       <View style={styles.rowContainer}>
         <View style={styles.center}>
           <ShimmerText
             ref={ref1}
             text={formattedInvoiceNumber}
-            textStyle={styles.mediumText}
+            textStyle={styles.regularText}
             shimmerStyle={styles.shimmer40}
           />
           <ShimmerText
             ref={ref2}
             text={getFormattedDate(date)}
-            textStyle={styles.regularText}
+            textStyle={styles.mediumText}
             shimmerStyle={styles.shimmer20}
           />
         </View>
@@ -130,7 +128,7 @@ export const CustomerInvoiceItem: React.FC<CustomerInvoiceItemProps> = ({
             textStyle={styles.boldText}
             shimmerStyle={styles.shimmer20}
           />
-          {!_.isNil(getOverDueDays(date, true)) && (
+          {moment(date).diff(moment(), 'days') < 0 && (
             <ShimmerView ref={viewRef} shimmerStyle={styles.shimmer20}>
               <Tag variant={StatusVariants.ERROR} text={overdueDays} />
             </ShimmerView>
@@ -200,7 +198,7 @@ const styles = StyleSheet.create({
   },
   mediumText: {
     ...fontConfig.default.medium,
-    fontSize: 16,
+    fontSize: 12,
     color: colors.white.color,
   },
   regularText: {
@@ -209,7 +207,7 @@ const styles = StyleSheet.create({
     color: colors.white.color,
   },
   boldText: {
-    ...fontConfig.default.bold,
+    ...fontConfig.default.regular,
     fontSize: 18,
     color: colors.white.color,
     textAlign: 'right',

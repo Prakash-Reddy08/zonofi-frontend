@@ -2,6 +2,8 @@
 import { getConfigValue } from '@zonofi/shared';
 import { Api } from '../api';
 import {
+  CollectionByTeamMember,
+  CollectionByTeamMemberRequest,
   DaybookDueByRouteRecordsRequest,
   DaybookDueByRouteRecordsResponse,
   DaybookSummaryRequest,
@@ -53,6 +55,20 @@ export const daybookApi = Api.injectEndpoints({
         };
       },
     }),
+    getCollectionByTeamMembers: builder.query<
+      CollectionByTeamMember,
+      CollectionByTeamMemberRequest
+    >({
+      query(params: CollectionByTeamMemberRequest) {
+        return {
+          url: `${getConfigValue(
+            'API_ENDPOINT_INTEGRATION'
+          )}reports/daybook/today-collection-by-member`,
+          method: 'GET',
+          params: params,
+        };
+      },
+    }),
   }),
   overrideExisting: true,
 });
@@ -63,4 +79,5 @@ export const {
   useGetDueTodayByCustomersQuery,
   useLazyGetDueTodayByCustomersQuery,
   useLazyGetDaybookSummaryQuery,
+  useLazyGetCollectionByTeamMembersQuery,
 } = daybookApi;

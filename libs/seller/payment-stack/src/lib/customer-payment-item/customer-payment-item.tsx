@@ -174,9 +174,10 @@ export const CustomerPaymentItem: React.FC<CustomerPaymentItemProps> = ({
       </View>
       <Divider style={styles.divider} />
       <View style={styles.rowContainer}>
-        {paymentDetails.map((item) => {
+        {paymentDetails.map((item, key) => {
           return (
             <CustomerPaymentItemData
+              key={key}
               heading={item.heading}
               value={item.value}
               isLoading={isLoading}

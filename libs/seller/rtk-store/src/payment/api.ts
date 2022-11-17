@@ -11,6 +11,8 @@ import {
   PaymentDetailsResponse,
   PaymentDetailsRequest,
   PaymentIdRequest,
+  PaymentSummaryDetailsRequest,
+  PaymentSummaryDetailsResponse,
 } from './model';
 
 import { Api } from '../api';
@@ -106,6 +108,18 @@ export const paymentApi = Api.injectEndpoints({
         };
       },
     }),
+    paymentSummaryDetails: builder.query<
+      PaymentSummaryDetailsResponse,
+      PaymentSummaryDetailsRequest
+    >({
+      query(PaymentSummaryDetailsRequest) {
+        return {
+          url: `invoiceservice/reports/payments/summary`,
+          method: 'GET',
+          params: PaymentSummaryDetailsRequest,
+        };
+      },
+    }),
   }),
 });
 
@@ -119,4 +133,5 @@ export const {
   useLazyGetOfflinePaymentDetailsQuery,
   useLazyGetPaymentDetailsQuery,
   useLazyGetIndividualPaymentsQuery,
+  useLazyPaymentSummaryDetailsQuery,
 } = paymentApi;

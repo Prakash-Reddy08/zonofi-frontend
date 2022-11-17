@@ -23,6 +23,7 @@ export const getFormattedDate = (
     | 'short-reverse'
     | 'date-time-dot-separated'
     | 'short-with-year'
+    | 'date-time-query'
 ) => {
   if (!_.isUndefined(date)) {
     switch (format) {
@@ -46,6 +47,8 @@ export const getFormattedDate = (
         return `${moment(date).format('YYYY-MM-DD')} 00:00:00`;
       case 'date-time-end':
         return `${moment(date).format('YYYY-MM-DD')} 23:59:59`;
+      case 'date-time-query':
+        return `${moment(date).format('YYYY-MM-DD hh:mm:ss')}`;
       case 'slashed':
         return moment(date).format('DD/MM/YYYY');
       default:

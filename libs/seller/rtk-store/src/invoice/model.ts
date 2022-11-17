@@ -202,6 +202,7 @@ export interface CustomerInvoicesRequest {
   pageNo?: number;
   pageSize?: number;
   includeOverDue?: boolean;
+  searchKey?: string;
 }
 export interface CustomerInvoicesResponse {
   customers: Customer[];
@@ -260,4 +261,5 @@ export interface SelectedInvoices {
   docNumber: string;
   invoiceAmount: number;
   invoiceDate?: string;
+  paidAmount?: number;
 }

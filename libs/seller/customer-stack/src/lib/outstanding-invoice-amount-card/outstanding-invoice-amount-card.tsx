@@ -7,11 +7,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import _ from 'lodash';
-import {
-  areNil,
-  ShimmerTextRefObject,
-  Strings,
-} from '@zonofi/zono-money-helpers';
+import { areNil, ShimmerTextRefObject } from '@zonofi/zono-money-helpers';
 import {
   getFormattedAmount,
   getFormattedDate,
@@ -26,7 +22,7 @@ import {
   useGetCustomerInvoicesMutation,
   useLazyGetPaymentLinkQuery,
 } from '@zonofi/seller-rtk-store';
-import { shareMessage } from '@zonofi/shared';
+import { shareMessage, Strings } from '@zonofi/shared';
 import { useDispatch } from 'react-redux';
 import { ShimmerText } from '@zonofi/shared';
 
@@ -102,18 +98,18 @@ export const OutstandingInvoiceAmountCard: React.FC<
           <ShimmerText
             ref={ref2}
             text={getFormattedAmount(customerDetails?.outStandingBalance)}
-            textStyle={styles.boldText18}
+            textStyle={styles.regularText16}
             shimmerStyle={styles.shimmer15}
           />
         </View>
-        <View>
+        <View style={{ width: wp(45) }}>
           <Text style={styles.mediumText10}>
-            {Strings.LAST_INVOICE_AMT_DATE.toLocaleUpperCase()}
+            {Strings.LAST_PAYMENT_AMT_DATE.toLocaleUpperCase()}
           </Text>
           <ShimmerText
             ref={ref3}
             text={formattedInvoiceAmountDate}
-            textStyle={styles.boldText18}
+            textStyle={styles.regularText16}
             shimmerStyle={styles.shimmer30}
           />
         </View>
@@ -152,9 +148,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
     paddingBottom: 12,
   },
-  boldText18: {
-    ...fontConfig.default.bold,
-    fontSize: 18,
+  regularText16: {
+    ...fontConfig.default.regular,
+    fontSize: 16,
     color: colors.white.color,
   },
   row: {
@@ -164,12 +160,10 @@ const styles = StyleSheet.create({
   },
   shimmer15: {
     width: wp(15),
-    // marginVertical: hp(3),
     marginHorizontal: wp(2),
   },
   shimmer30: {
     width: wp(30),
-    // marginVertical: hp(3),
     marginHorizontal: wp(3.5),
   },
 });

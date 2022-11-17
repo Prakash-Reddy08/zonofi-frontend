@@ -42,6 +42,7 @@ export const LinkedWorkspaceBottomModalSheet: React.FC<LinkedWorkspaceBottomModa
         <BottomSheetFlatList
           data={linkedWorkspaces}
           contentContainerStyle={{ paddingHorizontal: 10 }}
+          keyExtractor={(item) => item.id}
           renderItem={({ item }) => {
             return (
               <TouchableOpacity
@@ -50,6 +51,7 @@ export const LinkedWorkspaceBottomModalSheet: React.FC<LinkedWorkspaceBottomModa
                   dispatch(selectPrincipal(item));
                   dismissModal();
                 }}
+                key={item.id}
               >
                 <View style={styles.rowCenter}>
                   <Avatar

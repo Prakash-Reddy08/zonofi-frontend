@@ -1,3 +1,4 @@
+export * from './lib/qr-code/qr-code';
 export * from './lib/invoice-item/invoice-item';
 export * from './lib/payment-summary-card-details/payment-summary-card-details';
 export * from './lib/payment-details-header/payment-details-header';

@@ -121,6 +121,16 @@ export enum PaymentModeVariants {
   NETBANKING = 'NET_BANKING',
   CARD = 'CARD',
   CREDITCARD = 'CREDIT_CARD',
+  CN = 'CN',
+}
+
+export enum PaymentStatus {
+  SUCCESSFUL = 'P',
+  PENDING = 'C',
+  UNSUCCESSFUL = 'F',
+  CANCELLED = 'N',
+  SETTLED = 'SS',
+  SETTLMENT_INITIATED = 'SSI',
 }
 
 export enum PaymentStatus {

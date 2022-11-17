@@ -42,6 +42,20 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                 paymentRequestId={route?.params?.paymentId}
                 navigation={navigation}
                 title="Payment Details"
+                onBackPress={() =>
+                  //@ts-ignore
+                  route.params?.fromCustomer
+                    ? navigation.navigate(
+                        SELLER_NATIVE_APP_ROUTES.CUSTOMERSTACK,
+                        {
+                          screen:
+                            SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
+                        }
+                      )
+                    : navigation.navigate(
+                        SELLER_NATIVE_APP_ROUTES.PAYMENTS_SCREEN
+                      )
+                }
               />
             );
           },
@@ -98,6 +112,7 @@ export const PaymentStack: React.FC<PaymentStackProps> = () => {
                     screen: SELLER_NATIVE_APP_ROUTES.CUSTOMER_PROFILE_SCREEN,
                   })
                 }
+                isVisible={false}
               />
             );
           },

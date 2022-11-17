@@ -1,15 +1,15 @@
 import {
   getCustomerInvoiceItemData,
+  getCustomerLedgerSearchKey,
+  getDateFilters,
   getWorkspaceId,
   PartyAccountBook,
-  useLazyGetCustomerLedgerQuery,
+  SelectedDateFilterType,
+  useGetCustomerLedgerMutation,
 } from '@zonofi/seller-rtk-store';
-import React from 'react';
-import {
-  getCurrentFinancialYearDates,
-  useAppSelector,
-} from '@zonofi/seller-utilities';
-import { areNil, Strings, usePagination } from '@zonofi/zono-money-helpers';
+import React, { useEffect } from 'react';
+import { useAppSelector } from '@zonofi/seller-utilities';
+import { areNil, Strings } from '@zonofi/shared';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import CustomerLedgerSummaryCard from '../customer-ledger-summary-card/customer-ledger-summary-card';
 import MonthlyLedgerSummary from '../monthly-ledger-summary/monthly-ledger-summary';
@@ -21,48 +21,64 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import _ from 'lodash';
+
 /* eslint-disable-next-line */
 export interface LedgerListProps {}
 
-const DATE_FORMAT = 'YYYY-MM-DD hh:mm:ss';
 export const LedgerList: React.FC<LedgerListProps> = () => {
-  const [fetch, response] = useLazyGetCustomerLedgerQuery();
+  const [fetch, response] = useGetCustomerLedgerMutation();
   const workspaceId = useAppSelector(getWorkspaceId);
   const customer = useAppSelector(getCustomerInvoiceItemData);
-  const { config, paginate, pageNo, nextPage, stopPagination } =
-    usePagination();
   const [list, setList] = React.useState<PartyAccountBook[]>([]);
+  const [pageNo, setPageNo] = React.useState(1);
+  const [fetchData, setFetchData] = React.useState(true);
+  const selectedDates =
+    useAppSelector(getDateFilters)[
+      SelectedDateFilterType.CUSTOMER_LEDGER_SUMMARY
+    ];
+  const searchKey = useAppSelector(getCustomerLedgerSearchKey);
+
+  useEffect(() => {
+    setPageNo(1);
+    setList([]);
+    setFetchData(true);
+  }, [workspaceId, selectedDates, customer, searchKey]);
 
   React.useEffect(() => {
-    if (!areNil([workspaceId, customer?.inviteId])) {
-      fetch({
-        sellerWorkspaceId: workspaceId,
-        inviteId: customer?.inviteId,
-        startDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalStart,
-        endDate: getCurrentFinancialYearDates(DATE_FORMAT).fiscalEnd,
-        pageNo: pageNo,
-        pageSize: 3,
-      });
+    if (!areNil([workspaceId, customer?.inviteId]) && fetchData) {
+      if (searchKey?.length > 2) {
+        fetch({
+          sellerWorkspaceId: workspaceId,
+          inviteId: customer?.inviteId,
+          startDate: selectedDates.startDate,
+          endDate: selectedDates.endDate,
+          searchKey: searchKey,
+        });
+        setFetchData(false);
+      } else {
+        fetch({
+          sellerWorkspaceId: workspaceId,
+          inviteId: customer?.inviteId,
+          startDate: selectedDates.startDate,
+          endDate: selectedDates.endDate,
+          pageNo: pageNo,
+        });
+      }
     }
-  }, [workspaceId, customer?.inviteId, pageNo]);
-
-  const parseData = () => {
-    if (response?.data?.partyAccountBook) {
-      setList([...list, ...response?.data?.partyAccountBook]);
-    }
-  };
+  }, [pageNo, searchKey, selectedDates]);
 
   React.useEffect(() => {
     if (response.isSuccess && response.data) {
-      paginate(response, response.data?.partyAccountBook, parseData);
+      setList([...list, ...response?.data?.partyAccountBook]);
     }
   }, [response]);
 
   const onListEnd = () => {
-    if (!config.noMoreData) {
-      nextPage();
+    if (!_.isEmpty(response?.data?.partyAccountBook)) {
+      setPageNo(pageNo + 1);
     } else {
-      stopPagination();
+      setFetchData(false);
     }
   };
 
@@ -76,10 +92,15 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
 
   return (
     <View style={styles.container}>
-      <CustomerLedgerSummaryCard />
+      <CustomerLedgerSummaryCard
+        dateFilterDates={{
+          startDate: selectedDates.startDate,
+          endDate: selectedDates.endDate,
+        }}
+      />
       <MonthlyLedgerSummary />
       <Divider style={styles.divider} />
-      {response.isFetching && pageNo === 1 ? (
+      {response.isLoading && pageNo === 1 ? (
         <View style={styles.emptyContainer}>
           <LoadingSpinner size={'large'} />
         </View>
@@ -88,6 +109,7 @@ export const LedgerList: React.FC<LedgerListProps> = () => {
           data={list}
           keyExtractor={(item) => item.id}
           ListEmptyComponent={onEmptyList}
+          ListFooterComponent={() => <View style={{ height: hp(40) }} />}
           onEndReached={onListEnd}
           renderItem={({ item }) => (
             <LedgerItem

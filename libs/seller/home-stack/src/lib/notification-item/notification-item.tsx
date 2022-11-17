@@ -158,6 +158,10 @@ export const NotificationItem: React.FC<NotificationItemProps> = ({
         const addInfo = info as InvoiceAddInfo;
         return `New ${addInfo?.total} Customer Records Uploaded`;
       }
+      case EntityType.Settlement: {
+        const addInfo = info as SettlementAddInfo;
+        return `Settlement Initiated #${addInfo.settlementUtr}`;
+      }
       default:
         return '';
     }

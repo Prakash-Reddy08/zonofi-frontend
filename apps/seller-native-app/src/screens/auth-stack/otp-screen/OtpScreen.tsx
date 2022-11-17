@@ -11,18 +11,18 @@ export const OtpScreen: React.FC<AuthStackNavProps<'OtpScreen'>> = ({
   navigation,
   route,
 }) => {
-  const navigateToHomeScreen = () => {
-    navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
-      screen: SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN,
-    });
-  };
+  // const navigateToHomeScreen = () => {
+  //   navigation.navigate(SELLER_NATIVE_APP_ROUTES.HOMESTACK, {
+  //     screen: SELLER_NATIVE_APP_ROUTES.PRINCIPAL_SCREEN,
+  //   });
+  // };
 
   return (
     <GradientView>
       <ZonoLogo align="latest" />
       <OtpForm
         mobileNumber={route?.params?.mobileNumber}
-        navigateToHomeScreen={navigateToHomeScreen}
+        // navigateToHomeScreen={navigateToHomeScreen}
       />
     </GradientView>
   );
