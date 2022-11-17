@@ -15,12 +15,14 @@ export interface UserAuthState {
   refreshToken?: string;
   otp: string;
   feedsScreenLastVisitedTime: number;
+  lastMessageTimeToken: number;
 }
 
 export const initialUserAuthState: UserAuthState = {
   isAuthenticated: false,
   otp: '',
   feedsScreenLastVisitedTime: 0,
+  lastMessageTimeToken: 0,
 };
 
 export const userSlice = createSlice({
@@ -53,6 +55,9 @@ export const userSlice = createSlice({
       console.log(action?.payload, 'action?.payload');
       state.feedsScreenLastVisitedTime = action?.payload;
     },
+    updateLastMessageTimeTime(state, action: PayloadAction<number>) {
+      state.lastMessageTimeToken = action?.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addMatcher(
@@ -78,6 +83,7 @@ export const {
   logOut,
   authenticate,
   updateFeedsScreenLastVisitedTime,
+  updateLastMessageTimeTime,
 } = userSlice.actions;
 
 export const getUserAuthState = (rootState: RootState): UserAuthState =>
@@ -106,6 +112,10 @@ export const getIsAuthenticated = createSelector(
 export const getFeedsScreenLastVisitedTime = createSelector(
   getUserAuthState,
   (state) => state.feedsScreenLastVisitedTime
+);
+export const getLastMessageTimeToken = createSelector(
+  getUserAuthState,
+  (state) => state.lastMessageTimeToken
 );
 
 export const getOtp = createSelector(getUserAuthState, (state) => state.otp);

@@ -16,6 +16,11 @@ export enum StatusVariants {
 
 export enum MessageType {
   TIMELINE = 'TMLN',
+  TEXT_MESSAGE = '',
+  CHANNEL_CREATED = 'CLMC',
+  WORK_SPACE_MEMBER_UPDATED = 'WSMU',
+  WORK_SPACE_INVITE_SENT = 'WSIS',
+  WORK_SPACE_MEMBER_REMOVED = 'WSMR',
 }
 
 export enum DueCustomerSegments {
